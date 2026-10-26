@@ -1,0 +1,180 @@
+[
+  {
+    "label": "closed_import_cli_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "import_cli_exact_code",
+    "actual": "E_TYPE",
+    "expected": "E_TYPE",
+    "passed": true
+  },
+  {
+    "label": "import_cli_exact_module",
+    "actual": "maths",
+    "expected": "maths",
+    "passed": true
+  },
+  {
+    "label": "import_cli_exact_source",
+    "actual": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures/maths.prm",
+    "expected": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures/maths.prm",
+    "passed": true
+  },
+  {
+    "label": "import_cli_brace_anchor",
+    "actual": {
+      "start": {
+        "line": 1,
+        "column": 25,
+        "offset": 24
+      },
+      "end": {
+        "line": 1,
+        "column": 26,
+        "offset": 25
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 1,
+        "column": 25,
+        "offset": 24
+      },
+      "end": {
+        "line": 1,
+        "column": 26,
+        "offset": 25
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "import_correspondence",
+    "actual": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_TYPE",
+      "message": "Expected I64, received Text",
+      "severity": "error",
+      "line": 1,
+      "column": 25,
+      "module": "maths",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures/maths.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+        },
+        "end": {
+          "line": 1,
+          "column": 26,
+          "offset": 25
+        }
+      }
+    },
+    "expected": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_TYPE",
+      "message": "Expected I64, received Text",
+      "severity": "error",
+      "line": 1,
+      "column": 25,
+      "module": "maths",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures/maths.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+        },
+        "end": {
+          "line": 1,
+          "column": 26,
+          "offset": 25
+        }
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "fmt_truncated_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "fmt_truncated_code",
+    "actual": "E_PARSE",
+    "expected": "E_PARSE",
+    "passed": true
+  },
+  {
+    "label": "fmt_truncated_unchanged",
+    "actual": "module broken; task main()->I64 effects[]{return Box {",
+    "expected": "module broken; task main()->I64 effects[]{return Box {",
+    "passed": true
+  },
+  {
+    "label": "legacy_before_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "legacy_fmt_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "legacy_format",
+    "actual": "task legacy effects [store.write] {\n    let memo = remember(\"# \ud83d\udf03\");\n    # tail\n    return memo;\n}\n",
+    "expected": "task legacy effects [store.write] {\n    let memo = remember(\"# \ud83d\udf03\");\n    # tail\n    return memo;\n}\n",
+    "passed": true
+  },
+  {
+    "label": "legacy_fmt_twice_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "legacy_format_twice",
+    "actual": "task legacy effects [store.write] {\n    let memo = remember(\"# \ud83d\udf03\");\n    # tail\n    return memo;\n}\n",
+    "expected": "task legacy effects [store.write] {\n    let memo = remember(\"# \ud83d\udf03\");\n    # tail\n    return memo;\n}\n",
+    "passed": true
+  },
+  {
+    "label": "legacy_after_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "legacy_semantics",
+    "actual": {
+      "status": "complete",
+      "run_id": "legacy",
+      "completed_steps": 2,
+      "total_steps": 2,
+      "result": {
+        "type": "Artifact<Text>",
+        "data": "sha256:35759ae10da938ccf7565faa6855f3514c770247845c284ad473ce82f13c5152"
+      }
+    },
+    "expected": {
+      "status": "complete",
+      "run_id": "legacy",
+      "completed_steps": 2,
+      "total_steps": 2,
+      "result": {
+        "type": "Artifact<Text>",
+        "data": "sha256:35759ae10da938ccf7565faa6855f3514c770247845c284ad473ce82f13c5152"
+      }
+    },
+    "passed": true
+  }
+]

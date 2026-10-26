@@ -41,3 +41,46 @@ VALIDATION.md for bounded evidence; REMEMBRANCE.md is the continuation record.
 Specification → frontend → store/runtime → CLI/examples → tests and adversarial
 review → handoff. No remote writes, paid model calls, new GitHub repositories, or
 publication are required for this local implementation.
+
+## Full roadmap execution — active mission
+
+User requested all milestones on 2026-10-26. The old slice remains complete; this mission
+is NOT complete. Scope is in language/mission.md and the Zenith inventory/contracts.
+
+- [x] Adversarial contract review (two sequential passes) and full task submission.
+  41 acceptance assertions, 51 runtime tasks; first core/runtime workers dispatched.
+- [ ] General core and native execution, with application and parity evidence.
+- [ ] Durable runtime, provider, scoped authority, reconciliation, mailboxes and ABI.
+- [ ] Mechanized model/contracts; ecosystem and packaging.
+- [ ] Independent validation, held-out comparison and first-use evidence.
+- [ ] Owner licensing decision and any remaining external evidence gates.
+- [ ] Final contract review, runtime closure, updated handoff and local commit.
+
+No time-based scope cuts are authorized. Unmet requirements remain visible.
+
+### First independent validation cycle
+
+Core/runtime implementation receipts: language/reports/core.md and runtime.md.
+Joint86 language tests and122 bounded legacy tests passed, but independent core
+scrutiny found EOF diagnostic, builtin-name and pattern-kind defects; both audits
+found stale/incomplete simplicity documentation. The core gate has NOT passed.
+Runtime patch001 schedules explicit repair then fresh core/runtime validation;
+original reports remain under language/validation/. No acceptance was weakened.
+
+### Runtime validation cycle
+
+Both independent runtime r1 reports passed compatibility/replay/provider/reconciliation
+but found saved-child authority revocation bypass; scrutiny also reproduced aggregate
+call-budget bypass across simultaneous runners. Scope/concurrency/mailbox gates remain
+blocked. Patch002 schedules atomic runtime repair and fresh audits on one stable tree.
+The core repair already passes89 full-language and122 legacy selftests; independent
+revalidation remains pending. Reference/native ownership wording was clarified without
+removing native obligations; separate reviewer confirmed no scope shrink/cycle.
+
+### Reference core gate cleared
+
+Both independent core r2 lanes pass all8assigned targets (450 and481 observations).
+Zenith core_gate_r1 cleared after source/contract snapshot review. Runtime repair1
+selfchecks92language+122legacy pass; separate runtime r2 audits are now running.
+This is not general-native, mechanized proof, live-provider, application or release
+completion. Native dependency readiness (Rust JSON/SQLite/SHA) compiled offline.

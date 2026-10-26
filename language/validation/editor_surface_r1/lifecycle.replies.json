@@ -1,0 +1,356 @@
+[
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "capabilities": {
+        "positionEncoding": "utf-16",
+        "textDocumentSync": {
+          "openClose": true,
+          "change": 2
+        },
+        "hoverProvider": true,
+        "completionProvider": {},
+        "definitionProvider": true,
+        "documentFormattingProvider": true
+      },
+      "serverInfo": {
+        "name": "primordial",
+        "version": "1"
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/edit.prm",
+      "version": 1,
+      "diagnostics": []
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "contents": {
+        "kind": "plaintext",
+        "value": "I64"
+      },
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 149
+        },
+        "end": {
+          "line": 0,
+          "character": 155
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+      "contents": {
+        "kind": "plaintext",
+        "value": "I64"
+      },
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 76
+        },
+        "end": {
+          "line": 0,
+          "character": 77
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+      "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/edit.prm",
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 64
+        },
+        "end": {
+          "line": 0,
+          "character": 65
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+      "isIncomplete": false,
+      "items": [
+        {
+          "label": "choose",
+          "kind": 3,
+          "detail": "fn choose(v: I64) -> I64"
+        },
+        {
+          "label": "main",
+          "kind": 3,
+          "detail": "task main() -> I64 effects []"
+        },
+        {
+          "label": "remember",
+          "kind": 3,
+          "detail": "(Text) -> Artifact<Text>"
+        },
+        {
+          "label": "derive",
+          "kind": 3,
+          "detail": "(Artifact<Text>) -> Artifact<Text>"
+        },
+        {
+          "label": "compact",
+          "kind": 3,
+          "detail": "(Artifact<Text>) -> Recovery<Text>"
+        },
+        {
+          "label": "recover",
+          "kind": 3,
+          "detail": "(Recovery<Text>) -> Outcome<Artifact<Text>>"
+        },
+        {
+          "label": "publish",
+          "kind": 3,
+          "detail": "(Artifact<Text>) -> Receipt"
+        },
+        {
+          "label": "checkpoint",
+          "kind": 3,
+          "detail": "() -> Unit"
+        },
+        {
+          "label": "text_len",
+          "kind": 3,
+          "detail": "(Text) -> I64"
+        },
+        {
+          "label": "text_concat",
+          "kind": 3,
+          "detail": "(Text, Text) -> Text"
+        },
+        {
+          "label": "text_contains",
+          "kind": 3,
+          "detail": "(Text, Text) -> Bool"
+        },
+        {
+          "label": "text_split",
+          "kind": 3,
+          "detail": "(Text, Text) -> List<Text>"
+        },
+        {
+          "label": "text_join",
+          "kind": 3,
+          "detail": "(List<Text>, Text) -> Text"
+        },
+        {
+          "label": "i64_text",
+          "kind": 3,
+          "detail": "(I64) -> Text"
+        },
+        {
+          "label": "parse_i64",
+          "kind": 3,
+          "detail": "(Text) -> Outcome<I64>"
+        },
+        {
+          "label": "state_join",
+          "kind": 3,
+          "detail": "(State, State) -> State"
+        },
+        {
+          "label": "state_available",
+          "kind": 3,
+          "detail": "(State) -> Bool"
+        },
+        {
+          "label": "list_len",
+          "kind": 3,
+          "detail": "(List<T>) -> I64"
+        },
+        {
+          "label": "list_push",
+          "kind": 3,
+          "detail": "(List<T>, T) -> List<T>"
+        },
+        {
+          "label": "list_concat",
+          "kind": 3,
+          "detail": "(List<T>, List<T>) -> List<T>"
+        },
+        {
+          "label": "list_get",
+          "kind": 3,
+          "detail": "(List<T>, I64) -> Outcome<T>"
+        },
+        {
+          "label": "artifact_text",
+          "kind": 3,
+          "detail": "(Artifact<Text>) -> Text"
+        },
+        {
+          "label": "read_text",
+          "kind": 3,
+          "detail": "(Text) -> Outcome<Text>"
+        },
+        {
+          "label": "state_get",
+          "kind": 3,
+          "detail": "(Text) -> Outcome<Text>"
+        },
+        {
+          "label": "state_version",
+          "kind": 3,
+          "detail": "(Text) -> I64"
+        },
+        {
+          "label": "state_put",
+          "kind": 3,
+          "detail": "(Text, Text, I64) -> I64"
+        },
+        {
+          "label": "spawn_derive",
+          "kind": 3,
+          "detail": "(Artifact<Text>) -> Child<Artifact<Text>>"
+        },
+        {
+          "label": "await_derive",
+          "kind": 3,
+          "detail": "(Child<Artifact<Text>>) -> Outcome<Artifact<Text>>"
+        },
+        {
+          "label": "cancel_child",
+          "kind": 3,
+          "detail": "(Child<Artifact<Text>>) -> Unit"
+        },
+        {
+          "label": "mailbox_version",
+          "kind": 3,
+          "detail": "(Text) -> I64"
+        },
+        {
+          "label": "mailbox_send",
+          "kind": 3,
+          "detail": "(Text, Text, Artifact<Text>, I64) -> I64"
+        },
+        {
+          "label": "mailbox_receive",
+          "kind": 3,
+          "detail": "(Text, I64) -> Outcome<Artifact<Text>>"
+        }
+      ]
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/edit.prm",
+      "version": 2,
+      "diagnostics": [
+        {
+          "range": {
+            "start": {
+              "line": 0,
+              "character": 156
+            },
+            "end": {
+              "line": 0,
+              "character": 161
+            }
+          },
+          "severity": 1,
+          "code": "E_TYPE",
+          "source": "primordial",
+          "message": "Expected I64, received Text",
+          "data": {
+            "schema": "primordial-diagnostic-1",
+            "code": "E_TYPE",
+            "message": "Expected I64, received Text",
+            "severity": "error",
+            "line": 1,
+            "column": 155,
+            "module": "edit",
+            "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/edit.prm",
+            "span": {
+              "start": {
+                "line": 1,
+                "column": 155,
+                "offset": 154
+              },
+              "end": {
+                "line": 1,
+                "column": 160,
+                "offset": 159
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/edit.prm",
+      "version": 3,
+      "diagnostics": []
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+      "contents": {
+        "kind": "plaintext",
+        "value": "I64"
+      },
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 149
+        },
+        "end": {
+          "line": 0,
+          "character": 155
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/edit.prm",
+      "diagnostics": []
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "error": {
+      "code": -32601,
+      "message": "(-32601, 'Method not found')"
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 999,
+    "result": null
+  }
+]

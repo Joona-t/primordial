@@ -1,0 +1,81 @@
+[
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "capabilities": {
+        "positionEncoding": "utf-16",
+        "textDocumentSync": {
+          "openClose": true,
+          "change": 2
+        },
+        "hoverProvider": true,
+        "completionProvider": {},
+        "definitionProvider": true,
+        "documentFormattingProvider": true
+      },
+      "serverInfo": {
+        "name": "primordial",
+        "version": "1"
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures/unicode.prm",
+      "version": 1,
+      "diagnostics": []
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "window/logMessage",
+    "params": {
+      "type": 1,
+      "message": "textDocument/didChange: Position splits a UTF-16 surrogate pair"
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "error": {
+      "code": -32602,
+      "message": "Position splits a UTF-16 surrogate pair"
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "window/logMessage",
+    "params": {
+      "type": 1,
+      "message": "textDocument/didChange: Document version must increase"
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+      "contents": {
+        "kind": "plaintext",
+        "value": "I64"
+      },
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 61
+        },
+        "end": {
+          "line": 0,
+          "character": 69
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 999,
+    "result": null
+  }
+]

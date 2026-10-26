@@ -81,3 +81,18 @@ The binary IR removes names and source-syntax choices after checking. Both Pytho
 and Rust independently recheck types, operand lifetimes, effects and instruction
 shape. Differential mutation tests can detect disagreements but cannot constitute
 a proof of either verifier's correctness. Keep this distinction in the handoff.
+
+## Full-roadmap execution investigation (2026-10-26)
+
+Two read-only investigation lanes confirmed the finite Step IR cannot represent general
+functions and dynamic effect replay safely. Preserve legacy semantics independently of
+package versions; add structural types and AST/HIR, pure functions with explicit public
+types, exact records/tagged unions, exhaustive match, checked I64, lists/generics/modules.
+Pin complete module closure and inputs on durable runs. Native AOT via safe generated Rust
+is a viable initial backend; native execution must use runtime inputs and cannot spawn
+Python. Effect broker parity and compiler/kernel correspondence need separate evidence.
+Lean toolchain is absent; executable proof setup is required. Local Claude --bare selects
+API authentication, so subscription tests must use bounded safe-mode/no-tools CLI with
+API-key environment removed, synthetic inputs, and normal approvals. Existing license is
+absent; prepare a concrete owner choice before public distribution. Full scope remains
+in the mission inventory/contracts, including evidence gates not yet satisfiable.

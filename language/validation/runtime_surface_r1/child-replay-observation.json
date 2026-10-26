@@ -1,0 +1,54 @@
+{
+  "full": [
+    0,
+    {
+      "status": "complete",
+      "run_id": "audit",
+      "result": {
+        "$type": "Outcome<Artifact<Text>>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$opaque": "Artifact<Text>",
+            "id": "sha256:bc3a9372f6dd88b15acfb27bd3e9038ea450dbf187e64672fe155580f5c69c0f"
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    }
+  ],
+  "fresh_narrowed": [
+    0,
+    {
+      "status": "complete",
+      "run_id": "audit",
+      "result": {
+        "$type": "Outcome<Artifact<Text>>",
+        "tag": "Err",
+        "values": [
+          "E_PERMISSION"
+        ]
+      },
+      "semantics": "primordial-general-1"
+    }
+  ],
+  "replay_narrowed": [
+    0,
+    {
+      "status": "complete",
+      "run_id": "audit",
+      "result": {
+        "$type": "Outcome<Artifact<Text>>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$opaque": "Artifact<Text>",
+            "id": "sha256:bc3a9372f6dd88b15acfb27bd3e9038ea450dbf187e64672fe155580f5c69c0f"
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    }
+  ],
+  "expected": "Replay cannot expose previous Ok after child model.call authority is removed."
+}

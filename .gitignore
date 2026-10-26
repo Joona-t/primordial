@@ -9,3 +9,23 @@ out/
 GPD/state.json.bak
 language/out/
 language/*.sqlite*
+
+# Local orchestration state (not language source)
+.zenith-data/
+.codex/
+.agents/
+# Runtime-created workspace pointers
+.claude/
+/AGENTS.md
+
+# Reproducible validator scratch inputs and local stores (reports/scripts retained)
+language/validation/**/*.sqlite*
+language/validation/**/*.prm
+language/validation/**/fixtures/
+
+# Regenerable synchronization markers and oversized raw-wire payloads stay local
+language/validation/**/cas-gates/
+language/validation/**/read-gates/
+language/reports/**/invalid-text-size-input.bin
+language/validation/**/atomic-size-input.bin
+language/validation/**/payload-size-input.bin

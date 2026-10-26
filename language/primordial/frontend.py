@@ -24,8 +24,8 @@ class Diagnostic(Exception):
         self.code, self.message, self.line, self.column = code, message, line, column
 
     def as_dict(self):
-        return {"code": self.code, "message": self.message,
-                "line": self.line, "column": self.column}
+        from .diagnostics import diagnostic_dict
+        return diagnostic_dict(self)
 
 
 @dataclass(frozen=True)

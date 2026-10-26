@@ -1,0 +1,1268 @@
+[
+  {
+    "label": "fmt_exact_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "fmt_exact_source",
+    "actual": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 >(n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "expected": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T > (x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 > (n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "passed": false
+  },
+  {
+    "label": "fmt_no_write",
+    "actual": "# heading \ud83d\udf03\nmodule main;record Box<T>{value:T}fn id<T>(x:T)->T{return x;}task main()->I64 effects[]{let text=\"#\ud83c\udf0b\\n\\\"\";# preserve  \nlet box:Box<I64> =Box<I64>{value:5};return if true {let n=box.value;return id<I64>(n);}else{return text_len(text);};}",
+    "expected": "# heading \ud83d\udf03\nmodule main;record Box<T>{value:T}fn id<T>(x:T)->T{return x;}task main()->I64 effects[]{let text=\"#\ud83c\udf0b\\n\\\"\";# preserve  \nlet box:Box<I64> =Box<I64>{value:5};return if true {let n=box.value;return id<I64>(n);}else{return text_len(text);};}",
+    "passed": true
+  },
+  {
+    "label": "fmt_before_run_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "fmt_before_value",
+    "actual": 5,
+    "expected": 5,
+    "passed": true
+  },
+  {
+    "label": "fmt_check_dirty_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "fmt_dirty_code",
+    "actual": "E_FORMAT",
+    "expected": "E_FORMAT",
+    "passed": true
+  },
+  {
+    "label": "fmt_stdout_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "fmt_raw_stdout",
+    "actual": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 >(n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "expected": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T > (x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 > (n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "passed": false
+  },
+  {
+    "label": "fmt_write_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "fmt_written",
+    "actual": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 >(n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "expected": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T > (x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 > (n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "passed": false
+  },
+  {
+    "label": "fmt_twice_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "fmt_idempotent",
+    "actual": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 >(n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "expected": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T > (x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 > (n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "passed": false
+  },
+  {
+    "label": "fmt_unchanged",
+    "actual": false,
+    "expected": false,
+    "passed": true
+  },
+  {
+    "label": "fmt_clean_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "fmt_after_run_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "fmt_after_value",
+    "actual": 5,
+    "expected": 5,
+    "passed": true
+  },
+  {
+    "label": "negative_before_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "negative_before",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "negative_format_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "negative_canonical",
+    "actual": "module negative;\ntask main() -> I64 effects [] {\n    return - 19 / - 6;\n}\n",
+    "expected": "module negative;\ntask main() -> I64 effects [] {\n    return - 19 / - 6;\n}\n",
+    "passed": true
+  },
+  {
+    "label": "negative_twice_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "negative_again",
+    "actual": "module negative;\ntask main() -> I64 effects [] {\n    return - 19 / - 6;\n}\n",
+    "expected": "module negative;\ntask main() -> I64 effects [] {\n    return - 19 / - 6;\n}\n",
+    "passed": true
+  },
+  {
+    "label": "negative_after_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "negative_after",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "emptygeneric_before_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "emptygeneric_before",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "emptygeneric_format_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "emptygeneric_canonical",
+    "actual": "module emptygeneric;\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    return list_len < I64 >(xs);\n}\n",
+    "expected": "module emptygeneric;\ntask main() -> I64 effects [] {\n    let xs: List < I64 >= [];\n    return list_len < I64 > (xs);\n}\n",
+    "passed": false
+  },
+  {
+    "label": "emptygeneric_twice_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "emptygeneric_again",
+    "actual": "module emptygeneric;\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    return list_len < I64 >(xs);\n}\n",
+    "expected": "module emptygeneric;\ntask main() -> I64 effects [] {\n    let xs: List < I64 >= [];\n    return list_len < I64 > (xs);\n}\n",
+    "passed": false
+  },
+  {
+    "label": "emptygeneric_after_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "emptygeneric_after",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "durable_before_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "durable_before",
+    "actual": 7,
+    "expected": 7,
+    "passed": true
+  },
+  {
+    "label": "durable_fmt_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "durable_after_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "durable_source_changed",
+    "actual": "E_RUN_MISMATCH",
+    "expected": "E_RUN_MISMATCH",
+    "passed": true
+  },
+  {
+    "label": "badwrite_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "badwrite_code",
+    "actual": "E_TYPE",
+    "expected": "E_TYPE",
+    "passed": true
+  },
+  {
+    "label": "badwrite_preserved",
+    "actual": "module badwrite;task main()->I64 effects[]{return \"bad\";}",
+    "expected": "module badwrite;task main()->I64 effects[]{return \"bad\";}",
+    "passed": true
+  },
+  {
+    "label": "diag_type_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "type_schema",
+    "actual": "primordial-diagnostic-1",
+    "expected": "primordial-diagnostic-1",
+    "passed": true
+  },
+  {
+    "label": "type_code",
+    "actual": "E_TYPE",
+    "expected": "E_TYPE",
+    "passed": true
+  },
+  {
+    "label": "type_severity",
+    "actual": "error",
+    "expected": "error",
+    "passed": true
+  },
+  {
+    "label": "type_module",
+    "actual": "diag",
+    "expected": "diag",
+    "passed": true
+  },
+  {
+    "label": "type_source",
+    "actual": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_type.prm",
+    "expected": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_type.prm",
+    "passed": true
+  },
+  {
+    "label": "type_span",
+    "actual": {
+      "start": {
+        "line": 1,
+        "column": 95,
+        "offset": 94
+      },
+      "end": {
+        "line": 1,
+        "column": 100,
+        "offset": 99
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 1,
+        "column": 95,
+        "offset": 94
+      },
+      "end": {
+        "line": 1,
+        "column": 100,
+        "offset": 99
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "type_lsp_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "type_lsp_code",
+    "actual": "E_TYPE",
+    "expected": "E_TYPE",
+    "passed": true
+  },
+  {
+    "label": "type_utf16_range",
+    "actual": {
+      "start": {
+        "line": 0,
+        "character": 96
+      },
+      "end": {
+        "line": 0,
+        "character": 101
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 0,
+        "character": 96
+      },
+      "end": {
+        "line": 0,
+        "character": 101
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "type_cli_lsp_schema_correspondence",
+    "actual": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_TYPE",
+      "message": "Expected I64, received Text",
+      "severity": "error",
+      "line": 1,
+      "column": 95,
+      "module": "diag",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_type.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 95,
+          "offset": 94
+        },
+        "end": {
+          "line": 1,
+          "column": 100,
+          "offset": 99
+        }
+      }
+    },
+    "expected": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_TYPE",
+      "message": "Expected I64, received Text",
+      "severity": "error",
+      "line": 1,
+      "column": 95,
+      "module": "diag",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_type.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 95,
+          "offset": 94
+        },
+        "end": {
+          "line": 1,
+          "column": 100,
+          "offset": 99
+        }
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "diag_unbound_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "unbound_schema",
+    "actual": "primordial-diagnostic-1",
+    "expected": "primordial-diagnostic-1",
+    "passed": true
+  },
+  {
+    "label": "unbound_code",
+    "actual": "E_UNBOUND",
+    "expected": "E_UNBOUND",
+    "passed": true
+  },
+  {
+    "label": "unbound_severity",
+    "actual": "error",
+    "expected": "error",
+    "passed": true
+  },
+  {
+    "label": "unbound_module",
+    "actual": "diag",
+    "expected": "diag",
+    "passed": true
+  },
+  {
+    "label": "unbound_source",
+    "actual": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_unbound.prm",
+    "expected": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_unbound.prm",
+    "passed": true
+  },
+  {
+    "label": "unbound_span",
+    "actual": {
+      "start": {
+        "line": 1,
+        "column": 90,
+        "offset": 89
+      },
+      "end": {
+        "line": 1,
+        "column": 97,
+        "offset": 96
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 1,
+        "column": 90,
+        "offset": 89
+      },
+      "end": {
+        "line": 1,
+        "column": 97,
+        "offset": 96
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "unbound_lsp_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "unbound_lsp_code",
+    "actual": "E_UNBOUND",
+    "expected": "E_UNBOUND",
+    "passed": true
+  },
+  {
+    "label": "unbound_utf16_range",
+    "actual": {
+      "start": {
+        "line": 0,
+        "character": 91
+      },
+      "end": {
+        "line": 0,
+        "character": 98
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 0,
+        "character": 91
+      },
+      "end": {
+        "line": 0,
+        "character": 98
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "unbound_cli_lsp_schema_correspondence",
+    "actual": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_UNBOUND",
+      "message": "Unknown binding missing",
+      "severity": "error",
+      "line": 1,
+      "column": 90,
+      "module": "diag",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_unbound.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 90,
+          "offset": 89
+        },
+        "end": {
+          "line": 1,
+          "column": 97,
+          "offset": 96
+        }
+      }
+    },
+    "expected": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_UNBOUND",
+      "message": "Unknown binding missing",
+      "severity": "error",
+      "line": 1,
+      "column": 90,
+      "module": "diag",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_unbound.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 90,
+          "offset": 89
+        },
+        "end": {
+          "line": 1,
+          "column": 97,
+          "offset": 96
+        }
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "diag_syntax_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "syntax_schema",
+    "actual": "primordial-diagnostic-1",
+    "expected": "primordial-diagnostic-1",
+    "passed": true
+  },
+  {
+    "label": "syntax_code",
+    "actual": "E_PARSE",
+    "expected": "E_PARSE",
+    "passed": true
+  },
+  {
+    "label": "syntax_severity",
+    "actual": "error",
+    "expected": "error",
+    "passed": true
+  },
+  {
+    "label": "syntax_module",
+    "actual": "diag",
+    "expected": "diag",
+    "passed": true
+  },
+  {
+    "label": "syntax_source",
+    "actual": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_syntax.prm",
+    "expected": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_syntax.prm",
+    "passed": true
+  },
+  {
+    "label": "syntax_span",
+    "actual": {
+      "start": {
+        "line": 1,
+        "column": 49,
+        "offset": 48
+      },
+      "end": {
+        "line": 1,
+        "column": 49,
+        "offset": 48
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 1,
+        "column": 49,
+        "offset": 48
+      },
+      "end": {
+        "line": 1,
+        "column": 49,
+        "offset": 48
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "syntax_lsp_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "syntax_lsp_code",
+    "actual": "E_PARSE",
+    "expected": "E_PARSE",
+    "passed": true
+  },
+  {
+    "label": "syntax_utf16_range",
+    "actual": {
+      "start": {
+        "line": 0,
+        "character": 48
+      },
+      "end": {
+        "line": 0,
+        "character": 48
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 0,
+        "character": 48
+      },
+      "end": {
+        "line": 0,
+        "character": 48
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "syntax_cli_lsp_schema_correspondence",
+    "actual": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_PARSE",
+      "message": "Expected ';', found ''",
+      "severity": "error",
+      "line": 1,
+      "column": 49,
+      "module": "diag",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_syntax.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+        },
+        "end": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+        }
+      }
+    },
+    "expected": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_PARSE",
+      "message": "Expected ';', found ''",
+      "severity": "error",
+      "line": 1,
+      "column": 49,
+      "module": "diag",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_syntax.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+        },
+        "end": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+        }
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "diag_effect_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "effect_schema",
+    "actual": "primordial-diagnostic-1",
+    "expected": "primordial-diagnostic-1",
+    "passed": true
+  },
+  {
+    "label": "effect_code",
+    "actual": "E_EFFECT_MISSING",
+    "expected": "E_EFFECT_MISSING",
+    "passed": true
+  },
+  {
+    "label": "effect_severity",
+    "actual": "error",
+    "expected": "error",
+    "passed": true
+  },
+  {
+    "label": "effect_module",
+    "actual": "diag",
+    "expected": "diag",
+    "passed": true
+  },
+  {
+    "label": "effect_source",
+    "actual": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_effect.prm",
+    "expected": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_effect.prm",
+    "passed": true
+  },
+  {
+    "label": "effect_span",
+    "actual": {
+      "start": {
+        "line": 1,
+        "column": 58,
+        "offset": 57
+      },
+      "end": {
+        "line": 1,
+        "column": 66,
+        "offset": 65
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 1,
+        "column": 58,
+        "offset": 57
+      },
+      "end": {
+        "line": 1,
+        "column": 66,
+        "offset": 65
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "effect_lsp_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "effect_lsp_code",
+    "actual": "E_EFFECT_MISSING",
+    "expected": "E_EFFECT_MISSING",
+    "passed": true
+  },
+  {
+    "label": "effect_utf16_range",
+    "actual": {
+      "start": {
+        "line": 0,
+        "character": 57
+      },
+      "end": {
+        "line": 0,
+        "character": 65
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 0,
+        "character": 57
+      },
+      "end": {
+        "line": 0,
+        "character": 65
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "effect_cli_lsp_schema_correspondence",
+    "actual": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_EFFECT_MISSING",
+      "message": "Declare effects: store.write",
+      "severity": "error",
+      "line": 1,
+      "column": 58,
+      "module": "diag",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_effect.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 58,
+          "offset": 57
+        },
+        "end": {
+          "line": 1,
+          "column": 66,
+          "offset": 65
+        }
+      }
+    },
+    "expected": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_EFFECT_MISSING",
+      "message": "Declare effects: store.write",
+      "severity": "error",
+      "line": 1,
+      "column": 58,
+      "module": "diag",
+      "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_effect.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 58,
+          "offset": 57
+        },
+        "end": {
+          "line": 1,
+          "column": 66,
+          "offset": 65
+        }
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "diag_divide_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "divide_schema",
+    "actual": "primordial-diagnostic-1",
+    "expected": "primordial-diagnostic-1",
+    "passed": true
+  },
+  {
+    "label": "divide_code",
+    "actual": "E_DIV_ZERO",
+    "expected": "E_DIV_ZERO",
+    "passed": true
+  },
+  {
+    "label": "divide_severity",
+    "actual": "error",
+    "expected": "error",
+    "passed": true
+  },
+  {
+    "label": "divide_module",
+    "actual": "diag",
+    "expected": "diag",
+    "passed": true
+  },
+  {
+    "label": "divide_source",
+    "actual": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_divide.prm",
+    "expected": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_divide.prm",
+    "passed": true
+  },
+  {
+    "label": "divide_span",
+    "actual": {
+      "start": {
+        "line": 1,
+        "column": 58,
+        "offset": 57
+      },
+      "end": {
+        "line": 1,
+        "column": 59,
+        "offset": 58
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 1,
+        "column": 58,
+        "offset": 57
+      },
+      "end": {
+        "line": 1,
+        "column": 59,
+        "offset": 58
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "divide_lsp_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "divide_lsp_does_not_execute",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "diag_overflow_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "overflow_schema",
+    "actual": "primordial-diagnostic-1",
+    "expected": "primordial-diagnostic-1",
+    "passed": true
+  },
+  {
+    "label": "overflow_code",
+    "actual": "E_OVERFLOW",
+    "expected": "E_OVERFLOW",
+    "passed": true
+  },
+  {
+    "label": "overflow_severity",
+    "actual": "error",
+    "expected": "error",
+    "passed": true
+  },
+  {
+    "label": "overflow_module",
+    "actual": "diag",
+    "expected": "diag",
+    "passed": true
+  },
+  {
+    "label": "overflow_source",
+    "actual": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_overflow.prm",
+    "expected": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/diag_overflow.prm",
+    "passed": true
+  },
+  {
+    "label": "overflow_span",
+    "actual": {
+      "start": {
+        "line": 1,
+        "column": 66,
+        "offset": 65
+      },
+      "end": {
+        "line": 1,
+        "column": 67,
+        "offset": 66
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 1,
+        "column": 66,
+        "offset": 65
+      },
+      "end": {
+        "line": 1,
+        "column": 67,
+        "offset": 66
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "overflow_lsp_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "overflow_lsp_does_not_execute",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "encoding_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "encoding_code",
+    "actual": "E_ENCODING",
+    "expected": "E_ENCODING",
+    "passed": true
+  },
+  {
+    "label": "encoding_null_span",
+    "actual": null,
+    "expected": null,
+    "passed": true
+  },
+  {
+    "label": "permission_exit",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "permission_code",
+    "actual": "E_PERMISSION",
+    "expected": "E_PERMISSION",
+    "passed": true
+  },
+  {
+    "label": "permission_null_span",
+    "actual": null,
+    "expected": null,
+    "passed": true
+  },
+  {
+    "label": "permission_no_store",
+    "actual": false,
+    "expected": false,
+    "passed": true
+  },
+  {
+    "label": "permission_lsp_no_execution",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "lifecycle_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "lifecycle_no_stderr",
+    "actual": "",
+    "expected": "",
+    "passed": true
+  },
+  {
+    "label": "encoding_capability",
+    "actual": "utf-16",
+    "expected": "utf-16",
+    "passed": true
+  },
+  {
+    "label": "hover_call_type",
+    "actual": "I64",
+    "expected": "I64",
+    "passed": true
+  },
+  {
+    "label": "hover_local_type",
+    "actual": "I64",
+    "expected": "I64",
+    "passed": true
+  },
+  {
+    "label": "lexical_definition",
+    "actual": {
+      "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/edit.prm",
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 64
+        },
+        "end": {
+          "line": 0,
+          "character": 65
+        }
+      }
+    },
+    "expected": {
+      "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/edit.prm",
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 64
+        },
+        "end": {
+          "line": 0,
+          "character": 65
+        }
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "completion_symbols",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "diagnostic_clearing",
+    "actual": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "expected": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "passed": true
+  },
+  {
+    "label": "hover_after_edit",
+    "actual": "I64",
+    "expected": "I64",
+    "passed": true
+  },
+  {
+    "label": "unsupported_code",
+    "actual": -32601,
+    "expected": -32601,
+    "passed": true
+  },
+  {
+    "label": "shutdown_null",
+    "actual": null,
+    "expected": null,
+    "passed": true
+  },
+  {
+    "label": "overlay_not_written",
+    "actual": "module edit; fn choose(v:I64)->I64 {let x=v;return if true {let x=13;return x;} else {return x;};} task main()->I64 effects[]{let text=\"\ud83d\udf03\ud83c\udf0b\";return choose(text_len(text));}",
+    "expected": "module edit; fn choose(v:I64)->I64 {let x=v;return if true {let x=13;return x;} else {return x;};} task main()->I64 effects[]{let text=\"\ud83d\udf03\ud83c\udf0b\";return choose(text_len(text));}",
+    "passed": true
+  },
+  {
+    "label": "lsp_format_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "lsp_format_text",
+    "actual": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 >(n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "expected": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T > (x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 > (n);\n    } else {\n        return text_len(text);\n    };\n}\n",
+    "passed": false
+  },
+  {
+    "label": "imports_exit",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "import_error_uri",
+    "actual": [
+      "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/maths.prm"
+    ],
+    "expected": [
+      "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/maths.prm"
+    ],
+    "passed": true
+  },
+  {
+    "label": "import_error_code",
+    "actual": "E_TYPE",
+    "expected": "E_TYPE",
+    "passed": true
+  },
+  {
+    "label": "import_error_module",
+    "actual": "maths",
+    "expected": "maths",
+    "passed": true
+  },
+  {
+    "label": "invalid_closure_no_hover",
+    "actual": null,
+    "expected": null,
+    "passed": true
+  },
+  {
+    "label": "close_restores_help",
+    "actual": "I64",
+    "expected": "I64",
+    "passed": true
+  },
+  {
+    "label": "close_restores_clean",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "import_overlay_no_write",
+    "actual": "module maths;fn f()->I64{return 9;}",
+    "expected": "module maths;fn f()->I64{return 9;}",
+    "passed": true
+  },
+  {
+    "label": "closed_import_anchor",
+    "actual": {
+      "start": {
+        "line": 0,
+        "character": 0
+      },
+      "end": {
+        "line": 0,
+        "character": 0
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 0,
+        "character": 0
+      },
+      "end": {
+        "line": 0,
+        "character": 0
+      }
+    },
+    "passed": true
+  },
+  {
+    "label": "closed_import_data_source",
+    "actual": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/maths.prm",
+    "expected": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/maths.prm",
+    "passed": true
+  },
+  {
+    "label": "closed_import_true_span",
+    "actual": {
+      "start": {
+        "line": 1,
+        "column": 25,
+        "offset": 24
+      },
+      "end": {
+        "line": 1,
+        "column": 26,
+        "offset": 25
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 1,
+        "column": 33,
+        "offset": 32
+      },
+      "end": {
+        "line": 1,
+        "column": 36,
+        "offset": 35
+      }
+    },
+    "passed": false
+  }
+]

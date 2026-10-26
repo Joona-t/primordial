@@ -1,0 +1,32 @@
+[
+  {
+    "id": "VAL-F-FORMAT",
+    "text": "# VAL-F-FORMAT: Canonical formatter\n\nSurface: CLI.\nNeeds: VAL-B-MODULES.\nBehavior: Single canonical formatting is idempotent and preserves semantics/comments; malformed input yields checker diagnostics.\nEvidence: Formatting corpus twice, check/evaluate before-after and errors; exact output fixtures.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n",
+    "sha256": "1fd7add6a422f1e54c38dd49cdbe80e90a7bb3a6da5bffddb38e589d90c6c039",
+    "same": true
+  },
+  {
+    "id": "VAL-F-LSP",
+    "text": "# VAL-F-LSP: Real stdio language tooling\n\nSurface: protocol.\nNeeds: VAL-F-FORMAT.\nBehavior: LSP initialization/open/change/close diagnostics and source-position help use the actual parser/typechecker with correct framing and Unicode position handling.\nEvidence: Raw JSON-RPC subprocess session with changed document errors cleared, source-span and malformed protocol tests.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nSupported operations: initialize/initialized, textDocument/didOpen,didChange,didClose, hover, publishDiagnostics, shutdown/exit. Unsupported requests return protocol errors. UTF-16 client positions map to source spans; see surface catalog.\n",
+    "sha256": "6db063698ce0047270b55f09b31b1b9608fb33f916c3535e325369e9bab0a8e1",
+    "same": true
+  },
+  {
+    "id": "VAL-F-DIAGNOSTICS",
+    "text": "# VAL-F-DIAGNOSTICS: Stable diagnostic API\n\nSurface: CLI/LSP.\nNeeds: VAL-B-SEMANTICS.\nBehavior: Documented codes/schema/version and source spans are stable across supported syntax/type/effect/runtime errors, structured CLI and LSP views map coherently.\nEvidence: Independent malformed/Unicode source, type/authority/runtime fixtures; field/code assertions and CLI/LSP correspondence.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n",
+    "sha256": "62ad6471e9e62014eeb4fdfc2fc0b7087ad1472dafc5bdc4f086403221ea5ea4",
+    "same": true
+  },
+  {
+    "id": "VAL-B-MODULES",
+    "text": "# VAL-B-MODULES: Closed and pinned modules\n\nSurface: CLI.\nNeeds: none.\nBehavior: Logical modules resolve under host package root with deterministic exports; missing/cyclic/escaping imports reject and imported edits invalidate replay/build identity.\nEvidence: Temporary multi-module fixture including symlink escape and changed import on resume; exact content hashes.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n",
+    "sha256": "6c2a74a1645c3a0b1da173ab9a8ad5b69342867cc7591b3ca38d3cd74762bd43",
+    "same": true
+  },
+  {
+    "id": "VAL-B-SEMANTICS",
+    "text": "# VAL-B-SEMANTICS: Versioned evaluation and typing rules\n\nSurface: specification/CLI.\nNeeds: none.\nBehavior: Before implementation, publish evaluation order, value and type rules, errors, recursion/budgets and explicit Outcome success/failure elimination; unchecked outcome consumption rejects.\nEvidence: Versioned rules and independent golden cases including short circuit, checked I64 limits/negative division, lexical scope and Outcome branches; semantics maps to implementation. See ops/surface-catalog.md.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n",
+    "sha256": "d82c6c5e3a62bb5507eb8565ffcf7b474ba6e544a027eec5ae550f2650e343e7",
+    "same": true
+  }
+]

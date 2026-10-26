@@ -1,0 +1,634 @@
+"""Versioned durable host for the general language; schema2 is separate from v0.1."""
+from contextlib import contextmanager
+from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import threading
+from .frontend import Diagnostic
+from .runtime import Store, canonical, digest, validate_text, REF
+from .capabilities import Capabilities
+from .concurrency import Budget, Cancellation, TaskGroup
+from .providers import OfflineProvider, ProviderResult
+from .mailbox import Mailboxes
+
+SEMANTICS = "primordial-general-1"
+SCHEMA_VERSION = 2
+
+# Signature text is the single public runtime manifest. The general checker imports
+# this manifest through runtime_intrinsics(); the host still checks independently.
+SIGNATURES = {
+    "remember": (("Text",), "Artifact<Text>", {"store.write"}),
+    "artifact_text": (("Artifact<Text>",), "Text", {"store.read"}),
+    "derive": (("Artifact<Text>",), "Artifact<Text>", {"store.read", "store.write", "model.call"}),
+    "compact": (("Artifact<Text>",), "Recovery<Text>", {"store.read"}),
+    "recover": (("Recovery<Text>",), "Outcome<Artifact<Text>>", {"store.read"}),
+    "publish": (("Artifact<Text>",), "Receipt", {"store.read", "outbox.write"}),
+    "checkpoint": ((), "Unit", set()),
+    "read_text": (("Text",), "Outcome<Text>", {"file.read"}),
+    "state_get": (("Text",), "Outcome<Text>", {"state.read"}),
+    "state_version": (("Text",), "I64", {"state.read"}),
+    "state_put": (("Text", "Text", "I64"), "I64", {"state.write"}),
+    "spawn_derive": (("Artifact<Text>",), "Child<Artifact<Text>>", {"store.read", "store.write", "model.call", "task.spawn"}),
+    "await_derive": (("Child<Artifact<Text>>",), "Outcome<Artifact<Text>>", {"task.join"}),
+    "cancel_child": (("Child<Artifact<Text>>",), "Unit", {"task.cancel"}),
+    "mailbox_version": (("Text",), "I64", {"mailbox.read"}),
+    "mailbox_send": (("Text", "Text", "Artifact<Text>", "I64"), "I64", {"mailbox.send", "store.read"}),
+    "mailbox_receive": (("Text", "I64"), "Outcome<Artifact<Text>>", {"mailbox.receive", "store.read"}),
+}
+
+
+def runtime_intrinsics(registry=None):
+    from .general import Type, Intrinsic
+    def ty(s):
+        if "<" not in s:
+            return Type(s)
+        name, rest = s.split("<", 1)
+        return Type(name, (ty(rest[:-1]),))
+    result = {name: Intrinsic(name, tuple(ty(x) for x in params), ty(result), frozenset(effects))
+              for name, (params, result, effects) in SIGNATURES.items()}
+    if registry is not None: result.update(registry.intrinsics())
+    return result
+
+
+def opaque(kind, identifier):
+    return {"$opaque": kind, "id": identifier}
+
+
+def outcome(kind, ok, payload):
+    return {"$type": "Outcome<" + kind + ">", "tag": "Ok" if ok else "Err", "values": [payload]}
+
+
+def failure(kind, code):
+    return outcome(kind, False, code)
+
+
+def handle(value, kind):
+    if not isinstance(value, dict) or set(value) != {"$opaque", "id"} or value["$opaque"] != kind or not isinstance(value["id"], str):
+        raise Diagnostic("E_HOST_VALUE", "Malformed opaque " + kind)
+    return value["id"]
+
+
+class GeneralStore(Store):
+    def __init__(self, path):
+        path = Path(path)
+        fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
+        os.close(fd)
+        self.lock = threading.RLock()
+        self.db = sqlite3.connect(path, isolation_level=None, timeout=10, check_same_thread=False)
+        self.db.row_factory = sqlite3.Row
+        try:
+            self.db.execute("PRAGMA foreign_keys=ON")
+            self.db.execute("PRAGMA synchronous=FULL")
+            with self.transaction():
+                version = self.db.execute("PRAGMA user_version").fetchone()[0]
+                tables = self.db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+                if version != SCHEMA_VERSION and (version != 0 or tables):
+                    raise Diagnostic("E_STORE_SCHEMA", "General programs require a schema2 store; legacy stores are unchanged")
+                for ddl in (
+                    "CREATE TABLE IF NOT EXISTS artifacts (id TEXT PRIMARY KEY,body TEXT NOT NULL)",
+                    "CREATE TABLE IF NOT EXISTS g_runs (id TEXT PRIMARY KEY,identity TEXT NOT NULL,result TEXT)",
+                    "CREATE TABLE IF NOT EXISTS g_events (run TEXT REFERENCES g_runs(id),address TEXT,op TEXT NOT NULL,input_hash TEXT NOT NULL,result TEXT NOT NULL,PRIMARY KEY(run,address))",
+                    "CREATE TABLE IF NOT EXISTS g_intents (run TEXT REFERENCES g_runs(id),address TEXT,identity TEXT NOT NULL,PRIMARY KEY(run,address))",
+                    "CREATE TABLE IF NOT EXISTS g_provider_receipts (run TEXT,address TEXT,body TEXT NOT NULL,PRIMARY KEY(run,address))",
+                    "CREATE TABLE IF NOT EXISTS g_reconciliations (receipt_id TEXT PRIMARY KEY,run TEXT,address TEXT,evidence TEXT NOT NULL,UNIQUE(run,address))",
+                    "CREATE TABLE IF NOT EXISTS g_outbox (run TEXT,address TEXT,artifact TEXT REFERENCES artifacts(id),text TEXT NOT NULL,PRIMARY KEY(run,address))",
+                    "CREATE TABLE IF NOT EXISTS g_state (key TEXT PRIMARY KEY,value TEXT NOT NULL,version INTEGER NOT NULL)",
+                    "CREATE TABLE IF NOT EXISTS g_children (run TEXT,id TEXT,source TEXT NOT NULL,state TEXT NOT NULL,PRIMARY KEY(run,id))",
+                    "CREATE TABLE IF NOT EXISTS g_mailboxes (name TEXT PRIMARY KEY,capacity INTEGER NOT NULL,version INTEGER NOT NULL,next_sequence INTEGER NOT NULL)",
+                    "CREATE TABLE IF NOT EXISTS g_messages (mailbox TEXT REFERENCES g_mailboxes(name),message_id TEXT,sequence INTEGER NOT NULL,artifact TEXT REFERENCES artifacts(id),fingerprint TEXT NOT NULL,consumed INTEGER NOT NULL,PRIMARY KEY(mailbox,message_id),UNIQUE(mailbox,sequence))",
+                ):
+                    self.db.execute(ddl)
+                if version == 0:
+                    self.db.execute("PRAGMA user_version=2")
+        except BaseException:
+            self.db.close(); raise
+
+    @contextmanager
+    def transaction(self):
+        with self.lock:
+            with super().transaction():
+                yield
+
+
+class Pause(Exception):
+    pass
+
+
+class DurableHost:
+    def __init__(self, store, run_id, identity, capabilities, adapter=None, budget=None,
+                 cancellation=None, *, fault=None, child_grants=None, foreign_registry=None):
+        self.store, self.run_id, self.identity = store, run_id, identity
+        self.capabilities = capabilities
+        self.foreign_registry = foreign_registry
+        self.child_capabilities = capabilities.delegate(child_grants) if child_grants is not None else capabilities
+        self.adapter = adapter or OfflineProvider()
+        self.budget, self.cancellation = budget or Budget(), cancellation or Cancellation()
+        self.group = TaskGroup(self.budget, self.cancellation)
+        self.child_operations = {}
+        self.mailboxes = Mailboxes(store)
+        self.fault = fault or (lambda phase, address: None)
+        self.completed = 0
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", run_id):
+            raise Diagnostic("E_RUN_ID", "Invalid run identity")
+        with store.transaction():
+            row = store.db.execute("SELECT * FROM g_runs WHERE id=?", (run_id,)).fetchone()
+            encoded = canonical(identity)
+            if row and row["identity"] != encoded:
+                raise Diagnostic("E_RUN_MISMATCH", "Run source/modules/inputs/entry/semantics/adapter differ")
+            if not row:
+                store.db.execute("INSERT INTO g_runs VALUES (?,?,NULL)", (run_id, encoded))
+            # External call budget survives restarts; replayed completed calls cost no more.
+            previous = store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (run_id,)).fetchone()[0]
+            self.budget.calls = max(self.budget.calls, previous)
+            self.budget.output = max(self.budget.output, self._committed_output_bytes())
+
+    def _committed_output_bytes(self):
+        """Called inside the store transaction: all hosts see one durable total."""
+        total = 0
+        for old in self.store.db.execute("SELECT result FROM g_events WHERE run=? AND op='derive'", (self.run_id,)):
+            try:
+                ref = handle(json.loads(old[0]), "Artifact<Text>")
+                total += len(self.store.load(ref)["text"].encode("utf-8"))
+            except (ValueError, TypeError) as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
+        if self.foreign_registry is not None:
+            for old in self.store.db.execute("SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%'", (self.run_id,)):
+                try:
+                    self._validate_result(old["op"], json.loads(old["result"]))
+                    total += len(old["result"].encode("utf-8"))
+                except (ValueError, TypeError, KeyError) as exc:
+                    raise Diagnostic("E_JOURNAL", "Malformed foreign observation receipt") from exc
+        return total
+
+    def _admit(self, op, args, declared, capabilities=None):
+        if self.foreign_registry is not None and op in self.foreign_registry.endpoints:
+            endpoint = self.foreign_registry.endpoints[op]
+            endpoint.validate_args(args)
+            endpoint.admit(capabilities or self.capabilities, declared)
+            self.budget.check(self.cancellation)
+            return
+        if op not in SIGNATURES:
+            raise Diagnostic("E_INTRINSIC", "Host does not implement " + op)
+        params, _, effects = SIGNATURES[op]
+        if len(args) != len(params):
+            raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
+        for arg, kind in zip(args, params):
+            if kind == "Text":
+                validate_text(arg)
+            elif kind == "I64":
+                if type(arg) is not int or not -(2**63) <= arg < 2**63:
+                    raise Diagnostic("E_HOST_VALUE", "Expected I64")
+            else:
+                handle(arg, kind)
+        caps = capabilities or self.capabilities
+        for effect in effects:
+            resource = args[0] if effect.startswith(("file.", "state.", "mailbox.")) else "default"
+            caps.admit(effect, resource, declared)
+        self.budget.check(self.cancellation)
+
+    def _saved(self, address, op, args):
+        row = self.store.db.execute("SELECT * FROM g_events WHERE run=? AND address=?", (self.run_id, address)).fetchone()
+        if row:
+            if row["op"] != op or row["input_hash"] != digest(canonical(args)):
+                raise Diagnostic("E_EVENT_MISMATCH", "Dynamic event address reused with different operation/input")
+            try:
+                result = json.loads(row["result"])
+            except ValueError as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed general receipt") from exc
+            self._validate_result(op, result)
+            return True, result
+        return False, None
+
+    def _validate_refs(self, value):
+        if isinstance(value, dict):
+            if value.get("$opaque") == "Artifact<Text>":
+                self.store.load(handle(value, "Artifact<Text>"))
+            for item in value.values():
+                self._validate_refs(item)
+        elif isinstance(value, list):
+            for item in value:
+                self._validate_refs(item)
+
+    def _validate_result(self, op, result):
+        if self.foreign_registry is not None and op in self.foreign_registry.endpoints:
+            from .interop import validate_plain
+            validate_plain(result, self.foreign_registry.endpoints[op].result)
+            return
+        kind = SIGNATURES[op][1]
+        valid = True
+        if kind == "Text":
+            validate_text(result)
+        elif kind == "Unit":
+            valid = result is None
+        elif kind == "I64":
+            valid = type(result) is int and -(2**63) <= result < 2**63
+        elif kind.startswith("Outcome<"):
+            valid = (isinstance(result, dict) and set(result) == {"$type", "tag", "values"}
+                     and result["$type"] == kind and result["tag"] in {"Ok", "Err"}
+                     and isinstance(result["values"], list) and len(result["values"]) == 1)
+            if valid:
+                payload = result["values"][0]
+                if result["tag"] == "Err":
+                    valid = isinstance(payload, str)
+                elif kind == "Outcome<Text>":
+                    valid = isinstance(payload, str)
+                else:
+                    handle(payload, "Artifact<Text>")
+        else:
+            identifier = handle(result, kind)
+            if kind in {"Artifact<Text>", "Recovery<Text>"}:
+                valid = REF.fullmatch(identifier) is not None
+            elif kind == "Child<Artifact<Text>>":
+                valid = identifier.startswith(self.run_id + ":")
+        if not valid:
+            raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+        self._validate_refs(result)
+
+    def _save(self, address, op, args, result):
+        self._validate_result(op, result)
+        self.store.db.execute("INSERT INTO g_events VALUES (?,?,?,?,?)", (self.run_id, address, op, digest(canonical(args)), canonical(result)))
+        self.fault("before_commit", address)
+
+    def __call__(self, op, args, address, declared_effects):
+        if not isinstance(address, str) or not 1 <= len(address) <= 8192:
+            raise Diagnostic("E_EVENT_ADDRESS", "Invalid dynamic event address")
+        self._admit(op, args, declared_effects)
+        if op != "recover":
+            with self.store.transaction():
+                self._validate_refs(args)
+        if self.foreign_registry is not None and op in self.foreign_registry.endpoints:
+            return self._foreign(op, args, address, declared_effects)
+        if op == "derive":
+            return self._derive(args[0], address, declared_effects, self.cancellation)
+        if op == "spawn_derive":
+            return self._spawn(args[0], address, declared_effects)
+        if op in {"await_derive", "cancel_child"}:
+            return self._child(op, args, address)
+        with self.store.transaction():
+            saved, result = self._saved(address, op, args)
+            if saved:
+                return result
+            result = self._local(op, args, address, declared_effects)
+            self._save(address, op, args, result)
+        self.completed += 1
+        self.fault("after_commit", address)
+        if op == "checkpoint":
+            raise Pause()
+        return result
+
+    def _foreign(self, op, args, address, declared):
+        endpoint = self.foreign_registry.endpoints[op]
+        endpoint.verify_files()
+        with self.store.transaction():
+            saved, result = self._saved(address, op, args)
+            if saved: return result
+            if self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address=?", (self.run_id,address)).fetchone():
+                raise Diagnostic("E_EFFECT_UNCERTAIN", "Foreign intent has no receipt; no automatic retry")
+            reserved = self.store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (self.run_id,)).fetchone()[0]
+            if reserved >= self.budget.max_calls:
+                raise Diagnostic("E_BUDGET", "Durable external-call budget exhausted")
+            self.budget.charge_call(self.cancellation)
+            intent = {"kind":"foreign", "operation":op, "run_id":self.run_id,
+                      "program":self.identity, "address":address, "endpoint":endpoint.descriptor,
+                      "input_hash":digest(canonical(args)),
+                      "idempotency_key":digest(canonical([self.run_id,address,self.identity]))}
+            self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id,address,canonical(intent)))
+        self.fault("after_intent", address)
+        try:
+            result = endpoint.invoke(args, cancellation=self.cancellation, budget=self.budget)
+            self.fault("after_response", address)
+            with self.store.transaction():
+                saved, _ = self._saved(address, op, args)
+                if saved: raise Diagnostic("E_RECONCILE_CONFLICT", "Foreign event was already completed")
+                size = len(canonical(result).encode("utf-8"))
+                if self._committed_output_bytes() + size > self.budget.max_output:
+                    raise Diagnostic("E_BUDGET", "Durable output budget exhausted")
+                self.budget.charge_output(size, self.cancellation)
+                self._save(address,op,args,result)
+                receipt = {"kind":"foreign-observation", "operation":op,
+                           "registry":self.foreign_registry.identity, "value_hash":digest(canonical(result)),
+                           "verified_provenance":False, "opaque_external_effects":True}
+                self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id,address,canonical(receipt)))
+        except Exception as exc:
+            raise Diagnostic("E_EFFECT_UNCERTAIN", "Foreign invocation lacks a committed valid observation; intent retained") from exc
+        self.fault("after_commit", address)
+        return result
+
+    def _derive(self, artifact, address, declared, cancellation, *, child=False):
+        caps = self.child_capabilities if child else self.capabilities
+        self._admit("derive", [artifact], declared, caps)
+        with self.store.transaction():
+            saved, result = self._saved(address, "derive", [artifact])
+            if saved:
+                return result
+            old = self.store.db.execute("SELECT identity FROM g_intents WHERE run=? AND address=?", (self.run_id, address)).fetchone()
+            if old:
+                raise Diagnostic("E_EFFECT_UNCERTAIN", "External intent has no receipt; no automatic retry")
+            source = self.store.load(handle(artifact, "Artifact<Text>"))
+            # BEGIN IMMEDIATE serializes this admission and the reservation across
+            # independent processes. A startup snapshot/local lock is not sufficient.
+            reserved = self.store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (self.run_id,)).fetchone()[0]
+            if reserved >= self.budget.max_calls:
+                raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+            self.budget.charge_call(cancellation)
+            intent = {"run_id": self.run_id, "program": self.identity, "address": address,
+                      "adapter": self.adapter.identity, "input_hash": digest(canonical([artifact])),
+                      "source": artifact["id"], "idempotency_key": digest(canonical([self.run_id, address, self.identity]))}
+            self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, canonical(intent)))
+        self.fault("after_intent", address)
+        try:
+            response = self.adapter.derive(source["text"], cancellation=cancellation, budget=self.budget)
+            if not isinstance(response, ProviderResult):
+                raise Diagnostic("E_PROVIDER_RESULT", "Adapter must return ProviderResult")
+            validate_text(response.text)
+            self.fault("after_response", address)
+        except Exception as exc:
+            raise Diagnostic("E_EFFECT_UNCERTAIN", "External call lacks a committed valid receipt; intent retained") from exc
+        try:
+            with self.store.transaction():
+                # A concurrent explicit reconciliation must not overwrite the observation.
+                saved, existing = self._saved(address, "derive", [artifact])
+                if saved:
+                    raise Diagnostic("E_RECONCILE_CONFLICT", "Intent was reconciled while provider was running")
+                output_size = len(response.text.encode("utf-8"))
+                if self._committed_output_bytes() + output_size > self.budget.max_output:
+                    raise Diagnostic("E_BUDGET", "Durable run output budget exhausted")
+                self.budget.charge_output(output_size, cancellation)
+                ref = self.store.put(response.text, [artifact["id"]])
+                result = opaque("Artifact<Text>", ref)
+                self._save(address, "derive", [artifact], result)
+                self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(response.receipt)))
+        except Exception as exc:
+            if isinstance(exc, Diagnostic) and exc.code == "E_RECONCILE_CONFLICT":
+                raise
+            # The external invocation already happened. Failed output admission or
+            # receipt persistence must retain its original uncertain intent.
+            raise Diagnostic("E_EFFECT_UNCERTAIN", "External response could not be committed within host limits") from exc
+        self.fault("after_commit", address)
+        return result
+
+    def _spawn(self, artifact, address, declared):
+        identifier = self.run_id + ":" + digest(address)
+        with self.store.transaction():
+            saved, result = self._saved(address, "spawn_derive", [artifact])
+            self.store.load(handle(artifact, "Artifact<Text>"))
+            if not saved:
+                result = opaque("Child<Artifact<Text>>", identifier)
+                self.store.db.execute("INSERT INTO g_children VALUES (?,?,?,'active')", (self.run_id, identifier, artifact["id"]))
+                self._save(address, "spawn_derive", [artifact], result)
+            row = self.store.db.execute("SELECT * FROM g_children WHERE run=? AND id=?", (self.run_id, identifier)).fetchone()
+            if not row or row["source"] != artifact["id"]:
+                raise Diagnostic("E_JOURNAL", "Missing/mismatched structured child")
+            # A recorded failed await is terminal too. It may have failed before
+            # creating an intent; replay must not accidentally launch it later.
+            terminal = self.store.db.execute(
+                "SELECT result FROM g_events WHERE run=? AND op='await_derive' AND input_hash=?",
+                (self.run_id, digest(canonical([result])))).fetchall()
+            if len(terminal) > 1:
+                raise Diagnostic("E_JOURNAL", "Child has multiple consuming await receipts")
+            terminal_result = None
+            if terminal:
+                try:
+                    terminal_result = json.loads(terminal[0]["result"])
+                except ValueError as exc:
+                    raise Diagnostic("E_JOURNAL", "Malformed child terminal receipt") from exc
+                self._validate_result("await_derive", terminal_result)
+        self.child_operations[identifier] = (artifact, frozenset(declared))
+        if identifier not in self.group.children:
+            def operation(token):
+                if row["state"] == "cancelled":
+                    raise Diagnostic("E_CANCELLED", "Child was durably cancelled")
+                if terminal_result is not None:
+                    if terminal_result["tag"] == "Err":
+                        raise Diagnostic(terminal_result["values"][0], "Recorded child failure")
+                    self._admit("derive", [artifact], declared, self.child_capabilities)
+                    return terminal_result["values"][0]
+                return self._derive(artifact, address + "/child", declared, token, child=True)
+            self.group.spawn(identifier, operation)
+            self.fault("after_spawn", address)
+        return result
+
+    def _child(self, op, args, address):
+        identifier = handle(args[0], "Child<Artifact<Text>>")
+        # Consumption happens even when replay returns an old await/cancel receipt.
+        child = self.group._get(identifier)
+        if child.consumed:
+            raise Diagnostic("E_CHILD_CONSUMED", "Child handle already consumed")
+        with self.store.transaction():
+            saved, result = self._saved(address, op, args)
+            if saved:
+                if op == "await_derive" and result["tag"] == "Ok":
+                    artifact, declared = self.child_operations[identifier]
+                    # Do not race an asynchronous future's admission: authority
+                    # must hold synchronously at the recorded value's use boundary.
+                    self._admit("derive", [artifact], declared, self.child_capabilities)
+                    self.store.load(handle(artifact, "Artifact<Text>"))
+                child.consumed = True
+                return result
+            if op == "cancel_child":
+                self.store.db.execute("UPDATE g_children SET state='cancelled' WHERE run=? AND id=?", (self.run_id, identifier))
+        if op == "cancel_child":
+            self.group.cancel_child(identifier)
+            result = None
+        else:
+            try:
+                result = outcome("Artifact<Text>", True, self.group.await_child(identifier))
+            except Diagnostic as exc:
+                result = failure("Artifact<Text>", exc.code)
+        with self.store.transaction():
+            self._save(address, op, args, result)
+        return result
+
+    def _local(self, op, args, address, declared):
+        if op == "remember":
+            return opaque("Artifact<Text>", self.store.put(args[0]))
+        if op == "artifact_text":
+            return self.store.load(handle(args[0], "Artifact<Text>"))["text"]
+        if op == "compact":
+            ref = handle(args[0], "Artifact<Text>"); self.store.load(ref)
+            return opaque("Recovery<Text>", ref)
+        if op == "recover":
+            ref = handle(args[0], "Recovery<Text>")
+            try:
+                self.store.load(ref)
+                return outcome("Artifact<Text>", True, opaque("Artifact<Text>", ref))
+            except Diagnostic as exc:
+                return failure("Artifact<Text>", exc.code)
+        if op == "publish":
+            ref = handle(args[0], "Artifact<Text>"); body = self.store.load(ref)
+            self.store.db.execute("INSERT INTO g_outbox VALUES (?,?,?,?)", (self.run_id, address, ref, body["text"]))
+            return opaque("Receipt", digest(canonical([self.run_id, address, ref])))
+        if op == "checkpoint":
+            if any(not c.consumed for c in self.group.children.values()):
+                raise Diagnostic("E_CHILD_UNJOINED", "Join/cancel children before checkpoint")
+            return None
+        if op == "read_text":
+            try:
+                raw = self.capabilities.read_file(args[0], declared)
+                if len(raw) > 1024 * 1024:
+                    return failure("Text", "E_LIMIT")
+                return outcome("Text", True, raw.decode("utf-8"))
+            except (OSError, UnicodeError):
+                return failure("Text", "E_FILE_READ")
+        if op.startswith("state_"):
+            key = args[0]
+            row = self.store.db.execute("SELECT * FROM g_state WHERE key=?", (key,)).fetchone()
+            version = row["version"] if row else 0
+            if op == "state_version": return version
+            if op == "state_get": return outcome("Text", True, row["value"]) if row else failure("Text", "E_STATE_MISSING")
+            if args[2] != version or args[2] < 0:
+                raise Diagnostic("E_VERSION_CONFLICT", "State version differs from expected version")
+            if version == 2**63 - 1:
+                raise Diagnostic("E_OVERFLOW", "State version exhausted")
+            self.store.db.execute("INSERT INTO g_state VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,version=excluded.version", (key, args[1], version + 1))
+            return version + 1
+        if op.startswith("mailbox_"):
+            name = args[0]
+            effect = {"mailbox_version":"mailbox.read", "mailbox_send":"mailbox.send", "mailbox_receive":"mailbox.receive"}[op]
+            capacity = self.capabilities.mailbox_capacity(name, effect, declared)
+            if op == "mailbox_version": return self.mailboxes.version(name, capacity)
+            if op == "mailbox_send": return self.mailboxes.send(name, capacity, args[1], handle(args[2], "Artifact<Text>"), args[3])
+            ref = self.mailboxes.receive(name, capacity, args[1])
+            return outcome("Artifact<Text>", True, opaque("Artifact<Text>", ref)) if ref else failure("Artifact<Text>", "E_MAILBOX_EMPTY")
+        raise Diagnostic("E_INTRINSIC", "Unimplemented intrinsic")
+
+    def finish(self, result):
+        if any(not c.consumed for c in self.group.children.values()):
+            raise Diagnostic("E_CHILD_UNJOINED", "Task returned without joining/cancelling child")
+        with self.store.transaction():
+            self._validate_refs(result)
+            old = self.store.db.execute("SELECT result FROM g_runs WHERE id=?", (self.run_id,)).fetchone()[0]
+            encoded = canonical(result)
+            if old is not None and old != encoded:
+                raise Diagnostic("E_REPLAY_RESULT", "Replayed task returned a different result")
+            self.store.db.execute("UPDATE g_runs SET result=? WHERE id=?", (encoded, self.run_id))
+        return result
+
+    def close(self):
+        self.group.close()
+
+
+def execute_general(program, inputs, path, run_id, capabilities, *, entry="main", adapter=None,
+                    budget=None, cancellation=None, fault=None, child_grants=None, fuel=100000, foreign_registry=None):
+    from .general import evaluate
+    adapter = adapter or OfflineProvider()
+    if not isinstance(adapter.identity, str) or not adapter.identity:
+        raise Diagnostic("E_ADAPTER", "Adapter requires stable identity")
+    identity = {"semantics": SEMANTICS, "closure_hash": program.closure_hash,
+                "inputs": inputs, "entry": entry, "adapter": adapter.identity}
+    if foreign_registry is not None:
+        foreign_registry.validate_program(program)
+        identity["foreign_registry"] = foreign_registry.identity
+    # Check declared names before opening a store; per-resource admission occurs at use.
+    # General checker owns lookup and transitive effect checking.
+    name = entry if "::" in entry else program.entry_module + "::" + entry
+    declaration = program.functions.get(name)
+    if declaration is None:
+        raise Diagnostic("E_ENTRY", "Unknown general entry")
+    missing = declaration.effects - capabilities.grants.keys()
+    if missing:
+        raise Diagnostic("E_PERMISSION", "Host has not granted: " + ", ".join(sorted(missing)))
+    store = GeneralStore(path)
+    host = None
+    try:
+        host = DurableHost(store, run_id, identity, capabilities, adapter, budget, cancellation,
+                           fault=fault, child_grants=child_grants, foreign_registry=foreign_registry)
+        try:
+            result = evaluate(program, entry=entry, inputs=inputs, host=host, budget=fuel)
+            host.finish(result)
+            return {"status": "complete", "run_id": run_id, "result": result, "semantics": SEMANTICS}
+        except Pause:
+            return {"status": "paused", "run_id": run_id, "result": None, "semantics": SEMANTICS}
+    finally:
+        if host: host.close()
+        store.close()
+
+
+@dataclass(frozen=True)
+class ReceiptAuthority:
+    kind: str
+    authority: str
+
+
+def verify_operator_attestation(receipt):
+    """Validate attestation shape/binding, not the operator's truthfulness.
+
+    This is only callable from the trusted host. It is explicitly weaker than
+    an authenticated provider receipt and never removes provider uncertainty.
+    """
+    evidence = receipt.get("evidence")
+    fields = {"kind", "authority", "statement", "observed_output_sha256"}
+    if (not isinstance(evidence, dict) or set(evidence) != fields
+            or evidence["kind"] != "operator-observation"
+            or not isinstance(evidence["authority"], str) or not evidence["authority"].strip()
+            or not isinstance(evidence["statement"], str) or not evidence["statement"].strip()
+            or evidence["observed_output_sha256"] != digest(receipt["text"])):
+        raise Diagnostic("E_ATTESTATION", "Attestation needs named operator, observation statement and matching output digest")
+    return ReceiptAuthority("operator-attestation", evidence["authority"])
+
+
+def reconcile(path, run_id, address, receipt, *, verify_receipt=None):
+    """Explicit trusted-host adjudication. No default verifier, no source intrinsic.
+
+    An actual provider lookup verifier or explicit human attestation must validate
+    receipt provenance. This function checks all bindings but cannot infer truth.
+    """
+    if verify_receipt is None:
+        raise Diagnostic("E_RECONCILE_UNSUPPORTED", "No authoritative receipt verifier; remains uncertain")
+    required = {"receipt_id", "intent", "text", "evidence"}
+    if not isinstance(receipt, dict) or set(receipt) != required or not isinstance(receipt["receipt_id"], str) or not receipt["receipt_id"] or not receipt["evidence"]:
+        raise Diagnostic("E_RECEIPT", "Incomplete reconciliation evidence")
+    validate_text(receipt["text"])
+    store = GeneralStore(path)
+    try:
+        with store.transaction():
+            row = store.db.execute("SELECT identity FROM g_intents WHERE run=? AND address=?", (run_id, address)).fetchone()
+            if row is None or json.loads(row[0]) != receipt["intent"]:
+                raise Diagnostic("E_RECEIPT_IDENTITY", "Receipt does not bind this original intent")
+            if store.db.execute("SELECT 1 FROM g_events WHERE run=? AND address=?", (run_id,address)).fetchone():
+                raise Diagnostic("E_RECEIPT_REUSE", "Intent already completed")
+            if store.db.execute("SELECT 1 FROM g_reconciliations WHERE receipt_id=?", (receipt["receipt_id"],)).fetchone():
+                raise Diagnostic("E_RECEIPT_REUSE", "Receipt was already used")
+            if receipt["intent"].get("kind") == "foreign":
+                raise Diagnostic("E_RECONCILE_UNSUPPORTED", "Foreign ABI has no authoritative reconciliation adapter")
+            verdict = verify_receipt(receipt)
+            if (not isinstance(verdict, ReceiptAuthority) or verdict.kind not in {"provider-receipt", "operator-attestation"}
+                    or not isinstance(verdict.authority, str) or not verdict.authority):
+                raise Diagnostic("E_RECEIPT_UNVERIFIED", "Receipt authority did not provide an explicit verified verdict")
+            evidence_record = {"receipt": receipt, "authority_kind": verdict.kind, "authority": verdict.authority,
+                               "provider_verified": verdict.kind == "provider-receipt"}
+            ref = store.put(receipt["text"], [receipt["intent"]["source"]])
+            result = opaque("Artifact<Text>", ref)
+            store.db.execute("INSERT INTO g_reconciliations VALUES (?,?,?,?)", (receipt["receipt_id"],run_id,address,canonical(evidence_record)))
+            store.db.execute("INSERT INTO g_events VALUES (?,?,?,?,?)", (run_id,address,"derive",receipt["intent"]["input_hash"],canonical(result)))
+            return {"status":"reconciled" if verdict.kind == "provider-receipt" else "attested",
+                    "authority_kind":verdict.kind,"provider_verified":verdict.kind == "provider-receipt",
+                    "run_id":run_id,"address":address,"result":result}
+    finally:
+        store.close()
+
+
+def inspect_general(path, run_id):
+    uri = Path(path).resolve().as_uri() + "?mode=ro"
+    db = sqlite3.connect(uri, uri=True)
+    db.row_factory = sqlite3.Row
+    try:
+        db.execute("BEGIN")
+        if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+            raise Diagnostic("E_STORE_SCHEMA", "Expected general schema2 store")
+        row = db.execute("SELECT * FROM g_runs WHERE id=?", (run_id,)).fetchone()
+        if not row: raise Diagnostic("E_RUN_MISSING", "No general run")
+        result = {"run": dict(row)}
+        for table in ("g_events", "g_intents", "g_provider_receipts", "g_reconciliations", "g_outbox", "g_children"):
+            result[table[2:]] = [dict(x) for x in db.execute(f"SELECT * FROM {table} WHERE run=?", (run_id,))]
+        completed = {x["address"] for x in result["events"]}
+        result["uncertain"] = [x["address"] for x in result["intents"] if x["address"] not in completed]
+        attested = [x["address"] for x in result["reconciliations"]
+                    if json.loads(x["evidence"]).get("authority_kind") == "operator-attestation"]
+        result["provider_uncertain"] = sorted(set(result["uncertain"] + attested))
+        return result
+    finally:
+        db.close()

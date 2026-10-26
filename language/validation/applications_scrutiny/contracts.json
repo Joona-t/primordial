@@ -1,0 +1,50 @@
+[
+  {
+    "id": "VAL-B-APP-INDEXER",
+    "text": "# VAL-B-APP-INDEXER: local indexer\n\nSurface: Primordial CLI application.\nNeeds: VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-GENERICS, VAL-B-MODULES.\nBehavior: Indexes variable document inputs, queries terms and updates/deletes documents with exact results; business logic is Primordial source, not host-language glue.\nEvidence: Independent variable-input and failure/restart cases with exact expected data/actions; public source and runnable CLI instructions.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n",
+    "sha256": "b1fb974747dbd7529810a5c37b53991ef9d0d1d21fb550a55208ddfd2fddedc2",
+    "ops_matches": true
+  },
+  {
+    "id": "VAL-B-APP-SERVICE",
+    "text": "# VAL-B-APP-SERVICE: stateful service\n\nSurface: Primordial CLI application.\nNeeds: VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-GENERICS, VAL-B-MODULES, VAL-E-REPLAY.\nBehavior: Processes versioned requests against durable state with restart, conflict and invalid-request outcomes; business logic is Primordial source, not host-language glue.\nEvidence: Independent variable-input and failure/restart cases with exact expected data/actions; public source and runnable CLI instructions.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n",
+    "sha256": "71a7c8738f5d2228df9da3f64d5ffb547b5ce4c2253698f2f7e18debcfa32e78",
+    "ops_matches": true
+  },
+  {
+    "id": "VAL-B-APP-WORKER",
+    "text": "# VAL-B-APP-WORKER: task worker\n\nSurface: Primordial CLI application.\nNeeds: VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-GENERICS, VAL-B-MODULES, VAL-E-REPLAY.\nBehavior: Consumes work, records effects/evidence, exposes explicit success/failure and resumes without repeating committed actions; business logic is Primordial source, not host-language glue.\nEvidence: Independent variable-input and failure/restart cases with exact expected data/actions; public source and runnable CLI instructions.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n",
+    "sha256": "512d90c0a05a89d5e1bac14ddbd46f651dac8a8edd925dfacf4a397667621a6b",
+    "ops_matches": true
+  },
+  {
+    "id": "VAL-B-FUNCTIONS",
+    "text": "# VAL-B-FUNCTIONS: Typed functions and I64 semantics\n\nSurface: CLI.\nNeeds: none.\nBehavior: Explicit typed functions with lexical immutable scopes, checked signed 64-bit arithmetic and defined evaluation order execute variable runtime inputs; wrong arity/type/unbound names fail before running.\nEvidence: Independent success/error fixtures for limits, overflow, negative division/remainder, short circuit and recursion budget; CLI outputs/exit codes.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nOracle: VAL-B-SEMANTICS and ops/surface-catalog.md; independently computed fixtures supplement implementation agreement.\n",
+    "sha256": "766cc3aca4dc879e035a7ed5cd11552977d0b159f664bfd392dfca4e7f319a15",
+    "ops_matches": true
+  },
+  {
+    "id": "VAL-B-DATA",
+    "text": "# VAL-B-DATA: Nominal records and tagged unions\n\nSurface: CLI.\nNeeds: none.\nBehavior: Records require exact fields/types; tagged unions validate payloads; projection rejects absent fields and wrong nominal types.\nEvidence: Positive/nested records and unions plus missing/extra/duplicate field and constructor payload rejection.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n",
+    "sha256": "a9a9fef39e058cbba4930919dff9a0ab9a59da68dba21f384cf20e55ae599a0c",
+    "ops_matches": true
+  },
+  {
+    "id": "VAL-B-GENERICS",
+    "text": "# VAL-B-GENERICS: Lists and first-order generics\n\nSurface: CLI.\nNeeds: VAL-B-FUNCTIONS.\nBehavior: Homogeneous lists, annotated empty lists, generic substitution and multiple instantiations work with no implicit casts.\nEvidence: List/record nested generic cases, empty/mixed lists, wrong type args and bounds errors.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n",
+    "sha256": "3f0f6e5fd87152fda476512afa456ca6fd994b2298da006fce8b013bbb2e9f07",
+    "ops_matches": true
+  },
+  {
+    "id": "VAL-B-MODULES",
+    "text": "# VAL-B-MODULES: Closed and pinned modules\n\nSurface: CLI.\nNeeds: none.\nBehavior: Logical modules resolve under host package root with deterministic exports; missing/cyclic/escaping imports reject and imported edits invalidate replay/build identity.\nEvidence: Temporary multi-module fixture including symlink escape and changed import on resume; exact content hashes.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n",
+    "sha256": "6c2a74a1645c3a0b1da173ab9a8ad5b69342867cc7591b3ca38d3cd74762bd43",
+    "ops_matches": true
+  },
+  {
+    "id": "VAL-E-REPLAY",
+    "text": "# VAL-E-REPLAY: Dynamic effect replay identity\n\nSurface: CLI/data.\nNeeds: VAL-E-COMPAT.\nBehavior: Repeated calls/branches use stable dynamic event identity and recorded observations; interrupted runs do not associate old receipts with new invocations.\nEvidence: Repeated/branched effect workflow killed before/after intent/commit, input changes and replay yield exact expected receipt/action count.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n",
+    "sha256": "596dc4d1ce470d53e68e2c4127e9f0294890af632420687b8380a3d113cb660b",
+    "ops_matches": true
+  }
+]

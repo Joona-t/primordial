@@ -1,0 +1,119 @@
+{
+  "legacy": {
+    "baseline": "5e709ecbabd040387cf1a8b3e9564291ec137562",
+    "created": [
+      0,
+      {
+        "status": "paused",
+        "run_id": "legacy",
+        "completed_steps": 2,
+        "total_steps": 4,
+        "result": null
+      }
+    ],
+    "resumed": [
+      0,
+      {
+        "status": "complete",
+        "run_id": "legacy",
+        "completed_steps": 4,
+        "total_steps": 4,
+        "result": {
+          "type": "Receipt",
+          "data": {
+            "destination": "local-outbox",
+            "run_id": "legacy",
+            "step": 2,
+            "artifact": "sha256:f569958d7ed2cdbb17b63a981e055cde272e928a8337df2286c1eaa3e01d5fa7"
+          }
+        }
+      }
+    ],
+    "unchanged_identity": [
+      [
+        "legacy",
+        "caacab11405da432ba46c2dbe23bdbd03eb975d74a18c7e5852e10b9981292a1",
+        "0.1.0",
+        "extractive-stub-v1"
+      ]
+    ],
+    "outbox": 1
+  },
+  "identity": {
+    "errors": {
+      "input": "E_RUN_MISMATCH",
+      "adapter": "E_RUN_MISMATCH",
+      "module": "E_RUN_MISMATCH",
+      "semantics": "E_RUN_MISMATCH"
+    },
+    "db_sha256_unchanged": "460ad7fda9d89dcfa8dc00f53800c4d7bbc860c3b7678c513f815c5878940495"
+  },
+  "replay": [
+    {
+      "phase": "before_commit",
+      "child_exit": 71,
+      "before_resume_outbox": 1,
+      "after_resume_outbox": 4,
+      "unique_addresses": 4,
+      "changed_input": "E_RUN_MISMATCH"
+    },
+    {
+      "phase": "after_commit",
+      "child_exit": 71,
+      "before_resume_outbox": 2,
+      "after_resume_outbox": 4,
+      "unique_addresses": 4,
+      "changed_input": "E_RUN_MISMATCH"
+    }
+  ],
+  "provider_launch": {
+    "intent_count": 1,
+    "stdin": "stdin sentinel",
+    "cwd_empty": true,
+    "forbidden_env": []
+  },
+  "provider_configuration": {
+    "argv": [
+      "/Users/darkfire/.local/share/claude/versions/2.1.310",
+      "--safe-mode",
+      "--restricted",
+      "--tools",
+      "",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "{\"mcpServers\":{}}",
+      "--no-session-persistence",
+      "--output-format",
+      "json",
+      "-p"
+    ],
+    "identity": "claude-subscription-cli-v1:ffb64331bc0ee1b69efb7c2c428bd3ab516bc31b75bf60886b356c97c1c25ffd",
+    "supports_idempotency": false,
+    "supports_reconciliation": false,
+    "help_evidence": "claude-help.txt",
+    "live_invoked": false
+  },
+  "reconcile": {
+    "negative_fields": {
+      "adapter": "E_RECEIPT_IDENTITY",
+      "address": "E_RECEIPT_IDENTITY",
+      "idempotency_key": "E_RECEIPT_IDENTITY",
+      "input_hash": "E_RECEIPT_IDENTITY",
+      "program": "E_RECEIPT_IDENTITY",
+      "run_id": "E_RECEIPT_IDENTITY",
+      "source": "E_RECEIPT_IDENTITY"
+    },
+    "status": "attested",
+    "immutable_intents": 1,
+    "provider_uncertain": [
+      "entry:main::main/main:125:0"
+    ],
+    "new_launch_required": false
+  },
+  "mailbox_lineage": {
+    "error": "E_SOURCE_MISSING",
+    "consumed": 0,
+    "artifact_id": "sha256:4e5cfc496f9307aff7cb8b142cc7bc732988976c57b605552bd33d11b6b4d2f9",
+    "deleted_ancestor": "sha256:c4ba9f1906c9d8438f0b4b70c29cf4b656c952ace2cdee774403fc94e7787efb"
+  }
+}

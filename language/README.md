@@ -1,21 +1,49 @@
 # Primordial Core 🜂
 
 An experimental executable language for agent state, evidence, and actions.
-Built as an additive branch of Primordial's research repository. The broader
-destination is a full programming language; this is its first semantic core.
+Built as an additive branch of Primordial's research repository. The full-language
+roadmap is active; the reference general core and durable runtime now execute.
 
-**Implemented:** a parser and static type/effect checker; immutable bindings;
-explicit failure propagation; checked host grants; durable artifacts with verified
-source chains; context eviction/recovery; checkpoint/restart; transactional local
-publication; uncertain model-effect handling; canonical IR; independent Python and
-Rust IR verification; structured CLI diagnostics.
+**Current reference implementation (2026-10-26):** typed functions/tasks, checked
+I64 arithmetic, records, tagged unions, lists, explicit generics, exhaustive match,
+closed modules and orthogonal knowledge/storage/access states. The runtime provides
+scoped host grants, verified artifact source chains, dynamic replay/checkpoints,
+explicit uncertainty/reconciliation, bounded provider adapters, structured model-job
+children and durable mailboxes. Child jobs currently derive artifacts; arbitrary
+user task-closure spawning is not implemented. Live provider recovery has a separate
+validation gate; adapter code and offline tests do not establish that result.
 
-**Not yet implemented:** general functions/modules, exhaustive pattern matching,
-concurrency, live model integration, external delivery/reconciliation, a native
-execution backend, a proof kernel, or a package ecosystem. The Rust checker does
-not execute programs. No Rust-performance or formal-soundness claim is made.
+The original **v0.1 finite workflow grammar and IR remain compatible**. Its independent
+Python/Rust IR checkers are implemented; the Rust checker does not execute programs.
+General compact creates a non-consuming recovery handle; v0.1 compact consumes its
+source binding. Neither establishes measured LLM context-memory savings.
 
-## Run the example
+**Still open:** three complete roadmap applications, checked Python/Rust/MCP/HTTP
+interop, general native execution/IR verification and comparable Rust performance,
+mechanized proofs and approved contracts, live-provider crash/recovery validation,
+formatter/LSP/package ecosystem, full release/first-use evidence and owner licensing.
+No full-language completion, Rust-performance or formal-soundness claim is made.
+
+## Run a general program
+
+Requires Python3.11+ with SQLite. From the repository root:
+
+```sh
+export PYTHONPATH=language
+python3 -m primordial check language/examples/general/collections.prm --json
+python3 -m primordial run language/examples/general/collections.prm \
+  --inputs '{"input":[1,2,3]}' --json
+```
+
+The result is6; change the runtime list to change the result. Supplying `true` as a
+list member rejects with E_INPUT_TYPE. See [SPEC-v1.md](SPEC-v1.md) for the grammar,
+checked Outcome examples and diagnostic repair guide, and
+[feature records](design/core-feature-records.md) for each core addition's rationale.
+General `compile` currently rejects E_NATIVE_UNAVAILABLE; it does not emit a fake
+native executable. Durable general programs additionally use a host-selected store,
+run ID and grants; see [runtime design](design/runtime.md) for those boundaries.
+
+## Run the v0.1 example
 
 Requires Python 3.11+ with SQLite. No Python packages, model credentials, network,
 paid API, or installation step is required. Run from the repository root:
@@ -43,7 +71,7 @@ The model is explicitly `extractive-stub-v1`: it keeps the first 240 characters.
 This demonstrates the execution protocol, not model quality or live compaction.
 Runtime data is local, not encrypted, and remains in the host-selected store.
 
-## Compile and independently check
+## Compile and independently check v0.1 IR
 
 ```sh
 python3 -m primordial compile language/examples/remembrance.prm \
@@ -86,7 +114,9 @@ The benchmark reports the Python reference implementation only. See
 
 ## Design and inheritance
 
-- [SPEC.md](SPEC.md): source grammar, semantics, trust boundary and IR format.
+- [SPEC.md](SPEC.md): v0.1 grammar, semantics, trust boundary and IR format.
+- [SPEC-v1.md](SPEC-v1.md): current general reference language and repair guide.
+- [core API](design/core-api.md): evaluator, host callback, typed AST and values.
 - [ROADMAP.md](ROADMAP.md): native performance, minimal design, strict verification,
   general programming, agent interoperability and release gates.
 - [research.md](research.md), [plan.md](plan.md): rationale and acceptance contract.

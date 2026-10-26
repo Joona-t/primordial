@@ -1,0 +1,621 @@
+[
+  {
+    "label": "frame_missing_length",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32700,
+          "message": "Missing or invalid Content-Length"
+        }
+      }
+    ]
+  },
+  {
+    "label": "frame_bad_length",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32700,
+          "message": "Missing or invalid Content-Length"
+        }
+      }
+    ]
+  },
+  {
+    "label": "frame_duplicate_header",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32700,
+          "message": "Duplicate header"
+        }
+      }
+    ]
+  },
+  {
+    "label": "frame_truncated",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32700,
+          "message": "Truncated message body"
+        }
+      }
+    ]
+  },
+  {
+    "label": "frame_lf_only",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32700,
+          "message": "Invalid or oversized header"
+        }
+      }
+    ]
+  },
+  {
+    "label": "frame_too_large",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32700,
+          "message": "Message exceeds 8 MiB"
+        }
+      }
+    ]
+  },
+  {
+    "label": "invalid_json_recovery",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32700,
+          "message": "Parse error"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "positionEncoding": "utf-16",
+            "textDocumentSync": {
+              "openClose": true,
+              "change": 2
+            },
+            "hoverProvider": true,
+            "completionProvider": {},
+            "definitionProvider": true,
+            "documentFormattingProvider": true
+          },
+          "serverInfo": {
+            "name": "primordial",
+            "version": "1"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 999,
+        "result": null
+      }
+    ]
+  },
+  {
+    "label": "lifecycle_protocol",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "error": {
+          "code": -32002,
+          "message": "(-32002, 'Server not initialized')"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32600,
+          "message": "Invalid Request"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "positionEncoding": "utf-16",
+            "textDocumentSync": {
+              "openClose": true,
+              "change": 2
+            },
+            "hoverProvider": true,
+            "completionProvider": {},
+            "definitionProvider": true,
+            "documentFormattingProvider": true
+          },
+          "serverInfo": {
+            "name": "primordial",
+            "version": "1"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "error": {
+          "code": -32602,
+          "message": "Already initialized"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "error": {
+          "code": -32602,
+          "message": "'textDocument'"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "error": {
+          "code": -32601,
+          "message": "(-32601, 'Method not found')"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 999,
+        "result": null
+      }
+    ]
+  },
+  {
+    "label": "exit_without_shutdown",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "positionEncoding": "utf-16",
+            "textDocumentSync": {
+              "openClose": true,
+              "change": 2
+            },
+            "hoverProvider": true,
+            "completionProvider": {},
+            "definitionProvider": true,
+            "documentFormattingProvider": true
+          },
+          "serverInfo": {
+            "name": "primordial",
+            "version": "1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "label": "surrogate_and_versions",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "positionEncoding": "utf-16",
+            "textDocumentSync": {
+              "openClose": true,
+              "change": 2
+            },
+            "hoverProvider": true,
+            "completionProvider": {},
+            "definitionProvider": true,
+            "documentFormattingProvider": true
+          },
+          "serverInfo": {
+            "name": "primordial",
+            "version": "1"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "textDocument/publishDiagnostics",
+        "params": {
+          "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures/unicode.prm",
+          "version": 1,
+          "diagnostics": []
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "window/logMessage",
+        "params": {
+          "type": 1,
+          "message": "textDocument/didChange: Position splits a UTF-16 surrogate pair"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "error": {
+          "code": -32602,
+          "message": "Position splits a UTF-16 surrogate pair"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "window/logMessage",
+        "params": {
+          "type": 1,
+          "message": "textDocument/didChange: Document version must increase"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "contents": {
+            "kind": "plaintext",
+            "value": "I64"
+          },
+          "range": {
+            "start": {
+              "line": 0,
+              "character": 61
+            },
+            "end": {
+              "line": 0,
+              "character": 69
+            }
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 999,
+        "result": null
+      }
+    ]
+  },
+  {
+    "label": "overlay_scope",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "positionEncoding": "utf-16",
+            "textDocumentSync": {
+              "openClose": true,
+              "change": 2
+            },
+            "hoverProvider": true,
+            "completionProvider": {},
+            "definitionProvider": true,
+            "documentFormattingProvider": true
+          },
+          "serverInfo": {
+            "name": "primordial",
+            "version": "1"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "textDocument/publishDiagnostics",
+        "params": {
+          "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures/unicode.prm",
+          "version": 1,
+          "diagnostics": []
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "window/logMessage",
+        "params": {
+          "type": 1,
+          "message": "textDocument/didOpen: Document escapes workspace root"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "window/logMessage",
+        "params": {
+          "type": 1,
+          "message": "textDocument/didOpen: Document escapes workspace root"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "window/logMessage",
+        "params": {
+          "type": 1,
+          "message": "textDocument/didOpen: Invalid document or duplicate open"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "contents": {
+            "kind": "plaintext",
+            "value": "I64"
+          },
+          "range": {
+            "start": {
+              "line": 0,
+              "character": 61
+            },
+            "end": {
+              "line": 0,
+              "character": 69
+            }
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 999,
+        "result": null
+      }
+    ]
+  },
+  {
+    "label": "import_escape",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "positionEncoding": "utf-16",
+            "textDocumentSync": {
+              "openClose": true,
+              "change": 2
+            },
+            "hoverProvider": true,
+            "completionProvider": {},
+            "definitionProvider": true,
+            "documentFormattingProvider": true
+          },
+          "serverInfo": {
+            "name": "primordial",
+            "version": "1"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "textDocument/publishDiagnostics",
+        "params": {
+          "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures/escaping_import.prm",
+          "version": 1,
+          "diagnostics": [
+            {
+              "range": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 0
+                }
+              },
+              "severity": 1,
+              "code": "E_IMPORT",
+              "source": "primordial",
+              "message": "Missing or escaping module",
+              "data": {
+                "schema": "primordial-diagnostic-1",
+                "code": "E_IMPORT",
+                "message": "Missing or escaping module",
+                "severity": "error",
+                "line": 0,
+                "column": 0,
+                "module": null,
+                "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures/escaping_import.prm",
+                "span": null
+              }
+            }
+          ]
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 999,
+        "result": null
+      }
+    ]
+  },
+  {
+    "label": "missing_overlay",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r2/fixtures"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "positionEncoding": "utf-16",
+            "textDocumentSync": {
+              "openClose": true,
+              "change": 2
+            },
+            "hoverProvider": true,
+            "completionProvider": {},
+            "definitionProvider": true,
+            "documentFormattingProvider": true
+          },
+          "serverInfo": {
+            "name": "primordial",
+            "version": "1"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "window/logMessage",
+        "params": {
+          "type": 1,
+          "message": "textDocument/didOpen: Document must be an existing regular file"
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 999,
+        "result": null
+      }
+    ]
+  }
+]

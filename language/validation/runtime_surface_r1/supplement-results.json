@@ -1,0 +1,102 @@
+[
+  {
+    "name": "revoked-child-model-authority-on-persisted-replay",
+    "targets": [
+      "SCOPES",
+      "CONCURRENCY"
+    ],
+    "passed": false,
+    "error": "{\"full\": [0, {\"status\": \"complete\", \"run_id\": \"audit\", \"result\": {\"$type\": \"Outcome<Artifact<Text>>\", \"tag\": \"Ok\", \"values\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bc3a9372f6dd88b15acfb27bd3e9038ea450dbf187e64672fe155580f5c69c0f\"}]}, \"semantics\": \"primordial-general-1\"}], \"fresh_narrowed\": [0, {\"status\": \"complete\", \"run_id\": \"audit\", \"result\": {\"$type\": \"Outcome<Artifact<Text>>\", \"tag\": \"Err\", \"values\": [\"E_PERMISSION\"]}, \"semantics\": \"primordial-general-1\"}], \"replay_narrowed\": [0, {\"status\": \"complete\", \"run_id\": \"audit\", \"result\": {\"$type\": \"Outcome<Artifact<Text>>\", \"tag\": \"Ok\", \"values\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bc3a9372f6dd88b15acfb27bd3e9038ea450dbf187e64672fe155580f5c69c0f\"}]}, \"semantics\": \"primordial-general-1\"}], \"expected\": \"Replay cannot expose previous Ok after child model.call authority is removed.\"}",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/runtime_surface_r1/supplement.py\", line 15, in check\n    try:detail=fn();results.append({'name':name,'targets':targets,'passed':True,'detail':detail})\n               ~~^^\n  File \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/runtime_surface_r1/supplement.py\", line 35, in narrowed_replay\n    assert replayed[0]!=0 or replayed[1]['result']['tag']=='Err',json.dumps(observation)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {\"full\": [0, {\"status\": \"complete\", \"run_id\": \"audit\", \"result\": {\"$type\": \"Outcome<Artifact<Text>>\", \"tag\": \"Ok\", \"values\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bc3a9372f6dd88b15acfb27bd3e9038ea450dbf187e64672fe155580f5c69c0f\"}]}, \"semantics\": \"primordial-general-1\"}], \"fresh_narrowed\": [0, {\"status\": \"complete\", \"run_id\": \"audit\", \"result\": {\"$type\": \"Outcome<Artifact<Text>>\", \"tag\": \"Err\", \"values\": [\"E_PERMISSION\"]}, \"semantics\": \"primordial-general-1\"}], \"replay_narrowed\": [0, {\"status\": \"complete\", \"run_id\": \"audit\", \"result\": {\"$type\": \"Outcome<Artifact<Text>>\", \"tag\": \"Ok\", \"values\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bc3a9372f6dd88b15acfb27bd3e9038ea450dbf187e64672fe155580f5c69c0f\"}]}, \"semantics\": \"primordial-general-1\"}], \"expected\": \"Replay cannot expose previous Ok after child model.call authority is removed.\"}\n"
+  },
+  {
+    "name": "shared-output-budget-and-parent-deadline",
+    "targets": [
+      "CONCURRENCY"
+    ],
+    "passed": true,
+    "detail": {
+      "output_await_receipts": [
+        [
+          "{\"$type\":\"Outcome<Artifact<Text>>\",\"tag\":\"Err\",\"values\":[\"E_EFFECT_UNCERTAIN\"]}"
+        ],
+        [
+          "{\"$type\":\"Outcome<Artifact<Text>>\",\"tag\":\"Ok\",\"values\":[{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:d7e3f4da4221820e57bcc64020d65b42dbc10eff6ff914b899d58d50e8c06c22\"}]}"
+        ]
+      ],
+      "replay_launches": 0,
+      "deadline_result": [
+        0,
+        {
+          "status": "complete",
+          "run_id": "deadline",
+          "result": {
+            "$type": "Outcome<Artifact<Text>>",
+            "tag": "Err",
+            "values": [
+              "E_DEADLINE"
+            ]
+          },
+          "semantics": "primordial-general-1"
+        }
+      ],
+      "elapsed": 1.098529833019711,
+      "observed_child_pids_reaped": [
+        62703,
+        62956
+      ]
+    }
+  },
+  {
+    "name": "persisted-semantic-version-drift",
+    "targets": [
+      "COMPAT"
+    ],
+    "passed": true,
+    "detail": [
+      1,
+      {
+        "status": "error",
+        "diagnostic": {
+          "code": "E_RUN_MISMATCH",
+          "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+          "line": 0,
+          "column": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "provider-itself-observes-committed-intent-before-response",
+    "targets": [
+      "PROVIDER"
+    ],
+    "passed": true,
+    "detail": {
+      "intents": 1,
+      "derive_receipts": 0,
+      "stdin": "launch witness"
+    }
+  },
+  {
+    "name": "installed-cli-command-control-audit",
+    "targets": [
+      "PROVIDER"
+    ],
+    "passed": true,
+    "detail": {
+      "action": "help only, no model invocation or credential inspection",
+      "executable": "/Users/darkfire/.local/bin/claude",
+      "flags": [
+        "--safe-mode",
+        "--restricted",
+        "--tools",
+        "--strict-mcp-config",
+        "--mcp-config",
+        "--no-session-persistence",
+        "--output-format"
+      ],
+      "returncode": 0
+    }
+  }
+]

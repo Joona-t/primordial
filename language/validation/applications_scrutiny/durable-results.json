@@ -1,0 +1,2078 @@
+[
+  {
+    "label": "state_crash_before_commit",
+    "configuration": {
+      "source": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "db": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/stock-before_commit.sqlite",
+      "run": "crash",
+      "inputs": {
+        "key": "warehouse",
+        "expected": 0,
+        "request": {
+          "$type": "inventory::Request",
+          "tag": "Add",
+          "values": [
+            23
+          ]
+        }
+      },
+      "crash_phase": "before_commit",
+      "operation": "state_put"
+    },
+    "exit": 81,
+    "stdout": "{\"pid\": 84139, \"phase\": \"before_commit\", \"address\": \"entry:inventory::main/inventory:2268:0/inventory:1198:0\", \"event\": \"forced_exit\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "state_crash_exit_before_commit",
+    "actual": 81,
+    "expected": 81,
+    "matched": true
+  },
+  {
+    "label": "state_at_death_before_commit",
+    "actual": [],
+    "expected": [],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/stock-before_commit.sqlite",
+      "--run-id",
+      "crash",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [23]}}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"crash\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/stock-before_commit.sqlite",
+      "--run-id",
+      "crash",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [23]}}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"crash\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 23, \"version\": 1, \"operation\": \"add\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "state_recovered_before_commit",
+    "actual": [
+      0,
+      23,
+      1
+    ],
+    "expected": [
+      0,
+      23,
+      1
+    ],
+    "matched": true
+  },
+  {
+    "label": "state_exactly_one_commit_before_commit",
+    "actual": [
+      [
+        1
+      ]
+    ],
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "state_crash_after_commit",
+    "configuration": {
+      "source": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "db": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/stock-after_commit.sqlite",
+      "run": "crash",
+      "inputs": {
+        "key": "warehouse",
+        "expected": 0,
+        "request": {
+          "$type": "inventory::Request",
+          "tag": "Add",
+          "values": [
+            23
+          ]
+        }
+      },
+      "crash_phase": "after_commit",
+      "operation": "state_put"
+    },
+    "exit": 82,
+    "stdout": "{\"pid\": 84143, \"phase\": \"after_commit\", \"address\": \"entry:inventory::main/inventory:2268:0/inventory:1198:0\", \"event\": \"forced_exit\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "state_crash_exit_after_commit",
+    "actual": 82,
+    "expected": 82,
+    "matched": true
+  },
+  {
+    "label": "state_at_death_after_commit",
+    "actual": [
+      [
+        "23",
+        1
+      ]
+    ],
+    "expected": [
+      [
+        "23",
+        1
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/stock-after_commit.sqlite",
+      "--run-id",
+      "crash",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [23]}}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"crash\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/stock-after_commit.sqlite",
+      "--run-id",
+      "crash",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [23]}}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"crash\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 23, \"version\": 1, \"operation\": \"add\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "state_recovered_after_commit",
+    "actual": [
+      0,
+      23,
+      1
+    ],
+    "expected": [
+      0,
+      23,
+      1
+    ],
+    "matched": true
+  },
+  {
+    "label": "state_exactly_one_commit_after_commit",
+    "actual": [
+      [
+        1
+      ]
+    ],
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cas_distinct_processes",
+    "actual": 2,
+    "expected": 2,
+    "matched": true
+  },
+  {
+    "label": "cas_same_version",
+    "actual": [
+      0,
+      0
+    ],
+    "expected": [
+      0,
+      0
+    ],
+    "matched": true
+  },
+  {
+    "label": "cas_before_release",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "competing_0",
+    "configuration": {
+      "source": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "db": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/competing.sqlite",
+      "run": "writer-29",
+      "inputs": {
+        "key": "warehouse",
+        "expected": 0,
+        "request": {
+          "$type": "inventory::Request",
+          "tag": "Add",
+          "values": [
+            29
+          ]
+        }
+      },
+      "gate": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/gate"
+    },
+    "exit": 0,
+    "stdout": "{\"pid\": 84146, \"result\": {\"status\": \"paused\", \"run_id\": \"writer-29\", \"result\": null, \"semantics\": \"primordial-general-1\"}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "competing_1",
+    "configuration": {
+      "source": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "db": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/competing.sqlite",
+      "run": "writer-41",
+      "inputs": {
+        "key": "warehouse",
+        "expected": 0,
+        "request": {
+          "$type": "inventory::Request",
+          "tag": "Add",
+          "values": [
+            41
+          ]
+        }
+      },
+      "gate": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/gate"
+    },
+    "exit": 7,
+    "stdout": "{\"pid\": 84147, \"code\": \"E_VERSION_CONFLICT\", \"message\": \"State version differs from expected version\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cas_terminal_codes",
+    "actual": [
+      0,
+      7
+    ],
+    "expected": [
+      0,
+      7
+    ],
+    "matched": true
+  },
+  {
+    "label": "cas_error",
+    "actual": [
+      "E_VERSION_CONFLICT"
+    ],
+    "expected": [
+      "E_VERSION_CONFLICT"
+    ],
+    "matched": true
+  },
+  {
+    "label": "cas_single_write",
+    "actual": [
+      [
+        1
+      ]
+    ],
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cas_exact_winner",
+    "actual": true,
+    "expected": true,
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/competing.sqlite",
+      "--run-id",
+      "writer-29",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [29]}}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"writer-29\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 29, \"version\": 1, \"operation\": \"add\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cas_winner_receipt_matches_state",
+    "actual": [
+      "29",
+      1
+    ],
+    "expected": [
+      "29",
+      1
+    ],
+    "matched": true
+  },
+  {
+    "label": "mixed_version_data_rejected",
+    "actual": [
+      "state changed while reading"
+    ],
+    "expected": [
+      "state changed while reading"
+    ],
+    "matched": true
+  },
+  {
+    "label": "interleave_writer_state",
+    "actual": [
+      [
+        "31",
+        1
+      ]
+    ],
+    "expected": [
+      [
+        "31",
+        1
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-before_commit.sqlite",
+      "--run-id",
+      "send",
+      "--entry",
+      "enqueue",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"job-mailbox_receive-before_commit\", \"operation\": \"sum\", \"payload\": \"6,-2,11\", \"expected\": 0}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"send\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_death_mailbox_receive-before_commit",
+    "configuration": {
+      "source": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "db": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-before_commit.sqlite",
+      "run": "worker",
+      "inputs": {
+        "queue": "jobs",
+        "expected": 1
+      },
+      "crash_phase": "before_commit",
+      "operation": "mailbox_receive"
+    },
+    "exit": 81,
+    "stdout": "{\"pid\": 84162, \"phase\": \"before_commit\", \"address\": \"entry:worker::main/worker:2252:0\", \"event\": \"forced_exit\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_death_exit_mailbox_receive-before_commit",
+    "actual": 81,
+    "expected": 81,
+    "matched": true
+  },
+  {
+    "label": "consumption_at_death_mailbox_receive-before_commit",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "outbox_at_death_mailbox_receive-before_commit",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-before_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-before_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-before_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"worker\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"job-mailbox_receive-before_commit\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:9c6ca4dcddb8ef4aa006f88444f49b388dfda28427124121e468b37396be179f\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fbea002c2efa26faa9f280afd432308e96ba6ba22c242aba03081936621a2be8\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"019b120edc2b881806b3777700ef0d3885a97baa7d1bce4690e4b8f35bd80dbe\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_recovered_mailbox_receive-before_commit",
+    "actual": [
+      0,
+      "complete"
+    ],
+    "expected": [
+      0,
+      "complete"
+    ],
+    "matched": true
+  },
+  {
+    "label": "worker_output_after_death_mailbox_receive-before_commit",
+    "actual": [
+      [
+        "job-mailbox_receive-before_commit:15"
+      ]
+    ],
+    "expected": [
+      [
+        "job-mailbox_receive-before_commit:15"
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "worker_actions_once_mailbox_receive-before_commit",
+    "actual": [
+      [
+        [
+          1
+        ]
+      ],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "expected": [
+      [
+        [
+          1
+        ]
+      ],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-before_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"worker\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"job-mailbox_receive-before_commit\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:9c6ca4dcddb8ef4aa006f88444f49b388dfda28427124121e468b37396be179f\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fbea002c2efa26faa9f280afd432308e96ba6ba22c242aba03081936621a2be8\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"019b120edc2b881806b3777700ef0d3885a97baa7d1bce4690e4b8f35bd80dbe\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_replay_after_death_mailbox_receive-before_commit",
+    "actual": {
+      "status": "complete",
+      "run_id": "worker",
+      "result": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "job-mailbox_receive-before_commit",
+              "status": "complete",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:9c6ca4dcddb8ef4aa006f88444f49b388dfda28427124121e468b37396be179f"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:fbea002c2efa26faa9f280afd432308e96ba6ba22c242aba03081936621a2be8"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "019b120edc2b881806b3777700ef0d3885a97baa7d1bce4690e4b8f35bd80dbe"
+              }
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "expected": {
+      "status": "complete",
+      "run_id": "worker",
+      "result": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "job-mailbox_receive-before_commit",
+              "status": "complete",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:9c6ca4dcddb8ef4aa006f88444f49b388dfda28427124121e468b37396be179f"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:fbea002c2efa26faa9f280afd432308e96ba6ba22c242aba03081936621a2be8"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "019b120edc2b881806b3777700ef0d3885a97baa7d1bce4690e4b8f35bd80dbe"
+              }
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-after_commit.sqlite",
+      "--run-id",
+      "send",
+      "--entry",
+      "enqueue",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"job-mailbox_receive-after_commit\", \"operation\": \"sum\", \"payload\": \"6,-2,11\", \"expected\": 0}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"send\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_death_mailbox_receive-after_commit",
+    "configuration": {
+      "source": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "db": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-after_commit.sqlite",
+      "run": "worker",
+      "inputs": {
+        "queue": "jobs",
+        "expected": 1
+      },
+      "crash_phase": "after_commit",
+      "operation": "mailbox_receive"
+    },
+    "exit": 82,
+    "stdout": "{\"pid\": 84188, \"phase\": \"after_commit\", \"address\": \"entry:worker::main/worker:2252:0\", \"event\": \"forced_exit\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_death_exit_mailbox_receive-after_commit",
+    "actual": 82,
+    "expected": 82,
+    "matched": true
+  },
+  {
+    "label": "consumption_at_death_mailbox_receive-after_commit",
+    "actual": [
+      [
+        1
+      ]
+    ],
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "outbox_at_death_mailbox_receive-after_commit",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-after_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-after_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-after_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"worker\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"job-mailbox_receive-after_commit\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:22e4f823a6cb97abd395c32c123bfbd6174b091192c793cd88779a7f3a90a003\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:582446949ca76f63de46f9f36011925002a23babac36a24a9537d98326a60a5f\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"e0135664c4d25370e0231807d669bf0b54156191dbec4415ef81d5d6b682d402\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_recovered_mailbox_receive-after_commit",
+    "actual": [
+      0,
+      "complete"
+    ],
+    "expected": [
+      0,
+      "complete"
+    ],
+    "matched": true
+  },
+  {
+    "label": "worker_output_after_death_mailbox_receive-after_commit",
+    "actual": [
+      [
+        "job-mailbox_receive-after_commit:15"
+      ]
+    ],
+    "expected": [
+      [
+        "job-mailbox_receive-after_commit:15"
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "worker_actions_once_mailbox_receive-after_commit",
+    "actual": [
+      [
+        [
+          1
+        ]
+      ],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "expected": [
+      [
+        [
+          1
+        ]
+      ],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/mailbox_receive-after_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"worker\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"job-mailbox_receive-after_commit\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:22e4f823a6cb97abd395c32c123bfbd6174b091192c793cd88779a7f3a90a003\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:582446949ca76f63de46f9f36011925002a23babac36a24a9537d98326a60a5f\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"e0135664c4d25370e0231807d669bf0b54156191dbec4415ef81d5d6b682d402\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_replay_after_death_mailbox_receive-after_commit",
+    "actual": {
+      "status": "complete",
+      "run_id": "worker",
+      "result": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "job-mailbox_receive-after_commit",
+              "status": "complete",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:22e4f823a6cb97abd395c32c123bfbd6174b091192c793cd88779a7f3a90a003"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:582446949ca76f63de46f9f36011925002a23babac36a24a9537d98326a60a5f"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "e0135664c4d25370e0231807d669bf0b54156191dbec4415ef81d5d6b682d402"
+              }
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "expected": {
+      "status": "complete",
+      "run_id": "worker",
+      "result": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "job-mailbox_receive-after_commit",
+              "status": "complete",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:22e4f823a6cb97abd395c32c123bfbd6174b091192c793cd88779a7f3a90a003"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:582446949ca76f63de46f9f36011925002a23babac36a24a9537d98326a60a5f"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "e0135664c4d25370e0231807d669bf0b54156191dbec4415ef81d5d6b682d402"
+              }
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-before_commit.sqlite",
+      "--run-id",
+      "send",
+      "--entry",
+      "enqueue",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"job-publish-before_commit\", \"operation\": \"sum\", \"payload\": \"6,-2,11\", \"expected\": 0}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"send\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-before_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "publish_prepared_receive",
+    "actual": "paused",
+    "expected": "paused",
+    "matched": true
+  },
+  {
+    "label": "worker_death_publish-before_commit",
+    "configuration": {
+      "source": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "db": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-before_commit.sqlite",
+      "run": "worker",
+      "inputs": {
+        "queue": "jobs",
+        "expected": 1
+      },
+      "crash_phase": "before_commit",
+      "operation": "publish"
+    },
+    "exit": 81,
+    "stdout": "{\"pid\": 84195, \"phase\": \"before_commit\", \"address\": \"entry:worker::main/worker:2724:0/worker:1847:0\", \"event\": \"forced_exit\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_death_exit_publish-before_commit",
+    "actual": 81,
+    "expected": 81,
+    "matched": true
+  },
+  {
+    "label": "consumption_at_death_publish-before_commit",
+    "actual": [
+      [
+        1
+      ]
+    ],
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "outbox_at_death_publish-before_commit",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-before_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-before_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"worker\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"job-publish-before_commit\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ecc774e3b7cb110d3df42f9d356663b8cf0690d0284bc0cf17ee30257c8195f1\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:3bdb826d328b5c92a6d0865dd994544c9bfce7ed7513ec0bad9e60d985b2d220\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"fbbf1c32ff9a66f6a42c51dd13460a3ddd20e8c0a456eefbfa0eca141a628728\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_recovered_publish-before_commit",
+    "actual": [
+      0,
+      "complete"
+    ],
+    "expected": [
+      0,
+      "complete"
+    ],
+    "matched": true
+  },
+  {
+    "label": "worker_output_after_death_publish-before_commit",
+    "actual": [
+      [
+        "job-publish-before_commit:15"
+      ]
+    ],
+    "expected": [
+      [
+        "job-publish-before_commit:15"
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "worker_actions_once_publish-before_commit",
+    "actual": [
+      [
+        [
+          1
+        ]
+      ],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "expected": [
+      [
+        [
+          1
+        ]
+      ],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-before_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"worker\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"job-publish-before_commit\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ecc774e3b7cb110d3df42f9d356663b8cf0690d0284bc0cf17ee30257c8195f1\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:3bdb826d328b5c92a6d0865dd994544c9bfce7ed7513ec0bad9e60d985b2d220\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"fbbf1c32ff9a66f6a42c51dd13460a3ddd20e8c0a456eefbfa0eca141a628728\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_replay_after_death_publish-before_commit",
+    "actual": {
+      "status": "complete",
+      "run_id": "worker",
+      "result": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "job-publish-before_commit",
+              "status": "complete",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:ecc774e3b7cb110d3df42f9d356663b8cf0690d0284bc0cf17ee30257c8195f1"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:3bdb826d328b5c92a6d0865dd994544c9bfce7ed7513ec0bad9e60d985b2d220"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "fbbf1c32ff9a66f6a42c51dd13460a3ddd20e8c0a456eefbfa0eca141a628728"
+              }
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "expected": {
+      "status": "complete",
+      "run_id": "worker",
+      "result": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "job-publish-before_commit",
+              "status": "complete",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:ecc774e3b7cb110d3df42f9d356663b8cf0690d0284bc0cf17ee30257c8195f1"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:3bdb826d328b5c92a6d0865dd994544c9bfce7ed7513ec0bad9e60d985b2d220"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "fbbf1c32ff9a66f6a42c51dd13460a3ddd20e8c0a456eefbfa0eca141a628728"
+              }
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-after_commit.sqlite",
+      "--run-id",
+      "send",
+      "--entry",
+      "enqueue",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"job-publish-after_commit\", \"operation\": \"sum\", \"payload\": \"6,-2,11\", \"expected\": 0}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"send\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-after_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "publish_prepared_receive",
+    "actual": "paused",
+    "expected": "paused",
+    "matched": true
+  },
+  {
+    "label": "worker_death_publish-after_commit",
+    "configuration": {
+      "source": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "db": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-after_commit.sqlite",
+      "run": "worker",
+      "inputs": {
+        "queue": "jobs",
+        "expected": 1
+      },
+      "crash_phase": "after_commit",
+      "operation": "publish"
+    },
+    "exit": 82,
+    "stdout": "{\"pid\": 84201, \"phase\": \"after_commit\", \"address\": \"entry:worker::main/worker:2724:0/worker:1847:0\", \"event\": \"forced_exit\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_death_exit_publish-after_commit",
+    "actual": 82,
+    "expected": 82,
+    "matched": true
+  },
+  {
+    "label": "consumption_at_death_publish-after_commit",
+    "actual": [
+      [
+        1
+      ]
+    ],
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "outbox_at_death_publish-after_commit",
+    "actual": [
+      [
+        1
+      ]
+    ],
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-after_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-after_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"worker\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"job-publish-after_commit\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:f400986d875d3f06e4ac860679acc6b8528bf66565e0c2a5d7e9a801de82f877\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:b297cd370ffd93e11c1f97f3d12862d1fe8e64176c784d228416041c873e3d26\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"d065979a812e3a7751dbd81444abaf83e98bf8ceecb3a2c26d513423f9abe4cc\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_recovered_publish-after_commit",
+    "actual": [
+      0,
+      "complete"
+    ],
+    "expected": [
+      0,
+      "complete"
+    ],
+    "matched": true
+  },
+  {
+    "label": "worker_output_after_death_publish-after_commit",
+    "actual": [
+      [
+        "job-publish-after_commit:15"
+      ]
+    ],
+    "expected": [
+      [
+        "job-publish-after_commit:15"
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "worker_actions_once_publish-after_commit",
+    "actual": [
+      [
+        [
+          1
+        ]
+      ],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "expected": [
+      [
+        [
+          1
+        ]
+      ],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/publish-after_commit.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"worker\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"job-publish-after_commit\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:f400986d875d3f06e4ac860679acc6b8528bf66565e0c2a5d7e9a801de82f877\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:b297cd370ffd93e11c1f97f3d12862d1fe8e64176c784d228416041c873e3d26\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"d065979a812e3a7751dbd81444abaf83e98bf8ceecb3a2c26d513423f9abe4cc\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_replay_after_death_publish-after_commit",
+    "actual": {
+      "status": "complete",
+      "run_id": "worker",
+      "result": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "job-publish-after_commit",
+              "status": "complete",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:f400986d875d3f06e4ac860679acc6b8528bf66565e0c2a5d7e9a801de82f877"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:b297cd370ffd93e11c1f97f3d12862d1fe8e64176c784d228416041c873e3d26"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "d065979a812e3a7751dbd81444abaf83e98bf8ceecb3a2c26d513423f9abe4cc"
+              }
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "expected": {
+      "status": "complete",
+      "run_id": "worker",
+      "result": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "job-publish-after_commit",
+              "status": "complete",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:f400986d875d3f06e4ac860679acc6b8528bf66565e0c2a5d7e9a801de82f877"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:b297cd370ffd93e11c1f97f3d12862d1fe8e64176c784d228416041c873e3d26"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "d065979a812e3a7751dbd81444abaf83e98bf8ceecb3a2c26d513423f9abe4cc"
+              }
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/corrupt-source.sqlite",
+      "--run-id",
+      "send",
+      "--entry",
+      "enqueue",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"job\", \"operation\": \"sum\", \"payload\": \"6,-2,11\", \"expected\": 0}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"send\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/corrupt-source.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/corrupt-source.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_INTEGRITY\", \"message\": \"Artifact hash mismatch: sha256:0a9d5956996c54c3b2bd09675ff193f039206ee180c7d734f0a86167ea028af5\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm\", \"span\": null}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "corrupt_replay_reject",
+    "actual": [
+      1,
+      "E_INTEGRITY"
+    ],
+    "expected": [
+      1,
+      "E_INTEGRITY"
+    ],
+    "matched": true
+  },
+  {
+    "label": "corrupt_no_publication",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "fixture_has_real_ancestor",
+    "actual": 1,
+    "expected": 1,
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/missing-ancestor.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_SOURCE_MISSING\", \"message\": \"Artifact unavailable: sha256:460509272d65a2af6017d4e8d8616bb0b3ccad1990a0355102c15884d5406202\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm\", \"span\": null}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "missing_ancestor_reject",
+    "actual": [
+      1,
+      "E_SOURCE_MISSING"
+    ],
+    "expected": [
+      1,
+      "E_SOURCE_MISSING"
+    ],
+    "matched": true
+  },
+  {
+    "label": "missing_ancestor_unconsumed",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "missing_ancestor_no_publication",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/malformed-envelope.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/malformed-envelope.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"worker\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/malformed-envelope.sqlite",
+      "--run-id",
+      "worker",
+      "--entry",
+      "main",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"worker\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"unparsed\", \"status\": \"rejected\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:d3e126cf9968bd03433fd6ebae145544b06b05aea68ac56a4f0a7518d34e182d\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:2615e2257a58007132f32176ec2690ff1850aec7f91861b2c9c2e793083df349\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"48c675b01f7a0e6350586fc104c2fc388d6261856aca018db018301e516a421d\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "malformed_job_rejected",
+    "actual": [
+      0,
+      "unparsed",
+      "rejected"
+    ],
+    "expected": [
+      0,
+      "unparsed",
+      "rejected"
+    ],
+    "matched": true
+  },
+  {
+    "label": "malformed_job_text",
+    "actual": [
+      [
+        "error:invalid job envelope"
+      ]
+    ],
+    "expected": [
+      [
+        "error:invalid job envelope"
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/capacity.sqlite",
+      "--run-id",
+      "one",
+      "--entry",
+      "enqueue",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"a\", \"operation\": \"sum\", \"payload\": \"6,-2,11\", \"expected\": 0}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"one\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/capacity.sqlite",
+      "--run-id",
+      "two",
+      "--entry",
+      "enqueue",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"b\", \"operation\": \"sum\", \"payload\": \"6,-2,11\", \"expected\": 1}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"two\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [1]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/capacity.sqlite",
+      "--run-id",
+      "full",
+      "--entry",
+      "enqueue",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"c\", \"operation\": \"sum\", \"payload\": \"6,-2,11\", \"expected\": 2}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_BACKPRESSURE\", \"message\": \"Mailbox is full\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm\", \"span\": null}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "backpressure",
+    "actual": [
+      1,
+      "E_BACKPRESSURE"
+    ],
+    "expected": [
+      1,
+      "E_BACKPRESSURE"
+    ],
+    "matched": true
+  },
+  {
+    "label": "backpressure_count",
+    "actual": [
+      [
+        2
+      ]
+    ],
+    "expected": [
+      [
+        2
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "cli_resume",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/application-durable-audit-ttrz4ev5/capacity.sqlite",
+      "--run-id",
+      "dedup",
+      "--entry",
+      "enqueue",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"a\", \"operation\": \"sum\", \"payload\": \"6,-2,11\", \"expected\": 0}",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/applications_scrutiny/capabilities-two.json",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"dedup\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "dedup_full_queue",
+    "actual": [
+      0,
+      [
+        0
+      ]
+    ],
+    "expected": [
+      0,
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "dedup_capacity_version",
+    "actual": [
+      [
+        2
+      ]
+    ],
+    "expected": [
+      [
+        2
+      ]
+    ],
+    "matched": true
+  }
+]

@@ -1,0 +1,17 @@
+module collections;
+record Entry { title: Text, hits: I64 }
+union Selection<T> { Selected(T), Empty(Text) }
+fn identity<T>(value: T) -> T { return value; }
+fn total(values: List<I64>) -> I64 {
+  return match values {
+    [] => 0,
+    [head, ..tail] => head + total(tail)
+  };
+}
+task main(input: List<I64>) -> I64 effects [] {
+  let chosen: Selection<I64> = Selected<I64>(total(input));
+  return match chosen {
+    Selected(value) => identity<I64>(value),
+    Empty(reason) => 0
+  };
+}

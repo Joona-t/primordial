@@ -1,0 +1,98 @@
+{
+  "lsp_exit": 0,
+  "lsp_stderr": "",
+  "commands": [
+    {
+      "argv": [
+        "fmt",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/tmp9htc1lji/main.prm",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\"status\": \"formatted\", \"changed\": true, \"source\": \"module main;\\nfn twice(x: I64) -> I64 {\\n    return x * 2;\\n}\\ntask main() -> I64 effects [] {\\n    let s = \\\"\\ud83c\\udf0b\\\";\\n    return twice(text_len(s));\\n}\\n\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "fmt",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/tmp9htc1lji/main.prm",
+        "--check",
+        "--json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FORMAT\", \"message\": \"Source requires canonical formatting\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/tmp9htc1lji/main.prm\", \"span\": null}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "fmt",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/tmp9htc1lji/main.prm",
+        "--write",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\"status\": \"formatted\", \"changed\": true, \"source\": \"module main;\\nfn twice(x: I64) -> I64 {\\n    return x * 2;\\n}\\ntask main() -> I64 effects [] {\\n    let s = \\\"\\ud83c\\udf0b\\\";\\n    return twice(text_len(s));\\n}\\n\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "fmt",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/tmp9htc1lji/main.prm",
+        "--check",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module main;\\nfn twice(x: I64) -> I64 {\\n    return x * 2;\\n}\\ntask main() -> I64 effects [] {\\n    let s = \\\"\\ud83c\\udf0b\\\";\\n    return twice(text_len(s));\\n}\\n\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "check",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/tmp9htc1lji/main.prm",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\"status\": \"checked\", \"module\": \"main\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"a5f350c669dff0729c2f3982d3e1148bd8214136d9e3e340853bee57d9d6c1f3\", \"functions\": [\"main::main\", \"main::twice\"], \"modules\": [\"main\"]}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "run",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/tmp9htc1lji/main.prm",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\"status\": \"complete\", \"value\": 2, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"a5f350c669dff0729c2f3982d3e1148bd8214136d9e3e340853bee57d9d6c1f3\"}\n",
+      "stderr": ""
+    }
+  ],
+  "unicode_diagnostic": {
+    "status": "error",
+    "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_TYPE",
+      "message": "Expected I64, received Text",
+      "severity": "error",
+      "line": 1,
+      "column": 98,
+      "module": "main",
+      "source": "/private/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/tmp9htc1lji/main.prm",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 98,
+          "offset": 97
+        },
+        "end": {
+          "line": 1,
+          "column": 103,
+          "offset": 102
+        }
+      }
+    }
+  },
+  "before_after_value": [
+    2,
+    2
+  ]
+}

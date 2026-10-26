@@ -1,0 +1,56 @@
+[
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "capabilities": {
+        "positionEncoding": "utf-16",
+        "textDocumentSync": {
+          "openClose": true,
+          "change": 2
+        },
+        "hoverProvider": true,
+        "completionProvider": {},
+        "definitionProvider": true,
+        "documentFormattingProvider": true
+      },
+      "serverInfo": {
+        "name": "primordial",
+        "version": "1"
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "textDocument/publishDiagnostics",
+    "params": {
+      "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/main.prm",
+      "version": 1,
+      "diagnostics": []
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": [
+      {
+        "range": {
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 117
+          }
+        },
+        "newText": "# heading \ud83d\udf03\nmodule main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let text = \"#\ud83c\udf0b\\n\\\"\";\n    # preserve  \n    let box: Box < I64 > = Box < I64 > {\n        value: 5\n    };\n    return if true {\n        let n = box.value;\n        return id < I64 >(n);\n    } else {\n        return text_len(text);\n    };\n}\n"
+      }
+    ]
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 999,
+    "result": null
+  }
+]

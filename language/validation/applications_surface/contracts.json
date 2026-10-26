@@ -1,0 +1,14 @@
+{
+  "VAL-B-APP-INDEXER": {
+    "match": true,
+    "text": "# VAL-B-APP-INDEXER: local indexer\n\nSurface: Primordial CLI application.\nNeeds: VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-GENERICS, VAL-B-MODULES.\nBehavior: Indexes variable document inputs, queries terms and updates/deletes documents with exact results; business logic is Primordial source, not host-language glue.\nEvidence: Independent variable-input and failure/restart cases with exact expected data/actions; public source and runnable CLI instructions.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n"
+  },
+  "VAL-B-APP-SERVICE": {
+    "match": true,
+    "text": "# VAL-B-APP-SERVICE: stateful service\n\nSurface: Primordial CLI application.\nNeeds: VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-GENERICS, VAL-B-MODULES, VAL-E-REPLAY.\nBehavior: Processes versioned requests against durable state with restart, conflict and invalid-request outcomes; business logic is Primordial source, not host-language glue.\nEvidence: Independent variable-input and failure/restart cases with exact expected data/actions; public source and runnable CLI instructions.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n"
+  },
+  "VAL-B-APP-WORKER": {
+    "match": true,
+    "text": "# VAL-B-APP-WORKER: task worker\n\nSurface: Primordial CLI application.\nNeeds: VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-GENERICS, VAL-B-MODULES, VAL-E-REPLAY.\nBehavior: Consumes work, records effects/evidence, exposes explicit success/failure and resumes without repeating committed actions; business logic is Primordial source, not host-language glue.\nEvidence: Independent variable-input and failure/restart cases with exact expected data/actions; public source and runnable CLI instructions.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n"
+  }
+}

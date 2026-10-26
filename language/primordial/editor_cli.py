@@ -1,0 +1,45 @@
+"""Editor CLI registration, independent of durable runtime dispatch."""
+import os
+from pathlib import Path
+import tempfile
+from .frontend import Diagnostic
+from .formatter import format_source
+
+
+def register_editor(commands):
+    fmt = commands.add_parser('fmt', help='Check and format canonical source')
+    fmt.add_argument('file', type=Path)
+    fmt.add_argument('--root', type=Path)
+    fmt.add_argument('--json', action='store_true')
+    fmt.add_argument('--foreign-registry', type=Path)
+    mode = fmt.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true')
+    mode.add_argument('--write', action='store_true')
+    lsp = commands.add_parser('lsp', help='Serve LSP over framed stdin/stdout')
+    lsp.add_argument('--root', type=Path)
+    lsp.add_argument('--foreign-registry', type=Path)
+
+
+def dispatch_editor(args, read_source, registry=None):
+    source = read_source(args.file)
+    result = format_source(source, args.file, args.root, registry=registry)
+    changed = result != source
+    if args.check and changed:
+        raise Diagnostic('E_FORMAT', 'Source requires canonical formatting')
+    if args.write and changed:
+        # Atomic replacement in the same directory; preserve ordinary mode bits.
+        target = args.file.resolve()
+        name = None
+        try:
+            with tempfile.NamedTemporaryFile('w', encoding='utf-8', newline='\n',
+                                             dir=target.parent, delete=False) as file:
+                name = file.name
+                file.write(result)
+                file.flush()
+                os.fsync(file.fileno())
+            os.chmod(name, target.stat().st_mode & 0o777)
+            os.replace(name, target)
+        finally:
+            if name and os.path.exists(name):
+                os.unlink(name)
+    return {'status': 'formatted', 'changed': changed, 'source': result}

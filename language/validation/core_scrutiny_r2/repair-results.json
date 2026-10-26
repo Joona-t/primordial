@@ -1,0 +1,262 @@
+[
+  {
+    "label": "F1_exact",
+    "source": "module main; task main()->I64 effects[]{return Foo {",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PARSE\", \"message\": \"Expected ';', found '{'\", \"line\": 1, \"column\": 52, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_PARSE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "exact_nominal_constructor_shadow",
+    "source": "module main; fn Ok(x:I64)->I64{return x;} task main()->I64 effects [] {return Ok(7);}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_DUPLICATE\", \"message\": \"Duplicate/reserved declaration Ok\", \"line\": 1, \"column\": 14, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_DUPLICATE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "exact_list_pattern_on_union",
+    "source": "module main; union Pretend {nil,cons(I64,List<I64>)} task main()->I64 effects [] {return match nil() {[]=>7,[h,..t]=>h};}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_MATCH\", \"message\": \"Pattern form does not match scrutinee type\", \"line\": 1, \"column\": 103, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_MATCH",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "exact_constructor_pattern_on_list",
+    "source": "module main;  task main()->I64 effects [] {return match [4] {nil()=>0,cons(h,t)=>h};}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_MATCH\", \"message\": \"Pattern form does not match scrutinee type\", \"line\": 1, \"column\": 62, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_MATCH",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "bounded_eof_0",
+    "source": "module main; task main()->I64 effects[]{return Foo {",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PARSE\", \"message\": \"Expected ';', found '{'\", \"line\": 1, \"column\": 52, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_PARSE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "bounded_eof_1",
+    "source": "module main; task main()->I64 effects[]{return Foo {field:",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"line\": 1, \"column\": 59, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_PARSE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "bounded_eof_2",
+    "source": "module main; task main()->I64 effects[]{return Foo {field: [",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"line\": 1, \"column\": 61, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_PARSE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "bounded_eof_3",
+    "source": "module main; task main()->I64 effects[]{return identity<I64>(",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"line\": 1, \"column\": 62, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_PARSE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "bounded_eof_4",
+    "source": "module main; task main()->I64 effects[]{return match [1] {",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"line\": 1, \"column\": 59, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_PARSE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "bounded_eof_5",
+    "source": "module main; task main()->I64 effects[]{return match [1] {[]=>",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"line\": 1, \"column\": 63, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_PARSE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "reserved_union_constructor",
+    "source": "module main; union U{Known} task main()->I64 effects[]{return 1;}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_DUPLICATE\", \"message\": \"Binding/declaration shadows builtin Known\", \"line\": 1, \"column\": 14, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_DUPLICATE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "reserved_type_parameter",
+    "source": "module main; fn f<Ok>(x:Ok)->Ok{return x;} task main()->I64 effects[]{return 1;}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_DUPLICATE\", \"message\": \"Binding/declaration shadows builtin Ok\", \"line\": 1, \"column\": 14, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_DUPLICATE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "reserved_function_parameter",
+    "source": "module main; fn f(Ok:I64)->I64{return Ok;} task main()->I64 effects[]{return 1;}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_DUPLICATE\", \"message\": \"Binding/declaration shadows builtin Ok\", \"line\": 1, \"column\": 14, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_DUPLICATE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "reserved_local_binding",
+    "source": "module main; task main()->I64 effects[]{let Ok=2;return Ok;}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_DUPLICATE\", \"message\": \"Binding/declaration shadows builtin Ok\", \"line\": 1, \"column\": 45, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_DUPLICATE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "reserved_pattern_binding",
+    "source": "module main; task main()->I64 effects[]{return match Ok<I64>(2){Ok(Known)=>Known,Err(e)=>0};}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_DUPLICATE\", \"message\": \"Binding/declaration shadows builtin Known\", \"line\": 1, \"column\": 65, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_DUPLICATE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "reserved_runtime_intrinsic_binding",
+    "source": "module main; task main()->I64 effects[]{let artifact_text=1;return artifact_text;}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_DUPLICATE\", \"message\": \"Binding/declaration shadows builtin artifact_text\", \"line\": 1, \"column\": 45, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "expected_code": "E_DUPLICATE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "field_namespace_preserved",
+    "source": "module main; record R{Ok:I64,Known:Text} task main()->I64 effects[]{return R{Ok:8,Known:\"ab\"}.Ok;}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 8, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"d3815fc8e2b6e890744dd2db31e16d81b5561eb707ae37f2b1ee047c4113e9bd\"}\n",
+    "stderr": "",
+    "expected_code": null,
+    "expected_value": 8,
+    "matched": true
+  },
+  {
+    "label": "nominal_nil_cons_preserved",
+    "source": "module main; union U{nil,cons(I64)} task main()->I64 effects[]{return match cons(13){nil()=>0,cons(x)=>x};}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 13, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"e19df5191efe1a95c0c205c5c79aaa22f45405eb3d13b244691c1099111ff55c\"}\n",
+    "stderr": "",
+    "expected_code": null,
+    "expected_value": 13,
+    "matched": true
+  },
+  {
+    "label": "bool_kind_preserved",
+    "source": "module main; task main()->I64 effects[]{return match false{true=>1,false=>2};}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 2, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"24033d7840a7c120a22d3a963411757846aff55a0293995a6fa8b72d1e267f13\"}\n",
+    "stderr": "",
+    "expected_code": null,
+    "expected_value": 2,
+    "matched": true
+  },
+  {
+    "label": "durable_match_ok",
+    "source": "module main; task main(input:Text)->Text effects[store.write,store.read]{let text=match parse_i64(input){Ok(value)=>i64_text(value+1),Err(message)=>\"invalid\"};let evidence=remember(text);return artifact_text(evidence);}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"durable_match_ok\", \"result\": \"42\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "expected_code": null,
+    "expected_value": "42",
+    "matched": true
+  },
+  {
+    "label": "durable_match_ok_replay",
+    "source": "module main; task main(input:Text)->Text effects[store.write,store.read]{let text=match parse_i64(input){Ok(value)=>i64_text(value+1),Err(message)=>\"invalid\"};let evidence=remember(text);return artifact_text(evidence);}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"durable_match_ok\", \"result\": \"42\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "expected_code": null,
+    "expected_value": "42",
+    "matched": true
+  },
+  {
+    "label": "durable_match_error",
+    "source": "module main; task main(input:Text)->Text effects[store.write,store.read]{let text=match parse_i64(input){Ok(value)=>i64_text(value+1),Err(message)=>\"invalid\"};let evidence=remember(text);return artifact_text(evidence);}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"durable_match_error\", \"result\": \"invalid\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "expected_code": null,
+    "expected_value": "invalid",
+    "matched": true
+  },
+  {
+    "label": "durable_match_error_replay",
+    "source": "module main; task main(input:Text)->Text effects[store.write,store.read]{let text=match parse_i64(input){Ok(value)=>i64_text(value+1),Err(message)=>\"invalid\"};let evidence=remember(text);return artifact_text(evidence);}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"durable_match_error\", \"result\": \"invalid\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "expected_code": null,
+    "expected_value": "invalid",
+    "matched": true
+  },
+  {
+    "label": "readme_valid",
+    "source": "module collections;\nrecord Entry { title: Text, hits: I64 }\nunion Selection<T> { Selected(T), Empty(Text) }\nfn identity<T>(value: T) -> T { return value; }\nfn total(values: List<I64>) -> I64 {\n  return match values {\n    [] => 0,\n    [head, ..tail] => head + total(tail)\n  };\n}\ntask main(input: List<I64>) -> I64 effects [] {\n  let chosen: Selection<I64> = Selected<I64>(total(input));\n  return match chosen {\n    Selected(value) => identity<I64>(value),\n    Empty(reason) => 0\n  };\n}\n",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 6, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\"}\n",
+    "stderr": "",
+    "expected_code": null,
+    "expected_value": 6,
+    "matched": true
+  },
+  {
+    "label": "readme_invalid",
+    "source": "module collections;\nrecord Entry { title: Text, hits: I64 }\nunion Selection<T> { Selected(T), Empty(Text) }\nfn identity<T>(value: T) -> T { return value; }\nfn total(values: List<I64>) -> I64 {\n  return match values {\n    [] => 0,\n    [head, ..tail] => head + total(tail)\n  };\n}\ntask main(input: List<I64>) -> I64 effects [] {\n  let chosen: Selection<I64> = Selected<I64>(total(input));\n  return match chosen {\n    Selected(value) => identity<I64>(value),\n    Empty(reason) => 0\n  };\n}\n",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"message\": \"Runtime value does not match I64\", \"line\": 11, \"column\": 1, \"module\": \"collections\"}}\n",
+    "stderr": "",
+    "expected_code": "E_INPUT_TYPE",
+    "expected_value": null,
+    "matched": true
+  },
+  {
+    "label": "readme_repaired",
+    "source": "module collections;\nrecord Entry { title: Text, hits: I64 }\nunion Selection<T> { Selected(T), Empty(Text) }\nfn identity<T>(value: T) -> T { return value; }\nfn total(values: List<I64>) -> I64 {\n  return match values {\n    [] => 0,\n    [head, ..tail] => head + total(tail)\n  };\n}\ntask main(input: List<I64>) -> I64 effects [] {\n  let chosen: Selection<I64> = Selected<I64>(total(input));\n  return match chosen {\n    Selected(value) => identity<I64>(value),\n    Empty(reason) => 0\n  };\n}\n",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 6, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\"}\n",
+    "stderr": "",
+    "expected_code": null,
+    "expected_value": 6,
+    "matched": true
+  }
+]

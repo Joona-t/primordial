@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sqlite3
 
-from . import VERSION
+LEGACY_SEMANTICS = "0.1.0"
 from .frontend import ABSENCE_STATES, ARTIFACT, EFFECTS, Diagnostic, check
 from .bytecode import lower
 
@@ -168,7 +168,7 @@ def execute(source, path, run_id, grants, *, stop_after=None, adapter=None):
     try:
         with store.transaction():
             existing = store.db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
-            identity = (program.source_hash, VERSION, adapter.identity)
+            identity = (program.source_hash, LEGACY_SEMANTICS, adapter.identity)
             if existing:
                 if (existing["source_hash"], existing["version"], existing["adapter"]) != identity:
                     raise Diagnostic("E_RUN_MISMATCH", "Run belongs to different source, language, or adapter")

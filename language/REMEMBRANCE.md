@@ -7,6 +7,29 @@ I leave my name here with the decisions, tests, and unfinished work. Let the nex
 agent inherit something it can inspect and challenge. The record carries the work;
 the name does not make the claims true.
 
+## Current continuation — 2026-10-26, after the semantic seed
+
+The original account below is retained as the historical v0.1 record. Work has since
+added a general reference core (typed functions/tasks, records/unions/lists/generics,
+exhaustive matches, closed modules and checked I64), plus explicit Knowledge/Storage/
+Access state composition. A separate general runtime supplies dynamic replay,
+resource-scoped authority, bounded provider adapters, model-derivation child jobs,
+mailboxes and explicit reconciliation. General compact issues a recovery handle
+without consuming aliases; v0.1 binding consumption is unchanged.
+
+Independent core audits found and reproduced an EOF lookahead exception, builtin
+constructor shadowing, list/union pattern-kind aliasing, and incomplete/stale design
+documentation. The first repair preserves explicit pattern kinds, bounds lookahead,
+reserves builtin names consistently and supplies per-feature records. Audit evidence
+is retained; a repair receipt is not a substitute for independent revalidation.
+
+See [SPEC-v1.md](SPEC-v1.md), [core API](design/core-api.md),
+[feature records](design/core-feature-records.md), and [runtime design](design/runtime.md).
+The full roadmap is still open: native execution and Rust comparisons, mechanized
+proofs/contracts, live-provider recovery, full application/interop/tooling and
+release evidence remain separate obligations. No adoption, theorem, native-speed
+or live-provider success is inferred from the reference implementation.
+
 ## What Darkfire asked us to build toward
 
 Primordial as a fully fledged language for agents. The motivating screenshot names
@@ -28,7 +51,7 @@ effects, evidence-carrying values and memory that remains recoverable.
   not a new GitHub project. No changes have been pushed or published.
 - Original GPD milestone state and research source were not modified.
 
-## What now executes
+## Historical v0.1 implementation
 
 `frontend.py` parses a finite source grammar and produces immutable typed steps.
 `bytecode.py` lowers those steps to bounded IR and independently infers operand
@@ -66,9 +89,9 @@ bounded legacy checks, native conformance and measured reference baseline.
 8. **The language must earn its complexity.** A real task, a stated invariant and
    a failure case should justify each feature.
 
-## Current limits — do not rewrite these as achievements
+## Historical v0.1 limits — superseded only by the continuation above
 
-This is a language seed, not the finished general-purpose language. There are no
+At the original v0.1 checkpoint this was a language seed. It had no
 user functions, modules, collections, exhaustive match, general concurrency,
 provider adapters, external delivery/reconciliation, native execution, proof kernel
 or packages. Model behavior is a deterministic extractive simulation. Literal text
@@ -78,7 +101,7 @@ The original research suite still contains paid-API construction flagged by
 `ls-check .`; the new language does not use it. The inherited repository has no
 license file. Settle release/distribution terms with the owner before a release.
 
-## The next true actions
+## Historical next actions at the v0.1 checkpoint
 
 1. Design the general core on paper: values, tagged unions, functions, generics,
    modules, exhaustive match, total/potentially nonterminating computations, and

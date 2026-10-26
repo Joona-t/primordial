@@ -1,0 +1,161 @@
+module indexer;
+import apputil;
+
+record Document { id: Text, text: Text }
+union Edit { Upsert(Document), Delete(Text) }
+record IndexedDocument { id: Text, terms: List<Text> }
+record Posting { term: Text, documents: List<Text> }
+record QueryResult { term: Text, documents: List<Text> }
+record Index { documents: List<Document>, postings: List<Posting>, queries: List<QueryResult> }
+
+fn id_exists(documents: List<Document>, id: Text, low: I64, high: I64) -> Bool {
+  return if low == high { return false; } else {
+    return if high - low == 1 { return documents[low].id == id; } else {
+      let middle = low + (high - low) / 2;
+      return id_exists(documents, id, low, middle) || id_exists(documents, id, middle, high);
+    };
+  };
+}
+
+fn valid_documents(documents: List<Document>, low: I64, high: I64) -> Bool {
+  return if low == high { return true; } else {
+    return if high - low == 1 {
+      return documents[low].id != "" && !id_exists(documents, documents[low].id, 0, low);
+    } else {
+      let middle = low + (high - low) / 2;
+      return valid_documents(documents, low, middle) && valid_documents(documents, middle, high);
+    };
+  };
+}
+
+fn replace_range(documents: List<Document>, replacement: Document, low: I64, high: I64) -> List<Document> {
+  return if low == high { return []; } else {
+    return if high - low == 1 {
+      return if documents[low].id == replacement.id { return [replacement]; } else { return [documents[low]]; };
+    } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<Document>(replace_range(documents, replacement, low, middle), replace_range(documents, replacement, middle, high));
+    };
+  };
+}
+
+fn delete_range(documents: List<Document>, id: Text, low: I64, high: I64) -> List<Document> {
+  return if low == high { return []; } else {
+    return if high - low == 1 {
+      return if documents[low].id == id { return []; } else { return [documents[low]]; };
+    } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<Document>(delete_range(documents, id, low, middle), delete_range(documents, id, middle, high));
+    };
+  };
+}
+
+fn apply_edit(documents: List<Document>, edit: Edit) -> Outcome<List<Document>> {
+  let size = list_len<Document>(documents);
+  return match edit {
+    Upsert(document) => if document.id == "" { return Err<List<Document>>("empty document id"); } else {
+      return if id_exists(documents, document.id, 0, size) {
+        return Ok<List<Document>>(replace_range(documents, document, 0, size));
+      } else { return Ok<List<Document>>(list_push<Document>(documents, document)); };
+    },
+    Delete(id) => if id == "" { return Err<List<Document>>("empty document id"); } else {
+      return if id_exists(documents, id, 0, size) {
+        return Ok<List<Document>>(delete_range(documents, id, 0, size));
+      } else { return Err<List<Document>>("missing document id"); };
+    }
+  };
+}
+
+fn apply_edits(documents: List<Document>, edits: List<Edit>, low: I64, high: I64) -> Outcome<List<Document>> {
+  return if low == high { return Ok<List<Document>>(documents); } else {
+    return if high - low == 1 { return apply_edit(documents, edits[low]); } else {
+      let middle = low + (high - low) / 2;
+      return match apply_edits(documents, edits, low, middle) {
+        Ok(left) => apply_edits(left, edits, middle, high),
+        Err(reason) => Err<List<Document>>(reason)
+      };
+    };
+  };
+}
+
+fn tokenize(documents: List<Document>, low: I64, high: I64) -> List<IndexedDocument> {
+  return if low == high { return []; } else {
+    return if high - low == 1 {
+      let parts = apputil::words(documents[low].text);
+      return [IndexedDocument {id: documents[low].id, terms: apputil::unique_range(parts, 0, list_len<Text>(parts))}];
+    } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<IndexedDocument>(tokenize(documents, low, middle), tokenize(documents, middle, high));
+    };
+  };
+}
+
+fn all_terms(documents: List<IndexedDocument>, low: I64, high: I64) -> List<Text> {
+  return if low == high { return []; } else {
+    return if high - low == 1 { return documents[low].terms; } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<Text>(all_terms(documents, low, middle), all_terms(documents, middle, high));
+    };
+  };
+}
+
+fn matching_ids(documents: List<IndexedDocument>, term: Text, low: I64, high: I64) -> List<Text> {
+  return if low == high { return []; } else {
+    return if high - low == 1 {
+      return if apputil::contains(documents[low].terms, term) { return [documents[low].id]; } else { return []; };
+    } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<Text>(matching_ids(documents, term, low, middle), matching_ids(documents, term, middle, high));
+    };
+  };
+}
+
+fn make_postings(documents: List<IndexedDocument>, terms: List<Text>, low: I64, high: I64) -> List<Posting> {
+  return if low == high { return []; } else {
+    return if high - low == 1 {
+      return [Posting {term: terms[low], documents: matching_ids(documents, terms[low], 0, list_len<IndexedDocument>(documents))}];
+    } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<Posting>(make_postings(documents, terms, low, middle), make_postings(documents, terms, middle, high));
+    };
+  };
+}
+
+fn lookup(postings: List<Posting>, term: Text, low: I64, high: I64) -> List<Text> {
+  return if low == high { return []; } else {
+    return if high - low == 1 {
+      return if postings[low].term == term { return postings[low].documents; } else { return []; };
+    } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<Text>(lookup(postings, term, low, middle), lookup(postings, term, middle, high));
+    };
+  };
+}
+
+fn answer_queries(postings: List<Posting>, queries: List<Text>, low: I64, high: I64) -> List<QueryResult> {
+  return if low == high { return []; } else {
+    return if high - low == 1 {
+      return [QueryResult {term: queries[low], documents: lookup(postings, queries[low], 0, list_len<Posting>(postings))}];
+    } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<QueryResult>(answer_queries(postings, queries, low, middle), answer_queries(postings, queries, middle, high));
+    };
+  };
+}
+
+task main(documents: List<Document>, edits: List<Edit>, queries: List<Text>) -> Outcome<Index> effects [] {
+  return if !valid_documents(documents, 0, list_len<Document>(documents)) {
+    return Err<Index>("document ids must be nonempty and unique");
+  } else {
+    return match apply_edits(documents, edits, 0, list_len<Edit>(edits)) {
+      Err(reason) => Err<Index>(reason),
+      Ok(updated) => {
+        let tokenized = tokenize(updated, 0, list_len<Document>(updated));
+        let terms = all_terms(tokenized, 0, list_len<IndexedDocument>(tokenized));
+        let unique = apputil::unique_range(terms, 0, list_len<Text>(terms));
+        let postings = make_postings(tokenized, unique, 0, list_len<Text>(unique));
+        return Ok<Index>(Index {documents: updated, postings: postings, queries: answer_queries(postings, queries, 0, list_len<Text>(queries))});
+      }
+    };
+  };
+}

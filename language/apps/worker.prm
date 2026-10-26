@@ -1,0 +1,69 @@
+module worker;
+import apputil;
+
+record Job { id: Text, operation: Text, payload: Text }
+record WorkReceipt { job: Text, status: Text, source: Artifact<Text>, output: Artifact<Text>, publication: Receipt }
+
+fn valid_identity(id: Text) -> Bool {
+  return id != "" && text_len(id) <= 128 && !text_contains(id, "\n") && !text_contains(id, "\r");
+}
+
+fn decode(text: Text) -> Outcome<Job> {
+  let parts = text_split(text, "\n");
+  return if list_len<Text>(parts) != 3 { return Err<Job>("invalid job envelope"); } else {
+    return if !valid_identity(parts[0]) { return Err<Job>("invalid job id"); } else {
+      return Ok<Job>(Job {id: parts[0], operation: parts[1], payload: parts[2]});
+    };
+  };
+}
+
+fn compute(job: Job) -> Outcome<I64> {
+  return if job.operation == "sum" { return apputil::sum_text(job.payload); } else {
+    return if job.operation == "count" { return Ok<I64>(list_len<Text>(apputil::words(job.payload))); } else {
+      return Err<I64>("unsupported operation");
+    };
+  };
+}
+
+task enqueue(queue: Text, id: Text, operation: Text, payload: Text, expected: I64) -> Outcome<I64> effects [store.write, store.read, mailbox.send] {
+  return if !valid_identity(id) || text_contains(payload, "\n") || expected < 0 {
+    return Err<I64>("invalid job input");
+  } else {
+    return if operation != "sum" && operation != "count" { return Err<I64>("unsupported operation"); } else {
+      let envelope = text_concat(text_concat(text_concat(id, "\n"), text_concat(operation, "\n")), payload);
+      let evidence = remember(envelope);
+      let sequence = mailbox_send(queue, id, evidence, expected);
+      return Ok<I64>(sequence);
+    };
+  };
+}
+
+task emit(id: Text, status: Text, text: Text, source: Artifact<Text>) -> Outcome<WorkReceipt> effects [store.write, store.read, outbox.write] {
+  let output = remember(text);
+  let publication = publish(output);
+  let pause = checkpoint();
+  return Ok<WorkReceipt>(WorkReceipt {job: id, status: status, source: source, output: output, publication: publication});
+}
+
+task main(queue: Text, expected: I64) -> Outcome<WorkReceipt> effects [mailbox.receive, store.read, store.write, outbox.write] {
+  return if expected < 0 { return Err<WorkReceipt>("invalid mailbox version"); } else {
+    return match mailbox_receive(queue, expected) {
+      Err(reason) => Err<WorkReceipt>(reason),
+      Ok(source) => {
+        let received = checkpoint();
+        let text = artifact_text(source);
+        return match decode(text) {
+          Err(reason) => emit("unparsed", "rejected", text_concat("error:", reason), source),
+          Ok(job) => match compute(job) {
+            Err(reason) => emit(job.id, "rejected", text_concat("error:", reason), source),
+            Ok(value) => emit(job.id, "complete", text_concat(text_concat(job.id, ":"), i64_text(value)), source)
+          }
+        };
+      }
+    };
+  };
+}
+
+task version(queue: Text) -> I64 effects [mailbox.read] {
+  return mailbox_version(queue);
+}

@@ -1,79 +1,125 @@
-"""Run from the repository root with PYTHONPATH=language python3 -m primordial."""
-
+"""Canonical CLI for legacy finite workflows and general language programs."""
 import argparse
+import importlib.util
 import json
 from pathlib import Path
 import sqlite3
 import sys
-
 from . import VERSION
 from .frontend import Diagnostic, MAX_SOURCE_BYTES, check
 from .bytecode import MAX_IR_BYTES, lower, verify
 from .runtime import execute, inspect_store
+from .general import lex, load, evaluate, SEMANTICS
+from .diagnostics import diagnostic_dict
+from . import editor_cli
 
 
 def read_source(path):
-    with open(path, "rb") as source:
-        raw = source.read(MAX_SOURCE_BYTES + 1)
-    if len(raw) > MAX_SOURCE_BYTES:
-        raise Diagnostic("E_LIMIT", "Source exceeds 1 MiB")
-    try:
-        return raw.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise Diagnostic("E_ENCODING", "Source must be valid UTF-8") from exc
+    with open(path,'rb') as source: raw=source.read(MAX_SOURCE_BYTES+1)
+    if len(raw)>MAX_SOURCE_BYTES: raise Diagnostic('E_LIMIT','Source exceeds 1 MiB')
+    try: return raw.decode('utf-8')
+    except UnicodeDecodeError as exc: raise Diagnostic('E_ENCODING','Source must be valid UTF-8') from exc
 
+def optional_module(name):
+    if importlib.util.find_spec('primordial.'+name):
+        return __import__('primordial.'+name,fromlist=[name])
+    return None
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Primordial Core — experimental agent workflow language")
-    parser.add_argument("--version", action="version", version=VERSION)
-    commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("check", "run", "inspect", "compile", "verify"):
-        command = commands.add_parser(name)
-        command.add_argument("--json", action="store_true", help="Emit machine-readable output")
-        if name != "inspect":
-            command.add_argument("file", type=Path)
-        if name in {"run", "inspect"}:
-            command.add_argument("--store", required=True, type=Path)
-            command.add_argument("--run-id", required=True)
-        if name == "run":
-            command.add_argument("--allow", default="", help="Comma-separated host grants; defaults to none")
-            command.add_argument("--stop-after", type=int)
-        if name == "compile":
-            command.add_argument("--output", required=True, type=Path)
-    args = parser.parse_args(argv)
+    runtime_cli=optional_module('runtime_cli')
+    parser=argparse.ArgumentParser(description='Primordial — typed programs and durable agent workflows')
+    parser.add_argument('--version',action='version',version=VERSION)
+    commands=parser.add_subparsers(dest='command',required=True)
+    for name in ('check','run','inspect','compile','verify'):
+        command=commands.add_parser(name)
+        command.add_argument('--json',action='store_true',help='Emit machine-readable output')
+        if name!='inspect': command.add_argument('file',type=Path)
+        if name in {'check','run','compile'}:
+            command.add_argument('--root',type=Path,help='Host-selected package root')
+            command.add_argument('--foreign-registry',type=Path,help='Host-selected typed foreign registry')
+        if name in {'run','inspect'}:
+            command.add_argument('--store',required=name=='inspect',type=Path)
+            command.add_argument('--run-id',required=name=='inspect')
+        if name=='run':
+            command.add_argument('--allow',default='',help='Comma-separated host grants; defaults to none')
+            command.add_argument('--stop-after',type=int)
+            command.add_argument('--entry',default='main')
+            inputs=command.add_mutually_exclusive_group()
+            inputs.add_argument('--inputs',default='{}',help='JSON object of typed entry parameters')
+            inputs.add_argument('--input-file',type=Path)
+            command.add_argument('--fuel',type=int,default=100000)
+            if runtime_cli: runtime_cli.configure_run(command)
+        if name=='compile': command.add_argument('--output',required=True,type=Path)
+    if runtime_cli: runtime_cli.register_runtime(commands)
+    editor_cli.register_editor(commands)
+    args=parser.parse_args(argv)
+    source=None
+    program=None
     try:
-        if args.command == "inspect":
-            result = inspect_store(args.store, args.run_id)
-        elif args.command == "verify":
-            with args.file.open("rb") as file:
-                result = verify(file.read(MAX_IR_BYTES + 1))
+        registry=None
+        if getattr(args,'foreign_registry',None):
+            interop_cli=optional_module('interop_cli')
+            if not interop_cli: raise Diagnostic('E_HOST_REQUIRED','Foreign registry support unavailable')
+            registry=interop_cli.registry_from_args(args)
+        if args.command=='lsp':
+            from .lsp import serve
+            return serve(root=args.root,registry=registry)
+        if args.command=='fmt':
+            source=read_source(args.file)
+            result=editor_cli.dispatch_editor(args,read_source,registry)
+            if args.json: print(json.dumps(result,ensure_ascii=True))
+            elif not args.write and not args.check: print(result['source'],end='')
+            return 0
+        result=runtime_cli.dispatch_runtime(args) if runtime_cli else None
+        if result is not None: pass
+        elif args.command=='inspect': result=inspect_store(args.store,args.run_id)
+        elif args.command=='verify':
+            with args.file.open('rb') as file: result=verify(file.read(MAX_IR_BYTES+1))
         else:
-            source = read_source(args.file)
-            if args.command in {"check", "compile"}:
-                program = check(source)
-                result = {"status": "checked", "task": program.name, "version": VERSION,
-                          "effects": sorted(program.effects), "steps": len(program.steps),
-                          "source_hash": program.source_hash}
-                if args.command == "compile":
-                    binary = lower(program)
-                    # Exclusive creation avoids silently overwriting source/evidence.
-                    with args.output.open("xb") as file:
-                        file.write(binary)
-                    result.update(status="compiled", output=str(args.output), ir_bytes=len(binary))
+            source=read_source(args.file)
+            if lex(source)[0].value=='module':
+                general_runtime=optional_module('general_runtime')
+                intrinsics=(general_runtime.runtime_intrinsics(registry=registry) if registry is not None else general_runtime.runtime_intrinsics()) if general_runtime else None
+                program=load(args.file,root=args.root,intrinsics=intrinsics)
+                if args.command=='check':
+                    result={'status':'checked','module':program.entry_module,'semantics':SEMANTICS,'closure_hash':program.closure_hash,'functions':sorted(program.functions),'modules':sorted(program.modules)}
+                elif args.command=='compile': raise Diagnostic('E_NATIVE_UNAVAILABLE','General native backend is not installed yet')
+                else:
+                    text=read_source(args.input_file) if args.input_file else args.inputs
+                    try: inputs=json.loads(text)
+                    except (ValueError, RecursionError) as exc: raise Diagnostic('E_INPUT','Inputs must be valid JSON') from exc
+                    if bool(args.store)!=bool(args.run_id): raise Diagnostic('E_ARGUMENT','Provide both --store and --run-id for durable execution')
+                    if args.store:
+                        if not general_runtime or not runtime_cli: raise Diagnostic('E_HOST_REQUIRED','General durable runtime unavailable')
+                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=args.fuel,**({"foreign_registry":registry} if registry is not None else {}))
+                    else:
+                        if args.stop_after is not None: raise Diagnostic('E_ARGUMENT','--stop-after is a legacy workflow option')
+                        value=evaluate(program,entry=args.entry,inputs=inputs,budget=args.fuel)
+                        result={'status':'complete','value':value,'semantics':SEMANTICS,'closure_hash':program.closure_hash}
+            elif args.command in {'check','compile'}:
+                program=check(source)
+                result={'status':'checked','task':program.name,'version':VERSION,'effects':sorted(program.effects),'steps':len(program.steps),'source_hash':program.source_hash}
+                if args.command=='compile':
+                    binary=lower(program)
+                    with args.output.open('xb') as file: file.write(binary)
+                    result.update(status='compiled',output=str(args.output),ir_bytes=len(binary))
             else:
-                grants = [x.strip() for x in args.allow.split(",") if x.strip()]
-                result = execute(source, args.store, args.run_id, grants, stop_after=args.stop_after)
-        print(json.dumps(result, indent=None if args.json else 2, ensure_ascii=True))
-        return 0
-    except (Diagnostic, OSError, sqlite3.Error) as exc:
-        if not isinstance(exc, Diagnostic):
-            exc = Diagnostic("E_HOST_IO", str(exc))
-        if args.json:
-            print(json.dumps({"status": "error", "diagnostic": exc.as_dict()}))
-        else:
-            print(f"{exc.code} at {exc.line}:{exc.column}: {exc.message}", file=sys.stderr)
+                if not args.store or not args.run_id: raise Diagnostic('E_ARGUMENT','Legacy run requires --store and --run-id')
+                grants=[x.strip() for x in args.allow.split(',') if x.strip()]
+                result=execute(source,args.store,args.run_id,grants,stop_after=args.stop_after)
+        print(json.dumps(result,indent=None if args.json else 2,ensure_ascii=True));return 0
+    except (Diagnostic,OSError,sqlite3.Error) as exc:
+        if not isinstance(exc,Diagnostic): exc=Diagnostic('E_HOST_IO',str(exc))
+        diagnostic_source=getattr(exc,'source_text',None)
+        source_id=getattr(exc,'source_id',None)
+        if diagnostic_source is None and program is not None and hasattr(program,'modules') and getattr(exc,'module','') in program.modules:
+            diagnostic_source=program.modules[exc.module].source
+            source_id=str(args.file) if exc.module==program.entry_module else str((args.root or args.file.parent).joinpath(*exc.module.split('.')).with_suffix('.prm'))
+        if diagnostic_source is None:
+            diagnostic_source=source
+            source_id=str(args.file) if hasattr(args,'file') else None
+        if getattr(args,'json',False): print(json.dumps({'status':'error','diagnostic':diagnostic_dict(exc,diagnostic_source,source_id)}))
+        else: print(f'{exc.code} at {exc.line}:{exc.column}: {exc.message}',file=sys.stderr)
         return 1
 
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+if __name__=='__main__': raise SystemExit(main())

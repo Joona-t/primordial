@@ -1,0 +1,410 @@
+[
+  {
+    "label": "pause_initial",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/resume/main.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/paused.sqlite",
+      "--run-id",
+      "paused-module",
+      "--allow",
+      "store.write,store.read"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"paused-module\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "expected_error": null,
+    "expected_status": "paused",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "pause_edit_rejected",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/resume/main.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/paused.sqlite",
+      "--run-id",
+      "paused-module",
+      "--allow",
+      "store.write,store.read"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_RUN_MISMATCH\", \"message\": \"Run source/modules/inputs/entry/semantics/adapter differ\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": "",
+    "expected_error": "E_RUN_MISMATCH",
+    "expected_status": "complete",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "pause_original_resumes",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/resume/main.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/paused.sqlite",
+      "--run-id",
+      "paused-module",
+      "--allow",
+      "store.write,store.read"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"paused-module\", \"result\": \"v1 evidence\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "expected_error": null,
+    "expected_status": "complete",
+    "expected_value": "v1 evidence",
+    "passed": true
+  },
+  {
+    "label": "pause_replay",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/resume/main.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/paused.sqlite",
+      "--run-id",
+      "paused-module",
+      "--allow",
+      "store.write,store.read"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"paused-module\", \"result\": \"v1 evidence\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "expected_error": null,
+    "expected_status": "complete",
+    "expected_value": "v1 evidence",
+    "passed": true
+  },
+  {
+    "label": "pure_durable_first",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/resume/pure.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/paused.sqlite",
+      "--run-id",
+      "pure-module"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"pure-module\", \"result\": \"v1 evidence\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "expected_error": null,
+    "expected_status": "complete",
+    "expected_value": "v1 evidence",
+    "passed": true
+  },
+  {
+    "label": "pure_durable_replay",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/resume/pure.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/paused.sqlite",
+      "--run-id",
+      "pure-module"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"pure-module\", \"result\": \"v1 evidence\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "expected_error": null,
+    "expected_status": "complete",
+    "expected_value": "v1 evidence",
+    "passed": true
+  },
+  {
+    "label": "pure_changed_rejected",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/resume/pure.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/paused.sqlite",
+      "--run-id",
+      "pure-module"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_RUN_MISMATCH\", \"message\": \"Run source/modules/inputs/entry/semantics/adapter differ\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": "",
+    "expected_error": "E_RUN_MISMATCH",
+    "expected_status": "complete",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "pre_effect_missing",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/before_effect_missing.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/missing.sqlite",
+      "--run-id",
+      "missing",
+      "--allow",
+      "store.write"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_EXHAUSTIVE\", \"message\": \"Missing cases: Err\", \"line\": 1, \"column\": 98, \"module\": \"audit\"}}\n",
+    "stderr": "",
+    "expected_error": "E_EXHAUSTIVE",
+    "expected_status": "complete",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "no_store_missing",
+    "passed": true
+  },
+  {
+    "label": "pre_effect_duplicate",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/before_effect_duplicate.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/duplicate.sqlite",
+      "--run-id",
+      "duplicate",
+      "--allow",
+      "store.write"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_MATCH\", \"message\": \"Unknown, duplicate or unreachable match arm\", \"line\": 1, \"column\": 134, \"module\": \"audit\"}}\n",
+    "stderr": "",
+    "expected_error": "E_MATCH",
+    "expected_status": "complete",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "no_store_duplicate",
+    "passed": true
+  },
+  {
+    "label": "pre_effect_wrong_result",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/before_effect_wrong_result.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/wrong_result.sqlite",
+      "--run-id",
+      "wrong_result",
+      "--allow",
+      "store.write"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_TYPE\", \"message\": \"Expected I64, received Text\", \"line\": 1, \"column\": 132, \"module\": \"audit\"}}\n",
+    "stderr": "",
+    "expected_error": "E_TYPE",
+    "expected_status": "complete",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "no_store_wrong_result",
+    "passed": true
+  },
+  {
+    "label": "pre_effect_unwrap",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/before_effect_unwrap.prm",
+      "--inputs",
+      "{}",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/unwrap.sqlite",
+      "--run-id",
+      "unwrap",
+      "--allow",
+      "store.write"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_TYPE\", \"message\": \"Expected I64, received Outcome<I64>\", \"line\": 1, \"column\": 108, \"module\": \"audit\"}}\n",
+    "stderr": "",
+    "expected_error": "E_TYPE",
+    "expected_status": "complete",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "no_store_unwrap",
+    "passed": true
+  },
+  {
+    "label": "record_input_valid",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/record_inputs.prm",
+      "--inputs",
+      "{\"b\": {\"$type\": \"audit::Box<List<I64>>\", \"fields\": {\"value\": [1, 5]}}}",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 2, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"b25a838085dfce04e3be6377ef95fa0f607159f672a2bd332935fc7d07538c1a\"}\n",
+    "stderr": "",
+    "expected_error": null,
+    "expected_status": "complete",
+    "expected_value": 2,
+    "passed": true
+  },
+  {
+    "label": "record_input_extra",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/record_inputs.prm",
+      "--inputs",
+      "{\"b\": {\"$type\": \"audit::Box<List<I64>>\", \"fields\": {\"value\": [], \"x\": 0}}}",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"message\": \"Runtime value does not match audit::Box<List<I64>>\", \"line\": 1, \"column\": 38, \"module\": \"audit\"}}\n",
+    "stderr": "",
+    "expected_error": "E_INPUT_TYPE",
+    "expected_status": "complete",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "record_input_wrong_nominal",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/record_inputs.prm",
+      "--inputs",
+      "{\"b\": {\"$type\": \"other::Box<List<I64>>\", \"fields\": {\"value\": []}}}",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"message\": \"Runtime value does not match audit::Box<List<I64>>\", \"line\": 1, \"column\": 38, \"module\": \"audit\"}}\n",
+    "stderr": "",
+    "expected_error": "E_INPUT_TYPE",
+    "expected_status": "complete",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "record_input_mixed_nested",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/core_surface_r2/fixtures/record_inputs.prm",
+      "--inputs",
+      "{\"b\": {\"$type\": \"audit::Box<List<I64>>\", \"fields\": {\"value\": [1, false]}}}",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"message\": \"Runtime value does not match I64\", \"line\": 1, \"column\": 38, \"module\": \"audit\"}}\n",
+    "stderr": "",
+    "expected_error": "E_INPUT_TYPE",
+    "expected_status": "complete",
+    "expected_value": null,
+    "passed": true
+  },
+  {
+    "label": "closure_location_independent",
+    "a": {
+      "status": "checked",
+      "module": "main",
+      "semantics": "primordial-general-1",
+      "closure_hash": "1df677199bbd55277f4596388e0de4f03df872211cb654a9f2828980e0220bf7",
+      "functions": [
+        "main::main",
+        "words::phrase"
+      ],
+      "modules": [
+        "main",
+        "words"
+      ]
+    },
+    "b": {
+      "status": "checked",
+      "module": "main",
+      "semantics": "primordial-general-1",
+      "closure_hash": "1df677199bbd55277f4596388e0de4f03df872211cb654a9f2828980e0220bf7",
+      "functions": [
+        "main::main",
+        "words::phrase"
+      ],
+      "modules": [
+        "main",
+        "words"
+      ]
+    },
+    "passed": true
+  }
+]

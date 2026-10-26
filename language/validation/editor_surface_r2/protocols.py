@@ -1,0 +1,25 @@
+import probe as p
+import json,pathlib,tempfile,subprocess
+p.save=lambda: ((p.O/'protocol-results.json').write_text(json.dumps(p.checks,indent=2)),(p.O/'protocol-commands.json').write_text(json.dumps(p.commands,indent=2)))
+# Fully malformed framing must return protocol error then terminate unsuccessfully.
+for label,data in [('missing_length',b'Content-Type: application/json\r\n\r\n{}'),('bad_length',b'Content-Length: x\r\n\r\n'),('duplicate_header',b'Content-Length: 2\r\nContent-Length: 2\r\n\r\n{}'),('truncated',b'Content-Length: 10\r\n\r\n{}'),('lf_only',b'Content-Length: 2\n\n{}'),('too_large',b'Content-Length: 8388609\r\n\r\n')]:
+ proc,rs=p.session('frame_'+label,[data]);p.eq(label+'_exit',proc.returncode,1);p.eq(label+'_error',rs[0]['error']['code'],-32700);p.eq(label+'_null_id',rs[0]['id'],None)
+# JSON parse errors do not destroy frame synchronization.
+raw=b'{"broken":'
+proc,rs=p.session('invalid_json_recovery',[('Content-Length: '+str(len(raw))+'\r\n\r\n').encode()+raw,p.init(),*p.end()]);p.eq('json_error',rs[0]['error']['code'],-32700);p.eq('json_recovery_exit',proc.returncode,0);p.eq('json_recovery_initialized',p.byid(rs)[1]['result']['capabilities']['positionEncoding'],'utf-16')
+proc,rs=p.session('lifecycle_protocol',[p.msg('textDocument/hover',id=8),{'jsonrpc':'2.0','method':'initialize','id':True},p.init(),p.msg('initialize',id=9),p.msg('textDocument/hover',[],10),p.msg('unknown',id=11),*p.end()]);ids=p.byid(rs);p.eq('before_init',ids[8]['error']['code'],-32002);p.eq('invalid_request_bool_id',ids[None]['error']['code'],-32600);p.eq('double_initialize',ids[9]['error']['code'],-32602);p.eq('malformed_params',ids[10]['error']['code'],-32602);p.eq('unknown_request',ids[11]['error']['code'],-32601);p.eq('protocol_clean_exit',proc.returncode,0)
+proc,rs=p.session('exit_without_shutdown',[p.init(),p.msg('exit')]);p.eq('exit_without_shutdown',proc.returncode,1)
+s='module unicode;task main()->I64 effects[]{let s="🜃z";return text_len(s);}';path=p.F/'unicode.prm';path.write_text(s);uri=path.as_uri();u=p.pos(s,s.index('🜃'));u['character']+=1
+changes={'textDocument':{'uri':uri,'version':2},'contentChanges':[{'range':{'start':u,'end':u},'text':'x'}]}
+proc,rs=p.session('surrogate_and_versions',[p.init(),p.opening(path,s),p.msg('textDocument/didChange',changes),p.msg('textDocument/hover',{'textDocument':{'uri':uri},'position':u},2),p.msg('textDocument/didChange',{'textDocument':{'uri':uri,'version':1},'contentChanges':[{'text':s}]}),p.msg('textDocument/hover',{'textDocument':{'uri':uri},'position':p.pos(s,s.index('text_len'))},3),*p.end()]);ids=p.byid(rs);logs=[x for x in rs if x.get('method')=='window/logMessage'];p.eq('surrogate_invalid_params',ids[2]['error']['code'],-32602);p.eq('surrogate_message',ids[2]['error']['message'],'Position splits a UTF-16 surrogate pair');p.eq('invalid_notify_logged',len(logs),2);p.eq('invalid_notify_no_response',all('id' not in x for x in logs),True);p.eq('stale_version_message',logs[-1]['params']['message'],'textDocument/didChange: Document version must increase');p.eq('invalid_edit_preserves_hover',ids[3]['result']['contents']['value'],'I64');p.eq('invalid_edit_preserves_clean',[len(x['diagnostics']) for x in p.published(rs)],[0])
+# Foreign/outside-root, aliases and missing files: no source grants from overlays.
+with tempfile.TemporaryDirectory(prefix='editor-outside-') as td:
+ outside=pathlib.Path(td)/'other.prm';outside.write_text('module other;task main()->I64 effects[]{return 1;}');symlink=p.F/'escape.prm';symlink.symlink_to(outside)
+ alias=p.F/'alias.prm';alias.symlink_to(path)
+ proc,rs=p.session('overlay_scope',[p.init(),p.opening(path,s),p.opening(outside,outside.read_text()),p.opening(symlink,outside.read_text()),p.opening(alias,s),p.msg('textDocument/hover',{'textDocument':{'uri':path.as_uri()},'position':p.pos(s,s.index('text_len'))},2),*p.end()]);logs=[x['params']['message'] for x in rs if x.get('method')=='window/logMessage'];p.eq('outside_and_symlink_reject',logs[:2],['textDocument/didOpen: Document escapes workspace root']*2);p.eq('alias_reject',logs[2],'textDocument/didOpen: Invalid document or duplicate open');p.eq('scope_keeps_help',p.byid(rs)[2]['result']['contents']['value'],'I64');p.eq('scope_exit',proc.returncode,0)
+ # A source-level import of the symlink is rejected by real module loading.
+ imp=p.F/'escaping_import.prm';text='module escaping_import;import escape;task main()->I64 effects[]{return 1;}';imp.write_text(text)
+ proc,rs=p.session('import_escape',[p.init(),p.opening(imp,text),*p.end()]);p.eq('import_escape_code',p.published(rs)[0]['diagnostics'][0]['code'],'E_IMPORT')
+ symlink.unlink();alias.unlink()
+missing=p.F/'not-saved.prm';proc,rs=p.session('missing_overlay',[p.init(),p.opening(missing,'module notsaved;'),*p.end()]);p.eq('missing_overlay_rejected_logs',len([x for x in rs if x.get('method')=='window/logMessage']),1);p.eq('missing_overlay_not_admitted',p.published(rs),[]);p.eq('missing_not_created',missing.exists(),False)
+p.save();print(json.dumps({'count':len(p.checks),'passed':sum(x['passed'] for x in p.checks),'failed':[x for x in p.checks if not x['passed']]},indent=2))

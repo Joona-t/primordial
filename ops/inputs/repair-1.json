@@ -1,0 +1,135 @@
+{
+  "project_id": "20261026T083243Z-execute-the-full-language-roadmap-md-as-requested-by-darkfire-on",
+  "decisions": [
+    {
+      "item_id": "att-core_scrutiny-cc51db",
+      "action": "patch",
+      "justification": "Independent audit reproduced F1 EOF lookahead crash, F2 builtin constructor shadowing, F3 erased pattern kind and F4 stale/incomplete feature guide. Contract remains valid. Repair implementation and docs, then new snapshot validators/gate; old failed evidence stays historical. Cleared work/validators cannot be superseded, so use explicit targetless integration repair under original ownership and replace only pending gate/validators.",
+      "patch": {
+        "add_items": [],
+        "add": [
+          {
+            "id": "core_repair_1",
+            "type": "work",
+            "targets": [],
+            "skill": "primordial-implementation",
+            "depends_on": [
+              "core",
+              "runtime"
+            ],
+            "body": "Targetless integration repair supporting the original core owner's eight targets; no new or weakened acceptance. Read ops/guides/implementation.md and independent reports language/validation/core_scrutiny/report.md and core_surface/report.md. Own general parser/model/checker/evaluator as needed, tests/test_general_core.py, SPEC-v1/core-api, feature records and minimal current-state README/REMEMBRANCE updates. You are not alone; no runtime/validator evidence changes. Fix F1 bounded parser lookahead: all truncated expression prefixes must return structured source diagnostics, not IndexError. Fix F2 reserve every builtin constructor/type/function consistently for declarations and shadowing. Fix F3 retain pattern kind in AST and reject list syntax on union and constructor aliases on List, preserving valid user constructors named nil/cons in their own union. Update checker/evaluator and API documentation coherently. Add exact reproductions as regression tests, retaining independent validator fixtures unchanged. F4: per each of ten concept families record concrete blocked program/example, why library cannot provide it, specific negative case and effect/evidence interaction; reconcile stale public docs with reference-core/runtime implementation while leaving native/proof/live/ecosystem milestones explicitly open. Do not erase historical v0.1 record, annotate dated status. Update research/design plan before edits. Run targeted regressions then full language86+new tests and original122; no endless fuzz campaign. Report and actual MCP end_node; no commits."
+          },
+          {
+            "id": "core_scrutiny_r1",
+            "type": "validate",
+            "targets": [
+              "VAL-B-SEMANTICS",
+              "VAL-B-FUNCTIONS",
+              "VAL-B-DATA",
+              "VAL-B-MATCH",
+              "VAL-B-GENERICS",
+              "VAL-B-MODULES",
+              "VAL-B-ABSENCE",
+              "VAL-X-SIMPLICITY"
+            ],
+            "body": "Independent scrutiny validation of VAL-B-SEMANTICS, VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-MATCH, VAL-B-GENERICS, VAL-B-MODULES, VAL-B-ABSENCE, VAL-X-SIMPLICITY. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. This run audits the post-repair snapshot. Preserve prior failure evidence, rerun exact findings F1-F4 plus affected/full target checks. Report per-target verdicts; prior expected-defect acceptances are not desired results after repair.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "core_repair_1",
+              "runtime"
+            ]
+          },
+          {
+            "id": "core_surface_r1",
+            "type": "validate",
+            "targets": [
+              "VAL-B-SEMANTICS",
+              "VAL-B-FUNCTIONS",
+              "VAL-B-DATA",
+              "VAL-B-MATCH",
+              "VAL-B-GENERICS",
+              "VAL-B-MODULES",
+              "VAL-B-ABSENCE",
+              "VAL-X-SIMPLICITY"
+            ],
+            "body": "Independent surface validation of VAL-B-SEMANTICS, VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-MATCH, VAL-B-GENERICS, VAL-B-MODULES, VAL-B-ABSENCE, VAL-X-SIMPLICITY. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. This run audits the post-repair snapshot. Preserve prior failure evidence, rerun exact findings F1-F4 plus affected/full target checks. Report per-target verdicts; prior expected-defect acceptances are not desired results after repair.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "core_repair_1",
+              "runtime"
+            ]
+          },
+          {
+            "id": "runtime_scrutiny_r1",
+            "type": "validate",
+            "targets": [
+              "VAL-E-COMPAT",
+              "VAL-E-REPLAY",
+              "VAL-E-PROVIDER",
+              "VAL-E-RECONCILE",
+              "VAL-E-SCOPES",
+              "VAL-E-CONCURRENCY",
+              "VAL-E-MAILBOX"
+            ],
+            "body": "Independent scrutiny validation of VAL-E-COMPAT, VAL-E-REPLAY, VAL-E-PROVIDER, VAL-E-RECONCILE, VAL-E-SCOPES, VAL-E-CONCURRENCY, VAL-E-MAILBOX. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. This run audits the post-repair snapshot. Preserve prior failure evidence, rerun exact findings F1-F4 plus affected/full target checks. Report per-target verdicts; prior expected-defect acceptances are not desired results after repair.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "core_repair_1",
+              "runtime"
+            ]
+          },
+          {
+            "id": "runtime_surface_r1",
+            "type": "validate",
+            "targets": [
+              "VAL-E-COMPAT",
+              "VAL-E-REPLAY",
+              "VAL-E-PROVIDER",
+              "VAL-E-RECONCILE",
+              "VAL-E-SCOPES",
+              "VAL-E-CONCURRENCY",
+              "VAL-E-MAILBOX"
+            ],
+            "body": "Independent surface validation of VAL-E-COMPAT, VAL-E-REPLAY, VAL-E-PROVIDER, VAL-E-RECONCILE, VAL-E-SCOPES, VAL-E-CONCURRENCY, VAL-E-MAILBOX. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. This run audits the post-repair snapshot. Preserve prior failure evidence, rerun exact findings F1-F4 plus affected/full target checks. Report per-target verdicts; prior expected-defect acceptances are not desired results after repair.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "core_repair_1",
+              "runtime"
+            ]
+          },
+          {
+            "id": "core_gate_r1",
+            "type": "gate",
+            "targets": [
+              "VAL-B-SEMANTICS",
+              "VAL-B-FUNCTIONS",
+              "VAL-B-DATA",
+              "VAL-B-MATCH",
+              "VAL-B-GENERICS",
+              "VAL-B-MODULES",
+              "VAL-B-ABSENCE",
+              "VAL-X-SIMPLICITY"
+            ],
+            "body": "",
+            "skill": null,
+            "depends_on": [
+              "core_scrutiny_r1",
+              "core_surface_r1"
+            ]
+          }
+        ],
+        "supersede": {
+          "core_gate": "core_gate_r1",
+          "runtime_scrutiny": "runtime_scrutiny_r1",
+          "runtime_surface": "runtime_surface_r1"
+        },
+        "cancel": []
+      }
+    },
+    {
+      "item_id": "att-core_surface-cccecb",
+      "action": "continue",
+      "justification": "Same X-SIMPLICITY gap is explicitly covered by core_repair_1 and fresh independent core validators/gate in the companion patch. No target accepted; no evidence discarded."
+    }
+  ]
+}
