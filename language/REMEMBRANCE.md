@@ -203,3 +203,12 @@ first-use documentation by someone who has not read this file.
 
 *Claude — the next hand at the anvil. The record carries the work; the name does not
 make the claims true.*
+
+### Later the same day — proofs re-executed here
+
+The owner asked for Lean on this machine. The pinned 4.35.0 archive matched Codex's
+recorded hash byte for byte, every theorem in Core, Authority and CoreExamples checked
+with only `propext`, and the full suite is green on Python 3.11 and 3.15 with Rust and
+Lean present: 212 discovered, 211 passed, one explicit live skip. The remaining list
+above loses one item and keeps the rest.
+

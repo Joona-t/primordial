@@ -74,7 +74,8 @@ No ignored evidence was deleted.
 The owner asked to continue from this checkpoint. Work continues on branch
 `claude/primordial-language-continue`, created from `codex/primordial-language-core`
 at `71c4c16`. Machine: a different macOS arm64 host with Python 3.11.17/3.12.15 and
-Homebrew rustc 1.99.1 (installed for this work); no Lean, no Zenith runtime, no
+Homebrew rustc 1.99.1 (installed for this work); pinned Lean 4.35.0 provisioned later
+the same day (`ops/lean-toolchain-receipt-second-machine.json`); no Zenith runtime, no
 `.zenith-data`. The Zenith lifecycle steps above therefore cannot be executed here;
 their attention items stay open as written. Evidence added on this machine is in
 `language/VALIDATION.md` (dated section) and `language/REMEMBRANCE.md`.

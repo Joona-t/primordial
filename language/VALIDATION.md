@@ -148,3 +148,27 @@ additional second-machine evidence for the native implementation, not an audit
 verdict. `Cargo.toml` gained license metadata, so the frozen-source snapshot hash
 those audits recorded no longer matches; the change is metadata only and
 `Cargo.lock` is unchanged. See `reports/distribution_r1.md`.
+
+## 2026-10-26 — Pinned Lean provisioned on the second machine; proofs re-executed (Claude)
+
+The owner asked for Lean here. The release archive named in
+`ops/lean-toolchain-receipt.json` was downloaded and its SHA-256 matched Codex's
+recorded value exactly (`c0c6f34f…77c2`, 570,422,530 bytes); it was extracted in
+full to `/private/tmp/primordial-proof-tools` (receipt:
+`ops/lean-toolchain-receipt-second-machine.json`). Homebrew Python 3.15.1 was also
+installed and is now the default `python3`; a gitignored `.venv` on 3.15 carries
+setuptools for the packaging test.
+
+| Check | Observed result |
+|---|---|
+| `lean --version` | `Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7…, Release)` |
+| `python3.11 language/proofs/check.py --lean <pinned>` | `status: checked`. Core: 5 theorems, Authority: 5, CoreExamples: 4, all reporting only `propext` or no axioms; ContractModel compiles. `reports/proofs_second_machine/proofs-check.json` |
+| `test_contracts.py` (Python 3.11, Rust, Lean) | **18 passed**, 10.0 s; the ten previously refusing methods now run. `reports/proofs_second_machine/test-contracts.log` |
+| Full suite, Python 3.11.17, Rust 1.99.1, Lean 4.35.0 | **212 discovered, 211 passed, 1 explicit live opt-in skip, 0 failures.** 68.3 s. `reports/proofs_second_machine/language-suite-py311-rust-lean.log` |
+| Full suite, Python 3.15.1 (Homebrew, project `.venv` with setuptools 84.2.1), Rust 1.99.1, Lean 4.35.0 | **212 discovered, 211 passed, 1 explicit live opt-in skip, 0 failures.** 77.0 s. `reports/proofs_second_machine/language-suite-py315-rust-lean.log` |
+
+What this establishes: the checked theorems and the contract kernel reproduce on a
+second machine with the same pinned Lean and a newer rustc. What it does not: a
+proof only checks the proposition encoded (`proofs/README.md`); source-to-IR and
+IR-to-native correspondence remain unproved; no live provider trial ran here; the
+Lean install is in a temporary location and may vanish.

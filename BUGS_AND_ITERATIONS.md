@@ -226,3 +226,17 @@ and Homebrew rustc has no standard-library copyright inventory.
 **Next:** independent VAL-F-PACKAGE/LICENSE validation, pinned Lean here, native audit
 completion where its runtime lives, VAL-F-REPRO/LOCK/MIGRATION/TRACE/DOCS, benchmarks.
 See [language/reports/distribution_r1.md](language/reports/distribution_r1.md).
+
+## 2026-10-26: ITER — Pinned Lean 4.35.0 and Python 3.15 on the second machine
+
+**Problem:** Ten proof-kernel tests refused on this host (no Lean); the default `python3`
+was 3.9 and could not import the package; Homebrew 3.12 lacked setuptools.
+**Fix:** Downloaded the Lean 4.35.0 release named in `ops/lean-toolchain-receipt.json`,
+verified its SHA-256 against Codex's receipt, extracted to `/private/tmp/primordial-proof-tools`.
+Installed Homebrew Python 3.15.1 (now default `python3`), upgraded 3.12, created a
+gitignored project `.venv` on 3.15 with setuptools. `proofs/check.py` reports every
+expected theorem with only `propext`. Full suite: 212 discovered, 211 passed, 1 live
+skip, on both 3.11 and 3.15 with Rust and Lean. Evidence: `language/reports/proofs_second_machine/`,
+`ops/lean-toolchain-receipt-second-machine.json`.
+**Limits:** `/private/tmp` is disposable; proofs check only the encoded propositions.
+
