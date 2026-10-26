@@ -29,6 +29,7 @@ def main(argv=None):
     runtime_cli=optional_module('runtime_cli')
     contract_cli=optional_module('contract_cli')
     distribution_cli=optional_module('distribution_cli')
+    migration_cli=optional_module('migration_cli')
     parser=argparse.ArgumentParser(description='Primordial — typed programs and durable agent workflows')
     parser.add_argument('--version',action='version',version=VERSION)
     commands=parser.add_subparsers(dest='command',required=True)
@@ -64,6 +65,7 @@ def main(argv=None):
     editor_cli.register_editor(commands)
     if contract_cli: contract_cli.register_contracts(commands)
     if distribution_cli: distribution_cli.register_distribution(commands)
+    if migration_cli: migration_cli.register_migration(commands)
     args=parser.parse_args(argv)
     source=None
     program=None
@@ -85,6 +87,7 @@ def main(argv=None):
         result=contract_cli.dispatch_contracts(args) if contract_cli else None
         if result is None: result=runtime_cli.dispatch_runtime(args) if runtime_cli else None
         if result is None: result=distribution_cli.dispatch_distribution(args) if distribution_cli else None
+        if result is None: result=migration_cli.dispatch_migration(args) if migration_cli else None
         if result is not None: pass
         elif args.command=='inspect': result=inspect_store(args.store,args.run_id)
         elif args.command=='verify':

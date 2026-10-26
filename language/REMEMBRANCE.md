@@ -234,3 +234,15 @@ Cargo. Nine tests cover creation, reuse and the edited, missing, colliding and
 escaping cases, each confirming that no store or binary was produced. All passed on
 the first run, which I note with suspicion rather than pride; the validator should
 tamper in ways I did not think of.
+
+### 2026-10-27 — Store migration
+
+VAL-F-MIGRATION. The useful discovery was that nothing needed migrating: the seed
+commit's store schema is today's schema, so a store the seed code wrote resumes
+unchanged, and that fact is now a tracked fixture rather than a belief. The gap worth
+closing was that no engine records or checks a semantics identifier in the store, only
+an integer. `meta-1` adds explicit metadata and a receipts table without touching
+`user_version`, so the Rust runtime kept working with no change. Interruption rolls
+back; resume completes once; unknown versions are refused with the file bytes
+untouched. Whether the engines should start enforcing the declared semantics is a
+coordinated three-engine decision I left to the owner.

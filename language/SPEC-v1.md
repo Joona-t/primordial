@@ -36,6 +36,15 @@ or symlink leaving the root E_LOCK_ESCAPE, two entries on one file E_LOCK_COLLIS
 and a lock whose own hash or paths are inconsistent E_LOCK_INVALID. The lock holds no
 absolute paths, so two copies of a package produce identical locks.
 
+Durable stores carry SQLite `user_version` 1 (v0.1 workflows) or 2 (general programs);
+engines refuse the other and never migrate on open. `primordial store-info --store S`
+describes a store read-only. `primordial migrate --store S --to meta-1` is the only
+supported upgrade: after an online backup it adds, in one transaction, `store_meta`
+(declared schema, format, semantics) and `store_migrations` (receipts); `user_version`
+is unchanged so every engine keeps reading the store. Unknown versions, unknown declared
+semantics or unknown migration names reject before any write; an interrupted migration
+rolls back and the next attempt completes with exactly one receipt.
+
 Expressions: literals (`true`, `false`, integers, strings, `unit`), immutable names,
 exact named records `Entry { title: "x", hits: 1 }`, union constructor `Found<I64>(3)`,
 function calls with explicit generic arguments, lists, projection, list indexing,
@@ -172,6 +181,7 @@ inventory, not a measured claim of equality with Go.
 | E_EFFECT_MISSING | Move the call into an appropriately declared task; host grants remain independent |
 | E_IMPORT | Use the logical module path under the host root; fix the module declaration |
 | E_LOCK_MISMATCH / E_LOCK_MISSING / E_LOCK_ESCAPE | A locked module changed, vanished or escaped the root; review the change, then `primordial lock FILE --update` only if it is intended |
+| E_STORE_SCHEMA / E_STORE_SEMANTICS on `migrate` | The store's version or declared semantics is not one this implementation knows; nothing was changed. Inspect with `primordial store-info` |
 | E_INPUT_OPAQUE | Obtain the artifact/child through a granted host operation, not fabricated JSON |
 
 Public walkthrough: check `examples/general/collections.prm`, run with

@@ -2,9 +2,9 @@
 
 Recorded 2026-10-26 by Claude (continuing from Codex's checkpoint on
 `codex/primordial-language-core`). Scope: VAL-F-PACKAGE and the packaging inputs
-for VAL-F-LICENSE. Not in this note: VAL-F-LOCK, VAL-F-MIGRATION, VAL-F-TRACE; those remain open
-obligations with their own future design records. VAL-F-REPRO is in
-`design/reproducibility.md`.
+for VAL-F-LICENSE. Not in this note: VAL-F-TRACE, which remains an open obligation with its own future
+design record. VAL-F-REPRO is in `design/reproducibility.md`, VAL-F-LOCK in
+`design/lockfile.md`, VAL-F-MIGRATION in `design/migration.md`.
 
 ## Research
 
@@ -82,8 +82,7 @@ obligations with their own future design records. VAL-F-REPRO is in
   inventory whose package set equals the resolved Cargo graph and whose named
   notice files exist; `encoding_rs` must list `LICENSE-WHATWG`.
 
-What this does not establish: a language-level
-lockfile (VAL-F-LOCK), store migration (VAL-F-MIGRATION), trace tooling
+What this does not establish: trace tooling
 (VAL-F-TRACE), independent first-use evidence (VAL-F-DOCS), or acceptance of
 VAL-F-LICENSE, whose validator must still compare these artifacts to the owner's
 decision. It also does not make the package public.

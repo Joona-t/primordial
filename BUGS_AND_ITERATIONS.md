@@ -271,3 +271,17 @@ store is opened and before Cargo: `E_LOCK_MISMATCH`, `E_LOCK_MISSING`, `E_LOCK_E
 registry along with the earlier `E_PACKAGE_*` and `E_NATIVE_SPACE`, which had not
 been. Tests: 9 passed. Receipt: `language/reports/lockfile_r1.md`.
 **Limits:** Primordial modules only; unsigned; no independent validation yet.
+
+## 2026-10-27: ITER — Explicit transactional store migration (VAL-F-MIGRATION)
+
+**Problem:** Stores recorded only SQLite `user_version`; semantics were nowhere in the
+store, so unknown semantics could not be detected, and no documented upgrade path or
+prechange fixture existed.
+**Fix:** Built a legacy store with the seed commit's own code (`5e709ec`) and tracked it
+as a fixture with its receipt; confirmed today's engine resumes it unchanged. Added
+`primordial store-info` (read-only) and `primordial migrate --to meta-1` (online backup,
+one transaction, `store_meta` + `store_migrations`, `user_version` unchanged). Unknown
+version/semantics/migration reject before any write; `--fault` points demonstrate
+rollback and single-receipt resume; the Rust runtime replays migrated stores identically.
+Tests: 8 passed. Receipt: `language/reports/migration_r1.md`.
+**Limits:** engines do not enforce declared semantics; only an additive migration exists.

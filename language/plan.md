@@ -108,3 +108,11 @@ VAL-F-LOCK implemented and self-tested: `primordial lock` and `--lock` on
 check/run/compile, verified before load, store or native build; edited, missing,
 colliding and escaping dependencies reject with no effect. Independent validation
 and VAL-F-MIGRATION/TRACE/DOCS remain open. Receipt: reports/lockfile_r1.md.
+
+### Store migration (Claude, 2026-10-27)
+
+VAL-F-MIGRATION implemented and self-tested: seed-built prechange fixture, read-only
+`store-info`, explicit transactional `migrate --to meta-1` with backup, rollback on
+interruption, single-receipt resume, unknown version/semantics rejection without
+mutation, native replay of migrated stores. Independent validation and VAL-F-TRACE/DOCS
+remain open. Receipt: reports/migration_r1.md.

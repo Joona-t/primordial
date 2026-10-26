@@ -208,3 +208,24 @@ Receipt: `reports/lockfile_r1.md`; design: `design/lockfile.md`.
 
 Limits: locks cover Primordial modules only, are unsigned, and have not been
 independently validated.
+
+## 2026-10-27 — Store migration slice (VAL-F-MIGRATION), second machine (Claude)
+
+Receipt: `reports/migration_r1.md`; design: `design/migration.md`. Prechange fixture
+built by the seed commit's own code: `tests/fixtures/stores/seed-5e709ec-remembrance-paused.sqlite`
+(SHA-256 `bffc5f60…5380`, paused at step 4 of 8).
+
+| Check | Observed result |
+|---|---|
+| Seed store under today's engine (before any change) | `inspect` equals the seed's own inspect output; resume → paused at 7, complete at 8, identical replay; 1 outbox, 1 effect, 8 steps |
+| `store-info` on the fixture | read-only; `primordial-core-1`, `user_version` 1, no declared semantics, logical hash stable across calls |
+| `migrate --to meta-1` | backup created with equal logical hash; `user_version` still 1; inspect unchanged; resume to completion with 1 outbox row and identical replay; second `migrate` → `unchanged`, one receipt, backup untouched |
+| Interrupted (`--fault before-commit`) | `E_MIGRATION_INTERRUPTED`; logical hash equal to the fixture; no `store_meta`; next `migrate` → `migrated`, `backup: reused`, one receipt |
+| Unknown version 7 / empty file / `--to meta-2` / edited `semantics` / differing backup | `E_STORE_SCHEMA` (file bytes identical, no backup) / `E_STORE_EMPTY` / `E_MIGRATION_UNKNOWN` / `E_STORE_SEMANTICS` / `E_MIGRATION_BACKUP`; no change in each case |
+| General inventory store | migrates (`user_version` 2); reference runtime and a freshly compiled native binary replay it identically |
+| `tests/test_migration.py` (Python 3.11, Rust) | **8 passed**, 4.1 s |
+| Full suite, Python 3.11.17, Rust 1.99.1, Lean 4.35.0 | **234 discovered, 233 passed, 1 explicit live opt-in skip.** 144.5 s. `reports/migration_r1/language-suite-py311-rust-lean.log` |
+| Full suite, Python 3.15.1 (project `.venv`), Rust 1.99.1, Lean 4.35.0 | **234 discovered, 233 passed, 1 explicit live opt-in skip.** 141.942 s. `reports/migration_r1/language-suite-py315-rust-lean.log` |
+
+Limits: engines do not enforce `store_meta.semantics`; only one additive migration
+exists; no independent validation yet.

@@ -58,6 +58,11 @@ Verification happens before anything is loaded, stored or built; an edited, miss
 or escaping module rejects with an `E_LOCK_*` diagnostic and nothing else happens.
 See [design/lockfile.md](design/lockfile.md).
 
+Stores are never migrated on open. `primordial store-info --store S` reports a store's
+version, format and declared semantics read-only; `primordial migrate --store S --to meta-1`
+backs the store up and adds explicit metadata and migration receipts in one
+transaction, leaving `user_version` as it was. See [design/migration.md](design/migration.md).
+
 For a release-grade build use `primordial package --source language --output DIR`:
 it stages only the allowlisted inputs, builds with a fixed `SOURCE_DATE_EPOCH`,
 rewrites the sdist with normalized metadata (the raw backend output is kept under
@@ -66,7 +71,7 @@ rewrites the sdist with normalized metadata (the raw backend output is kept unde
 whether two clean roots produced byte-identical artifacts and names any input
 that differs. Native `compile` remaps build paths so binaries from different
 roots agree on one toolchain; see [design/reproducibility.md](design/reproducibility.md)
-for what that does and does not establish. Store migration and trace tooling remain open (VAL-F-MIGRATION/TRACE).
+for what that does and does not establish. Trace tooling remains open (VAL-F-TRACE).
 
 ## Run a general program
 
