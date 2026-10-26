@@ -1,0 +1,1281 @@
+//! Schema2 journal compatible with the reference host. No database lock spans
+//! provider execution, foreign invocation, or a child join.
+use crate::{
+    artifacts::{self, failure, handle, opaque, outcome},
+    capabilities::Capabilities,
+    children::TaskGroup,
+    codec::{canonical, digest, sha256},
+    diagnostic::{fail, Control, Diagnostic, NResult},
+    execution::Host,
+    foreign::{validate_plain, Registry},
+    mailbox,
+    process::{Budget, Cancellation},
+    providers::Provider,
+};
+use rusqlite::{params, Connection, OptionalExtension};
+use serde_json::{json, Value};
+use std::{
+    collections::BTreeMap,
+    fs::OpenOptions,
+    os::unix::fs::OpenOptionsExt,
+    path::Path,
+    sync::{Arc, Mutex},
+    time::Duration,
+};
+
+impl From<rusqlite::Error> for Control {
+    fn from(error: rusqlite::Error) -> Self {
+        Diagnostic::new("E_HOST_IO", error.to_string()).into()
+    }
+}
+const SEMANTICS: &str = "primordial-general-1";
+const DDL:[&str;11]=[
+"CREATE TABLE IF NOT EXISTS artifacts (id TEXT PRIMARY KEY,body TEXT NOT NULL)",
+"CREATE TABLE IF NOT EXISTS g_runs (id TEXT PRIMARY KEY,identity TEXT NOT NULL,result TEXT)",
+"CREATE TABLE IF NOT EXISTS g_events (run TEXT REFERENCES g_runs(id),address TEXT,op TEXT NOT NULL,input_hash TEXT NOT NULL,result TEXT NOT NULL,PRIMARY KEY(run,address))",
+"CREATE TABLE IF NOT EXISTS g_intents (run TEXT REFERENCES g_runs(id),address TEXT,identity TEXT NOT NULL,PRIMARY KEY(run,address))",
+"CREATE TABLE IF NOT EXISTS g_provider_receipts (run TEXT,address TEXT,body TEXT NOT NULL,PRIMARY KEY(run,address))",
+"CREATE TABLE IF NOT EXISTS g_reconciliations (receipt_id TEXT PRIMARY KEY,run TEXT,address TEXT,evidence TEXT NOT NULL,UNIQUE(run,address))",
+"CREATE TABLE IF NOT EXISTS g_outbox (run TEXT,address TEXT,artifact TEXT REFERENCES artifacts(id),text TEXT NOT NULL,PRIMARY KEY(run,address))",
+"CREATE TABLE IF NOT EXISTS g_state (key TEXT PRIMARY KEY,value TEXT NOT NULL,version INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS g_children (run TEXT,id TEXT,source TEXT NOT NULL,state TEXT NOT NULL,PRIMARY KEY(run,id))",
+"CREATE TABLE IF NOT EXISTS g_mailboxes (name TEXT PRIMARY KEY,capacity INTEGER NOT NULL,version INTEGER NOT NULL,next_sequence INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS g_messages (mailbox TEXT REFERENCES g_mailboxes(name),message_id TEXT,sequence INTEGER NOT NULL,artifact TEXT REFERENCES artifacts(id),fingerprint TEXT NOT NULL,consumed INTEGER NOT NULL,PRIMARY KEY(mailbox,message_id),UNIQUE(mailbox,sequence))"];
+
+#[derive(Clone)]
+pub struct Journal {
+    connection: Arc<Mutex<Connection>>,
+}
+impl Journal {
+    pub fn open(path: &Path) -> NResult<Self> {
+        OpenOptions::new()
+            .create(true)
+            .read(true)
+            .write(true)
+            .mode(0o600)
+            .open(path)
+            .map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?;
+        let db = Connection::open(path)?;
+        db.busy_timeout(Duration::from_secs(10))?;
+        db.execute_batch("PRAGMA foreign_keys=ON;PRAGMA synchronous=FULL;")?;
+        let journal = Self {
+            connection: Arc::new(Mutex::new(db)),
+        };
+        journal.transaction(|db| {
+            let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+            let tables: i64 = db.query_row(
+                "SELECT count(*) FROM sqlite_master WHERE type='table'",
+                [],
+                |r| r.get(0),
+            )?;
+            if version != 2 && (version != 0 || tables != 0) {
+                return fail(
+                    "E_STORE_SCHEMA",
+                    "General programs require a schema2 store; legacy stores are unchanged",
+                );
+            }
+            for ddl in DDL {
+                db.execute(ddl, [])?;
+            }
+            if version == 0 {
+                db.execute_batch("PRAGMA user_version=2")?;
+            }
+            Ok(())
+        })?;
+        Ok(journal)
+    }
+    pub fn transaction<T>(&self, operation: impl FnOnce(&Connection) -> NResult<T>) -> NResult<T> {
+        let db = self
+            .connection
+            .lock()
+            .map_err(|_| Diagnostic::new("E_HOST_IO", "Journal lock was poisoned"))?;
+        db.execute_batch("BEGIN IMMEDIATE")?;
+        match operation(&db) {
+            Ok(value) => match db.execute_batch("COMMIT") {
+                Ok(()) => Ok(value),
+                Err(error) => {
+                    let _ = db.execute_batch("ROLLBACK");
+                    Err(error.into())
+                }
+            },
+            Err(error) => {
+                let _ = db.execute_batch("ROLLBACK");
+                Err(error)
+            }
+        }
+    }
+}
+#[derive(Clone, Default)]
+struct Fault {
+    phase: Option<String>,
+    address: Option<String>,
+    code: i32,
+}
+impl Fault {
+    fn from_options(options: &Value) -> NResult<Self> {
+        let Some(config) = options.get("fault").filter(|v| !v.is_null()) else {
+            return Ok(Self::default());
+        };
+        let phase = config
+            .get("phase")
+            .and_then(Value::as_str)
+            .ok_or_else(|| Diagnostic::new("E_CONFIG", "Fault phase required"))?;
+        if ![
+            "before_commit",
+            "after_commit",
+            "after_intent",
+            "after_response",
+            "after_spawn",
+        ]
+        .contains(&phase)
+        {
+            return fail("E_CONFIG", "Unknown fault phase");
+        }
+        let code = config
+            .get("exit_code")
+            .and_then(Value::as_i64)
+            .filter(|n| *n > 0 && *n <= 255)
+            .ok_or_else(|| Diagnostic::new("E_CONFIG", "Fault exit code must be 1..255"))?;
+        let address = config
+            .get("address")
+            .filter(|v| !v.is_null())
+            .map(|v| {
+                v.as_str()
+                    .map(str::to_string)
+                    .ok_or_else(|| Diagnostic::new("E_CONFIG", "Fault address must be text"))
+            })
+            .transpose()?;
+        Ok(Self {
+            phase: Some(phase.into()),
+            address,
+            code: code as i32,
+        })
+    }
+    fn hit(&self, phase: &str, address: &str) {
+        if self.phase.as_deref() == Some(phase)
+            && self
+                .address
+                .as_deref()
+                .is_none_or(|target| target == address)
+        {
+            std::process::exit(self.code);
+        }
+    }
+}
+
+fn signature(
+    op: &str,
+) -> Option<(
+    &'static [&'static str],
+    &'static str,
+    &'static [&'static str],
+)> {
+    Some(match op {
+        "remember" => (&["Text"], "Artifact<Text>", &["store.write"]),
+        "artifact_text" => (&["Artifact<Text>"], "Text", &["store.read"]),
+        "derive" => (
+            &["Artifact<Text>"],
+            "Artifact<Text>",
+            &["store.read", "store.write", "model.call"],
+        ),
+        "compact" => (&["Artifact<Text>"], "Recovery<Text>", &["store.read"]),
+        "recover" => (
+            &["Recovery<Text>"],
+            "Outcome<Artifact<Text>>",
+            &["store.read"],
+        ),
+        "publish" => (
+            &["Artifact<Text>"],
+            "Receipt",
+            &["store.read", "outbox.write"],
+        ),
+        "checkpoint" => (&[], "Unit", &[]),
+        "read_text" => (&["Text"], "Outcome<Text>", &["file.read"]),
+        "state_get" => (&["Text"], "Outcome<Text>", &["state.read"]),
+        "state_version" => (&["Text"], "I64", &["state.read"]),
+        "state_put" => (&["Text", "Text", "I64"], "I64", &["state.write"]),
+        "spawn_derive" => (
+            &["Artifact<Text>"],
+            "Child<Artifact<Text>>",
+            &["store.read", "store.write", "model.call", "task.spawn"],
+        ),
+        "await_derive" => (
+            &["Child<Artifact<Text>>"],
+            "Outcome<Artifact<Text>>",
+            &["task.join"],
+        ),
+        "cancel_child" => (&["Child<Artifact<Text>>"], "Unit", &["task.cancel"]),
+        "mailbox_version" => (&["Text"], "I64", &["mailbox.read"]),
+        "mailbox_send" => (
+            &["Text", "Text", "Artifact<Text>", "I64"],
+            "I64",
+            &["mailbox.send", "store.read"],
+        ),
+        "mailbox_receive" => (
+            &["Text", "I64"],
+            "Outcome<Artifact<Text>>",
+            &["mailbox.receive", "store.read"],
+        ),
+        _ => return None,
+    })
+}
+fn json_decode(text: &str, code: &str, message: &str) -> NResult<Value> {
+    // Legal structured values can exceed128 JSON containers. The shared bounded
+    // decoder preserves last-key-wins and the configured exact f64 parsing path.
+    crate::codec::parse_inputs(text.as_bytes()).map_err(|_| Diagnostic::new(code, message).into())
+}
+
+fn integer(value: &Value) -> NResult<i64> {
+    value
+        .as_i64()
+        .ok_or_else(|| Diagnostic::new("E_HOST_VALUE", "Expected I64").into())
+}
+fn option_u64(options: &Value, key: &str, default: u64) -> NResult<u64> {
+    match options.get(key) {
+        None => Ok(default),
+        Some(value) => value.as_u64().ok_or_else(|| {
+            Diagnostic::new("E_BUDGET", "Nonnegative integer budgets required").into()
+        }),
+    }
+}
+
+#[derive(Clone)]
+struct SharedRuntime {
+    journal: Journal,
+    run_id: String,
+    identity: Value,
+    capabilities: Capabilities,
+    child_capabilities: Capabilities,
+    provider: Provider,
+    budget: Budget,
+    cancellation: Cancellation,
+    registry: Option<Registry>,
+    fault: Fault,
+}
+impl SharedRuntime {
+    fn admit(
+        &self,
+        op: &str,
+        args: &[Value],
+        declared: &[String],
+        caps: &Capabilities,
+        token: &Cancellation,
+    ) -> NResult<()> {
+        if let Some(endpoint) = self.registry.as_ref().and_then(|r| r.endpoints.get(op)) {
+            endpoint.validate_args(args)?;
+            for (effect, resource) in endpoint.scopes() {
+                let resource = resource.as_str().ok_or_else(|| {
+                    Diagnostic::new("E_FOREIGN_CONFIG", "Endpoint scope must be a resource name")
+                })?;
+                caps.admit(effect, resource, Some(declared))?;
+            }
+            self.budget.check(token)?;
+            return Ok(());
+        }
+        let (params, _, effects) = signature(op).ok_or_else(|| {
+            Diagnostic::new("E_INTRINSIC", format!("Host does not implement {op}"))
+        })?;
+        if args.len() != params.len() {
+            return fail("E_HOST_VALUE", "Intrinsic arity mismatch");
+        }
+        for (value, kind) in args.iter().zip(params) {
+            match *kind {
+                "Text" => {
+                    artifacts::text(value)?;
+                }
+                "I64" => {
+                    integer(value)?;
+                }
+                _ => {
+                    handle(value, kind)?;
+                }
+            }
+        }
+        for effect in effects {
+            let resource = if ["file.", "state.", "mailbox."]
+                .iter()
+                .any(|prefix| effect.starts_with(prefix))
+            {
+                args[0].as_str().unwrap()
+            } else {
+                "default"
+            };
+            caps.admit(effect, resource, Some(declared))?;
+        }
+        self.budget.check(token)
+    }
+    fn validate_result(&self, db: &Connection, op: &str, result: &Value) -> NResult<()> {
+        if let Some(endpoint) = self.registry.as_ref().and_then(|r| r.endpoints.get(op)) {
+            return validate_plain(result, &endpoint.result);
+        }
+        let (_, kind, _) = signature(op)
+            .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Unknown receipt operation"))?;
+        let valid = match kind {
+            "Text" => {
+                artifacts::text(result)?;
+                true
+            }
+            "Unit" => result.is_null(),
+            "I64" => result.as_i64().is_some(),
+            _ if kind.starts_with("Outcome<") => {
+                let shape = result.as_object().is_some_and(|o| {
+                    o.len() == 3
+                        && o.get("$type") == Some(&json!(kind))
+                        && o.get("tag")
+                            .and_then(Value::as_str)
+                            .is_some_and(|tag| tag == "Ok" || tag == "Err")
+                        && o.get("values")
+                            .and_then(Value::as_array)
+                            .is_some_and(|xs| xs.len() == 1)
+                });
+                if !shape {
+                    false
+                } else {
+                    let payload = &result["values"][0];
+                    if result["tag"] == "Err" || kind == "Outcome<Text>" {
+                        payload.is_string()
+                    } else {
+                        handle(payload, "Artifact<Text>")?;
+                        true
+                    }
+                }
+            }
+            _ => {
+                let id = handle(result, kind)?;
+                if kind == "Artifact<Text>" || kind == "Recovery<Text>" {
+                    artifacts::reference(id)
+                } else if kind == "Child<Artifact<Text>>" {
+                    id.starts_with(&format!("{}:", self.run_id))
+                } else {
+                    true
+                }
+            }
+        };
+        if !valid {
+            return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+        }
+        artifacts::validate_refs(db, result)
+    }
+    fn saved(
+        &self,
+        db: &Connection,
+        address: &str,
+        op: &str,
+        args: &[Value],
+    ) -> NResult<Option<Value>> {
+        let old: Option<(String, String, String)> = db
+            .query_row(
+                "SELECT op,input_hash,result FROM g_events WHERE run=? AND address=?",
+                params![self.run_id, address],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?;
+        let Some((old_op, input_hash, encoded)) = old else {
+            return Ok(None);
+        };
+        if old_op != op || input_hash != digest(&json!(args)) {
+            return fail(
+                "E_EVENT_MISMATCH",
+                "Dynamic event address reused with different operation/input",
+            );
+        }
+        let result = json_decode(&encoded, "E_JOURNAL", "Malformed general receipt")?;
+        self.validate_result(db, op, &result)?;
+        Ok(Some(result))
+    }
+    fn save(
+        &self,
+        db: &Connection,
+        address: &str,
+        op: &str,
+        args: &[Value],
+        result: &Value,
+    ) -> NResult<()> {
+        self.validate_result(db, op, result)?;
+        db.execute(
+            "INSERT INTO g_events VALUES (?,?,?,?,?)",
+            params![
+                self.run_id,
+                address,
+                op,
+                digest(&json!(args)),
+                canonical(result)
+            ],
+        )?;
+        self.fault.hit("before_commit", address);
+        Ok(())
+    }
+    fn committed_output(&self, db: &Connection) -> NResult<u64> {
+        let mut total = 0u64;
+        let mut statement =
+            db.prepare("SELECT result FROM g_events WHERE run=? AND op='derive'")?;
+        let values = statement
+            .query_map([&self.run_id], |r| r.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        for encoded in values {
+            let value = json_decode(&encoded, "E_JOURNAL", "Malformed prior model receipt")?;
+            let source = artifacts::load(db, handle(&value, "Artifact<Text>")?)?;
+            total = total
+                .checked_add(source["text"].as_str().unwrap().len() as u64)
+                .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
+        }
+        if self.registry.is_some() {
+            let mut statement =
+                db.prepare("SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%'")?;
+            let values = statement
+                .query_map([&self.run_id], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            for (op, encoded) in values {
+                let value = json_decode(
+                    &encoded,
+                    "E_JOURNAL",
+                    "Malformed foreign observation receipt",
+                )?;
+                self.validate_result(db, &op, &value)?;
+                total = total
+                    .checked_add(encoded.len() as u64)
+                    .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
+            }
+        }
+        Ok(total)
+    }
+    fn reserve(
+        &self,
+        db: &Connection,
+        address: &str,
+        intent: &Value,
+        token: &Cancellation,
+    ) -> NResult<()> {
+        let old: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM g_intents WHERE run=? AND address=?)",
+            params![self.run_id, address],
+            |r| r.get(0),
+        )?;
+        if old {
+            return fail(
+                "E_EFFECT_UNCERTAIN",
+                "External intent has no receipt; no automatic retry",
+            );
+        }
+        let reserved: u64 = db.query_row(
+            "SELECT count(*) FROM g_intents WHERE run=?",
+            [&self.run_id],
+            |r| r.get(0),
+        )?;
+        if reserved >= self.budget.max_calls {
+            return fail("E_BUDGET", "Durable run external-call budget exhausted");
+        }
+        self.budget.charge_call(token)?;
+        db.execute(
+            "INSERT INTO g_intents VALUES (?,?,?)",
+            params![self.run_id, address, canonical(intent)],
+        )?;
+        Ok(())
+    }
+    fn output_admission(&self, db: &Connection, size: usize, token: &Cancellation) -> NResult<()> {
+        if self
+            .committed_output(db)?
+            .checked_add(size as u64)
+            .is_none_or(|total| total > self.budget.max_output)
+        {
+            return fail("E_BUDGET", "Durable run output budget exhausted");
+        }
+        self.budget.charge_output(size, token)
+    }
+    fn derive(
+        &self,
+        artifact: &Value,
+        address: &str,
+        declared: &[String],
+        token: &Cancellation,
+        child: bool,
+    ) -> NResult<Value> {
+        let caps = if child {
+            &self.child_capabilities
+        } else {
+            &self.capabilities
+        };
+        self.admit("derive", &[artifact.clone()], declared, caps, token)?;
+        let mut saved = None;
+        let source=self.journal.transaction(|db|{
+            if let Some(result)=self.saved(db,address,"derive",&[artifact.clone()])?{saved=Some(result);return Ok(Value::Null);}
+            // Preserve reference uncertainty ordering before source resolution.
+            let old:bool=db.query_row("SELECT EXISTS(SELECT 1 FROM g_intents WHERE run=? AND address=?)",params![self.run_id,address],|r|r.get(0))?;
+            if old{return fail("E_EFFECT_UNCERTAIN","External intent has no receipt; no automatic retry");}
+            let source=artifacts::load(db,handle(artifact,"Artifact<Text>")?)?;
+            let intent=json!({"run_id":self.run_id,"program":self.identity,"address":address,"adapter":self.provider.identity(),"input_hash":digest(&json!([artifact])),"source":artifact["id"],"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
+            self.reserve(db,address,&intent,token)?;Ok(source)
+        })?;
+        if let Some(saved) = saved {
+            return Ok(saved);
+        }
+        self.fault.hit("after_intent", address);
+        let response = (|| {
+            let response =
+                self.provider
+                    .derive(source["text"].as_str().unwrap(), token, &self.budget)?;
+            artifacts::text(&json!(response.text))?;
+            self.fault.hit("after_response", address);
+            Ok(response)
+        })()
+        .map_err(|_: Control| {
+            Diagnostic::new(
+                "E_EFFECT_UNCERTAIN",
+                "External call lacks a committed valid receipt; intent retained",
+            )
+        })?;
+        let result = self
+            .journal
+            .transaction(|db| {
+                if self
+                    .saved(db, address, "derive", &[artifact.clone()])?
+                    .is_some()
+                {
+                    return fail(
+                        "E_RECONCILE_CONFLICT",
+                        "Intent was reconciled while provider was running",
+                    );
+                }
+                self.output_admission(db, response.text.len(), token)?;
+                let id = artifacts::put(
+                    db,
+                    &response.text,
+                    &[handle(artifact, "Artifact<Text>")?.into()],
+                )?;
+                let result = opaque("Artifact<Text>", &id);
+                self.save(db, address, "derive", &[artifact.clone()], &result)?;
+                db.execute(
+                    "INSERT INTO g_provider_receipts VALUES (?,?,?)",
+                    params![self.run_id, address, canonical(&response.receipt)],
+                )?;
+                Ok(result)
+            })
+            .map_err(|error| match &error {
+                Control::Error(d) if d.code == "E_RECONCILE_CONFLICT" => error,
+                _ => Diagnostic::new(
+                    "E_EFFECT_UNCERTAIN",
+                    "External response could not be committed within host limits",
+                )
+                .into(),
+            })?;
+        self.fault.hit("after_commit", address);
+        Ok(result)
+    }
+    fn foreign(&self, op: &str, args: &[Value], address: &str) -> NResult<Value> {
+        let registry = self.registry.as_ref().unwrap();
+        let endpoint = &registry.endpoints[op];
+        endpoint.verify_files()?;
+        let saved=self.journal.transaction(|db|{
+            if let Some(result)=self.saved(db,address,op,args)?{return Ok(Some(result));}
+            let intent=json!({"kind":"foreign","operation":op,"run_id":self.run_id,"program":self.identity,"address":address,"endpoint":endpoint.descriptor,"input_hash":digest(&json!(args)),"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
+            self.reserve(db,address,&intent,&self.cancellation)?;Ok(None)
+        })?;
+        if let Some(result) = saved {
+            return Ok(result);
+        }
+        self.fault.hit("after_intent", address);
+        let result=(||{
+            let result=endpoint.invoke(args,&self.cancellation,&self.budget)?;self.fault.hit("after_response",address);
+            self.journal.transaction(|db|{
+                if self.saved(db,address,op,args)?.is_some(){return fail("E_RECONCILE_CONFLICT","Foreign event was already completed");}
+                self.output_admission(db,canonical(&result).len(),&self.cancellation)?;
+                self.save(db,address,op,args,&result)?;
+                let receipt=json!({"kind":"foreign-observation","operation":op,"registry":registry.identity,"value_hash":digest(&result),"verified_provenance":false,"opaque_external_effects":true});
+                db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)",params![self.run_id,address,canonical(&receipt)])?;Ok(())
+            })?;Ok(result)
+        })().map_err(|_:Control|Diagnostic::new("E_EFFECT_UNCERTAIN","Foreign invocation lacks a committed valid observation; intent retained"))?;
+        self.fault.hit("after_commit", address);
+        Ok(result)
+    }
+}
+
+pub struct DurableHost {
+    shared: SharedRuntime,
+    group: TaskGroup,
+    child_operations: BTreeMap<String, (Value, Vec<String>)>,
+    pub completed: u64,
+}
+impl DurableHost {
+    pub fn open(identity: &Value, options: &Value) -> NResult<Self> {
+        let path = options
+            .get("store")
+            .and_then(Value::as_str)
+            .ok_or_else(|| Diagnostic::new("E_ARGUMENT", "Durable store path required"))?;
+        let run_id = options
+            .get("run_id")
+            .and_then(Value::as_str)
+            .ok_or_else(|| Diagnostic::new("E_RUN_ID", "Invalid run identity"))?;
+        if run_id.is_empty()
+            || run_id.len() > 128
+            || !run_id.as_bytes()[0].is_ascii_alphanumeric()
+            || !run_id
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_' || b == b'-')
+        {
+            return fail("E_RUN_ID", "Invalid run identity");
+        }
+        let empty = json!({});
+        let capabilities =
+            Capabilities::from_config(options.get("capabilities").unwrap_or(&empty))?;
+        let child_capabilities = match options.get("child_grants").filter(|v| !v.is_null()) {
+            Some(grants) => capabilities.delegate(grants)?,
+            None => capabilities.clone(),
+        };
+        let provider =
+            Provider::from_options(options.get("provider").unwrap_or(&json!({"kind":"stub"})))?;
+        let registry = options
+            .get("foreign_registry")
+            .filter(|v| !v.is_null())
+            .map(Registry::from_config)
+            .transpose()?;
+        if identity.get("semantics") != Some(&json!(SEMANTICS))
+            || identity.get("adapter") != Some(&json!(provider.identity()))
+            || identity.get("foreign_registry")
+                != registry
+                    .as_ref()
+                    .map(|r| &r.identity)
+                    .map(|s| json!(s))
+                    .as_ref()
+        {
+            return fail(
+                "E_RUN_MISMATCH",
+                "Native runtime identity differs from selected host configuration",
+            );
+        }
+        let config = options.get("budget").unwrap_or(&empty);
+        let seconds = match config.get("seconds") {
+            None => 60.0,
+            Some(value) => value
+                .as_f64()
+                .ok_or_else(|| Diagnostic::new("E_BUDGET", "Positive deadline required"))?,
+        };
+        let budget = Budget::new(
+            option_u64(config, "calls", 100)?,
+            option_u64(config, "output_bytes", 1048576)?,
+            seconds,
+        )?;
+        let cancellation = Cancellation::new();
+        let fault = Fault::from_options(options)?;
+        let journal = Journal::open(Path::new(path))?;
+        let shared = SharedRuntime {
+            journal,
+            run_id: run_id.into(),
+            identity: identity.clone(),
+            capabilities,
+            child_capabilities,
+            provider,
+            budget: budget.clone(),
+            cancellation: cancellation.clone(),
+            registry,
+            fault,
+        };
+        shared.journal.transaction(|db| {
+            let encoded = canonical(identity);
+            let old: Option<String> = db
+                .query_row("SELECT identity FROM g_runs WHERE id=?", [run_id], |r| {
+                    r.get(0)
+                })
+                .optional()?;
+            if old.as_ref().is_some_and(|old| old != &encoded) {
+                return fail(
+                    "E_RUN_MISMATCH",
+                    "Run source/modules/inputs/entry/semantics/adapter differ",
+                );
+            }
+            if old.is_none() {
+                db.execute(
+                    "INSERT INTO g_runs VALUES (?,?,NULL)",
+                    params![run_id, encoded],
+                )?;
+            }
+            let previous: u64 = db.query_row(
+                "SELECT count(*) FROM g_intents WHERE run=?",
+                [run_id],
+                |r| r.get(0),
+            )?;
+            budget.sync_from_committed(previous, shared.committed_output(db)?);
+            Ok(())
+        })?;
+        Ok(Self {
+            shared,
+            group: TaskGroup::new(budget, cancellation, 8)?,
+            child_operations: BTreeMap::new(),
+            completed: 0,
+        })
+    }
+    fn spawn(&mut self, artifact: &Value, address: &str, declared: &[String]) -> NResult<Value> {
+        let identifier = format!("{}:{}", self.shared.run_id, sha256(address.as_bytes()));
+        let (result, state, terminal) = self.shared.journal.transaction(|db| {
+            let saved = self
+                .shared
+                .saved(db, address, "spawn_derive", &[artifact.clone()])?;
+            let source = handle(artifact, "Artifact<Text>")?;
+            artifacts::load(db, source)?;
+            let result = match saved {
+                Some(result) => result,
+                None => {
+                    let result = opaque("Child<Artifact<Text>>", &identifier);
+                    db.execute(
+                        "INSERT INTO g_children VALUES (?,?,?,'active')",
+                        params![self.shared.run_id, identifier, source],
+                    )?;
+                    self.shared
+                        .save(db, address, "spawn_derive", &[artifact.clone()], &result)?;
+                    result
+                }
+            };
+            let row: Option<(String, String)> = db
+                .query_row(
+                    "SELECT source,state FROM g_children WHERE run=? AND id=?",
+                    params![self.shared.run_id, identifier],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .optional()?;
+            let (old_source, state) = row.ok_or_else(|| {
+                Diagnostic::new("E_JOURNAL", "Missing/mismatched structured child")
+            })?;
+            if old_source != source {
+                return fail("E_JOURNAL", "Missing/mismatched structured child");
+            }
+            let mut statement = db.prepare(
+                "SELECT result FROM g_events WHERE run=? AND op='await_derive' AND input_hash=?",
+            )?;
+            let terminal = statement
+                .query_map(params![self.shared.run_id, digest(&json!([result]))], |r| {
+                    r.get::<_, String>(0)
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            if terminal.len() > 1 {
+                return fail("E_JOURNAL", "Child has multiple consuming await receipts");
+            }
+            let terminal = terminal
+                .first()
+                .map(|text| json_decode(text, "E_JOURNAL", "Malformed child terminal receipt"))
+                .transpose()?;
+            if let Some(terminal) = &terminal {
+                self.shared.validate_result(db, "await_derive", terminal)?;
+            }
+            Ok((result, state, terminal))
+        })?;
+        self.child_operations
+            .insert(identifier.clone(), (artifact.clone(), declared.to_vec()));
+        if !self.group.contains(&identifier) {
+            let shared = self.shared.clone();
+            let artifact = artifact.clone();
+            let declared = declared.to_vec();
+            let child_address = format!("{address}/child");
+            self.group.spawn(identifier, move |token| {
+                if state == "cancelled" {
+                    return fail("E_CANCELLED", "Child was durably cancelled");
+                }
+                if let Some(terminal) = terminal {
+                    if terminal["tag"] == "Err" {
+                        return fail(
+                            terminal["values"][0].as_str().unwrap(),
+                            "Recorded child failure",
+                        );
+                    }
+                    shared.admit(
+                        "derive",
+                        &[artifact],
+                        &declared,
+                        &shared.child_capabilities,
+                        &token,
+                    )?;
+                    return Ok(terminal["values"][0].clone());
+                }
+                shared.derive(&artifact, &child_address, &declared, &token, true)
+            })?;
+            self.shared.fault.hit("after_spawn", address);
+        }
+        Ok(result)
+    }
+    fn child(&mut self, op: &str, args: &[Value], address: &str) -> NResult<Value> {
+        let identifier = handle(&args[0], "Child<Artifact<Text>>")?;
+        if self.group.is_consumed(identifier)? {
+            return fail("E_CHILD_CONSUMED", "Child handle already consumed");
+        }
+        let saved = self.shared.journal.transaction(|db| {
+            let saved = self.shared.saved(db, address, op, args)?;
+            if let Some(result) = &saved {
+                if op == "await_derive" && result["tag"] == "Ok" {
+                    let (artifact, declared) = self
+                        .child_operations
+                        .get(identifier)
+                        .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Missing child source"))?;
+                    self.shared.admit(
+                        "derive",
+                        &[artifact.clone()],
+                        declared,
+                        &self.shared.child_capabilities,
+                        &self.shared.cancellation,
+                    )?;
+                    artifacts::load(db, handle(artifact, "Artifact<Text>")?)?;
+                }
+            } else if op == "cancel_child" {
+                db.execute(
+                    "UPDATE g_children SET state='cancelled' WHERE run=? AND id=?",
+                    params![self.shared.run_id, identifier],
+                )?;
+            }
+            Ok(saved)
+        })?;
+        if let Some(saved) = saved {
+            self.group.consume(identifier)?;
+            return Ok(saved);
+        }
+        let result = if op == "cancel_child" {
+            self.group.cancel_child(identifier)?;
+            Value::Null
+        } else {
+            match self.group.await_child(identifier) {
+                Ok(result) => outcome("Artifact<Text>", true, result),
+                Err(Control::Error(error)) => failure("Artifact<Text>", &error.code),
+                Err(Control::Pause) => return fail("E_CHILD", "Child cannot pause"),
+            }
+        };
+        self.shared
+            .journal
+            .transaction(|db| self.shared.save(db, address, op, args, &result))?;
+        Ok(result)
+    }
+    fn local(
+        &self,
+        db: &Connection,
+        op: &str,
+        args: &[Value],
+        address: &str,
+        declared: &[String],
+    ) -> NResult<Value> {
+        match op {
+            "remember" => Ok(opaque(
+                "Artifact<Text>",
+                &artifacts::put(db, args[0].as_str().unwrap(), &[])?,
+            )),
+            "artifact_text" => {
+                Ok(artifacts::load(db, handle(&args[0], "Artifact<Text>")?)?["text"].clone())
+            }
+            "compact" => {
+                let id = handle(&args[0], "Artifact<Text>")?;
+                artifacts::load(db, id)?;
+                Ok(opaque("Recovery<Text>", id))
+            }
+            "recover" => {
+                let id = handle(&args[0], "Recovery<Text>")?;
+                match artifacts::load(db, id) {
+                    Ok(_) => Ok(outcome(
+                        "Artifact<Text>",
+                        true,
+                        opaque("Artifact<Text>", id),
+                    )),
+                    Err(Control::Error(error)) => Ok(failure("Artifact<Text>", &error.code)),
+                    Err(error) => Err(error),
+                }
+            }
+            "publish" => {
+                let id = handle(&args[0], "Artifact<Text>")?;
+                let body = artifacts::load(db, id)?;
+                db.execute(
+                    "INSERT INTO g_outbox VALUES (?,?,?,?)",
+                    params![
+                        self.shared.run_id,
+                        address,
+                        id,
+                        body["text"].as_str().unwrap()
+                    ],
+                )?;
+                Ok(opaque(
+                    "Receipt",
+                    &digest(&json!([self.shared.run_id, address, id])),
+                ))
+            }
+            "checkpoint" => {
+                if self.group.unconsumed() {
+                    return fail("E_CHILD_UNJOINED", "Join/cancel children before checkpoint");
+                }
+                Ok(Value::Null)
+            }
+            "read_text" => {
+                match self.shared.capabilities.read_file(
+                    args[0].as_str().unwrap(),
+                    declared,
+                    1048576,
+                ) {
+                    Ok(raw) if raw.len() > 1048576 => Ok(failure("Text", "E_LIMIT")),
+                    Ok(raw) => match String::from_utf8(raw) {
+                        Ok(text) => Ok(outcome("Text", true, json!(text))),
+                        Err(_) => Ok(failure("Text", "E_FILE_READ")),
+                    },
+                    Err(Control::Error(error)) if error.code == "E_FILE_READ" => {
+                        Ok(failure("Text", "E_FILE_READ"))
+                    }
+                    Err(error) => Err(error),
+                }
+            }
+            "state_get" | "state_version" | "state_put" => {
+                let key = args[0].as_str().unwrap();
+                let row: Option<(String, i64)> = db
+                    .query_row(
+                        "SELECT value,version FROM g_state WHERE key=?",
+                        [key],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .optional()?;
+                let version = row.as_ref().map(|(_, version)| *version).unwrap_or(0);
+                if op == "state_version" {
+                    return Ok(json!(version));
+                }
+                if op == "state_get" {
+                    return Ok(match row {
+                        Some((value, _)) => outcome("Text", true, json!(value)),
+                        None => failure("Text", "E_STATE_MISSING"),
+                    });
+                }
+                let expected = integer(&args[2])?;
+                if expected < 0 || expected != version {
+                    return fail(
+                        "E_VERSION_CONFLICT",
+                        "State version differs from expected version",
+                    );
+                }
+                let next = version
+                    .checked_add(1)
+                    .ok_or_else(|| Diagnostic::new("E_OVERFLOW", "State version exhausted"))?;
+                db.execute("INSERT INTO g_state VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,version=excluded.version",params![key,args[1].as_str().unwrap(),next])?;
+                Ok(json!(next))
+            }
+            "mailbox_version" | "mailbox_send" | "mailbox_receive" => {
+                let name = args[0].as_str().unwrap();
+                let effect = match op {
+                    "mailbox_version" => "mailbox.read",
+                    "mailbox_send" => "mailbox.send",
+                    _ => "mailbox.receive",
+                };
+                let capacity = self
+                    .shared
+                    .capabilities
+                    .mailbox_capacity(name, effect, declared)?;
+                match op {
+                    "mailbox_version" => Ok(json!(mailbox::version(db, name, capacity)?)),
+                    "mailbox_send" => Ok(json!(mailbox::send(
+                        db,
+                        name,
+                        capacity,
+                        args[1].as_str().unwrap(),
+                        handle(&args[2], "Artifact<Text>")?,
+                        integer(&args[3])?
+                    )?)),
+                    _ => Ok(
+                        match mailbox::receive(db, name, capacity, integer(&args[1])?)? {
+                            Some(id) => {
+                                outcome("Artifact<Text>", true, opaque("Artifact<Text>", &id))
+                            }
+                            None => failure("Artifact<Text>", "E_MAILBOX_EMPTY"),
+                        },
+                    ),
+                }
+            }
+            _ => fail("E_INTRINSIC", "Unimplemented intrinsic"),
+        }
+    }
+    pub fn finish(&self, result: &Value) -> NResult<Value> {
+        if self.group.unconsumed() {
+            return fail(
+                "E_CHILD_UNJOINED",
+                "Task returned without joining/cancelling child",
+            );
+        }
+        self.shared.journal.transaction(|db| {
+            artifacts::validate_refs(db, result)?;
+            let old: Option<String> = db.query_row(
+                "SELECT result FROM g_runs WHERE id=?",
+                [&self.shared.run_id],
+                |r| r.get(0),
+            )?;
+            let encoded = canonical(result);
+            if old.is_some_and(|old| old != encoded) {
+                return fail(
+                    "E_REPLAY_RESULT",
+                    "Replayed task returned a different result",
+                );
+            }
+            db.execute(
+                "UPDATE g_runs SET result=? WHERE id=?",
+                params![encoded, self.shared.run_id],
+            )?;
+            Ok(result.clone())
+        })
+    }
+    pub fn paused(&self) -> Value {
+        json!({"status":"paused","run_id":self.shared.run_id,"result":null,"semantics":SEMANTICS})
+    }
+    pub fn close(&mut self) -> NResult<()> {
+        self.group.close()
+    }
+}
+impl Host for DurableHost {
+    fn invoke(
+        &mut self,
+        op: &str,
+        args: &[Value],
+        address: &str,
+        declared: &[String],
+    ) -> NResult<Value> {
+        if address.is_empty() || address.chars().count() > 8192 {
+            return fail("E_EVENT_ADDRESS", "Invalid dynamic event address");
+        }
+        self.shared.admit(
+            op,
+            args,
+            declared,
+            &self.shared.capabilities,
+            &self.shared.cancellation,
+        )?;
+        if op != "recover" {
+            self.shared
+                .journal
+                .transaction(|db| artifacts::validate_refs(db, &json!(args)))?;
+        }
+        if self
+            .shared
+            .registry
+            .as_ref()
+            .is_some_and(|r| r.endpoints.contains_key(op))
+        {
+            return self.shared.foreign(op, args, address);
+        }
+        match op {
+            "derive" => {
+                return self.shared.derive(
+                    &args[0],
+                    address,
+                    declared,
+                    &self.shared.cancellation,
+                    false,
+                )
+            }
+            "spawn_derive" => return self.spawn(&args[0], address, declared),
+            "await_derive" | "cancel_child" => return self.child(op, args, address),
+            _ => {}
+        }
+        let mut newly_committed = false;
+        let result = self.shared.journal.transaction(|db| {
+            if let Some(saved) = self.shared.saved(db, address, op, args)? {
+                return Ok(saved);
+            }
+            let result = self.local(db, op, args, address, declared)?;
+            self.shared.save(db, address, op, args, &result)?;
+            newly_committed = true;
+            Ok(result)
+        })?;
+        if newly_committed {
+            self.completed += 1;
+            self.shared.fault.hit("after_commit", address);
+            if op == "checkpoint" {
+                return Err(Control::Pause);
+            }
+        }
+        Ok(result)
+    }
+}
+impl Drop for DurableHost {
+    fn drop(&mut self) {
+        let _ = self.close();
+    }
+}
+
+/// Read-only inspection, preserving the reference's raw encoded journal columns.
+pub fn inspect_general(path: &Path, run_id: &str) -> NResult<Value> {
+    let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    db.execute_batch("BEGIN")?;
+    let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    if version != 2 {
+        return fail("E_STORE_SCHEMA", "Expected general schema2 store");
+    }
+    let run: Option<(String, String, Option<String>)> = db
+        .query_row(
+            "SELECT id,identity,result FROM g_runs WHERE id=?",
+            [run_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()?;
+    let (id, identity, result) =
+        run.ok_or_else(|| Diagnostic::new("E_RUN_MISSING", "No general run"))?;
+    let mut result = json!({"run":{"id":id,"identity":identity,"result":result}});
+    for table in [
+        "g_events",
+        "g_intents",
+        "g_provider_receipts",
+        "g_reconciliations",
+        "g_outbox",
+        "g_children",
+    ] {
+        let mut statement = db.prepare(&format!("SELECT * FROM {table} WHERE run=?"))?;
+        let names = statement
+            .column_names()
+            .iter()
+            .map(|s| s.to_string())
+            .collect::<Vec<_>>();
+        let rows = statement
+            .query_map([run_id], |row| {
+                let mut object = serde_json::Map::new();
+                for (index, name) in names.iter().enumerate() {
+                    let value = match row.get_ref(index)? {
+                        rusqlite::types::ValueRef::Null => Value::Null,
+                        rusqlite::types::ValueRef::Integer(n) => json!(n),
+                        rusqlite::types::ValueRef::Real(n) => json!(n),
+                        rusqlite::types::ValueRef::Text(text) => {
+                            json!(String::from_utf8_lossy(text))
+                        }
+                        rusqlite::types::ValueRef::Blob(_) => {
+                            return Err(rusqlite::Error::InvalidColumnType(
+                                index,
+                                name.clone(),
+                                rusqlite::types::Type::Blob,
+                            ))
+                        }
+                    };
+                    object.insert(name.clone(), value);
+                }
+                Ok(Value::Object(object))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        result[&table[2..]] = json!(rows);
+    }
+    let completed = result["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|v| v["address"].as_str())
+        .collect::<std::collections::BTreeSet<_>>();
+    let uncertain = result["intents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|v| v["address"].as_str())
+        .filter(|address| !completed.contains(address))
+        .map(str::to_string)
+        .collect::<Vec<_>>();
+    let mut provider_uncertain = uncertain
+        .iter()
+        .cloned()
+        .collect::<std::collections::BTreeSet<_>>();
+    for row in result["reconciliations"].as_array().unwrap() {
+        let evidence = json_decode(
+            row["evidence"].as_str().unwrap(),
+            "E_JOURNAL",
+            "Malformed reconciliation evidence",
+        )?;
+        if evidence["authority_kind"] == "operator-attestation" {
+            provider_uncertain.insert(row["address"].as_str().unwrap().into());
+        }
+    }
+    result["uncertain"] = json!(uncertain);
+    result["provider_uncertain"] = json!(provider_uncertain);
+    Ok(result)
+}
+
+/// A trusted host verifier's explicit provenance verdict. Neither variant is
+/// constructible by source programs; adapter authors remain responsible for truth.
+#[derive(Clone, Debug)]
+pub struct ReceiptAuthority {
+    pub kind: String,
+    pub authority: String,
+}
+
+pub fn verify_operator_attestation(receipt: &Value) -> NResult<ReceiptAuthority> {
+    let text = artifacts::text(&receipt["text"])?;
+    let evidence = &receipt["evidence"];
+    let valid = evidence.as_object().is_some_and(|o| {
+        o.len() == 4
+            && ["kind", "authority", "statement", "observed_output_sha256"]
+                .iter()
+                .all(|k| o.contains_key(*k))
+            && o["kind"] == "operator-observation"
+            && o["authority"]
+                .as_str()
+                .is_some_and(|s| !s.trim().is_empty())
+            && o["statement"]
+                .as_str()
+                .is_some_and(|s| !s.trim().is_empty())
+            && o["observed_output_sha256"] == sha256(text.as_bytes())
+    });
+    if !valid {
+        return fail(
+            "E_ATTESTATION",
+            "Attestation needs named operator, observation statement and matching output digest",
+        );
+    }
+    Ok(ReceiptAuthority {
+        kind: "operator-attestation".into(),
+        authority: evidence["authority"].as_str().unwrap().into(),
+    })
+}
+
+/// Explicit trusted-host extension. No verifier means no reconciliation. The
+/// bundled provider exposes no authoritative lookup; operator evidence stays
+/// distinct from a host verifier returning a provider-receipt verdict.
+pub fn reconcile(
+    path: &Path,
+    run_id: &str,
+    address: &str,
+    receipt: &Value,
+    verify_receipt: Option<&dyn Fn(&Value) -> NResult<ReceiptAuthority>>,
+) -> NResult<Value> {
+    let verify_receipt = verify_receipt.ok_or_else(|| {
+        Diagnostic::new(
+            "E_RECONCILE_UNSUPPORTED",
+            "No authoritative receipt verifier; remains uncertain",
+        )
+    })?;
+    let valid = receipt.as_object().is_some_and(|o| {
+        o.len() == 4
+            && ["receipt_id", "intent", "text", "evidence"]
+                .iter()
+                .all(|k| o.contains_key(*k))
+            && o["receipt_id"].as_str().is_some_and(|s| !s.is_empty())
+            && !o["evidence"].is_null()
+    });
+    if !valid {
+        return fail("E_RECEIPT", "Incomplete reconciliation evidence");
+    }
+    let text = artifacts::text(&receipt["text"])?;
+    let journal = Journal::open(path)?;
+    journal.transaction(|db| {
+        let intent: Option<String> = db.query_row("SELECT identity FROM g_intents WHERE run=? AND address=?", params![run_id, address], |r| r.get(0)).optional()?;
+        if intent.as_ref().map(|s| json_decode(s,"E_JOURNAL","Malformed intent")).transpose()?.as_ref() != Some(&receipt["intent"]) { return fail("E_RECEIPT_IDENTITY", "Receipt does not bind this original intent"); }
+        let completed: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM g_events WHERE run=? AND address=?)", params![run_id,address], |r| r.get(0))?;
+        if completed { return fail("E_RECEIPT_REUSE", "Intent already completed"); }
+        let used: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM g_reconciliations WHERE receipt_id=?)", [receipt["receipt_id"].as_str().unwrap()], |r| r.get(0))?;
+        if used { return fail("E_RECEIPT_REUSE", "Receipt was already used"); }
+        if receipt["intent"]["kind"] == "foreign" { return fail("E_RECONCILE_UNSUPPORTED", "Foreign ABI has no authoritative reconciliation adapter"); }
+        let verdict = verify_receipt(receipt)?;
+        if !["provider-receipt", "operator-attestation"].contains(&verdict.kind.as_str()) || verdict.authority.is_empty() { return fail("E_RECEIPT_UNVERIFIED", "Receipt authority did not provide an explicit verified verdict"); }
+        let provider_verified = verdict.kind == "provider-receipt";
+        let source = receipt["intent"]["source"].as_str().ok_or_else(|| Diagnostic::new("E_RECEIPT_IDENTITY", "Original intent has no source"))?;
+        let input_hash = receipt["intent"]["input_hash"].as_str().ok_or_else(|| Diagnostic::new("E_RECEIPT_IDENTITY", "Original intent has no input hash"))?;
+        let evidence_record = json!({"receipt":receipt,"authority_kind":verdict.kind,"authority":verdict.authority,"provider_verified":provider_verified});
+        let reference = artifacts::put(db, text, &[source.into()])?;
+        let result = opaque("Artifact<Text>", &reference);
+        db.execute("INSERT INTO g_reconciliations VALUES (?,?,?,?)", params![receipt["receipt_id"].as_str().unwrap(),run_id,address,canonical(&evidence_record)])?;
+        db.execute("INSERT INTO g_events VALUES (?,?,?,?,?)", params![run_id,address,"derive",input_hash,canonical(&result)])?;
+        Ok(json!({"status":if provider_verified {"reconciled"} else {"attested"},"authority_kind":verdict.kind,"provider_verified":provider_verified,"run_id":run_id,"address":address,"result":result}))
+    })
+}
+
+pub fn reconcile_operator(
+    path: &Path,
+    run_id: &str,
+    address: &str,
+    receipt: &Value,
+) -> NResult<Value> {
+    reconcile(
+        path,
+        run_id,
+        address,
+        receipt,
+        Some(&verify_operator_attestation),
+    )
+}

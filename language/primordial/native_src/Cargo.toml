@@ -1,0 +1,32 @@
+[package]
+name = "primordial-native"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = { version = "=1.0.150", features = ["unbounded_depth", "float_roundtrip"] }
+rusqlite = "=0.32.1"
+sha2 = "=0.10.9"
+ryu = "=1.0.23"
+libc = "=0.2.186"
+reqwest = { version = "=0.11.27", features = ["blocking"] }
+hyper = { version = "=0.14.32", features = ["client", "http1", "tcp"] }
+hyper-tls = "=0.5.0"
+tokio = { version = "=1.52.2", features = ["rt", "net", "time"] }
+
+[lib]
+name = "primordial_native"
+path = "src/lib.rs"
+
+[[bin]]
+name = "primordial-native-checker"
+path = "src/bin/checker.rs"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+debug = 0
+incremental = false

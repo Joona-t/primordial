@@ -1,5 +1,10 @@
 # Primordial Core 🜂
 
+> **Checkpoint 2026-10-26:** execution stopped at the owner’s request. Native, proof
+> and live implementation evidence is saved; independent gates and the full roadmap
+> remain incomplete. Start with [resume notes](../ops/RESUME.md) and
+> [current status](../ops/STATUS.md). Earlier sections retain their historical scope.
+
 An experimental executable language for agent state, evidence, and actions.
 Built as an additive branch of Primordial's research repository. The full-language
 roadmap is active; the reference general core and durable runtime now execute.

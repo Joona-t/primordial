@@ -1,0 +1,12 @@
+module live_trial;
+
+task main(prompt: Text) -> Text effects [store.write, store.read, model.call, outbox.write] {
+  let source = remember(prompt);
+  let answer = derive(source);
+  let handle = compact(answer);
+  let pause = checkpoint();
+  return match recover(handle) {
+    Ok(restored) => { let receipt = publish(restored); return artifact_text(restored); },
+    Err(reason) => reason
+  };
+}

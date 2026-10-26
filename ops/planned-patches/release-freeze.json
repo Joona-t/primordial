@@ -1,0 +1,52 @@
+{
+  "add": [
+    {
+      "id": "distribution_r1",
+      "type": "work",
+      "targets": [
+        "VAL-F-TRACE",
+        "VAL-F-PACKAGE",
+        "VAL-F-LOCK",
+        "VAL-F-REPRO",
+        "VAL-F-MIGRATION"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/primordial/trace.py, packaging.py, distribution_cli.py, language/pyproject.toml, package manifests/locks, tests/test_distribution*.py and design/distribution.md. Local isolated pip installation outside repo without PYTHONPATH exposes canonical CLI. Readonly trace shows source/event states, cannot mutate DB. Content identity locks/missing/edited deps; clean reproducible native+package builds hash match across paths. Explicit store schema/version migration transactional, unknowns reject; actual baseline store fixture. Pin compiler/deps/build settings, no blanket 'reproducible' if timestamps leak. Coordinate CLI modules through parent; do not alter GPD files. Read ops/decisions/distribution-readiness.md, native-registry-v2.md, license-choice.md and license-implementation-readiness.md. Owner has explicitly selected Apache-2.0 for new language implementation only; prepare scoped license text/metadata and exact applicable dependency/stdlib notices as final packaging inputs before reproducibility evidence. Include native/proof package resources and generated-binary notice delivery. Do not relabel original research or user-authored compiled application source. This packaging setup does not close VAL-F-LICENSE; its separate owner/validator must verify owner choice and implemented terms. If that later work changes artifacts, distribution evidence must be refreshed before final closure. Build clean roots sequentially with >=1GiB free; do not copy one binary to fake independent reproducibility. All packaging stays local; repository is PRIVATE by owner request and no public push/release is authorized.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "native_gate",
+        "editor_gate_r1"
+      ]
+    },
+    {
+      "id": "licensing_r1",
+      "type": "work",
+      "targets": [
+        "VAL-F-LICENSE"
+      ],
+      "body": "Read ops/guides/implementation.md, mission/inventory, VAL-F-LICENSE and its package prerequisite. Owner explicitly selected Apache-2.0 on 2026-10-26; do not ask again. Read ops/decisions/license-choice.md and license-implementation-readiness.md. You are not alone, do not revert others. Own final language/LICENSE-PROPOSAL.md, scope/contribution policy and any needed corrections to scoped license metadata/notices via parent coordination. Distribution prepared license/notices as packaging inputs; verify exact owner choice, original/new source scope, package archive inclusion and generated executable notice delivery against actual artifacts. Do not grant rights for original research/upstream/thirdparty material or user-authored source. Validate dependency/stdlib attribution and target coverage honestly. If any correction changes distribution/compiler artifacts, request attention and require refreshed distribution/repro evidence; do not accept stale artifacts. No public release/push authorized; repo remains PRIVATE. Record concrete implemented decision and evidence, then actual MCP end_node. No commits or private runtime edits.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "distribution_gate"
+      ]
+    },
+    {
+      "id": "benchmarks_r1",
+      "type": "work",
+      "targets": [
+        "VAL-C-BENCH"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/benchmarks/ including competent Rust baselines and reports. Implement frozen ops/evaluation-protocol.md exactly, independently calculated correctness first. Equivalent algorithms and durability, real timings/RSS/startup/tails/all samples and candidate identities. Measurements are evidence, not a presumed win. If native workload uncovers missing capability report exact case; do not omit it. No benchmark protocol/oracle edits to improve score. Package/license/build inputs must be frozen after distribution/licensing gates before measurement. Run timed samples with other mission compile/test workloads quiescent, recording actual background/environment limitations. Do not benchmark concurrently with release rebuilds or mutate protocol/baselines. Read current native host representation limits and exact supported target; measurements remain evidence, not presumed Rust parity.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "licensing_gate",
+        "proofs_gate",
+        "live_gate"
+      ]
+    }
+  ],
+  "supersede": {
+    "distribution": "distribution_r1",
+    "licensing": "licensing_r1",
+    "benchmarks": "benchmarks_r1"
+  }
+}

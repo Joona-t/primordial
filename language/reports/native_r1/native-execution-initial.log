@@ -1,0 +1,124 @@
+setUpClass (test_native_execution.NativeExecutionTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_native_execution.NativeExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_execution.py", line 53, in setUpClass
+    compile_program(cls.program,cls.binary,emit_rust=cls.root/'generated.rs')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_backend.py", line 235, in compile_program
+    cargo(['build', '--offline', '--locked', '--release', '--manifest-path', str(stage/'Cargo.toml'), '--target-dir', str(target)])
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_backend.py", line 56, in cargo
+    raise Diagnostic('E_NATIVE_BUILD', result.stderr[-12000:])
+primordial.frontend.Diagnostic: >{ctx.enter(depth,&SPANS[4])?;let sub:HashMap<String,Type>=HashMap::from([]);let mut counts: HashMap<K, V>=HashMap::new();let v3=args[0].clone();let v4=args[1].clone();Ok({ctx.spend(&SPANS[5])?;{ctx.spend(&SPANS[6])?;let v5={ctx.spend(&SPANS[7])?;let v6={ctx.spend(&SPANS[8])?;v3.clone()};let v7={ctx.spend(&SPANS[9])?;v4.clone()};execution::binary("+",&v6,&v7,&SPANS[7])?};let v8={ctx.spend(&SPANS[10])?;let v9={ctx.spend(&SPANS[11])?;v3.clone()};let v10={ctx.spend(&SPANS[12])?;v4.clone()};execution::binary("-",&v9,&v10,&SPANS[10])?};let v11={ctx.spend(&SPANS[13])?;let v12={ctx.spend(&SPANS[14])?;v3.clone()};let v13={ctx.spend(&SPANS[15])?;v4.clone()};execution::binary("*",&v12,&v13,&SPANS[13])?};let v14={ctx.spend(&SPANS[16])?;let v15={ctx.spend(&SPANS[17])?;v3.clone()};let v16={ctx.spend(&SPANS[18])?;v4.clone()};execution::binary("/",&v15,&v16,&SPANS[16])?};let v17={ctx.spend(&SPANS[19])?;let v18={ctx.spend(&SPANS[20])?;v3.clone()};let v19={ctx.spend(&SPANS[21])?;v4.clone()};execution::binary("%",&v18,&v19,&SPANS[19])?};value::list(vec![v5,v8,v11,v14,v17])}})}
+  |                                                                                                                                                                                 +++++++++++++++
+
+error[E0282]: type annotations needed for `HashMap<_, _>`
+ --> src/main.rs:9:168
+  |
+9 | ...ap<String,Type>=HashMap::from([]);let mut counts=HashMap::new();let v53=args[0].clone();Ok({ctx.spend(&SPANS[62])?;{ctx.spend(&SPANS[6...
+  |                                          ^^^^^^^^^^ -------------- type must be known at this point
+  |
+help: consider giving `counts` an explicit type, where the type for type parameter `K` is specified
+  |
+9 | fn f_4(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,&SPANS[61])?;let sub:HashMap<String,Type>=HashMap::from([]);let mut counts: HashMap<K, V>=HashMap::new();let v53=args[0].clone();Ok({ctx.spend(&SPANS[62])?;{ctx.spend(&SPANS[63])?;let v54={ctx.spend(&SPANS[64])?;v53.clone()};let (v55,v56)=value::match_parts(&v54);match v55.as_str(){"true"=>{{ctx.spend(&SPANS[65])?;value::integer(7i64)}},"false"=>{{ctx.spend(&SPANS[66])?;value::integer(9i64)}},_=>return primordial_native::diagnostic::fail_at("E_INTERNAL","Missing checked match arm",&SPANS[63])}}})}
+  |                                                                                                                                                                                  +++++++++++++++
+
+error[E0282]: type annotations needed for `HashMap<_, _>`
+  --> src/main.rs:10:168
+   |
+10 | ...ap<String,Type>=HashMap::from([]);let mut counts=HashMap::new();let v57=args[0].clone();let v58=args[1].clone();Ok({ctx.spend(&SPANS[6...
+   |                                          ^^^^^^^^^^ -------------- type must be known at this point
+   |
+help: consider giving `counts` an explicit type, where the type for type parameter `K` is specified
+   |
+10 | fn f_5(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,&SPANS[67])?;let sub:HashMap<String,Type>=HashMap::from([]);let mut counts: HashMap<K, V>=HashMap::new();let v57=args[0].clone();let v58=args[1].clone();Ok({ctx.spend(&SPANS[68])?;{ctx.spend(&SPANS[69])?;let v59={ctx.spend(&SPANS[69])?;v57.clone()};let v60={ctx.spend(&SPANS[70])?;v58.clone()};execution::index(&v59,&v60,&SPANS[69])?}})}
+   |                                                                                                                                                                                  +++++++++++++++
+
+error[E0282]: type annotations needed for `HashMap<_, _>`
+  --> src/main.rs:15:198
+   |
+15 | ...([("T".into(),types[0].clone())]);let mut counts=HashMap::new();let v71=args[0].clone();Ok({ctx.spend(&SPANS[89])?;{ctx.spend(&SPANS[9...
+   |                                          ^^^^^^^^^^ -------------- type must be known at this point
+   |
+help: consider giving `counts` an explicit type, where the type for type parameter `K` is specified
+   |
+15 | fn f_10(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,&SPANS[88])?;let sub:HashMap<String,Type>=HashMap::from([("T".into(),types[0].clone())]);let mut counts: HashMap<K, V>=HashMap::new();let v71=args[0].clone();Ok({ctx.spend(&SPANS[89])?;{ctx.spend(&SPANS[90])?;v71.clone()}})}
+   |                                                                                                                                                                                                                +++++++++++++++
+
+error[E0282]: type annotations needed for `HashMap<_, _>`
+  --> src/main.rs:18:170
+   |
+18 | ...ap<String,Type>=HashMap::from([]);let mut counts=HashMap::new();let v82=args[0].clone();Ok({ctx.spend(&SPANS[103])?;{ctx.spend(&SPANS[...
+   |                                          ^^^^^^^^^^ -------------- type must be known at this point
+   |
+help: consider giving `counts` an explicit type, where the type for type parameter `K` is specified
+   |
+18 | fn f_13(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,&SPANS[102])?;let sub:HashMap<String,Type>=HashMap::from([]);let mut counts: HashMap<K, V>=HashMap::new();let v82=args[0].clone();Ok({ctx.spend(&SPANS[103])?;{ctx.spend(&SPANS[104])?;let v83={ctx.spend(&SPANS[105])?;v82.clone()};execution::unary("-",&v83,&SPANS[104])?}})}
+   |                                                                                                                                                                                    +++++++++++++++
+
+error[E0282]: type annotations needed for `HashMap<_, _>`
+  --> src/main.rs:20:170
+   |
+20 | ...ap<String,Type>=HashMap::from([]);let mut counts=HashMap::new();let v95=args[0].clone();Ok({ctx.spend(&SPANS[116])?;{ctx.spend(&SPANS[...
+   |                                          ^^^^^^^^^^ -------------- type must be known at this point
+   |
+help: consider giving `counts` an explicit type, where the type for type parameter `K` is specified
+   |
+20 | fn f_15(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,&SPANS[115])?;let sub:HashMap<String,Type>=HashMap::from([]);let mut counts: HashMap<K, V>=HashMap::new();let v95=args[0].clone();Ok({ctx.spend(&SPANS[116])?;{ctx.spend(&SPANS[117])?;value::integer(0i64)}})}
+   |                                                                                                                                                                                    +++++++++++++++
+
+error[E0282]: type annotations needed for `HashMap<_, _>`
+  --> src/main.rs:22:170
+   |
+22 | ...ap<String,Type>=HashMap::from([]);let mut counts=HashMap::new();Ok({ctx.spend(&SPANS[132])?;{ctx.spend(&SPANS[133])?;let v111={ctx.spe...
+   |                                          ^^^^^^^^^^ -------------- type must be known at this point
+   |
+help: consider giving `counts` an explicit type, where the type for type parameter `K` is specified
+   |
+22 | fn f_17(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,&SPANS[131])?;let sub:HashMap<String,Type>=HashMap::from([]);let mut counts: HashMap<K, V>=HashMap::new();Ok({ctx.spend(&SPANS[132])?;{ctx.spend(&SPANS[133])?;let v111={ctx.spend(&SPANS[134])?;let v112={ctx.spend(&SPANS[135])?;value::integer(1i64)};let v113={ctx.spend(&SPANS[136])?;value::integer(0i64)};execution::binary("/",&v112,&v113,&SPANS[134])?};let v114={ctx.spend(&SPANS[137])?;let v115={ctx.spend(&SPANS[138])?;value::integer(9223372036854775807i64)};let v116={ctx.spend(&SPANS[139])?;value::integer(1i64)};execution::binary("+",&v115,&v116,&SPANS[137])?};Arc::new(Value::Record(Type::new("main::Pair",vec![]).substitute(&sub),BTreeMap::from([("right".into(),v111),("left".into(),v114)])))}})}
+   |                                                                                                                                                                                    +++++++++++++++
+
+error[E0282]: type annotations needed for `HashMap<_, _>`
+  --> src/main.rs:24:170
+   |
+24 | ...ap<String,Type>=HashMap::from([]);let mut counts=HashMap::new();let v120=args[0].clone();let v121=args[1].clone();Ok({ctx.spend(&SPANS...
+   |                                          ^^^^^^^^^^ -------------- type must be known at this point
+   |
+help: consider giving `counts` an explicit type, where the type for type parameter `K` is specified
+   |
+24 | fn f_19(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,&SPANS[144])?;let sub:HashMap<String,Type>=HashMap::from([]);let mut counts: HashMap<K, V>=HashMap::new();let v120=args[0].clone();let v121=args[1].clone();Ok({ctx.spend(&SPANS[145])?;{ctx.spend(&SPANS[146])?;let v122={ctx.spend(&SPANS[147])?;v120.clone()};let v123={ctx.spend(&SPANS[148])?;v121.clone()};execution::binary("/",&v122,&v123,&SPANS[146])?}})}
+   |                                                                                                                                                                                    +++++++++++++++
+
+error[E0282]: type annotations needed for `HashMap<_, _>`
+  --> src/main.rs:26:170
+   |
+26 | ...ap<String,Type>=HashMap::from([]);let mut counts=HashMap::new();let v127=args[0].clone();let v128=args[1].clone();Ok({ctx.spend(&SPANS...
+   |                                          ^^^^^^^^^^ -------------- type must be known at this point
+   |
+help: consider giving `counts` an explicit type, where the type for type parameter `K` is specified
+   |
+26 | fn f_21(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,&SPANS[153])?;let sub:HashMap<String,Type>=HashMap::from([]);let mut counts: HashMap<K, V>=HashMap::new();let v127=args[0].clone();let v128=args[1].clone();Ok({ctx.spend(&SPANS[154])?;{ctx.spend(&SPANS[155])?;let v129={ctx.spend(&SPANS[156])?;v127.clone()};let v130={ctx.spend(&SPANS[157])?;v128.clone()};execution::binary("%",&v129,&v130,&SPANS[155])?}})}
+   |                                                                                                                                                                                    +++++++++++++++
+
+error[E0282]: type annotations needed for `HashMap<_, _>`
+  --> src/main.rs:27:170
+   |
+27 | ...ap<String,Type>=HashMap::from([]);let mut counts=HashMap::new();let v131=args[0].clone();Ok({ctx.spend(&SPANS[159])?;{ctx.spend(&SPANS...
+   |                                          ^^^^^^^^^^ -------------- type must be known at this point
+   |
+help: consider giving `counts` an explicit type, where the type for type parameter `K` is specified
+   |
+27 | fn f_22(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,&SPANS[158])?;let sub:HashMap<String,Type>=HashMap::from([]);let mut counts: HashMap<K, V>=HashMap::new();let v131=args[0].clone();Ok({ctx.spend(&SPANS[159])?;{ctx.spend(&SPANS[160])?;let v132={ctx.spend(&SPANS[161])?;v131.clone()};if value::as_bool(&v132){value::boolean(true)}else{{ctx.spend(&SPANS[162])?;let v133={ctx.spend(&SPANS[163])?;value::boolean(false)};if value::as_bool(&v133){{ctx.spend(&SPANS[164])?;let v134={ctx.spend(&SPANS[165])?;let v135={ctx.spend(&SPANS[166])?;value::integer(1i64)};let v136={ctx.spend(&SPANS[167])?;value::integer(0i64)};execution::binary("/",&v135,&v136,&SPANS[165])?};let v137={ctx.spend(&SPANS[168])?;value::integer(0i64)};execution::binary("==",&v134,&v137,&SPANS[164])?}}else{value::boolean(false)}}}}})}
+   |                                                                                                                                                                                    +++++++++++++++
+
+For more information about this error, try `rustc --explain E0282`.
+error: could not compile `primordial-program` (bin "primordial-program") due to 11 previous errors
+
+
+----------------------------------------------------------------------
+Ran 0 tests in 9.295s
+
+FAILED (errors=1)

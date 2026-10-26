@@ -1,0 +1,9 @@
+module workflow;
+task main(text: Text) -> Text effects [store.read, store.write, model.call, outbox.write] {
+  let source = remember(text);
+  let first = checkpoint();
+  let derived = derive(source);
+  let receipt = publish(derived);
+  let second = checkpoint();
+  return artifact_text(derived);
+}

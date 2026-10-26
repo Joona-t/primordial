@@ -1,5 +1,9 @@
 # Proof implementation readiness
 
+Current status: proofs_r2 implementation is handed off; independent validation
+is pending. See language/reports/proofs_r2.md and ops/STATUS.md. The preparation
+notes below are retained for environment and correspondence guidance.
+
 Proof work is not started/accepted. Contract VAL-D-PURE/AUTHORITY/CONTRACTS governs;
 this note supplies prepared environment and correspondence cautions.
 

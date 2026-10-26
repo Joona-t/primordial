@@ -185,3 +185,17 @@ SPDX expression or copied license text as if approved. Record actual selected
 dependency manifest license metadata/notices when final native dependencies are
 frozen, without inferring rights for the original research or generated programs.
 Owner licensing and public release authorization remain separate pending gates.
+
+## Integration update from proof/native implementation
+
+Native resources are being placed under primordial/native_src; include required
+Cargo sources/manifest/lock as package data, never target outputs. Runtime contract
+model has one authoritative copy at primordial/proof_resources/ContractModel.lean
+with package namespace. Include the .lean resource explicitly in wheel/sdist and
+exercise installed proof/approval/check path. Host-run check reads host signing
+material; an implementation-only agent is not entrusted with that key. General
+metatheory source remains under language/proofs for published source verification.
+
+Explicit host-selected registry2 policy is in ops/decisions/native-registry-v2.md.
+Default registry1 reference compatibility remains unchanged. Cross-engine identity
+must not normalize user-selected resources merely to pass relocation checks.

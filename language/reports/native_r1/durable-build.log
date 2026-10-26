@@ -1,0 +1,19 @@
+   Compiling primordial-native v0.1.0 (/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src)
+error: lifetime may not live long enough
+  --> /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src/src/cli.rs:31:17
+   |
+24 | ...uate(program:&VerifiedProgram,dispatch:Dispatch,name:&str,inputs:&Value,options:&BTreeMap<String,String>,host:Option<&mut dyn crate::e...
+   |                 - let's call the lifetime of this reference `'1`                                                        - let's call the lifetime of this reference `'2`
+...
+31 | ... mut ctx=Context::new(program,fuel as u64,depth as usize,host)?;let result=dispatch(&mut ctx,name,&values)?;
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ argument requires that `'1` must outlive `'2`
+   |
+   = note: requirement occurs because of a mutable reference to `dyn Host`
+   = note: mutable references are invariant over their type parameter
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
+help: consider introducing a named lifetime parameter
+   |
+24 | fn evaluate<'a>(program:&'a VerifiedProgram,dispatch:Dispatch,name:&str,inputs:&Value,options:&BTreeMap<String,String>,host:Option<&'a mut dyn crate::execution::Host>)->NResult<Value>{
+   |            ++++          ++                                                                                                         ++
+
+error: could not compile `primordial-native` (lib) due to 1 previous error

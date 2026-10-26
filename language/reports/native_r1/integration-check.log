@@ -1,0 +1,28 @@
+    Checking primordial-native v0.1.0 (/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src)
+warning: unused import: `self`
+ --> src/capabilities.rs:4:62
+  |
+4 | use std::{collections::{BTreeMap,BTreeSet},ffi::CString,fs::{self,File},io::Read,path::{Path,PathBuf,Component},os::fd::{FromRawFd,OwnedF...
+  |                                                              ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error: lifetime may not live long enough
+  --> src/cli.rs:31:17
+   |
+24 | ...uate(program:&VerifiedProgram,dispatch:Dispatch,name:&str,inputs:&Value,options:&BTreeMap<String,String>,host:Option<&mut dyn crate::e...
+   |                 - let's call the lifetime of this reference `'1`                                                        - let's call the lifetime of this reference `'2`
+...
+31 | ... mut ctx=Context::new(program,fuel as u64,depth as usize,host)?;let result=dispatch(&mut ctx,name,&values)?;
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ argument requires that `'1` must outlive `'2`
+   |
+   = note: requirement occurs because of a mutable reference to `dyn Host`
+   = note: mutable references are invariant over their type parameter
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
+help: consider introducing a named lifetime parameter
+   |
+24 | fn evaluate<'a>(program:&'a VerifiedProgram,dispatch:Dispatch,name:&str,inputs:&Value,options:&BTreeMap<String,String>,host:Option<&'a mut dyn crate::execution::Host>)->NResult<Value>{
+   |            ++++          ++                                                                                                         ++
+
+warning: `primordial-native` (lib) generated 1 warning
+error: could not compile `primordial-native` (lib) due to 1 previous error; 1 warning emitted

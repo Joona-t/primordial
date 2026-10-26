@@ -3,6 +3,7 @@
 Read assigned request.json, all target assertions and prerequisites, language/AGENTS.md,
 and relevant public docs/specs. Follow the validation lane specified in task body.
 Read implementation receipts as claims; independently verify current files/commands.
+For native/proof/live targets also read ops/guides/validation-cde.md.
 Do not edit product code, tests, assertions or runtime state. You may create uniquely
 named evidence and independent probes under language/validation/<task-id>/ and tmp.
 You are not alone: do not overwrite other evidence. Do not spawn agents.

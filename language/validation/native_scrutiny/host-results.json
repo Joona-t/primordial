@@ -1,0 +1,1963 @@
+{
+  "checks": [
+    {
+      "name": "direct-bound-calls18446744073709551616",
+      "passed": true,
+      "got": "E_BUDGET",
+      "expected": "E_BUDGET"
+    },
+    {
+      "name": "no-store-calls18446744073709551616",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "direct-bound-output_bytes1267650600228229401496703205376",
+      "passed": true,
+      "got": "E_BUDGET",
+      "expected": "E_BUDGET"
+    },
+    {
+      "name": "no-store-output_bytes1267650600228229401496703205376",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "direct-bound-calls-1",
+      "passed": true,
+      "got": "E_BUDGET",
+      "expected": "E_BUDGET"
+    },
+    {
+      "name": "no-store-calls-1",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "direct-bound-seconds1e+300",
+      "passed": true,
+      "got": "E_BUDGET",
+      "expected": "E_BUDGET"
+    },
+    {
+      "name": "no-store-seconds1e+300",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "child-widen",
+      "passed": true,
+      "got": "E_DELEGATION",
+      "expected": "E_DELEGATION"
+    },
+    {
+      "name": "widen-no-store",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "budgetrace/1",
+      "passed": true,
+      "got": [
+        "E_BUDGET",
+        "complete"
+      ],
+      "expected": [
+        "E_BUDGET",
+        "complete"
+      ]
+    },
+    {
+      "name": "budget-intents/1",
+      "passed": true,
+      "got": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "name": "budget-commits/1",
+      "passed": true,
+      "got": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "name": "budgetrace/2",
+      "passed": true,
+      "got": [
+        "E_EFFECT_UNCERTAIN",
+        "complete"
+      ],
+      "expected": [
+        "E_EFFECT_UNCERTAIN",
+        "complete"
+      ]
+    },
+    {
+      "name": "budget-intents/2",
+      "passed": true,
+      "got": [
+        [
+          2
+        ]
+      ],
+      "expected": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "budget-commits/2",
+      "passed": true,
+      "got": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "name": "cancel-first",
+      "passed": true,
+      "got": "complete",
+      "expected": "complete"
+    },
+    {
+      "name": "cancel-replay",
+      "passed": true,
+      "got": "complete",
+      "expected": "complete"
+    },
+    {
+      "name": "cancel-no-new-intent",
+      "passed": true,
+      "got": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "name": "cancel-persisted",
+      "passed": true,
+      "got": [
+        [
+          "cancelled"
+        ]
+      ],
+      "expected": [
+        [
+          "cancelled"
+        ]
+      ]
+    },
+    {
+      "name": "double-consume",
+      "passed": true,
+      "got": "E_CHILD_CONSUMED",
+      "expected": "E_CHILD_CONSUMED"
+    },
+    {
+      "name": "unjoined",
+      "passed": true,
+      "got": "E_CHILD_UNJOINED",
+      "expected": "E_CHILD_UNJOINED"
+    },
+    {
+      "name": "no-checkpoint",
+      "passed": true,
+      "got": [
+        [
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "name": "corrected-child-terminal/False",
+      "passed": true,
+      "got": "E_PERMISSION",
+      "expected": "E_PERMISSION"
+    },
+    {
+      "name": "corrected-child-terminal/True",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<Artifact<Text>>",
+        "tag": "Err",
+        "values": [
+          "E_PERMISSION"
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<Artifact<Text>>",
+        "tag": "Err",
+        "values": [
+          "E_PERMISSION"
+        ]
+      }
+    },
+    {
+      "name": "no-verifier",
+      "passed": false,
+      "got": "E_RECONCILE_UNSUPPORTED",
+      "expected": "E_RECEIPT_UNVERIFIED"
+    },
+    {
+      "name": "operator-not-provider",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "operator-uncertainty",
+      "passed": true,
+      "got": [
+        "entry:audit::flow/audit:143:0"
+      ],
+      "expected": [
+        "entry:audit::flow/audit:143:0"
+      ]
+    },
+    {
+      "name": "receipt-reuse",
+      "passed": true,
+      "got": "E_RECEIPT_REUSE",
+      "expected": "E_RECEIPT_REUSE"
+    },
+    {
+      "name": "missing-recovery",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<Artifact<Text>>",
+        "tag": "Err",
+        "values": [
+          "E_SOURCE_MISSING"
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<Artifact<Text>>",
+        "tag": "Err",
+        "values": [
+          "E_SOURCE_MISSING"
+        ]
+      }
+    },
+    {
+      "name": "forged-recovery-receipt",
+      "passed": true,
+      "got": "E_JOURNAL",
+      "expected": "E_JOURNAL"
+    }
+  ],
+  "commands": [
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/bad-calls-18446744073709551616.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 18446744073709551616,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": []
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_BUDGET\",\"message\":\"Nonnegative integer budgets required\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/bad-output_bytes-1267650600228229401496703205376.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 4,
+            "output_bytes": 1267650600228229401496703205376,
+            "seconds": 20
+          }
+        },
+        "events": []
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_BUDGET\",\"message\":\"Nonnegative integer budgets required\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/bad-calls--1.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": -1,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": []
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_BUDGET\",\"message\":\"Nonnegative integer budgets required\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/bad-seconds-1e+300.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 4,
+            "output_bytes": 1000,
+            "seconds": 1e+300
+          }
+        },
+        "events": []
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_BUDGET\",\"message\":\"Invalid deadline\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/widen.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "default"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 4,
+            "output_bytes": 1000,
+            "seconds": 20
+          },
+          "child_grants": {
+            "model.call": [
+              "foreign-resource"
+            ]
+          }
+        },
+        "events": []
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_DELEGATION\",\"message\":\"Child cannot widen host authority\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/race-1.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 1,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "remember",
+            "args": [
+              "12345678"
+            ],
+            "address": "remember",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "derive",
+            "args": [
+              {
+                "event": 0
+              }
+            ],
+            "address": "derive0",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ],
+        "finish": false
+      },
+      "pid": 38567,
+      "rc": 0,
+      "stdout": "{\"events\":[{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:997060cb97070ddb3a2b40a0f1c0d1df7355f4673e023a1a9492a7f511e7e18f\"},{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:55bfb0cd18673305afb15ca6bbd3e6a59b41e0fa90117cbb14d4b697191f88c7\"}],\"result\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:55bfb0cd18673305afb15ca6bbd3e6a59b41e0fa90117cbb14d4b697191f88c7\"},\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/race-1.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 1,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "remember",
+            "args": [
+              "12345678"
+            ],
+            "address": "remember",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "derive",
+            "args": [
+              {
+                "event": 0
+              }
+            ],
+            "address": "derive1",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ],
+        "finish": false
+      },
+      "pid": 38568,
+      "rc": 1,
+      "stdout": "{\"code\":\"E_BUDGET\",\"message\":\"Durable run external-call budget exhausted\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/race-2.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 2,
+            "output_bytes": 8,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "remember",
+            "args": [
+              "12345678"
+            ],
+            "address": "remember",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "derive",
+            "args": [
+              {
+                "event": 0
+              }
+            ],
+            "address": "derive0",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ],
+        "finish": false
+      },
+      "pid": 38569,
+      "rc": 0,
+      "stdout": "{\"events\":[{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:997060cb97070ddb3a2b40a0f1c0d1df7355f4673e023a1a9492a7f511e7e18f\"},{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:55bfb0cd18673305afb15ca6bbd3e6a59b41e0fa90117cbb14d4b697191f88c7\"}],\"result\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:55bfb0cd18673305afb15ca6bbd3e6a59b41e0fa90117cbb14d4b697191f88c7\"},\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/race-2.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 2,
+            "output_bytes": 8,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "remember",
+            "args": [
+              "12345678"
+            ],
+            "address": "remember",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "derive",
+            "args": [
+              {
+                "event": 0
+              }
+            ],
+            "address": "derive1",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ],
+        "finish": false
+      },
+      "pid": 38570,
+      "rc": 1,
+      "stdout": "{\"code\":\"E_EFFECT_UNCERTAIN\",\"message\":\"External response could not be committed within host limits\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/host.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 4,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "remember",
+            "args": [
+              "child-evidence"
+            ],
+            "address": "remember",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "spawn_derive",
+            "args": [
+              {
+                "event": 0
+              }
+            ],
+            "address": "spawn_derive",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "cancel_child",
+            "args": [
+              {
+                "event": 1
+              }
+            ],
+            "address": "cancel_child",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ]
+      },
+      "rc": 0,
+      "stdout": "{\"events\":[{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:e19ed66edae3b05b7f8d7e81e058f4a8c432e749104fe9449376f01bd307bafd\"},{\"$opaque\":\"Child<Artifact<Text>>\",\"id\":\"run:716d1b0ddee3f958489328498031df2c3793204a7b2eb2df16cdb43ec86b9299\"},null],\"result\":null,\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/host.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 4,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "remember",
+            "args": [
+              "child-evidence"
+            ],
+            "address": "remember",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "spawn_derive",
+            "args": [
+              {
+                "event": 0
+              }
+            ],
+            "address": "spawn_derive",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "cancel_child",
+            "args": [
+              {
+                "event": 1
+              }
+            ],
+            "address": "cancel_child",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ]
+      },
+      "rc": 0,
+      "stdout": "{\"events\":[{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:e19ed66edae3b05b7f8d7e81e058f4a8c432e749104fe9449376f01bd307bafd\"},{\"$opaque\":\"Child<Artifact<Text>>\",\"id\":\"run:716d1b0ddee3f958489328498031df2c3793204a7b2eb2df16cdb43ec86b9299\"},null],\"result\":null,\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/host.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 4,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "remember",
+            "args": [
+              "child-evidence"
+            ],
+            "address": "remember",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "spawn_derive",
+            "args": [
+              {
+                "event": 0
+              }
+            ],
+            "address": "spawn_derive",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "cancel_child",
+            "args": [
+              {
+                "event": 1
+              }
+            ],
+            "address": "cancel_child",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "await_derive",
+            "args": [
+              {
+                "event": 1
+              }
+            ],
+            "address": "second",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ]
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_CHILD_CONSUMED\",\"message\":\"Child handle already consumed\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/unjoined.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 4,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "remember",
+            "args": [
+              "child-evidence"
+            ],
+            "address": "remember",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "spawn_derive",
+            "args": [
+              {
+                "event": 0
+              }
+            ],
+            "address": "spawn_derive",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          },
+          {
+            "op": "checkpoint",
+            "args": [],
+            "address": "checkpoint",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ]
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_CHILD_UNJOINED\",\"message\":\"Join/cancel children before checkpoint\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "action": "inspect",
+        "store": "/private/tmp/native-scrutiny-durable-ihps3kxt/after_intent.sqlite",
+        "run_id": "r"
+      },
+      "rc": 0,
+      "stdout": "{\"children\":[],\"events\":[{\"address\":\"entry:audit::flow/audit:103:0\",\"input_hash\":\"56a95c27b3ba6834d86518777412c091709eb29f238df4e84fa0cd6f7c546616\",\"op\":\"remember\",\"result\":\"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"}\",\"run\":\"r\"},{\"address\":\"entry:audit::flow/audit:124:0\",\"input_hash\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"op\":\"checkpoint\",\"result\":\"null\",\"run\":\"r\"}],\"intents\":[{\"address\":\"entry:audit::flow/audit:143:0\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"address\\\":\\\"entry:audit::flow/audit:143:0\\\",\\\"idempotency_key\\\":\\\"8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e\\\",\\\"input_hash\\\":\\\"f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee\\\",\\\"program\\\":{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"r\\\",\\\"source\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"}\",\"run\":\"r\"}],\"outbox\":[],\"provider_receipts\":[],\"provider_uncertain\":[\"entry:audit::flow/audit:143:0\"],\"reconciliations\":[],\"run\":{\"id\":\"r\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\",\"result\":null},\"uncertain\":[\"entry:audit::flow/audit:143:0\"]}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "store": "/private/tmp/native-scrutiny-durable-ihps3kxt/after_intent.sqlite",
+        "run_id": "r",
+        "address": "entry:audit::flow/audit:143:0",
+        "receipt": {
+          "receipt_id": "scrutiny-receipt",
+          "intent": {
+            "adapter": "extractive-stub-v1",
+            "address": "entry:audit::flow/audit:143:0",
+            "idempotency_key": "8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e",
+            "input_hash": "f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee",
+            "program": {
+              "adapter": "extractive-stub-v1",
+              "closure_hash": "00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd",
+              "entry": "flow",
+              "inputs": {
+                "text": "fault\ud83d\udf02"
+              },
+              "semantics": "primordial-general-1"
+            },
+            "run_id": "r",
+            "source": "sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf"
+          },
+          "text": "operator-observed",
+          "evidence": {
+            "kind": "operator-observation",
+            "authority": "independent-validation-fixture",
+            "statement": "Synthetic local observation; not provider verification",
+            "observed_output_sha256": "773f796e925eb4f31ae908ec0c1f63a0f3041f1d0d48cf3d76db204441c62d75"
+          }
+        },
+        "action": "reconcile-without-verifier"
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_RECONCILE_UNSUPPORTED\",\"message\":\"No authoritative receipt verifier; remains uncertain\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "store": "/private/tmp/native-scrutiny-durable-ihps3kxt/after_intent.sqlite",
+        "run_id": "r",
+        "address": "entry:audit::flow/audit:143:0",
+        "receipt": {
+          "receipt_id": "scrutiny-receipt",
+          "intent": {
+            "adapter": "extractive-stub-v1",
+            "address": "entry:audit::flow/audit:143:0",
+            "idempotency_key": "8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e",
+            "input_hash": "f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee",
+            "program": {
+              "adapter": "extractive-stub-v1",
+              "closure_hash": "00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd",
+              "entry": "flow",
+              "inputs": {
+                "text": "fault\ud83d\udf02"
+              },
+              "semantics": "primordial-general-1"
+            },
+            "run_id": "r",
+            "source": "sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf"
+          },
+          "text": "operator-observed",
+          "evidence": {
+            "kind": "operator-observation",
+            "authority": "independent-validation-fixture",
+            "statement": "Synthetic local observation; not provider verification",
+            "observed_output_sha256": "773f796e925eb4f31ae908ec0c1f63a0f3041f1d0d48cf3d76db204441c62d75"
+          }
+        },
+        "action": "reconcile"
+      },
+      "rc": 0,
+      "stdout": "{\"address\":\"entry:audit::flow/audit:143:0\",\"authority_kind\":\"operator-attestation\",\"provider_verified\":false,\"result\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:b8cbcc2ab1bd582f7432058f8f68c5705877499e5211db346785d544dca19aa6\"},\"run_id\":\"r\",\"status\":\"attested\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "action": "inspect",
+        "store": "/private/tmp/native-scrutiny-durable-ihps3kxt/after_intent.sqlite",
+        "run_id": "r"
+      },
+      "rc": 0,
+      "stdout": "{\"children\":[],\"events\":[{\"address\":\"entry:audit::flow/audit:103:0\",\"input_hash\":\"56a95c27b3ba6834d86518777412c091709eb29f238df4e84fa0cd6f7c546616\",\"op\":\"remember\",\"result\":\"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"}\",\"run\":\"r\"},{\"address\":\"entry:audit::flow/audit:124:0\",\"input_hash\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"op\":\"checkpoint\",\"result\":\"null\",\"run\":\"r\"},{\"address\":\"entry:audit::flow/audit:143:0\",\"input_hash\":\"f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee\",\"op\":\"derive\",\"result\":\"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:b8cbcc2ab1bd582f7432058f8f68c5705877499e5211db346785d544dca19aa6\\\"}\",\"run\":\"r\"}],\"intents\":[{\"address\":\"entry:audit::flow/audit:143:0\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"address\\\":\\\"entry:audit::flow/audit:143:0\\\",\\\"idempotency_key\\\":\\\"8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e\\\",\\\"input_hash\\\":\\\"f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee\\\",\\\"program\\\":{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"r\\\",\\\"source\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"}\",\"run\":\"r\"}],\"outbox\":[],\"provider_receipts\":[],\"provider_uncertain\":[\"entry:audit::flow/audit:143:0\"],\"reconciliations\":[{\"address\":\"entry:audit::flow/audit:143:0\",\"evidence\":\"{\\\"authority\\\":\\\"independent-validation-fixture\\\",\\\"authority_kind\\\":\\\"operator-attestation\\\",\\\"provider_verified\\\":false,\\\"receipt\\\":{\\\"evidence\\\":{\\\"authority\\\":\\\"independent-validation-fixture\\\",\\\"kind\\\":\\\"operator-observation\\\",\\\"observed_output_sha256\\\":\\\"773f796e925eb4f31ae908ec0c1f63a0f3041f1d0d48cf3d76db204441c62d75\\\",\\\"statement\\\":\\\"Synthetic local observation; not provider verification\\\"},\\\"intent\\\":{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"address\\\":\\\"entry:audit::flow/audit:143:0\\\",\\\"idempotency_key\\\":\\\"8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e\\\",\\\"input_hash\\\":\\\"f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee\\\",\\\"program\\\":{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"r\\\",\\\"source\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"},\\\"receipt_id\\\":\\\"scrutiny-receipt\\\",\\\"text\\\":\\\"operator-observed\\\"}}\",\"receipt_id\":\"scrutiny-receipt\",\"run\":\"r\"}],\"run\":{\"id\":\"r\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\",\"result\":null},\"uncertain\":[]}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "store": "/private/tmp/native-scrutiny-durable-ihps3kxt/after_intent.sqlite",
+        "run_id": "r",
+        "address": "entry:audit::flow/audit:143:0",
+        "receipt": {
+          "receipt_id": "scrutiny-receipt",
+          "intent": {
+            "adapter": "extractive-stub-v1",
+            "address": "entry:audit::flow/audit:143:0",
+            "idempotency_key": "8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e",
+            "input_hash": "f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee",
+            "program": {
+              "adapter": "extractive-stub-v1",
+              "closure_hash": "00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd",
+              "entry": "flow",
+              "inputs": {
+                "text": "fault\ud83d\udf02"
+              },
+              "semantics": "primordial-general-1"
+            },
+            "run_id": "r",
+            "source": "sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf"
+          },
+          "text": "operator-observed",
+          "evidence": {
+            "kind": "operator-observation",
+            "authority": "independent-validation-fixture",
+            "statement": "Synthetic local observation; not provider verification",
+            "observed_output_sha256": "773f796e925eb4f31ae908ec0c1f63a0f3041f1d0d48cf3d76db204441c62d75"
+          }
+        },
+        "action": "reconcile"
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_RECEIPT_REUSE\",\"message\":\"Intent already completed\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/recover.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 4,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "recover",
+            "args": [
+              {
+                "$opaque": "Recovery<Text>",
+                "id": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "address": "recover",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ],
+        "finish": false
+      },
+      "rc": 0,
+      "stdout": "{\"events\":[{\"$type\":\"Outcome<Artifact<Text>>\",\"tag\":\"Err\",\"values\":[\"E_SOURCE_MISSING\"]}],\"result\":{\"$type\":\"Outcome<Artifact<Text>>\",\"tag\":\"Err\",\"values\":[\"E_SOURCE_MISSING\"]},\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "identity": {
+          "semantics": "primordial-general-1",
+          "closure_hash": "audit-host-api",
+          "inputs": {},
+          "entry": "main",
+          "adapter": "extractive-stub-v1"
+        },
+        "options": {
+          "store": "/private/tmp/native-scrutiny-host-ly0uina6/recover.sqlite",
+          "run_id": "run",
+          "capabilities": {
+            "grants": {
+              "store.read": [
+                "*"
+              ],
+              "store.write": [
+                "*"
+              ],
+              "model.call": [
+                "*"
+              ],
+              "task.spawn": [
+                "*"
+              ],
+              "task.join": [
+                "*"
+              ],
+              "task.cancel": [
+                "*"
+              ],
+              "outbox.write": [
+                "*"
+              ],
+              "state.read": [
+                "*"
+              ],
+              "state.write": [
+                "*"
+              ],
+              "mailbox.read": [
+                "*"
+              ],
+              "mailbox.send": [
+                "*"
+              ],
+              "mailbox.receive": [
+                "*"
+              ]
+            }
+          },
+          "provider": {
+            "kind": "stub"
+          },
+          "budget": {
+            "calls": 4,
+            "output_bytes": 1000,
+            "seconds": 20
+          }
+        },
+        "events": [
+          {
+            "op": "recover",
+            "args": [
+              {
+                "$opaque": "Recovery<Text>",
+                "id": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "address": "recover",
+            "declared": [
+              "store.read",
+              "store.write",
+              "model.call",
+              "task.spawn",
+              "task.join",
+              "task.cancel",
+              "outbox.write",
+              "state.read",
+              "state.write",
+              "mailbox.read",
+              "mailbox.send",
+              "mailbox.receive"
+            ]
+          }
+        ],
+        "finish": false
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_JOURNAL\",\"message\":\"Receipt does not match intrinsic return type\",\"status\":\"error\"}\n",
+      "stderr": ""
+    }
+  ]
+}

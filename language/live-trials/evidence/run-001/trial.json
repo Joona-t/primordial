@@ -1,0 +1,277 @@
+{
+  "assertions": [
+    {
+      "description": "Installed provider version command succeeds",
+      "passed": true
+    },
+    {
+      "description": "Actual returned response commits before forced process exit73",
+      "passed": true
+    },
+    {
+      "description": "One committed live intent/receipt and no uncertain outcome",
+      "passed": true
+    },
+    {
+      "description": "Crash occurs before local publication",
+      "passed": true
+    },
+    {
+      "description": "Revoked model grant rejects replay",
+      "passed": true
+    },
+    {
+      "description": "Restart reaches compact/checkpoint",
+      "passed": true
+    },
+    {
+      "description": "Recovery completes after checkpoint",
+      "passed": true
+    },
+    {
+      "description": "Real provider returns requested synthetic answer exactly",
+      "passed": true
+    },
+    {
+      "description": "Completed replay returns identical text",
+      "passed": true
+    },
+    {
+      "description": "Recovery/replays do not invoke provider again or duplicate publication",
+      "passed": true
+    },
+    {
+      "description": "Derived evidence retains exact observed text and input source edge",
+      "passed": true
+    },
+    {
+      "description": "Canonical artifact hash verifies: sha256:78bdbf8006db6319d4e0bd582a36425147f3bef1fdfb476e2c1cd82becef9d78",
+      "passed": true
+    },
+    {
+      "description": "Canonical artifact hash verifies: sha256:0166fa228df36ecf2de34087dc748596cf3fac15f26020f09dc280f5f113da40",
+      "passed": true
+    },
+    {
+      "description": "Root evidence is precisely synthetic input",
+      "passed": true
+    },
+    {
+      "description": "Actual provider session/usage observation retained",
+      "passed": true
+    },
+    {
+      "description": "Corrupt ancestor blocks replay before provider invocation/publication",
+      "passed": true
+    },
+    {
+      "description": "Zero-call budget rejects before invoking the actual provider",
+      "passed": true
+    },
+    {
+      "description": "Second actual response observed before forced process exit74",
+      "passed": true
+    },
+    {
+      "description": "Precommit crash retains one uncertain intent, no durable receipt or publication",
+      "passed": true
+    },
+    {
+      "description": "Uncertain restart refuses automatic retry",
+      "passed": true
+    },
+    {
+      "description": "Uncertain restart leaves journal unchanged and invokes no second call",
+      "passed": true
+    },
+    {
+      "description": "Uncommitted response is actual observed synthetic provider output",
+      "passed": true
+    }
+  ],
+  "bounds": {
+    "calls_per_run": 1,
+    "fuel": 10000,
+    "invocation_seconds": 60,
+    "output_bytes": 16384
+  },
+  "finished_utc": "2026-10-26T12:32:25.444600+00:00",
+  "live": true,
+  "passed": true,
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "provider": {
+    "argv": [
+      "/Users/darkfire/.local/share/claude/versions/2.1.310",
+      "--safe-mode",
+      "--restricted",
+      "--tools",
+      "",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "{\"mcpServers\":{}}",
+      "--no-session-persistence",
+      "--output-format",
+      "json",
+      "-p"
+    ],
+    "idempotency": false,
+    "identity": "claude-subscription-cli-v1:ffb64331bc0ee1b69efb7c2c428bd3ab516bc31b75bf60886b356c97c1c25ffd",
+    "reconciliation": false,
+    "version": "2.1.310 (Claude Code)",
+    "version_exit": 0
+  },
+  "python": "3.15.0 (main, Oct  9 2026, 11:16:41) [Clang 21.0.0 (clang-2100.3.34.2)]",
+  "schema": "primordial-live-trial-1",
+  "scopes": {
+    "model.call": [
+      "default"
+    ],
+    "outbox.write": [
+      "default"
+    ],
+    "store.read": [
+      "default"
+    ],
+    "store.write": [
+      "default"
+    ]
+  },
+  "source_sha256": "646526e7989b4c0ff5759d27e7e4001bb27af87c30840ecc3e2b64c1ee58a187",
+  "started_utc": "2026-10-26T12:32:13.074371+00:00",
+  "steps": [
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/run_trial.py",
+        "--child",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/evidence/run-001/committed",
+        "--fault",
+        "after_commit"
+      ],
+      "exit_code": 73,
+      "label": "crash-after-durable-provider-receipt",
+      "seconds": 4.604170124977827,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/run_trial.py",
+        "--child",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/evidence/run-001/committed",
+        "--revoke"
+      ],
+      "exit_code": 1,
+      "label": "revoked-authority-restart",
+      "seconds": 0.24026816594414413,
+      "stderr": "",
+      "stdout": "{\"error\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PERMISSION\", \"message\": \"Host has not granted: model.call\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n"
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/run_trial.py",
+        "--child",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/evidence/run-001/committed"
+      ],
+      "exit_code": 0,
+      "label": "resume-to-checkpoint",
+      "seconds": 0.23910354205872864,
+      "stderr": "",
+      "stdout": "{\"status\": \"paused\", \"run_id\": \"live\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n"
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/run_trial.py",
+        "--child",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/evidence/run-001/committed"
+      ],
+      "exit_code": 0,
+      "label": "recover-and-publish",
+      "seconds": 0.23729141696821898,
+      "stderr": "",
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"live\", \"result\": \"PRIMORDIAL_LIVE_OK: 7\", \"semantics\": \"primordial-general-1\"}\n"
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/run_trial.py",
+        "--child",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/evidence/run-001/committed"
+      ],
+      "exit_code": 0,
+      "label": "completed-replay",
+      "seconds": 0.23538583295885473,
+      "stderr": "",
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"live\", \"result\": \"PRIMORDIAL_LIVE_OK: 7\", \"semantics\": \"primordial-general-1\"}\n"
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/run_trial.py",
+        "--child",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/evidence/run-001/corrupt"
+      ],
+      "exit_code": 1,
+      "label": "corrupt-ancestor-replay",
+      "seconds": 0.23743554204702377,
+      "stderr": "",
+      "stdout": "{\"error\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_INTEGRITY\", \"message\": \"Invalid artifact envelope: sha256:78bdbf8006db6319d4e0bd582a36425147f3bef1fdfb476e2c1cd82becef9d78\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n"
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/run_trial.py",
+        "--child",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/evidence/run-001/zero-budget",
+        "--max-calls",
+        "0"
+      ],
+      "exit_code": 1,
+      "label": "zero-call-budget",
+      "seconds": 0.24270758300554007,
+      "stderr": "",
+      "stdout": "{\"error\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_BUDGET\", \"message\": \"Durable run model-call budget exhausted\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n"
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/run_trial.py",
+        "--child",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/evidence/run-001/uncertain",
+        "--fault",
+        "after_response"
+      ],
+      "exit_code": 74,
+      "label": "crash-after-response-before-receipt",
+      "seconds": 5.802726166904904,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/run_trial.py",
+        "--child",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/live-trials/evidence/run-001/uncertain"
+      ],
+      "exit_code": 1,
+      "label": "uncertain-restart",
+      "seconds": 0.24908637499902397,
+      "stderr": "",
+      "stdout": "{\"error\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EFFECT_UNCERTAIN\", \"message\": \"External intent has no receipt; no automatic retry\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n"
+    }
+  ],
+  "synthetic_prompt": "Synthetic runtime test. Compute 3 + 4. Reply with exactly PRIMORDIAL_LIVE_OK: 7 and nothing else. Do not use any tools."
+}

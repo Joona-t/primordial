@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Execute the pinned real Lean checker in an isolated output directory."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+EXPECTED = {
+    'Core': ['Primordial.' + name for name in ('substitution_environment', 'parameter_substitution', 'typed_evaluation_safety', 'no_stuck', 'result_preservation')],
+    'Authority': ['PrimordialAuthority.' + name for name in ('execution_requires_grant', 'ungranted_cannot_execute', 'delegation_nonwidening', 'repeated_delegation_nonwidening', 'descendant_execution_requires_root_grant')],
+    'ContractModel': [],
+    'CoreExamples': ['Primordial.' + name for name in ('exampleProgram_typed', 'example_yes', 'example_no', 'example_recursion_exhausts')],
+}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--lean', type=Path, required=True)
+    args = parser.parse_args()
+    lean = args.lean.resolve(strict=True)
+    version = subprocess.run([str(lean), '--version'], capture_output=True, text=True, timeout=10)
+    if version.returncode or not re.search(r'\bversion 4\.35\.0\b', version.stdout):
+        raise SystemExit('Pinned Lean 4.35.0 required')
+    records = []
+    with tempfile.TemporaryDirectory(prefix='primordial-theorems-') as scratch:
+        env = {k: v for k, v in os.environ.items() if k not in {'LEAN_PATH', 'LEAN_SRC_PATH'}}
+        env['LEAN_PATH'] = scratch
+        for name in ('Core', 'Authority', 'ContractModel', 'CoreExamples'):
+            source = (ROOT.parent / 'primordial/proof_resources' if name == 'ContractModel' else ROOT) / (name + '.lean')
+            command = [str(lean), '-DwarningAsError=true', '-o', str(Path(scratch) / (name + '.olean')), str(source)]
+            result = subprocess.run(command, cwd=source.parent, env=env, capture_output=True, text=True, timeout=60)
+            output = result.stdout + result.stderr
+            records.append({'file': name + '.lean', 'exit_code': result.returncode, 'output': output})
+            dependencies = re.findall(r'depends on axioms: \[([^\]]*)\]', output)
+            bad_axiom = any(x.strip() not in {'propext', 'Quot.sound', 'Classical.choice'} for deps in dependencies for x in deps.split(',') if x.strip())
+            printed = re.findall(r"'([^']+)' (?:depends on axioms:|does not depend on any axioms)", output)
+            if result.returncode or bad_axiom or sorted(printed) != sorted(EXPECTED[name]):
+                print(json.dumps({'status': 'failed', 'checks': records}, indent=2))
+                return 1
+    print(json.dumps({'status': 'checked', 'toolchain': version.stdout.strip(), 'checks': records}, indent=2))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,5 +1,10 @@
 # Validation receipt — 2026-10-26
 
+> **Checkpoint 2026-10-26:** execution stopped at the owner’s request. Native, proof
+> and live implementation evidence is saved; independent gates and the full roadmap
+> remain incomplete. Start with [resume notes](../ops/RESUME.md) and
+> [current status](../ops/STATUS.md). Earlier sections retain their historical scope.
+
 Base research commit: `99c5e4b2301a22c3f2aa03068366a172621bdb38`.
 Implementation branch: `codex/primordial-language-core`.
 Platform observed: macOS 27.0.1, arm64. No live model/API/provider calls.
@@ -80,3 +85,28 @@ in `REMEMBRANCE.md` and the root bug/iteration log.
 - The native checker requires rustc for rebuilding; the Python interpreter has no
   third-party runtime dependencies. Native conformance is skipped if rustc is absent.
 - CI/remote integration has not been run; this branch is local.
+
+## 2026-10-26 — Paused checkpoint; independent native/proof/live gates open
+
+This dated update preserves the earlier historical validation snapshots above.
+The owner requested a stop, current-branch commit and push, then later resumption.
+Five reference gates are accepted: core/simplicity, durable runtime, applications,
+editor tooling and checked foreign interfaces. Native/proof/live implementation
+receipts exist; none constitutes an independently accepted C/D/E gate.
+
+Latest combined native-worker regression evidence is206 discovered language methods:
+**205 passed,1 explicit live opt-in test skipped**, plus **122 original regressions
+passed**. See [native receipt](reports/native_r1.md) and its retained post-codec log.
+The separate authorized [live receipt](reports/live_r2.md) records **four actual
+provider responses**; the default suite skip is not a substitute for those trials.
+[Proof evidence](reports/proofs_r2.md) remains bounded by its documented model and
+correspondence limits. Independent native audits were interrupted at the owner's
+request; native audit completion and proof/live audits remain required.
+
+Also unfinished: distribution, trace tooling, package locks, migrations,
+reproducibility, Apache-2.0 text/notices for the new language only, equivalent-work
+benchmarks, real held-out evaluation and first-use documentation. Repository PRIVATE
+status was verified; current-branch commit/push is authorized but not asserted as
+completed here. No public release or whole-roadmap acceptance follows from this
+checkpoint. Follow [resume instructions](../ops/RESUME.md) and
+[current status](../ops/STATUS.md); preserve all old failures and explicit limits.

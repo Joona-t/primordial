@@ -27,6 +27,7 @@ def optional_module(name):
 
 def main(argv=None):
     runtime_cli=optional_module('runtime_cli')
+    contract_cli=optional_module('contract_cli')
     parser=argparse.ArgumentParser(description='Primordial — typed programs and durable agent workflows')
     parser.add_argument('--version',action='version',version=VERSION)
     commands=parser.add_subparsers(dest='command',required=True)
@@ -49,9 +50,13 @@ def main(argv=None):
             inputs.add_argument('--input-file',type=Path)
             command.add_argument('--fuel',type=int,default=100000)
             if runtime_cli: runtime_cli.configure_run(command)
-        if name=='compile': command.add_argument('--output',required=True,type=Path)
+        if name=='compile':
+            command.add_argument('--output',required=True,type=Path)
+            command.add_argument('--emit-ir',type=Path,help='Save independently checked general IR')
+            command.add_argument('--emit-rust',type=Path,help='Save direct generated native source')
     if runtime_cli: runtime_cli.register_runtime(commands)
     editor_cli.register_editor(commands)
+    if contract_cli: contract_cli.register_contracts(commands)
     args=parser.parse_args(argv)
     source=None
     program=None
@@ -70,11 +75,16 @@ def main(argv=None):
             if args.json: print(json.dumps(result,ensure_ascii=True))
             elif not args.write and not args.check: print(result['source'],end='')
             return 0
-        result=runtime_cli.dispatch_runtime(args) if runtime_cli else None
+        result=contract_cli.dispatch_contracts(args) if contract_cli else None
+        if result is None: result=runtime_cli.dispatch_runtime(args) if runtime_cli else None
         if result is not None: pass
         elif args.command=='inspect': result=inspect_store(args.store,args.run_id)
         elif args.command=='verify':
-            with args.file.open('rb') as file: result=verify(file.read(MAX_IR_BYTES+1))
+            with args.file.open('rb') as file: raw=file.read(64*1024*1024+1)
+            if raw.lstrip().startswith(b'{'):
+                from .native_backend import verify_bytes
+                result=verify_bytes(raw)
+            else: result=verify(raw)
         else:
             source=read_source(args.file)
             if lex(source)[0].value=='module':
@@ -83,7 +93,9 @@ def main(argv=None):
                 program=load(args.file,root=args.root,intrinsics=intrinsics)
                 if args.command=='check':
                     result={'status':'checked','module':program.entry_module,'semantics':SEMANTICS,'closure_hash':program.closure_hash,'functions':sorted(program.functions),'modules':sorted(program.modules)}
-                elif args.command=='compile': raise Diagnostic('E_NATIVE_UNAVAILABLE','General native backend is not installed yet')
+                elif args.command=='compile':
+                    from .native_backend import compile_program
+                    result=compile_program(program,args.output,emit_ir=args.emit_ir,emit_rust=args.emit_rust)
                 else:
                     text=read_source(args.input_file) if args.input_file else args.inputs
                     try: inputs=json.loads(text)

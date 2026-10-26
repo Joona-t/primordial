@@ -171,3 +171,30 @@ language has no paid API call site; no licensing decision is invented here.
 **Root cause:** Why it happened
 **Fix:** What was done to resolve it
 -->
+
+## 2026-10-26: ITER — Preserve language implementation at owner-requested checkpoint
+
+**Reason:** The owner requested “push and commit we will come back to this,” stopping
+roadmap execution for a later return. Current-branch commit/push is now authorized;
+this entry does not assert those operations have already succeeded.
+
+**State:** Five reference gates are accepted: core/simplicity, durable runtime,
+applications, editor tooling and checked foreign interfaces. Native/proof/live
+implementation receipts were submitted. Latest native shared regression run:
+206 discovered methods, 205 passed and 1 explicit live opt-in skip; 122 original
+regressions passed. Separate authorized live work recorded four actual provider
+responses. Independent native audits were interrupted at the owner's request;
+no C/D/E independent gate pass or full-roadmap completion is claimed.
+
+**Preserved lessons:** Native float precision and shortest-decimal ties, deep JSON
+identity handling, build concurrency and cross-engine replay failures remain in
+retained reports with their repairs and permanent regressions. Source/IR/native
+correspondence remains unproved. Worker tests do not replace independent audits.
+Historical reports and prior failed observations remain unchanged.
+
+**Next:** Complete native/proof/live audits, distribution/trace/package-lock/
+migration/reproducibility work, Apache-2.0 text and notices for the new language only,
+equivalent-work benchmarks, real held-out evaluation and first-use documentation.
+The repository was changed to PRIVATE and verified. See [ops/STATUS.md](ops/STATUS.md),
+[ops/RESUME.md](ops/RESUME.md), [native receipt](language/reports/native_r1.md),
+[proof receipt](language/reports/proofs_r2.md) and [live receipt](language/reports/live_r2.md).

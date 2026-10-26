@@ -1,0 +1,55 @@
+test_actual_native_fault_windows_rollback_and_replay (__main__.NativeDurableTests.test_actual_native_fault_windows_rollback_and_replay) ... ok
+test_artifact_integrity_recovery_and_typed_receipts (__main__.NativeDurableTests.test_artifact_integrity_recovery_and_typed_receipts) ... FAIL
+test_child_success_replay_readmits_and_terminal_failure_stays_terminal (__main__.NativeDurableTests.test_child_success_replay_readmits_and_terminal_failure_stays_terminal) ... ERROR
+test_cross_engine_paused_journal_both_directions (__main__.NativeDurableTests.test_cross_engine_paused_journal_both_directions) ... ERROR
+test_cross_engine_state_and_mailbox_receipts (__main__.NativeDurableTests.test_cross_engine_state_and_mailbox_receipts) ... ERROR
+test_cross_process_call_and_output_budget_admission (__main__.NativeDurableTests.test_cross_process_call_and_output_budget_admission) ... ok
+test_cross_process_state_cas (__main__.NativeDurableTests.test_cross_process_state_cas) ... ok
+test_identity_and_replay_grants_reject_without_effects (__main__.NativeDurableTests.test_identity_and_replay_grants_reject_without_effects) ... ok
+test_old_schema_not_mutated_and_readonly_missing_store (__main__.NativeDurableTests.test_old_schema_not_mutated_and_readonly_missing_store) ... ok
+test_scoped_file_read_and_mailbox_backpressure (__main__.NativeDurableTests.test_scoped_file_read_and_mailbox_backpressure) ... ok
+test_unknown_intent_and_operator_attestation_keep_uncertainty (__main__.NativeDurableTests.test_unknown_intent_and_operator_attestation_keep_uncertainty) ... ok
+
+======================================================================
+ERROR: test_child_success_replay_readmits_and_terminal_failure_stays_terminal (__main__.NativeDurableTests.test_child_success_replay_readmits_and_terminal_failure_stays_terminal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/native_durable/run.py", line 238, in test_child_success_replay_readmits_and_terminal_failure_stays_terminal
+    self.assertEqual('E_PERMISSION', result['result']['values'][0])
+                                     ~~~~~~^^^^^^^^^^
+KeyError: 'result'
+
+======================================================================
+ERROR: test_cross_engine_paused_journal_both_directions (__main__.NativeDurableTests.test_cross_engine_paused_journal_both_directions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/native_durable/run.py", line 108, in test_cross_engine_paused_journal_both_directions
+    self.assertEqual(result['result'], self.native('workflow', inputs)['result'])
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
+
+======================================================================
+ERROR: test_cross_engine_state_and_mailbox_receipts (__main__.NativeDurableTests.test_cross_engine_state_and_mailbox_receipts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/native_durable/run.py", line 124, in test_cross_engine_state_and_mailbox_receipts
+    self.assertEqual('Ok', self.native('messages', inputs, run_id='mail')['result']['tag'])
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'result'
+
+======================================================================
+FAIL: test_artifact_integrity_recovery_and_typed_receipts (__main__.NativeDurableTests.test_artifact_integrity_recovery_and_typed_receipts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/native_durable/run.py", line 250, in test_artifact_integrity_recovery_and_typed_receipts
+    result = self.host(recovery)
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/native_durable/run.py", line 91, in host
+    self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : {"code":"E_SOURCE_MISSING","message":"Artifact unavailable: sha256:6d4a69670b65afbd249a1b7c2f77d25e6d7f0857b42d8895c1296c6b446a55dd","status":"error"}
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 6.117s
+
+FAILED (failures=1, errors=3)

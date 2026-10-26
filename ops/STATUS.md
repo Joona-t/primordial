@@ -1,7 +1,7 @@
 # Full-language execution status
 
 This is an orchestration handoff, not a completion claim. Current as of 2026-10-26,
-accepted reference foundation checkpoint. Authoritative live state is the Zenith runtime; the original
+USER-REQUESTED CHECKPOINT; execution stopped. Authoritative live state is the Zenith runtime; the original
 plan and numbered patches preserve its task topology in this repository.
 
 ## Accepted reference gates
@@ -18,12 +18,21 @@ plan and numbered patches preserve its task topology in this repository.
 ## Current work
 
 The reference implementation gates above are accepted after independent repairs and
-revalidation. Current shared suite:140 language tests and122 original regressions.
+revalidation. Latest native-worker shared suite:205 offline language tests and122 original
+regressions; one separate live opt-in test is skipped by default and was executed
+explicitly in the live task.
 Historical core/runtime/interop/editor failures remain recorded. These passes are
 finite reference evidence, not full native/proof/release completion.
 
-Next dispatched work will be native_r1, proofs_r2 and live_r2. Shared-file ownership
-must be coordinated; use readiness maps before implementation.
+Reference checkpoint: `669bb8a` (created locally before the current push request). Runtime dispatched native_r1,
+proofs_r2 and live_r2 on 2026-10-26. The native, proof and live workers have handed off implementation evidence. Native
+product is frozen after post-codec206 tests. At the user’s request to commit/push and
+return later, both independent native audits stopped before final verdict review.
+Their reports explicitly mark all targets incomplete, with no established product
+failure. Runtime is attention_needed, with no running work. No native/proof/live
+gate is accepted. See ops/RESUME.md for exact attention IDs, evidence and continuation
+steps. Do not resume until the user asks.
+
 
 ## Still required
 
@@ -34,10 +43,12 @@ live_r2: actual subscription-provider interruption/recovery evidence.
 Then equivalent-work Rust measurements, trace/package/lock/reproducibility/migration,
 real-model held-out comparison, owner licensing and independent first use/docs.
 All remain mandatory. No native, proof, live, Rust-speed or whole-roadmap pass is
-inferred from reference suites. No public release/push is authorized.
+inferred from reference suites. The user now authorizes this private-branch checkpoint push; no public release.
 
-Owner license choice is pending; do not select one from a recommendation or from
-poetic context. No paid API fallback. Do not touch original GPD/research evidence.
+Owner selected Apache-2.0 for the new language implementation; matching text and
+metadata remain for the licensing stage. On the owner’s subsequent request,
+Joona-t/primordial was changed to PRIVATE and independently reread from GitHub.
+This private checkpoint push is authorized; no public release is authorized. No paid API fallback or original research edits.
 
 ## Inheritance map
 

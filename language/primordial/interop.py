@@ -17,6 +17,8 @@ from .runtime import canonical, digest
 from .providers import run_bounded
 
 ABI = "primordial-foreign-1"
+REGISTRY_V2 = "primordial-registry-2"
+BROKER_SEMANTICS = "primordial-transport-1"
 
 
 def foreign_type(text, depth=0):
@@ -152,8 +154,10 @@ class Endpoint:
 
 
 class Registry:
-    def __init__(self, entries):
+    def __init__(self, entries, *, version=1):
         from .general_runtime import SIGNATURES
+        if type(version) is not int or version not in {1, 2}:
+            raise Diagnostic("E_FOREIGN_VERSION", "Unsupported registry version; retain the original configuration for existing journals")
         if type(entries) is not list or len(entries) > 256:
             raise Diagnostic("E_FOREIGN_CONFIG", "Registry requires at most256 entries")
         endpoints = {}
@@ -248,12 +252,18 @@ class Registry:
                 c["protocol_version"] = "2025-03-26"
             elif "tool" in c or "parameter_names" in c:
                 raise Diagnostic("E_FOREIGN_CONFIG", "Tool configuration belongs only to MCP")
-            if transport in {"mcp","http"}:
+            if version == 1 and transport in {"mcp","http"}:
                 files.add(str(Path(__file__).with_name("interop_broker.py").resolve()))
                 files.add(str(Path(sys.executable).resolve()))
             c["files"] = {p:file_hash(p) for p in sorted(files)}
             c["abi"] = ABI
+            if version == 2:
+                # Explicit host opt-in trusts transport semantic compatibility
+                # across engines. User-selected files/scopes are still byte-pinned.
+                c["registry"] = REGISTRY_V2
+                c["broker_semantics"] = BROKER_SEMANTICS
             endpoints[name] = Endpoint(name, params, result, frozenset(scopes), canonical(c))
+        self.version = version
         self.endpoints = MappingProxyType(endpoints)
         self.identity = digest(canonical({name:ep.descriptor for name,ep in sorted(endpoints.items())}))
 

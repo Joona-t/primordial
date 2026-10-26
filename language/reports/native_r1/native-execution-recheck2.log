@@ -1,0 +1,78 @@
+test_arithmetic_error_goldens_and_order (test_native_execution.NativeExecutionTests.test_arithmetic_error_goldens_and_order) ... ok
+test_fuel_and_bounded_generic_expansion (test_native_execution.NativeExecutionTests.test_fuel_and_bounded_generic_expansion) ... ok
+test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) ... 
+  test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":NaN}') ... ERROR
+  test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":Infinity}') ... ERROR
+  test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":-Infinity}') ... ERROR
+  test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":"\\ud800"}') ... ERROR
+  test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":"\\udfff"}') ... ERROR
+test_input_validation (test_native_execution.NativeExecutionTests.test_input_validation) ... ok
+test_lists_and_short_circuit (test_native_execution.NativeExecutionTests.test_lists_and_short_circuit) ... ok
+test_state_all_axes (test_native_execution.NativeExecutionTests.test_state_all_axes) ... ok
+test_unicode_source_span_and_scalars (test_native_execution.NativeExecutionTests.test_unicode_source_span_and_scalars) ... ok
+test_variable_inputs_python_absent_and_direct_code (test_native_execution.NativeExecutionTests.test_variable_inputs_python_absent_and_direct_code) ... /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/general/evaluator.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10a1d9460>
+  def expr(self,e,env,sub,path,counts,effects,depth):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/general/evaluator.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10489be60>
+  def expr(self,e,env,sub,path,counts,effects,depth):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/general/evaluator.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10489b220>
+  def expr(self,e,env,sub,path,counts,effects,depth):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/general/evaluator.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10a1d9540>
+  def expr(self,e,env,sub,path,counts,effects,depth):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/general/evaluator.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10a1d9000>
+  def expr(self,e,env,sub,path,counts,effects,depth):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+======================================================================
+ERROR: test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":NaN}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_execution.py", line 117, in test_host_json_decoding_boundary
+    self.assertEqual(db.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
+                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: g_artifacts
+
+======================================================================
+ERROR: test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":Infinity}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_execution.py", line 117, in test_host_json_decoding_boundary
+    self.assertEqual(db.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
+                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: g_artifacts
+
+======================================================================
+ERROR: test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":-Infinity}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_execution.py", line 117, in test_host_json_decoding_boundary
+    self.assertEqual(db.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
+                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: g_artifacts
+
+======================================================================
+ERROR: test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":"\\ud800"}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_execution.py", line 117, in test_host_json_decoding_boundary
+    self.assertEqual(db.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
+                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: g_artifacts
+
+======================================================================
+ERROR: test_host_json_decoding_boundary (test_native_execution.NativeExecutionTests.test_host_json_decoding_boundary) (raw='{"x":"\\udfff"}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_execution.py", line 117, in test_host_json_decoding_boundary
+    self.assertEqual(db.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
+                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: g_artifacts
+
+----------------------------------------------------------------------
+Ran 8 tests in 13.653s
+
+FAILED (errors=5)

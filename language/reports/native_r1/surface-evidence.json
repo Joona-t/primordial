@@ -1,0 +1,190 @@
+{
+  "kind": "actual-native-final-surfaces",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.15.0",
+  "binary_sha256": "d5ef1e64a31d4ed23c92a8069496a4aa3ad13afeda5fdc601ee9ff865544955d",
+  "reference_default_recursion": {
+    "code": "E_RECURSION",
+    "message": "Function recursion limit exceeded",
+    "line": 1,
+    "column": 13
+  },
+  "records": [
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+        "--output",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native",
+        "--emit-ir",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/reports/native_r1/worker-final.pir.json",
+        "--emit-rust",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/reports/native_r1/worker-final.rs",
+        "--json"
+      ],
+      "python_unavailable_on_path": false,
+      "returncode": 0,
+      "stdout": "{\"status\": \"compiled\", \"output\": \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"3748bb83b2c523460857053d93aba8b805700b6c41c1eb8e0bf6b5ab8f203945\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"d5ef1e64a31d4ed23c92a8069496a4aa3ad13afeda5fdc601ee9ff865544955d\", \"ir_sha256\": \"db858bf6970a25b37a1fd2bfe3b37c073c0f1902d5206b0c82f9919b3099909d\", \"generated_source_sha256\": \"116d67eb5254cbb6e12e2e0a9aabeb722879ab0a6cc46ab60337d5baf89012bf\", \"runtime_sources_sha256\": \"2c9e86d9023b9c010c829bc07a8e5db33610ff29ed267bdcb99a832e7e7ed143\", \"toolchain\": \"rustc 1.93.1 (01f6ddf75 2026-02-11)\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "verify",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/reports/native_r1/worker-final.pir.json",
+        "--json"
+      ],
+      "python_unavailable_on_path": false,
+      "returncode": 0,
+      "stdout": "{\"closure_hash\": \"3748bb83b2c523460857053d93aba8b805700b6c41c1eb8e0bf6b5ab8f203945\", \"format\": \"primordial-ir-1\", \"functions\": [\"apputil::checked_add\", \"apputil::contains\", \"apputil::contains_range\", \"apputil::nonempty_range\", \"apputil::sum_range\", \"apputil::sum_text\", \"apputil::unique_range\", \"apputil::words\", \"worker::compute\", \"worker::decode\", \"worker::emit\", \"worker::enqueue\", \"worker::main\", \"worker::valid_identity\", \"worker::version\"], \"semantics\": \"primordial-general-1\", \"status\": \"verified\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "file",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native"
+      ],
+      "python_unavailable_on_path": false,
+      "returncode": 0,
+      "stdout": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native: Mach-O 64-bit executable arm64\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "otool",
+        "-L",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native"
+      ],
+      "python_unavailable_on_path": false,
+      "returncode": 0,
+      "stdout": "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native:\n\t/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration (compatibility version 1.0.0, current version 1446.0.0)\n\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 406.0.0)\n\t/System/Library/Frameworks/Security.framework/Versions/A/Security (compatibility version 1.0.0, current version 62460.1.2)\n\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)\n\t/usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native",
+        "--entry",
+        "enqueue",
+        "--input-file",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/enqueue.json",
+        "--store",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-final.sqlite",
+        "--run-id",
+        "enqueue",
+        "--capabilities",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json",
+        "--json"
+      ],
+      "python_unavailable_on_path": true,
+      "returncode": 0,
+      "stdout": "{\"result\":{\"$type\":\"Outcome<I64>\",\"tag\":\"Ok\",\"values\":[0]},\"run_id\":\"enqueue\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native",
+        "--entry",
+        "main",
+        "--input-file",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/worker.json",
+        "--store",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-final.sqlite",
+        "--run-id",
+        "worker",
+        "--capabilities",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json",
+        "--json"
+      ],
+      "python_unavailable_on_path": true,
+      "returncode": 0,
+      "stdout": "{\"result\":null,\"run_id\":\"worker\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native",
+        "--entry",
+        "main",
+        "--input-file",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/worker.json",
+        "--store",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-final.sqlite",
+        "--run-id",
+        "worker",
+        "--capabilities",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json",
+        "--json"
+      ],
+      "python_unavailable_on_path": true,
+      "returncode": 0,
+      "stdout": "{\"result\":null,\"run_id\":\"worker\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native",
+        "--entry",
+        "main",
+        "--input-file",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/worker.json",
+        "--store",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-final.sqlite",
+        "--run-id",
+        "worker",
+        "--capabilities",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json",
+        "--json"
+      ],
+      "python_unavailable_on_path": true,
+      "returncode": 0,
+      "stdout": "{\"result\":{\"$type\":\"Outcome<worker::WorkReceipt>\",\"tag\":\"Ok\",\"values\":[{\"$type\":\"worker::WorkReceipt\",\"fields\":{\"job\":\"sum-1\",\"output\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397\"},\"publication\":{\"$opaque\":\"Receipt\",\"id\":\"544c0550b1842feaafcc1ddb13356160493c755fe292e20ad261127cfde468dc\"},\"source\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54\"},\"status\":\"complete\"}}]},\"run_id\":\"worker\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native",
+        "--entry",
+        "main",
+        "--input-file",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/worker.json",
+        "--store",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-final.sqlite",
+        "--run-id",
+        "worker",
+        "--capabilities",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json",
+        "--json"
+      ],
+      "python_unavailable_on_path": true,
+      "returncode": 0,
+      "stdout": "{\"result\":{\"$type\":\"Outcome<worker::WorkReceipt>\",\"tag\":\"Ok\",\"values\":[{\"$type\":\"worker::WorkReceipt\",\"fields\":{\"job\":\"sum-1\",\"output\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397\"},\"publication\":{\"$opaque\":\"Receipt\",\"id\":\"544c0550b1842feaafcc1ddb13356160493c755fe292e20ad261127cfde468dc\"},\"source\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54\"},\"status\":\"complete\"}}]},\"run_id\":\"worker\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-native",
+        "runtime-inspect",
+        "--store",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/out/native_r1/worker-final.sqlite",
+        "--run-id",
+        "worker",
+        "--json"
+      ],
+      "python_unavailable_on_path": true,
+      "returncode": 0,
+      "stdout": "{\"children\":[],\"events\":[{\"address\":\"entry:worker::main/worker:2252:0\",\"input_hash\":\"241d1f29e50516d39b118a42fb3ca8a526761783dd5f583bbd7460535eb84e65\",\"op\":\"mailbox_receive\",\"result\":\"{\\\"$type\\\":\\\"Outcome<Artifact<Text>>\\\",\\\"tag\\\":\\\"Ok\\\",\\\"values\\\":[{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54\\\"}]}\",\"run\":\"worker\"},{\"address\":\"entry:worker::main/worker:2379:0\",\"input_hash\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"op\":\"checkpoint\",\"result\":\"null\",\"run\":\"worker\"},{\"address\":\"entry:worker::main/worker:2412:0\",\"input_hash\":\"ecc39de138741b88ae0ab4e4a5d9843fef1151ce64061474fa338825777de2ac\",\"op\":\"artifact_text\",\"result\":\"\\\"sum-1\\\\nsum\\\\n3,-1,7\\\"\",\"run\":\"worker\"},{\"address\":\"entry:worker::main/worker:2724:0/worker:1811:0\",\"input_hash\":\"d6a712b140ccfc1a3600f4ccf6e284c352311b0745c0931e1ad48329abdbec33\",\"op\":\"remember\",\"result\":\"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397\\\"}\",\"run\":\"worker\"},{\"address\":\"entry:worker::main/worker:2724:0/worker:1847:0\",\"input_hash\":\"55de0a74236910c6a5c5c1ff0d290779e94102cbfabd4175e1342ef30bf4ec5e\",\"op\":\"publish\",\"result\":\"{\\\"$opaque\\\":\\\"Receipt\\\",\\\"id\\\":\\\"544c0550b1842feaafcc1ddb13356160493c755fe292e20ad261127cfde468dc\\\"}\",\"run\":\"worker\"},{\"address\":\"entry:worker::main/worker:2724:0/worker:1878:0\",\"input_hash\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"op\":\"checkpoint\",\"result\":\"null\",\"run\":\"worker\"}],\"intents\":[],\"outbox\":[{\"address\":\"entry:worker::main/worker:2724:0/worker:1847:0\",\"artifact\":\"sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397\",\"run\":\"worker\",\"text\":\"sum-1:9\"}],\"provider_receipts\":[],\"provider_uncertain\":[],\"reconciliations\":[],\"run\":{\"id\":\"worker\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"3748bb83b2c523460857053d93aba8b805700b6c41c1eb8e0bf6b5ab8f203945\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"expected\\\":1,\\\"queue\\\":\\\"jobs\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\",\"result\":\"{\\\"$type\\\":\\\"Outcome<worker::WorkReceipt>\\\",\\\"tag\\\":\\\"Ok\\\",\\\"values\\\":[{\\\"$type\\\":\\\"worker::WorkReceipt\\\",\\\"fields\\\":{\\\"job\\\":\\\"sum-1\\\",\\\"output\\\":{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397\\\"},\\\"publication\\\":{\\\"$opaque\\\":\\\"Receipt\\\",\\\"id\\\":\\\"544c0550b1842feaafcc1ddb13356160493c755fe292e20ad261127cfde468dc\\\"},\\\"source\\\":{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54\\\"},\\\"status\\\":\\\"complete\\\"}}]}\"},\"uncertain\":[]}\n",
+      "stderr": ""
+    }
+  ],
+  "limits": [
+    "No native performance claim",
+    "System libraries remain dependencies",
+    "Registered Python foreign endpoints are explicit external dependencies",
+    "Source/IR/native correspondence remains unproved"
+  ]
+}

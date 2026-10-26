@@ -1,0 +1,261 @@
+{
+  "checks": [
+    {
+      "name": "concurrent-built17",
+      "passed": true,
+      "got": "compiled",
+      "expected": "compiled"
+    },
+    {
+      "name": "concurrent-identity17",
+      "passed": true,
+      "got": 23,
+      "expected": 23
+    },
+    {
+      "name": "concurrent-built29",
+      "passed": true,
+      "got": "compiled",
+      "expected": "compiled"
+    },
+    {
+      "name": "concurrent-identity29",
+      "passed": true,
+      "got": 35,
+      "expected": 35
+    },
+    {
+      "name": "distinct-binary-hashes",
+      "passed": true,
+      "got": true,
+      "expected": true
+    },
+    {
+      "name": "finite-host-deadline",
+      "passed": true,
+      "got": "E_BUDGET",
+      "expected": "E_BUDGET"
+    },
+    {
+      "name": "finite-host-deadline-no-store",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "visibility-valid",
+      "passed": true,
+      "got": "verified",
+      "expected": "verified"
+    },
+    {
+      "name": "transitive-import-not-visible",
+      "passed": true,
+      "got": "E_IR_CALL",
+      "expected": "E_IR_CALL"
+    },
+    {
+      "name": "bad-source-0",
+      "passed": true,
+      "got": "E_TYPE",
+      "expected": "E_TYPE"
+    },
+    {
+      "name": "no-bad-binary-0",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "bad-source-1",
+      "passed": true,
+      "got": "E_FIELDS",
+      "expected": "E_FIELDS"
+    },
+    {
+      "name": "no-bad-binary-1",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "bad-source-2",
+      "passed": true,
+      "got": "E_EXHAUSTIVE",
+      "expected": "E_EXHAUSTIVE"
+    },
+    {
+      "name": "no-bad-binary-2",
+      "passed": true,
+      "got": false,
+      "expected": false
+    },
+    {
+      "name": "bad-source-3",
+      "passed": true,
+      "got": "E_EFFECT_MISSING",
+      "expected": "E_EFFECT_MISSING"
+    },
+    {
+      "name": "no-bad-binary-3",
+      "passed": true,
+      "got": false,
+      "expected": false
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/m17.prm",
+        "--output",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bin17",
+        "--json"
+      ],
+      "stdin": null,
+      "rc": 0,
+      "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/native-scrutiny-final-9lj3yjbp/bin17\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"67db39ae078569f1807f823da8ac349f8002c14c394434bed4afec04da4ba2be\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"1fa5d1349794a7a974a9fab85d0827ccb5039f80cd03bc7f3b83bbcec78d9943\", \"ir_sha256\": \"3a4e1cb2d3d95bb1891c1240ff253b4114cdb6415e127cb40702f8bae2e51a28\", \"generated_source_sha256\": \"4d86005e962e4b1482a33efd83bbc8854f54cad6898dfaff41ca6f39b90d5f43\", \"runtime_sources_sha256\": \"6bd38499d4e707f6d3eba0b510f04a30305ab319c7fd56a87f74c7e6fce2f549\", \"toolchain\": \"rustc 1.93.1 (01f6ddf75 2026-02-11)\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/m29.prm",
+        "--output",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bin29",
+        "--json"
+      ],
+      "stdin": null,
+      "rc": 0,
+      "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/native-scrutiny-final-9lj3yjbp/bin29\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"e3c44e49d5a806b1d44a3df03ec2dfdca80faba03cd7174cda0a05fe67c9c372\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"1265c033e6a6513089dd93192ea602abeec2fb98935b5099164eafadf2442683\", \"ir_sha256\": \"ec71e66e83aa618fc5bfe544efd2b48c493c5e4cdb211ab3978708baab3fb5c7\", \"generated_source_sha256\": \"f7fa57ee3adadde564663562eb5296cc83b9f2e23c9d4e1a79732d6d293237a4\", \"runtime_sources_sha256\": \"6bd38499d4e707f6d3eba0b510f04a30305ab319c7fd56a87f74c7e6fce2f549\", \"toolchain\": \"rustc 1.93.1 (01f6ddf75 2026-02-11)\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bin17",
+        "--inputs",
+        "{\"x\":6}"
+      ],
+      "stdin": null,
+      "rc": 0,
+      "stdout": "{\"closure_hash\":\"67db39ae078569f1807f823da8ac349f8002c14c394434bed4afec04da4ba2be\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":23}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bin29",
+        "--inputs",
+        "{\"x\":6}"
+      ],
+      "stdin": null,
+      "rc": 0,
+      "stdout": "{\"closure_hash\":\"e3c44e49d5a806b1d44a3df03ec2dfdca80faba03cd7174cda0a05fe67c9c372\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":35}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bin17",
+        "--inputs",
+        "{\"x\":6}",
+        "--store",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/timeout.sqlite",
+        "--run-id",
+        "r",
+        "--timeout",
+        "1e300"
+      ],
+      "stdin": null,
+      "rc": 1,
+      "stdout": "{\"diagnostic\":{\"code\":\"E_BUDGET\",\"column\":0,\"line\":0,\"message\":\"Invalid deadline\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/primordial-native-readiness/target/debug/primordial-native-checker"
+      ],
+      "stdin": "{\"format\": \"primordial-ir-1\", \"semantics\": \"primordial-general-1\", \"entry_module\": \"main\", \"closure_hash\": \"98280dad6c413e7a2d3cadf9b0fc0011e0077ad7b454ff7778f051a401d59b8d\", \"modules\": [{\"name\": \"dep\", \"imports\": [\"hidden\"], \"source\": \"module dep;import hidden;fn f()->I64{return hidden::secret();}\"}, {\"name\": \"hidden\", \"imports\": [], \"source\": \"module hidden;fn secret()->I64{return 7;}\"}, {\"name\": \"main\", \"imports\": [\"dep\"], \"source\": \"module main;import dep;task main()->I64 effects[]{return dep::f();}\"}], \"declarations\": [{\"module\": \"dep\", \"kind\": \"fn\", \"name\": \"f\", \"type_params\": [], \"members\": [], \"result\": {\"name\": \"I64\", \"args\": []}, \"effects\": [], \"body\": {\"kind\": \"block\", \"at\": {\"module\": \"dep\", \"line\": 1, \"column\": 37, \"offset\": 36}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": [], \"children\": [{\"kind\": \"call\", \"at\": {\"module\": \"dep\", \"line\": 1, \"column\": 45, \"offset\": 44}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": {\"name\": \"hidden::secret\", \"type_args\": [], \"resolved\": [\"function\", \"hidden::secret\"]}, \"children\": []}]}, \"at\": {\"module\": \"dep\", \"line\": 1, \"column\": 26, \"offset\": 25}}, {\"module\": \"hidden\", \"kind\": \"fn\", \"name\": \"secret\", \"type_params\": [], \"members\": [], \"result\": {\"name\": \"I64\", \"args\": []}, \"effects\": [], \"body\": {\"kind\": \"block\", \"at\": {\"module\": \"hidden\", \"line\": 1, \"column\": 31, \"offset\": 30}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": [], \"children\": [{\"kind\": \"literal\", \"at\": {\"module\": \"hidden\", \"line\": 1, \"column\": 39, \"offset\": 38}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": 7, \"children\": []}]}, \"at\": {\"module\": \"hidden\", \"line\": 1, \"column\": 15, \"offset\": 14}}, {\"module\": \"main\", \"kind\": \"task\", \"name\": \"main\", \"type_params\": [], \"members\": [], \"result\": {\"name\": \"I64\", \"args\": []}, \"effects\": [], \"body\": {\"kind\": \"block\", \"at\": {\"module\": \"main\", \"line\": 1, \"column\": 50, \"offset\": 49}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": [], \"children\": [{\"kind\": \"call\", \"at\": {\"module\": \"main\", \"line\": 1, \"column\": 58, \"offset\": 57}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": {\"name\": \"dep::f\", \"type_args\": [], \"resolved\": [\"function\", \"dep::f\"]}, \"children\": []}]}, \"at\": {\"module\": \"main\", \"line\": 1, \"column\": 24, \"offset\": 23}}], \"externs\": []}",
+      "rc": 0,
+      "stdout": "{\"closure_hash\":\"98280dad6c413e7a2d3cadf9b0fc0011e0077ad7b454ff7778f051a401d59b8d\",\"format\":\"primordial-ir-1\",\"functions\":[\"dep::f\",\"hidden::secret\",\"main::main\"],\"semantics\":\"primordial-general-1\",\"status\":\"verified\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/primordial-native-readiness/target/debug/primordial-native-checker"
+      ],
+      "stdin": "{\"format\": \"primordial-ir-1\", \"semantics\": \"primordial-general-1\", \"entry_module\": \"main\", \"closure_hash\": \"98280dad6c413e7a2d3cadf9b0fc0011e0077ad7b454ff7778f051a401d59b8d\", \"modules\": [{\"name\": \"dep\", \"imports\": [\"hidden\"], \"source\": \"module dep;import hidden;fn f()->I64{return hidden::secret();}\"}, {\"name\": \"hidden\", \"imports\": [], \"source\": \"module hidden;fn secret()->I64{return 7;}\"}, {\"name\": \"main\", \"imports\": [\"dep\"], \"source\": \"module main;import dep;task main()->I64 effects[]{return dep::f();}\"}], \"declarations\": [{\"module\": \"dep\", \"kind\": \"fn\", \"name\": \"f\", \"type_params\": [], \"members\": [], \"result\": {\"name\": \"I64\", \"args\": []}, \"effects\": [], \"body\": {\"kind\": \"block\", \"at\": {\"module\": \"dep\", \"line\": 1, \"column\": 37, \"offset\": 36}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": [], \"children\": [{\"kind\": \"call\", \"at\": {\"module\": \"dep\", \"line\": 1, \"column\": 45, \"offset\": 44}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": {\"name\": \"hidden::secret\", \"type_args\": [], \"resolved\": [\"function\", \"hidden::secret\"]}, \"children\": []}]}, \"at\": {\"module\": \"dep\", \"line\": 1, \"column\": 26, \"offset\": 25}}, {\"module\": \"hidden\", \"kind\": \"fn\", \"name\": \"secret\", \"type_params\": [], \"members\": [], \"result\": {\"name\": \"I64\", \"args\": []}, \"effects\": [], \"body\": {\"kind\": \"block\", \"at\": {\"module\": \"hidden\", \"line\": 1, \"column\": 31, \"offset\": 30}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": [], \"children\": [{\"kind\": \"literal\", \"at\": {\"module\": \"hidden\", \"line\": 1, \"column\": 39, \"offset\": 38}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": 7, \"children\": []}]}, \"at\": {\"module\": \"hidden\", \"line\": 1, \"column\": 15, \"offset\": 14}}, {\"module\": \"main\", \"kind\": \"task\", \"name\": \"main\", \"type_params\": [], \"members\": [], \"result\": {\"name\": \"I64\", \"args\": []}, \"effects\": [], \"body\": {\"kind\": \"block\", \"at\": {\"module\": \"main\", \"line\": 1, \"column\": 50, \"offset\": 49}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": [], \"children\": [{\"kind\": \"call\", \"at\": {\"module\": \"main\", \"line\": 1, \"column\": 58, \"offset\": 57}, \"type\": {\"name\": \"I64\", \"args\": []}, \"data\": {\"name\": \"hidden::secret\", \"type_args\": [], \"resolved\": [\"function\", \"hidden::secret\"]}, \"children\": []}]}, \"at\": {\"module\": \"main\", \"line\": 1, \"column\": 24, \"offset\": 23}}], \"externs\": []}",
+      "rc": 1,
+      "stdout": "{\"diagnostic\":{\"code\":\"E_IR_CALL\",\"column\":58,\"line\":1,\"message\":\"Unknown function or constructor\",\"module\":\"main\",\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bad0.prm",
+        "--output",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bad0",
+        "--json"
+      ],
+      "stdin": null,
+      "rc": 1,
+      "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected I64, received Bool\", \"severity\": \"error\", \"line\": 1, \"column\": 38, \"module\": \"bad\", \"source\": \"/private/tmp/native-scrutiny-final-9lj3yjbp/bad0.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 38, \"offset\": 37}, \"end\": {\"line\": 1, \"column\": 39, \"offset\": 38}}}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bad1.prm",
+        "--output",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bad1",
+        "--json"
+      ],
+      "stdin": null,
+      "rc": 1,
+      "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FIELDS\", \"message\": \"Record fields must match exactly once\", \"severity\": \"error\", \"line\": 1, \"column\": 59, \"module\": \"bad\", \"source\": \"/private/tmp/native-scrutiny-final-9lj3yjbp/bad1.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 59, \"offset\": 58}, \"end\": {\"line\": 1, \"column\": 60, \"offset\": 59}}}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bad2.prm",
+        "--output",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bad2",
+        "--json"
+      ],
+      "stdin": null,
+      "rc": 1,
+      "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EXHAUSTIVE\", \"message\": \"Missing cases: Err\", \"severity\": \"error\", \"line\": 1, \"column\": 46, \"module\": \"bad\", \"source\": \"/private/tmp/native-scrutiny-final-9lj3yjbp/bad2.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 46, \"offset\": 45}, \"end\": {\"line\": 1, \"column\": 51, \"offset\": 50}}}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bad3.prm",
+        "--output",
+        "/private/tmp/native-scrutiny-final-9lj3yjbp/bad3",
+        "--json"
+      ],
+      "stdin": null,
+      "rc": 1,
+      "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EFFECT_MISSING\", \"message\": \"Declare effects: store.write\", \"severity\": \"error\", \"line\": 1, \"column\": 57, \"module\": \"bad\", \"source\": \"/private/tmp/native-scrutiny-final-9lj3yjbp/bad3.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 57, \"offset\": 56}, \"end\": {\"line\": 1, \"column\": 65, \"offset\": 64}}}}\n",
+      "stderr": ""
+    }
+  ]
+}

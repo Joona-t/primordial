@@ -1,5 +1,9 @@
 # Native execution readiness and cross-area obligations
 
+Current status: native_r1 implementation is handed off and frozen; independent
+native audits are running. See language/reports/native_r1.md and ops/STATUS.md.
+The preparation snapshot below predates implementation; later updates follow.
+
 Foundation reference gates passed on 2026-10-26. Native work remains unstarted.
 This is integration guidance, not replacement scope or native acceptance.
 
@@ -70,3 +74,14 @@ dependency; that is distinct from using Python to execute Primordial or implemen
 native HTTP/MCP. Pure/native execution proofs remove Python from the execution path.
 
 Native HTTP/TLS prerequisite smoke now passes offline using reqwest0.11.27 blocking/default-native-TLS,165-package lock. macOS build compiled security-framework; no HTTP request was sent. Exact receipt/hashes: ops/native-http-toolchain-receipt.json. Lock/source: /private/tmp/primordial-native-http-readiness; reused target /private/tmp/primordial-native-readiness/target. Native product acceptance remains pending. Free space after smoke about2.0GiB; preserve >=1GiB reserve.
+
+## Native build integration update
+
+Product compiler now uses a portable per-user temporary Cargo cache by default;
+for this disk-constrained mission explicitly set
+`PRIMORDIAL_CARGO_TARGET_DIR=/private/tmp/primordial-native-readiness/target` on
+builds and tests. Current shared target is about669MiB and free space1.5GiB; a
+duplicate cache would breach the1GiB reserve. Native backend now holds its build
+lock through copying the completed binary. Independent reproducibility builds
+still require separate clean roots/targets later; schedule them sequentially and
+retain needed evidence before removing only owned build scratch.

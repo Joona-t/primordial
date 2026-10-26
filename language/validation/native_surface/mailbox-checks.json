@@ -1,0 +1,254 @@
+[
+  {
+    "name": "enqueue_0",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "enqueue_1",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        1
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        1
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "enqueue_2",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        2
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        2
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "enqueue_3",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        3
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        3
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "backpressure",
+    "actual": "E_BACKPRESSURE",
+    "expected": "E_MAILBOX_FULL",
+    "pass": false
+  },
+  {
+    "name": "full_queue_unchanged",
+    "actual": [
+      [
+        4
+      ]
+    ],
+    "expected": [
+      [
+        4
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "stale_receive",
+    "actual": "E_VERSION_CONFLICT",
+    "expected": "E_VERSION_CONFLICT",
+    "pass": true
+  },
+  {
+    "name": "receive_pause0",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "emit_pause0",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "job_status0",
+    "actual": "rejected",
+    "expected": "rejected",
+    "pass": true
+  },
+  {
+    "name": "job_output0",
+    "actual": "error:Invalid I64 text",
+    "expected": "error:invalid integer",
+    "pass": false
+  },
+  {
+    "name": "receive_pause1",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "emit_pause1",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "job_status1",
+    "actual": "complete",
+    "expected": "complete",
+    "pass": true
+  },
+  {
+    "name": "job_output1",
+    "actual": "words:3",
+    "expected": "words:3",
+    "pass": true
+  },
+  {
+    "name": "fifo_consumed",
+    "actual": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "queue_final_version",
+    "actual": [
+      [
+        6
+      ]
+    ],
+    "expected": [
+      [
+        6
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "queued_corrupt_replay_precondition",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "queue_corrupt_receive",
+    "actual": "E_INTEGRITY",
+    "expected": "E_INTEGRITY",
+    "pass": true
+  },
+  {
+    "name": "corrupt_no_consumption",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "corrupt_no_publication",
+    "actual": [
+      [
+        2
+      ]
+    ],
+    "expected": [
+      [
+        2
+      ]
+    ],
+    "pass": true
+  }
+]

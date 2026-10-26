@@ -1,0 +1,6 @@
+module stateful;
+task main(key: Text, text: Text, expected: I64) -> Outcome<Text> effects [state.read, state.write] {
+  let version = state_put(key, text, expected);
+  let pause = checkpoint();
+  return state_get(key);
+}

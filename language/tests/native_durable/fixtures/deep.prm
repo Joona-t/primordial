@@ -1,0 +1,10 @@
+module deep;
+union Link { End, More(Node) }
+record Node { next: Link }
+task main(input: Link) -> Text effects [store.read, store.write, model.call] {
+  let source = remember("nested source");
+  let first = checkpoint();
+  let result = derive(source);
+  let second = checkpoint();
+  return artifact_text(result);
+}

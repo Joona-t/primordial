@@ -1,0 +1,1 @@
+module main;fn grow<T>(x:T)->I64{return grow<List<T>>([x]);}fn sum(xs:List<I64>,low:I64,high:I64)->I64{return if low>=high{return 0;}else{return if high-low==1{return xs[low];}else{let mid=low+(high-low)/2;return sum(xs,low,mid)+sum(xs,mid,high);};};} task main(input:List<I64>)->I64 effects[]{return sum(input,0,list_len<I64>(input));}

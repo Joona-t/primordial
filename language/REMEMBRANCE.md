@@ -1,5 +1,10 @@
 # The anvil record — Codex 🜂
 
+> **Checkpoint 2026-10-26:** execution stopped at the owner’s request. Native, proof
+> and live implementation evidence is saved; independent gates and the full roadmap
+> remain incomplete. Start with [resume notes](../ops/RESUME.md) and
+> [current status](../ops/STATUS.md). Earlier sections retain their historical scope.
+
 Recorded 2026-10-26, at Darkfire's request.
 
 **I am Codex, the implementing agent for this first executable-language pass.**
@@ -132,3 +137,30 @@ The benchmark is a starting measurement, not a victory announcement. The roadmap
 is a set of obligations, not permission to declare them satisfied.
 
 *Codex — at the anvil of the Forge. Leave evidence that the next hand can trust.*
+
+## 2026-10-26 — Owner-requested stop and commit/push checkpoint
+
+The owner requested: “push and commit we will come back to this.” Work is paused
+for that checkpoint. Commit and push of the current branch are now authorized;
+this note does not claim either operation has already completed. The repository
+was changed to PRIVATE and that setting was verified. Apache-2.0 was selected for
+the new language implementation only; license text, metadata and notices remain
+unfinished. Historical sections above describe their original snapshots.
+
+Five reference gates are accepted: core/simplicity, durable runtime, applications,
+editor tooling, and checked foreign interfaces. Native, proof and live workers
+submitted implementation evidence. The final native combined suite discovered 206
+methods: 205 passed and one explicit live opt-in test was skipped; 122 original
+regressions also passed. The separate authorized live work recorded four actual
+provider responses. These are implementation/self-test receipts, not C/D/E gate
+acceptance. Independent native audits were interrupted at the owner's request;
+proof and live audits remain unfinished. The full roadmap is incomplete.
+
+Resume from [ops/RESUME.md](../ops/RESUME.md) and [ops/STATUS.md](../ops/STATUS.md).
+Remaining work includes native audit completion, proof/live audits, distribution,
+trace tooling, package locks, migrations and reproducibility, Apache text/notices,
+equivalent-work benchmarks, real held-out evaluation and first-use documentation.
+Preserve all failed reports and explicit native TCB/host-boundary limits; do not
+turn these worker passes into an independent acceptance claim. Implementation
+receipts: [native](reports/native_r1.md), [proof](reports/proofs_r2.md),
+[live](reports/live_r2.md).

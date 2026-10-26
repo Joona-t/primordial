@@ -1,0 +1,19 @@
+{
+  "schema": "primordial-contract-1",
+  "entry": "reserve_stock",
+  "inputs": {"stock": {"min": 0}, "amount": {}},
+  "output": {"ok": {"min": 0}},
+  "expected": {
+    "if": {"op": "le", "args": [{"input": "amount"}, 0]},
+    "then": {"err": "quantity must be positive"},
+    "else": {
+      "if": {"op": "gt", "args": [{"input": "amount"}, {"input": "stock"}]},
+      "then": {"err": "insufficient stock"},
+      "else": {"ok": {"op": "sub", "args": [{"input": "stock"}, {"input": "amount"}]}}
+    }
+  },
+  "proof": {"kind": "finite", "domains": {
+    "stock": [0, 1, 2, 5, 9223372036854775807],
+    "amount": [-9223372036854775808, -1, 0, 1, 2, 6, 9223372036854775807]
+  }}
+}
