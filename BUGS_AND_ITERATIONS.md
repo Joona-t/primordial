@@ -240,3 +240,20 @@ skip, on both 3.11 and 3.15 with Rust and Lean. Evidence: `language/reports/proo
 `ops/lean-toolchain-receipt-second-machine.json`.
 **Limits:** `/private/tmp` is disposable; proofs check only the encoded propositions.
 
+
+## 2026-10-27: ITER — Reproducible package and native builds (VAL-F-REPRO)
+
+**Problem:** sdists carried filesystem timestamps and owner fields; native binaries
+from two checkouts differed even with `--remap-path-prefix`, because Cargo hashes a
+path dependency's absolute location into `-C metadata` unless it is inside the
+workspace root.
+**Fix:** `primordial package` stages allowlisted inputs, builds under a fixed epoch,
+rewrites the sdist with normalized tar/gzip metadata (raw kept as evidence) and writes
+a hashed receipt; `package-compare` diffs receipts. `compile` now builds in a workspace
+at `<target root>/program-build/` holding its own copy of `native_src`, with remapping
+of the resource root, stage and registry paths. Two clean roots: identical wheel,
+sdist and binary (same Mach-O UUID). Tampered lockfile and empty registry reject with
+no output. Full suite: 217 discovered, 216 passed, 1 live skip (Python 3.11, Rust,
+Lean).
+**Preserved failure:** `language/reports/reproducibility_r1/test-reproducibility-initial-failed.log`.
+**Limits:** one toolchain installation; Homebrew rustc embeds its Cellar path.

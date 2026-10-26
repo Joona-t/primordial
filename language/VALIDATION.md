@@ -172,3 +172,23 @@ second machine with the same pinned Lean and a newer rustc. What it does not: a
 proof only checks the proposition encoded (`proofs/README.md`); source-to-IR and
 IR-to-native correspondence remain unproved; no live provider trial ran here; the
 Lean install is in a temporary location and may vanish.
+
+## 2026-10-27 — Reproducible builds slice (VAL-F-REPRO), second machine (Claude)
+
+Receipt: `reports/reproducibility_r1.md`; design: `design/reproducibility.md`.
+
+| Check | Observed result |
+|---|---|
+| Two clean roots, `primordial package` | Wheel and normalized sdist **byte-identical**; `package-compare` → identical, no input differences; raw sdists differ (diagnostic only) |
+| Two clean roots, `primordial compile apps/indexer.prm`, separate fresh target dirs | **Identical binary SHA-256 and Mach-O UUID**; neither root path nor the Cargo registry path embedded; remaining absolute prefixes are toolchain-embedded `/rustc/…` and `/opt/homebrew/Cellar/rust/…` plus the fixed `/primordial-build/…` mapping. `reports/reproducibility_r1/two-root-evidence.json` |
+| First native two-root attempt | **Different** hashes with remapping alone; cause was Cargo's path-dependency metadata hash; fixed by staging the runtime crate inside the build workspace. Failing log retained |
+| Tamper / missing dependency | Flipped `Cargo.lock` checksum → `E_NATIVE_BUILD`, no output; empty `CARGO_HOME` offline → `E_NATIVE_BUILD`, no output; existing output → refused |
+| `tests/test_reproducibility.py` (Python 3.11, Rust) | **5 passed**, 62.3 s |
+| `test_native_*.py` after the staging change | All passed |
+| Full suite, Python 3.11.17, Rust 1.99.1, Lean 4.35.0 | **217 discovered, 216 passed, 1 explicit live opt-in skip.** 166.2 s |
+| Full suite, Python 3.15.1 (project `.venv`), Rust 1.99.1, Lean 4.35.0 | **217 discovered, 216 passed, 1 explicit live opt-in skip.** 140.2 s. `reports/reproducibility_r1/language-suite-py315-rust-lean.log` |
+
+Limits: identity is shown across roots on one toolchain installation, not across
+machines or rustc builds (the toolchain embeds its own paths); receipts are unsigned;
+the epoch is an experimental constant, not a release timestamp; no independent
+VAL-F-REPRO validation has run.

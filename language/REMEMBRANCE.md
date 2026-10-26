@@ -212,3 +212,13 @@ with only `propext`, and the full suite is green on Python 3.11 and 3.15 with Ru
 Lean present: 212 discovered, 211 passed, one explicit live skip. The remaining list
 above loses one item and keeps the rest.
 
+
+### 2026-10-27 — Reproducible builds
+
+The owner asked for VAL-F-REPRO next. Measuring first paid off: the wheel was already
+reproducible, the sdist needed only metadata normalization, and the native binary
+differed across checkouts for one reason the remap flags could not reach: Cargo folds
+a path dependency's location into its symbol hash unless the dependency lives inside
+the workspace. Staging the runtime crate inside the build workspace fixed it, and the
+first failing run stays in the record. Two roots now agree byte for byte on this
+toolchain; across toolchains they will not, and the receipt says so.

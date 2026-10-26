@@ -93,3 +93,11 @@ Apache-2.0 text, scoped NOTICE, Cargo metadata, `notices` bundle command, fresh-
 install test with installed native compile. Full native suite passed here before and
 after. Independent validation, REPRO/LOCK/MIGRATION/TRACE/DOCS, proofs re-execution
 and the interrupted native audits remain open. Receipt: reports/distribution_r1.md.
+
+### Reproducible builds (Claude, 2026-10-27)
+
+VAL-F-REPRO implemented and self-tested: `package`/`package-compare` with normalized
+sdist and hashed receipts; native builds staged inside the target-root workspace with
+path remapping; two clean roots byte-identical for wheel, sdist and binary on one
+toolchain; tamper/missing-dependency rejections exercised. Independent validation
+and VAL-F-LOCK/MIGRATION/TRACE/DOCS remain open. Receipt: reports/reproducibility_r1.md.

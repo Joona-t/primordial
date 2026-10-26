@@ -50,8 +50,18 @@ From any directory, with `PYTHONPATH` unset, `primordial check|run|compile|inspe
 behave as the `python3 -m primordial` commands below. `primordial notices --output DIR`
 assembles the third-party license bundle a compiled binary must ship with; see
 [design/distribution.md](design/distribution.md). `tests/test_distribution.py`
-exercises this path end to end. Reproducible builds, a language-level lockfile,
-store migration and trace tooling remain open (VAL-F-REPRO/LOCK/MIGRATION/TRACE).
+exercises this path end to end.
+
+For a release-grade build use `primordial package --source language --output DIR`:
+it stages only the allowlisted inputs, builds with a fixed `SOURCE_DATE_EPOCH`,
+rewrites the sdist with normalized metadata (the raw backend output is kept under
+`DIR/raw/`), and writes `build-receipt.json` with every input and artifact hash.
+`primordial package-compare A/build-receipt.json B/build-receipt.json` reports
+whether two clean roots produced byte-identical artifacts and names any input
+that differs. Native `compile` remaps build paths so binaries from different
+roots agree on one toolchain; see [design/reproducibility.md](design/reproducibility.md)
+for what that does and does not establish. A language-level lockfile, store
+migration and trace tooling remain open (VAL-F-LOCK/MIGRATION/TRACE).
 
 ## Run a general program
 

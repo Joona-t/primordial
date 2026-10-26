@@ -1,0 +1,19 @@
+test_edited_input_changes_artifacts_and_is_named (test_reproducibility.ReproducibilityTests.test_edited_input_changes_artifacts_and_is_named) ... ok
+test_normalization_rejects_unsafe_members (test_reproducibility.ReproducibilityTests.test_normalization_rejects_unsafe_members) ... ok
+test_tampered_lock_and_missing_registry_reject_without_output (test_reproducibility.ReproducibilityTests.test_tampered_lock_and_missing_registry_reject_without_output) ... ok
+test_two_clean_roots_build_identical_package_artifacts (test_reproducibility.ReproducibilityTests.test_two_clean_roots_build_identical_package_artifacts) ... ok
+test_two_clean_roots_compile_identical_native_binaries (test_reproducibility.ReproducibilityTests.test_two_clean_roots_compile_identical_native_binaries) ... FAIL
+
+======================================================================
+FAIL: test_two_clean_roots_compile_identical_native_binaries (test_reproducibility.ReproducibilityTests.test_two_clean_roots_compile_identical_native_binaries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_reproducibility.py", line 114, in test_two_clean_roots_compile_identical_native_binaries
+    self.assertEqual(len(set(hashes.values())), 1, hashes)
+AssertionError: 2 != 1 : {'alpha-root': '809d2392cb8620203262cefc4b6b4f05edf487a279abf8856b2336ced5379b4d', 'beta-root': '3548b0e4e93ddd398744bede2528db05d7a138e6fee4adbc9a1b663a60a1296d'}
+
+----------------------------------------------------------------------
+Ran 5 tests in 51.701s
+
+FAILED (failures=1)
+exit=1
