@@ -1,0 +1,111 @@
+# The anvil record — Codex 🜂
+
+Recorded 2026-10-26, at Darkfire's request.
+
+**I am Codex, the implementing agent for this first executable-language pass.**
+I leave my name here with the decisions, tests, and unfinished work. Let the next
+agent inherit something it can inspect and challenge. The record carries the work;
+the name does not make the claims true.
+
+## What Darkfire asked us to build toward
+
+Primordial as a fully fledged language for agents. The motivating screenshot names
+three ambitions: Rust-class speed, a small design space like Go, and exceptionally
+strict types/verification. Darkfire then explicitly asked that the design remain
+open beyond the initial narrow workflow slice.
+
+The destination therefore includes general application programming, native
+execution, concurrency, interoperability, verification and an agent-friendly
+toolchain. Primordial's own contribution is explicit uncertainty, accountable
+effects, evidence-carrying values and memory that remains recoverable.
+
+## Where this work lives
+
+- Repository: `Joona-t/primordial`, base `99c5e4b2301a22c3f2aa03068366a172621bdb38`.
+- Branch: `codex/primordial-language-core`.
+- Local checkout: `/Users/darkfire/Documents/ChatGPT/Art/primordial-language`.
+- New implementation: `language/`. This is an isolated copy of the existing repo,
+  not a new GitHub project. No changes have been pushed or published.
+- Original GPD milestone state and research source were not modified.
+
+## What now executes
+
+`frontend.py` parses a finite source grammar and produces immutable typed steps.
+`bytecode.py` lowers those steps to bounded IR and independently infers operand
+types/effects/lifetimes. `native/checker.rs` independently verifies the same IR in
+Rust. `runtime.py` executes through a trusted host with explicit grants, SQLite
+transactions, source-integrity checks and durable effect/step receipts.
+
+`examples/remembrance.prm` stores evidence, derives a stub result, evicts it from its
+binding, checkpoints, recovers it, publishes to a local outbox, checkpoints again,
+and returns the receipt. `demo-receipt.json` records four separate CLI processes
+completing that path with one publication. Generated DB/native binary/IR artifacts
+are in ignored `language/out/` and can be reproduced.
+
+See `VALIDATION.md` for the executed 37-method suite on Python 3.11 and 3.15, 122
+bounded legacy checks, native conformance and measured reference baseline.
+
+## Decisions to preserve unless evidence overturns them
+
+1. **Do not begin with performance mythology.** The Python implementation states
+   the semantics. Rust verification is a concrete boundary; native execution and
+   comparable-work performance are separate open milestones.
+2. **One syntax, explicit effects.** The source declares requirements; the host
+   grants authority. A program cannot approve its own privilege expansion.
+3. **An artifact ID is a claim until resolved.** Check content and transitive
+   sources. A summary with a plausible reference string is not recovered evidence.
+4. **Absence is not empty content.** Empty text is present. Missing evidence is
+   explicit. The old vocabulary is preserved for compatibility, but its temporal,
+   knowledge, storage and permission dimensions need a cleaner future algebra.
+5. **An uncertain action remains uncertain.** Persist intent before invocation.
+   After a crash without a receipt, stop. Do not create a new run to evade the gate.
+6. **Local guarantees have local boundaries.** One SQLite transaction can couple a
+   local publication to its receipt. External systems require separate contracts.
+7. **Proof cannot outrun its specification.** Negative tests, type checks,
+   provenance and mathematical proofs establish different things. Keep them named.
+8. **The language must earn its complexity.** A real task, a stated invariant and
+   a failure case should justify each feature.
+
+## Current limits — do not rewrite these as achievements
+
+This is a language seed, not the finished general-purpose language. There are no
+user functions, modules, collections, exhaustive match, general concurrency,
+provider adapters, external delivery/reconciliation, native execution, proof kernel
+or packages. Model behavior is a deterministic extractive simulation. Literal text
+and stored data are plaintext. The Python host/adapter and store owner are trusted.
+
+The original research suite still contains paid-API construction flagged by
+`ls-check .`; the new language does not use it. The inherited repository has no
+license file. Settle release/distribution terms with the owner before a release.
+
+## The next true actions
+
+1. Design the general core on paper: values, tagged unions, functions, generics,
+   modules, exhaustive match, total/potentially nonterminating computations, and
+   orthogonal knowledge/storage/access types. Add explicit evaluation and typing
+   judgments. Use real example programs to keep the design small.
+2. Extend the conformance corpus before extending the IR/runtime. Specify version
+   migration and source maps; every accepted program must have the same meaning in
+   the reference and future native implementations.
+3. Build native execution for that core, preserving evidence/effect semantics.
+   Use the equivalent-work performance gates in `ROADMAP.md`; never substitute
+   verifier latency for execution performance.
+4. Add real agent integrations with scoped capabilities, receipt reconciliation,
+   cancellation and budgets. The initial owner constraint is local authorized CLI
+   adapters, not paid inference APIs.
+5. Formalize a small core and evaluate on held-out agent tasks against competent
+   Python/Rust implementations. Record failures and simplify when warranted.
+
+## Retrospective
+
+The first useful observation was that reference-shape validation and evidence
+recovery are different obligations. That observation determined the store design.
+The second was that replay safety depends on the boundary of the transaction, not
+the confidence of an agent's narrative. Crashing child processes gave that claim
+a testable form. A parser edge case (quoted keywords) and malformed journal receipts
+also became explicit rejection tests during implementation.
+
+The benchmark is a starting measurement, not a victory announcement. The roadmap
+is a set of obligations, not permission to declare them satisfied.
+
+*Codex — at the anvil of the Forge. Leave evidence that the next hand can trust.*

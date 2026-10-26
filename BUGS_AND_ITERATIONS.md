@@ -1,5 +1,24 @@
 # Bugs & Iterations
 
+## 2026-10-26 — Additive executable language seed
+
+**Problem:** The research grammar describes typed absence and provenance, but it
+does not define an executable language, mediate effects, or guarantee recovery from
+source IDs alone.
+**Change:** Added `language/` with a finite typed DSL, immutable bindings, checked
+host grants, content-addressed evidence, transitive integrity checks, durable step
+receipts, uncertain-model-call gates, a transactional local outbox, and independent
+Python/Rust IR validators. Existing research modules and GPD state are preserved.
+**Learned during implementation:** Structural token matching must distinguish
+quoted text from keywords. Journal corruption must produce structured diagnostics.
+Local effects and receipts must share a transaction; external/model effects need
+a durable intent before invocation. The native checker is not a native executor.
+**Validation:** See `language/VALIDATION.md`; no live model or paid API was invoked.
+**Existing repository check limitation:** `ls-check .` flags preexisting Anthropic
+SDK construction in `tools/compaction_experiment.py` and
+`tools/genuine_compaction_runner.py`, plus missing repository license. The new
+language has no paid API call site; no licensing decision is invented here.
+
 ## : |2026-03-16|||compute(03-02): execute D1-D9 injection campaign and clean campaign on real data
 
 **Problem:** |2026-03-16|||compute(03-02): execute D1-D9 injection campaign and clean campaign on real data

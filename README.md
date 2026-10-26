@@ -20,3 +20,11 @@ In practical systems terms, this means agent runtimes should distinguish differe
 ## Status
 
 Early-stage research scaffold. Experimental. Not yet a validated theory.
+
+## Executable language experiment
+
+The additive [Primordial Core experiment](language/README.md) implements a small
+typed workflow language, durable evidence/recovery, checked effects, and independent
+Python/Rust IR validation. See the [full-language roadmap](language/ROADMAP.md) for
+native execution, general programming constructs, and verification milestones.
+This experiment does not change the status of the existing research claims.
