@@ -52,6 +52,12 @@ assembles the third-party license bundle a compiled binary must ship with; see
 [design/distribution.md](design/distribution.md). `tests/test_distribution.py`
 exercises this path end to end.
 
+To pin a program's module closure, run `primordial lock language/apps/indexer.prm`
+(writes `primordial.lock` beside it) and pass `--lock` to `check`, `run` or `compile`.
+Verification happens before anything is loaded, stored or built; an edited, missing
+or escaping module rejects with an `E_LOCK_*` diagnostic and nothing else happens.
+See [design/lockfile.md](design/lockfile.md).
+
 For a release-grade build use `primordial package --source language --output DIR`:
 it stages only the allowlisted inputs, builds with a fixed `SOURCE_DATE_EPOCH`,
 rewrites the sdist with normalized metadata (the raw backend output is kept under
@@ -60,8 +66,7 @@ rewrites the sdist with normalized metadata (the raw backend output is kept unde
 whether two clean roots produced byte-identical artifacts and names any input
 that differs. Native `compile` remaps build paths so binaries from different
 roots agree on one toolchain; see [design/reproducibility.md](design/reproducibility.md)
-for what that does and does not establish. A language-level lockfile, store
-migration and trace tooling remain open (VAL-F-LOCK/MIGRATION/TRACE).
+for what that does and does not establish. Store migration and trace tooling remain open (VAL-F-MIGRATION/TRACE).
 
 ## Run a general program
 

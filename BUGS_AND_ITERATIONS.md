@@ -257,3 +257,17 @@ no output. Full suite: 217 discovered, 216 passed, 1 live skip (Python 3.11, Rus
 Lean).
 **Preserved failure:** `language/reports/reproducibility_r1/test-reproducibility-initial-failed.log`.
 **Limits:** one toolchain installation; Homebrew rustc embeds its Cellar path.
+
+## 2026-10-27: ITER — Module lockfile with pre-effect verification (VAL-F-LOCK)
+
+**Problem:** An edited dependency silently became a new run identity on the first
+run; nothing let a program commit to exact dependency bytes and refuse otherwise.
+**Fix:** `primordial lock` writes a canonical, location-independent `primordial.lock`
+(relative derived paths, SHA-256, sizes, imports, closure hash, self-hash).
+`check/run/compile --lock` verify every module on disk before loading, before any
+store is opened and before Cargo: `E_LOCK_MISMATCH`, `E_LOCK_MISSING`, `E_LOCK_ESCAPE`
+(wins over a matching hash), `E_LOCK_COLLISION` (device/inode), `E_LOCK_INVALID`,
+`E_LOCK_SCHEMA`, `E_LOCK_ENTRY`, `E_LOCK_EXISTS`. Codes registered in the diagnostic
+registry along with the earlier `E_PACKAGE_*` and `E_NATIVE_SPACE`, which had not
+been. Tests: 9 passed. Receipt: `language/reports/lockfile_r1.md`.
+**Limits:** Primordial modules only; unsigned; no independent validation yet.

@@ -222,3 +222,15 @@ a path dependency's location into its symbol hash unless the dependency lives in
 the workspace. Staging the runtime crate inside the build workspace fixed it, and the
 first failing run stays in the record. Two roots now agree byte for byte on this
 toolchain; across toolchains they will not, and the receipt says so.
+
+### 2026-10-27 — Module lockfile
+
+VAL-F-LOCK. The loader already refused escapes and bound the closure hash into run
+identity; what it lacked was a committed statement of which bytes a program should
+depend on, checked before anything happens. `primordial.lock` is that statement:
+relative paths derived from logical names, byte hashes, the closure hash, and a hash
+of itself. `--lock` verification runs before load, before the store opens and before
+Cargo. Nine tests cover creation, reuse and the edited, missing, colliding and
+escaping cases, each confirming that no store or binary was produced. All passed on
+the first run, which I note with suspicion rather than pride; the validator should
+tamper in ways I did not think of.

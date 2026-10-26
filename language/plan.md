@@ -101,3 +101,10 @@ sdist and hashed receipts; native builds staged inside the target-root workspace
 path remapping; two clean roots byte-identical for wheel, sdist and binary on one
 toolchain; tamper/missing-dependency rejections exercised. Independent validation
 and VAL-F-LOCK/MIGRATION/TRACE/DOCS remain open. Receipt: reports/reproducibility_r1.md.
+
+### Module lockfile (Claude, 2026-10-27)
+
+VAL-F-LOCK implemented and self-tested: `primordial lock` and `--lock` on
+check/run/compile, verified before load, store or native build; edited, missing,
+colliding and escaping dependencies reject with no effect. Independent validation
+and VAL-F-MIGRATION/TRACE/DOCS remain open. Receipt: reports/lockfile_r1.md.

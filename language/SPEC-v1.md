@@ -27,6 +27,15 @@ use `a.b::function` / `a.b::Type`. All declarations are exported. Cycles, escape
 symlink escapes and mismatched module declarations reject. A closure hash commits
 to exact bytes and logical module names, independently of directory location.
 
+`primordial lock FILE [--root R]` writes `primordial.lock`: canonical JSON naming each
+module's relative path, byte count, SHA-256 and imports, plus the closure hash and a
+hash of the lock itself. `check`, `run` and `compile` accept `--lock PATH` and verify
+every locked module on disk before loading, before any store is opened and before any
+native build: a changed module is E_LOCK_MISMATCH, a missing one E_LOCK_MISSING, a path
+or symlink leaving the root E_LOCK_ESCAPE, two entries on one file E_LOCK_COLLISION,
+and a lock whose own hash or paths are inconsistent E_LOCK_INVALID. The lock holds no
+absolute paths, so two copies of a package produce identical locks.
+
 Expressions: literals (`true`, `false`, integers, strings, `unit`), immutable names,
 exact named records `Entry { title: "x", hits: 1 }`, union constructor `Found<I64>(3)`,
 function calls with explicit generic arguments, lists, projection, list indexing,
@@ -162,6 +171,7 @@ inventory, not a measured claim of equality with Go.
 | E_TYPE_ARITY | Supply the declared explicit generic type arguments |
 | E_EFFECT_MISSING | Move the call into an appropriately declared task; host grants remain independent |
 | E_IMPORT | Use the logical module path under the host root; fix the module declaration |
+| E_LOCK_MISMATCH / E_LOCK_MISSING / E_LOCK_ESCAPE | A locked module changed, vanished or escaped the root; review the change, then `primordial lock FILE --update` only if it is intended |
 | E_INPUT_OPAQUE | Obtain the artifact/child through a granted host operation, not fabricated JSON |
 
 Public walkthrough: check `examples/general/collections.prm`, run with

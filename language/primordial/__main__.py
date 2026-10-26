@@ -32,13 +32,18 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description='Primordial — typed programs and durable agent workflows')
     parser.add_argument('--version',action='version',version=VERSION)
     commands=parser.add_subparsers(dest='command',required=True)
-    for name in ('check','run','inspect','compile','verify'):
+    for name in ('check','run','inspect','compile','verify','lock'):
         command=commands.add_parser(name)
         command.add_argument('--json',action='store_true',help='Emit machine-readable output')
         if name!='inspect': command.add_argument('file',type=Path)
-        if name in {'check','run','compile'}:
+        if name in {'check','run','compile','lock'}:
             command.add_argument('--root',type=Path,help='Host-selected package root')
             command.add_argument('--foreign-registry',type=Path,help='Host-selected typed foreign registry')
+        if name in {'check','run','compile'}:
+            command.add_argument('--lock',type=Path,help='Verify the module closure against this lockfile before any effect')
+        if name=='lock':
+            command.add_argument('--output',type=Path,help='Lockfile path; defaults to <root>/primordial.lock')
+            command.add_argument('--update',action='store_true',help='Replace a lockfile that differs')
         if name in {'run','inspect'}:
             command.add_argument('--store',required=name=='inspect',type=Path)
             command.add_argument('--run-id',required=name=='inspect')
@@ -93,8 +98,16 @@ def main(argv=None):
             if lex(source)[0].value=='module':
                 general_runtime=optional_module('general_runtime')
                 intrinsics=(general_runtime.runtime_intrinsics(registry=registry) if registry is not None else general_runtime.runtime_intrinsics()) if general_runtime else None
-                program=load(args.file,root=args.root,intrinsics=intrinsics)
-                if args.command=='check':
+                if getattr(args,'lock',None):
+                    from .lockfile import locked_load
+                    program=locked_load(args.file,args.lock,root=args.root,intrinsics=intrinsics)
+                else:
+                    program=load(args.file,root=args.root,intrinsics=intrinsics)
+                if args.command=='lock':
+                    from .lockfile import lock_from_program, write_lock
+                    root=(args.root or args.file.parent)
+                    result=write_lock(lock_from_program(program,args.file,args.root),args.output or Path(root)/'primordial.lock',update=args.update)
+                elif args.command=='check':
                     result={'status':'checked','module':program.entry_module,'semantics':SEMANTICS,'closure_hash':program.closure_hash,'functions':sorted(program.functions),'modules':sorted(program.modules)}
                 elif args.command=='compile':
                     from .native_backend import compile_program
@@ -111,6 +124,8 @@ def main(argv=None):
                         if args.stop_after is not None: raise Diagnostic('E_ARGUMENT','--stop-after is a legacy workflow option')
                         value=evaluate(program,entry=args.entry,inputs=inputs,budget=args.fuel)
                         result={'status':'complete','value':value,'semantics':SEMANTICS,'closure_hash':program.closure_hash}
+            elif args.command=='lock' or getattr(args,'lock',None):
+                raise Diagnostic('E_ARGUMENT','Lockfiles apply to general module programs, not v0.1 workflows')
             elif args.command in {'check','compile'}:
                 program=check(source)
                 result={'status':'checked','task':program.name,'version':VERSION,'effects':sorted(program.effects),'steps':len(program.steps),'source_hash':program.source_hash}

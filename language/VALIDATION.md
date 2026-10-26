@@ -192,3 +192,19 @@ Limits: identity is shown across roots on one toolchain installation, not across
 machines or rustc builds (the toolchain embeds its own paths); receipts are unsigned;
 the epoch is an experimental constant, not a release timestamp; no independent
 VAL-F-REPRO validation has run.
+
+## 2026-10-27 — Module lockfile slice (VAL-F-LOCK), second machine (Claude)
+
+Receipt: `reports/lockfile_r1.md`; design: `design/lockfile.md`.
+
+| Check | Observed result |
+|---|---|
+| `tests/test_lockfile.py` (Python 3.11) | **9 passed**, 1.1 s, first run. Temporary three-module package through the real CLI: create, `unchanged` reuse, `check/run --lock`, durable `run --lock`; location-independent identical locks |
+| Edited / missing / escaping dependency with `--lock` | `E_LOCK_MISMATCH` / `E_LOCK_MISSING` / `E_LOCK_ESCAPE`; in each case the requested store file was never created and `compile --lock` produced no binary |
+| Tampered lock | `../outside.prm` → `E_LOCK_ESCAPE`; redirected path → `E_LOCK_INVALID`; two entries hard linked to one file → `E_LOCK_COLLISION`; digest edited without self-hash → `E_LOCK_INVALID`; wrong schema → `E_LOCK_SCHEMA`; other entry → `E_LOCK_ENTRY` |
+| Diagnostic registry | `E_LOCK_*`, `E_PACKAGE_*`, `E_NATIVE_SPACE` added to `design/editor/diagnostic-codes.json` (the latter two groups had been unregistered) |
+| Full suite, Python 3.11.17, Rust 1.99.1, Lean 4.35.0 | **226 discovered, 225 passed, 1 explicit live opt-in skip.** 143.2 s. `reports/lockfile_r1/language-suite-py311-rust-lean.log` |
+| Full suite, Python 3.15.1 (project `.venv`), Rust 1.99.1, Lean 4.35.0 | **226 discovered, 225 passed, 1 explicit live opt-in skip.** 138.478 s. `reports/lockfile_r1/language-suite-py315-rust-lean.log` |
+
+Limits: locks cover Primordial modules only, are unsigned, and have not been
+independently validated.
