@@ -1,0 +1,260 @@
+"""Third-party notice bundle for compiled Primordial applications.
+
+A compiled Primordial program links the Primordial native runtime and the Rust
+crates that Cargo resolves for it. The wheel does not redistribute those crates,
+so their license and notice obligations attach to the compiled binary. This module
+assembles that bundle from the actual resolved dependency graph and the local
+Cargo registry sources: nothing is guessed, and a crate without a discoverable
+notice file is reported as unresolved rather than silently passed.
+"""
+import hashlib
+import importlib.metadata
+from importlib.resources import files
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+from .frontend import Diagnostic
+
+DISTRIBUTION = 'primordial-language'
+NOTICE_NAMES = re.compile(r'^(licen[cs]e|copying|copyright|notice|authors|patents)', re.IGNORECASE)
+PREFERRED = ['Apache-2.0', 'MIT', 'BSD-3-Clause', 'BSD-2-Clause', 'ISC', 'Unicode-3.0', 'Zlib', 'BSL-1.0', 'Unlicense']
+MAX_NOTICE_BYTES = 1024 * 1024
+
+
+def native_root():
+    return Path(str(files('primordial').joinpath('native_src')))
+
+
+def own_license_texts():
+    """Primordial's own LICENSE/NOTICE: from installed metadata, else the checkout."""
+    found = {}
+    try:
+        distribution = importlib.metadata.distribution(DISTRIBUTION)
+        for name in ('LICENSE', 'NOTICE'):
+            text = distribution.read_text('licenses/' + name)
+            if text is not None:
+                found[name] = text
+    except importlib.metadata.PackageNotFoundError:
+        pass
+    if len(found) < 2:
+        root = Path(__file__).resolve().parents[1]
+        for name in ('LICENSE', 'NOTICE'):
+            candidate = root / name
+            if name not in found and candidate.is_file():
+                found[name] = candidate.read_text(encoding='utf-8')
+    return found
+
+
+def host_target():
+    if not shutil.which('rustc'):
+        raise Diagnostic('E_NATIVE_TOOLCHAIN', 'Cargo and a Rust toolchain are required')
+    output = subprocess.run(['rustc', '-vV'], capture_output=True, text=True, timeout=30)
+    if output.returncode:
+        raise Diagnostic('E_NATIVE_TOOLCHAIN', 'rustc -vV failed: ' + output.stderr.strip())
+    match = re.search(r'^host: (\S+)$', output.stdout, re.MULTILINE)
+    if not match:
+        raise Diagnostic('E_NATIVE_TOOLCHAIN', 'rustc did not report its host target')
+    return match.group(1), output.stdout.strip()
+
+
+def resolved_graph(root, target):
+    if not shutil.which('cargo'):
+        raise Diagnostic('E_NATIVE_TOOLCHAIN', 'Cargo and a Rust toolchain are required')
+    command = ['cargo', 'metadata', '--offline', '--locked', '--format-version', '1',
+               '--filter-platform', target, '--manifest-path', str(root / 'Cargo.toml')]
+    output = subprocess.run(command, capture_output=True, text=True, timeout=120)
+    if output.returncode:
+        raise Diagnostic('E_NATIVE_TOOLCHAIN', 'cargo metadata failed: ' + output.stderr.strip()[-2000:])
+    metadata = json.loads(output.stdout)
+    ids = {node['id'] for node in metadata['resolve']['nodes']}
+    packages = [p for p in metadata['packages'] if p['id'] in ids]
+    own = [p for p in packages if p['source'] is None]
+    third_party = [p for p in packages if p['source'] is not None]
+    return own, sorted(third_party, key=lambda p: (p['name'], p['version']))
+
+
+def parse_license_expression(expression):
+    """Tiny SPDX reader: returns a tree of ('or'|'and', [...]) or ('id', text)."""
+    text = expression.replace('/', ' OR ')
+    tokens = re.findall(r'\(|\)|\bAND\b|\bOR\b|[^\s()]+(?:\s+WITH\s+[^\s()]+)?', text)
+    position = [0]
+
+    def peek():
+        return tokens[position[0]] if position[0] < len(tokens) else None
+
+    def take():
+        if position[0] >= len(tokens):
+            raise ValueError(expression)
+        position[0] += 1
+        return tokens[position[0] - 1]
+
+    def atom():
+        token = take()
+        if token == '(':
+            node = disjunction()
+            if take() != ')':
+                raise ValueError(expression)
+            return node
+        if token in {'AND', 'OR', ')', None}:
+            raise ValueError(expression)
+        return ('id', token)
+
+    def conjunction():
+        parts = [atom()]
+        while peek() == 'AND':
+            take()
+            parts.append(atom())
+        return parts[0] if len(parts) == 1 else ('and', parts)
+
+    def disjunction():
+        parts = [conjunction()]
+        while peek() == 'OR':
+            take()
+            parts.append(conjunction())
+        return parts[0] if len(parts) == 1 else ('or', parts)
+
+    tree = disjunction()
+    if peek() is not None:
+        raise ValueError(expression)
+    return tree
+
+
+def select_terms(tree):
+    """Choose one branch of each OR (preferring Apache-2.0, then MIT); keep every AND component."""
+    kind, body = tree
+    if kind == 'id':
+        return [body]
+    if kind == 'and':
+        return [term for part in body for term in select_terms(part)]
+    options = [select_terms(part) for part in body]
+    for preferred in PREFERRED:
+        for option in options:
+            if preferred in option:
+                return option
+    return options[0]
+
+
+def notice_files(package_dir):
+    found = []
+    for path in sorted(package_dir.rglob('*')):
+        if not path.is_file() or path.is_symlink():
+            continue
+        if any(part in {'target', 'tests', 'benches', 'examples', '.git'} for part in path.relative_to(package_dir).parts[:-1]):
+            continue
+        if NOTICE_NAMES.match(path.name) and path.stat().st_size <= MAX_NOTICE_BYTES:
+            found.append(path)
+    return found
+
+
+def stdlib_notice():
+    sysroot = subprocess.run(['rustc', '--print', 'sysroot'], capture_output=True, text=True, timeout=30)
+    if sysroot.returncode:
+        return {'status': 'unresolved', 'reason': 'rustc --print sysroot failed'}
+    docs = Path(sysroot.stdout.strip()) / 'share' / 'doc' / 'rust'
+    candidates = sorted(p for p in docs.glob('COPYRIGHT*') if p.is_file()) if docs.is_dir() else []
+    if not candidates:
+        return {'status': 'unresolved', 'sysroot': sysroot.stdout.strip(),
+                'reason': 'no COPYRIGHT inventory found under share/doc/rust; obtain it from the rust-lang/rust tag matching rustc --version'}
+    return {'status': 'found', 'sysroot': sysroot.stdout.strip(),
+            'files': [{'path': str(p), 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in candidates]}
+
+
+def build_bundle(output, *, target=None, root=None):
+    output = Path(output)
+    if output.exists() or output.is_symlink():
+        raise Diagnostic('E_HOST_IO', 'Notice bundle output already exists')
+    root = Path(root) if root is not None else native_root()
+    if not (root / 'Cargo.lock').is_file():
+        raise Diagnostic('E_HOST_IO', 'Native runtime sources are missing Cargo.lock')
+    host, toolchain = host_target()
+    target = target or host
+    own, third_party = resolved_graph(root, target)
+    entries = []
+    unresolved = []
+    output.mkdir(parents=True)
+    for package in third_party:
+        source_dir = Path(package['manifest_path']).parent
+        declared = package.get('license')
+        entry = {'name': package['name'], 'version': package['version'], 'declared_license': declared,
+                 'license_file_field': package.get('license_file'), 'source': package['source'],
+                 'files': []}
+        if declared:
+            try:
+                entry['selected_terms'] = select_terms(parse_license_expression(declared))
+            except ValueError:
+                entry['selected_terms'] = None
+                unresolved.append({'package': package['name'] + '@' + package['version'], 'reason': 'unparsed license expression: ' + declared})
+        else:
+            entry['selected_terms'] = None
+            unresolved.append({'package': package['name'] + '@' + package['version'], 'reason': 'manifest declares no license'})
+        found = notice_files(source_dir) if source_dir.is_dir() else []
+        if not source_dir.is_dir():
+            unresolved.append({'package': package['name'] + '@' + package['version'], 'reason': 'crate source not present in the local registry'})
+        elif not found:
+            unresolved.append({'package': package['name'] + '@' + package['version'], 'reason': 'no license/notice file found in crate source'})
+        destination = output / (package['name'] + '-' + package['version'])
+        for path in found:
+            relative = path.relative_to(source_dir)
+            copied = destination / relative
+            copied.parent.mkdir(parents=True, exist_ok=True)
+            data = path.read_bytes()
+            copied.write_bytes(data)
+            entry['files'].append({'path': str(relative), 'sha256': hashlib.sha256(data).hexdigest()})
+        entries.append(entry)
+    own_texts = own_license_texts()
+    for name, text in own_texts.items():
+        (output / name).write_text(text, encoding='utf-8')
+    stdlib = stdlib_notice()
+    if stdlib['status'] != 'found':
+        unresolved.append({'package': 'rust-std', 'reason': stdlib['reason']})
+    lock_hash = hashlib.sha256((root / 'Cargo.lock').read_bytes()).hexdigest()
+    manifest_hash = hashlib.sha256((root / 'Cargo.toml').read_bytes()).hexdigest()
+    summary = {'status': 'complete' if not unresolved else 'incomplete', 'target': target, 'toolchain': toolchain,
+               'own': [{'name': p['name'], 'version': p['version'], 'license': p.get('license')} for p in own],
+               'own_files_included': sorted(own_texts), 'cargo_lock_sha256': lock_hash, 'cargo_toml_sha256': manifest_hash,
+               'packages': entries, 'rust_std': stdlib, 'unresolved': unresolved, 'output': str(output)}
+    (output / 'THIRD-PARTY-NOTICES.md').write_text(render_markdown(summary), encoding='utf-8')
+    (output / 'third-party-notices.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    return summary
+
+
+def render_markdown(summary):
+    lines = ['# Third-party notices for compiled Primordial applications', '',
+             'Generated by `primordial notices` from the resolved Cargo graph of the Primordial native',
+             'runtime. Target `' + summary['target'] + '`; toolchain:', '', '```', summary['toolchain'], '```', '',
+             'Cargo.lock SHA-256 `' + summary['cargo_lock_sha256'] + '`; Cargo.toml SHA-256 `' + summary['cargo_toml_sha256'] + '`.',
+             'Status: **' + summary['status'] + '**. Each crate directory beside this file holds the verbatim license and',
+             'notice files found in that crate\'s published source. "Selected terms" records which branch of an',
+             'OR expression this bundle relies on; every AND component is kept. This inventory is evidence',
+             'for the listed target only; other targets resolve different crates.', '']
+    if summary['own']:
+        lines.append('## Primordial runtime')
+        lines.append('')
+        for own in summary['own']:
+            lines.append('- `' + own['name'] + ' ' + own['version'] + '` — declared license `' + str(own['license']) + '`; see `' + '`, `'.join(summary['own_files_included'] or ['(not found)']) + '` in this directory.')
+        lines.append('')
+    lines += ['## Rust standard library', '']
+    std = summary['rust_std']
+    if std['status'] == 'found':
+        lines.append('Compiled binaries contain Rust standard-library code. Its copyright inventory is installed with the toolchain, not copied here:')
+        lines.append('')
+        for entry in std['files']:
+            lines.append('- `' + entry['path'] + '` (SHA-256 `' + entry['sha256'] + '`)')
+    else:
+        lines.append('**Unresolved:** ' + std['reason'] + '.')
+    lines += ['', '## Crates', '', '| Crate | Version | Declared license | Selected terms | Notice files |', '|---|---|---|---|---|']
+    for entry in summary['packages']:
+        terms = ', '.join(entry['selected_terms']) if entry['selected_terms'] else '**unresolved**'
+        names = ', '.join('`' + f['path'] + '`' for f in entry['files']) or '**none found**'
+        lines.append('| ' + entry['name'] + ' | ' + entry['version'] + ' | ' + str(entry['declared_license']) + ' | ' + terms + ' | ' + names + ' |')
+    lines += ['', '## Unresolved items', '']
+    if summary['unresolved']:
+        for item in summary['unresolved']:
+            lines.append('- `' + item['package'] + '`: ' + item['reason'])
+    else:
+        lines.append('None for this target.')
+    lines.append('')
+    return '\n'.join(lines)

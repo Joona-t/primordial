@@ -84,3 +84,12 @@ Zenith core_gate_r1 cleared after source/contract snapshot review. Runtime repai
 selfchecks92language+122legacy pass; separate runtime r2 audits are now running.
 This is not general-native, mechanized proof, live-provider, application or release
 completion. Native dependency readiness (Rust JSON/SQLite/SHA) compiled offline.
+
+### Second-machine continuation (Claude, 2026-10-26)
+
+Owner resumed. Packaging inputs for VAL-F-PACKAGE/VAL-F-LICENSE implemented and
+self-tested on a second macOS host with Rust 1.99.1 and no Lean: pyproject, exact
+Apache-2.0 text, scoped NOTICE, Cargo metadata, `notices` bundle command, fresh-venv
+install test with installed native compile. Full native suite passed here before and
+after. Independent validation, REPRO/LOCK/MIGRATION/TRACE/DOCS, proofs re-execution
+and the interrupted native audits remain open. Receipt: reports/distribution_r1.md.

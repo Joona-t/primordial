@@ -1,0 +1,33 @@
+Primordial language implementation
+Copyright 2026 Joona Tyrninoksa
+
+This product includes software developed for the Primordial language
+implementation: the `language/` tree of the Joona-t/primordial repository,
+comprising the Python reference compiler, runtime and tooling (package
+`primordial`), the Rust native runtime and IR checker (`primordial/native_src`),
+the Lean contract model (`primordial/proof_resources`), and their specifications,
+examples, tests and documentation.
+
+Scope of the license
+
+The Apache License, Version 2.0 (see LICENSE) was selected by the owner on
+2026-10-26 for that implementation only. It does not apply to, and this NOTICE
+grants no rights over:
+
+  * the original Primordial research material outside `language/` (GPD/, tools/,
+    docs/, data/, experiments/, essays and recorded results), which keeps whatever
+    terms its author sets separately;
+  * third-party Rust crates that Cargo resolves when a program is compiled. They
+    are not redistributed in this package; a compiled Primordial application does
+    link them. Generate their notices with `primordial notices --output <dir>`
+    and ship that bundle with any compiled binary you distribute;
+  * the Rust standard library and toolchain, Python, SQLite, Lean and any provider
+    CLI, which are installed tools with their own terms. Compiled binaries contain
+    Rust standard-library code; its copyright inventory ships with the toolchain
+    (`share/doc/rust/COPYRIGHT-library.html` in the rustc sysroot);
+  * Primordial programs (`.prm` files) written by users. Compiling a program with
+    this implementation does not change the program's own license.
+
+Attribution lines inside implementation records (REMEMBRANCE.md and reports/) are
+descriptive history of which agent or person did the work; they are not claims of
+ownership over the owner's project.

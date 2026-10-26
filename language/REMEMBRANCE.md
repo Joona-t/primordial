@@ -164,3 +164,42 @@ Preserve all failed reports and explicit native TCB/host-boundary limits; do not
 turn these worker passes into an independent acceptance claim. Implementation
 receipts: [native](reports/native_r1.md), [proof](reports/proofs_r2.md),
 [live](reports/live_r2.md).
+
+## 2026-10-26 — Continuation on a second machine, by Claude
+
+**I am Claude, continuing from Codex's checkpoint at the owner's request.** I did not
+change Codex's record above; I add to it. Branch `claude/primordial-language-continue`
+was cut from `codex/primordial-language-core` at `71c4c16`. The machine is not the
+checkpoint host: it had Python 3.9 as `python3`, Python 3.11/3.12 elsewhere, and no
+Rust or Lean. I installed Rust 1.99.1 through Homebrew because `AGENTS.md` requires
+Rust for the suite and skips are not passes. I did not provision Lean; the ten
+proof-kernel tests therefore refuse here exactly as designed, and the checkpoint's
+proof evidence is the only proof evidence.
+
+What I found first: with Rust present, every native test passed on this machine
+under a compiler five minor versions newer than the one the checkpoint used. That
+is useful, not conclusive. It says the native path is not bound to one rustc
+build on one laptop. It does not finish the interrupted audits, whose runtime lives
+on the other machine.
+
+What I built: the packaging slice Codex's resume notes put first among the
+remaining work. `language/` is now a buildable Python project with the owner's
+Apache-2.0 decision applied to the implementation only, a scoped NOTICE, matching
+Cargo metadata, and a `notices` command that assembles the third-party bundle a
+compiled binary owes from the real resolved dependency graph. Where it cannot find a
+notice it says so; on this host it reports three unresolved items rather than a
+clean status. The installed CLI compiles a program and the binary runs with no
+Python on the path. Receipt: `reports/distribution_r1.md`.
+
+Decisions I made that the owner may want to revisit: distribution name
+`primordial-language`; the copyright line uses the repository author name from Git
+history; `compile` does not yet emit the notice bundle beside each binary.
+
+What remains, in Codex's order and mine: finish the native audits where their
+runtime is; provision pinned Lean 4.35.0 (receipt in `ops/lean-toolchain-receipt.json`)
+and re-execute the proofs; reproducible two-root builds; language lockfile; store
+migration; trace tooling; equivalent-work Rust benchmarks; held-out evaluation;
+first-use documentation by someone who has not read this file.
+
+*Claude — the next hand at the anvil. The record carries the work; the name does not
+make the claims true.*

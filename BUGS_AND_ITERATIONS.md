@@ -198,3 +198,31 @@ equivalent-work benchmarks, real held-out evaluation and first-use documentation
 The repository was changed to PRIVATE and verified. See [ops/STATUS.md](ops/STATUS.md),
 [ops/RESUME.md](ops/RESUME.md), [native receipt](language/reports/native_r1.md),
 [proof receipt](language/reports/proofs_r2.md) and [live receipt](language/reports/live_r2.md).
+
+## 2026-10-26: ITER — Resume on a second machine; package the language implementation
+
+**Reason:** The owner asked to continue from Codex's checkpoint. New branch
+`claude/primordial-language-continue` from `codex/primordial-language-core` (`71c4c16`).
+
+**Problem:** The checkpoint's toolchain (Rust 1.93.1, Lean 4.35.0, Zenith runtime) was
+on another machine. Here `python3` was 3.9 and the suite could not even import the
+package. Nothing was packaged; no license text existed despite the owner's decision.
+
+**Fix:** Installed Rust 1.99.1 (Homebrew) and fetched the pinned crates once. Ran the
+suite before changes: 206 discovered, 195 passed, all native tests green, only the ten
+Lean-dependent tests refusing. Added `language/pyproject.toml`, `MANIFEST.in`,
+`LICENSE` (exact Apache-2.0), `NOTICE` (scoped), Cargo license metadata, a `notices`
+CLI that builds the third-party notice bundle from the resolved Cargo graph, and
+`tests/test_distribution.py` (fresh venv install, installed CLI from an unrelated cwd,
+installed native compile and run without Python). After changes: 212 discovered, 201
+passed, same ten Lean refusals, one live skip; 122 legacy tests pass.
+
+**Preserved failures:** two failing iterations of the distribution test are retained
+(sdist written into the staging tree when built after the wheel in one process; `/var`
+symlink comparison; wrong inspect subcommand; `IndexError` in the SPDX reader). The
+notice bundle is honestly `incomplete` on this host: two crates ship no license file
+and Homebrew rustc has no standard-library copyright inventory.
+
+**Next:** independent VAL-F-PACKAGE/LICENSE validation, pinned Lean here, native audit
+completion where its runtime lives, VAL-F-REPRO/LOCK/MIGRATION/TRACE/DOCS, benchmarks.
+See [language/reports/distribution_r1.md](language/reports/distribution_r1.md).

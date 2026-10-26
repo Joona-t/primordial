@@ -110,3 +110,41 @@ status was verified; current-branch commit/push is authorized but not asserted a
 completed here. No public release or whole-roadmap acceptance follows from this
 checkpoint. Follow [resume instructions](../ops/RESUME.md) and
 [current status](../ops/STATUS.md); preserve all old failures and explicit limits.
+
+## 2026-10-26 — Resumed on a second machine; packaging slice (Claude)
+
+The owner asked to continue from the checkpoint. Branch
+`claude/primordial-language-continue` from `codex/primordial-language-core` at
+`71c4c16`. Host: macOS arm64, **a different machine from the checkpoint host**:
+Python 3.11.17 (uv) and 3.12.15 (Homebrew), Homebrew rustc/cargo **1.99.1**
+(installed for this work; the checkpoint used 1.93.1), **no Lean**, no Zenith
+runtime. Pinned crates fetched once with `cargo fetch --locked`; every build after
+that ran `--offline --locked` against
+`PRIMORDIAL_CARGO_TARGET_DIR=/private/tmp/primordial-native-readiness/target`.
+
+| Check | Observed result |
+|---|---|
+| System `python3` (3.9.6) `unittest discover` | Not supported: 3.9 cannot import the `X \| None` annotations; 56 discovered, 12 failures, 25 errors. The package floor is 3.11; this is a prerequisite, not a defect. |
+| Python 3.11, **no Rust, no Lean**, before changes | 148 discovered (native classes error in `setUpClass`); 2 failures + 16 errors, all toolchain refusals ("absence is not a skip"); 4 skips |
+| Python 3.11, Rust 1.99.1, no Lean, **before changes** | **206 discovered, 195 passed**, 2 failures + 8 errors = the 10 Lean-dependent `test_contracts` methods, 1 explicit live opt-in skip. **Every native test passed** under a different rustc than the checkpoint. 70.0 s |
+| Python 3.11, Rust 1.99.1, no Lean, **after changes** | **212 discovered, 201 passed**, same 10 Lean refusals, 1 live skip. 58.4 s. `reports/distribution_r1/language-suite-after-changes.log` |
+| Python 3.12.15 (Homebrew), Rust 1.99.1, no Lean, after changes | 206 discovered: the 10 Lean refusals, `test_distribution` `setUpClass` error because Homebrew 3.12 has no setuptools (prerequisite, not a defect), and **4 `test_interop` HTTP failures: the loopback fixture missed its 3 s startup window under full-suite load and the test killed it (signal 9)**. `test_interop.py` alone under 3.12 and 3.11: **14 passed** each. Timing sensitivity under load, not reproduced in isolation; `reports/distribution_r1/language-suite-after-changes-py312.log`. 88.5 s |
+| `tests/test_distribution.py` (Python 3.11, Rust) | **6 passed**, 11.2 s: sdist/wheel build and member inspection, fresh venv install, installed CLI from an unrelated cwd without `PYTHONPATH`, durable run/replay/`runtime-inspect`, installed `compile` + binary run with `PATH=/nonexistent`, notice bundle, SPDX selection. Two earlier failing iterations retained |
+| `PYTHONPATH=tools python3.11 -m unittest tools.test_forge_v1_convergence tools.test_forge_adapter -q` | **122 passed** |
+| `primordial notices` on this host | 116 crates for `aarch64-apple-darwin`; status **incomplete**: `system-configuration@0.5.1` and `system-configuration-sys@0.5.0` ship no license file in crate source; Homebrew rustc has no `share/doc/rust/COPYRIGHT*` inventory. Recorded, not resolved |
+| `git diff --check` | Clean |
+
+Artifact identities are in `reports/distribution_r1/build-receipt.json`
+(wheel 60 members, sdist 98 members). The wheel's `METADATA` carries
+`License-Expression: Apache-2.0`, both license files and `Requires-Python: >=3.11`.
+
+What this does **not** establish: the Lean theorems were not re-executed here (no
+pinned Lean 4.35.0 on this host; the checkpoint's proof evidence stands as recorded
+there). Reproducible builds, the language lockfile, store migration, trace tooling,
+first-use documentation and independent VAL-F-PACKAGE/VAL-F-LICENSE verdicts remain
+open. Codex's interrupted native audits were not continued: their Zenith runtime is
+not on this machine. The full native suite passing here under rustc 1.99.1 is
+additional second-machine evidence for the native implementation, not an audit
+verdict. `Cargo.toml` gained license metadata, so the frozen-source snapshot hash
+those audits recorded no longer matches; the change is metadata only and
+`Cargo.lock` is unchanged. See `reports/distribution_r1.md`.

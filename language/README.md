@@ -29,6 +29,30 @@ mechanized proofs and approved contracts, live-provider crash/recovery validatio
 formatter/LSP/package ecosystem, full release/first-use evidence and owner licensing.
 No full-language completion, Rust-performance or formal-soundness claim is made.
 
+## Install as a package (optional)
+
+The `language/` tree is a self-contained Python project (`pyproject.toml`). Building
+needs setuptools 80.9+ and Python 3.11+; nothing else. The wheel carries the
+reference implementation, the native runtime's Rust sources and the Lean contract
+model as package data. Compiling to a native executable additionally needs Cargo
+with the pinned crates available offline (`cargo fetch --locked` once, from
+`primordial/native_src`).
+
+```sh
+cd language
+python3.11 -c "from setuptools import build_meta; build_meta.build_wheel('dist')"
+python3.11 -m venv /path/to/venv
+/path/to/venv/bin/pip install --no-index --no-deps dist/primordial_language-*.whl
+/path/to/venv/bin/primordial --version
+```
+
+From any directory, with `PYTHONPATH` unset, `primordial check|run|compile|inspect`
+behave as the `python3 -m primordial` commands below. `primordial notices --output DIR`
+assembles the third-party license bundle a compiled binary must ship with; see
+[design/distribution.md](design/distribution.md). `tests/test_distribution.py`
+exercises this path end to end. Reproducible builds, a language-level lockfile,
+store migration and trace tooling remain open (VAL-F-REPRO/LOCK/MIGRATION/TRACE).
+
 ## Run a general program
 
 Requires Python3.11+ with SQLite. From the repository root:
@@ -128,6 +152,8 @@ The benchmark reports the Python reference implementation only. See
 - [REMEMBRANCE.md](REMEMBRANCE.md): authorship, decisions, known gaps and continuation.
 - [AGENTS.md](AGENTS.md): scoped implementation instructions for future agents.
 
-The repository has no license file at the reviewed base. This branch does not
-invent an ownership or licensing decision; settle distribution terms with the owner
-before packaging a public language release.
+The repository root has no license file at the reviewed base, and this branch does
+not add one there. The owner selected Apache-2.0 on 2026-10-26 for the new language
+implementation only; [LICENSE](LICENSE) and [NOTICE](NOTICE) in this directory
+record that choice and its scope. Original research outside `language/`, third-party
+crates and user-authored programs are not covered. No public release is authorized.
