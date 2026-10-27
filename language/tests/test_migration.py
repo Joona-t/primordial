@@ -164,6 +164,31 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(before, lhash(self.store))
         self.assertNotIn('store_meta', self.cli('store-info', '--store', str(self.store))['tables'])
 
+    def test_backup_aliasing_the_store_rejects_before_mutation(self):
+        """A backup path that names the store itself (same path, any spelling, or a hard link) is not a backup."""
+        before = lhash(self.store)
+        file_hash = __import__('hashlib').sha256(self.store.read_bytes()).hexdigest()
+        hard_link = self.base / 'remembrance-backup.bak'
+        os.link(self.store, hard_link)
+        self.assertEqual(self.store.stat().st_ino, hard_link.stat().st_ino)
+        for spelling in (str(self.store), 'remembrance.sqlite', str(self.base / '.' / 'remembrance.sqlite'), str(hard_link)):
+            with self.subTest(backup=spelling):
+                self.assertEqual('E_MIGRATION_BACKUP', self.code('migrate', '--store', str(self.store), '--to', 'meta-1', '--backup', spelling))
+                self.assertEqual(file_hash, __import__('hashlib').sha256(self.store.read_bytes()).hexdigest(), 'rejection must not write the store')
+                self.assertEqual(before, lhash(hard_link))
+                self.assertNotIn('store_meta', self.cli('store-info', '--store', str(self.store))['tables'])
+                self.assertFalse(self.backup.exists(), 'no default backup may be created when the explicit backup is refused')
+        with self.assertRaises(Diagnostic) as caught:
+            migrate(self.store, 'meta-1', backup=hard_link)
+        self.assertEqual('E_MIGRATION_BACKUP', caught.exception.code)
+        self.assertEqual(file_hash, __import__('hashlib').sha256(self.store.read_bytes()).hexdigest())
+        separate = self.base / 'separate.bak'
+        result = self.cli('migrate', '--store', str(self.store), '--to', 'meta-1', '--backup', str(separate))
+        self.assertEqual(('migrated', 'created'), (result['status'], result['backup_status']))
+        self.assertEqual(before, lhash(separate), 'a real backup holds the prechange store')
+        self.assertNotEqual(self.store.stat().st_ino, separate.stat().st_ino)
+        self.assertIn('store_meta', self.cli('store-info', '--store', str(hard_link))['tables'], 'the hard link is the store, not a backup')
+
     def test_codex_sql_dump_fixture_migrates_and_resumes(self):
         dump = self.base / 'dump.sqlite'
         db = sqlite3.connect(str(dump))

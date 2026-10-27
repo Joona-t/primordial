@@ -512,7 +512,8 @@ class DurableHost:
 
 
 def execute_general(program, inputs, path, run_id, capabilities, *, entry="main", adapter=None,
-                    budget=None, cancellation=None, fault=None, child_grants=None, fuel=100000, foreign_registry=None):
+                    budget=None, cancellation=None, fault=None, child_grants=None, fuel=100000, depth_limit=256,
+                    foreign_registry=None):
     from .general import evaluate
     adapter = adapter or OfflineProvider()
     if not isinstance(adapter.identity, str) or not adapter.identity:
@@ -537,7 +538,7 @@ def execute_general(program, inputs, path, run_id, capabilities, *, entry="main"
         host = DurableHost(store, run_id, identity, capabilities, adapter, budget, cancellation,
                            fault=fault, child_grants=child_grants, foreign_registry=foreign_registry)
         try:
-            result = evaluate(program, entry=entry, inputs=inputs, host=host, budget=fuel)
+            result = evaluate(program, entry=entry, inputs=inputs, host=host, budget=fuel, depth_limit=depth_limit)
             host.finish(result)
             return {"status": "complete", "run_id": run_id, "result": result, "semantics": SEMANTICS}
         except Pause:

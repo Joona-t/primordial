@@ -44,18 +44,44 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
+def reject_symlinks(source, name):
+    """Refuse a symbolic link anywhere among the inputs under source/name before anything is copied.
+
+    Links are walked without following them, so a link to a directory is reported rather
+    than descended. Names the IGNORED patterns exclude are not inputs and are not inspected.
+    """
+    top = source / name
+    if top.is_symlink():
+        raise Diagnostic('E_PACKAGE_INPUT', 'Symbolic links are not package inputs: ' + name)
+    if not top.is_dir():
+        return
+    for dirpath, dirnames, filenames in os.walk(top, followlinks=False):
+        here = Path(dirpath)
+        ignored = IGNORED(dirpath, dirnames + filenames)
+        dirnames[:] = [entry for entry in dirnames if entry not in ignored]
+        for entry in sorted(dirnames + [entry for entry in filenames if entry not in ignored]):
+            if (here / entry).is_symlink():
+                raise Diagnostic('E_PACKAGE_INPUT', 'Symbolic links are not package inputs: ' + (here / entry).relative_to(source).as_posix())
+
+
 def stage_sources(source, stage):
     """Copy only the allowlisted implementation inputs; return {relative path: sha256}."""
     source = Path(source)
     stage = Path(stage)
     for name in STAGED_FILES:
+        reject_symlinks(source, name)
         if not (source / name).is_file():
             raise Diagnostic('E_PACKAGE_INPUT', 'Missing package input: ' + name)
-        shutil.copyfile(source / name, stage / name)
     for name in STAGED_DIRS:
+        reject_symlinks(source, name)
         if not (source / name).is_dir():
             raise Diagnostic('E_PACKAGE_INPUT', 'Missing package input directory: ' + name)
-        shutil.copytree(source / name, stage / name, ignore=IGNORED, symlinks=False)
+    for name in STAGED_FILES:
+        shutil.copyfile(source / name, stage / name, follow_symlinks=False)
+    for name in STAGED_DIRS:
+        # symlinks=True keeps any link that appeared after the walk as a link in the stage,
+        # so the check below can still see it instead of a dereferenced copy.
+        shutil.copytree(source / name, stage / name, ignore=IGNORED, symlinks=True)
     inputs = {}
     for path in sorted(stage.rglob('*')):
         if path.is_symlink():

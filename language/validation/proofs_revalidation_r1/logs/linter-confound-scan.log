@@ -1,0 +1,13 @@
+prove WRONG spec (expected ok price) -> kernel rejects                      -> other
+approve WRONG spec with proof -> refused, no approval file                  -> other
+prove output refinement ok.min 1 violated at pct 100 (Ok 0) -> kernel rejec -> decide-false
+prove with WRONG CODE (helper 99-pct) against correct spec -> kernel reject -> other
+tricky with domain [0,7] -> kernel rejects obligation_2                     -> decide-false
+[lazy &&] prove lazy                                                        -> LINTER(unused variable)
+[lazy &&] approve lazy                                                      -> LINTER(unused variable)
+[eager && faults at MAX] prove eager                                        -> LINTER(unused variable)
+[negate MIN faults] prove neg                                               -> decide-false
+[dec MIN faults] prove dec                                                  -> decide-false
+[unused faulting let is strict] prove unused                                -> LINTER(unused variable)
+[unused faulting argument is strict] prove drop_second                      -> LINTER(unused variable)
+expected-term overflow at MAX-1+1? (no: MAX-1+1 = MAX, fine but != tricky)  -> decide-false

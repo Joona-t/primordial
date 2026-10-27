@@ -23,8 +23,12 @@ grants no rights over:
     and ship that bundle with any compiled binary you distribute;
   * the Rust standard library and toolchain, Python, SQLite, Lean and any provider
     CLI, which are installed tools with their own terms. Compiled binaries contain
-    Rust standard-library code; its copyright inventory ships with the toolchain
-    (`share/doc/rust/COPYRIGHT-library.html` in the rustc sysroot);
+    Rust standard-library code. Official Rust binary releases ship its copyright
+    inventory as `share/doc/rust/COPYRIGHT-library.html` in the rustc sysroot;
+    other toolchain builds (Homebrew rustc, for example) ship no such inventory.
+    When the sysroot has none, `primordial notices` supplies the Rust project's
+    COPYRIGHT and license texts for the matching rustc release and records in the
+    bundle that they are not the generated per-component inventory;
   * Primordial programs (`.prm` files) written by users. Compiling a program with
     this implementation does not change the program's own license.
 

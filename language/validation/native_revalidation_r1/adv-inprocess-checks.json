@@ -1,0 +1,377 @@
+[
+ {
+  "name": "inproc/success_255/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": 255
+ },
+ {
+  "name": "inproc/success_255",
+  "actual": 255,
+  "expected": 255,
+  "pass": true
+ },
+ {
+  "name": "inproc/E_RECURSION_256/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ]
+ },
+ {
+  "name": "inproc/E_RECURSION_256",
+  "actual": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ],
+  "expected": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ],
+  "pass": true
+ },
+ {
+  "name": "inproc/E_BUDGET_fuel/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": [
+   "diag",
+   "E_BUDGET",
+   "Evaluation fuel exhausted"
+  ]
+ },
+ {
+  "name": "inproc/E_BUDGET_fuel",
+  "actual": [
+   "diag",
+   "E_BUDGET"
+  ],
+  "expected": [
+   "diag",
+   "E_BUDGET"
+  ],
+  "pass": true
+ },
+ {
+  "name": "inproc/E_INPUT_bad_type/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": [
+   "diag",
+   "E_INPUT_TYPE",
+   "Runtime value does not match I64"
+  ]
+ },
+ {
+  "name": "inproc/E_INPUT_bad_type",
+  "actual": [
+   "diag",
+   "E_INPUT_TYPE"
+  ],
+  "expected": [
+   "diag",
+   "E_INPUT_TYPE"
+  ],
+  "pass": true
+ },
+ {
+  "name": "inproc/depth_limit_bad/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": [
+   "diag",
+   "E_BUDGET",
+   "Positive fuel and depth1..256 required"
+  ]
+ },
+ {
+  "name": "inproc/depth_limit_0_is_E_BUDGET",
+  "actual": [
+   "diag",
+   "E_BUDGET"
+  ],
+  "expected": [
+   "diag",
+   "E_BUDGET"
+  ],
+  "pass": true
+ },
+ {
+  "name": "inproc/deep_body_255/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": 255
+ },
+ {
+  "name": "inproc/deep_body_255",
+  "actual": 255,
+  "expected": 255,
+  "pass": true
+ },
+ {
+  "name": "inproc/deep_body_256/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ]
+ },
+ {
+  "name": "inproc/deep_body_256",
+  "actual": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ],
+  "expected": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ],
+  "pass": true
+ },
+ {
+  "name": "inproc/durable_pause/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": {
+   "status": "paused",
+   "result": null
+  }
+ },
+ {
+  "name": "inproc/durable_pause_status",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inproc/durable_complete/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": {
+   "status": "complete",
+   "result": 5
+  }
+ },
+ {
+  "name": "inproc/durable_complete_result",
+  "actual": 5,
+  "expected": 5,
+  "pass": true
+ },
+ {
+  "name": "inproc/durable_E_RECURSION_pause/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": {
+   "status": "paused",
+   "result": null
+  }
+ },
+ {
+  "name": "inproc/durable_E_RECURSION_first_pauses",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inproc/durable_E_RECURSION/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ]
+ },
+ {
+  "name": "inproc/durable_E_RECURSION_language_message",
+  "actual": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ],
+  "expected": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ],
+  "pass": true
+ },
+ {
+  "name": "inproc/durable_depth_limit_3_pause/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": {
+   "status": "paused",
+   "result": null
+  }
+ },
+ {
+  "name": "inproc/durable_depth_limit_3/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ]
+ },
+ {
+  "name": "inproc/durable_depth_limit_3_fails",
+  "actual": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ],
+  "expected": [
+   "diag",
+   "E_RECURSION",
+   "Function recursion limit exceeded"
+  ],
+  "pass": true
+ },
+ {
+  "name": "inproc/durable_depth_limit_4_pause/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": {
+   "status": "paused",
+   "result": null
+  }
+ },
+ {
+  "name": "inproc/durable_depth_limit_4/limit_restored",
+  "actual": 1000,
+  "expected": 1000,
+  "pass": true,
+  "outcome": {
+   "status": "complete",
+   "result": 3
+  }
+ },
+ {
+  "name": "inproc/durable_depth_limit_4_completes",
+  "actual": 3,
+  "expected": 3,
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/native/E_BUDGET",
+  "actual": "E_BUDGET",
+  "expected": "E_BUDGET",
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/native/store_rows",
+  "actual": {
+   "g_runs": 1,
+   "g_events": 0,
+   "artifacts": 0
+  },
+  "expected": "recorded",
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/native/same_id_same_input_pauses",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/native/then_completes_other_engine",
+  "actual": 1,
+  "expected": 1,
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/native/fuel0_also_E_BUDGET",
+  "actual": "E_BUDGET",
+  "expected": "E_BUDGET",
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/native/fuel0_left_run_row",
+  "actual": [
+   [
+    2
+   ]
+  ],
+  "expected": [
+   [
+    2
+   ]
+  ],
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/reference/E_BUDGET",
+  "actual": "E_BUDGET",
+  "expected": "E_BUDGET",
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/reference/store_rows",
+  "actual": {
+   "g_runs": 1,
+   "g_events": 0,
+   "artifacts": 0
+  },
+  "expected": "recorded",
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/reference/same_id_same_input_pauses",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/reference/then_completes_other_engine",
+  "actual": 1,
+  "expected": 1,
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/reference/fuel0_also_E_BUDGET",
+  "actual": "E_BUDGET",
+  "expected": "E_BUDGET",
+  "pass": true
+ },
+ {
+  "name": "inproc/rejected_limit/reference/fuel0_left_run_row",
+  "actual": [
+   [
+    2
+   ]
+  ],
+  "expected": [
+   [
+    2
+   ]
+  ],
+  "pass": true
+ }
+]

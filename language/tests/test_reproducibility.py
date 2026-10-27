@@ -13,7 +13,7 @@ import unittest
 LANGUAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LANGUAGE))
 from primordial.frontend import Diagnostic
-from primordial.packaging import normalize_sdist, tar_content, compare_receipts, DEFAULT_EPOCH
+from primordial.packaging import normalize_sdist, tar_content, compare_receipts, stage_sources, DEFAULT_EPOCH
 
 
 def copy_language(destination):
@@ -137,6 +137,49 @@ class ReproducibilityTests(unittest.TestCase):
                          env={'PRIMORDIAL_CARGO_TARGET_DIR': str(root / 'cargo-target-offline'), 'CARGO_HOME': str(empty_home)})
         self.assertEqual('E_NATIVE_BUILD', error['diagnostic']['code'], error)
         self.assertFalse((root / 'offline-indexer').exists())
+
+    def test_symlinked_inputs_are_rejected_before_any_build(self):
+        """A symbolic link anywhere among the staged inputs is refused by name; nothing is built or written."""
+        base = Path(self.temp.name) / 'linked'
+        outside = base / 'outside'
+        (outside / 'lib').mkdir(parents=True)
+        (outside / 'secret.txt').write_text('content from outside the source tree\n')
+        (outside / 'lib' / 'math.prm').write_text('module lib.math; fn one() -> I64 { return 1; }')
+        root = base / 'root'
+        copy_language(root / 'language')
+        source = root / 'language'
+        cases = {
+            'primordial/evil.py': lambda: (source / 'primordial' / 'evil.py').symlink_to(outside / 'secret.txt'),
+            'apps/vendored': lambda: (source / 'apps' / 'vendored').symlink_to(outside),
+            'examples/dangling.prm': lambda: (source / 'examples' / 'dangling.prm').symlink_to(base / 'nowhere.prm'),
+            'NOTICE': lambda: ((source / 'NOTICE').rename(outside / 'NOTICE'), (source / 'NOTICE').symlink_to(outside / 'NOTICE')),
+        }
+        for relative, plant in cases.items():
+            with self.subTest(link=relative):
+                plant()
+                error = self.cli(root, 'package', '--source', 'language', '--output', 'dist-' + relative.replace('/', '-'), '--json', expect=1)
+                self.assertEqual('E_PACKAGE_INPUT', error['diagnostic']['code'], error)
+                self.assertIn(relative, error['diagnostic']['message'])
+                self.assertFalse((root / ('dist-' + relative.replace('/', '-'))).exists(), 'no output may be written for a refused tree')
+                stage = base / ('stage-' + relative.replace('/', '-'))
+                stage.mkdir()
+                with self.assertRaises(Diagnostic) as caught:
+                    stage_sources(source, stage)
+                self.assertEqual('E_PACKAGE_INPUT', caught.exception.code)
+                link = source / relative
+                self.assertTrue(link.is_symlink(), 'the source tree itself is never modified')
+                link.unlink()
+                if relative == 'NOTICE':
+                    (outside / 'NOTICE').rename(source / 'NOTICE')
+        # A link under a name the stage ignores (Cargo's target directory) is not an input and does not block.
+        (source / 'primordial' / 'native_src' / 'target').symlink_to(outside)
+        stage = base / 'stage-ignored'
+        stage.mkdir()
+        inputs = stage_sources(source, stage)
+        self.assertFalse(any(name.startswith('primordial/native_src/target') for name in inputs))
+        self.assertFalse(any(path.is_symlink() for path in stage.rglob('*')), 'the stage holds no links')
+        self.assertFalse((stage / 'primordial' / 'native_src' / 'target').exists())
+        self.assertIn('primordial/native_src/Cargo.lock', inputs)
 
     def test_normalization_rejects_unsafe_members(self):
         base = Path(self.temp.name) / 'unsafe'

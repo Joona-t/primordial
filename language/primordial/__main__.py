@@ -30,6 +30,7 @@ def main(argv=None):
     contract_cli=optional_module('contract_cli')
     distribution_cli=optional_module('distribution_cli')
     migration_cli=optional_module('migration_cli')
+    trace_cli=optional_module('trace_cli')
     parser=argparse.ArgumentParser(description='Primordial — typed programs and durable agent workflows')
     parser.add_argument('--version',action='version',version=VERSION)
     commands=parser.add_subparsers(dest='command',required=True)
@@ -56,6 +57,7 @@ def main(argv=None):
             inputs.add_argument('--inputs',default='{}',help='JSON object of typed entry parameters')
             inputs.add_argument('--input-file',type=Path)
             command.add_argument('--fuel',type=int,default=100000)
+            command.add_argument('--depth-limit',type=int,default=256,help='Function recursion bound 1..256, reached before any host stack limit')
             if runtime_cli: runtime_cli.configure_run(command)
         if name=='compile':
             command.add_argument('--output',required=True,type=Path)
@@ -66,6 +68,7 @@ def main(argv=None):
     if contract_cli: contract_cli.register_contracts(commands)
     if distribution_cli: distribution_cli.register_distribution(commands)
     if migration_cli: migration_cli.register_migration(commands)
+    if trace_cli: trace_cli.register_trace(commands)
     args=parser.parse_args(argv)
     source=None
     program=None
@@ -84,6 +87,7 @@ def main(argv=None):
             if args.json: print(json.dumps(result,ensure_ascii=True))
             elif not args.write and not args.check: print(result['source'],end='')
             return 0
+        if trace_cli and args.command=='trace': return trace_cli.dispatch_trace(args)
         result=contract_cli.dispatch_contracts(args) if contract_cli else None
         if result is None: result=runtime_cli.dispatch_runtime(args) if runtime_cli else None
         if result is None: result=distribution_cli.dispatch_distribution(args) if distribution_cli else None
@@ -122,10 +126,10 @@ def main(argv=None):
                     if bool(args.store)!=bool(args.run_id): raise Diagnostic('E_ARGUMENT','Provide both --store and --run-id for durable execution')
                     if args.store:
                         if not general_runtime or not runtime_cli: raise Diagnostic('E_HOST_REQUIRED','General durable runtime unavailable')
-                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=args.fuel,**({"foreign_registry":registry} if registry is not None else {}))
+                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=args.fuel,depth_limit=args.depth_limit,**({"foreign_registry":registry} if registry is not None else {}))
                     else:
                         if args.stop_after is not None: raise Diagnostic('E_ARGUMENT','--stop-after is a legacy workflow option')
-                        value=evaluate(program,entry=args.entry,inputs=inputs,budget=args.fuel)
+                        value=evaluate(program,entry=args.entry,inputs=inputs,budget=args.fuel,depth_limit=args.depth_limit)
                         result={'status':'complete','value':value,'semantics':SEMANTICS,'closure_hash':program.closure_hash}
             elif args.command=='lock' or getattr(args,'lock',None):
                 raise Diagnostic('E_ARGUMENT','Lockfiles apply to general module programs, not v0.1 workflows')

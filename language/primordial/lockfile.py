@@ -14,6 +14,7 @@ import tempfile
 
 from .frontend import Diagnostic
 from .general import load, SEMANTICS
+from .general.checker import resolve_existing, resolve_path
 
 SCHEMA = 'primordial-lock-1'
 MAX_LOCK_BYTES = 4 * 1024 * 1024
@@ -32,8 +33,11 @@ def module_relative_path(name):
 
 
 def resolve_root(path, root):
-    path = Path(path).resolve()
-    root = Path(root).resolve() if root else path.parent
+    try:
+        path = resolve_path(path)
+        root = resolve_path(root) if root else path.parent
+    except OSError:
+        raise Diagnostic('E_LOCK_ENTRY', 'Entry source or package root cannot be resolved')
     try:
         entry_path = path.relative_to(root).as_posix()
     except ValueError:
@@ -50,7 +54,7 @@ def lock_from_program(program, path, root=None):
         relative = entry_path if name == program.entry_module else module_relative_path(name)
         location = root / relative
         try:
-            real = location.resolve(strict=True)
+            real = resolve_existing(location)
             real.relative_to(root)
         except (OSError, ValueError):
             raise Diagnostic('E_LOCK_ESCAPE', 'Module ' + name + ' is missing or escapes the package root')
@@ -135,7 +139,7 @@ def verify_lock(lock_path, path, root=None):
             raise Diagnostic('E_LOCK_INVALID', 'Lock entry for ' + name + ' points at ' + relative + ' instead of ' + expected)
         location = root / relative
         try:
-            real = location.resolve(strict=True)
+            real = resolve_existing(location)
         except OSError:
             raise Diagnostic('E_LOCK_MISSING', 'Locked module ' + name + ' is missing at ' + relative)
         try:

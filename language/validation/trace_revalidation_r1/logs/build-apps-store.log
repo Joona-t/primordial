@@ -1,0 +1,42 @@
+$ primordial run ~/Documents/primordial/language/apps/inventory.prm --input-file ~/Documents/primordial/language/apps/fixtures/inventory-add.json --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id add-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "paused", "run_id": "add-1", "result": null, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/inventory.prm --input-file ~/Documents/primordial/language/apps/fixtures/inventory-add.json --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id add-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "complete", "run_id": "add-1", "result": {"$type": "Outcome<inventory::Snapshot>", "tag": "Ok", "values": [{"$type": "inventory::Snapshot", "fields": {"key": "warehouse", "stock": 12, "version": 1, "operation": "add"}}]}, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/inventory.prm --input-file ~/Documents/primordial/language/apps/fixtures/inventory-reserve.json --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id reserve-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "paused", "run_id": "reserve-1", "result": null, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/inventory.prm --input-file ~/Documents/primordial/language/apps/fixtures/inventory-reserve.json --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id reserve-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "complete", "run_id": "reserve-1", "result": {"$type": "Outcome<inventory::Snapshot>", "tag": "Ok", "values": [{"$type": "inventory::Snapshot", "fields": {"key": "warehouse", "stock": 7, "version": 2, "operation": "reserve"}}]}, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/inventory.prm --inputs {"key":"warehouse","expected":2,"request":{"$type":"inventory::Request","tag":"Reserve","values":[100]}} --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id err-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "complete", "run_id": "err-1", "result": {"$type": "Outcome<inventory::Snapshot>", "tag": "Err", "values": ["insufficient stock"]}, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/inventory.prm --inputs {"key":"warehouse","expected":"two","request":{"$type":"inventory::Request","tag":"Read","values":[]}} --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id bad-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_INPUT_TYPE", "message": "Runtime value does not match I64", "severity": "error", "line": 37, "column": 1, "module": "inventory", "source": "~/Documents/primordial/language/apps/inventory.prm", "span": {"start": {"line": 37, "column": 1, "offset": 1370}, "end": {"line": 37, "column": 5, "offset": 1374}}}}
+exit=1
+$ primordial run ~/Documents/primordial/language/apps/inventory.prm --inputs {"key":"warehouse","expected":2,"request":{"$type":"inventory::Request","tag":"Add","values":[3]}} --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id pause-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "paused", "run_id": "pause-1", "result": null, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/inventory.prm --inputs {"key":"warehouse","expected":3,"request":{"$type":"inventory::Request","tag":"Read","values":[]}} --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id read-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "complete", "run_id": "read-1", "result": {"$type": "Outcome<inventory::Snapshot>", "tag": "Ok", "values": [{"$type": "inventory::Snapshot", "fields": {"key": "warehouse", "stock": 10, "version": 3, "operation": "read"}}]}, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/worker.prm --entry enqueue --input-file ~/Documents/primordial/language/apps/fixtures/enqueue.json --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id enqueue-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "complete", "run_id": "enqueue-1", "result": {"$type": "Outcome<I64>", "tag": "Ok", "values": [0]}, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/worker.prm --input-file ~/Documents/primordial/language/apps/fixtures/worker.json --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id worker-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "paused", "run_id": "worker-1", "result": null, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/worker.prm --input-file ~/Documents/primordial/language/apps/fixtures/worker.json --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id worker-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "paused", "run_id": "worker-1", "result": null, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/worker.prm --input-file ~/Documents/primordial/language/apps/fixtures/worker.json --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id worker-1 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "complete", "run_id": "worker-1", "result": {"$type": "Outcome<worker::WorkReceipt>", "tag": "Ok", "values": [{"$type": "worker::WorkReceipt", "fields": {"job": "sum-1", "status": "complete", "source": {"$opaque": "Artifact<Text>", "id": "sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54"}, "output": {"$opaque": "Artifact<Text>", "id": "sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397"}, "publication": {"$opaque": "Receipt", "id": "49abd0f744f051bf28e4b40419470f533b6fd84feaeb22f51b20664613d6af32"}}}]}, "semantics": "primordial-general-1"}
+exit=0
+$ primordial run ~/Documents/primordial/language/apps/worker.prm --entry enqueue --inputs {"queue":"jobs","id":"count-1","operation":"count","payload":"alpha beta gamma","expected":1} --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id enqueue-2 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_VERSION_CONFLICT", "message": "Mailbox version differs from expected version", "severity": "error", "line": 0, "column": 0, "module": null, "source": "~/Documents/primordial/language/apps/worker.prm", "span": null}}
+exit=1
+$ primordial run ~/Documents/primordial/language/apps/worker.prm --inputs {"queue":"jobs","expected":2} --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id worker-2 --capabilities ~/Documents/primordial/language/apps/fixtures/capabilities.json --json
+{"status": "complete", "run_id": "worker-2", "result": {"$type": "Outcome<worker::WorkReceipt>", "tag": "Err", "values": ["E_MAILBOX_EMPTY"]}, "semantics": "primordial-general-1"}
+exit=0

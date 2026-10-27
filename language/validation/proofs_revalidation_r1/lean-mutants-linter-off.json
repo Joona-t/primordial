@@ -1,0 +1,27 @@
+{
+ "core_call_in_caller_env": {
+  "exit": 1,
+  "first_error": "/private/tmp/proofs_revalidation_r1/mutants_linter_off/core_call_in_caller_env/Core.lean:147:19: error: Application type mismatch: The argument",
+  "output": "/private/tmp/proofs_revalidation_r1/mutants_linter_off/core_call_in_caller_env/Core.lean:147:19: error: Application type mismatch: The argument\n  parameter_substitution hv\nhas type\n  EnvironmentTyped [fn.parameter] [v]\nbut is expected to have type\n  EnvironmentTyped [fn.parameter] env\nin the application\n  ih (parameter_substitution hv)\n'Primordial.substitution_environment' depends on axioms: [propext]\n'Primordial.parameter_substitution' depends on axioms: [propext]\n'Primordial.typed_evaluation_safety' depends on axioms: [propext, sorryAx]\n'Primordial.no_stuck' depends on axioms: [propext, sorryAx]\n'Primordial.result_preservation' depends on axioms: [propext, sorryAx]\n"
+ },
+ "auth_monitor_always_some": {
+  "exit": 1,
+  "first_error": "/private/tmp/proofs_revalidation_r1/mutants_linter_off/auth_monitor_always_some/Authority.lean:27:2: error: Tactic `split` failed: Could not split an `if` or `match` expression in the type",
+  "output": "/private/tmp/proofs_revalidation_r1/mutants_linter_off/auth_monitor_always_some/Authority.lean:27:2: error: Tactic `split` failed: Could not split an `if` or `match` expression in the type\n  some (effect, resource) = some token\nof `h`\n\nHint: Use `set_option trace.split.failure true` to display additional diagnostic information\n\ndeclared : List Effect\ngrants : Grants\neffect : Effect\nresource : Resource\ntoken : Effect \u00d7 Resource\nh : some (effect, resource) = some token\n\u22a2 effect \u2208 declared \u2227 Granted grants effect resource\n/private/tmp/proofs_revalidation_r1/mutants_linter_off/auth_monitor_always_some/Authority.lean:34:2: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal\n\nHint: Use `set_option trace.split.failure true` to display additional diagnostic information\n\ngrants : Grants\neffect : Effect\nresource : Resource\ndeclared : List Effect\nh : \u00acGranted grants effect resource\n\u22a2 some (effect, resource) = none\n'PrimordialAuthority.execution_requires_grant' depends on axioms: [sorryAx]\n'PrimordialAuthority.ungranted_cannot_execute' depends on axioms: [sorryAx]\n'PrimordialAuthority.delegation_nonwidening' does not depend on any axioms\n'PrimordialAuthority.repeated_delegation_nonwidening' does not depend on any axioms\n'PrimordialAuthority.descendant_execution_requires_root_grant' depends on axioms: [sorryAx]\n"
+ },
+ "auth_admitted_without_declaration": {
+  "exit": 0,
+  "first_error": "",
+  "output": "'PrimordialAuthority.execution_requires_grant' depends on axioms: [propext]\n'PrimordialAuthority.ungranted_cannot_execute' depends on axioms: [propext]\n'PrimordialAuthority.delegation_nonwidening' does not depend on any axioms\n'PrimordialAuthority.repeated_delegation_nonwidening' does not depend on any axioms\n'PrimordialAuthority.descendant_execution_requires_root_grant' depends on axioms: [propext]\n"
+ },
+ "core_var_stuck_as_value_linter_off": {
+  "exit": 0,
+  "first_error": "",
+  "output": "'Primordial.substitution_environment' depends on axioms: [propext]\n'Primordial.parameter_substitution' depends on axioms: [propext]\n'Primordial.typed_evaluation_safety' depends on axioms: [propext]\n'Primordial.no_stuck' depends on axioms: [propext]\n'Primordial.result_preservation' depends on axioms: [propext]\n"
+ },
+ "pristine_core_linter_off": {
+  "exit": 0,
+  "first_error": "",
+  "output": "'Primordial.substitution_environment' depends on axioms: [propext]\n'Primordial.parameter_substitution' depends on axioms: [propext]\n'Primordial.typed_evaluation_safety' depends on axioms: [propext]\n'Primordial.no_stuck' depends on axioms: [propext]\n'Primordial.result_preservation' depends on axioms: [propext]\n"
+ }
+}

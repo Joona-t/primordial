@@ -1,0 +1,23 @@
+samples.jsonl lines: 680
+by tag kind: Counter({'m': 520, 'verify': 82, 'w': 78})
+by who: Counter({'primordial': 329, 'rust': 329, 'reference': 22})
+not ok in samples.jsonl: [('ints-n100000', 'primordial', 'verify', 'output differs: observed {"status": "error", "code": "E_LIMIT"}'), ('lists-n100000', 'primordial', 'verify', 'output differs: observed {"status": "error", "code": "E_LIMIT"}'), ('text-n100000', 'primordial', 'verify', 'output differs: observed {"status": "error", "code": "E_LIMIT"}')]
+timed_out: 0 over_rss: 0
+exit codes: Counter({0: 665, 1: 15})
+ints-n1000         cpu ratio 2.518  report [2.461, 2.576]  independent-boot(seed99,4000) [2.464, 2.572]
+ints-n10000        cpu ratio 6.398  report [6.276, 6.518]  independent-boot(seed99,4000) [6.271, 6.518]
+ints-startup       cpu ratio 2.001  report [1.940, 2.060]  independent-boot(seed99,4000) [1.937, 2.059]
+lists-n1000        cpu ratio 3.516  report [3.458, 3.572]  independent-boot(seed99,4000) [3.465, 3.570]
+lists-n10000       cpu ratio 13.132  report [12.926, 13.331]  independent-boot(seed99,4000) [12.929, 13.326]
+lists-startup      cpu ratio 2.157  report [2.121, 2.190]  independent-boot(seed99,4000) [2.123, 2.188]
+text-n1000         cpu ratio 14.312  report [14.062, 14.560]  independent-boot(seed99,4000) [14.070, 14.582]
+text-n10000        cpu ratio 39.210  report [38.404, 40.239]  independent-boot(seed99,4000) [38.382, 40.224]
+text-startup       cpu ratio 2.423  report [2.347, 2.483]  independent-boot(seed99,4000) [2.358, 2.486]
+durable-n10        cpu ratio 1.179  report [1.155, 1.204]  independent-boot(seed99,4000) [1.153, 1.205]
+durable-n100       cpu ratio 1.972  report [1.951, 1.992]  independent-boot(seed99,4000) [1.951, 1.991]
+durable-n1000      cpu ratio 10.495  report [10.332, 10.636]  independent-boot(seed99,4000) [10.346, 10.635]
+durable-startup    cpu ratio 1.350  report [1.320, 1.379]  independent-boot(seed99,4000) [1.320, 1.381]
+compute geomean mine 8.6452 [8.5781, 8.7094] report 8.6452 [8.5781, 8.7094] cases=['ints-n1000', 'ints-n10000', 'lists-n1000', 'lists-n10000', 'text-n1000', 'text-n10000'] reproduced=True
+durable geomean mine 2.9007 [2.8733, 2.9302] report 2.9007 [2.8733, 2.9302] cases=['durable-n10', 'durable-n100', 'durable-n1000'] reproduced=True
+cases valid: 27 failed: ['ints-n100000', 'lists-n100000', 'text-n100000']
+PROBLEMS: none

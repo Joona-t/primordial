@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -111,6 +112,25 @@ class DiagnosticTests(unittest.TestCase):
         self.assertEqual(data['span']['start']['offset'], 2)
         self.assertEqual(lsp_diagnostic(error, source)['range']['start']['character'], 3)
         self.assertIsNone(Diagnostic('E_CAPABILITY', 'host').as_dict()['span'])
+
+    def test_every_code_the_python_package_raises_is_registered(self):
+        """design/editor/diagnostic-codes.json must list every code literal the implementation raises as a Diagnostic."""
+        registry_path = ROOT / 'language' / 'design' / 'editor' / 'diagnostic-codes.json'
+        registry = json.loads(registry_path.read_text(encoding='utf-8'))
+        self.assertEqual('primordial-diagnostic-1', registry['schema'])
+        codes = registry['codes']
+        self.assertEqual(sorted(codes), list(codes), 'registry is kept sorted so additions are reviewable')
+        self.assertTrue(all(isinstance(category, str) and category for category in codes.values()), 'every code names its category')
+        pattern = re.compile(r"""(?:Diagnostic|fail|error)\(\s*['"](E_[A-Z0-9_]+)['"]""")
+        raised = {}
+        for path in sorted((ROOT / 'language' / 'primordial').rglob('*.py')):
+            for code in pattern.findall(path.read_text(encoding='utf-8')):
+                raised.setdefault(code, path.relative_to(ROOT).as_posix())
+        self.assertTrue(raised, 'the scan must find emission sites')
+        for required in ('E_NATIVE_BUILD', 'E_NATIVE_RESOURCES', 'E_NATIVE_CHECKER', 'E_PACKAGE_INPUT', 'E_MIGRATION_BACKUP', 'E_LOCK_MISSING'):
+            self.assertIn(required, raised, required + ' is expected to be raised by the implementation')
+        unregistered = {code: where for code, where in raised.items() if code not in codes}
+        self.assertEqual({}, unregistered, 'raised but unregistered diagnostic codes')
 
     def test_cli_codes_spans_and_runtime(self):
         fixtures = [('"🌋" + 1', 'E_TYPE'), ('missing', 'E_UNBOUND'), ('1 / 0', 'E_DIV_ZERO'), ('9223372036854775807 + 1', 'E_OVERFLOW')]

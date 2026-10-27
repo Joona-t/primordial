@@ -1,0 +1,7324 @@
+[
+ {
+  "name": "indexer/fixture/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "doc-a",
+         "text": "green \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "doc-c",
+         "text": "green red"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "doc-a",
+          "doc-c"
+         ],
+         "term": "green"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "doc-a"
+         ],
+         "term": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "doc-c"
+         ],
+         "term": "red"
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "doc-a",
+          "doc-c"
+         ],
+         "term": "green"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [],
+         "term": "blue"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "doc-a"
+         ],
+         "term": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "doc-c"
+         ],
+         "term": "red"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "doc-a",
+         "text": "green \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "doc-c",
+         "text": "green red"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "green",
+         "documents": [
+          "doc-a",
+          "doc-c"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "doc-a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "doc-c"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "green",
+         "documents": [
+          "doc-a",
+          "doc-c"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "blue",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "doc-a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "doc-c"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/fixture/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "doc-a",
+         "text": "green \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "doc-c",
+         "text": "green red"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "green",
+         "documents": [
+          "doc-a",
+          "doc-c"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "doc-a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "doc-c"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "green",
+         "documents": [
+          "doc-a",
+          "doc-c"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "blue",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "doc-a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "doc-c"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "doc-a",
+         "text": "green \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "doc-c",
+         "text": "green red"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "green",
+         "documents": [
+          "doc-a",
+          "doc-c"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "doc-a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "doc-c"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "green",
+         "documents": [
+          "doc-a",
+          "doc-c"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "blue",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "doc-a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "doc-c"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/unicode_separators/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b1",
+         "text": "ONLY"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b2",
+         "text": "x\u00a0y x y"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b4",
+         "text": "caf\u00e9 \ud83d\udf02 caf\u00e9"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "\u03b1"
+         ],
+         "term": "ONLY"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "\u03b2"
+         ],
+         "term": "x\u00a0y"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "\u03b2"
+         ],
+         "term": "x"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "\u03b2"
+         ],
+         "term": "y"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "\u03b4"
+         ],
+         "term": "caf\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "\u03b4"
+         ],
+         "term": "\ud83d\udf02"
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "\u03b4"
+         ],
+         "term": "caf\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [],
+         "term": "\u00fcber"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "\u03b2"
+         ],
+         "term": "x\u00a0y"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "\u03b2"
+         ],
+         "term": "x"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [],
+         "term": ""
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "\u03b1"
+         ],
+         "term": "ONLY"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "\u03b4"
+         ],
+         "term": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [],
+         "term": "na\u00efve"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b1",
+         "text": "ONLY"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b2",
+         "text": "x\u00a0y x y"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b4",
+         "text": "caf\u00e9 \ud83d\udf02 caf\u00e9"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "ONLY",
+         "documents": [
+          "\u03b1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "x\u00a0y",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "x",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "y",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "caf\u00e9",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "caf\u00e9",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\u00fcber",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "x\u00a0y",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "x",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "ONLY",
+         "documents": [
+          "\u03b1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "na\u00efve",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/unicode_separators/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b1",
+         "text": "ONLY"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b2",
+         "text": "x\u00a0y x y"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b4",
+         "text": "caf\u00e9 \ud83d\udf02 caf\u00e9"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "ONLY",
+         "documents": [
+          "\u03b1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "x\u00a0y",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "x",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "y",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "caf\u00e9",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "caf\u00e9",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\u00fcber",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "x\u00a0y",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "x",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "ONLY",
+         "documents": [
+          "\u03b1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "na\u00efve",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b1",
+         "text": "ONLY"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b2",
+         "text": "x\u00a0y x y"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "\u03b4",
+         "text": "caf\u00e9 \ud83d\udf02 caf\u00e9"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "ONLY",
+         "documents": [
+          "\u03b1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "x\u00a0y",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "x",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "y",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "caf\u00e9",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "caf\u00e9",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\u00fcber",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "x\u00a0y",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "x",
+         "documents": [
+          "\u03b2"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "ONLY",
+         "documents": [
+          "\u03b1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "\u03b4"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "na\u00efve",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/empty/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [],
+      "postings": [],
+      "queries": []
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [],
+      "postings": [],
+      "queries": []
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/empty/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [],
+      "postings": [],
+      "queries": []
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [],
+      "postings": [],
+      "queries": []
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/empty_query_terms/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [],
+      "postings": [],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [],
+         "term": ""
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [],
+         "term": " "
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [],
+      "postings": [],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": " ",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/empty_query_terms/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [],
+      "postings": [],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": " ",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [],
+      "postings": [],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": " ",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/delete_then_reinsert/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "a",
+         "text": "z"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "c",
+         "text": "q"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "a"
+         ],
+         "term": "z"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "c"
+         ],
+         "term": "q"
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "c"
+         ],
+         "term": "q"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "a"
+         ],
+         "term": "z"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [],
+         "term": "p"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [],
+         "term": "r"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "a",
+         "text": "z"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "c",
+         "text": "q"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "z",
+         "documents": [
+          "a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "q",
+         "documents": [
+          "c"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "q",
+         "documents": [
+          "c"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "z",
+         "documents": [
+          "a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "p",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "r",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/delete_then_reinsert/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "a",
+         "text": "z"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "c",
+         "text": "q"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "z",
+         "documents": [
+          "a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "q",
+         "documents": [
+          "c"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "q",
+         "documents": [
+          "c"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "z",
+         "documents": [
+          "a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "p",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "r",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "a",
+         "text": "z"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "c",
+         "text": "q"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "z",
+         "documents": [
+          "a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "q",
+         "documents": [
+          "c"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "q",
+         "documents": [
+          "c"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "z",
+         "documents": [
+          "a"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "p",
+         "documents": []
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "r",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/delete_missing_after_valid_edit/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "missing document id"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "missing document id"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/delete_missing_after_valid_edit/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "missing document id"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "missing document id"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/delete_empty_id/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "empty document id"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "empty document id"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/delete_empty_id/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "empty document id"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "empty document id"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/upsert_empty_id/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "empty document id"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "empty document id"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/upsert_empty_id/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "empty document id"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "empty document id"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/duplicate_ids/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "document ids must be nonempty and unique"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "document ids must be nonempty and unique"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/duplicate_ids/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "document ids must be nonempty and unique"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "document ids must be nonempty and unique"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/empty_initial_id/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "document ids must be nonempty and unique"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "document ids must be nonempty and unique"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/empty_initial_id/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "document ids must be nonempty and unique"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Err",
+   "values": [
+    "document ids must be nonempty and unique"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/case_sensitive_punct/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "1",
+         "text": "Red red RED red. red,"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "Red"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "red"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "RED"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "red."
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "red,"
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "red"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "Red"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "red."
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "red,"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "1"
+         ],
+         "term": "RED"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "1",
+         "text": "Red red RED red. red,"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "Red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "RED",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red.",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red,",
+         "documents": [
+          "1"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "Red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red.",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red,",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "RED",
+         "documents": [
+          "1"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/case_sensitive_punct/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "1",
+         "text": "Red red RED red. red,"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "Red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "RED",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red.",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red,",
+         "documents": [
+          "1"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "Red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red.",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red,",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "RED",
+         "documents": [
+          "1"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "1",
+         "text": "Red red RED red. red,"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "Red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "RED",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red.",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "red,",
+         "documents": [
+          "1"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "Red",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red.",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "red,",
+         "documents": [
+          "1"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "RED",
+         "documents": [
+          "1"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/seeded_70_docs/native",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d00",
+         "text": "c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d01",
+         "text": "b b \ud83d\udf02 b \u00e9 a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d02",
+         "text": "a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d04",
+         "text": "\u00e9 \u00e9 \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d05",
+         "text": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d06",
+         "text": "xx xx b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d07",
+         "text": "\u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d08",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d09",
+         "text": "a\u00a0b c \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d10",
+         "text": "c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d11",
+         "text": "c a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d12",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d13",
+         "text": "a\u00a0b a xx b c c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d14",
+         "text": "xx \ud83d\udf02 xx b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d15",
+         "text": "a c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d16",
+         "text": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d18",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d19",
+         "text": "\ud83d\udf02 \ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d20",
+         "text": "xx \u00e9 xx a\u00a0b c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d21",
+         "text": "c \u00e9 xx c \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d22",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d23",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d24",
+         "text": "a\u00a0b c c a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d25",
+         "text": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d26",
+         "text": "a \ud83d\udf02 xx \ud83d\udf02 \ud83d\udf02 a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d27",
+         "text": "a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d28",
+         "text": "b a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d29",
+         "text": "b b c \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d30",
+         "text": "\ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d31",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d32",
+         "text": "a\u00a0b xx a a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d33",
+         "text": "c a\u00a0b \ud83d\udf02 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d34",
+         "text": "\u00e9 xx \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d35",
+         "text": "c xx a \u00e9 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d36",
+         "text": "\u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d37",
+         "text": "\ud83d\udf02 \ud83d\udf02 a a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d38",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d39",
+         "text": "b \ud83d\udf02 \u00e9 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d40",
+         "text": "a \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d41",
+         "text": "a xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d42",
+         "text": "c b b a \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d43",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d44",
+         "text": "\ud83d\udf02 a\u00a0b \u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d45",
+         "text": "xx xx c b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d46",
+         "text": "xx \u00e9 c a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d47",
+         "text": "b \ud83d\udf02 a a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d48",
+         "text": "b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d49",
+         "text": "\ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d50",
+         "text": "b b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d51",
+         "text": "a b a\u00a0b c xx c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d52",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d53",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d54",
+         "text": "\u00e9 \ud83d\udf02 \ud83d\udf02 a b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d55",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d56",
+         "text": "xx xx a\u00a0b c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d57",
+         "text": "a a c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d58",
+         "text": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d59",
+         "text": "c b b b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d60",
+         "text": "\u00e9 b c a\u00a0b a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d61",
+         "text": "c \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d62",
+         "text": "b \u00e9 b b \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d63",
+         "text": "b b b \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d64",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d65",
+         "text": "a a\u00a0b \u00e9 xx \u00e9 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d66",
+         "text": "a a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d67",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d68",
+         "text": "c b a\u00a0b a xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d71",
+         "text": "xx"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "d00",
+          "d09",
+          "d10",
+          "d11",
+          "d13",
+          "d15",
+          "d20",
+          "d21",
+          "d24",
+          "d29",
+          "d33",
+          "d35",
+          "d39",
+          "d42",
+          "d45",
+          "d46",
+          "d51",
+          "d56",
+          "d57",
+          "d59",
+          "d60",
+          "d61",
+          "d68"
+         ],
+         "term": "c"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "d01",
+          "d06",
+          "d08",
+          "d13",
+          "d14",
+          "d21",
+          "d28",
+          "d29",
+          "d39",
+          "d40",
+          "d42",
+          "d43",
+          "d45",
+          "d47",
+          "d48",
+          "d50",
+          "d51",
+          "d54",
+          "d59",
+          "d60",
+          "d62",
+          "d63",
+          "d64",
+          "d68"
+         ],
+         "term": "b"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "d01",
+          "d04",
+          "d14",
+          "d16",
+          "d19",
+          "d21",
+          "d25",
+          "d26",
+          "d28",
+          "d29",
+          "d30",
+          "d32",
+          "d33",
+          "d37",
+          "d39",
+          "d40",
+          "d42",
+          "d44",
+          "d47",
+          "d49",
+          "d50",
+          "d54",
+          "d61"
+         ],
+         "term": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "d01",
+          "d04",
+          "d07",
+          "d09",
+          "d20",
+          "d21",
+          "d23",
+          "d31",
+          "d34",
+          "d35",
+          "d36",
+          "d39",
+          "d44",
+          "d46",
+          "d53",
+          "d54",
+          "d60",
+          "d62",
+          "d63",
+          "d65"
+         ],
+         "term": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "d01",
+          "d02",
+          "d11",
+          "d13",
+          "d15",
+          "d26",
+          "d27",
+          "d32",
+          "d35",
+          "d37",
+          "d40",
+          "d41",
+          "d42",
+          "d47",
+          "d51",
+          "d54",
+          "d57",
+          "d60",
+          "d65",
+          "d66",
+          "d68"
+         ],
+         "term": "a"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "d05",
+          "d07",
+          "d09",
+          "d13",
+          "d20",
+          "d24",
+          "d28",
+          "d32",
+          "d33",
+          "d36",
+          "d44",
+          "d46",
+          "d47",
+          "d51",
+          "d56",
+          "d58",
+          "d60",
+          "d65",
+          "d68"
+         ],
+         "term": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "documents": [
+          "d06",
+          "d13",
+          "d14",
+          "d19",
+          "d20",
+          "d21",
+          "d26",
+          "d30",
+          "d32",
+          "d34",
+          "d35",
+          "d41",
+          "d45",
+          "d46",
+          "d48",
+          "d49",
+          "d51",
+          "d54",
+          "d56",
+          "d65",
+          "d68",
+          "d71"
+         ],
+         "term": "xx"
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "d01",
+          "d02",
+          "d11",
+          "d13",
+          "d15",
+          "d26",
+          "d27",
+          "d32",
+          "d35",
+          "d37",
+          "d40",
+          "d41",
+          "d42",
+          "d47",
+          "d51",
+          "d54",
+          "d57",
+          "d60",
+          "d65",
+          "d66",
+          "d68"
+         ],
+         "term": "a"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "d01",
+          "d06",
+          "d08",
+          "d13",
+          "d14",
+          "d21",
+          "d28",
+          "d29",
+          "d39",
+          "d40",
+          "d42",
+          "d43",
+          "d45",
+          "d47",
+          "d48",
+          "d50",
+          "d51",
+          "d54",
+          "d59",
+          "d60",
+          "d62",
+          "d63",
+          "d64",
+          "d68"
+         ],
+         "term": "b"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "d00",
+          "d09",
+          "d10",
+          "d11",
+          "d13",
+          "d15",
+          "d20",
+          "d21",
+          "d24",
+          "d29",
+          "d33",
+          "d35",
+          "d39",
+          "d42",
+          "d45",
+          "d46",
+          "d51",
+          "d56",
+          "d57",
+          "d59",
+          "d60",
+          "d61",
+          "d68"
+         ],
+         "term": "c"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "d01",
+          "d04",
+          "d07",
+          "d09",
+          "d20",
+          "d21",
+          "d23",
+          "d31",
+          "d34",
+          "d35",
+          "d36",
+          "d39",
+          "d44",
+          "d46",
+          "d53",
+          "d54",
+          "d60",
+          "d62",
+          "d63",
+          "d65"
+         ],
+         "term": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "d01",
+          "d04",
+          "d14",
+          "d16",
+          "d19",
+          "d21",
+          "d25",
+          "d26",
+          "d28",
+          "d29",
+          "d30",
+          "d32",
+          "d33",
+          "d37",
+          "d39",
+          "d40",
+          "d42",
+          "d44",
+          "d47",
+          "d49",
+          "d50",
+          "d54",
+          "d61"
+         ],
+         "term": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "d06",
+          "d13",
+          "d14",
+          "d19",
+          "d20",
+          "d21",
+          "d26",
+          "d30",
+          "d32",
+          "d34",
+          "d35",
+          "d41",
+          "d45",
+          "d46",
+          "d48",
+          "d49",
+          "d51",
+          "d54",
+          "d56",
+          "d65",
+          "d68",
+          "d71"
+         ],
+         "term": "xx"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [
+          "d05",
+          "d07",
+          "d09",
+          "d13",
+          "d20",
+          "d24",
+          "d28",
+          "d32",
+          "d33",
+          "d36",
+          "d44",
+          "d46",
+          "d47",
+          "d51",
+          "d56",
+          "d58",
+          "d60",
+          "d65",
+          "d68"
+         ],
+         "term": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "documents": [],
+         "term": "missing"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d00",
+         "text": "c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d01",
+         "text": "b b \ud83d\udf02 b \u00e9 a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d02",
+         "text": "a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d04",
+         "text": "\u00e9 \u00e9 \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d05",
+         "text": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d06",
+         "text": "xx xx b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d07",
+         "text": "\u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d08",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d09",
+         "text": "a\u00a0b c \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d10",
+         "text": "c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d11",
+         "text": "c a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d12",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d13",
+         "text": "a\u00a0b a xx b c c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d14",
+         "text": "xx \ud83d\udf02 xx b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d15",
+         "text": "a c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d16",
+         "text": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d18",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d19",
+         "text": "\ud83d\udf02 \ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d20",
+         "text": "xx \u00e9 xx a\u00a0b c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d21",
+         "text": "c \u00e9 xx c \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d22",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d23",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d24",
+         "text": "a\u00a0b c c a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d25",
+         "text": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d26",
+         "text": "a \ud83d\udf02 xx \ud83d\udf02 \ud83d\udf02 a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d27",
+         "text": "a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d28",
+         "text": "b a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d29",
+         "text": "b b c \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d30",
+         "text": "\ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d31",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d32",
+         "text": "a\u00a0b xx a a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d33",
+         "text": "c a\u00a0b \ud83d\udf02 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d34",
+         "text": "\u00e9 xx \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d35",
+         "text": "c xx a \u00e9 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d36",
+         "text": "\u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d37",
+         "text": "\ud83d\udf02 \ud83d\udf02 a a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d38",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d39",
+         "text": "b \ud83d\udf02 \u00e9 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d40",
+         "text": "a \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d41",
+         "text": "a xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d42",
+         "text": "c b b a \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d43",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d44",
+         "text": "\ud83d\udf02 a\u00a0b \u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d45",
+         "text": "xx xx c b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d46",
+         "text": "xx \u00e9 c a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d47",
+         "text": "b \ud83d\udf02 a a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d48",
+         "text": "b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d49",
+         "text": "\ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d50",
+         "text": "b b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d51",
+         "text": "a b a\u00a0b c xx c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d52",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d53",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d54",
+         "text": "\u00e9 \ud83d\udf02 \ud83d\udf02 a b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d55",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d56",
+         "text": "xx xx a\u00a0b c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d57",
+         "text": "a a c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d58",
+         "text": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d59",
+         "text": "c b b b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d60",
+         "text": "\u00e9 b c a\u00a0b a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d61",
+         "text": "c \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d62",
+         "text": "b \u00e9 b b \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d63",
+         "text": "b b b \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d64",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d65",
+         "text": "a a\u00a0b \u00e9 xx \u00e9 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d66",
+         "text": "a a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d67",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d68",
+         "text": "c b a\u00a0b a xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d71",
+         "text": "xx"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "c",
+         "documents": [
+          "d00",
+          "d09",
+          "d10",
+          "d11",
+          "d13",
+          "d15",
+          "d20",
+          "d21",
+          "d24",
+          "d29",
+          "d33",
+          "d35",
+          "d39",
+          "d42",
+          "d45",
+          "d46",
+          "d51",
+          "d56",
+          "d57",
+          "d59",
+          "d60",
+          "d61",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "b",
+         "documents": [
+          "d01",
+          "d06",
+          "d08",
+          "d13",
+          "d14",
+          "d21",
+          "d28",
+          "d29",
+          "d39",
+          "d40",
+          "d42",
+          "d43",
+          "d45",
+          "d47",
+          "d48",
+          "d50",
+          "d51",
+          "d54",
+          "d59",
+          "d60",
+          "d62",
+          "d63",
+          "d64",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "d01",
+          "d04",
+          "d14",
+          "d16",
+          "d19",
+          "d21",
+          "d25",
+          "d26",
+          "d28",
+          "d29",
+          "d30",
+          "d32",
+          "d33",
+          "d37",
+          "d39",
+          "d40",
+          "d42",
+          "d44",
+          "d47",
+          "d49",
+          "d50",
+          "d54",
+          "d61"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\u00e9",
+         "documents": [
+          "d01",
+          "d04",
+          "d07",
+          "d09",
+          "d20",
+          "d21",
+          "d23",
+          "d31",
+          "d34",
+          "d35",
+          "d36",
+          "d39",
+          "d44",
+          "d46",
+          "d53",
+          "d54",
+          "d60",
+          "d62",
+          "d63",
+          "d65"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "a",
+         "documents": [
+          "d01",
+          "d02",
+          "d11",
+          "d13",
+          "d15",
+          "d26",
+          "d27",
+          "d32",
+          "d35",
+          "d37",
+          "d40",
+          "d41",
+          "d42",
+          "d47",
+          "d51",
+          "d54",
+          "d57",
+          "d60",
+          "d65",
+          "d66",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "a\u00a0b",
+         "documents": [
+          "d05",
+          "d07",
+          "d09",
+          "d13",
+          "d20",
+          "d24",
+          "d28",
+          "d32",
+          "d33",
+          "d36",
+          "d44",
+          "d46",
+          "d47",
+          "d51",
+          "d56",
+          "d58",
+          "d60",
+          "d65",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "xx",
+         "documents": [
+          "d06",
+          "d13",
+          "d14",
+          "d19",
+          "d20",
+          "d21",
+          "d26",
+          "d30",
+          "d32",
+          "d34",
+          "d35",
+          "d41",
+          "d45",
+          "d46",
+          "d48",
+          "d49",
+          "d51",
+          "d54",
+          "d56",
+          "d65",
+          "d68",
+          "d71"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "a",
+         "documents": [
+          "d01",
+          "d02",
+          "d11",
+          "d13",
+          "d15",
+          "d26",
+          "d27",
+          "d32",
+          "d35",
+          "d37",
+          "d40",
+          "d41",
+          "d42",
+          "d47",
+          "d51",
+          "d54",
+          "d57",
+          "d60",
+          "d65",
+          "d66",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "b",
+         "documents": [
+          "d01",
+          "d06",
+          "d08",
+          "d13",
+          "d14",
+          "d21",
+          "d28",
+          "d29",
+          "d39",
+          "d40",
+          "d42",
+          "d43",
+          "d45",
+          "d47",
+          "d48",
+          "d50",
+          "d51",
+          "d54",
+          "d59",
+          "d60",
+          "d62",
+          "d63",
+          "d64",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "c",
+         "documents": [
+          "d00",
+          "d09",
+          "d10",
+          "d11",
+          "d13",
+          "d15",
+          "d20",
+          "d21",
+          "d24",
+          "d29",
+          "d33",
+          "d35",
+          "d39",
+          "d42",
+          "d45",
+          "d46",
+          "d51",
+          "d56",
+          "d57",
+          "d59",
+          "d60",
+          "d61",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\u00e9",
+         "documents": [
+          "d01",
+          "d04",
+          "d07",
+          "d09",
+          "d20",
+          "d21",
+          "d23",
+          "d31",
+          "d34",
+          "d35",
+          "d36",
+          "d39",
+          "d44",
+          "d46",
+          "d53",
+          "d54",
+          "d60",
+          "d62",
+          "d63",
+          "d65"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "d01",
+          "d04",
+          "d14",
+          "d16",
+          "d19",
+          "d21",
+          "d25",
+          "d26",
+          "d28",
+          "d29",
+          "d30",
+          "d32",
+          "d33",
+          "d37",
+          "d39",
+          "d40",
+          "d42",
+          "d44",
+          "d47",
+          "d49",
+          "d50",
+          "d54",
+          "d61"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "xx",
+         "documents": [
+          "d06",
+          "d13",
+          "d14",
+          "d19",
+          "d20",
+          "d21",
+          "d26",
+          "d30",
+          "d32",
+          "d34",
+          "d35",
+          "d41",
+          "d45",
+          "d46",
+          "d48",
+          "d49",
+          "d51",
+          "d54",
+          "d56",
+          "d65",
+          "d68",
+          "d71"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "a\u00a0b",
+         "documents": [
+          "d05",
+          "d07",
+          "d09",
+          "d13",
+          "d20",
+          "d24",
+          "d28",
+          "d32",
+          "d33",
+          "d36",
+          "d44",
+          "d46",
+          "d47",
+          "d51",
+          "d56",
+          "d58",
+          "d60",
+          "d65",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "missing",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/seeded_70_docs/reference",
+  "actual": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d00",
+         "text": "c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d01",
+         "text": "b b \ud83d\udf02 b \u00e9 a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d02",
+         "text": "a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d04",
+         "text": "\u00e9 \u00e9 \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d05",
+         "text": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d06",
+         "text": "xx xx b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d07",
+         "text": "\u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d08",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d09",
+         "text": "a\u00a0b c \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d10",
+         "text": "c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d11",
+         "text": "c a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d12",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d13",
+         "text": "a\u00a0b a xx b c c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d14",
+         "text": "xx \ud83d\udf02 xx b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d15",
+         "text": "a c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d16",
+         "text": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d18",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d19",
+         "text": "\ud83d\udf02 \ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d20",
+         "text": "xx \u00e9 xx a\u00a0b c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d21",
+         "text": "c \u00e9 xx c \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d22",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d23",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d24",
+         "text": "a\u00a0b c c a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d25",
+         "text": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d26",
+         "text": "a \ud83d\udf02 xx \ud83d\udf02 \ud83d\udf02 a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d27",
+         "text": "a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d28",
+         "text": "b a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d29",
+         "text": "b b c \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d30",
+         "text": "\ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d31",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d32",
+         "text": "a\u00a0b xx a a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d33",
+         "text": "c a\u00a0b \ud83d\udf02 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d34",
+         "text": "\u00e9 xx \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d35",
+         "text": "c xx a \u00e9 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d36",
+         "text": "\u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d37",
+         "text": "\ud83d\udf02 \ud83d\udf02 a a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d38",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d39",
+         "text": "b \ud83d\udf02 \u00e9 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d40",
+         "text": "a \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d41",
+         "text": "a xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d42",
+         "text": "c b b a \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d43",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d44",
+         "text": "\ud83d\udf02 a\u00a0b \u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d45",
+         "text": "xx xx c b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d46",
+         "text": "xx \u00e9 c a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d47",
+         "text": "b \ud83d\udf02 a a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d48",
+         "text": "b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d49",
+         "text": "\ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d50",
+         "text": "b b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d51",
+         "text": "a b a\u00a0b c xx c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d52",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d53",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d54",
+         "text": "\u00e9 \ud83d\udf02 \ud83d\udf02 a b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d55",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d56",
+         "text": "xx xx a\u00a0b c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d57",
+         "text": "a a c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d58",
+         "text": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d59",
+         "text": "c b b b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d60",
+         "text": "\u00e9 b c a\u00a0b a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d61",
+         "text": "c \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d62",
+         "text": "b \u00e9 b b \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d63",
+         "text": "b b b \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d64",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d65",
+         "text": "a a\u00a0b \u00e9 xx \u00e9 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d66",
+         "text": "a a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d67",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d68",
+         "text": "c b a\u00a0b a xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d71",
+         "text": "xx"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "c",
+         "documents": [
+          "d00",
+          "d09",
+          "d10",
+          "d11",
+          "d13",
+          "d15",
+          "d20",
+          "d21",
+          "d24",
+          "d29",
+          "d33",
+          "d35",
+          "d39",
+          "d42",
+          "d45",
+          "d46",
+          "d51",
+          "d56",
+          "d57",
+          "d59",
+          "d60",
+          "d61",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "b",
+         "documents": [
+          "d01",
+          "d06",
+          "d08",
+          "d13",
+          "d14",
+          "d21",
+          "d28",
+          "d29",
+          "d39",
+          "d40",
+          "d42",
+          "d43",
+          "d45",
+          "d47",
+          "d48",
+          "d50",
+          "d51",
+          "d54",
+          "d59",
+          "d60",
+          "d62",
+          "d63",
+          "d64",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "d01",
+          "d04",
+          "d14",
+          "d16",
+          "d19",
+          "d21",
+          "d25",
+          "d26",
+          "d28",
+          "d29",
+          "d30",
+          "d32",
+          "d33",
+          "d37",
+          "d39",
+          "d40",
+          "d42",
+          "d44",
+          "d47",
+          "d49",
+          "d50",
+          "d54",
+          "d61"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\u00e9",
+         "documents": [
+          "d01",
+          "d04",
+          "d07",
+          "d09",
+          "d20",
+          "d21",
+          "d23",
+          "d31",
+          "d34",
+          "d35",
+          "d36",
+          "d39",
+          "d44",
+          "d46",
+          "d53",
+          "d54",
+          "d60",
+          "d62",
+          "d63",
+          "d65"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "a",
+         "documents": [
+          "d01",
+          "d02",
+          "d11",
+          "d13",
+          "d15",
+          "d26",
+          "d27",
+          "d32",
+          "d35",
+          "d37",
+          "d40",
+          "d41",
+          "d42",
+          "d47",
+          "d51",
+          "d54",
+          "d57",
+          "d60",
+          "d65",
+          "d66",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "a\u00a0b",
+         "documents": [
+          "d05",
+          "d07",
+          "d09",
+          "d13",
+          "d20",
+          "d24",
+          "d28",
+          "d32",
+          "d33",
+          "d36",
+          "d44",
+          "d46",
+          "d47",
+          "d51",
+          "d56",
+          "d58",
+          "d60",
+          "d65",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "xx",
+         "documents": [
+          "d06",
+          "d13",
+          "d14",
+          "d19",
+          "d20",
+          "d21",
+          "d26",
+          "d30",
+          "d32",
+          "d34",
+          "d35",
+          "d41",
+          "d45",
+          "d46",
+          "d48",
+          "d49",
+          "d51",
+          "d54",
+          "d56",
+          "d65",
+          "d68",
+          "d71"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "a",
+         "documents": [
+          "d01",
+          "d02",
+          "d11",
+          "d13",
+          "d15",
+          "d26",
+          "d27",
+          "d32",
+          "d35",
+          "d37",
+          "d40",
+          "d41",
+          "d42",
+          "d47",
+          "d51",
+          "d54",
+          "d57",
+          "d60",
+          "d65",
+          "d66",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "b",
+         "documents": [
+          "d01",
+          "d06",
+          "d08",
+          "d13",
+          "d14",
+          "d21",
+          "d28",
+          "d29",
+          "d39",
+          "d40",
+          "d42",
+          "d43",
+          "d45",
+          "d47",
+          "d48",
+          "d50",
+          "d51",
+          "d54",
+          "d59",
+          "d60",
+          "d62",
+          "d63",
+          "d64",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "c",
+         "documents": [
+          "d00",
+          "d09",
+          "d10",
+          "d11",
+          "d13",
+          "d15",
+          "d20",
+          "d21",
+          "d24",
+          "d29",
+          "d33",
+          "d35",
+          "d39",
+          "d42",
+          "d45",
+          "d46",
+          "d51",
+          "d56",
+          "d57",
+          "d59",
+          "d60",
+          "d61",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\u00e9",
+         "documents": [
+          "d01",
+          "d04",
+          "d07",
+          "d09",
+          "d20",
+          "d21",
+          "d23",
+          "d31",
+          "d34",
+          "d35",
+          "d36",
+          "d39",
+          "d44",
+          "d46",
+          "d53",
+          "d54",
+          "d60",
+          "d62",
+          "d63",
+          "d65"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "d01",
+          "d04",
+          "d14",
+          "d16",
+          "d19",
+          "d21",
+          "d25",
+          "d26",
+          "d28",
+          "d29",
+          "d30",
+          "d32",
+          "d33",
+          "d37",
+          "d39",
+          "d40",
+          "d42",
+          "d44",
+          "d47",
+          "d49",
+          "d50",
+          "d54",
+          "d61"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "xx",
+         "documents": [
+          "d06",
+          "d13",
+          "d14",
+          "d19",
+          "d20",
+          "d21",
+          "d26",
+          "d30",
+          "d32",
+          "d34",
+          "d35",
+          "d41",
+          "d45",
+          "d46",
+          "d48",
+          "d49",
+          "d51",
+          "d54",
+          "d56",
+          "d65",
+          "d68",
+          "d71"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "a\u00a0b",
+         "documents": [
+          "d05",
+          "d07",
+          "d09",
+          "d13",
+          "d20",
+          "d24",
+          "d28",
+          "d32",
+          "d33",
+          "d36",
+          "d44",
+          "d46",
+          "d47",
+          "d51",
+          "d56",
+          "d58",
+          "d60",
+          "d65",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "missing",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<indexer::Index>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "indexer::Index",
+     "fields": {
+      "documents": [
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d00",
+         "text": "c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d01",
+         "text": "b b \ud83d\udf02 b \u00e9 a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d02",
+         "text": "a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d04",
+         "text": "\u00e9 \u00e9 \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d05",
+         "text": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d06",
+         "text": "xx xx b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d07",
+         "text": "\u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d08",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d09",
+         "text": "a\u00a0b c \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d10",
+         "text": "c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d11",
+         "text": "c a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d12",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d13",
+         "text": "a\u00a0b a xx b c c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d14",
+         "text": "xx \ud83d\udf02 xx b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d15",
+         "text": "a c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d16",
+         "text": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d18",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d19",
+         "text": "\ud83d\udf02 \ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d20",
+         "text": "xx \u00e9 xx a\u00a0b c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d21",
+         "text": "c \u00e9 xx c \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d22",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d23",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d24",
+         "text": "a\u00a0b c c a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d25",
+         "text": "\ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d26",
+         "text": "a \ud83d\udf02 xx \ud83d\udf02 \ud83d\udf02 a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d27",
+         "text": "a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d28",
+         "text": "b a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d29",
+         "text": "b b c \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d30",
+         "text": "\ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d31",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d32",
+         "text": "a\u00a0b xx a a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d33",
+         "text": "c a\u00a0b \ud83d\udf02 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d34",
+         "text": "\u00e9 xx \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d35",
+         "text": "c xx a \u00e9 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d36",
+         "text": "\u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d37",
+         "text": "\ud83d\udf02 \ud83d\udf02 a a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d38",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d39",
+         "text": "b \ud83d\udf02 \u00e9 c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d40",
+         "text": "a \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d41",
+         "text": "a xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d42",
+         "text": "c b b a \ud83d\udf02 b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d43",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d44",
+         "text": "\ud83d\udf02 a\u00a0b \u00e9 a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d45",
+         "text": "xx xx c b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d46",
+         "text": "xx \u00e9 c a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d47",
+         "text": "b \ud83d\udf02 a a\u00a0b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d48",
+         "text": "b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d49",
+         "text": "\ud83d\udf02 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d50",
+         "text": "b b \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d51",
+         "text": "a b a\u00a0b c xx c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d52",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d53",
+         "text": "\u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d54",
+         "text": "\u00e9 \ud83d\udf02 \ud83d\udf02 a b xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d55",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d56",
+         "text": "xx xx a\u00a0b c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d57",
+         "text": "a a c"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d58",
+         "text": "a\u00a0b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d59",
+         "text": "c b b b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d60",
+         "text": "\u00e9 b c a\u00a0b a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d61",
+         "text": "c \ud83d\udf02"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d62",
+         "text": "b \u00e9 b b \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d63",
+         "text": "b b b \u00e9"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d64",
+         "text": "b"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d65",
+         "text": "a a\u00a0b \u00e9 xx \u00e9 xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d66",
+         "text": "a a"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d67",
+         "text": ""
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d68",
+         "text": "c b a\u00a0b a xx"
+        }
+       },
+       {
+        "$type": "indexer::Document",
+        "fields": {
+         "id": "d71",
+         "text": "xx"
+        }
+       }
+      ],
+      "postings": [
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "c",
+         "documents": [
+          "d00",
+          "d09",
+          "d10",
+          "d11",
+          "d13",
+          "d15",
+          "d20",
+          "d21",
+          "d24",
+          "d29",
+          "d33",
+          "d35",
+          "d39",
+          "d42",
+          "d45",
+          "d46",
+          "d51",
+          "d56",
+          "d57",
+          "d59",
+          "d60",
+          "d61",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "b",
+         "documents": [
+          "d01",
+          "d06",
+          "d08",
+          "d13",
+          "d14",
+          "d21",
+          "d28",
+          "d29",
+          "d39",
+          "d40",
+          "d42",
+          "d43",
+          "d45",
+          "d47",
+          "d48",
+          "d50",
+          "d51",
+          "d54",
+          "d59",
+          "d60",
+          "d62",
+          "d63",
+          "d64",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "d01",
+          "d04",
+          "d14",
+          "d16",
+          "d19",
+          "d21",
+          "d25",
+          "d26",
+          "d28",
+          "d29",
+          "d30",
+          "d32",
+          "d33",
+          "d37",
+          "d39",
+          "d40",
+          "d42",
+          "d44",
+          "d47",
+          "d49",
+          "d50",
+          "d54",
+          "d61"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "\u00e9",
+         "documents": [
+          "d01",
+          "d04",
+          "d07",
+          "d09",
+          "d20",
+          "d21",
+          "d23",
+          "d31",
+          "d34",
+          "d35",
+          "d36",
+          "d39",
+          "d44",
+          "d46",
+          "d53",
+          "d54",
+          "d60",
+          "d62",
+          "d63",
+          "d65"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "a",
+         "documents": [
+          "d01",
+          "d02",
+          "d11",
+          "d13",
+          "d15",
+          "d26",
+          "d27",
+          "d32",
+          "d35",
+          "d37",
+          "d40",
+          "d41",
+          "d42",
+          "d47",
+          "d51",
+          "d54",
+          "d57",
+          "d60",
+          "d65",
+          "d66",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "a\u00a0b",
+         "documents": [
+          "d05",
+          "d07",
+          "d09",
+          "d13",
+          "d20",
+          "d24",
+          "d28",
+          "d32",
+          "d33",
+          "d36",
+          "d44",
+          "d46",
+          "d47",
+          "d51",
+          "d56",
+          "d58",
+          "d60",
+          "d65",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::Posting",
+        "fields": {
+         "term": "xx",
+         "documents": [
+          "d06",
+          "d13",
+          "d14",
+          "d19",
+          "d20",
+          "d21",
+          "d26",
+          "d30",
+          "d32",
+          "d34",
+          "d35",
+          "d41",
+          "d45",
+          "d46",
+          "d48",
+          "d49",
+          "d51",
+          "d54",
+          "d56",
+          "d65",
+          "d68",
+          "d71"
+         ]
+        }
+       }
+      ],
+      "queries": [
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "a",
+         "documents": [
+          "d01",
+          "d02",
+          "d11",
+          "d13",
+          "d15",
+          "d26",
+          "d27",
+          "d32",
+          "d35",
+          "d37",
+          "d40",
+          "d41",
+          "d42",
+          "d47",
+          "d51",
+          "d54",
+          "d57",
+          "d60",
+          "d65",
+          "d66",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "b",
+         "documents": [
+          "d01",
+          "d06",
+          "d08",
+          "d13",
+          "d14",
+          "d21",
+          "d28",
+          "d29",
+          "d39",
+          "d40",
+          "d42",
+          "d43",
+          "d45",
+          "d47",
+          "d48",
+          "d50",
+          "d51",
+          "d54",
+          "d59",
+          "d60",
+          "d62",
+          "d63",
+          "d64",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "c",
+         "documents": [
+          "d00",
+          "d09",
+          "d10",
+          "d11",
+          "d13",
+          "d15",
+          "d20",
+          "d21",
+          "d24",
+          "d29",
+          "d33",
+          "d35",
+          "d39",
+          "d42",
+          "d45",
+          "d46",
+          "d51",
+          "d56",
+          "d57",
+          "d59",
+          "d60",
+          "d61",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\u00e9",
+         "documents": [
+          "d01",
+          "d04",
+          "d07",
+          "d09",
+          "d20",
+          "d21",
+          "d23",
+          "d31",
+          "d34",
+          "d35",
+          "d36",
+          "d39",
+          "d44",
+          "d46",
+          "d53",
+          "d54",
+          "d60",
+          "d62",
+          "d63",
+          "d65"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "\ud83d\udf02",
+         "documents": [
+          "d01",
+          "d04",
+          "d14",
+          "d16",
+          "d19",
+          "d21",
+          "d25",
+          "d26",
+          "d28",
+          "d29",
+          "d30",
+          "d32",
+          "d33",
+          "d37",
+          "d39",
+          "d40",
+          "d42",
+          "d44",
+          "d47",
+          "d49",
+          "d50",
+          "d54",
+          "d61"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "xx",
+         "documents": [
+          "d06",
+          "d13",
+          "d14",
+          "d19",
+          "d20",
+          "d21",
+          "d26",
+          "d30",
+          "d32",
+          "d34",
+          "d35",
+          "d41",
+          "d45",
+          "d46",
+          "d48",
+          "d49",
+          "d51",
+          "d54",
+          "d56",
+          "d65",
+          "d68",
+          "d71"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "a\u00a0b",
+         "documents": [
+          "d05",
+          "d07",
+          "d09",
+          "d13",
+          "d20",
+          "d24",
+          "d28",
+          "d32",
+          "d33",
+          "d36",
+          "d44",
+          "d46",
+          "d47",
+          "d51",
+          "d56",
+          "d58",
+          "d60",
+          "d65",
+          "d68"
+         ]
+        }
+       },
+       {
+        "$type": "indexer::QueryResult",
+        "fields": {
+         "term": "missing",
+         "documents": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "indexer/wrong_type/native",
+  "actual": "E_INPUT_TYPE",
+  "expected": "E_INPUT_TYPE",
+  "pass": true
+ },
+ {
+  "name": "indexer/extra_input_rejected/native",
+  "actual": true,
+  "expected": true,
+  "pass": true
+ },
+ {
+  "name": "indexer/wrong_type/reference",
+  "actual": "E_INPUT_TYPE",
+  "expected": "E_INPUT_TYPE",
+  "pass": true
+ },
+ {
+  "name": "indexer/extra_input_rejected/reference",
+  "actual": true,
+  "expected": true,
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/add-a/pause",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/add-a/resume_other_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1000,
+      "version": 1,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1000,
+      "version": 1,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/add-a/replay_first_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "operation": "add",
+      "stock": 1000,
+      "version": 1
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1000,
+      "version": 1,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/res-a/pause",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/res-a/resume_other_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1,
+      "version": 2,
+      "operation": "reserve"
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1,
+      "version": 2,
+      "operation": "reserve"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/res-a/replay_first_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "operation": "reserve",
+      "stock": 1,
+      "version": 2
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1,
+      "version": 2,
+      "operation": "reserve"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/add-b/pause",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/add-b/resume_other_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 9223372036854775807,
+      "version": 3,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 9223372036854775807,
+      "version": 3,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/add-b/replay_first_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "operation": "add",
+      "stock": 9223372036854775807,
+      "version": 3
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 9223372036854775807,
+      "version": 3,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/state_rows",
+  "actual": [
+   [
+    "9223372036854775807",
+    3
+   ]
+  ],
+  "expected": [
+   [
+    "9223372036854775807",
+    3
+   ]
+  ],
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/ov",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "integer overflow"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "integer overflow"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/ins/pause",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/ins",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 0,
+      "version": 4,
+      "operation": "reserve"
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 0,
+      "version": 4,
+      "operation": "reserve"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/neg",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "version conflict"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "quantity must be positive"
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "inventory/native-first/zero",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "version conflict"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "quantity must be positive"
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "inventory/native-first/stale",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "version conflict"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "version conflict"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/read_final",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 0,
+      "version": 4,
+      "operation": "read"
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 0,
+      "version": 4,
+      "operation": "read"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/version_entry",
+  "actual": 4,
+  "expected": 4,
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/changed_input_same_run",
+  "actual": "E_RUN_MISMATCH",
+  "expected": "E_RUN_MISMATCH",
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/state_rows_final",
+  "actual": [
+   [
+    "0",
+    4
+   ]
+  ],
+  "expected": [
+   [
+    "0",
+    4
+   ]
+  ],
+  "pass": true
+ },
+ {
+  "name": "inventory/native-first/other_key_denied",
+  "actual": "E_PERMISSION",
+  "expected": "E_PERMISSION",
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/add-a/pause",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/add-a/resume_other_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "operation": "add",
+      "stock": 1000,
+      "version": 1
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1000,
+      "version": 1,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/add-a/replay_first_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1000,
+      "version": 1,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1000,
+      "version": 1,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/res-a/pause",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/res-a/resume_other_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "operation": "reserve",
+      "stock": 1,
+      "version": 2
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1,
+      "version": 2,
+      "operation": "reserve"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/res-a/replay_first_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1,
+      "version": 2,
+      "operation": "reserve"
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 1,
+      "version": 2,
+      "operation": "reserve"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/add-b/pause",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/add-b/resume_other_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "operation": "add",
+      "stock": 9223372036854775807,
+      "version": 3
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 9223372036854775807,
+      "version": 3,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/add-b/replay_first_engine",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 9223372036854775807,
+      "version": 3,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 9223372036854775807,
+      "version": 3,
+      "operation": "add"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/state_rows",
+  "actual": [
+   [
+    "9223372036854775807",
+    3
+   ]
+  ],
+  "expected": [
+   [
+    "9223372036854775807",
+    3
+   ]
+  ],
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/ov",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "integer overflow"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "integer overflow"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/ins/pause",
+  "actual": "paused",
+  "expected": "paused",
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/ins",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "operation": "reserve",
+      "stock": 0,
+      "version": 4
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 0,
+      "version": 4,
+      "operation": "reserve"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/neg",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "version conflict"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "quantity must be positive"
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "inventory/reference-first/zero",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "version conflict"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "quantity must be positive"
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "inventory/reference-first/stale",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "version conflict"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Err",
+   "values": [
+    "version conflict"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/read_final",
+  "actual": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "operation": "read",
+      "stock": 0,
+      "version": 4
+     }
+    }
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<inventory::Snapshot>",
+   "tag": "Ok",
+   "values": [
+    {
+     "$type": "inventory::Snapshot",
+     "fields": {
+      "key": "warehouse",
+      "stock": 0,
+      "version": 4,
+      "operation": "read"
+     }
+    }
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/version_entry",
+  "actual": 4,
+  "expected": 4,
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/changed_input_same_run",
+  "actual": "E_RUN_MISMATCH",
+  "expected": "E_RUN_MISMATCH",
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/state_rows_final",
+  "actual": [
+   [
+    "0",
+    4
+   ]
+  ],
+  "expected": [
+   [
+    "0",
+    4
+   ]
+  ],
+  "pass": true
+ },
+ {
+  "name": "inventory/reference-first/other_key_denied",
+  "actual": "E_PERMISSION",
+  "expected": "E_PERMISSION",
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/enqueue0",
+  "actual": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    0
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    0
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/enqueue1",
+  "actual": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "invalid job input"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    1
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/enqueue2",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    2
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/version_after_enqueue",
+  "actual": 1,
+  "expected": 3,
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/unsupported_op",
+  "actual": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "unsupported operation"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "unsupported operation"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/newline_payload",
+  "actual": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "invalid job input"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "invalid job input"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/capacity_backpressure",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    3
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/over_capacity",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_BACKPRESSURE",
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work0/receive_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work0/publish_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work0/receipt",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": [
+   "Ok",
+   "s\ud83d\udf02",
+   "complete"
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work0/replay_other_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/work0/replay_same_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/work0/outbox_exact",
+  "actual": [],
+  "expected": [
+   [
+    "s\ud83d\udf02:-7"
+   ],
+   [
+    "c:4"
+   ],
+   [
+    "error:Invalid I64 text"
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work1/receive_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work1/publish_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work1/receipt",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": [
+   "Ok",
+   "c",
+   "complete"
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work1/replay_other_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/work1/replay_same_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/work1/outbox_exact",
+  "actual": [],
+  "expected": [
+   [
+    "s\ud83d\udf02:-7"
+   ],
+   [
+    "c:4"
+   ],
+   [
+    "error:Invalid I64 text"
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work2/receive_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work2/publish_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work2/receipt",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": [
+   "Ok",
+   "bad",
+   "rejected"
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/work2/replay_other_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/work2/replay_same_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/native-first/work2/outbox_exact",
+  "actual": [],
+  "expected": [
+   [
+    "s\ud83d\udf02:-7"
+   ],
+   [
+    "c:4"
+   ],
+   [
+    "error:Invalid I64 text"
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/consumed_flags",
+  "actual": [
+   [
+    0
+   ]
+  ],
+  "expected": [
+   [
+    1
+   ],
+   [
+    1
+   ],
+   [
+    1
+   ],
+   [
+    0
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/receive_events_once_each",
+  "actual": [
+   [
+    0
+   ]
+  ],
+  "expected": [
+   [
+    3
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/native-first/stale_version",
+  "actual": null,
+  "expected": "E_VERSION_CONFLICT",
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/enqueue0",
+  "actual": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    0
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    0
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "worker/reference-first/enqueue1",
+  "actual": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "invalid job input"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    1
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/enqueue2",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    2
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/version_after_enqueue",
+  "actual": 1,
+  "expected": 3,
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/unsupported_op",
+  "actual": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "unsupported operation"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "unsupported operation"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "worker/reference-first/newline_payload",
+  "actual": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "invalid job input"
+   ]
+  },
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Err",
+   "values": [
+    "invalid job input"
+   ]
+  },
+  "pass": true
+ },
+ {
+  "name": "worker/reference-first/capacity_backpressure",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": {
+   "$type": "Outcome<I64>",
+   "tag": "Ok",
+   "values": [
+    3
+   ]
+  },
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/over_capacity",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_BACKPRESSURE",
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work0/receive_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work0/publish_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work0/receipt",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": [
+   "Ok",
+   "s\ud83d\udf02",
+   "complete"
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work0/replay_other_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/reference-first/work0/replay_same_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/reference-first/work0/outbox_exact",
+  "actual": [],
+  "expected": [
+   [
+    "s\ud83d\udf02:-7"
+   ],
+   [
+    "c:4"
+   ],
+   [
+    "error:Invalid I64 text"
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work1/receive_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work1/publish_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work1/receipt",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": [
+   "Ok",
+   "c",
+   "complete"
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work1/replay_other_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/reference-first/work1/replay_same_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/reference-first/work1/outbox_exact",
+  "actual": [],
+  "expected": [
+   [
+    "s\ud83d\udf02:-7"
+   ],
+   [
+    "c:4"
+   ],
+   [
+    "error:Invalid I64 text"
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work2/receive_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work2/publish_pause",
+  "actual": "error",
+  "expected": "paused",
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work2/receipt",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": [
+   "Ok",
+   "bad",
+   "rejected"
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/work2/replay_other_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/reference-first/work2/replay_same_engine",
+  "actual": "E_VERSION_CONFLICT",
+  "expected": "E_VERSION_CONFLICT",
+  "pass": true
+ },
+ {
+  "name": "worker/reference-first/work2/outbox_exact",
+  "actual": [],
+  "expected": [
+   [
+    "s\ud83d\udf02:-7"
+   ],
+   [
+    "c:4"
+   ],
+   [
+    "error:Invalid I64 text"
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/consumed_flags",
+  "actual": [
+   [
+    0
+   ]
+  ],
+  "expected": [
+   [
+    1
+   ],
+   [
+    1
+   ],
+   [
+    1
+   ],
+   [
+    0
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/receive_events_once_each",
+  "actual": [
+   [
+    0
+   ]
+  ],
+  "expected": [
+   [
+    3
+   ]
+  ],
+  "pass": false
+ },
+ {
+  "name": "worker/reference-first/stale_version",
+  "actual": null,
+  "expected": "E_VERSION_CONFLICT",
+  "pass": false
+ }
+]

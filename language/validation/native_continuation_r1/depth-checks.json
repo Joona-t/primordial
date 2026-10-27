@@ -1,0 +1,97 @@
+[
+ {
+  "name": "depth/native_boundary",
+  "actual": 256,
+  "expected": 256,
+  "pass": true
+ },
+ {
+  "name": "depth/reference_boundary",
+  "actual": 123,
+  "expected": 256,
+  "pass": false
+ },
+ {
+  "name": "depth/engines_agree_on_boundary",
+  "actual": 256,
+  "expected": 123,
+  "pass": false
+ },
+ {
+  "name": "depth/native_depth_limit_1_fails_at_1",
+  "actual": "E_RECURSION",
+  "expected": "E_RECURSION",
+  "pass": true
+ },
+ {
+  "name": "depth/native_depth_limit_1_ok_at_0",
+  "actual": 0,
+  "expected": 0,
+  "pass": true
+ },
+ {
+  "name": "depth/native_depth_limit_2_fails_at_2",
+  "actual": "E_RECURSION",
+  "expected": "E_RECURSION",
+  "pass": true
+ },
+ {
+  "name": "depth/native_depth_limit_2_ok_at_1",
+  "actual": 1,
+  "expected": 1,
+  "pass": true
+ },
+ {
+  "name": "depth/native_depth_limit_10_fails_at_10",
+  "actual": "E_RECURSION",
+  "expected": "E_RECURSION",
+  "pass": true
+ },
+ {
+  "name": "depth/native_depth_limit_10_ok_at_9",
+  "actual": 9,
+  "expected": 9,
+  "pass": true
+ },
+ {
+  "name": "depth/native_depth_limit_256_fails_at_256",
+  "actual": "E_RECURSION",
+  "expected": "E_RECURSION",
+  "pass": true
+ },
+ {
+  "name": "depth/native_depth_limit_256_ok_at_255",
+  "actual": 255,
+  "expected": 255,
+  "pass": true
+ },
+ {
+  "name": "depth/native_depth_limit_257_rejected",
+  "actual": "E_BUDGET",
+  "expected": "E_BUDGET",
+  "pass": true
+ },
+ {
+  "name": "depth/native_depth_limit_0_rejected",
+  "actual": "E_BUDGET",
+  "expected": "E_BUDGET",
+  "pass": true
+ },
+ {
+  "name": "depth/boundaries",
+  "actual": {
+   "native": {
+    "largest_ok_n": 255,
+    "smallest_failing_n": 256,
+    "failing_value": "E_RECURSION"
+   },
+   "reference": {
+    "largest_ok_n": 122,
+    "smallest_failing_n": 123,
+    "failing_value": "E_RECURSION"
+   }
+  },
+  "expected": "equal",
+  "pass": false
+ }
+]

@@ -1,0 +1,16 @@
+module stateprobe;
+
+task main(key: Text) -> List<Text> effects [state.read, state.write, mailbox.read, mailbox.receive, store.read, file.read] {
+  let before: Text = match state_get(key) { Ok(v) => v, Err(reason) => reason };
+  let v0: I64 = state_version(key);
+  let v1: I64 = state_put(key, "first", v0);
+  let after: Text = match state_get(key) { Ok(v) => v, Err(reason) => reason };
+  let got: Text = match mailbox_receive("jobs", mailbox_version("jobs")) { Ok(a) => "artifact", Err(reason) => reason };
+  let config: Text = match read_text("config") { Ok(v) => v, Err(reason) => reason };
+  let missing: Text = match read_text("absent") { Ok(v) => v, Err(reason) => reason };
+  return [before, i64_text(v0), i64_text(v1), after, got, config, missing];
+}
+
+task conflict(key: Text) -> I64 effects [state.write] {
+  return state_put(key, "second", 5);
+}

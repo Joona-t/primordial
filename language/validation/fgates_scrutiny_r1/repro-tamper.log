@@ -1,0 +1,51 @@
+== 1. flipped Cargo.lock checksum in root-one; target/release/primordial-program already exists from the good build (stale-artifact test)
+-rwxr-xr-x@ 1 joona  wheel  5017024 Oct 27 02:27 /private/tmp/fgates_scrutiny_r1/root-one/target/release/primordial-program
+flipped one hex digit of the first checksum
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_BUILD", "message": "error: checksum for `ahash v0.8.12` changed between lock files\n\nthis could be indicative of a few possible errors:\n\n    * the lock file is corrupt\n    * a replacement source in use (e.g., a mirror) returned a different checksum\n    * the source itself may be corrupt in one way or another\n\nunable to verify that `ahash v0.8.12` is the same as when the lockfile was generated\n\n", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/indexer.prm", "span": null}}
+exit=1
+ls: /private/tmp/fgates_scrutiny_r1/root-one/tampered-out: No such file or directory
+== 2. empty CARGO_HOME (no registry at all)
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_BUILD", "message": "error: no matching package named `hyper` found\nlocation searched: crates.io index\nrequired by package `primordial-native v0.1.0 (/private/tmp/fgates_scrutiny_r1/root-one/language/primordial/native_src)`\nnote: offline mode (via `--offline`) can sometimes cause surprising resolution failures\nhelp: if this error is too confusing you may wish to retry without `--offline`\n", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/indexer.prm", "span": null}}
+exit=1
+ls: /private/tmp/fgates_scrutiny_r1/root-one/nohome-out: No such file or directory
+== 3. CARGO_HOME copy with one pinned crate (ahash 0.8.12) removed from src and cache
+ls: /private/tmp/fgates_scrutiny_r1/cargo-home-two/registry/cache/*/ahash-0.8.12.crate: No such file or directory
+ls: /private/tmp/fgates_scrutiny_r1/cargo-home-two/registry/src/*/ahash-0.8.12: No such file or directory
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_BUILD", "message": "error: failed to download `ahash v0.8.12`\n\nCaused by:\n  attempting to make an HTTP request, but --offline was specified\n", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/private/tmp/fgates_scrutiny_r1/root-two/language/apps/indexer.prm", "span": null}}
+exit=1
+ls: /private/tmp/fgates_scrutiny_r1/root-two/missing-crate-out: No such file or directory
+== 4. existing output path
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Native output already exists", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/indexer.prm", "span": null}}
+exit=1
+7ff1c3fbde98e4c559f6cd8eed3093cbc3c760deca87504793bafe92958237bb  /private/tmp/fgates_scrutiny_r1/root-one/indexer-native
+== 5. no cargo on PATH (installed CLI)
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_TOOLCHAIN", "message": "Cargo and a Rust toolchain are required", "severity": "error", "line": 0, "column": 0, "module": null, "source": "indexer.prm", "span": null}}
+exit=1
+ls: /private/tmp/fgates_scrutiny_r1/work/no-cargo-out: No such file or directory
+== 6. edited NOTICE in root-two -> different wheel; package-compare names NOTICE
+{"status": "built", "output": "dist-edited", "epoch": 1792972800, "artifacts": {"primordial_language-0.1.0-py3-none-any.whl": {"sha256": "65090e7d211fff228dc83274e015e3a1a154aeea18673f2d3f20bffa4baf99f3", "bytes": 210464, "members": 76}, "primordial_language-0.1.0.tar.gz": {"sha256": "35acdc40cd5c2ba99b577982dc39e509a88d9ca46bdb5895a991f0bfaebe9775", "bytes": 189298, "members": 118, "content_sha256": "38572d513a7ca261ad721ed25ae178bd74a6775186eb6b5f43fc6cb2d6392f5c"}}, "inputs_sha256": "f59c66742a2feafe29dd446b6af9f1d4950e3697d808b05071e5d91b0d15e44f", "setuptools": "84.0.0", "interpreter": "3.11.17"}
+exit=0
+{"status": "different", "identical": false, "artifact_differences": [{"artifact": "primordial_language-0.1.0-py3-none-any.whl", "first": "9af67cdc684c50dd8f544027cb53df2961e915af608081611829120c49c01e97", "second": "65090e7d211fff228dc83274e015e3a1a154aeea18673f2d3f20bffa4baf99f3"}, {"artifact": "primordial_language-0.1.0.tar.gz", "first": "5eaeaf061e9bfe2f23d3febbf7de1e7d5f3765bd4a42aa90d87fdbcd18f1925e", "second": "35acdc40cd5c2ba99b577982dc39e509a88d9ca46bdb5895a991f0bfaebe9775"}], "input_differences": ["NOTICE"], "environment_differences": {}, "raw_sdist_identical": false}
+== 7. different --epoch -> different artifacts; compare reports environment difference
+{"status": "built", "output": "dist-epoch", "epoch": 1700000000, "artifacts": {"primordial_language-0.1.0-py3-none-any.whl": {"sha256": "c11ac6c3388782d316ad0cf5dcdbe4d4f8cda4ec58cb736d8aef79cb57722e97", "bytes": 210450, "members": 76}, "primordial_language-0.1.0.tar.gz": {"sha256": "21d2642f56a34a85c29db0f450f3ecc6156600d020d6b123e03eaddc90d9febd", "bytes": 189295, "members": 118, "content_sha256": "af48bbb4dee8c44af8014bb463fcf0d99d749a4b7811768c53f9863a66a84dce"}}, "inputs_sha256": "d5974a950977d92705cc8506a4dfd1913c8042842b5ae6b30373b48475f6702f", "setuptools": "84.0.0", "interpreter": "3.11.17"}
+exit=0
+{"status": "different", "identical": false, "artifact_differences": [{"artifact": "primordial_language-0.1.0-py3-none-any.whl", "first": "9af67cdc684c50dd8f544027cb53df2961e915af608081611829120c49c01e97", "second": "c11ac6c3388782d316ad0cf5dcdbe4d4f8cda4ec58cb736d8aef79cb57722e97"}, {"artifact": "primordial_language-0.1.0.tar.gz", "first": "5eaeaf061e9bfe2f23d3febbf7de1e7d5f3765bd4a42aa90d87fdbcd18f1925e", "second": "21d2642f56a34a85c29db0f450f3ecc6156600d020d6b123e03eaddc90d9febd"}], "input_differences": [], "environment_differences": {"epoch": [1792972800, 1700000000]}, "raw_sdist_identical": false}
+== 8. package output already exists / source missing LICENSE
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Package output already exists", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Missing package input: LICENSE", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+ls: /private/tmp/fgates_scrutiny_r1/badsrc-out: No such file or directory
+== 9. symlink inside the source tree is swept into the package (claimed: rejected)
+lrwxr-xr-x@ 1 joona  wheel  42 Oct 27 02:38 /private/tmp/fgates_scrutiny_r1/linksrc/apps/vendored -> /private/tmp/fgates_scrutiny_r1/lock/pkg-a
+lrwxr-xr-x@ 1 joona  wheel  10 Oct 27 02:38 /private/tmp/fgates_scrutiny_r1/linksrc/primordial/evil.py -> /etc/hosts
+{"status": "built", "output": "/private/tmp/fgates_scrutiny_r1/linksrc-out", "epoch": 1792972800, "artifacts": {"primordial_language-0.1.0-py3-none-any.whl": {"sha256": "b1bd842a4d16839226d0fbf21e1580110bcda3f9f1c1e668f516f59ea01a246b", "bytes": 2107
+exit=0
+      213  10-26-2026 00:00   primordial/evil.py
+##
+# Host Database
+primordial_language-0.1.0/apps/vendored/
+primordial_language-0.1.0/apps/vendored/data.prm
+primordial_language-0.1.0/apps/vendored/lib/
+primordial_language-0.1.0/apps/vendored/lib/math.prm
+1

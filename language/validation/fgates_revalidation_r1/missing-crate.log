@@ -1,0 +1,18 @@
+ls: /private/tmp/fgates_revalidation_r1/cargo-home-two/registry/cache/*/ahash-0.8.12.crate: No such file or directory
+ls: /private/tmp/fgates_revalidation_r1/cargo-home-two/registry/src/*/ahash-0.8.12: No such file or directory
+== 3a. existing target dir (stale compiled artifacts present)
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_BUILD", "message": "error: failed to download `ahash v0.8.12`\n\nCaused by:\n  attempting to make an HTTP request, but --offline was specified\n", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/private/tmp/fgates_revalidation_r1/root-two/language/apps/indexer.prm", "span": null}}
+
+exit=0
+ls: /private/tmp/fgates_revalidation_r1/root-two/missing-crate-out: No such file or directory
+== 3b. fresh target dir
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_BUILD", "message": "error: failed to download `ahash v0.8.12`\n\nCaused by:\n  attempting to make an HTTP request, but --offline was specified\n", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/private/tmp/fgates_revalidation_r1/root-two/language/apps/indexer.prm", "span": null}}
+
+exit=0
+ls: /private/tmp/fgates_revalidation_r1/root-two/missing-crate-out2: No such file or directory
+== restore the crate into the copy and confirm the build works again with the fresh target dir
+{"status": "compiled", "output": "/private/tmp/fgates_revalidation_r1/root-two/missing-crate-out2", "format": "primordial-ir-1", "closure_hash": "98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a", "semantics": "primordial-general-1", "backend": "rust-aot-erased-1", "binary_sha256": "
+exit=0
+b3c6a20e172cc3faa1b6a7d85f9638c6f52413002dca65984d061db13dc9ada2  /private/tmp/fgates_revalidation_r1/root-two/missing-crate-out2
+b3c6a20e172cc3faa1b6a7d85f9638c6f52413002dca65984d061db13dc9ada2  /private/tmp/fgates_revalidation_r1/root-one/indexer-native
+exit=0

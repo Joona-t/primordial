@@ -130,3 +130,42 @@ the same day (`ops/lean-toolchain-receipt-second-machine.json`); no Zenith runti
 `.zenith-data`. The Zenith lifecycle steps above therefore cannot be executed here;
 their attention items stay open as written. Evidence added on this machine is in
 `language/VALIDATION.md` (dated section) and `language/REMEMBRANCE.md`.
+
+## 2026-10-27 — Night session on the second machine (Claude): what a resuming agent must know
+
+1. Branch `claude/primordial-language-continue`. Everything from tonight is **uncommitted at the
+   time of writing**: ten receipts under `language/reports/` (`trace_r1`, `licensing_r1`,
+   `benchmarks_r1`, `fgates_repair_1`, `native_repair_1`, `proofs_repair_1`, `trace_repair_1`,
+   `licensing_repair_1`, `benchmarks_repair_1`, `docs_repair_1`), thirteen validator directories
+   under `language/validation/`, product edits in `language/`, and the six shared records. Check
+   `git status` before trusting `HEAD`; `proofs_revalidation_r1` notes the registry fix is present
+   in the working tree but missing at `HEAD`.
+2. Owner decisions in `ops/decisions/owner-decisions-2026-10-27.md` are taken, **not implemented**:
+   16 MiB host input limit in both engines; `E_STORE_SEMANTICS` enforcement in all three engines
+   (never-migrated stores unchanged); `--lock` required when minting a new durable run identity;
+   `CONTRIBUTING.md` with inbound = outbound and DCO 1.1; SPDX headers on every Python and Rust
+   file under `language/` with a guarding test; notice bundle beside each binary by default with
+   `--no-notices`; copyright "Copyright 2026 Joona Tyrninoksa". Do not ask the owner again.
+3. Final verdicts to carry forward: PACKAGE, LOCK, MIGRATION, NATIVE, PARITY, IR-VALIDATION,
+   PURE, AUTHORITY, CONTRACTS, TRACE, LICENSE PASS; REPRO **FAIL** (D6 `RUSTFLAGS` defeats the
+   remap while `compile --json` reports `path_remap`; fix: strip `RUSTFLAGS`/`CARGO_ENCODED_RUSTFLAGS`
+   /`CARGO_TARGET_<triple>_RUSTFLAGS` from the child env or pass the remap via
+   `CARGO_ENCODED_RUSTFLAGS`, record effective flags, add a test); BENCH **FAIL** honestly (owner:
+   "Keep 1.25x, report FAIL honestly"); DOCS not passed, repaired, needs a fresh-context rerun.
+4. Open defects by lane: fgates D6 (medium), D5 (low, `-journal` backup name); proofs D3 (medium,
+   unused binders → `E_CONTRACT_PROOF`); native F2 (low, 14 `E_IR_*` + `E_NATIVE_PANIC`
+   unregistered); trace three lows; licensing one low (`copy_supplied` path confinement); bench
+   three lows plus the stale published `benchmarks/report.*` (run 1, schema 1) and the 100k cases.
+   Owner policy: up to three repair rounds per lane, then record as open.
+5. Excluded and still open: VAL-E-LIVE and VAL-X-EVAL ("Not tonight"; `PRIMORDIAL_LIVE_TRIAL`
+   unset); Zenith runtime bookkeeping and the two attention IDs above (other machine).
+6. Environment: pinned Lean 4.35.0 at `/private/tmp/primordial-proof-tools/lean-4.35.0-darwin_aarch64/bin/lean`
+   vanished after the ~02:14 reboot and was re-provisioned from the receipted source (archive hash
+   `c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2`, binary sha `d1d9c26a…8fcf`).
+   It can vanish again; re-provision from `ops/lean-toolchain-receipt.json`, never mock it.
+   `PRIMORDIAL_CARGO_TARGET_DIR=/private/tmp/primordial-native-readiness/target` for every
+   native build; the cache rebuilds from `~/.cargo/registry` in about a minute after a reboot.
+7. Integrator sequence left: full suite on Python 3.11 and 3.15 with Rust and Lean (fill
+   `<<FULL-SUITE-RESULTS>>` in `language/VALIDATION.md`); implement the decisions; fix D6/D5/D3/F2;
+   rerun and publish the benchmark protocol under the repaired harness; fresh-context VAL-F-DOCS;
+   commit to the branch only ("Keep pushing to my branch"; no `main` merge, no PR, no release).

@@ -116,3 +116,26 @@ VAL-F-MIGRATION implemented and self-tested: seed-built prechange fixture, read-
 interruption, single-receipt resume, unknown version/semantics rejection without
 mutation, native replay of migrated stores. Independent validation and VAL-F-TRACE/DOCS
 remain open. Receipt: reports/migration_r1.md.
+
+### Night session: validation, repairs, owner decisions (Claude, 2026-10-27)
+
+VAL-F-TRACE, VAL-F-LICENSE packaging inputs and VAL-C-BENCH implemented and self-tested
+(`reports/trace_r1.md`, `licensing_r1.md`, `benchmarks_r1.md`). Thirteen independent validator
+reports ran; six repair receipts followed. Final verdicts: PACKAGE, LOCK, MIGRATION, NATIVE,
+PARITY (F1 closed), IR-VALIDATION (F2 open), PURE, AUTHORITY, CONTRACTS (new D3), TRACE and
+LICENSE PASS; REPRO **FAIL** (new D6, `RUSTFLAGS` defeats remap while the receipt reports
+`path_remap`); BENCH **FAIL** honestly (100k cases blocked by the 1 MiB host input limit; native
+CPU geomean 8.645x [8.578, 8.709] the Rust baseline on compute, 2.901x durable; owner keeps the
+provisional 1.25x). DOCS not passed in `validation/docs_r1`, repaired by `reports/docs_repair_1.md`,
+no second first-use trial yet. Lean re-provisioned after a reboot removed it (hash matched).
+
+Owner decisions taken tonight (`ops/decisions/owner-decisions-2026-10-27.md`), none implemented
+yet: VAL-E-LIVE and VAL-X-EVAL "Not tonight"; host input limit "Raise to 16 MiB in both engines";
+store semantics "Yes, enforce it" (`E_STORE_SEMANTICS` in every engine, never-migrated stores open
+as before); durable runs "Require --lock for new identities"; licensing: copyright line
+"Copyright 2026 Joona Tyrninoksa" confirmed, inbound = outbound under Apache-2.0 §5 with DCO 1.1
+sign-off as `CONTRIBUTING.md`, SPDX headers "Yes, add them" with a guarding test, notice bundle
+beside each binary "Yes, by default" (`--no-notices` opts out); performance "Keep 1.25x, report
+FAIL honestly"; "Keep pushing to my branch", no `main` merge, no PR; "Up to three repair rounds
+per lane". Remaining: implement the decisions, fix D6/D5/D3/F2, rerun and publish the benchmark
+protocol, fresh-context VAL-F-DOCS, integrator full suite. Uncommitted at the time of writing.

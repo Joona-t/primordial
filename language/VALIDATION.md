@@ -229,3 +229,99 @@ built by the seed commit's own code: `tests/fixtures/stores/seed-5e709ec-remembr
 
 Limits: engines do not enforce `store_meta.semantics`; only one additive migration
 exists; no independent validation yet.
+
+## 2026-10-27 — Night session: trace, licensing, benchmarks, independent validation and repairs, second machine (Claude)
+
+Ten lane receipts and thirteen independent validator reports landed tonight; this section
+transcribes their claims with sources. Nothing below is committed at the time of writing.
+Owner decisions taken tonight are in `ops/decisions/owner-decisions-2026-10-27.md`; they are
+decisions, not implementations. VAL-E-LIVE and VAL-X-EVAL were excluded by the owner ("Not
+tonight"); Zenith runtime bookkeeping stays on the other machine.
+
+Environment note: the pinned Lean 4.35.0 vanished from `/private/tmp` after a host reboot at
+about 02:14 (`validation/proofs_scrutiny_r1/report.md` §0, `validation/native_continuation_r1` F3)
+and was re-provisioned from the receipted source with matching archive hash
+`c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2` before the proofs
+revalidation (`validation/proofs_revalidation_r1/report.md` §0, binary sha `d1d9c26a…8fcf`).
+
+### Final verdicts after revalidation
+
+| Target | Verdict | Source | Open items |
+|---|---|---|---|
+| VAL-F-PACKAGE | **PASS** | `validation/fgates_revalidation_r1` | — |
+| VAL-F-REPRO | **FAIL** | `validation/fgates_revalidation_r1` | new D6 (medium): environment `RUSTFLAGS` (even empty) makes Cargo drop the `--config build.rustflags` remap; binary differs and embeds the registry path while `compile --json` still reports the full `path_remap`; assumption undocumented |
+| VAL-F-LOCK | **PASS** (D3 closed) | `validation/fgates_revalidation_r1` | — |
+| VAL-F-MIGRATION | **PASS** (D1 closed) | `validation/fgates_revalidation_r1` | new D5 (low): `migrate --backup <store>-journal` accepted; SQLite deletes it on commit while the receipt records it |
+| VAL-C-NATIVE | **PASS** | `validation/native_revalidation_r1` | — |
+| VAL-C-PARITY | **PASS** (F1 closed) | `validation/native_revalidation_r1` | — |
+| VAL-C-IR-VALIDATION | **PASS** | `validation/native_revalidation_r1` | F2 open (low): 14 of 16 `E_IR_*` codes and `E_NATIVE_PANIC` unregistered in `design/editor/diagnostic-codes.json` |
+| VAL-D-PURE | **PASS** | `validation/proofs_revalidation_r1` | — |
+| VAL-D-AUTHORITY | **PASS** | `validation/proofs_revalidation_r1` | — |
+| VAL-D-CONTRACTS | **PASS** with new D3 (medium) | `validation/proofs_revalidation_r1` | finite-proof translator refuses true obligations with unused binders (Lean `unusedVariables` lint under `warningAsError`) |
+| VAL-F-TRACE | **PASS** | `validation/trace_revalidation_r1` | three low leftovers: non-dict `identity` rows traceback; reconciled-not-resumed run reads `error`; `x-goog-api-key`/`Ocp-Apim-Subscription-Key` escape the redaction heuristic |
+| VAL-F-LICENSE | **PASS** | `validation/licensing_revalidation_r1` | one low: `notices.py` `copy_supplied` does not confine `SOURCE.json` paths (`..` entry copied outside the bundle, status complete) |
+| VAL-C-BENCH | **FAIL** (honest, incomplete) | `validation/benchmarks_revalidation_r1` | 100k cases blocked by the 1 MiB host input limit; published `benchmarks/report.md`/`report.json` stale (run 1, schema 1); VAL-C-PARITY record was missing at that lane's time; three lows (duplicate `--timing` accepted by baseline; `parse_timing` accepts NaN/negative; baseline `E_CAPABILITY` unregistered) |
+| VAL-F-DOCS | **not passed** in `validation/docs_r1`; repaired by `reports/docs_repair_1.md` | `validation/docs_r1` | eight doc defects addressed; **no second independent first-use trial yet** |
+| VAL-E-LIVE, VAL-X-EVAL | **excluded**, open | owner decisions | not run tonight |
+
+### Implementation receipts (lane self-tests; claims per receipt)
+
+| Lane | Receipt | Observed result as claimed |
+|---|---|---|
+| Trace (VAL-F-TRACE) | `reports/trace_r1.md` | `tests/test_trace.py` 9 passed (first run failed one assertion: absent `--source` is `E_IMPORT`, not `E_HOST_IO`; log retained); store SHA-256 identical before/after every trace; complete/err/paused/uncertain/error statuses derived from rows; bodies and `argv`/`env` hidden by default; source mapping only on closure-hash match; legacy fixture traced by step; `test_runtime_v1` + `test_general_core` 55 passed |
+| Trace repair | `reports/trace_repair_1.md` | three `trace_scrutiny_r1` defects reproduced then fixed (intent endpoint through `redact`; normalized key/part redaction plus URL userinfo/query stripping; WAL stores `immutable=1` when no live index, `side_files_created` reported); `tests/test_trace.py` 13 passed on 3.11 and 3.15 |
+| Licensing inputs | `reports/licensing_r1.md` | `primordial notices`: complete, 116 crates, 0 unresolved, 2 caveats (Mullvad texts supplied with URL/tag/hash; rust-std supplied); hidden resource dir → incomplete; `tests/test_distribution.py` 7 passed |
+| Licensing repair | `reports/licensing_repair_1.md` | NOTICE std-inventory sentence qualified; notices output race → `E_HOST_IO "Notice bundle output already exists"`; `compile --json` `path_remap` shows home as `~` (binary SHA-256 unchanged); `test_native_build` 4, `test_distribution` 8, `test_reproducibility` 6 passed; NOTICE SHA-256 `a4e85088…ba04` |
+| Benchmarks (VAL-C-BENCH) | `reports/benchmarks_r1.md` | 30 cases, 27 valid, 3 failed (`ints/lists/text-n100000`, `E_LIMIT` > 1 MiB, both engines); compute CPU geometric mean **8.645x [8.578, 8.709]** the Rust baseline over 6 valid cases (2.5x–39x per case); durable 2.901x (1.18/1.97/10.5x at 10/100/1000 events; store 495 MB vs 3.9 MB at 1000); `tests/test_benchmarks.py` 19 passed. No parity claim |
+| Benchmarks repair | `reports/benchmarks_repair_1.md` | type-strict comparator; `text` baseline `checked_add`; opt-in `--timing` measured kernel in native CLI and baselines (schema 2); `test_benchmarks` 25 passed; native execution/build/applications/durable 32 passed; scratch trial at a 64 MiB bound: 100k cases complete, ~19x/38x/53x (not product, not protocol evidence); 1 MiB bound left to the owner |
+| Fgates repair | `reports/fgates_repair_1.md` | D1–D4 fixed with one regression test each: `--backup` naming the store → `E_MIGRATION_BACKUP`; `package` refuses symlinks (`E_PACKAGE_INPUT`); symlink loop → `E_IMPORT`/`E_LOCK_MISSING` on 3.11 and 3.15; +20 registry codes with a `test_editor` completeness test; `test_lockfile` 10/10, `test_migration` 9/9, `test_reproducibility` 6/6, `test_editor` 13/13 on both interpreters |
+| Native repair | `reports/native_repair_1.md` | F1 closed: program-derived `host_recursion_frames`, raise-and-restore in `evaluate`; n=255 completes, n=256 `E_RECURSION` identical to native on 3.11 and 3.15; validator `depth_probe.py` 14 checks, 0 failed; `test_general_core` 33, `test_native_execution` 9 passed each; `test_contracts` and full suite not run (Lean absent at that time) |
+| Proofs repair | `reports/proofs_repair_1.md` | D1 reproduced against `HEAD` (14 missing) and found already closed in the working tree by `fgates_repair_1`; `test_editor` 13 passed; `test_contracts` 8/18 with ten toolchain refusals (Lean absent at that time) |
+| Docs repair | `reports/docs_repair_1.md` | eight `docs_r1` defects addressed in `README.md`, `SPEC-v1.md`, `apps/README.md`, each command executed through a freshly built and installed wheel; 13-row builtin and 17-row host-operation tables added; `test_distribution.py` 8 passed. Not a VAL-F-DOCS pass |
+
+### Independent validation, first round (before repairs)
+
+| Lane | Verdicts | Defects |
+|---|---|---|
+| `fgates_scrutiny_r1` | PACKAGE, REPRO, LOCK, MIGRATION all PASS on contract evidence | D1 `--backup` = store migrates with no real backup; D2 `package` dereferences symlinks; D3 symlink loop traceback on 3.11; D4 `E_NATIVE_BUILD`/`E_NATIVE_RESOURCES` unregistered |
+| `native_continuation_r1` | NATIVE PASS, PARITY PASS with recorded deviation, IR-VALIDATION PASS; 637 checks, 467 native invocations; the 29 retained mismatches of the interrupted first-machine audits classified as validator oracle/fixture errors | F1 reference depth host-bound at 123 (Py 3.11) vs native 256; F2 `E_IR_*` unregistered; F3 caches gone after reboot (environmental) |
+| `proofs_scrutiny_r1` | PURE, AUTHORITY, CONTRACTS **INCOMPLETE (not passed)**: no kernel on the host; static inspection, 5248-case authority mapping (0 mismatches) and 102 CLI scenarios done; `test_contracts` 8/18 | D1 fourteen `E_CONTRACT_*`/`E_PROOF_*`/`E_REFINEMENT` codes unregistered; D2 Lean absent |
+| `trace_scrutiny_r1` | **FAIL** on one clause; 219/226 harness checks | uncertain foreign intent `endpoint` printed unredacted while claiming redaction; `Cookie`/`api-key`/`bearer`/URL query not redacted; WAL stores grow `-shm`/`-wal`, fail in a `0555` dir |
+| `license_scrutiny_r1` | **PASS**; LICENSE byte-exact; 116/116 crates, supplied texts match fresh fetches | three lows: NOTICE std-inventory sentence false on Homebrew rustc; concurrent `notices` leaks raw `[Errno 17]`; owner items then unanswered |
+| `bench_scrutiny_r1` | **FAIL** (honest, incomplete); statistics, identities, goldens reproduced exactly | 100k cases unmeasured (boundary exact at 1 048 577 bytes); `text.rs` unchecked `+=`; kernel derived not measured; `normalize()` equates `true`/`1`; PARITY record missing |
+| `docs_r1` | **not passed**; all eight first-use actions completed and implementation matched behaviour | README false `E_NATIVE_UNAVAILABLE` sentence; `inspect` v0.1-only unstated; no builtin/host inventory; compiled-binary interface undocumented; grants, cwd assumption, build warning, `ops/` links |
+
+### Second round (after repairs)
+
+`fgates_revalidation_r1`: D1–D4 closed with the validator's own inputs (nine spellings and two
+hard-link arrangements; six link placements; twenty-two loop placements on 3.11 and 3.15;
+independent registry scan: 138 codes, 0 Python emission sites unregistered); new D6 and D5 above.
+`native_revalidation_r1`: 838 checks, 423 native invocations; both engines stop at exactly 256
+frames with identical code/message/span for nine recursion shapes; F2 still open.
+`proofs_revalidation_r1`: Lean executed by the validator; 14 theorems, axioms `propext`/none;
+10 scratch mutants rejected (3 only after silencing the lint); `test_contracts` 18/18; 110 CLI
+scenarios with real Lean; D1 closed in the working tree but still missing at `HEAD`; new D3.
+`trace_revalidation_r1`: all three defects closed; 222/226 and 86/89 checks; native-written store
+traced `EQUAL`. `licensing_revalidation_r1`: three defects closed; one new low.
+`benchmarks_revalidation_r1`: findings 2–4 closed; full protocol under the repaired harness
+reproduced every statistic (27/30 valid, 647/647 timing lines); measured kernel-to-kernel compute
+ratio **162.6 [158.7, 166.4]** beside full-process 7.74 at load 10–12; defect 1 open by owner
+decision; target stays FAIL. Owner: "Keep 1.25x, report FAIL honestly."
+
+### Full suite (integrator)
+
+Full suite after all repairs (integrator, this machine, serial runs with Rust and the re-provisioned Lean present; logs in `reports/integration_round1_2026-10-27/`):
+
+| Interpreter | Command | Result |
+|---|---|---|
+| Python 3.11.17 | `PRIMORDIAL_CARGO_TARGET_DIR=... PRIMORDIAL_LEAN=... PYTHONPATH=language python3.11 -m unittest discover -s language/tests -v` | 281 tests, 280 passed, 1 skipped (the explicit live subscription test), 151 s |
+| Python 3.15.1 (`.venv`) | same command with `.venv/bin/python` | 281 tests, 280 passed, 1 skipped (same test), 157 s |
+
+The count rose from 234 to 281 with the trace, benchmarks, repair and registry tests added tonight.
+
+Limits: every row above is a lane's or validator's claim as written in its report; this section
+re-verifies none of them. Identity and parity evidence is one machine, one toolchain
+(Homebrew rustc 1.99.1, macOS arm64). Lean still lives under `/private/tmp` and can vanish again.
+VAL-F-DOCS has no fresh-context rerun after the repair. The owner decisions (16 MiB input limit,
+semantics enforcement, `--lock` for new durable identities, SPDX headers, default notice bundle,
+CONTRIBUTING with DCO) are not implemented. No live provider trial ran. Nothing is committed.

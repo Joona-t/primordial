@@ -1,0 +1,4740 @@
+{
+ "aggregates": {
+  "compute_geomean_cpu_ratio": {
+   "cases": [
+    "ints-n8",
+    "ints-n32",
+    "lists-n8",
+    "lists-n32",
+    "text-n4",
+    "text-n16"
+   ],
+   "high": 2.479493580983425,
+   "low": 2.1577711870031253,
+   "point": 2.303394281608245,
+   "resamples": 1000,
+   "seed": 26026
+  },
+  "durable_geomean_cpu_ratio": {
+   "cases": [
+    "durable-n2",
+    "durable-n4"
+   ],
+   "high": 1.242171973231957,
+   "low": 1.18172427753922,
+   "point": 1.2116466758247948,
+   "resamples": 1000,
+   "seed": 26026
+  },
+  "note": "Geometric means cover valid timed compute cases (ints, lists, text) only; durable cases are aggregated separately because they are dominated by SQLite durability work, not language execution. Failed cases are listed, never aggregated."
+ },
+ "candidates": {
+  "primordial": {
+   "backend": "rust-aot-erased-1",
+   "cargo_target_dir": "/private/tmp/primordial-native-readiness/target",
+   "compile_command": "python -m primordial compile benchmarks/workloads/<family>.prm --json --output <bin>",
+   "durable_run_flags": [
+    "--store",
+    "<fresh sqlite>",
+    "--run-id",
+    "bench",
+    "--capabilities",
+    "workloads/capabilities.json",
+    "--max-calls",
+    "<events+1>"
+   ],
+   "identity_agrees": true,
+   "identity_note": "binary SHA-256 compared across checkout, root-a, root-b; timed binaries from root-a",
+   "path_remap": {
+    "/private/tmp/benchmarks_r1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+    "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+    "~/.cargo/registry/src": "/primordial-build/registry"
+   },
+   "roots": {
+    "checkout": "~/Documents/primordial/language",
+    "root-a": "/private/tmp/benchmarks_r1/scratch/roots/root-a/language",
+    "root-b": "/private/tmp/benchmarks_r1/scratch/roots/root-b/language"
+   },
+   "run_flags": [
+    "--json",
+    "--input-file",
+    "<file>",
+    "--fuel",
+    "1000000000000"
+   ],
+   "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+   "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)",
+   "workloads": {
+    "durable": {
+     "binary_sha256": "e6e572cc9d143fa67a1bdd9c993f3c5734039645972c5e09d287f7c6a312bcb4",
+     "binary_sha256_by_root": {
+      "checkout": "e6e572cc9d143fa67a1bdd9c993f3c5734039645972c5e09d287f7c6a312bcb4",
+      "root-a": "e6e572cc9d143fa67a1bdd9c993f3c5734039645972c5e09d287f7c6a312bcb4",
+      "root-b": "e6e572cc9d143fa67a1bdd9c993f3c5734039645972c5e09d287f7c6a312bcb4"
+     },
+     "closure_hash": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+     "generated_source_sha256": "88252b7814764f732098561e338dff8a6744313719a80692d7a2b544bbd0db36",
+     "identity_agrees": true,
+     "ir_sha256": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+     "receipts": {
+      "checkout": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "e6e572cc9d143fa67a1bdd9c993f3c5734039645972c5e09d287f7c6a312bcb4",
+       "closure_hash": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "88252b7814764f732098561e338dff8a6744313719a80692d7a2b544bbd0db36",
+       "ir_sha256": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/checkout/durable",
+       "path_remap": {
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry",
+        "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-a": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "e6e572cc9d143fa67a1bdd9c993f3c5734039645972c5e09d287f7c6a312bcb4",
+       "closure_hash": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "88252b7814764f732098561e338dff8a6744313719a80692d7a2b544bbd0db36",
+       "ir_sha256": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/root-a/durable",
+       "path_remap": {
+        "/private/tmp/benchmarks_r1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-b": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "e6e572cc9d143fa67a1bdd9c993f3c5734039645972c5e09d287f7c6a312bcb4",
+       "closure_hash": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "88252b7814764f732098561e338dff8a6744313719a80692d7a2b544bbd0db36",
+       "ir_sha256": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/root-b/durable",
+       "path_remap": {
+        "/private/tmp/benchmarks_r1/scratch/roots/root-b/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      }
+     },
+     "source": "benchmarks/workloads/durable.prm",
+     "source_sha256": "e78eaf427fd6b72a5a19bd8956217a15db85b99c80ee394604749698a5dd0a01",
+     "timed_root": "root-a"
+    },
+    "ints": {
+     "binary_sha256": "b919ff3e569a0352de9df41c478e5660bca3120f13fd51ba5cc8c13a8dbb9484",
+     "binary_sha256_by_root": {
+      "checkout": "b919ff3e569a0352de9df41c478e5660bca3120f13fd51ba5cc8c13a8dbb9484",
+      "root-a": "b919ff3e569a0352de9df41c478e5660bca3120f13fd51ba5cc8c13a8dbb9484",
+      "root-b": "b919ff3e569a0352de9df41c478e5660bca3120f13fd51ba5cc8c13a8dbb9484"
+     },
+     "closure_hash": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+     "generated_source_sha256": "2b61374e2b30bfb7da0af4ec3b956e1d097b5c7edbaa2ca26118eb427ca8e307",
+     "identity_agrees": true,
+     "ir_sha256": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+     "receipts": {
+      "checkout": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "b919ff3e569a0352de9df41c478e5660bca3120f13fd51ba5cc8c13a8dbb9484",
+       "closure_hash": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "2b61374e2b30bfb7da0af4ec3b956e1d097b5c7edbaa2ca26118eb427ca8e307",
+       "ir_sha256": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/checkout/ints",
+       "path_remap": {
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry",
+        "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-a": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "b919ff3e569a0352de9df41c478e5660bca3120f13fd51ba5cc8c13a8dbb9484",
+       "closure_hash": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "2b61374e2b30bfb7da0af4ec3b956e1d097b5c7edbaa2ca26118eb427ca8e307",
+       "ir_sha256": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/root-a/ints",
+       "path_remap": {
+        "/private/tmp/benchmarks_r1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-b": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "b919ff3e569a0352de9df41c478e5660bca3120f13fd51ba5cc8c13a8dbb9484",
+       "closure_hash": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "2b61374e2b30bfb7da0af4ec3b956e1d097b5c7edbaa2ca26118eb427ca8e307",
+       "ir_sha256": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/root-b/ints",
+       "path_remap": {
+        "/private/tmp/benchmarks_r1/scratch/roots/root-b/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      }
+     },
+     "source": "benchmarks/workloads/ints.prm",
+     "source_sha256": "24c5baf89f88a616df6df0dc46bfd6c66e570ce6897d4078e939e7b23e2f0757",
+     "timed_root": "root-a"
+    },
+    "lists": {
+     "binary_sha256": "1fb42ec61aeb9f2a784db41ee5f07c63570b6ed1206f5e273b954f417ddb371f",
+     "binary_sha256_by_root": {
+      "checkout": "1fb42ec61aeb9f2a784db41ee5f07c63570b6ed1206f5e273b954f417ddb371f",
+      "root-a": "1fb42ec61aeb9f2a784db41ee5f07c63570b6ed1206f5e273b954f417ddb371f",
+      "root-b": "1fb42ec61aeb9f2a784db41ee5f07c63570b6ed1206f5e273b954f417ddb371f"
+     },
+     "closure_hash": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+     "generated_source_sha256": "b798514c3abc05c70b8d78ef8caa4f63c7362d5b30faa1ad491b5de84d85b0e3",
+     "identity_agrees": true,
+     "ir_sha256": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+     "receipts": {
+      "checkout": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "1fb42ec61aeb9f2a784db41ee5f07c63570b6ed1206f5e273b954f417ddb371f",
+       "closure_hash": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "b798514c3abc05c70b8d78ef8caa4f63c7362d5b30faa1ad491b5de84d85b0e3",
+       "ir_sha256": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/checkout/lists",
+       "path_remap": {
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry",
+        "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-a": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "1fb42ec61aeb9f2a784db41ee5f07c63570b6ed1206f5e273b954f417ddb371f",
+       "closure_hash": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "b798514c3abc05c70b8d78ef8caa4f63c7362d5b30faa1ad491b5de84d85b0e3",
+       "ir_sha256": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/root-a/lists",
+       "path_remap": {
+        "/private/tmp/benchmarks_r1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-b": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "1fb42ec61aeb9f2a784db41ee5f07c63570b6ed1206f5e273b954f417ddb371f",
+       "closure_hash": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "b798514c3abc05c70b8d78ef8caa4f63c7362d5b30faa1ad491b5de84d85b0e3",
+       "ir_sha256": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/root-b/lists",
+       "path_remap": {
+        "/private/tmp/benchmarks_r1/scratch/roots/root-b/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      }
+     },
+     "source": "benchmarks/workloads/lists.prm",
+     "source_sha256": "5fcb8334e6e682bdea35d3829e81be24c62614b589072d1854815c8ea29699d5",
+     "timed_root": "root-a"
+    },
+    "text": {
+     "binary_sha256": "4c8de0f2ed5881169ccea087b6651ff75143cda6b892fbbd67f3ae56db10d9cf",
+     "binary_sha256_by_root": {
+      "checkout": "4c8de0f2ed5881169ccea087b6651ff75143cda6b892fbbd67f3ae56db10d9cf",
+      "root-a": "4c8de0f2ed5881169ccea087b6651ff75143cda6b892fbbd67f3ae56db10d9cf",
+      "root-b": "4c8de0f2ed5881169ccea087b6651ff75143cda6b892fbbd67f3ae56db10d9cf"
+     },
+     "closure_hash": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+     "generated_source_sha256": "97a2c2dbaafa1b863d8bf7567806ef0e031dd055164102a159d13e8a285752be",
+     "identity_agrees": true,
+     "ir_sha256": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+     "receipts": {
+      "checkout": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "4c8de0f2ed5881169ccea087b6651ff75143cda6b892fbbd67f3ae56db10d9cf",
+       "closure_hash": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "97a2c2dbaafa1b863d8bf7567806ef0e031dd055164102a159d13e8a285752be",
+       "ir_sha256": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/checkout/text",
+       "path_remap": {
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry",
+        "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-a": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "4c8de0f2ed5881169ccea087b6651ff75143cda6b892fbbd67f3ae56db10d9cf",
+       "closure_hash": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "97a2c2dbaafa1b863d8bf7567806ef0e031dd055164102a159d13e8a285752be",
+       "ir_sha256": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/root-a/text",
+       "path_remap": {
+        "/private/tmp/benchmarks_r1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-b": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "4c8de0f2ed5881169ccea087b6651ff75143cda6b892fbbd67f3ae56db10d9cf",
+       "closure_hash": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "97a2c2dbaafa1b863d8bf7567806ef0e031dd055164102a159d13e8a285752be",
+       "ir_sha256": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+       "output": "/private/tmp/benchmarks_r1/scratch/bin/root-b/text",
+       "path_remap": {
+        "/private/tmp/benchmarks_r1/scratch/roots/root-b/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "4f1eb0ed204cc0ed8bc1ecb05ff4686cc046d4db62a33a7926b0842766cead3a",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      }
+     },
+     "source": "benchmarks/workloads/text.prm",
+     "source_sha256": "141034480a897deb76efbce1ffe6b48f587f09fe358327b118080c199b67b3e3",
+     "timed_root": "root-a"
+    }
+   }
+  },
+  "rust": {
+   "binaries": {
+    "bench-durable": {
+     "rustc_flags": "not captured",
+     "sha256": "14743c37bcf00a2d9f8590052b69f7cba31e9d607577afe1600f5e4b4f340f30",
+     "size": 692496
+    },
+    "bench-ints": {
+     "rustc_flags": "not captured",
+     "sha256": "d572b4e28fcc22e424020d1a13abf75729b2ab9a76e71a9c6aa9e3c373222cc8",
+     "size": 541040
+    },
+    "bench-lists": {
+     "rustc_flags": "not captured",
+     "sha256": "af5a6162e49bf3c7fb2268f825046fa16680c7c1f583eb8b8cbcf47303a03d40",
+     "size": 541984
+    },
+    "bench-text": {
+     "rustc_flags": "not captured",
+     "sha256": "da021d809c2d49276a663598154ff9268477601a04c9a952f378c3764f1b9ed4",
+     "size": 560896
+    }
+   },
+   "build_command": "cargo build --release --offline --locked -v",
+   "cargo_lock_sha256": "20e570c8ff4d43009ba2d5918d01f6da250a5fe7ee4c80813e237cd482c5a8d2",
+   "cargo_toml_sha256": "af78da9a6b04c90cea3cf3efacc58f57788721d55115ebda6f69bbcceff73f7d",
+   "dependencies": [
+    "ahash 0.8.12",
+    "bitflags 2.13.0",
+    "block-buffer 0.10.4",
+    "cfg-if 1.0.4",
+    "cpufeatures 0.2.17",
+    "crypto-common 0.1.7",
+    "digest 0.10.7",
+    "fallible-iterator 0.3.0",
+    "fallible-streaming-iterator 0.1.9",
+    "generic-array 0.14.7",
+    "hashbrown 0.14.5",
+    "hashlink 0.9.1",
+    "itoa 1.0.18",
+    "libc 0.2.186",
+    "libsqlite3-sys 0.30.1",
+    "memchr 2.8.2",
+    "once_cell 1.21.4",
+    "pkg-config 0.3.33",
+    "primordial-bench-baseline 0.1.0",
+    "proc-macro2 1.0.106",
+    "quote 1.0.45",
+    "rusqlite 0.32.1",
+    "serde 1.0.228",
+    "serde_core 1.0.228",
+    "serde_derive 1.0.228",
+    "serde_json 1.0.150",
+    "sha2 0.10.9",
+    "smallvec 1.15.1",
+    "syn 2.0.118",
+    "typenum 1.20.0",
+    "unicode-ident 1.0.24",
+    "vcpkg 0.2.15",
+    "version_check 0.9.5",
+    "zerocopy 0.8.48",
+    "zerocopy-derive 0.8.48",
+    "zmij 1.0.21"
+   ],
+   "durable_run_flags": [
+    "--store",
+    "<fresh sqlite>",
+    "--run-id",
+    "bench",
+    "--capabilities",
+    "workloads/capabilities.json",
+    "--max-calls",
+    "<events+1>"
+   ],
+   "edition": "2021",
+   "profile": "release (opt-level=3, debug=0, incremental=false; see Cargo.toml) built --release --offline --locked",
+   "run_flags": [
+    "--json",
+    "--input-file",
+    "<file>"
+   ],
+   "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew); binary: rustc; commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67; commit-date: 2026-10-13; host: aarch64-apple-darwin; release: 1.99.1; LLVM version: 23.1.3",
+   "source_sha256": {
+    "src/bin/durable.rs": "b8c55357a895ed64bab270acfca79748ab40217966ff2d53d699005b5707cfa6",
+    "src/bin/ints.rs": "37d1a76428184ba46063ecf745244e5422f271aa0d57adeac81e39de3baa77fe",
+    "src/bin/lists.rs": "c4aa1405e499150ed867169558e1b0269c6ae3e488028f369ff4720cc2a04216",
+    "src/bin/text.rs": "91c6d20ae88e91592da1716f8e68727d45d0718712c165063cb0f0c9309b0e78",
+    "src/common.rs": "b1eeda756949cde82c2207040d389267068f378d4c287fd11c558e67be38ffcf"
+   }
+  }
+ },
+ "cases": [
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.008881,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.059372,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.005259999999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": 2431070909678
+   },
+   "id": "ints-n8",
+   "input_path": "inputs/ints-n8.json",
+   "input_sha256": "d18962796e58a540f738ef10d87ad8ea8983c03f4f4f59f2f167fa83446725c6",
+   "inputs": {
+    "values": [
+     -241442936454,
+     -392536294599,
+     -386875085105,
+     662404052369,
+     -11827088404,
+     933004505013,
+     1095875587258,
+     772468169600
+    ]
+   },
+   "name": "n8",
+   "size": 8,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003205,
+      "mean": 0.002992,
+      "min": 0.0027790000000000002,
+      "n": 2,
+      "p50": 0.0027790000000000002,
+      "p95": 0.003205,
+      "variance": 9.073799999999988e-08
+     },
+     "cpu_sys": {
+      "max": 0.0011979999999999998,
+      "mean": 0.0011129999999999998,
+      "min": 0.001028,
+      "n": 2,
+      "p50": 0.001028,
+      "p95": 0.0011979999999999998,
+      "variance": 1.4449999999999964e-08
+     },
+     "cpu_user": {
+      "max": 0.002007,
+      "mean": 0.001879,
+      "min": 0.001751,
+      "n": 2,
+      "p50": 0.001751,
+      "p95": 0.002007,
+      "variance": 3.276800000000004e-08
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00016800000000000018,
+      "mean": 8.400000000000009e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.00016800000000000018,
+      "variance": 1.411200000000003e-08
+     },
+     "rss": {
+      "max": 7323648,
+      "mean": 7282688.0,
+      "min": 7241728,
+      "n": 2,
+      "p50": 7241728,
+      "p95": 7323648,
+      "variance": 3355443200.0
+     },
+     "samples": [
+      {
+       "cpu": 0.003205,
+       "cpu_sys": 0.0011979999999999998,
+       "cpu_user": 0.002007,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7323648,
+       "timed_out": false,
+       "wall": 0.00418425
+      },
+      {
+       "cpu": 0.0027790000000000002,
+       "cpu_sys": 0.001028,
+       "cpu_user": 0.001751,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7241728,
+       "timed_out": false,
+       "wall": 0.003767333
+      }
+     ],
+     "wall": {
+      "max": 0.00418425,
+      "mean": 0.0039757915,
+      "min": 0.003767333,
+      "n": 2,
+      "p50": 0.003767333,
+      "p95": 0.00418425,
+      "variance": 8.690989244449988e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.003268,
+       "cpu_sys": 0.0012649999999999998,
+       "cpu_user": 0.002003,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7258112,
+       "timed_out": false,
+       "wall": 0.0044415
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.4615975422427034,
+      "low": 1.6502375296912115,
+      "pairs": 2,
+      "point": 2.0040187541862022,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.725,
+      "low": 3.683333333333333,
+      "pairs": 2,
+      "point": 3.7041666666666666,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.864880873589222,
+      "low": 1.4330590081308543,
+      "pairs": 2,
+      "point": 1.6319027029600721,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001684,
+      "mean": 0.001493,
+      "min": 0.001302,
+      "n": 2,
+      "p50": 0.001302,
+      "p95": 0.001684,
+      "variance": 7.296199999999999e-08
+     },
+     "cpu_sys": {
+      "max": 0.00094,
+      "mean": 0.0008179999999999999,
+      "min": 0.000696,
+      "n": 2,
+      "p50": 0.000696,
+      "p95": 0.00094,
+      "variance": 2.9767999999999992e-08
+     },
+     "cpu_user": {
+      "max": 0.000744,
+      "mean": 0.000675,
+      "min": 0.000606,
+      "n": 2,
+      "p50": 0.000606,
+      "p95": 0.000744,
+      "variance": 9.521999999999999e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00039100000000000007,
+      "mean": 0.0002000000000000001,
+      "min": 9.00000000000011e-06,
+      "n": 2,
+      "p50": 9.00000000000011e-06,
+      "p95": 0.00039100000000000007,
+      "variance": 7.296199999999999e-08
+     },
+     "rss": {
+      "max": 1966080,
+      "mean": 1966080.0,
+      "min": 1966080,
+      "n": 2,
+      "p50": 1966080,
+      "p95": 1966080,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001302,
+       "cpu_sys": 0.000696,
+       "cpu_user": 0.000606,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002243709
+      },
+      {
+       "cpu": 0.001684,
+       "cpu_sys": 0.00094,
+       "cpu_user": 0.000744,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002628875
+      }
+     ],
+     "wall": {
+      "max": 0.002628875,
+      "mean": 0.002436292,
+      "min": 0.002243709,
+      "n": 2,
+      "p50": 0.002243709,
+      "p95": 0.002628875,
+      "variance": 7.417642377800005e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001584,
+       "cpu_sys": 0.000891,
+       "cpu_user": 0.0006929999999999999,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002696333
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003921,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "rust": {
+     "cpu": 0.002088,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": -3201933494590
+   },
+   "id": "ints-n32",
+   "input_path": "inputs/ints-n32.json",
+   "input_sha256": "6ede0bc0ace961dfe481f93ffcb23f73c177f44fe67f2ae324c3d504e47a76c8",
+   "inputs": {
+    "values": [
+     -241442936454,
+     -392536294599,
+     -386875085105,
+     662404052369,
+     -11827088404,
+     933004505013,
+     1095875587258,
+     772468169600,
+     -390261779989,
+     -228665476189,
+     -779757284277,
+     579789991691,
+     -741954484195,
+     43818523217,
+     283695129942,
+     -184845162303,
+     -394253625788,
+     -631148518745,
+     118262976497,
+     -112786056943,
+     825067504125,
+     -656531765992,
+     -199377640986,
+     -597283668714,
+     -217832425528,
+     43252710295,
+     -775799580949,
+     349757582448,
+     744157791358,
+     -981527814049,
+     -1052450996154,
+     -676330333040
+    ]
+   },
+   "name": "n32",
+   "size": 32,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003375,
+      "mean": 0.0032119999999999996,
+      "min": 0.0030489999999999996,
+      "n": 2,
+      "p50": 0.0030489999999999996,
+      "p95": 0.003375,
+      "variance": 5.313800000000011e-08
+     },
+     "cpu_sys": {
+      "max": 0.001418,
+      "mean": 0.0012715,
+      "min": 0.001125,
+      "n": 2,
+      "p50": 0.001125,
+      "p95": 0.001418,
+      "variance": 4.292450000000002e-08
+     },
+     "cpu_user": {
+      "max": 0.001957,
+      "mean": 0.0019405,
+      "min": 0.001924,
+      "n": 2,
+      "p50": 0.001924,
+      "p95": 0.001957,
+      "variance": 5.445000000000014e-10
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.0003380000000000002,
+      "mean": 0.00017500000000000003,
+      "min": 1.1999999999999858e-05,
+      "n": 2,
+      "p50": 1.1999999999999858e-05,
+      "p95": 0.0003380000000000002,
+      "variance": 5.313800000000011e-08
+     },
+     "rss": {
+      "max": 7307264,
+      "mean": 7290880.0,
+      "min": 7274496,
+      "n": 2,
+      "p50": 7274496,
+      "p95": 7307264,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.003375,
+       "cpu_sys": 0.001418,
+       "cpu_user": 0.001957,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7307264,
+       "timed_out": false,
+       "wall": 0.004370208
+      },
+      {
+       "cpu": 0.0030489999999999996,
+       "cpu_sys": 0.001125,
+       "cpu_user": 0.001924,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7274496,
+       "timed_out": false,
+       "wall": 0.004131041
+      }
+     ],
+     "wall": {
+      "max": 0.004370208,
+      "mean": 0.0042506245,
+      "min": 0.004131041,
+      "n": 2,
+      "p50": 0.004131041,
+      "p95": 0.004370208,
+      "variance": 2.8600426944500047e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.003059,
+       "cpu_sys": 0.001132,
+       "cpu_user": 0.001927,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7340032,
+       "timed_out": false,
+       "wall": 0.004180792
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.3486430062630483,
+      "low": 2.0798090040927693,
+      "pairs": 2,
+      "point": 2.212883224250775,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.716666666666667,
+      "low": 3.7,
+      "pairs": 2,
+      "point": 3.7083333333333335,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.9543298868107797,
+      "low": 1.6526365311859539,
+      "pairs": 2,
+      "point": 1.795090157298588,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.0014659999999999999,
+      "mean": 0.0014514999999999999,
+      "min": 0.001437,
+      "n": 2,
+      "p50": 0.001437,
+      "p95": 0.0014659999999999999,
+      "variance": 4.2049999999999844e-10
+     },
+     "cpu_sys": {
+      "max": 0.00079,
+      "mean": 0.0007735,
+      "min": 0.000757,
+      "n": 2,
+      "p50": 0.000757,
+      "p95": 0.00079,
+      "variance": 5.445000000000014e-10
+     },
+     "cpu_user": {
+      "max": 0.0006799999999999999,
+      "mean": 0.000678,
+      "min": 0.000676,
+      "n": 2,
+      "p50": 0.000676,
+      "p95": 0.0006799999999999999,
+      "variance": 7.999999999999956e-12
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00017299999999999998,
+      "mean": 0.0001585,
+      "min": 0.00014400000000000003,
+      "n": 2,
+      "p50": 0.00014400000000000003,
+      "p95": 0.00017299999999999998,
+      "variance": 4.2049999999999844e-10
+     },
+     "rss": {
+      "max": 1966080,
+      "mean": 1966080.0,
+      "min": 1966080,
+      "n": 2,
+      "p50": 1966080,
+      "p95": 1966080,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001437,
+       "cpu_sys": 0.000757,
+       "cpu_user": 0.0006799999999999999,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002236167
+      },
+      {
+       "cpu": 0.0014659999999999999,
+       "cpu_sys": 0.00079,
+       "cpu_user": 0.000676,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002499667
+      }
+     ],
+     "wall": {
+      "max": 0.002499667,
+      "mean": 0.0023679169999999998,
+      "min": 0.002236167,
+      "n": 2,
+      "p50": 0.002236167,
+      "p95": 0.002499667,
+      "variance": 3.4716125000000074e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001499,
+       "cpu_sys": 0.0008089999999999999,
+       "cpu_user": 0.00069,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.00260525
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0035789999999999997,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.040586,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0018449999999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": 0
+   },
+   "id": "ints-startup",
+   "input_path": "inputs/ints-startup.json",
+   "input_sha256": "8138e5e9bb95f27b029fa5e119d99c2e9a6b7f44c8a07faada29f295b76297d3",
+   "inputs": {
+    "values": []
+   },
+   "name": "startup",
+   "size": 0,
+   "startup": true,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.0031409999999999997,
+      "mean": 0.0030889999999999997,
+      "min": 0.0030369999999999998,
+      "n": 2,
+      "p50": 0.0030369999999999998,
+      "p95": 0.0031409999999999997,
+      "variance": 5.407999999999992e-09
+     },
+     "cpu_sys": {
+      "max": 0.0012799999999999999,
+      "mean": 0.001215,
+      "min": 0.00115,
+      "n": 2,
+      "p50": 0.00115,
+      "p95": 0.0012799999999999999,
+      "variance": 8.449999999999988e-09
+     },
+     "cpu_user": {
+      "max": 0.001887,
+      "mean": 0.001874,
+      "min": 0.001861,
+      "n": 2,
+      "p50": 0.001861,
+      "p95": 0.001887,
+      "variance": 3.379999999999995e-10
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00010399999999999993,
+      "mean": 5.199999999999996e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.00010399999999999993,
+      "variance": 5.407999999999992e-09
+     },
+     "rss": {
+      "max": 7225344,
+      "mean": 7208960.0,
+      "min": 7192576,
+      "n": 2,
+      "p50": 7192576,
+      "p95": 7225344,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0031409999999999997,
+       "cpu_sys": 0.0012799999999999999,
+       "cpu_user": 0.001861,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7225344,
+       "timed_out": false,
+       "wall": 0.003881458
+      },
+      {
+       "cpu": 0.0030369999999999998,
+       "cpu_sys": 0.00115,
+       "cpu_user": 0.001887,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7192576,
+       "timed_out": false,
+       "wall": 0.004020708
+      }
+     ],
+     "wall": {
+      "max": 0.004020708,
+      "mean": 0.003951082999999999,
+      "min": 0.003881458,
+      "n": 2,
+      "p50": 0.003881458,
+      "p95": 0.004020708,
+      "variance": 9.695281249999947e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.003126,
+       "cpu_sys": 0.001187,
+       "cpu_user": 0.001939,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7208960,
+       "timed_out": false,
+       "wall": 0.003892
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.4292343387471,
+      "low": 2.019281914893617,
+      "pairs": 2,
+      "point": 2.208795137647479,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.7058823529411766,
+      "low": 3.689075630252101,
+      "pairs": 2,
+      "point": 3.697478991596639,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.7936845354669544,
+      "low": 1.5971827796812152,
+      "pairs": 2,
+      "point": 1.6880162124762323,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001504,
+      "mean": 0.0013985,
+      "min": 0.0012929999999999999,
+      "n": 2,
+      "p50": 0.0012929999999999999,
+      "p95": 0.001504,
+      "variance": 2.2260500000000006e-08
+     },
+     "cpu_sys": {
+      "max": 0.0008169999999999999,
+      "mean": 0.0007534999999999999,
+      "min": 0.00069,
+      "n": 2,
+      "p50": 0.00069,
+      "p95": 0.0008169999999999999,
+      "variance": 8.064499999999993e-09
+     },
+     "cpu_user": {
+      "max": 0.000687,
+      "mean": 0.000645,
+      "min": 0.000603,
+      "n": 2,
+      "p50": 0.000603,
+      "p95": 0.000687,
+      "variance": 3.5279999999999986e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00021100000000000003,
+      "mean": 0.00010550000000000002,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.00021100000000000003,
+      "variance": 2.2260500000000006e-08
+     },
+     "rss": {
+      "max": 1949696,
+      "mean": 1949696.0,
+      "min": 1949696,
+      "n": 2,
+      "p50": 1949696,
+      "p95": 1949696,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0012929999999999999,
+       "cpu_sys": 0.00069,
+       "cpu_user": 0.000603,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "timed_out": false,
+       "wall": 0.002163958
+      },
+      {
+       "cpu": 0.001504,
+       "cpu_sys": 0.0008169999999999999,
+       "cpu_user": 0.000687,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "timed_out": false,
+       "wall": 0.002517375
+      }
+     ],
+     "wall": {
+      "max": 0.002517375,
+      "mean": 0.0023406665,
+      "min": 0.002163958,
+      "n": 2,
+      "p50": 0.002163958,
+      "p95": 0.002517375,
+      "variance": 6.245178794449999e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001412,
+       "cpu_sys": 0.000772,
+       "cpu_user": 0.0006399999999999999,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "timed_out": false,
+       "wall": 0.002457458
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.011817,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.065558,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.005219,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 6,
+     "total": -542270986590
+    }
+   },
+   "id": "lists-n8",
+   "input_path": "inputs/lists-n8.json",
+   "input_sha256": "47ca6ae48c1ef94696b1f4564ae3c7c3fab5e765093604e32452aca3f3afc3a9",
+   "inputs": {
+    "values": [
+     -302001699508,
+     -439992002505,
+     713422685804,
+     980600795698,
+     849909486039,
+     -589755716069,
+     -530228499706,
+     -543173059511
+    ]
+   },
+   "name": "n8",
+   "size": 8,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.0032899999999999995,
+      "mean": 0.0032754999999999998,
+      "min": 0.003261,
+      "n": 2,
+      "p50": 0.003261,
+      "p95": 0.0032899999999999995,
+      "variance": 4.204999999999859e-10
+     },
+     "cpu_sys": {
+      "max": 0.001224,
+      "mean": 0.001202,
+      "min": 0.0011799999999999998,
+      "n": 2,
+      "p50": 0.0011799999999999998,
+      "p95": 0.001224,
+      "variance": 9.680000000000089e-10
+     },
+     "cpu_user": {
+      "max": 0.002081,
+      "mean": 0.0020735,
+      "min": 0.0020659999999999997,
+      "n": 2,
+      "p50": 0.0020659999999999997,
+      "p95": 0.002081,
+      "variance": 1.1250000000000384e-10
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.0002859999999999998,
+      "mean": 0.00027150000000000004,
+      "min": 0.0002570000000000003,
+      "n": 2,
+      "p50": 0.0002570000000000003,
+      "p95": 0.0002859999999999998,
+      "variance": 4.204999999999859e-10
+     },
+     "rss": {
+      "max": 7700480,
+      "mean": 7684096.0,
+      "min": 7667712,
+      "n": 2,
+      "p50": 7667712,
+      "p95": 7700480,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.003261,
+       "cpu_sys": 0.0011799999999999998,
+       "cpu_user": 0.002081,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7667712,
+       "timed_out": false,
+       "wall": 0.0043165
+      },
+      {
+       "cpu": 0.0032899999999999995,
+       "cpu_sys": 0.001224,
+       "cpu_user": 0.0020659999999999997,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7700480,
+       "timed_out": false,
+       "wall": 0.00426575
+      }
+     ],
+     "wall": {
+      "max": 0.0043165,
+      "mean": 0.004291125,
+      "min": 0.00426575,
+      "n": 2,
+      "p50": 0.00426575,
+      "p95": 0.0043165,
+      "variance": 1.2877812500000228e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0034479999999999997,
+       "cpu_sys": 0.0012779999999999998,
+       "cpu_user": 0.00217,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7700480,
+       "timed_out": false,
+       "wall": 0.00427475
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.424465733235077,
+      "low": 2.187122736418511,
+      "pairs": 2,
+      "point": 2.300210674157303,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.9166666666666665,
+      "low": 3.9,
+      "pairs": 2,
+      "point": 3.908333333333333,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.9609262770786646,
+      "low": 1.7569659946792402,
+      "pairs": 2,
+      "point": 1.8527505592954658,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001491,
+      "mean": 0.001424,
+      "min": 0.001357,
+      "n": 2,
+      "p50": 0.001357,
+      "p95": 0.001491,
+      "variance": 8.978000000000001e-09
+     },
+     "cpu_sys": {
+      "max": 0.0008359999999999999,
+      "mean": 0.0007804999999999999,
+      "min": 0.000725,
+      "n": 2,
+      "p50": 0.000725,
+      "p95": 0.0008359999999999999,
+      "variance": 6.160499999999998e-09
+     },
+     "cpu_user": {
+      "max": 0.000655,
+      "mean": 0.0006435,
+      "min": 0.000632,
+      "n": 2,
+      "p50": 0.000632,
+      "p95": 0.000655,
+      "variance": 2.645000000000004e-10
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00017600000000000016,
+      "mean": 0.00010900000000000016,
+      "min": 4.2000000000000154e-05,
+      "n": 2,
+      "p50": 4.2000000000000154e-05,
+      "p95": 0.00017600000000000016,
+      "variance": 8.978000000000001e-09
+     },
+     "rss": {
+      "max": 1966080,
+      "mean": 1966080.0,
+      "min": 1966080,
+      "n": 2,
+      "p50": 1966080,
+      "p95": 1966080,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001491,
+       "cpu_sys": 0.0008359999999999999,
+       "cpu_user": 0.000655,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002456792
+      },
+      {
+       "cpu": 0.001357,
+       "cpu_sys": 0.000725,
+       "cpu_user": 0.000632,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002175375
+      }
+     ],
+     "wall": {
+      "max": 0.002456792,
+      "mean": 0.0023160834999999998,
+      "min": 0.002175375,
+      "n": 2,
+      "p50": 0.002175375,
+      "p95": 0.002456792,
+      "variance": 3.959776394450011e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0013969999999999998,
+       "cpu_sys": 0.000749,
+       "cpu_user": 0.0006479999999999999,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002381875
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.004534,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "rust": {
+     "cpu": 0.001632,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 23,
+     "total": 639530536019
+    }
+   },
+   "id": "lists-n32",
+   "input_path": "inputs/lists-n32.json",
+   "input_sha256": "bc20a08336549a98d730725389667b5f790990f873bd2ac98c2c35986396496d",
+   "inputs": {
+    "values": [
+     -302001699508,
+     -439992002505,
+     713422685804,
+     980600795698,
+     849909486039,
+     -589755716069,
+     -530228499706,
+     -543173059511,
+     -155986800000,
+     -523835088615,
+     -205828981521,
+     -61233545733,
+     832501578416,
+     298313808661,
+     -1078563107723,
+     906751092656,
+     -76797831076,
+     -410100285542,
+     472528657656,
+     885157367261,
+     -352404424739,
+     -1026388134141,
+     -160749723841,
+     90627250579,
+     840713433944,
+     -993367567748,
+     -498320012615,
+     -40549309798,
+     -675007604671,
+     -435578936319,
+     412004784067,
+     610691313482
+    ]
+   },
+   "name": "n32",
+   "size": 32,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003255,
+      "mean": 0.003195,
+      "min": 0.0031349999999999998,
+      "n": 2,
+      "p50": 0.0031349999999999998,
+      "p95": 0.003255,
+      "variance": 7.200000000000038e-09
+     },
+     "cpu_sys": {
+      "max": 0.0011899999999999999,
+      "mean": 0.0011389999999999998,
+      "min": 0.001088,
+      "n": 2,
+      "p50": 0.001088,
+      "p95": 0.0011899999999999999,
+      "variance": 5.201999999999988e-09
+     },
+     "cpu_user": {
+      "max": 0.002065,
+      "mean": 0.0020559999999999997,
+      "min": 0.0020469999999999998,
+      "n": 2,
+      "p50": 0.0020469999999999998,
+      "p95": 0.002065,
+      "variance": 1.6200000000000396e-10
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00025100000000000035,
+      "mean": 0.0001910000000000002,
+      "min": 0.00013100000000000004,
+      "n": 2,
+      "p50": 0.00013100000000000004,
+      "p95": 0.00025100000000000035,
+      "variance": 7.200000000000038e-09
+     },
+     "rss": {
+      "max": 7798784,
+      "mean": 7782400.0,
+      "min": 7766016,
+      "n": 2,
+      "p50": 7766016,
+      "p95": 7798784,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0031349999999999998,
+       "cpu_sys": 0.001088,
+       "cpu_user": 0.0020469999999999998,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7766016,
+       "timed_out": false,
+       "wall": 0.004164541
+      },
+      {
+       "cpu": 0.003255,
+       "cpu_sys": 0.0011899999999999999,
+       "cpu_user": 0.002065,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7798784,
+       "timed_out": false,
+       "wall": 0.004332875
+      }
+     ],
+     "wall": {
+      "max": 0.004332875,
+      "mean": 0.004248708,
+      "min": 0.004164541,
+      "n": 2,
+      "p50": 0.004164541,
+      "p95": 0.004332875,
+      "variance": 1.4168167778000002e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0033179999999999998,
+       "cpu_sys": 0.001248,
+       "cpu_user": 0.00207,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7766016,
+       "timed_out": false,
+       "wall": 0.004306583
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.4363772455089823,
+      "low": 2.1254237288135593,
+      "pairs": 2,
+      "point": 2.273212379935966,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.966666666666667,
+      "low": 3.95,
+      "pairs": 2,
+      "point": 3.9583333333333335,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.978217972763449,
+      "low": 1.7459257591631379,
+      "pairs": 2,
+      "point": 1.857122032318068,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001475,
+      "mean": 0.0014055,
+      "min": 0.001336,
+      "n": 2,
+      "p50": 0.001336,
+      "p95": 0.001475,
+      "variance": 9.660500000000002e-09
+     },
+     "cpu_sys": {
+      "max": 0.000828,
+      "mean": 0.0007704999999999999,
+      "min": 0.000713,
+      "n": 2,
+      "p50": 0.000713,
+      "p95": 0.000828,
+      "variance": 6.612499999999997e-09
+     },
+     "cpu_user": {
+      "max": 0.000647,
+      "mean": 0.0006349999999999999,
+      "min": 0.000623,
+      "n": 2,
+      "p50": 0.000623,
+      "p95": 0.000647,
+      "variance": 2.8800000000000097e-10
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.0001600000000000002,
+      "mean": 9.05000000000002e-05,
+      "min": 2.1000000000000185e-05,
+      "n": 2,
+      "p50": 2.1000000000000185e-05,
+      "p95": 0.0001600000000000002,
+      "variance": 9.660500000000002e-09
+     },
+     "rss": {
+      "max": 1966080,
+      "mean": 1966080.0,
+      "min": 1966080,
+      "n": 2,
+      "p50": 1966080,
+      "p95": 1966080,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001475,
+       "cpu_sys": 0.000828,
+       "cpu_user": 0.000647,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002385291
+      },
+      {
+       "cpu": 0.001336,
+       "cpu_sys": 0.000713,
+       "cpu_user": 0.000623,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002190292
+      }
+     ],
+     "wall": {
+      "max": 0.002385291,
+      "mean": 0.0022877914999999997,
+      "min": 0.002190292,
+      "n": 2,
+      "p50": 0.002190292,
+      "p95": 0.002385291,
+      "variance": 1.9012305000499994e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0013189999999999999,
+       "cpu_sys": 0.000712,
+       "cpu_user": 0.000607,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002253417
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0037339999999999995,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.041365,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001581,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 0,
+     "total": 0
+    }
+   },
+   "id": "lists-startup",
+   "input_path": "inputs/lists-startup.json",
+   "input_sha256": "8138e5e9bb95f27b029fa5e119d99c2e9a6b7f44c8a07faada29f295b76297d3",
+   "inputs": {
+    "values": []
+   },
+   "name": "startup",
+   "size": 0,
+   "startup": true,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003123,
+      "mean": 0.0030635,
+      "min": 0.0030039999999999997,
+      "n": 2,
+      "p50": 0.0030039999999999997,
+      "p95": 0.003123,
+      "variance": 7.080500000000022e-09
+     },
+     "cpu_sys": {
+      "max": 0.001151,
+      "mean": 0.0011115,
+      "min": 0.001072,
+      "n": 2,
+      "p50": 0.001072,
+      "p95": 0.001151,
+      "variance": 3.120499999999989e-09
+     },
+     "cpu_user": {
+      "max": 0.001972,
+      "mean": 0.0019519999999999997,
+      "min": 0.001932,
+      "n": 2,
+      "p50": 0.001932,
+      "p95": 0.001972,
+      "variance": 7.999999999999956e-10
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00011900000000000018,
+      "mean": 5.950000000000009e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.00011900000000000018,
+      "variance": 7.080500000000022e-09
+     },
+     "rss": {
+      "max": 7684096,
+      "mean": 7675904.0,
+      "min": 7667712,
+      "n": 2,
+      "p50": 7667712,
+      "p95": 7684096,
+      "variance": 134217728.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0030039999999999997,
+       "cpu_sys": 0.001072,
+       "cpu_user": 0.001932,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7684096,
+       "timed_out": false,
+       "wall": 0.0038865
+      },
+      {
+       "cpu": 0.003123,
+       "cpu_sys": 0.001151,
+       "cpu_user": 0.001972,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7667712,
+       "timed_out": false,
+       "wall": 0.004159041
+      }
+     ],
+     "wall": {
+      "max": 0.004159041,
+      "mean": 0.0040227705,
+      "min": 0.0038865,
+      "n": 2,
+      "p50": 0.0038865,
+      "p95": 0.004159041,
+      "variance": 3.713929834049984e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0031320000000000002,
+       "cpu_sys": 0.001151,
+       "cpu_user": 0.001981,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7634944,
+       "timed_out": false,
+       "wall": 0.004077458
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.37490494296578,
+      "low": 2.1534050179211466,
+      "pairs": 2,
+      "point": 2.2608856088560887,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.9411764705882355,
+      "low": 3.9327731092436973,
+      "pairs": 2,
+      "point": 3.936974789915966,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.921367904371427,
+      "low": 1.7708836921501077,
+      "pairs": 2,
+      "point": 1.8456072683362343,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001395,
+      "mean": 0.0013549999999999999,
+      "min": 0.0013149999999999998,
+      "n": 2,
+      "p50": 0.0013149999999999998,
+      "p95": 0.001395,
+      "variance": 3.2000000000000167e-09
+     },
+     "cpu_sys": {
+      "max": 0.000762,
+      "mean": 0.000732,
+      "min": 0.0007019999999999999,
+      "n": 2,
+      "p50": 0.0007019999999999999,
+      "p95": 0.000762,
+      "variance": 1.8000000000000029e-09
+     },
+     "cpu_user": {
+      "max": 0.000633,
+      "mean": 0.000623,
+      "min": 0.0006129999999999999,
+      "n": 2,
+      "p50": 0.0006129999999999999,
+      "p95": 0.000633,
+      "variance": 2.0000000000000104e-10
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 8.000000000000021e-05,
+      "mean": 4.0000000000000105e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 8.000000000000021e-05,
+      "variance": 3.2000000000000167e-09
+     },
+     "rss": {
+      "max": 1949696,
+      "mean": 1949696.0,
+      "min": 1949696,
+      "n": 2,
+      "p50": 1949696,
+      "p95": 1949696,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001395,
+       "cpu_sys": 0.000762,
+       "cpu_user": 0.000633,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "timed_out": false,
+       "wall": 0.002194667
+      },
+      {
+       "cpu": 0.0013149999999999998,
+       "cpu_sys": 0.0007019999999999999,
+       "cpu_user": 0.0006129999999999999,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "timed_out": false,
+       "wall": 0.002164625
+      }
+     ],
+     "wall": {
+      "max": 0.002194667,
+      "mean": 0.002179646,
+      "min": 0.002164625,
+      "n": 2,
+      "p50": 0.002164625,
+      "p95": 0.002194667,
+      "variance": 4.5126088200000267e-10
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001376,
+       "cpu_sys": 0.00074,
+       "cpu_user": 0.000636,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "timed_out": false,
+       "wall": 0.00231925
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.009358,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.06285199999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.00472,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "",
+     "longest": 12,
+     "matches": 0,
+     "records": 4,
+     "scalars": 127,
+     "tokens": 25
+    }
+   },
+   "id": "text-n4",
+   "input_path": "inputs/text-n4.json",
+   "input_sha256": "b3b0928be8adfc139340b0ae40a06c465c37c171041dcda6768f6bc95a2da353",
+   "inputs": {
+    "ids": [
+     "rec-000000",
+     "rec-000001",
+     "rec-000002",
+     "rec-000003"
+    ],
+    "query": "🜂",
+    "texts": [
+     "Москва\r\nКиїв\tКиїв\tमुम्बई\t京都",
+     "Ærø Ωμέγα Ⅷ",
+     "ten anvil stone ﬁord\r\nproof",
+     "façade\r\nКиїв straße ten 😀\tλόγος\nΩμέγα\nⅧ  stone\r\nﬁord 日本語 Ωμέγα"
+    ]
+   },
+   "name": "n4",
+   "size": 4,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.0036,
+      "mean": 0.0035535,
+      "min": 0.0035069999999999997,
+      "n": 2,
+      "p50": 0.0035069999999999997,
+      "p95": 0.0036,
+      "variance": 4.324500000000018e-09
+     },
+     "cpu_sys": {
+      "max": 0.001151,
+      "mean": 0.0011409999999999999,
+      "min": 0.0011309999999999998,
+      "n": 2,
+      "p50": 0.0011309999999999998,
+      "p95": 0.001151,
+      "variance": 2.0000000000000104e-10
+     },
+     "cpu_user": {
+      "max": 0.002449,
+      "mean": 0.0024124999999999997,
+      "min": 0.002376,
+      "n": 2,
+      "p50": 0.002376,
+      "p95": 0.002449,
+      "variance": 2.664499999999979e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00012299999999999985,
+      "mean": 7.649999999999975e-05,
+      "min": 2.9999999999999645e-05,
+      "n": 2,
+      "p50": 2.9999999999999645e-05,
+      "p95": 0.00012299999999999985,
+      "variance": 4.324500000000018e-09
+     },
+     "rss": {
+      "max": 8667136,
+      "mean": 8650752.0,
+      "min": 8634368,
+      "n": 2,
+      "p50": 8634368,
+      "p95": 8667136,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0036,
+       "cpu_sys": 0.001151,
+       "cpu_user": 0.002449,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 8667136,
+       "timed_out": false,
+       "wall": 0.004753625
+      },
+      {
+       "cpu": 0.0035069999999999997,
+       "cpu_sys": 0.0011309999999999998,
+       "cpu_user": 0.002376,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 8634368,
+       "timed_out": false,
+       "wall": 0.004686292
+      }
+     ],
+     "wall": {
+      "max": 0.004753625,
+      "mean": 0.0047199584999999995,
+      "min": 0.004686292,
+      "n": 2,
+      "p50": 0.004686292,
+      "p95": 0.004753625,
+      "variance": 2.26686644450001e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0035960000000000002,
+       "cpu_sys": 0.001175,
+       "cpu_user": 0.002421,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 8667136,
+       "timed_out": false,
+       "wall": 0.004516292
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.5604551920341394,
+      "low": 1.8390141583639223,
+      "pairs": 2,
+      "point": 2.14518563235738,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 4.408333333333333,
+      "low": 4.391666666666667,
+      "pairs": 2,
+      "point": 4.4,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 2.0747994980631783,
+      "low": 1.6876646459888411,
+      "pairs": 2,
+      "point": 1.862682214938053,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.0019069999999999998,
+      "mean": 0.0016565,
+      "min": 0.001406,
+      "n": 2,
+      "p50": 0.001406,
+      "p95": 0.0019069999999999998,
+      "variance": 1.2550049999999997e-07
+     },
+     "cpu_sys": {
+      "max": 0.0011409999999999999,
+      "mean": 0.000949,
+      "min": 0.000757,
+      "n": 2,
+      "p50": 0.000757,
+      "p95": 0.0011409999999999999,
+      "variance": 7.372799999999996e-08
+     },
+     "cpu_user": {
+      "max": 0.000766,
+      "mean": 0.0007075,
+      "min": 0.000649,
+      "n": 2,
+      "p50": 0.000649,
+      "p95": 0.000766,
+      "variance": 6.844500000000003e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.0005139999999999999,
+      "mean": 0.00026349999999999995,
+      "min": 1.299999999999999e-05,
+      "n": 2,
+      "p50": 1.299999999999999e-05,
+      "p95": 0.0005139999999999999,
+      "variance": 1.2550049999999997e-07
+     },
+     "rss": {
+      "max": 1966080,
+      "mean": 1966080.0,
+      "min": 1966080,
+      "n": 2,
+      "p50": 1966080,
+      "p95": 1966080,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001406,
+       "cpu_sys": 0.000757,
+       "cpu_user": 0.000649,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002291125
+      },
+      {
+       "cpu": 0.0019069999999999998,
+       "cpu_sys": 0.0011409999999999999,
+       "cpu_user": 0.000766,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002776791
+      }
+     ],
+     "wall": {
+      "max": 0.002776791,
+      "mean": 0.0025339580000000002,
+      "min": 0.002291125,
+      "n": 2,
+      "p50": 0.002291125,
+      "p95": 0.002776791,
+      "variance": 1.1793573177799981e-07
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.00135,
+       "cpu_sys": 0.000727,
+       "cpu_user": 0.000623,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002257625
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.004849999999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "rust": {
+     "cpu": 0.0019159999999999997,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "rec-000005",
+     "longest": 12,
+     "matches": 4,
+     "records": 16,
+     "scalars": 506,
+     "tokens": 108
+    }
+   },
+   "id": "text-n16",
+   "input_path": "inputs/text-n16.json",
+   "input_sha256": "671f05e41ef10112d916e90fe5651c075a8462d4130f45a667f7f6b5d1d08462",
+   "inputs": {
+    "ids": [
+     "rec-000000",
+     "rec-000001",
+     "rec-000002",
+     "rec-000003",
+     "rec-000004",
+     "rec-000005",
+     "rec-000006",
+     "rec-000007",
+     "rec-000008",
+     "rec-000009",
+     "rec-000010",
+     "rec-000011",
+     "rec-000012",
+     "rec-000013",
+     "rec-000014",
+     "rec-000015"
+    ],
+    "query": "🜂",
+    "texts": [
+     "Москва\r\nКиїв\tКиїв\tमुम्बई\t京都",
+     "Ærø Ωμέγα Ⅷ",
+     "ten anvil stone ﬁord\r\nproof",
+     "façade\r\nКиїв straße ten 😀\tλόγος\nΩμέγα\nⅧ  stone\r\nﬁord 日本語 Ωμέγα",
+     "Ærø 🧭\t0",
+     "Київ café quiet\na x²\nx² 🜂 quiet",
+     "quiet  🜂 a\tember ﬁord Ærø forge façade",
+     "Ærø a\n日本語\nx²\nx²",
+     "ten ledger 😀",
+     "façade\nember\nforge\tétoile  straße\n-7  café\tnaïve\t日本語",
+     "ember x²  ten\ta\tΩμέγα  🧭\n🜂",
+     "ﬁord\tten quiet\t10 Ωμέγα",
+     "Ærø\t🧭 😀 京都 Київ ten 10 ten\r\nМосква",
+     "-7 forge stone  मुम्बई\nλόγος\r\n東京 10\tमुम्बई\tКиїв straße\nproof\tnaïve",
+     "étoile étoile étoile\n🜂 मुम्बई\nx²  10",
+     "0  straße\tcafé\r\nКиїв\tﬁord 京都 façade"
+    ]
+   },
+   "name": "n16",
+   "size": 16,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.004312999999999999,
+      "mean": 0.0042755,
+      "min": 0.0042380000000000004,
+      "n": 2,
+      "p50": 0.0042380000000000004,
+      "p95": 0.004312999999999999,
+      "variance": 2.812499999999901e-09
+     },
+     "cpu_sys": {
+      "max": 0.0014919999999999998,
+      "mean": 0.001424,
+      "min": 0.001356,
+      "n": 2,
+      "p50": 0.001356,
+      "p95": 0.0014919999999999998,
+      "variance": 9.247999999999978e-09
+     },
+     "cpu_user": {
+      "max": 0.002882,
+      "mean": 0.0028515,
+      "min": 0.0028209999999999997,
+      "n": 2,
+      "p50": 0.0028209999999999997,
+      "p95": 0.002882,
+      "variance": 1.8605000000000177e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.0008359999999999991,
+      "mean": 0.0007984999999999997,
+      "min": 0.0007610000000000004,
+      "n": 2,
+      "p50": 0.0007610000000000004,
+      "p95": 0.0008359999999999991,
+      "variance": 2.812499999999901e-09
+     },
+     "rss": {
+      "max": 8732672,
+      "mean": 8716288.0,
+      "min": 8699904,
+      "n": 2,
+      "p50": 8699904,
+      "p95": 8732672,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.004312999999999999,
+       "cpu_sys": 0.0014919999999999998,
+       "cpu_user": 0.0028209999999999997,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 8699904,
+       "timed_out": false,
+       "wall": 0.00518325
+      },
+      {
+       "cpu": 0.0042380000000000004,
+       "cpu_sys": 0.001356,
+       "cpu_user": 0.002882,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 8732672,
+       "timed_out": false,
+       "wall": 0.005288458
+      }
+     ],
+     "wall": {
+      "max": 0.005288458,
+      "mean": 0.005235854,
+      "min": 0.00518325,
+      "n": 2,
+      "p50": 0.00518325,
+      "p95": 0.005288458,
+      "variance": 5.534361631999986e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.00413,
+       "cpu_sys": 0.001264,
+       "cpu_user": 0.002866,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 8699904,
+       "timed_out": false,
+       "wall": 0.005123791
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 3.2331334332833572,
+      "low": 2.7992073976221934,
+      "pairs": 2,
+      "point": 3.002457865168539,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 4.441666666666666,
+      "low": 4.425,
+      "pairs": 2,
+      "point": 4.433333333333334,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 2.290644606594246,
+      "low": 2.210855917603419,
+      "pairs": 2,
+      "point": 2.249642522007239,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001514,
+      "mean": 0.001424,
+      "min": 0.0013340000000000001,
+      "n": 2,
+      "p50": 0.0013340000000000001,
+      "p95": 0.001514,
+      "variance": 1.6199999999999966e-08
+     },
+     "cpu_sys": {
+      "max": 0.0008089999999999999,
+      "mean": 0.000757,
+      "min": 0.000705,
+      "n": 2,
+      "p50": 0.000705,
+      "p95": 0.0008089999999999999,
+      "variance": 5.407999999999992e-09
+     },
+     "cpu_user": {
+      "max": 0.000705,
+      "mean": 0.0006670000000000001,
+      "min": 0.000629,
+      "n": 2,
+      "p50": 0.000629,
+      "p95": 0.000705,
+      "variance": 2.8880000000000004e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00012100000000000001,
+      "mean": 6.050000000000001e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.00012100000000000001,
+      "variance": 7.320500000000002e-09
+     },
+     "rss": {
+      "max": 1966080,
+      "mean": 1966080.0,
+      "min": 1966080,
+      "n": 2,
+      "p50": 1966080,
+      "p95": 1966080,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0013340000000000001,
+       "cpu_sys": 0.000705,
+       "cpu_user": 0.000629,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002262791
+      },
+      {
+       "cpu": 0.001514,
+       "cpu_sys": 0.0008089999999999999,
+       "cpu_user": 0.000705,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002392041
+      }
+     ],
+     "wall": {
+      "max": 0.002392041,
+      "mean": 0.002327416,
+      "min": 0.002262791,
+      "n": 2,
+      "p50": 0.002262791,
+      "p95": 0.002392041,
+      "variance": 8.352781250000003e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0015959999999999998,
+       "cpu_sys": 0.0008709999999999999,
+       "cpu_user": 0.000725,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "timed_out": false,
+       "wall": 0.002623708
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003981,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.044636,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0015999999999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "",
+     "longest": 0,
+     "matches": 0,
+     "records": 0,
+     "scalars": 0,
+     "tokens": 0
+    }
+   },
+   "id": "text-startup",
+   "input_path": "inputs/text-startup.json",
+   "input_sha256": "3d1d6716db63b77a9994489bb46201144e2044ce3a813b4bca0ebc9fd0815d2d",
+   "inputs": {
+    "ids": [],
+    "query": "🜂",
+    "texts": []
+   },
+   "name": "startup",
+   "size": 0,
+   "startup": true,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003898,
+      "mean": 0.0036875,
+      "min": 0.003477,
+      "n": 2,
+      "p50": 0.003477,
+      "p95": 0.003898,
+      "variance": 8.862049999999997e-08
+     },
+     "cpu_sys": {
+      "max": 0.001343,
+      "mean": 0.0012534999999999998,
+      "min": 0.0011639999999999999,
+      "n": 2,
+      "p50": 0.0011639999999999999,
+      "p95": 0.001343,
+      "variance": 1.602050000000002e-08
+     },
+     "cpu_user": {
+      "max": 0.002555,
+      "mean": 0.002434,
+      "min": 0.002313,
+      "n": 2,
+      "p50": 0.002313,
+      "p95": 0.002555,
+      "variance": 2.9282000000000007e-08
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.00042099999999999993,
+      "mean": 0.00021049999999999997,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.00042099999999999993,
+      "variance": 8.862049999999997e-08
+     },
+     "rss": {
+      "max": 8470528,
+      "mean": 8421376.0,
+      "min": 8372224,
+      "n": 2,
+      "p50": 8372224,
+      "p95": 8470528,
+      "variance": 4831838208.0
+     },
+     "samples": [
+      {
+       "cpu": 0.003898,
+       "cpu_sys": 0.001343,
+       "cpu_user": 0.002555,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 8372224,
+       "timed_out": false,
+       "wall": 0.004963625
+      },
+      {
+       "cpu": 0.003477,
+       "cpu_sys": 0.0011639999999999999,
+       "cpu_user": 0.002313,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 8470528,
+       "timed_out": false,
+       "wall": 0.004463041
+      }
+     ],
+     "wall": {
+      "max": 0.004963625,
+      "mean": 0.004713333,
+      "min": 0.004463041,
+      "n": 2,
+      "p50": 0.004463041,
+      "p95": 0.004963625,
+      "variance": 1.2529217052800004e-07
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.003796,
+       "cpu_sys": 0.0013989999999999999,
+       "cpu_user": 0.002397,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 8404992,
+       "timed_out": false,
+       "wall": 0.004712125
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.7982770997846376,
+      "low": 2.036906854130053,
+      "pairs": 2,
+      "point": 2.3790322580645165,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 4.34453781512605,
+      "low": 4.294117647058823,
+      "pairs": 2,
+      "point": 4.319327731092437,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 2.350387080796635,
+      "low": 1.5588458010745214,
+      "pairs": 2,
+      "point": 1.8948548455991356,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.0017069999999999998,
+      "mean": 0.0015499999999999997,
+      "min": 0.001393,
+      "n": 2,
+      "p50": 0.001393,
+      "p95": 0.0017069999999999998,
+      "variance": 4.929799999999994e-08
+     },
+     "cpu_sys": {
+      "max": 0.001001,
+      "mean": 0.0008714999999999999,
+      "min": 0.0007419999999999999,
+      "n": 2,
+      "p50": 0.0007419999999999999,
+      "p95": 0.001001,
+      "variance": 3.35405e-08
+     },
+     "cpu_user": {
+      "max": 0.0007059999999999999,
+      "mean": 0.0006785,
+      "min": 0.000651,
+      "n": 2,
+      "p50": 0.000651,
+      "p95": 0.0007059999999999999,
+      "variance": 1.512499999999996e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.0003139999999999998,
+      "mean": 0.0001569999999999999,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.0003139999999999998,
+      "variance": 4.929799999999994e-08
+     },
+     "rss": {
+      "max": 1949696,
+      "mean": 1949696.0,
+      "min": 1949696,
+      "n": 2,
+      "p50": 1949696,
+      "p95": 1949696,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001393,
+       "cpu_sys": 0.0007419999999999999,
+       "cpu_user": 0.000651,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "timed_out": false,
+       "wall": 0.002111833
+      },
+      {
+       "cpu": 0.0017069999999999998,
+       "cpu_sys": 0.001001,
+       "cpu_user": 0.0007059999999999999,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "timed_out": false,
+       "wall": 0.002863042
+      }
+     ],
+     "wall": {
+      "max": 0.002863042,
+      "mean": 0.0024874375,
+      "min": 0.002111833,
+      "n": 2,
+      "p50": 0.002111833,
+      "p95": 0.002863042,
+      "variance": 2.8215748084050004e-07
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001637,
+       "cpu_sys": 0.000896,
+       "cpu_user": 0.000741,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "timed_out": false,
+       "wall": 0.002797625
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.020616999999999996,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "reference": {
+     "cpu": 0.061492,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.021863,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 4,
+     "events": 10,
+     "intents": 2,
+     "outbox_texts": [
+      "event 0: I ledger ember quiet forge straße étoile stone lantern ﬁord ember ember 10 Ωμέγα café -7 Київ 😀 ledger quiet x² Москва मुम्बई café 東京 river x² a straße -7 0 Ærø naïve anvil forge Москва 0 ten मुम्बई ten straße x² Ⅷ -7 naïve proof ",
+      "event 1: -7 café Київ Ⅷ -7 -7 Ærø 10 I façade Москва café Москва ember 京都 ledger straße Ωμέγα -7 東京 straße 🜂 a ledger x² 10 façade straße ledger Ωμέγα"
+     ]
+    },
+    "value": [
+     "sha256:5633b57e6c6b3286ae0b32b6d8c42952b7559f7456b323ddfeca31fbfb69d0d5",
+     "sha256:6bf684337df4675c9787a55274b418a9cef02177b6fc4fc06f4cef7f7b762cbe"
+    ]
+   },
+   "id": "durable-n2",
+   "input_path": "inputs/durable-n2.json",
+   "input_sha256": "1904992349a6073e0a3ec8a5516a4b6ba35ff403f0454180d6cdba335223977d",
+   "inputs": {
+    "events": [
+     "event 0: I ledger ember quiet forge straße étoile stone lantern ﬁord ember ember 10 Ωμέγα café -7 Київ 😀 ledger quiet x² Москва मुम्बई café 東京 river x² a straße -7 0 Ærø naïve anvil forge Москва 0 ten मुम्बई ten straße x² Ⅷ -7 naïve proof 日本語",
+     "event 1: -7 café Київ Ⅷ -7 -7 Ærø 10 I façade Москва café Москва ember 京都 ledger straße Ωμέγα -7 東京 straße 🜂 a ledger x² 10 façade straße ledger Ωμέγα"
+    ]
+   },
+   "name": "n2",
+   "size": 2,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.008316,
+      "mean": 0.008112,
+      "min": 0.007907999999999998,
+      "n": 2,
+      "p50": 0.007907999999999998,
+      "p95": 0.008316,
+      "variance": 8.323200000000086e-08
+     },
+     "cpu_sys": {
+      "max": 0.004566,
+      "mean": 0.0044469999999999996,
+      "min": 0.004327999999999999,
+      "n": 2,
+      "p50": 0.004327999999999999,
+      "p95": 0.004566,
+      "variance": 2.8322000000000086e-08
+     },
+     "cpu_user": {
+      "max": 0.00375,
+      "mean": 0.003665,
+      "min": 0.00358,
+      "n": 2,
+      "p50": 0.00358,
+      "p95": 0.00375,
+      "variance": 1.4450000000000002e-08
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.003014000000000001,
+      "mean": 0.00281,
+      "min": 0.002605999999999999,
+      "n": 2,
+      "p50": 0.002605999999999999,
+      "p95": 0.003014000000000001,
+      "variance": 8.323200000000086e-08
+     },
+     "rss": {
+      "max": 9404416,
+      "mean": 9355264.0,
+      "min": 9306112,
+      "n": 2,
+      "p50": 9306112,
+      "p95": 9404416,
+      "variance": 4831838208.0
+     },
+     "samples": [
+      {
+       "cpu": 0.008316,
+       "cpu_sys": 0.004566,
+       "cpu_user": 0.00375,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 9404416,
+       "timed_out": false,
+       "wall": 0.010856416
+      },
+      {
+       "cpu": 0.007907999999999998,
+       "cpu_sys": 0.004327999999999999,
+       "cpu_user": 0.00358,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 9306112,
+       "timed_out": false,
+       "wall": 0.01035075
+      }
+     ],
+     "wall": {
+      "max": 0.010856416,
+      "mean": 0.010603583,
+      "min": 0.01035075,
+      "n": 2,
+      "p50": 0.01035075,
+      "p95": 0.010856416,
+      "variance": 1.2784905177800005e-07
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.007962,
+       "cpu_sys": 0.004360999999999999,
+       "cpu_user": 0.003601,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 9404416,
+       "timed_out": false,
+       "wall": 0.009871708
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 1.2857142857142858,
+      "low": 1.1992720655141036,
+      "pairs": 2,
+      "point": 1.242076251722554,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 2.9278350515463916,
+      "low": 2.8844221105527637,
+      "pairs": 2,
+      "point": 2.905852417302799,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.2578034467776973,
+      "low": 1.1385398047573216,
+      "pairs": 2,
+      "point": 1.196623839751728,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.006593999999999999,
+      "mean": 0.0065309999999999995,
+      "min": 0.006468,
+      "n": 2,
+      "p50": 0.006468,
+      "p95": 0.006593999999999999,
+      "variance": 7.937999999999922e-09
+     },
+     "cpu_sys": {
+      "max": 0.0047339999999999995,
+      "mean": 0.004722,
+      "min": 0.00471,
+      "n": 2,
+      "p50": 0.00471,
+      "p95": 0.0047339999999999995,
+      "variance": 2.8799999999999316e-10
+     },
+     "cpu_user": {
+      "max": 0.0018599999999999999,
+      "mean": 0.0018089999999999998,
+      "min": 0.001758,
+      "n": 2,
+      "p50": 0.001758,
+      "p95": 0.0018599999999999999,
+      "variance": 5.201999999999988e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.002587999999999999,
+      "mean": 0.0025249999999999995,
+      "min": 0.0024619999999999998,
+      "n": 2,
+      "p50": 0.0024619999999999998,
+      "p95": 0.002587999999999999,
+      "variance": 7.937999999999922e-09
+     },
+     "rss": {
+      "max": 3260416,
+      "mean": 3219456.0,
+      "min": 3178496,
+      "n": 2,
+      "p50": 3178496,
+      "p95": 3260416,
+      "variance": 3355443200.0
+     },
+     "samples": [
+      {
+       "cpu": 0.006468,
+       "cpu_sys": 0.00471,
+       "cpu_user": 0.001758,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 3260416,
+       "timed_out": false,
+       "wall": 0.00863125
+      },
+      {
+       "cpu": 0.006593999999999999,
+       "cpu_sys": 0.0047339999999999995,
+       "cpu_user": 0.0018599999999999999,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 3178496,
+       "timed_out": false,
+       "wall": 0.00909125
+      }
+     ],
+     "wall": {
+      "max": 0.00909125,
+      "mean": 0.008861250000000001,
+      "min": 0.00863125,
+      "n": 2,
+      "p50": 0.00863125,
+      "p95": 0.00909125,
+      "variance": 1.0580000000000015e-07
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.006756999999999999,
+       "cpu_sys": 0.004837999999999999,
+       "cpu_user": 0.001919,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 3211264,
+       "timed_out": false,
+       "wall": 0.009019875
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.012021,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "rust": {
+     "cpu": 0.009741,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 8,
+     "events": 20,
+     "intents": 4,
+     "outbox_texts": [
+      "event 0: I ledger ember quiet forge straße étoile stone lantern ﬁord ember ember 10 Ωμέγα café -7 Київ 😀 ledger quiet x² Москва मुम्बई café 東京 river x² a straße -7 0 Ærø naïve anvil forge Москва 0 ten मुम्बई ten straße x² Ⅷ -7 naïve proof ",
+      "event 1: -7 café Київ Ⅷ -7 -7 Ærø 10 I façade Москва café Москва ember 京都 ledger straße Ωμέγα -7 東京 straße 🜂 a ledger x² 10 façade straße ledger Ωμέγα",
+      "event 2: ﬁord stone lantern ember ledger I étoile stone 🜂 naïve straße étoile forge forge 🜂 anvil 日本語 Ⅷ -7 -7",
+      "event 3: river 10 Київ river λόγος quiet 10 Ⅷ 日本語 ﬁord -7 stone ledger I café ten river quiet 京都 京都 anvil 🧭 ledger anvil 10 ten stone 0 Ⅷ Київ proof anvil 10 😀 Ærø 京都 I Ærø étoile ﬁord"
+     ]
+    },
+    "value": [
+     "sha256:5633b57e6c6b3286ae0b32b6d8c42952b7559f7456b323ddfeca31fbfb69d0d5",
+     "sha256:6bf684337df4675c9787a55274b418a9cef02177b6fc4fc06f4cef7f7b762cbe",
+     "sha256:70866142687b7d884e59a90d041b01eb011defc2e1ebc3e076b125961463f51f",
+     "sha256:00d9d6579f5d35128da11cb0e016f28d3b1801335913a41ac6791dd44ea11768"
+    ]
+   },
+   "id": "durable-n4",
+   "input_path": "inputs/durable-n4.json",
+   "input_sha256": "df2d16c1b85fca0ae77f61b0ea9f9f23c6376e22d3cfec5cc679cde7baa33349",
+   "inputs": {
+    "events": [
+     "event 0: I ledger ember quiet forge straße étoile stone lantern ﬁord ember ember 10 Ωμέγα café -7 Київ 😀 ledger quiet x² Москва मुम्बई café 東京 river x² a straße -7 0 Ærø naïve anvil forge Москва 0 ten मुम्बई ten straße x² Ⅷ -7 naïve proof 日本語",
+     "event 1: -7 café Київ Ⅷ -7 -7 Ærø 10 I façade Москва café Москва ember 京都 ledger straße Ωμέγα -7 東京 straße 🜂 a ledger x² 10 façade straße ledger Ωμέγα",
+     "event 2: ﬁord stone lantern ember ledger I étoile stone 🜂 naïve straße étoile forge forge 🜂 anvil 日本語 Ⅷ -7 -7",
+     "event 3: river 10 Київ river λόγος quiet 10 Ⅷ 日本語 ﬁord -7 stone ledger I café ten river quiet 京都 京都 anvil 🧭 ledger anvil 10 ten stone 0 Ⅷ Київ proof anvil 10 😀 Ærø 京都 I Ærø étoile ﬁord"
+    ]
+   },
+   "name": "n4",
+   "size": 4,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.011557,
+      "mean": 0.011532999999999998,
+      "min": 0.011508999999999998,
+      "n": 2,
+      "p50": 0.011508999999999998,
+      "p95": 0.011557,
+      "variance": 1.152000000000056e-09
+     },
+     "cpu_sys": {
+      "max": 0.007109,
+      "mean": 0.0070385,
+      "min": 0.006967999999999999,
+      "n": 2,
+      "p50": 0.006967999999999999,
+      "p95": 0.007109,
+      "variance": 9.94050000000007e-09
+     },
+     "cpu_user": {
+      "max": 0.004541,
+      "mean": 0.0044945,
+      "min": 0.004448,
+      "n": 2,
+      "p50": 0.004448,
+      "p95": 0.004541,
+      "variance": 4.324500000000018e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.006255,
+      "mean": 0.0062309999999999996,
+      "min": 0.006206999999999999,
+      "n": 2,
+      "p50": 0.006206999999999999,
+      "p95": 0.006255,
+      "variance": 1.152000000000056e-09
+     },
+     "rss": {
+      "max": 9568256,
+      "mean": 9519104.0,
+      "min": 9469952,
+      "n": 2,
+      "p50": 9469952,
+      "p95": 9568256,
+      "variance": 4831838208.0
+     },
+     "samples": [
+      {
+       "cpu": 0.011508999999999998,
+       "cpu_sys": 0.006967999999999999,
+       "cpu_user": 0.004541,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 9568256,
+       "timed_out": false,
+       "wall": 0.014470792
+      },
+      {
+       "cpu": 0.011557,
+       "cpu_sys": 0.007109,
+       "cpu_user": 0.004448,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 9469952,
+       "timed_out": false,
+       "wall": 0.014453792
+      }
+     ],
+     "wall": {
+      "max": 0.014470792,
+      "mean": 0.014462292,
+      "min": 0.014453792,
+      "n": 2,
+      "p50": 0.014453792,
+      "p95": 0.014470792,
+      "variance": 1.4449999999999412e-10
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.011873,
+       "cpu_sys": 0.007287,
+       "cpu_user": 0.004586,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 9404416,
+       "timed_out": false,
+       "wall": 0.014732208
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 1.200104275286757,
+      "low": 1.1644332493702771,
+      "pairs": 2,
+      "point": 1.181962592877274,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 2.8613861386138613,
+      "low": 2.8349514563106797,
+      "pairs": 2,
+      "point": 2.8480392156862746,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.1591315624022012,
+      "low": 1.1160582977819817,
+      "pairs": 2,
+      "point": 1.1371998579747675,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.009925,
+      "mean": 0.009757499999999999,
+      "min": 0.00959,
+      "n": 2,
+      "p50": 0.00959,
+      "p95": 0.009925,
+      "variance": 5.611250000000007e-08
+     },
+     "cpu_sys": {
+      "max": 0.007487,
+      "mean": 0.0073455,
+      "min": 0.0072039999999999995,
+      "n": 2,
+      "p50": 0.0072039999999999995,
+      "p95": 0.007487,
+      "variance": 4.004450000000008e-08
+     },
+     "cpu_user": {
+      "max": 0.002438,
+      "mean": 0.002412,
+      "min": 0.002386,
+      "n": 2,
+      "p50": 0.002386,
+      "p95": 0.002438,
+      "variance": 1.351999999999998e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.005919,
+      "mean": 0.0057515,
+      "min": 0.0055839999999999996,
+      "n": 2,
+      "p50": 0.0055839999999999996,
+      "p95": 0.005919,
+      "variance": 5.611250000000007e-08
+     },
+     "rss": {
+      "max": 3375104,
+      "mean": 3342336.0,
+      "min": 3309568,
+      "n": 2,
+      "p50": 3309568,
+      "p95": 3375104,
+      "variance": 2147483648.0
+     },
+     "samples": [
+      {
+       "cpu": 0.00959,
+       "cpu_sys": 0.0072039999999999995,
+       "cpu_user": 0.002386,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 3375104,
+       "timed_out": false,
+       "wall": 0.012484167
+      },
+      {
+       "cpu": 0.009925,
+       "cpu_sys": 0.007487,
+       "cpu_user": 0.002438,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 3309568,
+       "timed_out": false,
+       "wall": 0.01295075
+      }
+     ],
+     "wall": {
+      "max": 0.01295075,
+      "mean": 0.0127174585,
+      "min": 0.012484167,
+      "n": 2,
+      "p50": 0.012484167,
+      "p95": 0.01295075,
+      "variance": 1.0884984794450062e-07
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.009766,
+       "cpu_sys": 0.007306,
+       "cpu_user": 0.00246,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 3293184,
+       "timed_out": false,
+       "wall": 0.012666167
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.005943,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "reference": {
+     "cpu": 0.045069,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.004383,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 0,
+     "events": 0,
+     "intents": 0,
+     "outbox_texts": []
+    },
+    "value": []
+   },
+   "id": "durable-startup",
+   "input_path": "inputs/durable-startup.json",
+   "input_sha256": "24de1c4a19c43ad41b013f13dcd858c17b0daa7f33a53f19913e5b11366d1c2e",
+   "inputs": {
+    "events": []
+   },
+   "name": "startup",
+   "size": 0,
+   "startup": true,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.005313,
+      "mean": 0.0053075,
+      "min": 0.005301999999999999,
+      "n": 2,
+      "p50": 0.005301999999999999,
+      "p95": 0.005313,
+      "variance": 6.050000000000652e-11
+     },
+     "cpu_sys": {
+      "max": 0.002522,
+      "mean": 0.0025199999999999997,
+      "min": 0.002518,
+      "n": 2,
+      "p50": 0.002518,
+      "p95": 0.002522,
+      "variance": 8.00000000000039e-12
+     },
+     "cpu_user": {
+      "max": 0.0027949999999999997,
+      "mean": 0.0027875,
+      "min": 0.00278,
+      "n": 2,
+      "p50": 0.00278,
+      "p95": 0.0027949999999999997,
+      "variance": 1.1249999999999734e-10
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 1.1000000000000593e-05,
+      "mean": 5.500000000000296e-06,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 1.1000000000000593e-05,
+      "variance": 6.050000000000652e-11
+     },
+     "rss": {
+      "max": 9043968,
+      "mean": 8978432.0,
+      "min": 8912896,
+      "n": 2,
+      "p50": 8912896,
+      "p95": 9043968,
+      "variance": 8589934592.0
+     },
+     "samples": [
+      {
+       "cpu": 0.005301999999999999,
+       "cpu_sys": 0.002522,
+       "cpu_user": 0.00278,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 8912896,
+       "timed_out": false,
+       "wall": 0.006799917
+      },
+      {
+       "cpu": 0.005313,
+       "cpu_sys": 0.002518,
+       "cpu_user": 0.0027949999999999997,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 9043968,
+       "timed_out": false,
+       "wall": 0.007358042
+      }
+     ],
+     "wall": {
+      "max": 0.007358042,
+      "mean": 0.007078979500000001,
+      "min": 0.006799917,
+      "n": 2,
+      "p50": 0.006799917,
+      "p95": 0.007358042,
+      "variance": 1.5575175781250026e-07
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.005124,
+       "cpu_sys": 0.00233,
+       "cpu_user": 0.002794,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 8994816,
+       "timed_out": false,
+       "wall": 0.006923583
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 1.3235147279081376,
+      "low": 1.1299447043811146,
+      "pairs": 2,
+      "point": 1.2189940284795588,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.1186440677966103,
+      "low": 3.073446327683616,
+      "pairs": 2,
+      "point": 3.096045197740113,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "inconclusive",
+      "high": 1.1392849860678824,
+      "low": 0.642432091875472,
+      "pairs": 2,
+      "point": 0.8126483648632973,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.004702,
+      "mean": 0.004354,
+      "min": 0.004006,
+      "n": 2,
+      "p50": 0.004006,
+      "p95": 0.004702,
+      "variance": 2.422079999999997e-07
+     },
+     "cpu_sys": {
+      "max": 0.003372,
+      "mean": 0.003077,
+      "min": 0.0027819999999999998,
+      "n": 2,
+      "p50": 0.0027819999999999998,
+      "p95": 0.003372,
+      "variance": 1.7405000000000013e-07
+     },
+     "cpu_user": {
+      "max": 0.00133,
+      "mean": 0.001277,
+      "min": 0.001224,
+      "n": 2,
+      "p50": 0.001224,
+      "p95": 0.00133,
+      "variance": 5.617999999999998e-09
+     },
+     "kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, not measured",
+      "max": 0.0006959999999999996,
+      "mean": 0.0003479999999999998,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.0006959999999999996,
+      "variance": 2.422079999999997e-07
+     },
+     "rss": {
+      "max": 2899968,
+      "mean": 2899968.0,
+      "min": 2899968,
+      "n": 2,
+      "p50": 2899968,
+      "p95": 2899968,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.004006,
+       "cpu_sys": 0.0027819999999999998,
+       "cpu_user": 0.001224,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 2899968,
+       "timed_out": false,
+       "wall": 0.005968583
+      },
+      {
+       "cpu": 0.004702,
+       "cpu_sys": 0.003372,
+       "cpu_user": 0.00133,
+       "exit": 0,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 2899968,
+       "timed_out": false,
+       "wall": 0.011453416
+      }
+     ],
+     "wall": {
+      "max": 0.011453416,
+      "mean": 0.0087109995,
+      "min": 0.005968583,
+      "n": 2,
+      "p50": 0.005968583,
+      "p95": 0.011453416,
+      "variance": 1.5041696518944494e-05
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0038659999999999996,
+       "cpu_sys": 0.002711,
+       "cpu_user": 0.001155,
+       "exit": 0,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 2899968,
+       "timed_out": false,
+       "wall": 0.00530025
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0041259999999999995,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.039113999999999996,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001598,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": 0
+   },
+   "id": "ints-empty",
+   "input_path": "inputs/ints-empty.json",
+   "input_sha256": "8138e5e9bb95f27b029fa5e119d99c2e9a6b7f44c8a07faada29f295b76297d3",
+   "inputs": {
+    "values": []
+   },
+   "name": "empty",
+   "size": 0,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003562,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.037776000000000004,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0014789999999999998,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": -1099511627785
+   },
+   "id": "ints-negative",
+   "input_path": "inputs/ints-negative.json",
+   "input_sha256": "e1f1b391e38489d0c5c08eed207825e80d7a6fa47be753955109d0ade7c129c6",
+   "inputs": {
+    "values": [
+     -5,
+     -1,
+     -1099511627776,
+     -3
+    ]
+   },
+   "name": "negative",
+   "size": 4,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003699,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.037374000000000004,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0014789999999999998,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "code": "E_OVERFLOW",
+    "status": "error"
+   },
+   "id": "ints-overflow-max",
+   "input_path": "inputs/ints-overflow-max.json",
+   "input_sha256": "2829bff19a715a054b6077b9ef08859cea354a15b472353d8f7fc26130d3ae1a",
+   "inputs": {
+    "values": [
+     9223372036854775807,
+     1
+    ]
+   },
+   "name": "overflow-max",
+   "size": 2,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0034779999999999998,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.038638,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0015609999999999999,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "code": "E_OVERFLOW",
+    "status": "error"
+   },
+   "id": "ints-overflow-min",
+   "input_path": "inputs/ints-overflow-min.json",
+   "input_sha256": "5c2d1760e03d4601d1f502eb749ca36c60765c8679c3a2fea4ccd02a0d9f3b8f",
+   "inputs": {
+    "values": [
+     -9223372036854775808,
+     -1
+    ]
+   },
+   "name": "overflow-min",
+   "size": 2,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003574,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.0375,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001519,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": -1
+   },
+   "id": "ints-boundary-exact",
+   "input_path": "inputs/ints-boundary-exact.json",
+   "input_sha256": "bf0a145c6c9cf8830da61ce76ff0e53c793535d7454e3b2ae3c97c3481804799",
+   "inputs": {
+    "values": [
+     9223372036854775806,
+     1,
+     -1,
+     -9223372036854775807
+    ]
+   },
+   "name": "boundary-exact",
+   "size": 4,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0034999999999999996,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.038925999999999995,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001663,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 0,
+     "total": 0
+    }
+   },
+   "id": "lists-empty",
+   "input_path": "inputs/lists-empty.json",
+   "input_sha256": "8138e5e9bb95f27b029fa5e119d99c2e9a6b7f44c8a07faada29f295b76297d3",
+   "inputs": {
+    "values": []
+   },
+   "name": "empty",
+   "size": 0,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003492,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.039156,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001602,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 3,
+     "total": -35
+    }
+   },
+   "id": "lists-negative",
+   "input_path": "inputs/lists-negative.json",
+   "input_sha256": "b0d49aca78b36788f970a6ee78cf8fee619d639887368b9f4be81b6bba449429",
+   "inputs": {
+    "values": [
+     -3,
+     -4,
+     -5,
+     -6,
+     -7
+    ]
+   },
+   "name": "negative",
+   "size": 5,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0037459999999999998,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.03888899999999999,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0015739999999999999,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "code": "E_OVERFLOW",
+    "status": "error"
+   },
+   "id": "lists-overflow-map",
+   "input_path": "inputs/lists-overflow-map.json",
+   "input_sha256": "39c9869bf8393a2d9614e9cbb41e5f85e3dc5cb9bcfa979e43b991b777f9c544",
+   "inputs": {
+    "values": [
+     9223372036854775807
+    ]
+   },
+   "name": "overflow-map",
+   "size": 1,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0038489999999999996,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.038478,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001521,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "code": "E_OVERFLOW",
+    "status": "error"
+   },
+   "id": "lists-overflow-reduce",
+   "input_path": "inputs/lists-overflow-reduce.json",
+   "input_sha256": "18ccf1ea2769ac8f0b242ac28adf590fe2a854add31aa43364f2cfb20749056a",
+   "inputs": {
+    "values": [
+     4611686018427387904,
+     4611686018427387904,
+     4611686018427387904
+    ]
+   },
+   "name": "overflow-reduce",
+   "size": 3,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.004123,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.04088,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001478,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "",
+     "longest": 0,
+     "matches": 0,
+     "records": 0,
+     "scalars": 0,
+     "tokens": 0
+    }
+   },
+   "id": "text-empty",
+   "input_path": "inputs/text-empty.json",
+   "input_sha256": "cd6979f697ecdf0e84ddcd6d80961477317d9c1a6ba85445ecfc0e90c106f77e",
+   "inputs": {
+    "ids": [],
+    "query": "forge",
+    "texts": []
+   },
+   "name": "empty",
+   "size": 0,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.004144,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.041259,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001673,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "",
+     "longest": 0,
+     "matches": 0,
+     "records": 3,
+     "scalars": 9,
+     "tokens": 0
+    }
+   },
+   "id": "text-whitespace",
+   "input_path": "inputs/text-whitespace.json",
+   "input_sha256": "dee42b33684ec5db4e7edf999817a03adcfe6f4d203571975a96f428db2f493c",
+   "inputs": {
+    "ids": [
+     "w1",
+     "w2",
+     "w3"
+    ],
+    "query": "forge",
+    "texts": [
+     "",
+     "  \t\n",
+     "\r\n\u000b\f "
+    ]
+   },
+   "name": "whitespace",
+   "size": 3,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.004085,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.041199999999999994,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001501,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "u4",
+     "longest": 3,
+     "matches": 1,
+     "records": 4,
+     "scalars": 37,
+     "tokens": 9
+    }
+   },
+   "id": "text-unicode",
+   "input_path": "inputs/text-unicode.json",
+   "input_sha256": "930a777af25baf09d7e8bfb917436a1b116b37038aa292138907d529861e381d",
+   "inputs": {
+    "ids": [
+     "u1",
+     "u2",
+     "u3",
+     "u4"
+    ],
+    "query": "forge",
+    "texts": [
+     " forge",
+     "a🜂b 🜂",
+     "é é",
+     "forge, forgery forge"
+    ]
+   },
+   "name": "unicode",
+   "size": 4,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.005188,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "reference": {
+     "cpu": 0.040626999999999996,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.003588,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 0,
+     "events": 0,
+     "intents": 0,
+     "outbox_texts": []
+    },
+    "value": []
+   },
+   "id": "durable-empty",
+   "input_path": "inputs/durable-empty.json",
+   "input_sha256": "24de1c4a19c43ad41b013f13dcd858c17b0daa7f33a53f19913e5b11366d1c2e",
+   "inputs": {
+    "events": []
+   },
+   "name": "empty",
+   "size": 0,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.006938,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "reference": {
+     "cpu": 0.043087999999999994,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.004694,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 2,
+     "events": 5,
+     "intents": 1,
+     "outbox_texts": [
+      "𝔘𝔫𝔦𝔠𝔬𝔡𝔢 \"quoted\" back\\slash  tab\t newline\n 🜂 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     ]
+    },
+    "value": [
+     "sha256:ace5156698105849ff87e95a998a143f99cb149f7208e30f6118362e3b7f018f"
+    ]
+   },
+   "id": "durable-unicode",
+   "input_path": "inputs/durable-unicode.json",
+   "input_sha256": "fb416bf07ed1be46e0128502ce352d9da81e1603d6917109fad2c69f8e49b895",
+   "inputs": {
+    "events": [
+     "𝔘𝔫𝔦𝔠𝔬𝔡𝔢 \"quoted\" back\\slash  tab\t newline\n 🜂 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   },
+   "name": "unicode",
+   "size": 1,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  }
+ ],
+ "claims": {
+  "parity_claimed": false,
+  "roadmap_threshold": {
+   "geometric_mean_cpu_ratio_max": 1.25,
+   "status": "provisional and unratified by the owner",
+   "unexplained_per_case_max": 2.0
+  },
+  "statement": "This report presents measured ratios with bootstrap intervals. It does not claim Rust parity."
+ },
+ "configuration": {
+  "cache_policy": "warm OS cache; fresh writable SQLite per durable run; no cold-cache control",
+  "evidence_dir": "~/Documents/primordial/language/reports/benchmarks_r1/tiny-run",
+  "families": [
+   "ints",
+   "lists",
+   "text",
+   "durable"
+  ],
+  "fuel": "1000000000000",
+  "pairs": 2,
+  "reference_checked": true,
+  "roots": 2,
+  "rss_budget_bytes": 536870912,
+  "scratch_dir": "/private/tmp/benchmarks_r1/scratch",
+  "timeout_seconds": 60,
+  "warmups": 1
+ },
+ "failures": [],
+ "finished": "2026-10-26T23:38:57+00:00",
+ "generated": "2026-10-26T23:38:57+00:00",
+ "host": {
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27) (Homebrew)",
+  "cores": 10,
+  "cpu": "Apple M4",
+  "description": "macOS-27.0.1-arm64-arm-64bit",
+  "kernel": "Darwin Mac.home 27.0.0",
+  "memory_bytes": 17179869184,
+  "notes": [
+   "Other agents were running concurrently on this host during the whole run (stated limitation).",
+   "Measured with a fresh process per run; CPU and peak RSS from wait4; wall from perf_counter_ns."
+  ],
+  "os": "ProductName:  macOS; ProductVersion:  27.0.1; BuildVersion:  26A434",
+  "python": "3.11.17 (~/.local/bin/python3.11)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew); binary: rustc; commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67; commit-date: 2026-10-13; host: aarch64-apple-darwin; release: 1.99.1; LLVM version: 23.1.3",
+  "sqlite": "3.53.1"
+ },
+ "limitations": [
+  "Other agents were running builds and tests on this machine concurrently while these timings were taken; the machine was not quiet. Timings are reported as taken and none were deleted.",
+  "Cache policy: warm OS cache (the same input files are read repeatedly); a fresh writable SQLite store per durable run; no cold-cache control is claimed.",
+  "The 512 MiB memory budget is not enforced by the operating system in this harness (macOS does not honour RLIMIT_AS reliably); peak RSS is recorded for every run and runs above the budget are flagged.",
+  "The 60 s timeout is enforced by a harness watchdog (SIGKILL) and reported as a failed run.",
+  "Kernel CPU figures are derived (full-process CPU minus the candidate's startup-case p50), not measured.",
+  "Both Primordial engines refuse a host input file above 1 MiB (E_LIMIT); cases whose input exceeds that bound fail correctness at the host boundary and are reported as failed, not worked around.",
+  "Primordial threads iteration through range recursion (the language has no loops) and journals every durable operation with a model-call intent whose identity embeds the full run inputs; the Rust baselines loop and store an input hash in the intent row. Hashing, admission, closure validation, transaction shape, `synchronous=FULL` and receipts are the same. This structural difference is disclosed, not corrected.",
+  "The two clean build roots share the Cargo target cache named by PRIMORDIAL_CARGO_TARGET_DIR (the staged runtime crate is identical for every root); they do not use separate fresh target directories.",
+  "No model or network wait is measured anywhere: the derive adapter is the in-process offline extractive stub."
+ ],
+ "mode": "tiny",
+ "protocol": "ops/evaluation-protocol.md revision 1",
+ "schema": "primordial-benchmark-report-1",
+ "seed": 26026,
+ "started": "2026-10-26T23:35:46+00:00"
+}

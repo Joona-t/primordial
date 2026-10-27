@@ -1,0 +1,16 @@
+== correctness (strict) and in-process timing, trial native binaries, 100k inputs ==
+ints-n100000   golden_equal=True exit=0 killed=False wait4_cpu=0.133s wall=0.144s rss=25.1MiB inproc startup=0.0094 kernel_cpu=0.122 kernel_wall=0.130
+lists-n100000  golden_equal=True exit=0 killed=False wait4_cpu=0.309s wall=0.568s rss=34.6MiB inproc startup=0.0127 kernel_cpu=0.293 kernel_wall=0.380
+text-n100000   golden_equal=True exit=0 killed=False wait4_cpu=2.994s wall=3.913s rss=64.3MiB inproc startup=0.0433 kernel_cpu=2.943 kernel_wall=3.677
+== 5 paired runs (alternating), wait4 CPU seconds: trial native vs rust baseline ==
+ints-n100000: primordial cpu p50=0.0918 (min 0.0834 max 0.1262) rss p50=24.4MiB | rust cpu p50=0.0049 (min 0.0044 max 0.0060) rss p50=8.3MiB | ratio of p50s=18.6x
+lists-n100000: primordial cpu p50=0.1909 (min 0.1853 max 0.2569) rss p50=32.6MiB | rust cpu p50=0.0050 (min 0.0044 max 0.0091) rss p50=8.4MiB | ratio of p50s=38.3x
+text-n100000: primordial cpu p50=2.8877 (min 2.7931 max 3.8516) rss p50=62.4MiB | rust cpu p50=0.0548 (min 0.0473 max 0.0617) rss p50=36.0MiB | ratio of p50s=52.7x
+== boundary probes on the trial native ints binary ==
+boundary-1048576.json: exit=0 {"closure_hash":"9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59","semant
+boundary-1048577.json: exit=1 {"diagnostic":{"code":"E_INPUT","column":0,"line":0,"message":"Inputs must be valid JSON",
+69206030-byte file: exit=1 {"diagnostic":{"code":"E_LIMIT","column":0,"line":0,"message":"Host input file exceeds 64 MiB","module":null,"schema":"p
+capabilities file of 1048583 bytes (config bound unchanged): exit=1 {"diagnostic":{"code":"E_LIMIT","column":0,"line":0,"message":"Host file exceeds 1 MiB","module":null,"schema":"primordi
+== reference interpreter (trial copy) on ints-n100000, 120 s cap ==
+reference: exit=0 status=complete golden_equal=True cpu=3.1s wall=4.1s rss=37MiB
+exit=0

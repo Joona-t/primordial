@@ -285,3 +285,61 @@ version/semantics/migration reject before any write; `--fault` points demonstrat
 rollback and single-receipt resume; the Rust runtime replays migrated stores identically.
 Tests: 8 passed. Receipt: `language/reports/migration_r1.md`.
 **Limits:** engines do not enforce declared semantics; only an additive migration exists.
+
+## 2026-10-27: ITER — Night session: trace, licensing, benchmarks, independent validation and repairs
+
+Transcribed from ten lane receipts and thirteen validator reports under `language/reports/` and
+`language/validation/`; claims are the lanes' own. Uncommitted at the time of writing.
+
+**Repaired and independently verified closed (2026-10-27):**
+- fgates D1 `migrate --backup` equal or hard-linked to the store → `E_MIGRATION_BACKUP`; D2 `package`
+  dereferenced symlinks → `E_PACKAGE_INPUT` before copying; D3 symlink loop traceback on Py 3.11 →
+  `E_IMPORT`/`E_LOCK_MISSING`; D4 `E_NATIVE_BUILD`/`E_NATIVE_RESOURCES` unregistered → +20 codes and
+  a `test_editor` emission-site completeness test. `reports/fgates_repair_1.md`; closed per
+  `validation/fgates_revalidation_r1`.
+- native F1 reference `E_RECURSION` host-bound at 123 (3.11) instead of 256 → program-derived
+  `host_recursion_frames`, raise-and-restore in `evaluate`, `--depth-limit` on the reference CLI; tests
+  pin 255/256 parity and reject the fallback message. `reports/native_repair_1.md`; closed per
+  `validation/native_revalidation_r1`.
+- proofs D1 fourteen `E_CONTRACT_*`/`E_PROOF_*`/`E_REFINEMENT` codes unregistered → closed by the
+  shared registry fix in the working tree (still missing at `HEAD`); D2 Lean absent → re-provisioned.
+- trace: intent `endpoint` not passed through `redact`; `cookie`/`api-key`/`bearer`/URL query missed;
+  WAL stores grew `-shm`/`-wal` under `mode=ro` → fixed in `trace.py` (`reports/trace_repair_1.md`);
+  one new test expectation was wrong on first run (`store.path` echoes the caller's path), log kept.
+  First trace test run expected `E_HOST_IO` for a missing `--source`; loader reports `E_IMPORT`; test
+  corrected, log kept (`reports/trace_r1.md`).
+- licensing: NOTICE std-inventory sentence false on Homebrew rustc; notices output race leaked
+  `[Errno 17]`; `compile --json` printed the home path in `path_remap` → fixed
+  (`reports/licensing_repair_1.md`); `E_NATIVE_TOOLCHAIN` had been raised without a registry entry;
+  registered (`reports/licensing_r1.md`).
+- benchmarks: `run.py` `==` comparator equated `true`/`1` → type-strict; `text.rs` unchecked `+=` →
+  `checked_add`; kernel CPU derived only → opt-in `--timing` measured kernel in both candidates,
+  report schema 2 (`reports/benchmarks_repair_1.md`; closed per `validation/benchmarks_revalidation_r1`).
+
+**Open (recorded, not fixed):**
+- fgates D6 (medium): `RUSTFLAGS` in the environment, even empty, makes Cargo drop the
+  `--config build.rustflags` remap; binary embeds registry paths while `compile --json` still reports
+  the full `path_remap`. Repro `validation/fgates_revalidation_r1/rustflags.log`. VAL-F-REPRO FAIL.
+- fgates D5 (low): `migrate --backup <store>-journal` accepted; SQLite deletes it on commit; receipt
+  records a backup that does not exist (`migration-extra.log` §G).
+- proofs D3 (medium): finite-proof translator emits named binders for unused parameters, `let`s and
+  `expected` inputs; Lean `unusedVariables` under `-DwarningAsError=true` → `E_CONTRACT_PROOF` on true
+  obligations. Use `_` binders or disable that lint; keep `sorry` fatal.
+- native F2 (low): `E_IR_CALL E_IR_EFFECT E_IR_EXHAUSTIVE E_IR_EXTERN E_IR_FIELDS E_IR_HASH E_IR_MATCH
+  E_IR_MODULE E_IR_SCHEMA E_IR_SCOPE E_IR_SPAN E_IR_TYPE E_IR_VALUE E_IR_VERSION` and `E_NATIVE_PANIC`
+  unregistered; a rejected `--fuel`/`--depth-limit` leaves one `g_runs` row on both engines.
+- trace (low): non-dict `identity` rows raise `AttributeError` not `E_JOURNAL`; status after
+  `reconcile()` before resume reads `error`; `x-goog-api-key`/`Ocp-Apim-Subscription-Key` escape the
+  heuristic. Durable journal still records no diagnostic for failed runs (three-engine decision).
+- licensing (low): `notices.py` `copy_supplied` does not confine `SOURCE.json` paths; a `../` entry
+  with a matching hash is copied outside the bundle, status complete.
+- benchmarks: 1 MiB `--input-file` bound leaves 100k cases unmeasured (owner decided 16 MiB; not yet
+  implemented); published `benchmarks/report.*` still run-1; baseline accepts duplicate `--timing`;
+  `parse_timing` accepts NaN/negative; baseline `E_CAPABILITY` unregistered. Durable intent identity
+  embeds full run inputs (486 MB of a 495 MB store at 1000 events). VAL-C-BENCH FAIL, honest.
+- docs: eight `docs_r1` defects addressed by `reports/docs_repair_1.md`; no fresh-context rerun yet;
+  compiled binaries have no `--help`; wheel ships no examples.
+- Other lanes' strict `Path.resolve` sites (`capabilities.py`, `interop.py`, `providers.py`,
+  `contracts.py`, `lsp.py`) still loop-sensitive on 3.11/3.12 (`reports/fgates_repair_1.md`).
+**Environment:** Lean 4.35.0 vanished from `/private/tmp` after the ~02:14 reboot; re-provisioned,
+archive hash matched `c0c6f34f…77c2`; still not durable.

@@ -17,8 +17,43 @@ use std::{
     env, fs,
     io::Read,
     path::Path,
+    time::Instant,
 };
 pub type Dispatch = fn(&mut Context, &str, &[Val]) -> NResult<Val>;
+/// Opt-in in-process phase timing (`--timing`). After the kernel — typed input
+/// decoding, evaluation, result validation and encoding — has finished, one JSON
+/// line goes to stderr; stdout and every diagnostic are unchanged. Process CPU is
+/// `CLOCK_PROCESS_CPUTIME_ID` (so `startup_cpu_seconds` is the CPU spent before
+/// the kernel began: IR verification, host JSON parsing, store opening); wall is a
+/// monotonic `Instant`. The running program cannot observe or request this.
+struct Timing {
+    cpu_start: f64,
+    wall_start: Instant,
+}
+fn process_cpu_seconds() -> f64 {
+    // SAFETY: `ts` is a valid, writable timespec for the duration of the call and
+    // clock_gettime writes nothing else.
+    let mut ts: libc::timespec = unsafe { std::mem::zeroed() };
+    if unsafe { libc::clock_gettime(libc::CLOCK_PROCESS_CPUTIME_ID, &mut ts) } != 0 {
+        return f64::NAN;
+    }
+    ts.tv_sec as f64 + ts.tv_nsec as f64 / 1e9
+}
+impl Timing {
+    fn start() -> Self {
+        Timing {
+            cpu_start: process_cpu_seconds(),
+            wall_start: Instant::now(),
+        }
+    }
+    fn report(&self) {
+        let cpu_end = process_cpu_seconds();
+        eprintln!(
+            "{}",
+            json!({"timing":{"schema":"primordial-timing-1","startup_cpu_seconds":self.cpu_start,"kernel_cpu_seconds":cpu_end-self.cpu_start,"kernel_wall_seconds":self.wall_start.elapsed().as_secs_f64()}})
+        );
+    }
+}
 fn read(path: &str) -> NResult<Vec<u8>> {
     let mut bytes = Vec::new();
     fs::File::open(path)
@@ -123,6 +158,7 @@ fn evaluate<'a>(
     host: Option<&'a mut dyn crate::execution::Host>,
 ) -> NResult<Value> {
     let decl = &program.functions[name];
+    let timing = options.contains_key("--timing").then(Timing::start);
     let empty = json!({});
     let inputs = if inputs.is_null() { &empty } else { inputs };
     if !decl.type_params.is_empty() {
@@ -164,7 +200,11 @@ fn evaluate<'a>(
     let mut ctx = Context::new(program, fuel as u64, depth as usize, host)?;
     let result = dispatch(&mut ctx, name, &values)?;
     value::validate(&result, decl.result.as_ref().unwrap(), program, &decl.at, 0)?;
-    Ok(value::to_json(&result))
+    let encoded = value::to_json(&result);
+    if let Some(timing) = timing {
+        timing.report();
+    }
+    Ok(encoded)
 }
 pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> {
     let command = args
@@ -176,7 +216,7 @@ pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> 
     let mut i = usize::from(args.first().is_some_and(|s| s == command));
     while i < args.len() {
         let flag = &args[i];
-        if ["--json", "--attest"].contains(&flag.as_str()) {
+        if ["--json", "--attest", "--timing"].contains(&flag.as_str()) {
             if options.insert(flag.clone(), "true".into()).is_some() {
                 return fail("E_ARGUMENT", "Duplicate option");
             }

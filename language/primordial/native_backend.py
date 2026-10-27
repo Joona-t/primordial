@@ -240,6 +240,26 @@ def path_remap(root, stage):
     return dict(sorted(remap.items()))
 
 
+def reported_remap(remap):
+    """The remap table as the compile result reports it: home-relative spellings.
+
+    The flags handed to rustc need the exact absolute prefixes; the receipt does not.
+    A prefix under the invoking user's home directory (the default Cargo registry, a
+    checkout, a target directory) is reported with that directory written as `~`, so
+    `compile --json` does not print the user's home path. Nothing else is altered.
+    """
+    home = Path.home()
+    prefixes = sorted({str(home), str(home.resolve())}, key=len, reverse=True)
+    reported = {}
+    for spelling, mapped in remap.items():
+        for prefix in prefixes:
+            if spelling == prefix or spelling.startswith(prefix.rstrip('/') + '/'):
+                spelling = '~' + spelling[len(prefix):]
+                break
+        reported[spelling] = mapped
+    return dict(sorted(reported.items()))
+
+
 def compile_program(program, output, *, emit_ir=None, emit_rust=None):
     output = Path(output)
     paths = [output, *[Path(p) for p in (emit_ir, emit_rust) if p is not None]]
@@ -297,5 +317,5 @@ def compile_program(program, output, *, emit_ir=None, emit_rust=None):
             'binary_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
             'ir_sha256': hashlib.sha256(raw).hexdigest(),
             'generated_source_sha256': hashlib.sha256(source.encode('utf-8')).hexdigest(),
-            'runtime_sources_sha256': runtime_digest, 'path_remap': remap,
+            'runtime_sources_sha256': runtime_digest, 'path_remap': reported_remap(remap),
             'toolchain': subprocess.run(['rustc','--version'],capture_output=True,text=True,check=True).stdout.strip()}

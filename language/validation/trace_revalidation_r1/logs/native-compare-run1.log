@@ -1,0 +1,8 @@
+add-1      native=complete/ok expected=complete/ok OK  vs reference: EQUAL  calls=5
+reserve-1  native=complete/ok expected=complete/ok OK  vs reference: EQUAL  calls=5
+err-1      native=complete/error expected=complete/error OK  vs reference: EQUAL  calls=3
+bad-1      native=error/None expected=error/None OK  vs reference: EQUAL  calls=0
+pause-1    native=paused/None expected=paused/None OK  vs reference: EQUAL  calls=5
+native pause-1 --source: matched all calls mapped: True ['state_version@inventory:39:18', 'state_get@inventory:41:19', 'state_version@inventory:42:19', 'state_put@inventory:32:17', 'checkpoint@inventory:33:15']
+native store unchanged: True listing unchanged: True
+FAILS: 0

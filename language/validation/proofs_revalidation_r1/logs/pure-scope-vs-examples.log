@@ -1,0 +1,8 @@
+declaration order: ['pure_scope::identity', 'pure_scope::choose', 'pure_scope::loop', 'pure_scope::binding', 'pure_scope::main']
+main {'flag': True} {} -> yes
+main {'flag': False} {} -> no
+identity {'value': 42} {} -> 42
+loop {'value': 0} {} -> E_RECURSION Function recursion limit exceeded
+loop {'value': 0} {'budget': 20} -> E_BUDGET Evaluation fuel exhausted
+binding {'flag': True} {} -> yes
+choose {'flag': False} {} -> no

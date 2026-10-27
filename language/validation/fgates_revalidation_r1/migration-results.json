@@ -1,0 +1,591 @@
+[
+  {
+    "probe": "own prechange store built by the seed code: paused 4 of 8",
+    "verdict": "PASS",
+    "rc": 0,
+    "result": {
+      "status": "paused",
+      "run_id": "remembrance",
+      "completed_steps": 4,
+      "total_steps": 8,
+      "result": null
+    },
+    "stderr": "",
+    "tables": [
+      "artifacts",
+      "effects",
+      "outbox",
+      "runs",
+      "steps"
+    ],
+    "sha256": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380"
+  },
+  {
+    "probe": "INFO own seed store vs committed fixture: same user_version and schema; row content identical",
+    "verdict": "PASS",
+    "own_sha256": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+    "fixture_sha256": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+    "fixture_receipt_sha256_claim": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+    "row_tables_differing": []
+  },
+  {
+    "probe": "today's inspect equals the seed's own inspect of my store",
+    "verdict": "PASS",
+    "equal": true,
+    "seed": {
+      "run": {
+        "id": "remembrance",
+        "source_hash": "a9562456f9aa60d3e57f07347629c6fb6f47f65e99a5a100d68f8a44736e85f7",
+        "version": "0.1.0",
+        "adapter": "extractive-stub-v1"
+      },
+      "steps": [
+        {
+          "step": 0,
+          "result": {
+            "data": "sha256:593c4def3eed5b7f71b15bdece25c6bc4892529c908d5eccd2e875597d3e981a",
+            "type": "Artifact<Text>"
+          }
+        },
+        {
+          "step": 1,
+          "result": {
+            "data": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+            "type": "Artifact<Text>"
+          }
+        },
+        {
+          "step": 2,
+          "result": {
+            "data": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+            "type": "Recovery<Text>"
+          }
+        },
+        {
+          "step": 3,
+          "result": {
+            "data": null,
+            "type": "Unit"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "step": 1,
+          "state": "complete"
+        }
+      ],
+      "outbox": [],
+      "artifact_count": 2
+    }
+  },
+  {
+    "probe": "store-info: read-only (file bytes identical, no journal/wal), primordial-core-1, user_version 1, undeclared semantics, stable hash",
+    "verdict": "PASS",
+    "rc": 0,
+    "format": "primordial-core-1",
+    "status": "known",
+    "rows": {
+      "artifacts": 2,
+      "effects": 1,
+      "outbox": 0,
+      "runs": 1,
+      "steps": 4
+    },
+    "logical": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e"
+  },
+  {
+    "probe": "store-info works on a read-only file in a read-only directory",
+    "verdict": "PASS",
+    "rc": 0,
+    "stderr": ""
+  },
+  {
+    "probe": "migrate meta-1: migrated, backup logical content == pre-store (own digest), user_version still 1, original tables untouched, meta declared, one receipt with backup sha256 equal to file",
+    "verdict": "PASS",
+    "rc": 0,
+    "status": "migrated",
+    "meta": {
+      "schema": "1",
+      "format": "primordial-core-1",
+      "semantics": "0.1.0",
+      "migrated_by": "0.1.0"
+    },
+    "receipts": [
+      [
+        "meta-1",
+        "primordial-core-1",
+        "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+        "/private/tmp/fgates_revalidation_r1/migration/migrate-a.sqlite.pre-meta-1.bak",
+        "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+        "0.1.0"
+      ]
+    ],
+    "user_version": 1,
+    "backup_status": "created"
+  },
+  {
+    "probe": "inspect unchanged after migration",
+    "verdict": "PASS",
+    "equal": true
+  },
+  {
+    "probe": "migrated legacy store resumes under today's engine: paused 7 -> complete 8 -> identical replay; 1 outbox, 1 effect, 8 steps",
+    "verdict": "PASS",
+    "r1": {
+      "status": "paused",
+      "run_id": "remembrance",
+      "completed_steps": 7,
+      "total_steps": 8,
+      "result": null
+    },
+    "r2": {
+      "status": "complete",
+      "run_id": "remembrance",
+      "completed_steps": 8,
+      "total_steps": 8,
+      "result": {
+        "type": "Receipt",
+        "data": {
+          "artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+          "destination": "local-outbox",
+          "run_id": "remembrance",
+          "step": 5
+        }
+      }
+    },
+    "replay_equal": true,
+    "outbox": 1,
+    "effects": 1,
+    "steps": 8
+  },
+  {
+    "probe": "second migrate -> unchanged; still one receipt; backup bytes untouched",
+    "verdict": "PASS",
+    "status": "unchanged",
+    "receipts": 1
+  },
+  {
+    "probe": "unmigrated seed store resumes identically under today's engine (paused 7, complete 8)",
+    "verdict": "PASS",
+    "p1": {
+      "status": "paused",
+      "run_id": "remembrance",
+      "completed_steps": 7,
+      "total_steps": 8,
+      "result": null
+    },
+    "p2": {
+      "status": "complete",
+      "run_id": "remembrance",
+      "completed_steps": 8,
+      "total_steps": 8,
+      "result": {
+        "type": "Receipt",
+        "data": {
+          "artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+          "destination": "local-outbox",
+          "run_id": "remembrance",
+          "step": 5
+        }
+      }
+    }
+  },
+  {
+    "probe": "--fault before-commit: E_MIGRATION_INTERRUPTED, logical content identical (own digest), no store_meta, backup left behind, no journal left",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_INTERRUPTED",
+    "file_bytes_identical": true,
+    "new_siblings": [
+      "fault-commit.sqlite.pre-meta-1.bak"
+    ],
+    "note": "file bytes after a rolled-back transaction are compared for information; the contract requires logical identity"
+  },
+  {
+    "probe": "resume after before-commit fault: migrated, backup reused, exactly one receipt",
+    "verdict": "PASS",
+    "status": "migrated",
+    "backup_status": "reused",
+    "receipts": 1
+  },
+  {
+    "probe": "--fault after-backup: E_MIGRATION_INTERRUPTED, store file BYTES identical, backup present with equal content",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_INTERRUPTED",
+    "bytes_identical": true
+  },
+  {
+    "probe": "resume after after-backup fault: migrated with backup reused",
+    "verdict": "PASS",
+    "status": "migrated",
+    "backup_status": "reused"
+  },
+  {
+    "probe": "resume with a tampered backup -> E_MIGRATION_BACKUP, store bytes identical",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_BACKUP"
+  },
+  {
+    "probe": "write lock held by another process during migrate -> rejected (E_MIGRATION_INTERRUPTED), store content unchanged",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_INTERRUPTED",
+    "message": "Migration failed and was rolled back: database is locked",
+    "elapsed_s": 10.5,
+    "bytes_identical": true,
+    "siblings": [
+      "fault-backup-tamper.sqlite",
+      "fault-backup-tamper.sqlite.pre-meta-1.bak",
+      "fault-backup.sqlite",
+      "fault-backup.sqlite.pre-meta-1.bak",
+      "fault-commit.sqlite",
+      "fault-commit.sqlite.pre-meta-1.bak",
+      "locked.sqlite",
+      "locked.sqlite.pre-meta-1.bak",
+      "migrate-a.sqlite",
+      "migrate-a.sqlite.pre-meta-1.bak",
+      "plain.sqlite",
+      "readonly",
+      "seed-store.sqlite"
+    ]
+  },
+  {
+    "probe": "after the lock holder is gone, migrate completes with one receipt",
+    "verdict": "PASS",
+    "status": "migrated",
+    "backup_status": "reused",
+    "receipts": 1
+  },
+  {
+    "probe": "8 concurrent migrates: exactly one receipt, meta intact, every process ends with migrated/unchanged/E_MIGRATION_*, inspect unchanged",
+    "verdict": "PASS",
+    "outcomes": [
+      [
+        0,
+        "unchanged"
+      ],
+      [
+        0,
+        "unchanged"
+      ],
+      [
+        0,
+        "unchanged"
+      ],
+      [
+        0,
+        "unchanged"
+      ],
+      [
+        0,
+        "unchanged"
+      ],
+      [
+        0,
+        "unchanged"
+      ],
+      [
+        0,
+        "migrated"
+      ],
+      [
+        0,
+        "unchanged"
+      ]
+    ],
+    "receipts": 1,
+    "backups": [
+      "concurrent.sqlite",
+      "concurrent.sqlite.pre-meta-1.bak"
+    ]
+  },
+  {
+    "probe": "user_version 7 -> E_STORE_SCHEMA, bytes identical, no backup",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_SCHEMA",
+    "expected": "E_STORE_SCHEMA",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Unknown store schema (user_version 7); nothing was changed"
+  },
+  {
+    "probe": "store-info on user_version 7: status unknown, read-only",
+    "verdict": "PASS",
+    "status": "unknown"
+  },
+  {
+    "probe": "inspect refuses user_version 7 (E_STORE_SCHEMA)",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_SCHEMA",
+    "expected": "E_STORE_SCHEMA",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Store schema is not Primordial Core v1"
+  },
+  {
+    "probe": "known version with an unknown extra table -> E_STORE_SCHEMA (table set not recognised)",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_SCHEMA",
+    "expected": "E_STORE_SCHEMA",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Unknown store schema (user_version 1); nothing was changed"
+  },
+  {
+    "probe": "known version with a missing table -> E_STORE_SCHEMA",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_SCHEMA",
+    "expected": "E_STORE_SCHEMA",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Unknown store schema (user_version 1); nothing was changed"
+  },
+  {
+    "probe": "user_version 2 over legacy tables -> E_STORE_SCHEMA",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_SCHEMA",
+    "expected": "E_STORE_SCHEMA",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Unknown store schema (user_version 2); nothing was changed"
+  },
+  {
+    "probe": "zero-byte file -> E_STORE_EMPTY",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_EMPTY",
+    "expected": "E_STORE_EMPTY",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Store has no schema to migrate"
+  },
+  {
+    "probe": "non-SQLite bytes -> rejected without traceback, bytes identical",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_HOST_IO",
+    "expected": "E_HOST_IO",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "file is not a database"
+  },
+  {
+    "probe": "truncated store -> rejected without traceback, bytes identical",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_HOST_IO",
+    "expected": "E_HOST_IO",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "database disk image is malformed",
+    "note": "expected code is a guess; any diagnostic without traceback and without mutation is acceptable"
+  },
+  {
+    "probe": "absent store -> E_HOST_IO",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_HOST_IO",
+    "expected": "E_HOST_IO",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Store does not exist: /private/tmp/fgates_revalidation_r1/migration/absent.sqlite"
+  },
+  {
+    "probe": "--to meta-2 -> E_MIGRATION_UNKNOWN",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_UNKNOWN",
+    "expected": "E_MIGRATION_UNKNOWN",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Unknown migration meta-2; supported: meta-1"
+  },
+  {
+    "probe": "--to \"\" -> E_MIGRATION_UNKNOWN",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_UNKNOWN",
+    "expected": "E_MIGRATION_UNKNOWN",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Unknown migration ; supported: meta-1"
+  },
+  {
+    "probe": "--backup into a missing directory -> E_MIGRATION_BACKUP, nothing written",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_BACKUP",
+    "expected": "E_MIGRATION_BACKUP",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Backup directory does not exist"
+  },
+  {
+    "probe": "--backup onto a symlink -> E_MIGRATION_BACKUP",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_BACKUP",
+    "expected": "E_MIGRATION_BACKUP",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Backup path is a symbolic link"
+  },
+  {
+    "probe": "--backup equal to the store path itself -> rejected",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_BACKUP",
+    "expected": "E_MIGRATION_BACKUP",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Backup path is the store itself; a backup must be a separate file",
+    "note": "make_backup sees an existing file with equal logical hash and reuses it: the \"backup\" is the store itself"
+  },
+  {
+    "probe": "pre-existing differing backup at the default path -> E_MIGRATION_BACKUP",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_BACKUP",
+    "expected": "E_MIGRATION_BACKUP",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "A backup already exists at /private/tmp/fgates_revalidation_r1/migration/other-backup.bak and does not match the store"
+  },
+  {
+    "probe": "edited store_meta.semantics -> migrate E_STORE_SEMANTICS",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_SEMANTICS",
+    "expected": "E_STORE_SEMANTICS",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Store declares semantics this implementation does not know: primordial-core-99"
+  },
+  {
+    "probe": "store-info reports the edited semantics as unknown/conflict",
+    "verdict": "PASS",
+    "status": "unknown",
+    "declared": {
+      "schema": "1",
+      "format": "primordial-core-1",
+      "semantics": "primordial-core-99",
+      "migrated_by": "0.1.0"
+    }
+  },
+  {
+    "probe": "INFO engines do not enforce store_meta.semantics: run on a store declaring unknown semantics",
+    "verdict": "INFO",
+    "rc": 0,
+    "status": "paused",
+    "note": "receipt discloses this as Left Undone #1"
+  },
+  {
+    "probe": "edited store_meta.format -> E_STORE_SEMANTICS",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_SEMANTICS",
+    "expected": "E_STORE_SEMANTICS",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Store declares semantics this implementation does not know: 0.1.0"
+  },
+  {
+    "probe": "store_meta without a semantics row -> E_STORE_SEMANTICS",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_SEMANTICS",
+    "expected": "E_STORE_SEMANTICS",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Store declares semantics this implementation does not know: None"
+  },
+  {
+    "probe": "INFO meta present but receipt row deleted: migrate -> E_MIGRATION_BACKUP",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_MIGRATION_BACKUP",
+    "status": "error",
+    "message": "A backup already exists at /private/tmp/fgates_revalidation_r1/migration/receipt-dropped.sqlite.pre-meta-1.bak and does not match the store",
+    "bytes_identical": true,
+    "note": "CREATE TABLE store_meta fails inside the transaction; expected rollback"
+  },
+  {
+    "probe": "WAL-mode legacy store migrates and inspects unchanged",
+    "verdict": "PASS",
+    "status": "migrated",
+    "siblings": [
+      "wal.sqlite",
+      "wal.sqlite-shm",
+      "wal.sqlite-wal",
+      "wal.sqlite.pre-meta-1.bak"
+    ]
+  },
+  {
+    "probe": "INFO store reached via symlink migrates; backup placed next to the link name",
+    "verdict": "PASS",
+    "backup": "/private/tmp/fgates_revalidation_r1/migration/store-link.sqlite.pre-meta-1.bak",
+    "real_meta": true
+  },
+  {
+    "probe": "Codex SQL-dump fixture migrates and resumes",
+    "verdict": "PASS",
+    "migrate": "migrated",
+    "run": "complete"
+  },
+  {
+    "probe": "general store (paused inventory run): store-info primordial-general-2; migrate keeps user_version 2, original tables untouched, backup equal to pre-store",
+    "verdict": "PASS",
+    "status": "migrated",
+    "user_version": 2,
+    "format": "primordial-general-2"
+  },
+  {
+    "probe": "migrated general store: reference completes (stock 12); freshly compiled Rust runtime replays it identically with PATH=/nonexistent; meta tables intact after native access",
+    "verdict": "PASS",
+    "reference": "complete",
+    "compile": "compiled",
+    "compile_err": "",
+    "native_rc": 0,
+    "native_stderr": "",
+    "native_result_equal": true,
+    "binary_sha256": "94fbbfbf02f2570cc06d5482de25f8af09594c06b2b06d79725d3f8947f8b311"
+  },
+  {
+    "probe": "new run on the migrated general store started by the native binary, continued by the reference runtime",
+    "verdict": "PASS",
+    "native": "complete",
+    "reference": "complete",
+    "ref_result": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "version conflict"
+      ]
+    }
+  },
+  {
+    "probe": "general store with user_version 9 -> E_STORE_SCHEMA",
+    "verdict": "PASS",
+    "rc": 1,
+    "code": "E_STORE_SCHEMA",
+    "expected": "E_STORE_SCHEMA",
+    "bytes_identical": true,
+    "new_files": [],
+    "message": "Unknown store schema (user_version 9); nothing was changed"
+  },
+  {
+    "probe": "both runtimes refuse a user_version 9 general store",
+    "verdict": "PASS",
+    "reference_code": "E_STORE_SCHEMA",
+    "native_rc": 1,
+    "native_out": "{\"diagnostic\":{\"code\":\"E_STORE_SCHEMA\",\"column\":0,\"line\":0,\"message\":\"General programs require a schema2 store; legacy stores are unchanged\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\""
+  }
+]

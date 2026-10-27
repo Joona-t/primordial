@@ -45,6 +45,25 @@ is unchanged so every engine keeps reading the store. Unknown versions, unknown 
 semantics or unknown migration names reject before any write; an interrupted migration
 rolls back and the next attempt completes with exactly one receipt.
 
+`primordial trace --store S --run-id R [--source FILE [--root R]] [--show-bodies]
+[--show-receipts] [--json]` is the read-only view of one run: the store is opened with
+`mode=ro` (`immutable=1` for a WAL-mode store without a live WAL index, so no side file
+is created; the output reports the mode and any side file SQLite had to create) and no
+row is written, nothing evaluated or replayed. Status is derived
+from rows: a recorded result is `complete` (with the Outcome tag as `ok`/`error`), an
+intent without a receipt is `uncertain`, a trailing `checkpoint` is `paused`, and
+anything else is `error` (the run stopped on a diagnostic or interruption; journals
+hold no diagnostic text). Calls are listed in journal order with op, address, input
+hash and a result summary; unreceipted intents are marked `UNCERTAIN`. Artifact,
+outbox and reconciliation text and run inputs are hidden unless `--show-bodies`;
+provider receipts and unreceipted intents have environment/argv-like, host-path and
+credential-like fields redacted and URL queries stripped unless `--show-receipts`.
+Source mapping requires the loaded program's closure hash to equal the run identity;
+otherwise `source does not match this run` and no positions are given. Schema-1 stores
+are traced by step with the same rules. The legacy `primordial inspect` reads schema-1
+stores only and rejects a schema-2 store with E_STORE_SCHEMA; `primordial runtime-inspect
+--store S --run-id R` dumps one schema-2 run.
+
 Expressions: literals (`true`, `false`, integers, strings, `unit`), immutable names,
 exact named records `Entry { title: "x", hits: 1 }`, union constructor `Found<I64>(3)`,
 function calls with explicit generic arguments, lists, projection, list indexing,
@@ -81,7 +100,15 @@ Evaluation `rho; H; budget |- e => v`: evaluate operands/arguments/record fields
 left-to-right, invoke functions under parameter bindings and fresh local scope,
 select exactly one branch, and evaluate only selected match arm. Boolean &&/||
 short circuit. Each expression and call consumes fuel; exhaustion and recursion
-limits produce E_BUDGET/E_RECURSION rather than unbounded host execution.
+limits produce E_BUDGET/E_RECURSION rather than unbounded host execution. The
+entry invocation is depth0 and each nested call adds one; a call deeper than the
+bound (default256) is E_RECURSION at the callee's declaration, so an entry task may
+stand on256 nested function frames: `count(255)` recursing to `count(0)` completes
+and `count(256)` does not. Hosts may lower the bound to1..256 (`depth_limit`,
+`--depth-limit` on both engines); other values are E_BUDGET. Every engine reports the
+language bound before any host stack limit: the reference raises its interpreter
+recursion limit for the duration of one evaluation by a bound derived from the
+program's expression nesting and restores it afterwards.
 
 I64 is signed64 [-9223372036854775808,9223372036854775807]. Arithmetic is checked;
 overflow is E_OVERFLOW, division by zero E_DIV_ZERO. Quotient truncates toward0,
@@ -108,6 +135,61 @@ or deleting artifacts. General immutable references may be aliased; this operati
 cannot revoke aliases and makes no eviction or memory-savings claim. v0.1 binding consumption remains
 unchanged. Host validates transitive evidence at each use. General source values
 cannot fabricate artifact lineage or authority.
+
+## Builtin functions and host operations
+
+Every general program sees these names without an import, and user declarations
+cannot shadow them (E_DUPLICATE). Pure builtins run in every engine and need no grant.
+Host operations must appear in the calling task's `effects [...]` (E_EFFECT_MISSING
+otherwise), are admitted against the host's grants at run time and are journaled by
+the durable runtime; outside a durable run (`run` without `--store`) the first one
+fails E_HOST_REQUIRED. Generic builtins take an explicit type argument
+(`list_len<I64>(xs)`), as do the Outcome constructors `Ok<T>(value)` and `Err<T>(text)`.
+
+| Pure builtin | Signature | Behavior |
+|---|---|---|
+| text_len | Text → I64 | Unicode scalar count |
+| text_concat | Text × Text → Text | concatenation; a result over 16 Mi scalars is E_VALUE_LIMIT |
+| text_contains | Text × Text → Bool | `text_contains(haystack, needle)` substring test |
+| text_split | Text × Text → List<Text> | split on a nonempty separator (empty separator is E_ARGUMENT) |
+| text_join | List<Text> × Text → Text | join with the separator |
+| i64_text | I64 → Text | decimal rendering |
+| parse_i64 | Text → Outcome<I64> | accepts `-?(0|[1-9][0-9]*)` within I64 (so `-0` is 0); otherwise Err "Invalid I64 text" or Err "I64 overflow" |
+| list_len<T> | List<T> → I64 | length |
+| list_push<T> | List<T> × T → List<T> | new list with the element appended |
+| list_concat<T> | List<T> × List<T> → List<T> | concatenation; over 1000000 items is E_VALUE_LIMIT |
+| list_get<T> | List<T> × I64 → Outcome<T> | element or Err "List index out of bounds" (the index expression `xs[i]` fails E_BOUNDS instead) |
+| state_join | State × State → State | conservative composition, tables below |
+| state_available | State → Bool | true exactly for Known, Resident, Allowed |
+
+| Host operation | Signature | Required effects | Behavior |
+|---|---|---|---|
+| remember | Text → Artifact<Text> | store.write | stores the text; the handle is its content hash |
+| artifact_text | Artifact<Text> → Text | store.read | loads the text after integrity and source-chain checks |
+| derive | Artifact<Text> → Artifact<Text> | store.read, store.write, model.call | model job through the configured provider adapter (`--provider stub`, the offline extractive stub, by default); the intent is journaled before the call and a call without a receipt stays uncertain |
+| compact | Artifact<Text> → Recovery<Text> | store.read | recovery handle; nothing is evicted or deleted |
+| recover | Recovery<Text> → Outcome<Artifact<Text>> | store.read | Err carries the diagnostic code when the artifact cannot be loaded intact |
+| publish | Artifact<Text> → Receipt | store.read, outbox.write | appends the text to the local SQLite outbox in the same transaction as its receipt |
+| checkpoint | → Unit | none | pauses the run: the CLI prints `"status": "paused"` and exits 0; the identical invocation resumes after it and on replay it returns Unit; unjoined children are E_CHILD_UNJOINED |
+| read_text | Text → Outcome<Text> | file.read | reads the host file resource of that name (capabilities `files` under `root`); Err "E_FILE_READ" when it cannot be read, Err "E_LIMIT" over 1 MiB |
+| state_get | Text → Outcome<Text> | state.read | value under the key or Err "E_STATE_MISSING" |
+| state_version | Text → I64 | state.read | current version of the key; 0 when absent |
+| state_put | Text × Text × I64 → I64 | state.write | `state_put(key, value, expected_version)` writes only when the current version equals the expectation and returns the new version; otherwise runtime E_VERSION_CONFLICT |
+| spawn_derive | Artifact<Text> → Child<Artifact<Text>> | store.read, store.write, model.call, task.spawn | starts a structured child derivation under the host's child grants |
+| await_derive | Child<Artifact<Text>> → Outcome<Artifact<Text>> | task.join | joins the child once; Err carries the child's diagnostic code |
+| cancel_child | Child<Artifact<Text>> → Unit | task.cancel | durable cancellation of the child |
+| mailbox_version | Text → I64 | mailbox.read | version of the named mailbox |
+| mailbox_send | Text × Text × Artifact<Text> × I64 → I64 | mailbox.send, store.read | `mailbox_send(mailbox, message_id, artifact, expected_version)` returns the sequence number; identical id and evidence deduplicate, conflicting evidence, stale versions and full capacity reject |
+| mailbox_receive | Text × I64 → Outcome<Artifact<Text>> | mailbox.receive, store.read | `mailbox_receive(mailbox, expected_version)` consumes the next message or returns Err "E_MAILBOX_EMPTY" |
+
+`Artifact<T>`, `Recovery<T>`, `Child<T>` and `Receipt` are opaque host handles: source
+cannot construct them and program input JSON cannot carry them (E_INPUT_OPAQUE). For
+`state.*`, `mailbox.*` and `file.read` the grant resource is the operation's first
+argument; every other effect is admitted on the resource `default`. `--allow` grants
+every resource of the named effects; `--capabilities FILE` lists resources per effect,
+fixes mailbox capacities (a mailbox without one is E_SCOPE) and maps file resources.
+Typed foreign endpoints registered through `--foreign-registry` are additional host
+operations whose names and signatures come from that host file, not from this table.
 
 ## Orthogonal absence
 
@@ -183,8 +265,16 @@ inventory, not a measured claim of equality with Go.
 | E_LOCK_MISMATCH / E_LOCK_MISSING / E_LOCK_ESCAPE | A locked module changed, vanished or escaped the root; review the change, then `primordial lock FILE --update` only if it is intended |
 | E_STORE_SCHEMA / E_STORE_SEMANTICS on `migrate` | The store's version or declared semantics is not one this implementation knows; nothing was changed. Inspect with `primordial store-info` |
 | E_INPUT_OPAQUE | Obtain the artifact/child through a granted host operation, not fabricated JSON |
+| E_HOST_REQUIRED | The task calls a host operation but the run has no host: pass `--store` and `--run-id` with grants, or keep the entry pure |
+| E_PERMISSION "Host has not granted: ..." / "Host did not grant X on R" | Grant the named effect (`--allow`) or the named resource in the capabilities file; declared effects are requirements, not grants |
+| E_RUN_MISMATCH | The same run ID was invoked with different source, inputs, entry or adapter; use a new run ID for a new request |
 
 Public walkthrough: check `examples/general/collections.prm`, run with
 `--inputs '{"input":[1,2,3]}'`, then change one input to `true` to observe
-E_INPUT_TYPE; restore I64 input and the same source runs again. Native build and
-editor instructions are supplied by their later roadmap owners.
+E_INPUT_TYPE; restore I64 input and the same source runs again. Durable runs, grants
+and the native build (`primordial compile`, the compiled binary's options and exit
+statuses) are described in the README sections "Durable general programs" and
+"Compile a general program to a native executable". `primordial fmt FILE` prints the
+canonical formatting of a module (`--check` reports E_FORMAT when the file differs,
+`--write` rewrites it) and `primordial lsp` serves the editor protocol over framed
+stdin/stdout; see [design/editor.md](design/editor.md).

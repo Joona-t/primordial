@@ -8,6 +8,7 @@ additive migration inside a single transaction. See design/migration.md.
 import datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 
@@ -97,10 +98,23 @@ def require_migratable(info):
         raise Diagnostic('E_STORE_SCHEMA', 'Unknown store schema (user_version ' + str(info['user_version']) + '); nothing was changed')
 
 
+def aliases_store(store, backup):
+    """True when the backup path names the store's own file: the same path or a hard link to it."""
+    # os.path.realpath never raises on a symlink loop, unlike pathlib's resolve on Python before 3.13.
+    if os.path.realpath(backup) == os.path.realpath(store):
+        return True
+    try:
+        return os.path.samefile(store, backup)
+    except OSError:
+        return False
+
+
 def make_backup(store, backup, expected_hash):
     backup = Path(backup)
     if backup.is_symlink():
         raise Diagnostic('E_MIGRATION_BACKUP', 'Backup path is a symbolic link')
+    if aliases_store(store, backup):
+        raise Diagnostic('E_MIGRATION_BACKUP', 'Backup path is the store itself; a backup must be a separate file')
     if backup.exists():
         existing = read_only(backup)
         try:

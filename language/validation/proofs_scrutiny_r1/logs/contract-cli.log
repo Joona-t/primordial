@@ -1,0 +1,113 @@
+init-authority                                             exit=0 observed=authority_created        expected=authority_created        OK
+authority dir/key modes 0o700 0o600 32
+init-authority twice (must not replace key)                exit=1 observed=E_HOST_IO                expected=E_HOST_IO                OK
+init-authority second                                      exit=0 observed=authority_created        expected=authority_created        OK
+init-authority inside implementation root                  exit=0 observed=authority_created        expected=authority_created        OK
+approve with authority inside root                         exit=1 observed=E_CONTRACT_AUTHORITY     expected=E_CONTRACT_AUTHORITY     OK
+approve with authority = ancestor of root                  exit=1 observed=E_CONTRACT_AUTHORITY     expected=E_CONTRACT_AUTHORITY     OK
+approve clamp-v1 (no proof)                                exit=0 observed=approved                 expected=approved                 OK
+check 500/10 -> Ok 45000                                   exit=0 observed=contract_checked         expected=contract_checked         OK
+check 500/101 -> Err (output refinement does not apply to Err) exit=0 observed=contract_checked         expected=contract_checked         OK
+check 0/100 -> Ok 0 (boundary)                             exit=0 observed=contract_checked         expected=contract_checked         OK
+check price -1 -> input refinement                         exit=1 observed=E_REFINEMENT             expected=E_REFINEMENT             OK
+check pct 9223372036854775807 (program overflow at runtime) exit=0 observed=contract_checked         expected=E_OVERFLOW               MISMATCH
+check price "5" (wrong type)                               exit=1 observed=E_INPUT_TYPE             expected=E_INPUT                  MISMATCH
+check price true (bool is not I64)                         exit=1 observed=E_INPUT_TYPE             expected=E_INPUT                  MISMATCH
+check price 5.0 (float)                                    exit=1 observed=E_INPUT_TYPE             expected=E_INPUT                  MISMATCH
+check price 2**63 (outside I64)                            exit=1 observed=E_INPUT_TYPE             expected=E_INPUT                  MISMATCH
+check missing input                                        exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+check extra input                                          exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+check inputs is a list                                     exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+check inputs not JSON                                      exit=1 observed=E_INPUT                  expected=E_INPUT                  OK
+check inputs deeply nested JSON                            exit=1 observed=E_INPUT                  expected=E_INPUT                  OK
+check inputs NaN                                           exit=1 observed=E_INPUT_TYPE             expected=E_INPUT                  MISMATCH
+approve WRONG spec clamp-wrong (no proof; approval of a wrong spec is possible) exit=0 observed=approved                 expected=approved                 OK
+check against wrong spec -> postcondition failure          exit=1 observed=E_CONTRACT_POST          expected=E_CONTRACT_POST          OK
+check wrong spec where it happens to agree (pct 0)         exit=1 observed=E_CONTRACT_POST          expected=contract_checked         MISMATCH
+approve tricky-v1 (spec wrong only at x=7)                 exit=0 observed=approved                 expected=approved                 OK
+tricky x=3 agrees                                          exit=0 observed=contract_checked         expected=contract_checked         OK
+tricky x=7 -> E_CONTRACT_POST                              exit=1 observed=E_CONTRACT_POST          expected=E_CONTRACT_POST          OK
+edited dependency (semantic) -> approval invalid           exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+edited dependency (comment only) -> approval invalid       exit=1 observed=E_PARSE                  expected=E_CONTRACT_APPROVAL      MISMATCH
+edited NON-imported sibling -> approval still valid (closure only) exit=0 observed=contract_checked         expected=contract_checked         OK
+edited program text -> approval invalid                    exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+spec whitespace edit -> approval invalid                   exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+restored program/spec -> approval valid again              exit=0 observed=contract_checked         expected=contract_checked         OK
+forged: random signature                                   exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+forged: uppercase hex of valid signature                   exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+forged: payload program_hash edited, signature kept        exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+forged: valid payload signed with attacker key             exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+approval copied into another authority (different key)     exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+envelope with extra field                                  exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+truncated approval (interrupted write)                     exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+approval is a symlink to a valid approval                  exit=1 observed=E_CONTRACT_AUTHORITY     expected=E_CONTRACT_AUTHORITY     OK
+approval name traversal ../clamp-v1                        exit=1 observed=E_CONTRACT_AUTHORITY     expected=E_CONTRACT_AUTHORITY     OK
+approval name 65 chars                                     exit=1 observed=E_CONTRACT_AUTHORITY     expected=E_CONTRACT_AUTHORITY     OK
+approval name missing file                                 exit=1 observed=E_HOST_IO                expected=E_HOST_IO                OK
+key-holder signs no-proof spec with proof metadata -> unexpected proof exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+authority dir 0750                                         exit=1 observed=E_CONTRACT_AUTHORITY     expected=E_CONTRACT_AUTHORITY     OK
+signing key 0640                                           exit=1 observed=E_CONTRACT_AUTHORITY     expected=E_CONTRACT_AUTHORITY     OK
+signing key is a symlink                                   exit=1 observed=E_CONTRACT_AUTHORITY     expected=E_CONTRACT_AUTHORITY     OK
+signing key 33 bytes                                       exit=1 observed=E_CONTRACT_LIMIT         expected=E_CONTRACT_AUTHORITY     MISMATCH
+authority restored                                         exit=0 observed=contract_checked         expected=contract_checked         OK
+approve same name twice                                    exit=1 observed=E_HOST_IO                expected=E_CONTRACT_AUTHORITY     MISMATCH
+concurrent approve successes: 1 [1, 0, 1, 1, 1, 1, 1, 1]
+approve proof-bearing spec without --lean                  exit=1 observed=E_PROOF_TOOL             expected=E_PROOF_TOOL             OK
+prove without --lean                                       exit=1 observed=E_PROOF_TOOL             expected=E_PROOF_TOOL             OK
+prove with --lean /usr/bin/true (wrong tool)               exit=1 observed=E_PROOF_TOOL             expected=E_PROOF_TOOL             OK
+prove with --lean nonexistent path                         exit=1 observed=E_HOST_IO                expected=E_HOST_IO                OK
+prove with pinned (absent) Lean path                       exit=1 observed=E_HOST_IO                expected=E_HOST_IO                OK
+check proof-bearing spec against no-proof approval         exit=1 observed=E_CONTRACT_APPROVAL      expected=E_CONTRACT_APPROVAL      OK
+prove translator rejects: recursive fn                     exit=1 observed=E_CONTRACT_RECURSION     expected=E_CONTRACT_RECURSION     OK
+prove translator rejects: builtin call text_concat         exit=1 observed=E_CONTRACT_UNSUPPORTED   expected=E_CONTRACT_UNSUPPORTED   OK
+prove translator rejects: integer division                 exit=1 observed=E_CONTRACT_UNSUPPORTED   expected=E_CONTRACT_UNSUPPORTED   OK
+prove translator rejects: Text order comparison            exit=1 observed=E_CONTRACT_UNSUPPORTED   expected=E_CONTRACT_UNSUPPORTED   OK
+prove translator rejects: task entry with file.read effect exit=1 observed=E_CONTRACT_UNSUPPORTED   expected=E_CONTRACT_UNSUPPORTED   OK
+approve effectful task as contract entry (secret-reading attempt) exit=1 observed=E_CONTRACT_UNSUPPORTED   expected=E_CONTRACT_UNSUPPORTED   OK
+prove rejects 129 product points                           exit=1 observed=E_CONTRACT_LIMIT         expected=E_CONTRACT_LIMIT         OK
+prove rejects duplicate domain value                       exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+prove rejects domain violates input refinement             exit=1 observed=E_REFINEMENT             expected=E_REFINEMENT             OK
+prove rejects domain value outside I64                     exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+prove rejects unknown proof kind                           exit=1 observed=E_CONTRACT_UNSUPPORTED   expected=E_CONTRACT_UNSUPPORTED   OK
+prove rejects empty domain                                 exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+spec duplicate JSON key                                    exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+spec NaN                                                   exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+spec > 262144 bytes                                        exit=1 observed=E_CONTRACT_LIMIT         expected=E_CONTRACT_LIMIT         OK
+spec expression depth 40                                   exit=1 observed=E_CONTRACT_LIMIT         expected=E_CONTRACT_LIMIT         OK
+spec unknown op                                            exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+spec eval-like key                                         exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+spec unknown input reference                               exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+spec with unknown entry                                    exit=1 observed=E_CONTRACT_UNSUPPORTED   expected=E_CONTRACT_UNSUPPORTED   OK
+spec refinement on wrong type (Text bound on I64)          exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+spec empty refinement interval                             exit=1 observed=E_CONTRACT_SCHEMA        expected=E_CONTRACT_SCHEMA        OK
+program outside root                                       exit=1 observed=E_CONTRACT_SCOPE         expected=E_PARSE                  MISMATCH
+program file outside --root                                exit=1 observed=E_CONTRACT_SCOPE         expected=E_CONTRACT_SCOPE         OK
+approve greet (Text, builtin call, runtime only)           exit=0 observed=approved                 expected=approved                 OK
+greet "🜂é" (2 code points, 6 bytes) within max_length 2    exit=0 observed=contract_checked         expected=contract_checked         OK
+greet "abc" exceeds max_length 2                           exit=1 observed=E_REFINEMENT             expected=E_REFINEMENT             OK
+greet lone surrogate escape                                exit=1 observed=E_INPUT_TYPE             expected=E_INPUT                  MISMATCH
+secret leaks: []
+approve inventory (runtime-only spec)                      exit=0 observed=approved                 expected=approved                 OK
+check inventory 5/2                                        exit=0 observed=contract_checked         expected=contract_checked         OK
+check inventory 4/6 insufficient                           exit=0 observed=contract_checked         expected=contract_checked         OK
+check inventory -1/2 refinement                            exit=1 observed=E_REFINEMENT             expected=E_REFINEMENT             OK
+approve inventory proof spec without Lean (must refuse)    exit=1 observed=E_PROOF_TOOL             expected=E_PROOF_TOOL             OK
+prove inventory with pinned (absent) Lean                  exit=1 observed=E_HOST_IO                expected=E_HOST_IO                OK
+{
+ "total_scenarios": 102,
+ "mismatches": [
+  "check pct 9223372036854775807 (program overflow at runtime)",
+  "check price \"5\" (wrong type)",
+  "check price true (bool is not I64)",
+  "check price 5.0 (float)",
+  "check price 2**63 (outside I64)",
+  "check inputs NaN",
+  "check wrong spec where it happens to agree (pct 0)",
+  "edited dependency (comment only) -> approval invalid",
+  "signing key 33 bytes",
+  "approve same name twice",
+  "program outside root",
+  "greet lone surrogate escape"
+ ]
+}
+exit=0

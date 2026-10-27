@@ -1,0 +1,16 @@
+### (a) capabilities without model.call (n10)
+primordial error E_PERMISSION exit 1 store: no store file
+rust error E_CAPABILITY exit 1 store: {'integrity': 'ok', 'tables': ['artifacts', 'g_events', 'g_intents', 'g_outbox', 'g_provider_receipts', 'g_runs'], 'artifacts': 1, 'g_events': 1, 'g_intents': 0, 'g_outbox': 0, 'g_provider_receipts': 0, 'g_runs': 1, 'intents_without_event_receipt': 0, 'artifact_hash_mismatches': 0, 'bytes': 53248}
+### (a2) max-calls budget 5 for 10 events
+primordial error E_BUDGET exit 1 store: {'integrity': 'ok', 'tables': ['artifacts', 'g_children', 'g_events', 'g_intents', 'g_mailboxes', 'g_messages', 'g_outbox', 'g_provider_receipts', 'g_reconciliations', 'g_runs', 'g_state'], 'artifacts': 11, 'g_events': 26, 'g_intents': 5, 'g_outbox': 5, 'g_provider_receipts': 5, 'g_runs': 1, 'intents_without_event_receipt': 0, 'artifact_hash_mismatches': 0, 'bytes': 155648}
+rust error E_BUDGET exit 1 store: {'integrity': 'ok', 'tables': ['artifacts', 'g_events', 'g_intents', 'g_outbox', 'g_provider_receipts', 'g_runs'], 'artifacts': 11, 'g_events': 26, 'g_intents': 5, 'g_outbox': 5, 'g_provider_receipts': 5, 'g_runs': 1, 'intents_without_event_receipt': 0, 'artifact_hash_mismatches': 0, 'bytes': 69632}
+### (b) SIGKILL mid-run on n1000, then integrity + resume on the same store
+rust killed after 0.6s; exit -9 journal files: ['-journal']
+Traceback (most recent call last):
+  File "/private/tmp/bench_scrutiny_r1/probes/probe_durable_adversarial.py", line 75, in <module>
+    f1 = facts(str(st)); print('   after kill:', f1)
+         ^^^^^^^^^^^^^^
+  File "/private/tmp/bench_scrutiny_r1/probes/probe_durable_adversarial.py", line 31, in facts
+    tables = [r[0] for r in db.execute("select name from sqlite_master where type='table' order by name")]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: attempt to write a readonly database

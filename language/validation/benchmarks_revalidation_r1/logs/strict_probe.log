@@ -1,0 +1,48 @@
+true vs 1                                                    strict_equal=False expected=False ok   (python == says True)
+false vs 0                                                   strict_equal=False expected=False ok   (python == says True)
+42.0 vs 42                                                   strict_equal=False expected=False ok   (python == says True)
+4.2e1 vs 42                                                  strict_equal=False expected=False ok   (python == says True)
+-0.0 vs 0                                                    strict_equal=False expected=False ok   (python == says True)
+-0 vs 0 (JSON -0 is int 0)                                   strict_equal=True  expected=True  ok   (python == says True)
+"42" vs 42                                                   strict_equal=False expected=False ok   (python == says False)
+null vs 0                                                    strict_equal=False expected=False ok   (python == says False)
+[] vs {}                                                     strict_equal=False expected=False ok   (python == says False)
+big int exact                                                strict_equal=True  expected=True  ok   (python == says True)
+big int off by one                                           strict_equal=False expected=False ok   (python == says False)
+2^63 as float 9.223372036854776e18 vs int 2^63-1             strict_equal=False expected=False ok   (python == says False)
+nested kept 4.0                                              strict_equal=False expected=False ok   (python == says True)
+nested bool total                                            strict_equal=False expected=False ok   (python == says True)
+extra key                                                    strict_equal=False expected=False ok   (python == says False)
+missing key                                                  strict_equal=False expected=False ok   (python == says False)
+$type stripped (primordial record)                           strict_equal=True  expected=True  ok   (python == says True)
+list [1,2.0] vs [1,2]                                        strict_equal=False expected=False ok   (python == says True)
+list [1,true] vs [1,1]                                       strict_equal=False expected=False ok   (python == says True)
+durable ids list exact                                       strict_equal=True  expected=True  ok   (python == says True)
+durable Err vs Ok                                            strict_equal=False expected=False ok   (python == says False)
+error code vs complete                                       strict_equal=False expected=False ok   (python == says False)
+error code match                                             strict_equal=True  expected=True  ok   (python == says True)
+error code mismatch                                          strict_equal=False expected=False ok   (python == says False)
+status complete but exit mismatch handled elsewhere (same value) strict_equal=True  expected=True  ok   (python == says True)
+text summary first_match "" vs null                          strict_equal=False expected=False ok   (python == says False)
+NaN float vs int                                             strict_equal=False expected=False ok   (python == says False)
+Infinity vs int                                              strict_equal=False expected=False ok   (python == says False)
+leading junk line then good JSON (last line wins)            strict_equal=True  expected=True  ok   (python == says True)
+timing line on stdout last (must not pass)                   strict_equal=False expected=False ok   (python == says False)
+
+## parse_timing adversarial
+two timing lines (last wins?)    -> {'kernel_cpu': 2, 'kernel_wall': 2, 'startup_cpu': 2} | rest=''
+negative kernel                  -> {'kernel_cpu': -5, 'kernel_wall': 1, 'startup_cpu': 0.1} | rest=''
+NaN literal                      -> {'kernel_cpu': nan, 'kernel_wall': nan, 'startup_cpu': nan} | rest=''
+Infinity literal                 -> {'kernel_cpu': inf, 'kernel_wall': 0, 'startup_cpu': 0} | rest=''
+null (engine clock failure)      -> {'kernel_cpu': None, 'kernel_wall': None, 'startup_cpu': None} | rest=''
+missing keys                     -> {'kernel_cpu': None, 'kernel_wall': None, 'startup_cpu': None} | rest=''
+leading space                    -> None | rest=' {"timing":{"schema":"primordial-timing-'
+schema 2                         -> None | rest='{"timing":{"schema":"primordial-timing-2'
+timing not a dict                -> None | rest='{"timing":[1,2,3]}'
+invalid utf-8 then line          -> {'kernel_cpu': 1, 'kernel_wall': 1, 'startup_cpu': 1} | rest='��'
+
+## summarize/percentile with NaN (would a NaN timing field poison a summary silently?)
+summarize([0.1, nan, 0.3]) -> {'n': 3, 'mean': nan, 'variance': nan, 'p50': nan, 'p95': 0.3, 'min': 0.1, 'max': 0.3}
+paired_bootstrap with nan -> {'point': nan, 'low': nan, 'high': nan, 'resamples': 1000, 'seed': 26026, 'pairs': 2}
+
+PROBLEMS: none

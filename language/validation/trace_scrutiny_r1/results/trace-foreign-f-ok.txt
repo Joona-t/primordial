@@ -1,0 +1,15 @@
+run f-ok  store /private/tmp/trace_scrutiny_r1/stores/foreign.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 6da2c5fda4eed0d6…)
+status: complete (value) — g_runs.result is recorded
+identity: semantics=primordial-general-1  closure_hash=4d9ca100935fed4a…  entry=main  adapter=extractive-stub-v1  foreign_registry=4fc03f3eff75b6b3…
+inputs: keys=['input'] sha256=67b0c0a349df7760…
+result: Text(chars=25, sha256=63b3bc16ccac…)
+calls (1 journaled, 0 uncertain):
+    0  foreign_echo     entry:main::main/main:76:0  in=e2b3f2204ed9…  -> Text(chars=25, sha256=63b3bc16ccac…)
+artifacts (0 referenced; hidden (artifact, outbox and reconciliation text and run inputs may hold user data; pass --show-bodies)):
+outbox (0):
+children (0):
+provider receipts (1; environment/argv-like fields redacted (pass --show-receipts)):
+  entry:main::main/main:76:0  sha256=0e10420de486a3a7…  body={"kind": "foreign-observation", "opaque_external_effects": true, "operation": "foreign_echo", "registry": "4fc03f3eff75b6b33586622383b25a3a7c4d6752a5a2a745b22fe44a8f53e830", "value_hash": "3667ee7df59afedb5f4d26ba3e02e14a6819104fa99d28d97c283f2a6964fa4a", "verified_provenance": false}
+source: not provided (pass --source FILE [--root R] to map addresses)
+note: The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.
+note: This trace read one run with a read-only connection; it replayed nothing and wrote nothing.

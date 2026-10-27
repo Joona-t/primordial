@@ -1,0 +1,25 @@
+# g_runs.identity = "str"
+$ primordial trace --store /private/tmp/trace_revalidation_r1/tamper-types/case1.sqlite --run-id add-1 --json
+exit=1
+--- stdout ---
+
+--- stderr ---
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "~/Documents/primordial/language/primordial/__main__.py", line 162, in <module>
+    if __name__=='__main__': raise SystemExit(main())
+                                              ^^^^^^
+  File "~/Documents/primordial/language/primordial/__main__.py", line 90, in main
+    if trace_cli and args.command=='trace': return trace_cli.dispatch_trace(args)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/trace_cli.py", line 20, in dispatch_trace
+    result = trace(args.store, args.run_id, source=args.source, root=args.root,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/trace.py", line 526, in trace
+    result = trace_general(db, run_id, show_bodies=show_bodies, show_receipts=show_receipts, source=source, root=root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/trace.py", line 376, in trace_general
+    inputs = identity.get('inputs')
+             ^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'

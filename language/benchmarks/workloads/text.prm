@@ -1,0 +1,70 @@
+# VAL-C-BENCH workload: Unicode text indexing and token counts.
+# Records arrive as two parallel lists (ids, texts) plus one query token.
+# Tokens are maximal runs between the six ASCII separators (space, tab, LF, CR,
+# VT, FF); empty tokens are dropped. Scalar length counts Unicode scalar values.
+# A record matches when one of its tokens equals the query exactly.
+module text;
+
+record Summary { records: I64, tokens: I64, scalars: I64, matches: I64, first_match: Text, longest: I64 }
+
+fn nonempty_range(parts: List<Text>, low: I64, high: I64) -> List<Text> {
+  return if low == high { return []; } else {
+    return if high - low == 1 {
+      return if parts[low] == "" { return []; } else { return [parts[low]]; };
+    } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<Text>(nonempty_range(parts, low, middle), nonempty_range(parts, middle, high));
+    };
+  };
+}
+
+fn words(text: Text) -> List<Text> {
+  let a = text_join(text_split(text, "\n"), " ");
+  let b = text_join(text_split(a, "\r"), " ");
+  let c = text_join(text_split(b, "\t"), " ");
+  let d = text_join(text_split(c, "\u000b"), " ");
+  let e = text_join(text_split(d, "\u000c"), " ");
+  let parts = text_split(e, " ");
+  return nonempty_range(parts, 0, list_len<Text>(parts));
+}
+
+fn contains_range(items: List<Text>, item: Text, low: I64, high: I64) -> Bool {
+  return if low == high { return false; } else {
+    return if high - low == 1 { return items[low] == item; } else {
+      let middle = low + (high - low) / 2;
+      return contains_range(items, item, low, middle) || contains_range(items, item, middle, high);
+    };
+  };
+}
+
+fn max(a: I64, b: I64) -> I64 {
+  return if a > b { return a; } else { return b; };
+}
+
+fn visit(id: Text, text: Text, query: Text, acc: Summary) -> Summary {
+  let tokens = words(text);
+  let count = list_len<Text>(tokens);
+  let matched = contains_range(tokens, query, 0, count);
+  return Summary {
+    records: acc.records + 1,
+    tokens: acc.tokens + count,
+    scalars: acc.scalars + text_len(text),
+    matches: if matched { return acc.matches + 1; } else { return acc.matches; },
+    first_match: if matched && acc.first_match == "" { return id; } else { return acc.first_match; },
+    longest: max(acc.longest, count)
+  };
+}
+
+fn scan(ids: List<Text>, texts: List<Text>, query: Text, low: I64, high: I64, acc: Summary) -> Summary {
+  return if low == high { return acc; } else {
+    return if high - low == 1 { return visit(ids[low], texts[low], query, acc); } else {
+      let middle = low + (high - low) / 2;
+      return scan(ids, texts, query, middle, high, scan(ids, texts, query, low, middle, acc));
+    };
+  };
+}
+
+task main(ids: List<Text>, texts: List<Text>, query: Text) -> Summary effects [] {
+  let empty = Summary { records: 0, tokens: 0, scalars: 0, matches: 0, first_match: "", longest: 0 };
+  return scan(ids, texts, query, 0, list_len<Text>(texts), empty);
+}

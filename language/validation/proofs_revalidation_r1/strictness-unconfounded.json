@@ -1,0 +1,123 @@
+[
+ {
+  "label": "lazy && at MAX: rhs overflow unreached -> proved",
+  "entry": "lazy",
+  "domain": [
+   9223372036854775807,
+   0
+  ],
+  "observed": "proved",
+  "kind": "",
+  "expected": "proved",
+  "as_expected": true,
+  "message": "",
+  "evaluator": "9223372036854775807 -> False; 0 -> False"
+ },
+ {
+  "label": "lazy || at MAX: rhs overflow unreached -> proved",
+  "entry": "lazy_or",
+  "domain": [
+   9223372036854775807,
+   0
+  ],
+  "observed": "proved",
+  "kind": "",
+  "expected": "proved",
+  "as_expected": true,
+  "message": "",
+  "evaluator": "9223372036854775807 -> True; 0 -> True"
+ },
+ {
+  "label": "eager && at MAX: rhs overflow faults -> decide rejects",
+  "entry": "eager",
+  "domain": [
+   9223372036854775807
+  ],
+  "observed": "E_CONTRACT_PROOF",
+  "kind": "decide-false",
+  "expected": "E_CONTRACT_PROOF",
+  "as_expected": true,
+  "message": "Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-aiw_9opb/Obligation.lean:57:197: error: Tactic `decide` proved that the proposition\n  (satisfies (f2 (V.int 9223372036854775807)) (expected (V.int 9223372036854775807)) &&\n      outputRefinement (f2 (V.int 9223372036854775807))) =\n    true\nis false\n'PrimordialContract.obligation_1' depends on axi",
+  "evaluator": "9223372036854775807 -> E_OVERFLOW"
+ },
+ {
+  "label": "eager && at 0: (0+1==0) false -> proved",
+  "entry": "eager",
+  "domain": [
+   0
+  ],
+  "observed": "proved",
+  "kind": "",
+  "expected": "proved",
+  "as_expected": true,
+  "message": "",
+  "evaluator": "0 -> False"
+ },
+ {
+  "label": "argument strictness at MAX: unused-at-runtime arg x+1 faults -> decide rejects",
+  "entry": "arg_strict",
+  "domain": [
+   9223372036854775807
+  ],
+  "observed": "E_CONTRACT_PROOF",
+  "kind": "decide-false",
+  "expected": "E_CONTRACT_PROOF",
+  "as_expected": true,
+  "message": "Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-qu90mw4l/Obligation.lean:58:197: error: Tactic `decide` proved that the proposition\n  (satisfies (f0 (V.int 9223372036854775807)) (expected (V.int 9223372036854775807)) &&\n      outputRefinement (f0 (V.int 9223372036854775807))) =\n    true\nis false\n'PrimordialContract.obligation_1' depends on axi",
+  "evaluator": "9223372036854775807 -> E_OVERFLOW"
+ },
+ {
+  "label": "argument strictness at 1: proved",
+  "entry": "arg_strict",
+  "domain": [
+   1,
+   2
+  ],
+  "observed": "proved",
+  "kind": "",
+  "expected": "proved",
+  "as_expected": true,
+  "message": "",
+  "evaluator": "1 -> 1; 2 -> 2"
+ },
+ {
+  "label": "let strictness at MAX: dead binding faults -> decide rejects",
+  "entry": "let_strict",
+  "domain": [
+   9223372036854775807
+  ],
+  "observed": "E_CONTRACT_PROOF",
+  "kind": "decide-false",
+  "expected": "E_CONTRACT_PROOF",
+  "as_expected": true,
+  "message": "Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-1jv5_5r5/Obligation.lean:57:197: error: Tactic `decide` proved that the proposition\n  (satisfies (f6 (V.int 9223372036854775807)) (expected (V.int 9223372036854775807)) &&\n      outputRefinement (f6 (V.int 9223372036854775807))) =\n    true\nis false\n'PrimordialContract.obligation_1' depends on axi",
+  "evaluator": "9223372036854775807 -> E_OVERFLOW"
+ },
+ {
+  "label": "let strictness at 1: proved",
+  "entry": "let_strict",
+  "domain": [
+   1
+  ],
+  "observed": "proved",
+  "kind": "",
+  "expected": "proved",
+  "as_expected": true,
+  "message": "",
+  "evaluator": "1 -> 1"
+ },
+ {
+  "label": "branch laziness at MAX: untaken arm overflow unreached -> proved",
+  "entry": "branch_lazy",
+  "domain": [
+   9223372036854775807,
+   0
+  ],
+  "observed": "proved",
+  "kind": "",
+  "expected": "proved",
+  "as_expected": true,
+  "message": "",
+  "evaluator": "9223372036854775807 -> 9223372036854775807; 0 -> 0"
+ }
+]

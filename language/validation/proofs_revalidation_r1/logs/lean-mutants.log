@@ -1,0 +1,38 @@
+baseline Core exit 0
+baseline Authority exit 0
+baseline ContractModel exit 0
+baseline CoreExamples exit 0
+core_false_arith                   exit=1  kernel/decide rejects 1 = 2
+    'Primordial.substitution_environment' depends on axioms: [propext]
+core_sorry                         exit=1  sorry -> warning-as-error exit and sorryAx
+    /private/tmp/proofs_revalidation_r1/mutants/core_sorry/Core.lean:148:8: error: declaration uses `sorry`
+core_call_in_caller_env            exit=1  callee evaluated in caller env: safety proof no longer typechecks
+    /private/tmp/proofs_revalidation_r1/mutants/core_call_in_caller_env/Core.lean:87:17: error: Variable name `v` is not explicitly referenced.
+core_branch_any_condition          exit=1  non-Bool condition admitted by Typed: contradiction steps fail
+    /private/tmp/proofs_revalidation_r1/mutants/core_branch_any_condition/Core.lean:120:23: error: Application type mismatch: The argument
+core_no_exhaustion_claim           exit=1  false stronger statement (termination) rejected
+    /private/tmp/proofs_revalidation_r1/mutants/core_no_exhaustion_claim/Core.lean:150:38: error: unsolved goals
+core_custom_axiom                  exit=0  custom axiom accepted by kernel but must be refused by check.py axiom filter
+    'Primordial.no_stuck_cheat' depends on axioms: [propext, cheat]
+core_var_stuck_as_value            exit=0  unbound variable yields unit: safety proof breaks (type of unit vs ty)
+    'Primordial.substitution_environment' depends on axioms: [propext]
+auth_child_wildcard_allowed        exit=1  child wildcard no longer excluded: delegation_nonwidening fails
+    /private/tmp/proofs_revalidation_r1/mutants/auth_child_wildcard_allowed/Authority.lean:50:40: error: Function expected at
+auth_monitor_always_some           exit=1  monitor ignores admission: execution_requires_grant fails
+    /private/tmp/proofs_revalidation_r1/mutants/auth_monitor_always_some/Authority.lean:18:13: error: Variable name `declared` is not explicitly referenced.
+auth_admitted_without_declaration  exit=1  declaration premise dropped: execution_requires_grant conclusion unprovable
+    /private/tmp/proofs_revalidation_r1/mutants/auth_admitted_without_declaration/Authority.lean:12:14: error: Variable name `declared` is not explicitly referenced
+examples_wrong_value               exit=1  wrong kernel-reduced value rejected by decide
+    /private/tmp/proofs_revalidation_r1/mutants/examples_wrong_value/CoreExamples.lean:44:106: error: Tactic `decide` proved that the proposition
+examples_loop_terminates           exit=1  recursion claimed to terminate: rejected
+    /private/tmp/proofs_revalidation_r1/mutants/examples_loop_terminates/CoreExamples.lean:46:113: error: Tactic `decide` proved that the proposition
+model_bound_off_by_one             exit=0  ContractModel has no theorems: a wrong bound COMPILES; only verifier_hash binding catches it
+    (no output)
+check.py mirror core_custom_axiom -> exit 1 status failed
+check.py mirror model_bound_off_by_one -> exit 0 status checked
+check.py mirror core_sorry -> exit 1 status failed
+check.py mirror pristine -> exit 0
+check.py mirror extra theorem -> exit 1 failed
+check.py --lean /usr/bin/true -> exit 1 Pinned Lean 4.35.0 required
+kernel rejected: 10 ['core_false_arith', 'core_sorry', 'core_call_in_caller_env', 'core_branch_any_condition', 'core_no_exhaustion_claim', 'auth_child_wildcard_allowed', 'auth_monitor_always_some', 'auth_admitted_without_declaration', 'examples_wrong_value', 'examples_loop_terminates']
+kernel accepted (expected only custom axiom + model bound): ['core_custom_axiom', 'core_var_stuck_as_value', 'model_bound_off_by_one']

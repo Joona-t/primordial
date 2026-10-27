@@ -1,0 +1,41 @@
+== proofs/Core.lean sha256 52805b20cac92eb9
+47:theorem substitution_environment (h : EnvironmentTyped ctx env) (hv : valueTy v = ty) :
+58:theorem empty_environment : EnvironmentTyped [] [] := by
+62:theorem parameter_substitution (hv : valueTy v = ty) : EnvironmentTyped [ty] [v] :=
+96:theorem typed_evaluation_safety (fuel : Nat) (hp : ProgramTyped p)
+148:theorem no_stuck (fuel : Nat) (hp : ProgramTyped p)
+157:theorem result_preservation (hp : ProgramTyped p) (he : EnvironmentTyped ctx env)
+164:#print axioms substitution_environment
+165:#print axioms parameter_substitution
+166:#print axioms typed_evaluation_safety
+167:#print axioms no_stuck
+168:#print axioms result_preservation
+sorry/axiom/native_decide/admit occurrences:
+none
+== proofs/Authority.lean sha256 6b7ec989e6d306de
+22:theorem execution_requires_grant
+30:theorem ungranted_cannot_execute (h : ¬ Granted grants effect resource) :
+43:theorem delegation_nonwidening (h : DelegationAccepted parent child)
+56:theorem repeated_delegation_nonwidening (h : Descendant root child)
+62:theorem descendant_execution_requires_root_grant (hd : Descendant root child)
+66:#print axioms execution_requires_grant
+67:#print axioms ungranted_cannot_execute
+68:#print axioms delegation_nonwidening
+69:#print axioms repeated_delegation_nonwidening
+70:#print axioms descendant_execution_requires_root_grant
+sorry/axiom/native_decide/admit occurrences:
+none
+== proofs/CoreExamples.lean sha256 85b98e467ca4a738
+11:theorem exampleProgram_typed : ProgramTyped exampleProgram := by
+44:theorem example_yes : eval 12 exampleProgram [] (.call 4 (.lit (.bool true))) = .value (.text "yes") := by decide
+45:theorem example_no : eval 12 exampleProgram [] (.call 4 (.lit (.bool false))) = .value (.text "no") := by decide
+46:theorem example_recursion_exhausts : eval 12 exampleProgram [] (.call 2 (.lit (.int 0))) = .exhausted := by decide
+47:#print axioms exampleProgram_typed
+48:#print axioms example_yes
+49:#print axioms example_no
+50:#print axioms example_recursion_exhausts
+sorry/axiom/native_decide/admit occurrences:
+none
+== primordial/proof_resources/ContractModel.lean sha256 647477e123063531
+sorry/axiom/native_decide/admit occurrences:
+45:/-- Equality is exact over the generated value encoding, not an external oracle. -/

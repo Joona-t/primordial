@@ -27,7 +27,8 @@ def dispatch_distribution(args):
         summary = build_bundle(args.output, target=args.target, root=args.native_root)
         return {'status': summary['status'], 'output': summary['output'], 'target': summary['target'],
                 'packages': len(summary['packages']), 'unresolved': summary['unresolved'],
-                'own_files_included': summary['own_files_included'], 'rust_std': summary['rust_std']['status']}
+                'caveats': summary['caveats'], 'own_files_included': summary['own_files_included'],
+                'rust_std': summary['rust_std']['status']}
     if args.command == 'package':
         from .packaging import build_distribution
         receipt = build_distribution(args.source, args.output, epoch=args.epoch)

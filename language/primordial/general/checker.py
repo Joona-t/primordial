@@ -1,4 +1,5 @@
 """Nominal type and effect checking for general semantics 1."""
+import errno
 import hashlib
 import json
 from pathlib import Path
@@ -180,15 +181,25 @@ def check_source(source,module='main',intrinsics=None):
     try: return Checker({m.name:m},m.name,intrinsics).build()
     except RecursionError: fail('E_LIMIT','Type checking nesting exceeds limit')
 
+def resolve_path(path,strict=False):
+    """Path.resolve that reports a symlink loop as OSError on every supported Python (before 3.13 it is a RuntimeError)."""
+    try:return Path(path).resolve(strict=strict)
+    except RuntimeError as exc:
+        if isinstance(exc,RecursionError):raise
+        raise OSError(errno.ELOOP,'Symlink loop',str(path)) from exc
+
+def resolve_existing(path):return resolve_path(path,strict=True)
+
 def load(path,root=None,intrinsics=None,source_overrides=None):
     """Load a rooted closure; overlays replace only existing authorized files."""
-    path=Path(path).resolve();root=Path(root).resolve() if root else path.parent
+    try:path=resolve_path(path);root=resolve_path(root) if root else path.parent
+    except OSError:fail('E_IMPORT','Entry source or package root cannot be resolved')
     try:path.relative_to(root)
     except ValueError:fail('E_IMPORT','Entry source escapes package root')
     overrides={}
     for key,value in (source_overrides or {}).items():
         try:
-            resolved=Path(key).resolve(strict=True);resolved.relative_to(root)
+            resolved=resolve_existing(key);resolved.relative_to(root)
         except (OSError,ValueError):fail('E_IMPORT','Missing or escaping overlay module')
         if not resolved.is_file():fail('E_IMPORT','Overlay module must be an existing file')
         if resolved in overrides:fail('E_IMPORT','Duplicate overlay path identity')
@@ -196,7 +207,7 @@ def load(path,root=None,intrinsics=None,source_overrides=None):
         overrides[resolved]=value
     modules={};visiting=set();total=[0]
     def visit(p,expected=None):
-        try:p=p.resolve(strict=True);p.relative_to(root)
+        try:p=resolve_existing(p);p.relative_to(root)
         except (OSError,ValueError):fail('E_IMPORT','Missing or escaping module')
         if p in overrides:
             try:raw=overrides[p].encode('utf-8')

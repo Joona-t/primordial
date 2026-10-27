@@ -1,0 +1,64 @@
+restored HEAD versions of 5 files (differ from working tree)
+== OLD CODE: test_lockfile.py -k loop
+Diff is 2697 characters long. Set self.maxDiff to None to see it. : a symlink loop must not surface as a Python traceback
+
+----------------------------------------------------------------------
+Ran 1 test in 0.391s
+
+FAILED (failures=5, errors=1)
+== OLD CODE: test_migration.py -k aliasing
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/fgates_revalidation_r1/oldcode/language/tests/fixtures/stores/seed-5e709ec-remembrance-paused.sqlite'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (errors=1)
+== OLD CODE: test_editor.py -k registered
+Diff is 1268 characters long. Set self.maxDiff to None to see it. : raised but unregistered diagnostic codes
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=1)
+== OLD CODE: test_reproducibility.py -k symlinked
+ : {'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_HOST_IO', 'message': '[(\'language/examples/dangling.prm\', \'/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-package-tax1mg45/stage/examples/dangling.prm\', "[Errno 2] No such file or directory: \'language/examples/dangling.prm\'")]', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None}}
+
+----------------------------------------------------------------------
+Ran 1 test in 3.084s
+
+FAILED (failures=4, errors=1)
+== NEW CODE (working tree), same four tests
+== NEW CODE: test_lockfile.py -k loop
+----------------------------------------------------------------------
+Ran 1 test in 0.392s
+
+OK
+== NEW CODE: test_migration.py -k aliasing
+----------------------------------------------------------------------
+Ran 1 test in 0.704s
+
+OK
+== NEW CODE: test_editor.py -k registered
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+OK
+== NEW CODE: test_reproducibility.py -k symlinked
+----------------------------------------------------------------------
+Ran 1 test in 1.071s
+
+OK
+exit=0
+== OLD CODE rerun with fixture present: test_migration.py -k aliasing
+FAIL: test_backup_aliasing_the_store_rejects_before_mutation (language.tests.test_migration.MigrationTests.test_backup_aliasing_the_store_rejects_before_mutation)
+A backup path that names the store itself (same path, any spelling, or a hard link) is not a backup.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/fgates_revalidation_r1/oldcode/language/tests/test_migration.py", line 181, in test_backup_aliasing_the_store_rejects_before_mutation
+    with self.assertRaises(Diagnostic) as caught:
+AssertionError: Diagnostic not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.665s
+
+FAILED (failures=5)

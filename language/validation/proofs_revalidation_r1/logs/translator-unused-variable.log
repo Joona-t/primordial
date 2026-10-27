@@ -1,0 +1,105 @@
+constant_expected_term               cli=E_CONTRACT_PROOF   strict_exit=1 lenient_exit=0 lenient_proved=True
+       Obligation.lean:55:14: error: Variable name `x0` is not explicitly referenced.
+        def checked (n : Int) : V :=
+        def binary (op : Nat) (a b : V) : V := match op, a, b with
+        def unary (op : Nat) (a : V) : V := match op, a with
+        def select (condition : V) (yes no : Unit → V) : V := match condition with
+        def bind (value : V) (body : V → V) : V := match value with
+        def both (a : V) (b : Unit → V) : V := match a with
+        def either (a : V) (b : Unit → V) : V := match a with
+        def satisfies (actual expected : V) : Bool :=
+        def f1 (v1 : V) : V := (bind v1 (fun v2 => (bind (V.int (1 : Int)) (fun v3 => (binary 0 v2 v3)))))
+        def expected (x0 : V) : V := (V.int (2 : Int))
+        def outputRefinement (result : V) : Bool := (match result with | .int n => decide ((-9223372036854775808 : Int) ≤ n ∧ n ≤ (9223372036854775807 : Int)) | _ => fa
+lazy_and_constant_false              cli=E_CONTRACT_PROOF   strict_exit=1 lenient_exit=0 lenient_proved=True
+       Obligation.lean:55:14: error: Variable name `x0` is not explicitly referenced.
+        def checked (n : Int) : V :=
+        def binary (op : Nat) (a b : V) : V := match op, a, b with
+        def unary (op : Nat) (a : V) : V := match op, a with
+        def select (condition : V) (yes no : Unit → V) : V := match condition with
+        def bind (value : V) (body : V → V) : V := match value with
+        def both (a : V) (b : Unit → V) : V := match a with
+        def either (a : V) (b : Unit → V) : V := match a with
+        def satisfies (actual expected : V) : Bool :=
+        def f4 (v1 : V) : V := (both (V.bool false) (fun _ => (bind (bind v1 (fun v2 => (bind (V.int (1 : Int)) (fun v3 => (binary 0 v2 v3))))) (fun v4 => (bind (V.int 
+        def expected (x0 : V) : V := (V.bool false)
+        def outputRefinement (result : V) : Bool := (match result with | .bool _ => true | _ => false)
+lazy_with_x_referenced_in_expected   cli=proved             strict_exit=0 lenient_exit=0 lenient_proved=True
+       'PrimordialContract.obligation_1' depends on axioms: [propext]
+        def checked (n : Int) : V :=
+        def binary (op : Nat) (a b : V) : V := match op, a, b with
+        def unary (op : Nat) (a : V) : V := match op, a with
+        def select (condition : V) (yes no : Unit → V) : V := match condition with
+        def bind (value : V) (body : V → V) : V := match value with
+        def both (a : V) (b : Unit → V) : V := match a with
+        def either (a : V) (b : Unit → V) : V := match a with
+        def satisfies (actual expected : V) : Bool :=
+        def f4 (v1 : V) : V := (both (V.bool false) (fun _ => (bind (bind v1 (fun v2 => (bind (V.int (1 : Int)) (fun v3 => (binary 0 v2 v3))))) (fun v4 => (bind (V.int 
+        def expected (x0 : V) : V := (bind x0 (fun v8 => (bind (bind x0 (fun v6 => (bind (V.int (0 : Int)) (fun v7 => (binary 0 v6 v7))))) (fun v9 => (binary 4 v8 v9)))
+        def outputRefinement (result : V) : Bool := (match result with | .bool _ => true | _ => false)
+entry_unused_parameter               cli=E_CONTRACT_PROOF   strict_exit=1 lenient_exit=0 lenient_proved=True
+       Obligation.lean:54:17: error: Variable name `v2` is not explicitly referenced.
+        def checked (n : Int) : V :=
+        def binary (op : Nat) (a b : V) : V := match op, a, b with
+        def unary (op : Nat) (a : V) : V := match op, a with
+        def select (condition : V) (yes no : Unit → V) : V := match condition with
+        def bind (value : V) (body : V → V) : V := match value with
+        def both (a : V) (b : Unit → V) : V := match a with
+        def either (a : V) (b : Unit → V) : V := match a with
+        def satisfies (actual expected : V) : Bool :=
+        def f2 (v1 : V) (v2 : V) : V := v1
+        def expected (x0 : V) (x1 : V) : V := x0
+        def outputRefinement (result : V) : Bool := (match result with | .int n => decide ((-9223372036854775808 : Int) ≤ n ∧ n ≤ (9223372036854775807 : Int)) | _ => fa
+callee_unused_parameter              cli=E_CONTRACT_PROOF   strict_exit=1 lenient_exit=0 lenient_proved=True
+       Obligation.lean:54:17: error: Variable name `v3` is not explicitly referenced.
+        def checked (n : Int) : V :=
+        def binary (op : Nat) (a b : V) : V := match op, a, b with
+        def unary (op : Nat) (a : V) : V := match op, a with
+        def select (condition : V) (yes no : Unit → V) : V := match condition with
+        def bind (value : V) (body : V → V) : V := match value with
+        def both (a : V) (b : Unit → V) : V := match a with
+        def either (a : V) (b : Unit → V) : V := match a with
+        def satisfies (actual expected : V) : Bool :=
+        def f3 (v2 : V) (v3 : V) : V := v2
+        def f6 (v1 : V) : V := (bind v1 (fun v4 => (bind (V.int (1 : Int)) (fun v5 => (f3 v4 v5)))))
+        def expected (x0 : V) : V := x0
+        def outputRefinement (result : V) : Bool := (match result with | .int n => decide ((-9223372036854775808 : Int) ≤ n ∧ n ≤ (9223372036854775807 : Int)) | _ => fa
+unused_let_binding                   cli=E_CONTRACT_PROOF   strict_exit=1 lenient_exit=0 lenient_proved=True
+       Obligation.lean:54:110: error: Variable name `v4` is not explicitly referenced.
+        def checked (n : Int) : V :=
+        def binary (op : Nat) (a b : V) : V := match op, a, b with
+        def unary (op : Nat) (a : V) : V := match op, a with
+        def select (condition : V) (yes no : Unit → V) : V := match condition with
+        def bind (value : V) (body : V → V) : V := match value with
+        def both (a : V) (b : Unit → V) : V := match a with
+        def either (a : V) (b : Unit → V) : V := match a with
+        def satisfies (actual expected : V) : Bool :=
+        def f5 (v1 : V) : V := (bind (bind v1 (fun v2 => (bind (V.int (2 : Int)) (fun v3 => (binary 2 v2 v3))))) (fun v4 => v1))
+        def expected (x0 : V) : V := x0
+        def outputRefinement (result : V) : Bool := (match result with | .int n => decide ((-9223372036854775808 : Int) ≤ n ∧ n ≤ (9223372036854775807 : Int)) | _ => fa
+constant_function_body               cli=E_CONTRACT_PROOF   strict_exit=1 lenient_exit=0 lenient_proved=True
+       Obligation.lean:54:8: error: Variable name `v1` is not explicitly referenced.
+        def checked (n : Int) : V :=
+        def binary (op : Nat) (a b : V) : V := match op, a, b with
+        def unary (op : Nat) (a : V) : V := match op, a with
+        def select (condition : V) (yes no : Unit → V) : V := match condition with
+        def bind (value : V) (body : V → V) : V := match value with
+        def both (a : V) (b : Unit → V) : V := match a with
+        def either (a : V) (b : Unit → V) : V := match a with
+        def satisfies (actual expected : V) : Bool :=
+        def f0 (v1 : V) : V := (V.int (5 : Int))
+        def expected (x0 : V) : V := (V.int (5 : Int))
+        def outputRefinement (result : V) : Bool := (match result with | .int n => decide ((-9223372036854775808 : Int) ≤ n ∧ n ≤ (9223372036854775807 : Int)) | _ => fa
+control_all_used                     cli=proved             strict_exit=0 lenient_exit=0 lenient_proved=True
+       'PrimordialContract.obligation_1' depends on axioms: [propext]
+        def checked (n : Int) : V :=
+        def binary (op : Nat) (a b : V) : V := match op, a, b with
+        def unary (op : Nat) (a : V) : V := match op, a with
+        def select (condition : V) (yes no : Unit → V) : V := match condition with
+        def bind (value : V) (body : V → V) : V := match value with
+        def both (a : V) (b : Unit → V) : V := match a with
+        def either (a : V) (b : Unit → V) : V := match a with
+        def satisfies (actual expected : V) : Bool :=
+        def f1 (v1 : V) : V := (bind v1 (fun v2 => (bind (V.int (1 : Int)) (fun v3 => (binary 0 v2 v3)))))
+        def expected (x0 : V) : V := (bind x0 (fun v4 => (bind (V.int (1 : Int)) (fun v5 => (binary 0 v4 v5)))))
+        def outputRefinement (result : V) : Bool := (match result with | .int n => decide ((-9223372036854775808 : Int) ≤ n ∧ n ≤ (9223372036854775807 : Int)) | _ => fa

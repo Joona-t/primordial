@@ -1,0 +1,59 @@
+schema: primordial-benchmark-report-2 mode: protocol seed: 26026 pairs/warmups: 20 3
+samples.jsonl lines: 680
+by tag kind: Counter({'m': 520, 'verify': 82, 'w': 78})
+by who: Counter({'primordial': 329, 'rust': 329, 'reference': 22})
+not ok in samples.jsonl: [('ints-n100000', 'primordial', 'verify', 'output differs: observed {"status": "error", "code": "E_LIMIT"}'), ('lists-n100000', 'primordial', 'verify', 'output differs: observed {"status": "error", "code": "E_LIMIT"}'), ('text-n100000', 'primordial', 'verify', 'output differs: observed {"status": "error", "code": "E_LIMIT"}')]
+timed_out: 0 over_rss: 0
+exit codes: Counter({0: 665, 1: 15})
+ok candidate runs: 655 with timing line: 647 without: [(('ints-overflow-max', 'primordial'), 1), (('ints-overflow-max', 'rust'), 1), (('ints-overflow-min', 'primordial'), 1), (('ints-overflow-min', 'rust'), 1), (('lists-overflow-map', 'primordial'), 1), (('lists-overflow-map', 'rust'), 1), (('lists-overflow-reduce', 'primordial'), 1), (('lists-overflow-reduce', 'rust'), 1)]
+reference runs with a timing line: 0
+ints-n1000         cpu ratio 2.456 [2.351, 2.575]  indep-boot(seed99,4000) [2.350, 2.571]  kernel cpu ratio 162.420 [144.020, 185.141] (k=20)  kernel wall ratio 155.843 [135.766, 173.169]  run-1 2.518 [2.461, 2.576] overlap=True
+ints-n10000        cpu ratio 5.358 [5.140, 5.604]  indep-boot(seed99,4000) [5.129, 5.610]  kernel cpu ratio 188.275 [177.595, 195.712] (k=20)  kernel wall ratio 189.870 [174.993, 199.315]  run-1 6.398 [6.276, 6.518] overlap=False
+ints-startup       cpu ratio 2.021 [1.914, 2.129]  indep-boot(seed99,4000) [1.916, 2.131]  kernel cpu ratio 17.529 [12.565, 27.818] (k=20)  kernel wall ratio 13.502 [12.238, 14.673]  run-1 2.001 [1.940, 2.060] overlap=True
+lists-n1000        cpu ratio 3.253 [3.116, 3.403]  indep-boot(seed99,4000) [3.115, 3.406]  kernel cpu ratio 218.547 [211.335, 226.410] (k=20)  kernel wall ratio 229.526 [223.530, 236.316]  run-1 3.516 [3.458, 3.572] overlap=False
+lists-n10000       cpu ratio 10.832 [10.382, 11.276]  indep-boot(seed99,4000) [10.366, 11.270]  kernel cpu ratio 276.730 [268.401, 283.891] (k=20)  kernel wall ratio 280.132 [270.040, 291.195]  run-1 13.132 [12.926, 13.331] overlap=False
+lists-startup      cpu ratio 2.134 [2.017, 2.255]  indep-boot(seed99,4000) [2.016, 2.250]  kernel cpu ratio 15.815 [12.774, 21.182] (k=20)  kernel wall ratio 17.094 [14.925, 19.449]  run-1 2.157 [2.121, 2.190] overlap=True
+text-n1000         cpu ratio 12.441 [12.064, 12.827]  indep-boot(seed99,4000) [12.077, 12.815]  kernel cpu ratio 97.118 [94.778, 99.365] (k=20)  kernel wall ratio 97.239 [94.307, 99.882]  run-1 14.312 [14.062, 14.560] overlap=False
+text-n10000        cpu ratio 37.389 [37.014, 37.826]  indep-boot(seed99,4000) [36.965, 37.798]  kernel cpu ratio 102.874 [101.673, 104.176] (k=20)  kernel wall ratio 102.654 [101.252, 104.176]  run-1 39.210 [38.404, 40.239] overlap=False
+text-startup       cpu ratio 2.360 [2.250, 2.471]  indep-boot(seed99,4000) [2.251, 2.473]  kernel cpu ratio 14.800 [12.925, 17.469] (k=20)  kernel wall ratio 17.331 [16.055, 18.996]  run-1 2.423 [2.347, 2.483] overlap=True
+durable-n10        cpu ratio 1.206 [1.196, 1.218]  indep-boot(seed99,4000) [1.195, 1.217]  kernel cpu ratio 1.157 [1.144, 1.170] (k=20)  kernel wall ratio 1.177 [1.164, 1.190]  run-1 1.179 [1.155, 1.204] overlap=True
+durable-n100       cpu ratio 2.054 [2.005, 2.107]  indep-boot(seed99,4000) [2.002, 2.108]  kernel cpu ratio 2.069 [2.018, 2.122] (k=20)  kernel wall ratio 1.938 [1.856, 2.019]  run-1 1.972 [1.951, 1.992] overlap=False
+durable-n1000      cpu ratio 10.396 [9.923, 10.768]  indep-boot(seed99,4000) [9.963, 10.752]  kernel cpu ratio 10.445 [9.969, 10.819] (k=20)  kernel wall ratio 7.875 [7.090, 8.684]  run-1 10.495 [10.332, 10.636] overlap=True
+durable-startup    cpu ratio 1.339 [1.314, 1.367]  indep-boot(seed99,4000) [1.314, 1.365]  kernel cpu ratio 10.265 [8.195, 13.179] (k=20)  kernel wall ratio 11.213 [9.339, 12.971]  run-1 1.350 [1.320, 1.379] overlap=True
+compute geomean mine 7.7442 [7.6217, 7.8649] report 7.7442 [7.6217, 7.8649] cases=['ints-n1000', 'ints-n10000', 'lists-n1000', 'lists-n10000', 'text-n1000', 'text-n10000'] reproduced=True
+durable geomean mine 2.9536 [2.9034, 3.0013] report 2.9536 [2.9034, 3.0013] cases=['durable-n10', 'durable-n100', 'durable-n1000'] reproduced=True
+compute kernel geomean mine 162.5948 [158.7340, 166.3514] report 162.5948 [158.7340, 166.3514] cases=['ints-n1000', 'ints-n10000', 'lists-n1000', 'lists-n10000', 'text-n1000', 'text-n10000'] reproduced=True
+durable kernel geomean mine 2.9242 [2.8749, 2.9721] report 2.9242 [2.8749, 2.9721] cases=['durable-n10', 'durable-n100', 'durable-n1000'] reproduced=True
+cases valid: 27 of 30 failed: [('ints-n100000', ['primordial: output differs: observed {"status": "error", "code": "E_LIMIT"}']), ('lists-n100000', ['primordial: output differs: observed {"status": "error", "code": "E_LIMIT"}']), ('text-n100000', ['primordial: output differs: observed {"status": "error", "code": "E_LIMIT"}'])]
+identity agrees: True binary SHA-256 compared across checkout, root-a, root-b; timed binaries from root-a
+
+## distributions vs run-1 (CPU p50 s; RSS p50 MiB; kernel = measured in-process)
+| case | cand | my CPU p50 / min-max | run-1 CPU p50 / min-max | my inside run-1 min-max | my kernel CPU p50 | my startup-inproc p50 | derived kernel p50 | kernel wall p50 | RSS p50 mine / run-1 |
+| ints-n1000 | primordial | 0.00419 / 0.00380-0.00458 | 0.00333 / 0.00318-0.00368 | 0 % | 0.00071 | 0.00330 | 0.00068 | 0.00071 | 7.2 / 7.2 |
+| ints-n1000 | rust | 0.00164 / 0.00143-0.00202 | 0.00130 / 0.00126-0.00145 | 5 % | 0.00000 | 0.00154 | 0.00000 | 0.00000 | 2.0 / 2.0 |
+| ints-n10000 | primordial | 0.01072 / 0.01035-0.01128 | 0.00955 / 0.00936-0.00993 | 0 % | 0.00679 | 0.00355 | 0.00722 | 0.00682 | 8.8 / 8.8 |
+| ints-n10000 | rust | 0.00196 / 0.00166-0.00237 | 0.00148 / 0.00141-0.00168 | 5 % | 0.00004 | 0.00181 | 0.00025 | 0.00003 | 2.4 / 2.4 |
+| ints-startup | primordial | 0.00350 / 0.00316-0.00384 | 0.00255 / 0.00248-0.00296 | 0 % | 0.00001 | 0.00332 | 0.00000 | 0.00001 | 6.8 / 6.9 |
+| ints-startup | rust | 0.00171 / 0.00150-0.00199 | 0.00125 / 0.00119-0.00179 | 55 % | 0.00000 | 0.00160 | 0.00000 | 0.00000 | 1.8 / 1.9 |
+| lists-n1000 | primordial | 0.00570 / 0.00545-0.00597 | 0.00457 / 0.00450-0.00469 | 0 % | 0.00186 | 0.00356 | 0.00234 | 0.00186 | 7.8 / 7.9 |
+| lists-n1000 | rust | 0.00171 / 0.00149-0.00210 | 0.00130 / 0.00124-0.00138 | 0 % | 0.00001 | 0.00160 | 0.00015 | 0.00001 | 2.0 / 2.0 |
+| lists-n10000 | primordial | 0.02170 / 0.02128-0.02364 | 0.02039 / 0.02026-0.02067 | 0 % | 0.01770 | 0.00371 | 0.01834 | 0.01774 | 10.3 / 10.4 |
+| lists-n10000 | rust | 0.00197 / 0.00171-0.00263 | 0.00155 / 0.00146-0.00166 | 0 % | 0.00006 | 0.00181 | 0.00041 | 0.00006 | 2.5 / 2.5 |
+| lists-startup | primordial | 0.00337 / 0.00313-0.00367 | 0.00276 / 0.00265-0.00292 | 0 % | 0.00002 | 0.00316 | 0.00000 | 0.00002 | 7.3 / 7.3 |
+| lists-startup | rust | 0.00156 / 0.00138-0.00197 | 0.00128 / 0.00121-0.00135 | 0 % | 0.00000 | 0.00146 | 0.00000 | 0.00000 | 1.9 / 1.9 |
+| text-n1000 | primordial | 0.02720 / 0.02675-0.02946 | 0.02586 / 0.02543-0.02761 | 90 % | 0.02290 | 0.00404 | 0.02343 | 0.02304 | 9.1 / 9.1 |
+| text-n1000 | rust | 0.00216 / 0.00201-0.00253 | 0.00181 / 0.00172-0.00195 | 0 % | 0.00023 | 0.00183 | 0.00058 | 0.00023 | 2.4 / 2.4 |
+| text-n10000 | primordial | 0.24056 / 0.23535-0.24796 | 0.23379 / 0.22995-0.27504 | 100 % | 0.23304 | 0.00675 | 0.23678 | 0.23385 | 14.0 / 14.0 |
+| text-n10000 | rust | 0.00636 / 0.00621-0.00682 | 0.00601 / 0.00573-0.00659 | 85 % | 0.00224 | 0.00405 | 0.00478 | 0.00226 | 5.0 / 5.0 |
+| text-startup | primordial | 0.00377 / 0.00354-0.00405 | 0.00315 / 0.00301-0.00329 | 0 % | 0.00003 | 0.00355 | 0.00000 | 0.00002 | 8.0 / 8.0 |
+| text-startup | rust | 0.00158 / 0.00138-0.00184 | 0.00129 / 0.00120-0.00145 | 10 % | 0.00000 | 0.00149 | 0.00000 | 0.00000 | 1.8 / 1.9 |
+| durable-n10 | primordial | 0.01986 / 0.01953-0.02071 | 0.01839 / 0.01811-0.01953 | 5 % | 0.01454 | 0.00476 | 0.01520 | 0.01713 | 9.1 / 9.2 |
+| durable-n10 | rust | 0.01657 / 0.01614-0.01751 | 0.01554 / 0.01507-0.01701 | 85 % | 0.01262 | 0.00364 | 0.01306 | 0.01470 | 3.4 / 3.4 |
+| durable-n100 | primordial | 0.36932 / 0.27940-0.45560 | 0.26751 / 0.26356-0.27723 | 0 % | 0.35589 | 0.00639 | 0.36466 | 0.39958 | 15.8 / 15.6 |
+| durable-n100 | rust | 0.18530 / 0.13813-0.21998 | 0.13522 / 0.13243-0.14020 | 15 % | 0.17693 | 0.00556 | 0.18180 | 0.21505 | 4.4 / 4.3 |
+| durable-n1000 | primordial | 14.79778 / 14.52726-17.18916 | 14.98097 / 14.57190-17.14138 | 90 % | 14.77109 | 0.00788 | 14.79312 | 17.23867 | 28.5 / 27.0 |
+| durable-n1000 | rust | 1.38012 / 1.33905-2.10867 | 1.43146 / 1.35001-1.66334 | 85 % | 1.37121 | 0.00829 | 1.37661 | 1.96816 | 9.2 / 9.2 |
+| durable-startup | primordial | 0.00466 / 0.00445-0.00497 | 0.00523 / 0.00494-0.00550 | 5 % | 0.00002 | 0.00431 | 0.00000 | 0.00002 | 8.4 / 8.4 |
+| durable-startup | rust | 0.00351 / 0.00317-0.00386 | 0.00380 / 0.00349-0.00424 | 60 % | 0.00000 | 0.00329 | 0.00000 | 0.00000 | 2.7 / 2.8 |
+
+PROBLEMS: none

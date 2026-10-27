@@ -51,6 +51,10 @@ comparison, an interrupted migration, a successful resume, unknown-version rejec
    Any failure inside rolls back and reports `E_MIGRATION_INTERRUPTED`; the store's
    logical hash is unchanged. `--fault before-commit` and `--fault after-backup`
    exist for tests and are documented as such.
+   A `--backup` that names the store itself, in any spelling or as a hard link to
+   the same inode, is `E_MIGRATION_BACKUP` before anything is written (repair after
+   `validation/fgates_scrutiny_r1`, D1): a symlink was already refused, and a file that
+   is the store cannot be the way back from changing it.
 5. **Resume without duplicates.** Re-running after an interruption finds the backup
    whose logical hash equals the store's and reuses it (`backup: reused`); a backup
    that differs is `E_MIGRATION_BACKUP` and nothing is written. Re-running after

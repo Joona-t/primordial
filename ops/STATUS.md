@@ -79,3 +79,50 @@ the same day (`ops/lean-toolchain-receipt-second-machine.json`); no Zenith runti
 `.zenith-data`. The Zenith lifecycle steps above therefore cannot be executed here;
 their attention items stay open as written. Evidence added on this machine is in
 `language/VALIDATION.md` (dated section) and `language/REMEMBRANCE.md`.
+
+## 2026-10-27 — Night session on the second machine (Claude)
+
+Orchestration handoff, not a completion claim. Nothing below is committed at the time of
+writing; the integrator's full-suite runs on Python 3.11 and 3.15 were still pending.
+
+Implemented and self-tested tonight: VAL-F-TRACE (`language/reports/trace_r1.md`: `primordial
+trace` reads one run `mode=ro`, derives complete/paused/uncertain/error, hides bodies and
+redacts receipts by default, maps addresses to source only on closure-hash match); VAL-F-LICENSE
+packaging inputs (`language/reports/licensing_r1.md`, `language/LICENSE-PROPOSAL.md`; notice
+bundle complete on this host, 116 crates); VAL-C-BENCH harness and first run
+(`language/reports/benchmarks_r1.md`).
+
+Independent validation and repairs, final verdicts per the revalidation reports under
+`language/validation/`: VAL-F-PACKAGE PASS; VAL-F-REPRO **FAIL** (new D6: environment
+`RUSTFLAGS` silently defeats `--remap-path-prefix` while the receipt still reports `path_remap`;
+low D5: `--backup` at the store's `-journal` name); VAL-F-LOCK PASS; VAL-F-MIGRATION PASS;
+VAL-C-NATIVE PASS; VAL-C-PARITY PASS (F1 closed by `native_repair_1`); VAL-C-IR-VALIDATION PASS
+(F2 open: `E_IR_*` codes unregistered); VAL-D-PURE PASS; VAL-D-AUTHORITY PASS; VAL-D-CONTRACTS
+PASS with new medium D3 (translator refuses true obligations with unused binders, Lean
+`unusedVariables` under `warningAsError`); VAL-F-TRACE PASS after `trace_repair_1` (three low
+leftovers); VAL-F-LICENSE PASS after `licensing_repair_1` (one low: `copy_supplied` path
+confinement); VAL-C-BENCH **FAIL**, honest (100k cases blocked by the 1 MiB host input limit;
+published report stale from run 1; three lows); VAL-F-DOCS not passed in `docs_r1`, eight doc
+defects repaired by `docs_repair_1` without a second independent first-use trial.
+
+Measured: native CPU geometric mean 8.645x [8.578, 8.709] the Rust baseline on compute cases,
+2.901x on durable cases (`benchmarks_r1`); kernel-to-kernel compute ratio 162.6 under the repaired
+harness (`benchmarks_revalidation_r1`). Owner: "Keep 1.25x, report FAIL honestly."
+
+Environment: the pinned Lean 4.35.0 vanished from `/private/tmp` after a host reboot at about
+02:14 and was re-provisioned from the receipted source (archive hash
+`c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2`) before the proofs
+revalidation. Still a temporary location.
+
+Owner decisions taken tonight (`ops/decisions/owner-decisions-2026-10-27.md`), NOT yet
+implemented: VAL-E-LIVE and VAL-X-EVAL "Not tonight" (excluded, open); host input limit "Raise
+to 16 MiB in both engines"; store semantics "Yes, enforce it"; durable runs "Require --lock for
+new identities"; copyright line "Copyright 2026 Joona Tyrninoksa" confirmed; contribution terms
+inbound = outbound with DCO 1.1 sign-off, no CLA; SPDX headers "Yes, add them"; notice bundle on
+compile "Yes, by default"; "Keep pushing to my branch" (no `main` merge, no PR); "Up to three
+repair rounds per lane". No public release, no paid API.
+
+Still excluded or elsewhere: Zenith runtime bookkeeping and the attention items above belong to
+the other machine. Next: integrator full suite, implement the decisions, fix D6/D5/D3/F2, rerun
+and publish the benchmark protocol, fresh-context VAL-F-DOCS trial, then commit to
+`claude/primordial-language-continue`.

@@ -1,0 +1,128 @@
+init-authority                                                         exit=0   0.3s observed=authority_created      expected=authority_created      OK
+init-authority 2                                                       exit=0   0.2s observed=authority_created      expected=authority_created      OK
+authority modes 0700/0600, 32-byte key                                 OK {}
+prove clamp (20 points, real Lean)                                     exit=0   3.0s observed=proved                 expected=proved                 OK
+prove result: 20 cases, scope label, 20 axiom lines all propext/none   OK {'cases': '20', 'lean_sha': 'd1d9c26a539f54fe839d2aa7760bf1ac1dd76a30b26e2c9684bebf2900038fcf'}
+approve clamp-proof (real Lean)                                        exit=0   1.7s observed=approved               expected=approved               OK
+approval binds proof_sha256/lean_sha256/cases and verifier_hash        OK {'proof': '{\'axiom_output\': "\'PrimordialContract.obligation_1\' depends on axioms: [propext]\\n\'PrimordialContract.obligation_2\' depe', 'verifier_hash': '5ba2bf1a49ae47f43e486d47d521b88336cb5f43a74eb2228eb18929f9fda2df'}
+approval file contains no key material and no secret hex               OK {}
+check in-domain 50/50 -> Ok 2500, proof_applies_to_input true          exit=0   1.7s observed=contract_checked       expected=contract_checked       OK
+value Ok 2500 and proof_applies_to_input true                          OK {'got': "{'status': 'contract_checked', 'value': {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [2500]}, 'program_hash': '38b4c"}
+check in-domain 1000/101 -> Err, proof_applies true                    exit=0   1.1s observed=contract_checked       expected=contract_checked       OK
+Err value and proof_applies_to_input true                              OK {'got': "{'status': 'contract_checked', 'value': {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['percent out of range']}, 'pr"}
+check OUT-of-domain 7/10 -> Ok 630, proof_applies_to_input false       exit=0   1.3s observed=contract_checked       expected=contract_checked       OK
+out-of-domain reported explicitly (false) while runtime check passes   OK {'got': "{'status': 'contract_checked', 'value': {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [630]}, 'program_hash': '38b4c5"}
+check partial-domain 50/10 (price in, pct out) -> false                exit=0   1.3s observed=contract_checked       expected=contract_checked       OK
+partial domain membership counts as not covered                        OK {}
+check price -1 -> input refinement                                     exit=1   1.0s observed=E_REFINEMENT           expected=E_REFINEMENT           OK
+check proof-bearing without --lean -> E_PROOF_TOOL                     exit=1   0.1s observed=E_PROOF_TOOL           expected=E_PROOF_TOOL           OK
+check runtime overflow pct=MAX -> E_OVERFLOW (outside domain, inside r exit=0   0.9s observed=contract_checked       expected=E_OVERFLOW             MISMATCH
+prove WRONG spec (expected ok price) -> kernel rejects                 exit=1   0.6s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+rejection message carries Lean output naming a failing obligation      OK {'msg': "Lean rejected the finite obligation: 'PrimordialContract.obligation_1' depends on axioms: [propext]\n'PrimordialContract."}
+approve WRONG spec with proof -> refused, no approval file             exit=1   0.9s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+no approval file after refused proof approve                           OK {}
+prove output refinement ok.min 1 violated at pct 100 (Ok 0) -> kernel  exit=1   1.0s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+prove with WRONG CODE (helper 99-pct) against correct spec -> kernel r exit=1   1.9s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+check after dependency edit: approval invalid BEFORE Lean (program_has exit=1   0.1s observed=E_CONTRACT_APPROVAL    expected=E_CONTRACT_APPROVAL    OK
+restored dependency -> check valid again                               exit=0   1.3s observed=contract_checked       expected=contract_checked       OK
+approve tricky with WRONG spec, domain [0..3] avoids x=7 -> PROVED (fi exit=0   0.8s observed=approved               expected=approved               OK
+tricky-hidden x=2 (in domain) ok                                       exit=0   0.8s observed=contract_checked       expected=contract_checked       OK
+tricky-hidden x=7 -> runtime E_CONTRACT_POST despite kernel proof      exit=1   1.1s observed=E_CONTRACT_POST        expected=E_CONTRACT_POST        OK
+tricky with domain [0,7] -> kernel rejects obligation_2                exit=1   1.0s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+prove inventory (35 points) with --output                              exit=0   2.1s observed=proved                 expected=proved                 OK
+inventory: 35 cases; proof_sha256 equals receipt and equals saved --ou OK {'proof_sha256': '42964955d4645fd9c8155ffc06aa45b2633798a894735f040cd0d696e2a2e55e'}
+prove inventory --output existing path -> refuses to overwrite         exit=1   2.5s observed=E_HOST_IO              expected=E_HOST_IO              OK
+--output file unchanged after refused overwrite                        OK {}
+approve inventory-v1 (proof-backed)                                    exit=0   1.4s observed=approved               expected=approved               OK
+inventory 5/2 -> Ok 3, proof_applies true                              exit=0   2.5s observed=contract_checked       expected=contract_checked       OK
+inventory 5/2 value Ok 3 covered                                       OK {'got': "{'status': 'contract_checked', 'value': {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [3]}, 'program_hash': 'd32a0910"}
+inventory 4/2 -> Ok 2, proof_applies false (stock 4 not in domain)     exit=0   1.7s observed=contract_checked       expected=contract_checked       OK
+inventory 4/2 value Ok 2 not covered                                   OK {'got': "{'status': 'contract_checked', 'value': {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [2]}, 'program_hash': 'd32a0910"}
+inventory MAX/MAX -> Ok 0 covered (boundary)                           exit=0   2.2s observed=contract_checked       expected=contract_checked       OK
+inventory boundary Ok 0                                                OK {'got': "{'status': 'contract_checked', 'value': {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [0]}, 'program_hash': 'd32a0910"}
+inventory 0/MIN -> Err quantity must be positive                       exit=0   2.1s observed=contract_checked       expected=contract_checked       OK
+inventory -1/2 -> E_REFINEMENT                                         exit=1   2.2s observed=E_REFINEMENT           expected=E_REFINEMENT           OK
+edited inventory spec against inventory-v1 -> E_CONTRACT_APPROVAL (spe exit=1   0.1s observed=E_CONTRACT_APPROVAL    expected=E_CONTRACT_APPROVAL    OK
+edited spec under the SAME approval name -> cannot replace (O_EXCL)    exit=1   1.4s observed=E_HOST_IO              expected=E_HOST_IO              OK
+inventory-v1 approval bytes unchanged                                  OK {}
+check with a pass-through WRAPPER of the genuine Lean (same output, ot exit=1   1.2s observed=E_CONTRACT_APPROVAL    expected=E_CONTRACT_APPROVAL    OK
+mismatch names approved proof identity                                 OK {'msg': 'Approved proof identity mismatch'}
+check with a SYMLINK to the genuine Lean (resolves to same bytes) -> a exit=0   1.3s observed=contract_checked       expected=contract_checked       OK
+forged: proof.cases edited, signature kept -> signature mismatch       exit=1   0.1s observed=E_CONTRACT_APPROVAL    expected=E_CONTRACT_APPROVAL    OK
+key-holder misuse: valid signature over wrong proof_sha256 -> proof id exit=1   1.1s observed=E_CONTRACT_APPROVAL    expected=E_CONTRACT_APPROVAL    OK
+key-holder misuse: proof-bearing spec approved with proof=null -> miss exit=1   0.1s observed=E_CONTRACT_APPROVAL    expected=E_CONTRACT_APPROVAL    OK
+key-holder binds the wrapper sha: check with wrapper passes (host choo exit=0   1.2s observed=contract_checked       expected=contract_checked       OK
+proof approval copied into another authority -> signature mismatch     exit=1   0.1s observed=E_CONTRACT_APPROVAL    expected=E_CONTRACT_APPROVAL    OK
+approval signed for another verifier identity -> E_CONTRACT_APPROVAL ( exit=1   0.1s observed=E_CONTRACT_APPROVAL    expected=E_CONTRACT_APPROVAL    OK
+approval with the receipt-era verifier_hash (HEAD files) -> invalid in exit=1   0.1s observed=E_CONTRACT_APPROVAL    expected=E_CONTRACT_APPROVAL    OK
+message names verifier_hash                                            OK {'msg': 'Approval does not match current verifier_hash'}
+approval reached through a HARD LINK (same inode, not a symlink) -> ac exit=0   0.9s observed=contract_checked       expected=contract_checked       OK
+signing key hard link outside authority dir keeps 0600 and same bytes  OK {}
+[shadowed lets] prove shadow                                           exit=0   0.4s observed=proved                 expected=proved                 OK
+[shadowed lets] approve shadow                                         exit=0   0.7s observed=approved               expected=approved               OK
+[shadowed lets] check shadow {"x": 3}                                  exit=0   0.6s observed=contract_checked       expected=contract_checked       OK
+[shadowed lets] value 8                                                OK {'got': '8'}
+[if-arm block let] prove arms                                          exit=0   0.6s observed=proved                 expected=proved                 OK
+[if-arm block let] approve arms                                        exit=0   0.6s observed=approved               expected=approved               OK
+[if-arm block let] check arms {"x": -3}                                exit=0   0.5s observed=contract_checked       expected=contract_checked       OK
+[if-arm block let] value 3                                             OK {'got': '3'}
+[lazy &&] prove lazy                                                   exit=1   0.4s observed=E_CONTRACT_PROOF       expected=proved                 MISMATCH
+      message: Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-sippm6aj/Obligation.lean:55:14: error: Variable name `x0` is not explicitly referenced.
+
+Hint: Th
+[lazy &&] approve lazy                                                 exit=1   1.0s observed=E_CONTRACT_PROOF       expected=approved               MISMATCH
+      message: Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-3f5jgjo7/Obligation.lean:55:14: error: Variable name `x0` is not explicitly referenced.
+
+Hint: Th
+[lazy &&] check lazy {"x": 9223372036854775807}                        exit=1   0.1s observed=E_HOST_IO              expected=contract_checked       MISMATCH
+      message: [Errno 2] No such file or directory: '/private/tmp/proofs_revalidation_r1/cli/authority/pair-lazy.json'
+[lazy &&] value False                                                  MISMATCH {'got': 'None'}
+[eager && faults at MAX] prove eager                                   exit=1   0.9s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+[Text equality astral] prove same                                      exit=0   0.8s observed=proved                 expected=proved                 OK
+[Text equality astral] approve same                                    exit=0   0.8s observed=approved               expected=approved               OK
+[Text equality astral] check same {"name": "\ud83d\udf02\u00e9"}       exit=0   0.7s observed=contract_checked       expected=contract_checked       OK
+[Text equality astral] value True                                      OK {'got': 'True'}
+[Text length refinement astral] prove echo                             exit=0   1.0s observed=proved                 expected=proved                 OK
+[Text length refinement astral] approve echo                           exit=0   0.9s observed=approved               expected=approved               OK
+[Text length refinement astral] check echo {"name": "\ud83d\udf02\u00e exit=0   0.6s observed=contract_checked       expected=contract_checked       OK
+[Text length refinement astral] value '🜂é'                             OK {'got': '🜂é'}
+[negate MIN faults] prove neg                                          exit=1   0.8s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+[negate ok] prove neg                                                  exit=0   1.0s observed=proved                 expected=proved                 OK
+[negate ok] approve neg                                                exit=0   0.5s observed=approved               expected=approved               OK
+[negate ok] check neg {"x": -9223372036854775808}                      exit=1   0.5s observed=E_OVERFLOW             expected=E_OVERFLOW             OK
+[dec MIN faults] prove dec                                             exit=1   0.5s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+[unused faulting let is strict] prove unused                           exit=1   0.5s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+[unused faulting argument is strict] prove drop_second                 exit=1   0.3s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+[Bool not] prove flag                                                  exit=0   0.5s observed=proved                 expected=proved                 OK
+[Bool not] approve flag                                                exit=0   0.4s observed=approved               expected=approved               OK
+[Bool not] check flag {"b": true}                                      exit=0   0.5s observed=contract_checked       expected=contract_checked       OK
+[Bool not] value False                                                 OK {'got': 'False'}
+expected-term overflow at MAX-1+1? (no: MAX-1+1 = MAX, fine but != tri exit=1   0.7s observed=E_CONTRACT_PROOF       expected=E_CONTRACT_PROOF       OK
+approve runtime-only spec whose expected overflows at MAX              exit=0   0.1s observed=approved               expected=approved               OK
+check x=MAX: expected term overflow -> E_CONTRACT_PREDICATE            exit=1   0.1s observed=E_CONTRACT_PREDICATE   expected=E_CONTRACT_PREDICATE   OK
+prove refuses: recursive fn                                            exit=1   0.1s observed=E_CONTRACT_RECURSION   expected=E_CONTRACT_RECURSION   OK
+prove refuses: task entry with file.read effect                        exit=1   0.1s observed=E_CONTRACT_UNSUPPORTED expected=E_CONTRACT_UNSUPPORTED OK
+approve effectful task as entry (secret-reading attempt) -> refused    exit=1   0.1s observed=E_CONTRACT_UNSUPPORTED expected=E_CONTRACT_UNSUPPORTED OK
+129 points -> E_CONTRACT_LIMIT before Lean                             exit=1   0.1s observed=E_CONTRACT_LIMIT       expected=E_CONTRACT_LIMIT       OK
+128 points -> proved (timing recorded)                                 exit=0   2.1s observed=proved                 expected=proved                 OK
+lone surrogate in spec text -> schema refusal before Lean              exit=1   0.1s observed=E_CONTRACT_SCHEMA      expected=E_CONTRACT_SCHEMA      OK
+8 concurrent proof-backed approves, one name -> exactly one approved,  OK {'results': "[(0, 'approved'), (1, 'E_HOST_IO'), (1, 'E_HOST_IO'), (1, 'E_HOST_IO'), (1, 'E_HOST_IO'), (1, 'E_HOST_IO'), (1, 'E_HOST_"}
+race-proof winner verifies                                             exit=0   0.7s observed=contract_checked       expected=contract_checked       OK
+SIGINT during Lean: no approval file written; exit -2                  OK {'exit': '-2', 'stderr_tail': 'python-3.11.17-macos-aarch64-none/lib/python3.11/selectors.py", line 415, in select\n    fd_event_list = self._selector.p', 'new_tmpdirs': '[]'}
+after SIGINT the same name can still be approved (nothing half-written exit=0   2.0s observed=approved               expected=approved               OK
+SIGKILL during Lean: no approval file written; exit -9                 OK {'exit': '-9', 'stderr_tail': '', 'new_tmpdirs': "['primordial-proof-euyzsunv']"}
+after SIGKILL the same name can still be approved (nothing half-writte exit=0   2.1s observed=approved               expected=approved               OK
+truncated proof approval -> E_CONTRACT_SCHEMA                          exit=1   0.1s observed=E_CONTRACT_SCHEMA      expected=E_CONTRACT_SCHEMA      OK
+HMAC secret hex never appears in any CLI stdout/stderr (80 invocations OK {'leaking': '[]'}
+secret hex absent from every approval/proof file written               OK {}
+{
+ "total_scenarios": 110,
+ "mismatches": [
+  "check runtime overflow pct=MAX -> E_OVERFLOW (outside domain, inside refinement)",
+  "[lazy &&] prove lazy",
+  "[lazy &&] approve lazy",
+  "[lazy &&] check lazy {\"x\": 9223372036854775807}",
+  "[lazy &&] value False"
+ ],
+ "lean_sha256": "d1d9c26a539f54fe839d2aa7760bf1ac1dd76a30b26e2c9684bebf2900038fcf"
+}

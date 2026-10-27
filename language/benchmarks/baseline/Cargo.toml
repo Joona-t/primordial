@@ -1,0 +1,36 @@
+[package]
+name = "primordial-bench-baseline"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Equivalent-work Rust baselines for VAL-C-BENCH (checked arithmetic, same algorithms, same durability)"
+
+[dependencies]
+serde_json = "=1.0.150"
+rusqlite = "=0.32.1"
+sha2 = "=0.10.9"
+libc = "=0.2.186"
+
+[[bin]]
+name = "bench-ints"
+path = "src/bin/ints.rs"
+
+[[bin]]
+name = "bench-lists"
+path = "src/bin/lists.rs"
+
+[[bin]]
+name = "bench-text"
+path = "src/bin/text.rs"
+
+[[bin]]
+name = "bench-durable"
+path = "src/bin/durable.rs"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+debug = 0
+incremental = false

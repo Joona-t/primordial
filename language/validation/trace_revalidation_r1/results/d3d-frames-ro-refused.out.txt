@@ -1,0 +1,6 @@
+$ primordial trace --store /private/tmp/trace_revalidation_r1/wal-d-ro/apps.sqlite --run-id add-1 --json
+exit=1 seconds=0.07
+--- stdout ---
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "WAL-mode store /private/tmp/trace_revalidation_r1/wal-d-ro/apps.sqlite has uncheckpointed frames in its -wal file and no WAL index can be created in its directory; a consistent read needs the -shm index (SQLite: unable to open database file). Checkpoint the store or copy it together with its -wal file to a writable directory.", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+
+--- stderr ---

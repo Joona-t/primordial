@@ -1,0 +1,18 @@
+# VAL-C-BENCH workload: checked integer accumulation.
+# A left-to-right checked fold. The accumulator is threaded through the range
+# recursion so the sequence of additions, and therefore the step at which an
+# overflow is reported (E_OVERFLOW), is identical to a sequential fold.
+module ints;
+
+fn sum_range(values: List<I64>, low: I64, high: I64, total: I64) -> I64 {
+  return if low == high { return total; } else {
+    return if high - low == 1 { return total + values[low]; } else {
+      let middle = low + (high - low) / 2;
+      return sum_range(values, middle, high, sum_range(values, low, middle, total));
+    };
+  };
+}
+
+task main(values: List<I64>) -> I64 effects [] {
+  return sum_range(values, 0, list_len<I64>(values), 0);
+}

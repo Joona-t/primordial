@@ -45,6 +45,8 @@ task ops(xs:List<I64>)->Outcome<I64> effects[]{let items=list_concat<I64>(xs,lis
 task state(a:State,b:State)->State effects[]{return state_join(a,b);}
 task available(a:State)->Bool effects[]{return state_available(a);}
 task opaque(x:List<Artifact<Text>>)->I64 effects[]{return 0;}
+fn count(n:I64)->I64{return if n==0{return 0;}else{return 1+count(n-1);};}
+task depth(n:I64)->I64 effects[]{return count(n);}
 '''
 
 class NativeExecutionTests(unittest.TestCase):
@@ -86,14 +88,18 @@ class NativeExecutionTests(unittest.TestCase):
             self.assertEqual(self.compare(entry,depth_limit=8)['diagnostic']['code'],'E_RECURSION')
             self.assertEqual(self.compare(entry,fuel=12)['diagnostic']['code'],'E_BUDGET')
     def test_deep_recursion_language_and_reference_host_bounds(self):
-        native=self.run_native('deep')
-        self.assertEqual(native['diagnostic']['code'],'E_RECURSION')
+        # Both engines stop at the language bound with one code, span and message; the reference may not fall back to its host stack.
+        native=self.compare('deep')
         self.assertEqual(native['diagnostic']['message'],'Function recursion limit exceeded')
-        try:evaluate(self.program,entry='deep')
-        except Diagnostic as error:
-            self.assertEqual(error.code,'E_RECURSION')
-            self.assertIn(error.message,['Function recursion limit exceeded','Host stack bound reached before language recursion limit'])
-        else:self.fail('Unbounded recursion must fail')
+        with self.assertRaises(Diagnostic) as got:evaluate(self.program,entry='deep')
+        self.assertEqual((got.exception.code,got.exception.message),('E_RECURSION','Function recursion limit exceeded'))
+        # Exact boundary: the entry is depth 0 and count(0) sits at depth n+1, so n=255 completes and n=256 exceeds 256 on both engines.
+        self.assertEqual(self.compare('depth',{'n':255})['value'],255)
+        self.assertEqual(self.compare('depth',{'n':256})['diagnostic']['message'],'Function recursion limit exceeded')
+        for limit in (1,2,100,256):
+            self.assertEqual(self.compare('depth',{'n':limit-1},depth_limit=limit)['value'],limit-1)
+            self.assertEqual(self.compare('depth',{'n':limit},depth_limit=limit)['diagnostic']['code'],'E_RECURSION')
+        for bad in (0,257):self.assertEqual(self.compare('depth',{'n':1},depth_limit=bad)['diagnostic']['code'],'E_BUDGET')
     def test_lists_and_short_circuit(self):
         for xs in [[],[2],[1,2,3]]:self.assertEqual(self.compare('lists',{'xs':xs})['value'],sum(xs))
         for x in [True,False]:self.assertEqual(self.compare('short',{'x':x})['value'],x)

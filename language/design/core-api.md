@@ -17,6 +17,13 @@ Import from `primordial.general`. Semantic identity is `primordial-general-1`.
   entry parameter names. Entry cannot be generic. `host(op, args, address, effects)`
   receives copied values and returns a checked value. Effects are callee-declared
   requirements, not authority. Host policy must independently admit each operation.
+  `depth_limit` is reached before any host stack bound: `evaluate` raises the CPython
+  recursion limit for its own duration by `host_recursion_frames(program, depth_limit)`
+  (8 host frames per language frame plus 3 per nested expression, measured on 3.11 and
+  3.15, plus slack for values and host callbacks) and restores it afterwards, so
+  `E_RECURSION` carries the callee's declaration span and `Function recursion limit
+  exceeded` on every supported interpreter. The host-stack fallback message remains
+  only for an unaccounted host path and is covered by no shipped program.
 - `validate_value(value, type, program, token=None, depth=0, allow_opaque=True)`:
   recursive exact schema check. Entry inputs pass `allow_opaque=False` transitively;
   host returns pass true and still require host integrity validation.

@@ -63,7 +63,10 @@ outside the root → `E_LOCK_ESCAPE`; a lock edited to point `data` at
 `../outside.prm` → `E_LOCK_ESCAPE`; two entries at one path → `E_LOCK_COLLISION`;
 a hash edited without refreshing `lock_hash` → `E_LOCK_INVALID`; wrong schema →
 `E_LOCK_SCHEMA`; another entry file → `E_LOCK_ENTRY`; a legacy v0.1 source with
-`--lock` → `E_ARGUMENT`. Direct API checks that the lock is canonical JSON with
+`--lock` → `E_ARGUMENT`; `data.prm` replaced by a symlink to itself → `E_LOCK_MISSING`
+(and plain `check` → `E_IMPORT`) on Python 3.11 and 3.15 alike, because `pathlib` before
+3.13 reports a symlink loop as `RuntimeError` and the loader now maps it to `OSError`
+(repair after `validation/fgates_scrutiny_r1` D3). Direct API checks that the lock is canonical JSON with
 relative paths only and that two creations in differently located copies of the
 package produce identical lock bytes.
 

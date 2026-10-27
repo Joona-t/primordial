@@ -15,6 +15,18 @@ means resuming/replaying **exactly the same source, imports, entry and input**. 
 new logical request a new run ID; changing an existing run's input fails E_RUN_MISMATCH.
 All examples use local data. Publication means the SQLite outbox, not remote delivery.
 
+`language/apps/fixtures/capabilities.json` is the host grant file the service and
+worker below run with. `grants` maps effect names to the resource names they cover:
+`state.read`/`state.write` on the state key `warehouse`, `mailbox.read`/`mailbox.send`/
+`mailbox.receive` on the mailbox `jobs`, and `store.read`, `store.write` and
+`outbox.write` on `default`, the single resource every effect without a key argument
+uses. `mailboxes` fixes the capacity of `jobs` at 4 messages; a mailbox operation on a
+name without a capacity is refused. The indexer declares no effects and needs no
+grants. `--allow store.read,...` is the unscoped alternative (every resource of the
+named effects); it cannot be combined with `--capabilities`. The full list of effect
+names and the resource rule are in the README section "Durable general programs";
+the operations themselves are tabulated in SPEC-v1.md.
+
 ## Local document indexer
 
 ```sh

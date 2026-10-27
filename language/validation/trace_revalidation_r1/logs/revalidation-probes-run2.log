@@ -1,0 +1,114 @@
+
+## Defect 1: unreceipted foreign intent (f-lost)
+PASS f-lost: exactly one intent row
+PASS f-lost: stored intent still holds the argv token (trace must not have altered it)
+PASS f-lost default JSON hides 'ARGV-ENDPOINT-SECRET-3141'
+PASS f-lost default JSON hides '~/.local/bin/python3.11'
+PASS f-lost default JSON hides '~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/bin/python3.11'
+PASS f-lost default JSON hides '~/Documents/primordial/language/tests/fixtures/interop/python_endpoint.py'
+PASS f-lost default JSON hides '/private/tmp/foreign-marker'
+PASS f-lost default JSON hides '~'
+PASS f-lost default: status uncertain, 0 journaled, 1 uncertain, op foreign_echo
+PASS f-lost default: endpoint.argv and endpoint.files are {$redacted}
+PASS f-lost default: intent_redacted_fields == [argv, files]
+PASS f-lost default: name/transport/revision/params/result kept and equal to the stored descriptor
+PASS f-lost default: no host path anywhere in endpoint values
+PASS f-lost default: visibility.receipts names unreceipted intents
+PASS f-lost text view: exit 0, UNCERTAIN line names endpoint=foreign_echo/python, no marker
+PASS f-lost --show-bodies: still no marker/path (bodies flag is not the receipts flag)
+PASS f-lost --show-receipts: token present exactly once, argv equals the stored row, no intent_redacted_fields
+PASS f-lost --show-receipts: input text still hidden
+PASS f-ok default: complete/value, one foreign_echo call, no marker
+PASS f-ok default: identity.foreign_registry carries no argv/path (it is a hash or absent)
+
+## Defect 2: receipt redaction (uncertain.sqlite run ok)
+PASS ok default JSON hides 'ARGV-SECRET-7731'
+PASS ok default JSON hides 'ENV-SECRET-4410'
+PASS ok default JSON hides 'URL-SECRET-9021'
+PASS ok default JSON hides 'HDR-SECRET-5583'
+PASS ok default JSON hides 'COOKIE-SECRET-6617'
+PASS ok default JSON hides 'HYPHEN-SECRET-1188'
+PASS ok default JSON hides 'BEARER-SECRET-2299'
+PASS ok default JSON hides '/Users/scrutiny-home'
+PASS ok default JSON hides '/opt/fake/provider'
+PASS ok default: url query stripped to ?$redacted
+PASS ok default: Authorization and Cookie both {$redacted}
+PASS ok default: api-key and bearer {$redacted}
+PASS ok default: usage.tokens == 11 and fixture flag kept
+PASS ok default: redacted_fields lists all seven carriers
+PASS ok default: receipt sha256 equals sha256(canonical(stored body))
+PASS ok text view hides all seven markers
+PASS ok --show-receipts: all seven markers present, body equals stored row, same sha256
+PASS lost default: uncertain, intent adapter named, no input text, no marker
+PASS lost text view: UNCERTAIN derive line shows adapter=scrutiny-adapter-v1
+
+## Adversarial redaction: leaky2.sqlite (own adapter, many key spellings and URL shapes)
+PASS leaky2 store built: run leaky complete
+PASS leaky default: every expected-hidden key is redacted (25 spellings)
+PASS leaky default: innocent keys kept verbatim (Content-Type, usage.tokens, idempotency_key, max_output...)
+PASS leaky default: deep nesting (>64) ends in {$redacted: depth} and DEEP-SECRET hidden
+FAIL leaky default: URL shapes (userinfo, fragment, upper scheme, postgres, redis, list, trailing text) stripped; plain URL kept  :: {'u_upper': 'https://H.INVALID/P?$redacted'}
+probe-key observations (not pass/fail): {'x-goog-api-key': 'VISIBLE', 'Ocp-Apim-Subscription-Key': 'VISIBLE', 'api key': 'VISIBLE', 'token ': 'VISIBLE', 'signature': 'VISIBLE', 'pin': 'VISIBLE', 'dsn': 'VISIBLE', 'message': 'VISIBLE', 'note': 'VISIBLE'}
+PASS leaky default: redacted_fields non-empty and sorted
+PASS leaky --show-receipts: body equals stored row exactly (deep included)
+PASS leaky text view hides every expected-hidden marker
+PASS leaky2 store unchanged after traces
+
+## Tampered intent descriptor shapes (copy of foreign.sqlite)
+PASS tampered http intent: url stripped of userinfo/query/fragment
+PASS tampered http intent: Authorization/cwd/path_bindings/dependencies/command/environment redacted
+PASS tampered http intent: markers T-URLPW/T-URLKEY/T-HDR/T-CMD/T-ENV and /Users/tamper absent
+observation: X-Goog-Api-Key in tampered intent is VISIBLE
+PASS tampered http intent: Content-Type and timeout/max_output kept
+PASS tampered http intent text view: endpoint=remote/http, no marker
+PASS tampered string endpoint: no crash, URL stripped in JSON, text view exit 0
+FAIL intent identity that is a JSON string: clean diagnostic or handled, no traceback  :: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/trace.py", line 335, in trace_general
+    if isinstance(body.get('source'), str):
+                  ^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+
+
+## Defect 3: WAL-mode stores
+PASS reference rollback store: mode ro, journal rollback, no side_files_created
+PASS wal-a: header says WAL (bytes 18/19 == 2)
+PASS wal-a: mode ro-immutable, journal wal, no side_files_created
+PASS wal-a: status/run/calls/artifacts identical to the rollback trace
+PASS wal-a: directory still holds only apps.sqlite; sha unchanged
+PASS wal-a: note discloses immutable=1 and the unnoticed-writer race
+PASS wal-a text header prints mode=ro-immutable; still no side files
+PASS wal-b (0555 dir): exit 0, ro-immutable, same calls, nothing created
+PASS wal-c: writer holds BEGIN IMMEDIATE (side files present)
+PASS wal-c: trace beside a live writer: exit 0, mode ro (locks honoured), no side_files_created, same calls
+PASS wal-c: the writer's uncommitted ghost run is invisible (E_RUN_MISSING)
+PASS wal-c: listing and main file unchanged while the writer is open
+PASS wal-d: a committed row lives in a non-empty -wal (autocheckpoint off)
+PASS wal-d rw: the run committed only in the -wal is found (frames are read, not ignored)
+PASS wal-d rw: mode ro and side_files_created == [apps.sqlite-shm], note names it, main file unchanged
+PASS wal-d ro: refused with E_HOST_IO naming uncheckpointed frames / -shm index; nothing created
+PASS wal-e (stale -shm, empty -wal): mode ro, same calls, no file created, store unchanged
+PASS hot-journal: killed writer left apps.sqlite-journal (precondition; if False the case is INCOMPLETE)
+observation hot-journal: complete None files after: ['apps.sqlite', 'apps.sqlite-journal']
+PASS hot-journal: no traceback; store bytes and listing unchanged (ro connection must not roll back)
+
+## Reconciliation path (copy of uncertain.sqlite)
+PASS reconcile(lost) attested via operator attestation
+observation: status right after reconciliation (no resume yet): error - no result, no pending intent and the last journaled call is not a checkpoint; The journal records no diagnostic: a run t
+PASS recon: reconciliation listed with authority_kind operator-attestation / validator-operator / provider_verified false
+PASS recon: reconciliation text hidden by default (sha256 only) and intent_source referenced among artifacts
+PASS recon: the derive now appears as a complete call with the attested artifact; no UNCERTAIN left
+PASS recon --show-bodies: reconciliation text and attested artifact text shown
+PASS recon text view prints a reconciliations section with authority
+PASS recon: resumed run completes after attestation
+FAIL recon resumed: status complete/value, calls remember/derive, reconciliation still listed, text hidden  :: ('complete', 'value', ['remember', 'derive', 'artifact_text'])
+PASS recon resumed: run result text equals sha256 of the attested text (artifact_text of the reconciled artifact)
+PASS recon store unchanged by three more traces
+
+## Read-only
+PASS nonexistent store: E_HOST_IO, exit 1, nothing created
+PASS store in nonexistent directory: E_HOST_IO, directory not created
+PASS injection-shaped run id: E_RUN_MISSING
+PASS all four stores byte-identical after every probe
+PASS stores directory listing unchanged (no -wal/-shm/-journal, no new file)
+
+86 PASS, 3 FAIL of 89

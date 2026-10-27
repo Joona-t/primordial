@@ -1,0 +1,33 @@
+# VAL-C-BENCH workload: list filter / map / reduce.
+# Keep values not divisible by 3, map each kept value to 2v - 1 with checked
+# arithmetic, materialize the mapped list, then reduce it with a checked
+# left-to-right sum and report how many values were kept.
+module lists;
+
+record Reduction { kept: I64, total: I64 }
+
+fn filter_map(values: List<I64>, low: I64, high: I64) -> List<I64> {
+  return if low == high { return []; } else {
+    return if high - low == 1 {
+      return if values[low] % 3 != 0 { return [values[low] * 2 - 1]; } else { return []; };
+    } else {
+      let middle = low + (high - low) / 2;
+      return list_concat<I64>(filter_map(values, low, middle), filter_map(values, middle, high));
+    };
+  };
+}
+
+fn sum_range(values: List<I64>, low: I64, high: I64, total: I64) -> I64 {
+  return if low == high { return total; } else {
+    return if high - low == 1 { return total + values[low]; } else {
+      let middle = low + (high - low) / 2;
+      return sum_range(values, middle, high, sum_range(values, low, middle, total));
+    };
+  };
+}
+
+task main(values: List<I64>) -> Reduction effects [] {
+  let mapped = filter_map(values, 0, list_len<I64>(values));
+  let size = list_len<I64>(mapped);
+  return Reduction { kept: size, total: sum_range(mapped, 0, size, 0) };
+}

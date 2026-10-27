@@ -1,0 +1,46 @@
+
+## Defect 1: unreceipted foreign intent (f-lost)
+PASS f-lost: exactly one intent row
+PASS f-lost: stored intent still holds the argv token (trace must not have altered it)
+PASS f-lost default JSON hides 'ARGV-ENDPOINT-SECRET-3141'
+PASS f-lost default JSON hides '~/.local/bin/python3.11'
+PASS f-lost default JSON hides '~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/bin/python3.11'
+PASS f-lost default JSON hides '~/Documents/primordial/language/tests/fixtures/interop/python_endpoint.py'
+PASS f-lost default JSON hides '/private/tmp/foreign-marker'
+PASS f-lost default JSON hides '~'
+PASS f-lost default: status uncertain, 0 journaled, 1 uncertain, op foreign_echo
+PASS f-lost default: endpoint.argv and endpoint.files are {$redacted}
+PASS f-lost default: intent_redacted_fields == [argv, files]
+PASS f-lost default: name/transport/revision/params/result kept and equal to the stored descriptor
+PASS f-lost default: no host path anywhere in endpoint values
+PASS f-lost default: visibility.receipts names unreceipted intents
+PASS f-lost text view: exit 0, UNCERTAIN line names endpoint=foreign_echo/python, no marker
+PASS f-lost --show-bodies: still no marker/path (bodies flag is not the receipts flag)
+PASS f-lost --show-receipts: token present exactly once, argv equals the stored row, no intent_redacted_fields
+PASS f-lost --show-receipts: input text still hidden
+PASS f-ok default: complete/value, one foreign_echo call, no marker
+PASS f-ok default: identity.foreign_registry carries no argv/path (it is a hash or absent)
+
+## Defect 2: receipt redaction (uncertain.sqlite run ok)
+PASS ok default JSON hides 'ARGV-SECRET-7731'
+PASS ok default JSON hides 'ENV-SECRET-4410'
+PASS ok default JSON hides 'URL-SECRET-9021'
+PASS ok default JSON hides 'HDR-SECRET-5583'
+PASS ok default JSON hides 'COOKIE-SECRET-6617'
+PASS ok default JSON hides 'HYPHEN-SECRET-1188'
+PASS ok default JSON hides 'BEARER-SECRET-2299'
+PASS ok default JSON hides '/Users/scrutiny-home'
+PASS ok default JSON hides '/opt/fake/provider'
+PASS ok default: url query stripped to ?$redacted
+PASS ok default: Authorization and Cookie both {$redacted}
+PASS ok default: api-key and bearer {$redacted}
+PASS ok default: usage.tokens == 11 and fixture flag kept
+PASS ok default: redacted_fields lists all seven carriers
+PASS ok default: receipt sha256 equals sha256(canonical(stored body))
+PASS ok text view hides all seven markers
+PASS ok --show-receipts: all seven markers present, body equals stored row, same sha256
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/validation/trace_revalidation_r1/probes/revalidation_probes.py", line 130, in <module>
+    record('lost default: uncertain, intent adapter named, no input text, no marker', t['status'] == 'uncertain' and t['calls'][0]['intent'].get('adapter') == 'scrutiny-adapter-v1' and 'LOST-INPUT-TEXT' not in raw and not any(m in raw for m in markers2), t['calls'][0])
+                                                                                                                     ~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'intent'

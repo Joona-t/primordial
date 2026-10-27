@@ -13,6 +13,7 @@ LANGUAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LANGUAGE))
 from primordial.frontend import Diagnostic
 from primordial.lockfile import build_lock, read_lock, verify_lock, locked_load, write_lock, canonical, SCHEMA
+from primordial.general import load
 
 MAIN = 'module main; import util; task main(x: I64) -> I64 effects[] { return util::twice(x); }'
 UTIL = 'module util; import data; fn twice(x: I64) -> I64 { return x + x + data::zero(); }'
@@ -115,6 +116,42 @@ class LockfileTests(unittest.TestCase):
         (self.root / 'data.prm').symlink_to(outside)
         self.assertEqual('E_LOCK_ESCAPE', self.code(*self.run_args('escape.sqlite')))
         self.assertFalse((self.root / 'escape.sqlite').exists())
+
+    def test_symlink_loop_rejects_as_missing_without_traceback(self):
+        """A module path that is a symlink loop is a missing module on every supported Python, never a traceback."""
+        self.cli('lock', 'main.prm')
+        (self.root / 'data.prm').unlink()
+        (self.root / 'data.prm').symlink_to('data.prm')
+        self.assertTrue((self.root / 'data.prm').is_symlink())
+        for args, code in ((self.run_args('loop.sqlite'), 'E_LOCK_MISSING'),
+                           (['check', 'main.prm', '--lock', 'primordial.lock'], 'E_LOCK_MISSING'),
+                           (['compile', 'main.prm', '--lock', 'primordial.lock', '--output', 'never-built'], 'E_LOCK_MISSING'),
+                           (['check', 'main.prm'], 'E_IMPORT'),
+                           (['lock', 'main.prm', '--output', 'second.lock'], 'E_IMPORT')):
+            with self.subTest(args=args):
+                env = {k: v for k, v in os.environ.items() if k not in {'PYTHONPATH', 'PYTHONHOME'}}
+                env['PYTHONPATH'] = str(LANGUAGE)
+                process = subprocess.run([sys.executable, '-m', 'primordial', *args, '--json'], cwd=self.root, env=env,
+                                         capture_output=True, text=True, timeout=120)
+                self.assertEqual(1, process.returncode)
+                self.assertEqual('', process.stderr, 'a symlink loop must not surface as a Python traceback')
+                self.assertEqual(code, json.loads(process.stdout)['diagnostic']['code'])
+        self.assertFalse((self.root / 'loop.sqlite').exists())
+        self.assertFalse((self.root / 'never-built').exists())
+        self.assertFalse((self.root / 'second.lock').exists())
+        self.assertEqual([], [p.name for p in self.root.iterdir() if p.name.startswith('.primordial-lock-')])
+        with self.assertRaises(Diagnostic) as caught:
+            verify_lock(self.lock, self.root / 'main.prm')
+        self.assertEqual('E_LOCK_MISSING', caught.exception.code)
+        with self.assertRaises(Diagnostic) as caught:
+            load(self.root / 'main.prm')
+        self.assertEqual('E_IMPORT', caught.exception.code)
+        with self.assertRaises(Diagnostic) as caught:
+            load(self.root / 'data.prm')
+        self.assertEqual('E_IMPORT', caught.exception.code, 'an entry path that is itself a loop is refused the same way')
+        with self.assertRaises(Diagnostic) as caught:
+            build_lock(self.root / 'data.prm')
+        self.assertIn(caught.exception.code, {'E_IMPORT', 'E_LOCK_ENTRY'})
 
     def tampered(self, mutate):
         document = build_lock(self.root / 'main.prm')

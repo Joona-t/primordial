@@ -1,0 +1,34 @@
+== A. --backup equal to the store path
+bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380  self.sqlite
+{"status": "migrated", "store": "self.sqlite", "migration": "meta-1", "format": "primordial-core-1", "semantics": "0.1.0", "user_version": 1, "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e", "post_logical_sha256": "ca60681bec8e5d7925b7742ea342b90f06a056457b559a7c12f53219caf23766", "backup": "self.sqlite", "backup_sha256": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380", "backup_status": "reused", "migrations": [{"name": "meta-1", "format": "primordial-core-1", "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e
+exit=0
+self.sqlite
+tables: ['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations']
+receipt backup field: self.sqlite | backup_sha256: bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380
+== B. --backup is a hard link to the store
+50431949 -rw-------@ 2 joona  wheel  45056 Oct 27 02:39 hl2-backup.bak
+50431949 -rw-------@ 2 joona  wheel  45056 Oct 27 02:39 hl2.sqlite
+{"status": "migrated", "store": "hl2.sqlite", "migration": "meta-1", "format": "primordial-core-1", "semantics": "0.1.0", "user_version": 1, "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e", "post_logical_sha256": "9479dcbedd86c494b17fed96d7953b92fc193ef2597d8
+exit=0
+50431949 -rw-------@ 2 joona  wheel  61440 Oct 27 02:39 hl2-backup.bak
+50431949 -rw-------@ 2 joona  wheel  61440 Oct 27 02:39 hl2.sqlite
+artifacts   effects   outbox   runs   steps   store_meta   store_migrations
+== C. --backup is a symlink to the store
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_MIGRATION_BACKUP", "message": "Backup path is a symbolic link", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+artifacts     effects     outbox     runs     steps
+== D. pre-existing differing backup at the default path, fresh copy
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_MIGRATION_BACKUP", "message": "A backup already exists at pre2.sqlite.pre-meta-1.bak and does not match the store", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+pre2.sqlite: OK
+artifacts     effects     outbox     runs     steps
+== E. new run add-3 on the migrated general store: native binary first, reference second, results compared
+native exit=0
+ref exit=0
+native complete {"$type": "Outcome<inventory::Snapshot>", "tag": "Err", "values": ["version conflict"]}
+ref    complete {"$type": "Outcome<inventory::Snapshot>", "tag": "Err", "values": ["version conflict"]}
+results equal: True
+== F. committed fixture sha vs its receipt claim vs my own seed-built store
+bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380  ~/Documents/primordial/language/tests/fixtures/stores/seed-5e709ec-remembrance-paused.sqlite
+bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380  seed-store.sqlite
+  "sha256": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",

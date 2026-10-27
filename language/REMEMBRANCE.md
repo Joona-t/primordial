@@ -246,3 +246,58 @@ an integer. `meta-1` adds explicit metadata and a receipts table without touchin
 back; resume completes once; unknown versions are refused with the file bytes
 untouched. Whether the engines should start enforcing the declared semantics is a
 coordinated three-engine decision I left to the owner.
+
+### 2026-10-27 — Night session: validators, repairs, and what they taught
+
+Ten receipts and thirteen validator reports came in overnight; this entry gathers what their
+authors said they learned. Nothing from the night is committed at the time of writing.
+
+Read-only trace (per `reports/trace_r1.md`): the journal says almost nothing about failure. A run
+that stops on a diagnostic keeps its committed calls and a NULL result, so the trace derives status
+from rows and says plainly when it cannot tell a diagnostic stop from an interruption. Addresses
+were already call stacks of source offsets; mapping needed no new metadata, only proof that the
+source is the one the run was built from. The validator (`validation/trace_scrutiny_r1`) then found
+the uncertain-state view, the one place the contract most cares about, printing an unreceipted
+intent's `argv` and host paths while claiming redaction. The repair moved the redaction to where
+the intent actually arrives; the revalidation held.
+
+Licensing (per `reports/licensing_r1.md`): three gaps in the notice bundle closed with provenance
+instead of invention; the Mullvad texts are "supplied", never "shipped", and the `-sys` crate's
+recorded publishing commit does not exist upstream, so the record names the earliest tag that
+declares the version. A first draft claimed every source file carried a header; grep said
+otherwise and the record was corrected before anything leaned on it.
+
+Benchmarks (per `reports/benchmarks_r1.md`, `benchmarks_repair_1.md`, and both bench validators):
+native Primordial costs about 8.6x the Rust baselines' CPU on the compute families that fit through
+the host boundary, and the 100k cases cannot be measured because both engines borrowed a 1 MiB limit
+meant for source and configuration files. The revalidation, running the protocol under the repaired
+harness, learned what the derived figure hid: the Rust kernels for a thousand integers take four
+microseconds, so small-case ratios are mostly process start-up; kernel to kernel the compute families
+stand near 160x. The owner kept the 1.25x target and the FAIL.
+
+Fgates (per `validation/fgates_scrutiny_r1` and `_revalidation_r1`): the validator could not make two
+roots disagree, and the seed-built store matched the committed fixture byte for byte. What it found
+were edges where a check existed but could not reach: a backup path that names the store itself, a
+symlink test run over a copy that had no symlinks left, a Python-version-dependent exception, a
+registry audited by hand. After the repair the second pass found the environment itself: `RUSTFLAGS`
+honoured over the remap we hand Cargo, so the receipt says "remapped" about a binary that is not.
+
+Native (per `validation/native_continuation_r1` and `reports/native_repair_1.md`): the reference
+spent eight CPython frames per language frame and never told the interpreter, so plain recursion
+died at 123 while native went to 256. Measuring first paid off; the bound is now derived from the
+program. The honest fallback message stays, and the tests now refuse to accept it.
+
+Proofs (per `validation/proofs_revalidation_r1`): warnings-as-errors guards against `sorry`, but it
+also turned the unused-variable lint into a soundness-looking refusal of true theorems on generated
+code. Decide what each warning means before promoting all of them. Two lanes fixing one registry at
+once was the sign the registry needed a test; `fgates_repair_1` added it. A repair agent should check
+the working tree, not just `HEAD`, before re-fixing a neighbour's finding.
+
+Docs (per `validation/docs_r1`, `reports/docs_repair_1.md`): the README kept a pre-native sentence
+after native compile landed, and the two things a first program needs most, the builtin vocabulary
+and the compiled binary's interface, were written down nowhere public. Both are now in SPEC-v1 and
+the README, each line checked by running it; the fresh-context rerun has not happened.
+
+Environment: `/private/tmp` does not survive a reboot. Lean vanished at about 02:14 and was
+re-provisioned from the receipted archive (hash matched); the Cargo target rebuilt from the registry
+in about a minute. Nobody deleted anything, and the records say so.

@@ -1,0 +1,40 @@
+# VAL-C-BENCH workload: durable artifact chain and outbox.
+# For every event text, in order: remember it, derive from it (the builtin
+# offline extractive stub; a source-linked artifact), compact and recover the
+# derived artifact (source-closure validation twice), then publish it to the
+# local outbox. The derived artifacts are returned in event order.
+module durable;
+
+task step(text: Text) -> Outcome<Artifact<Text>> effects [store.read, store.write, model.call, outbox.write] {
+  let source = remember(text);
+  let derived = derive(source);
+  let handle = compact(derived);
+  return match recover(handle) {
+    Ok(artifact) => { let receipt = publish(artifact); return Ok<Artifact<Text>>(artifact); },
+    Err(reason) => Err<Artifact<Text>>(reason)
+  };
+}
+
+task chain(events: List<Text>, low: I64, high: I64) -> Outcome<List<Artifact<Text>>> effects [store.read, store.write, model.call, outbox.write] {
+  return if low == high { return Ok<List<Artifact<Text>>>([]); } else {
+    return if high - low == 1 {
+      return match step(events[low]) {
+        Ok(artifact) => Ok<List<Artifact<Text>>>([artifact]),
+        Err(reason) => Err<List<Artifact<Text>>>(reason)
+      };
+    } else {
+      let middle = low + (high - low) / 2;
+      return match chain(events, low, middle) {
+        Err(reason) => Err<List<Artifact<Text>>>(reason),
+        Ok(left) => match chain(events, middle, high) {
+          Err(reason) => Err<List<Artifact<Text>>>(reason),
+          Ok(right) => Ok<List<Artifact<Text>>>(list_concat<Artifact<Text>>(left, right))
+        }
+      };
+    };
+  };
+}
+
+task main(events: List<Text>) -> Outcome<List<Artifact<Text>>> effects [store.read, store.write, model.call, outbox.write] {
+  return chain(events, 0, list_len<Text>(events));
+}

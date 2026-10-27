@@ -1,7 +1,42 @@
 """Reference evaluation with checked integers and explicit host-effect boundary."""
 import copy
+from contextlib import contextmanager
 import re
+import sys
 from .model import *
+
+# Host frames the reference spends per language construct, measured on CPython 3.11 and 3.15
+# (reports/native_repair_1.md): one function frame costs 8 host frames plus 2 per nested
+# expression, 3 where a list comprehension sits between (3.11 call/list arguments).
+HOST_FRAMES_PER_NESTING=3
+HOST_FRAMES_PER_CALL=8
+HOST_FRAMES_SLACK=2048  # value validation/copy (nesting<=128), intrinsics and host callbacks below the deepest frame
+
+def expression_nesting(program):
+    """Deepest expression chain in any function body, found without host recursion."""
+    deepest=0
+    for d in program.functions.values():
+        stack=[(d.body,1)] if getattr(d,'body',None) is not None else []
+        while stack:
+            e,n=stack.pop()
+            if n>deepest: deepest=n
+            for part in list(e.args)+(e.value if type(e.value) is list else []):
+                for x in (part if type(part) is tuple else (part,)):
+                    if isinstance(x,Expr): stack.append((x,n+1))
+    return deepest
+
+def host_recursion_frames(program,depth_limit):
+    """Host frames that depth_limit language frames of this program can need, so the language bound fires first."""
+    return (depth_limit+1)*(HOST_FRAMES_PER_NESTING*expression_nesting(program)+HOST_FRAMES_PER_CALL)+HOST_FRAMES_SLACK
+
+@contextmanager
+def host_stack(frames):
+    """Raise the host recursion limit for one evaluation so E_RECURSION reports the language bound; restore it after."""
+    old=sys.getrecursionlimit();depth=0;frame=sys._getframe()
+    while frame is not None: depth+=1;frame=frame.f_back
+    sys.setrecursionlimit(max(old,depth+frames))
+    try: yield
+    finally: sys.setrecursionlimit(old)
 
 def tagged(ty,tag,*values): return {'$type':str(ty),'tag':tag,'values':list(values)}
 
@@ -155,7 +190,8 @@ def evaluate(program,entry='main',inputs=None,host=None,budget=100000,depth_limi
     if type(inputs) is not dict or set(inputs)!={n for n,_ in d.members}: fail('E_INPUT','Input object must match entry parameter names exactly',d.token)
     for n,t in d.members: validate_value(inputs[n],t,program,d.token,allow_opaque=False)
     ev=Evaluator(program,host,budget,depth_limit)
-    try: result=ev.invoke(name,[copy.deepcopy(inputs[n]) for n,_ in d.members],(),f'entry:{name}',0)
-    except RecursionError: fail('E_RECURSION','Host stack bound reached before language recursion limit',d.token)
+    with host_stack(host_recursion_frames(program,depth_limit)):
+        try: result=ev.invoke(name,[copy.deepcopy(inputs[n]) for n,_ in d.members],(),f'entry:{name}',0)
+        except RecursionError: fail('E_RECURSION','Host stack bound reached before language recursion limit',d.token)
     validate_value(result,d.result,program,d.token)
     return result

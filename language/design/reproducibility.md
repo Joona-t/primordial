@@ -54,7 +54,10 @@ for `--remap-path-prefix` on native builds; both are confirmed necessary.
    the target root, so the fixed location is safe. The staging directory is remapped
    to `/primordial-build/program`.
 5. **Receipts.** `primordial package --source <language dir> --output <dir>` stages the
-   allowlisted inputs in a temporary directory, builds, normalizes, and writes
+   allowlisted inputs in a temporary directory (any symbolic link among them, to a file,
+   a directory or nothing, is `E_PACKAGE_INPUT` before the copy; the first version
+   dereferenced links and only checked the copy, found by `validation/fgates_scrutiny_r1`
+   D2), builds, normalizes, and writes
    `build-receipt.json`: epoch, interpreter, setuptools version, platform, SHA-256 of
    every staged input plus an aggregate, artifact SHA-256/size/member counts, the
    raw sdist's hash, and the normalization statement. `primordial package-compare

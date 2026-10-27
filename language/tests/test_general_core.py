@@ -84,6 +84,43 @@ class GeneralCoreTests(unittest.TestCase):
         s=source('f(1)',prefix='fn f(x:I64)->I64{return f(x);}')
         self.rejects(s,'E_BUDGET',budget=10)
         self.rejects(s,'E_RECURSION',depth_limit=5)
+    def test_depth_bound_reached_before_host_stack(self):
+        count='fn count(n: I64) -> I64 { return if n == 0 { return 0; } else { return 1 + count(n - 1); }; }'
+        plain=source('count(n)',params='n: I64',prefix=count)
+        # A body nested far deeper than any shipped program: the host bound must scale with the program, not a constant.
+        nested=source('count(n)',params='n: I64',prefix='fn count(n: I64) -> I64 { return if n == 0 { return 0; } else { return '+'1+('*400+'count(n - 1)'+')'*400+' - 399; }; }')
+        before=sys.getrecursionlimit()
+        for s in (plain,nested):
+            with self.subTest(nested=s is nested):
+                declared=check_source(s).functions['main::count'].token
+                self.assertEqual(self.value(s,{'n':255},budget=10**8),255)
+                self.assertEqual(self.value(s,{'n':255},budget=10**8,depth_limit=256),255)
+                with self.assertRaises(Diagnostic) as got:self.value(s,{'n':256},budget=10**8)
+                self.assertEqual((got.exception.code,got.exception.message),('E_RECURSION','Function recursion limit exceeded'))
+                self.assertEqual((got.exception.line,got.exception.column),(declared.line,declared.column))
+                for limit in (1,2,100):
+                    self.assertEqual(self.value(s,{'n':limit-1},budget=10**8,depth_limit=limit),limit-1)
+                    with self.assertRaises(Diagnostic) as got:self.value(s,{'n':limit},budget=10**8,depth_limit=limit)
+                    self.assertEqual(got.exception.message,'Function recursion limit exceeded')
+                self.assertEqual(sys.getrecursionlimit(),before)
+        for bad in (0,257,'256'):self.rejects(plain,'E_BUDGET',{'n':1},depth_limit=bad)
+        self.assertEqual(sys.getrecursionlimit(),before)
+    def test_cli_depth_limit_pure_and_durable(self):
+        env=dict(os.environ,PYTHONPATH=str(ROOT/'language'))
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/'main.prm';path.write_text(source('count(n)',params='n: I64',prefix='fn count(n: I64) -> I64 { return if n == 0 { return 0; } else { return 1 + count(n - 1); }; }'))
+            def run(*extra):
+                p=subprocess.run([sys.executable,'-m','primordial','run',str(path),'--json',*extra],cwd=ROOT,env=env,capture_output=True,text=True)
+                self.assertFalse(p.stderr,p.stderr);out=json.loads(p.stdout);self.assertEqual(p.returncode,0 if out['status']=='complete' else 1,p.stdout);return out
+            self.assertEqual(run('--inputs','{"n":255}')['value'],255)
+            self.assertEqual(run('--inputs','{"n":256}')['diagnostic']['message'],'Function recursion limit exceeded')
+            self.assertEqual(run('--inputs','{"n":9}','--depth-limit','10')['value'],9)
+            self.assertEqual(run('--inputs','{"n":10}','--depth-limit','10')['diagnostic']['code'],'E_RECURSION')
+            for bad in ('0','257'):self.assertEqual(run('--inputs','{"n":1}','--depth-limit',bad)['diagnostic']['code'],'E_BUDGET')
+            db=str(Path(td)/'run.sqlite')
+            self.assertEqual(run('--inputs','{"n":9}','--depth-limit','10','--store',db,'--run-id','ok')['result'],9)
+            self.assertEqual(run('--inputs','{"n":10}','--depth-limit','10','--store',db,'--run-id','deep')['diagnostic']['code'],'E_RECURSION')
+            self.assertEqual(run('--inputs','{"n":255}','--store',db,'--run-id','full')['result'],255)
     def test_unicode_and_string_literals(self):
         self.assertEqual(self.value(source('text_len("a🜂é")')),3)
         self.assertEqual(self.value(source('text_join(text_split("a|🜂", "|"), ",")','Text')),'a,🜂')

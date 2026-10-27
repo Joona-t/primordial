@@ -1,4 +1,5 @@
 """Fresh isolated installation: build, inspect, install into a new venv, run from an unrelated cwd."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,15 +9,22 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 LANGUAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LANGUAGE))
 from primordial import VERSION
+from primordial.frontend import Diagnostic
 from primordial.general import load, evaluate
 from primordial.general_runtime import runtime_intrinsics
-from primordial.notices import parse_license_expression, select_terms
+from primordial.notices import (CRATE_SOURCE, HASH_MISMATCH, build_bundle, collect_package, parse_license_expression,
+                                select_terms, stdlib_notice, supplied_resource)
 
+NOTICE_RESOURCES = LANGUAGE / 'primordial' / 'notice_resources'
+SUPPLIED_CRATES = {'system-configuration-0.5.1': ('system-configuration', '0.5.1'),
+                   'system-configuration-sys-0.5.0': ('system-configuration-sys', '0.5.0')}
+MULLVAD = 'supplied from upstream repository https://github.com/mullvad/system-configuration-rs at tag v0.5.1'
 STAGED = ['pyproject.toml', 'MANIFEST.in', 'README.md', 'LICENSE', 'NOTICE', 'SPEC.md', 'SPEC-v1.md', 'primordial', 'apps', 'examples']
 FORBIDDEN_MEMBERS = ('.sqlite', '/out/', '/validation/', '/reports/', '/live-trials/', 'GPD/', '__pycache__', '/target/')
 # One hook per process: build_wheel changes the working directory, which would send a
@@ -82,7 +90,17 @@ class DistributionTests(unittest.TestCase):
         self.assertTrue(any(n.endswith('.dist-info/licenses/NOTICE') for n in names), names)
         for required in ('primordial/__main__.py', 'primordial/general/evaluator.py', 'primordial/native_src/Cargo.toml',
                          'primordial/native_src/Cargo.lock', 'primordial/native_src/src/lib.rs', 'primordial/native_src/src/bin/checker.rs',
-                         'primordial/proof_resources/ContractModel.lean', 'primordial/notices.py'):
+                         'primordial/proof_resources/ContractModel.lean', 'primordial/notices.py',
+                         'primordial/notice_resources/system-configuration-0.5.1/LICENSE-MIT',
+                         'primordial/notice_resources/system-configuration-0.5.1/LICENSE-APACHE',
+                         'primordial/notice_resources/system-configuration-0.5.1/SOURCE.json',
+                         'primordial/notice_resources/system-configuration-sys-0.5.0/LICENSE-MIT',
+                         'primordial/notice_resources/system-configuration-sys-0.5.0/LICENSE-APACHE',
+                         'primordial/notice_resources/system-configuration-sys-0.5.0/SOURCE.json',
+                         'primordial/notice_resources/rust-std-1.99.1/COPYRIGHT',
+                         'primordial/notice_resources/rust-std-1.99.1/LICENSE-APACHE',
+                         'primordial/notice_resources/rust-std-1.99.1/LICENSE-MIT',
+                         'primordial/notice_resources/rust-std-1.99.1/SOURCE.json'):
             self.assertIn(required, names)
         with tarfile.open(self.sdist) as sdist:
             members = sdist.getmembers()
@@ -94,7 +112,9 @@ class DistributionTests(unittest.TestCase):
                 self.assertNotIn(forbidden, name)
         root = sdist_names[0].split('/')[0]
         for required in ('LICENSE', 'NOTICE', 'SPEC-v1.md', 'apps/indexer.prm', 'apps/fixtures/index.json',
-                         'examples/general/collections.prm', 'primordial/native_src/src/durable.rs'):
+                         'examples/general/collections.prm', 'primordial/native_src/src/durable.rs',
+                         'primordial/notice_resources/system-configuration-sys-0.5.0/SOURCE.json',
+                         'primordial/notice_resources/rust-std-1.99.1/COPYRIGHT'):
             self.assertIn(root + '/' + required, sdist_names)
         self.assertFalse(any('/tests/' in n for n in sdist_names))
 
@@ -160,16 +180,152 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(['Apache-2.0', 'BSD-3-Clause'], by_name['encoding_rs']['selected_terms'])
         self.assertIn('LICENSE-WHATWG', [f['path'] for f in by_name['encoding_rs']['files']])
         self.assertIn('COPYRIGHT', [f['path'] for f in by_name['encoding_rs']['files']])
+        self.assertEqual(CRATE_SOURCE, by_name['encoding_rs']['notice_source'])
         self.assertEqual(['MIT'], by_name['rusqlite']['selected_terms'])
         self.assertEqual(['Apache-2.0', 'Unicode-3.0'], by_name['unicode-ident']['selected_terms'])
         for package in detail['packages']:
+            self.assertTrue(package['files'], package['name'] + ' has no notice files')
+            self.assertIsNotNone(package['notice_source'], package['name'])
             for file in package['files']:
-                self.assertTrue((output / (package['name'] + '-' + package['version']) / file['path']).is_file(), file)
-        self.assertNotIn('rusqlite@', [u['package'] for u in detail['unresolved']])
+                copied = output / (package['name'] + '-' + package['version']) / file['path']
+                self.assertTrue(copied.is_file(), file)
+                self.assertEqual(file['sha256'], hashlib.sha256(copied.read_bytes()).hexdigest(), file)
+        # The two crates that ship no license file are covered by hash-recorded upstream texts,
+        # labelled as supplied, never attributed to the crate's own source.
+        for directory, (name, version) in SUPPLIED_CRATES.items():
+            entry = by_name[name]
+            self.assertEqual(version, entry['version'])
+            self.assertTrue(entry['notice_source'].startswith(MULLVAD), entry['notice_source'])
+            self.assertEqual(['LICENSE-APACHE', 'LICENSE-MIT'], sorted(f['path'] for f in entry['files']))
+            record = json.loads((NOTICE_RESOURCES / directory / 'SOURCE.json').read_text())
+            self.assertEqual({f['path']: f['sha256'] for f in record['files']}, {f['path']: f['sha256'] for f in entry['files']})
+            self.assertIn('Amagicom AB', (output / directory / 'LICENSE-MIT').read_text())
+            self.assertEqual('https://github.com/mullvad/system-configuration-rs', entry['supplied']['repository'])
+        self.assertFalse(by_name['system-configuration-sys']['supplied']['ref']['matches_cargo_vcs_info'])
+        self.assertIn('system-configuration-sys@0.5.0', [c['package'] for c in detail['caveats']])
+        # Standard library: the sysroot inventory when it exists, otherwise version-matched supplied texts.
+        std = detail['rust_std']
+        self.assertIn(std['status'], {'found', 'supplied'}, std)
+        if std['status'] == 'supplied':
+            self.assertEqual('toolchain-version matched', std['basis'])
+            self.assertTrue(std['label'].startswith('supplied from upstream repository https://github.com/rust-lang/rust at tag ' + std['release']), std['label'])
+            self.assertEqual(['COPYRIGHT', 'LICENSE-APACHE', 'LICENSE-MIT'], [f['path'] for f in std['files']])
+            for file in std['files']:
+                self.assertTrue((output / std['directory'] / file['path']).is_file(), file)
+            self.assertTrue(std['limits'], 'a supplied standard-library entry must state its limit')
+            self.assertIn('rust-std', [c['package'] for c in detail['caveats']])
+        self.assertEqual([], detail['unresolved'])
+        self.assertEqual('complete', detail['status'])
+        self.assertEqual('complete', summary['status'])
+        self.assertEqual(summary['caveats'], detail['caveats'])
         text = (output / 'THIRD-PARTY-NOTICES.md').read_text()
         self.assertIn('| encoding_rs | 0.8.35 |', text)
-        self.assertIn('Status: **' + detail['status'] + '**', text)
+        self.assertIn('Status: **complete**', text)
+        self.assertIn('| system-configuration-sys | 0.5.0 | MIT OR Apache-2.0 | Apache-2.0 | `LICENSE-MIT`, `LICENSE-APACHE` | ' + MULLVAD, text)
+        self.assertIn('None for this target.', text)
         self.cli('notices', '--output', str(output), '--json', expect=1)
+
+    def test_supplied_texts_are_verified_and_absence_stays_unresolved(self):
+        self.assertIsNone(supplied_resource('no-such-crate', '0.0.0'))
+        self.assertIsNone(supplied_resource('system-configuration', '0.5.0'), 'a resource must not be reused across versions')
+        with tempfile.TemporaryDirectory(prefix='primordial-notices-') as temp:
+            temp = Path(temp)
+            source = temp / 'registry' / 'bare-1.0.0'
+            source.mkdir(parents=True)
+            (source / 'Cargo.toml').write_text('[package]\nname = "bare"\nversion = "1.0.0"\nlicense = "MIT"\n')
+            (source / 'lib.rs').write_text('// no license file anywhere\n')
+            package = {'name': 'bare', 'version': '1.0.0', 'license': 'MIT', 'license_file': None,
+                       'source': 'registry+https://github.com/rust-lang/crates.io-index', 'manifest_path': str(source / 'Cargo.toml')}
+            entry, unresolved = collect_package(package, temp / 'out-bare')
+            self.assertEqual([], entry['files'])
+            self.assertIsNone(entry['notice_source'])
+            self.assertEqual([{'package': 'bare@1.0.0', 'reason': 'no license/notice file found in crate source'}], unresolved)
+            # The same bare crate layout, but a name-version with packaged upstream texts: supplied and labelled.
+            manifest = temp / 'registry' / 'system-configuration-0.5.1' / 'Cargo.toml'
+            manifest.parent.mkdir()
+            manifest.write_text('[package]\nname = "system-configuration"\nversion = "0.5.1"\n')
+            package = {**package, 'name': 'system-configuration', 'version': '0.5.1', 'license': 'MIT OR Apache-2.0', 'manifest_path': str(manifest)}
+            entry, unresolved = collect_package(package, temp / 'out-supplied')
+            self.assertEqual([], unresolved)
+            self.assertTrue(entry['notice_source'].startswith(MULLVAD), entry['notice_source'])
+            self.assertEqual(['Apache-2.0'], entry['selected_terms'])
+            self.assertEqual(['LICENSE-APACHE', 'LICENSE-MIT'], sorted(f['path'] for f in entry['files']))
+            self.assertTrue((temp / 'out-supplied' / 'system-configuration-0.5.1' / 'LICENSE-APACHE').is_file())
+            # A crate that ships its own files never consults supplied texts.
+            (manifest.parent / 'LICENSE').write_text('shipped\n')
+            entry, unresolved = collect_package(package, temp / 'out-shipped')
+            self.assertEqual([], unresolved)
+            self.assertEqual(CRATE_SOURCE, entry['notice_source'])
+            self.assertEqual(['LICENSE'], [f['path'] for f in entry['files']])
+            # A corrupted supplied text is refused by its recorded hash, and the crate becomes unresolved again.
+            tampered = temp / 'resources'
+            shutil.copytree(NOTICE_RESOURCES, tampered)
+            target = tampered / 'system-configuration-0.5.1' / 'LICENSE-MIT'
+            target.write_bytes(target.read_bytes().replace(b'Amagicom', b'Somebody'))
+            (manifest.parent / 'LICENSE').unlink()
+            entry, unresolved = collect_package(package, temp / 'out-tampered', resources=tampered)
+            self.assertEqual(['LICENSE-APACHE'], [f['path'] for f in entry['files']])
+            self.assertEqual(1, len(unresolved), unresolved)
+            self.assertTrue(unresolved[0]['reason'].startswith(HASH_MISMATCH), unresolved)
+            self.assertFalse((temp / 'out-tampered' / 'system-configuration-0.5.1' / 'LICENSE-MIT').exists())
+            # Standard library: a sysroot without docs and a release with no packaged texts stays unresolved;
+            # a release with packaged texts is supplied and labelled, and the commit comparison is reported.
+            empty_sysroot = temp / 'sysroot'
+            empty_sysroot.mkdir()
+            unknown = stdlib_notice(temp / 'out-std-unknown', 'release: 0.0.0\ncommit-hash: abc\n', sysroot=str(empty_sysroot))
+            self.assertEqual('unresolved', unknown['status'])
+            self.assertIn('rust-std-0.0.0', unknown['reason'])
+            matched = stdlib_notice(temp / 'out-std', 'release: 1.99.1\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\n', sysroot=str(empty_sysroot))
+            self.assertEqual('supplied', matched['status'])
+            self.assertTrue(matched['commit_matches_tag'])
+            self.assertEqual('toolchain-version matched', matched['basis'])
+            self.assertTrue((temp / 'out-std' / 'rust-std-1.99.1' / 'COPYRIGHT').is_file())
+            other_build = stdlib_notice(temp / 'out-std-other', 'release: 1.99.1\ncommit-hash: 0000000\n', sysroot=str(empty_sysroot))
+            self.assertEqual('supplied', other_build['status'])
+            self.assertFalse(other_build['commit_matches_tag'])
+            # A sysroot that ships the inventory wins over supplied texts.
+            docs = empty_sysroot / 'share' / 'doc' / 'rust'
+            docs.mkdir(parents=True)
+            (docs / 'COPYRIGHT-library.html').write_text('<html>inventory</html>')
+            found = stdlib_notice(temp / 'out-std-found', 'release: 1.99.1\n', sysroot=str(empty_sysroot))
+            self.assertEqual('found', found['status'])
+            self.assertEqual(1, len(found['files']))
+
+    def test_output_claimed_after_the_check_is_refused_as_already_existing(self):
+        """A rival run that creates the output between the existence check and mkdir gets the designed refusal.
+
+        Two `primordial notices` runs to one output both pass the exists() check; the loser's
+        mkdir fails. It must report the same "already exists" diagnostic as a plain rerun, not
+        the host's raw error text, and must not touch the winner's directory.
+        """
+        toolchain = 'rustc 1.99.1\nhost: aarch64-apple-darwin\nrelease: 1.99.1\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\n'
+        with tempfile.TemporaryDirectory(prefix='primordial-notices-') as temp:
+            output = Path(temp) / 'bundle'
+
+            def rival_wins(root, target):
+                self.assertFalse(output.exists(), 'the existence check ran before the graph was resolved')
+                output.mkdir()
+                (output / 'THIRD-PARTY-NOTICES.md').write_text('written by the rival run\n')
+                return [], []
+
+            with patch('primordial.notices.host_target', return_value=('aarch64-apple-darwin', toolchain)), \
+                 patch('primordial.notices.resolved_graph', side_effect=rival_wins) as graph:
+                with self.assertRaises(Diagnostic) as caught:
+                    build_bundle(output)
+            self.assertEqual(1, graph.call_count)
+            self.assertEqual('E_HOST_IO', caught.exception.code)
+            self.assertEqual('Notice bundle output already exists', caught.exception.message)
+            self.assertNotIn('Errno', caught.exception.message)
+            self.assertEqual(['THIRD-PARTY-NOTICES.md'], [p.name for p in output.iterdir()], 'the rival\'s bundle must be left alone')
+            self.assertEqual('written by the rival run\n', (output / 'THIRD-PARTY-NOTICES.md').read_text())
+            # A dangling symlink at the output path is the same refusal, before any work.
+            dangling = Path(temp) / 'dangling'
+            dangling.symlink_to(Path(temp) / 'nowhere')
+            with patch('primordial.notices.host_target') as host, patch('primordial.notices.resolved_graph') as graph:
+                with self.assertRaises(Diagnostic) as caught:
+                    build_bundle(dangling)
+            self.assertEqual(('E_HOST_IO', 'Notice bundle output already exists'), (caught.exception.code, caught.exception.message))
+            self.assertFalse(host.called or graph.called)
 
     def test_license_expression_selection_keeps_and_components(self):
         self.assertEqual(['Apache-2.0'], select_terms(parse_license_expression('MIT OR Apache-2.0')))
