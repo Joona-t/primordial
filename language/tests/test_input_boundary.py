@@ -191,9 +191,17 @@ class InputBoundaryTests(unittest.TestCase):
         while node:
             node, depth = node[0], depth + 1
         self.assertEqual(depth, JSON_NESTING_LIMIT - 1)
+        # boundary_revalidation_r3 residual lows: an integer literal beyond f64 is non-finite to serde_json (E_INPUT on native),
+        # `-0` is the float -0.0 to it (E_INPUT_TYPE for an I64 on native); the reference reads both the same way now.
+        self.assertEqual(parse_inputs('{"n":-0}'), {'n': -0.0})
+        self.assertIsInstance(parse_inputs('{"n":-0}')['n'], float)
+        self.assertEqual(parse_inputs('{"n":0}'), {'n': 0})
+        self.assertIsInstance(parse_inputs('{"n":' + '9' * 20 + '}')['n'], float, 'beyond u64, serde_json parses an f64')
+        self.assertEqual(parse_inputs('{"n":' + str(2 ** 64 - 1) + ',"m":' + str(-(2 ** 63)) + '}'), {'n': 2 ** 64 - 1, 'm': -(2 ** 63)})
         for text in (self.nested(JSON_NESTING_LIMIT), self.nested(100000), '{"x":NaN}', '{"x":Infinity}', '{"x":-Infinity}', '{"x":1e999}',
                      '{"x":-1e999}', '{"x":[1e999]}', '{"x":"\\ud800"}', '{"x":"\\udfff"}', '{"\\ud800":"a"}', '{"x":["a",{"k":"\\ud800"}]}',
-                     '{"x":"a"} x', '{"x":', '', '{"x":"\\ud83d"}'):
+                     '{"x":"a"} x', '{"x":', '', '{"x":"\\ud83d"}', '{"x":' + '9' * 309 + '}', '{"x":' + '9' * 400 + '}', '{"x":-' + '9' * 4300 + '}',
+                     '{"x":' + '9' * 5000 + '}'):
             with self.assertRaises(Diagnostic, msg=text[:40]) as got:
                 parse_inputs(text)
             self.assertEqual((got.exception.code, got.exception.message), ('E_INPUT', 'Inputs must be valid JSON'), text[:40])
@@ -203,10 +211,15 @@ class InputBoundaryTests(unittest.TestCase):
         shapes = {'nan': '{"x":NaN}', 'infinity': '{"x":Infinity}', 'negative-infinity': '{"x":-Infinity}', 'exponent': '{"x":1e999}',
                   'lone-surrogate': '{"x":"\\ud800"}', 'surrogate-key': '{"\\ud800":"a"}', 'nest-1000': self.nested(1000),
                   'nest-2047': self.nested(JSON_NESTING_LIMIT - 1), 'nest-2048': self.nested(JSON_NESTING_LIMIT),
-                  'nest-100k': self.nested(100000), 'duplicate-key': '{"x":"a","x":"bb"}'}
+                  'nest-100k': self.nested(100000),
+                  'bigint-20': '{"x":' + '9' * 20 + '}', 'bigint-309': '{"x":' + '9' * 309 + '}', 'bigint-400': '{"x":' + '9' * 400 + '}',
+                  'bigint-5000': '{"x":' + '9' * 5000 + '}', 'minus-zero': '{"x":-0}',
+                  'duplicate-key': '{"x":"a","x":"bb"}'}  # last: the assertion after the loop reads its value
         expected = {'nan': 'E_INPUT', 'infinity': 'E_INPUT', 'negative-infinity': 'E_INPUT', 'exponent': 'E_INPUT', 'lone-surrogate': 'E_INPUT',
                     'surrogate-key': 'E_INPUT', 'nest-1000': 'E_INPUT_TYPE', 'nest-2047': 'E_INPUT_TYPE', 'nest-2048': 'E_INPUT',
-                    'nest-100k': 'E_INPUT', 'duplicate-key': None}
+                    'nest-100k': 'E_INPUT', 'duplicate-key': None,
+                    # boundary_revalidation_r3 lows: 309-4300 digits were E_INPUT on native and E_INPUT_TYPE on the reference.
+                    'bigint-20': 'E_INPUT_TYPE', 'bigint-309': 'E_INPUT', 'bigint-400': 'E_INPUT', 'bigint-5000': 'E_INPUT', 'minus-zero': 'E_INPUT_TYPE'}
 
         def shape(doc, code):
             diagnostic = doc.get('diagnostic') or {}
@@ -226,6 +239,34 @@ class InputBoundaryTests(unittest.TestCase):
         reference, reference_exit = self.reference('--inputs', '{"x":1e999}')
         self.assertEqual(shape(reference, reference_exit), shape(native, native_exit))
         self.assertEqual((native['diagnostic']['code'], native['diagnostic']['message']), ('E_INPUT', 'Inputs must be valid JSON'))
+
+    def test_minus_zero_for_an_i64_parameter_answers_alike_in_both_engines(self):
+        """boundary_revalidation_r3: `{"n":-0}` completed (0) on the reference and was E_INPUT_TYPE on native, the one shape where
+        the reference accepted what native refused. serde_json keeps `-0` as the float -0.0 and cannot see the literal's text
+        inside the codec, so the reference now reads it the same way; `0` and `-1` complete on both."""
+        source = self.root / 'int.prm'
+        source.write_text('module main;\ntask main(n:I64)->I64 effects[]{return n+1;}\n')
+        binary = self.root / 'int-native'
+        compile_program(load(source), binary)
+
+        def both(text):
+            native = subprocess.run([str(binary), '--json', '--inputs', text], capture_output=True, text=True, timeout=120)
+            reference = subprocess.run([sys.executable, '-m', 'primordial', 'run', str(source), '--json', '--inputs', text], cwd=LANGUAGE,
+                                       capture_output=True, text=True, timeout=300,
+                                       env={k: v for k, v in os.environ.items() if k not in ('PYTHONPATH', 'PYTHONHOME')})
+            self.assertEqual(('', ''), (native.stderr, reference.stderr))
+            shape = lambda proc: (json.loads(proc.stdout.strip().splitlines()[-1]), proc.returncode)
+            n, r = shape(native), shape(reference)
+            self.assertEqual((r[0].get('status'), (r[0].get('diagnostic') or {}).get('code'), (r[0].get('diagnostic') or {}).get('message'), r[0].get('value'), r[1]),
+                             (n[0].get('status'), (n[0].get('diagnostic') or {}).get('code'), (n[0].get('diagnostic') or {}).get('message'), n[0].get('value'), n[1]), text)
+            return n[0], n[1]
+
+        body, code = both('{"n":-0}')
+        self.assertEqual((body['status'], body['diagnostic']['code'], code), ('error', 'E_INPUT_TYPE', 1))
+        body, code = both('{"n":0}')
+        self.assertEqual((body['status'], body['value'], code), ('complete', 1, 0))
+        self.assertEqual(both('{"n":-1}')[0]['value'], 0)
+        self.assertEqual(both('{"n":' + str(2 ** 63 - 1) + '}')[0]['status'], 'error', 'I64 MAX + 1 overflows on both, one shape')
 
 
 if __name__ == '__main__':

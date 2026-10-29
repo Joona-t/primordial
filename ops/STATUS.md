@@ -209,8 +209,9 @@ after the third repair. Interpreters: Python 3.11.17 and Python 3.15.2 (`.venv`,
 | VAL-F-DOCS, VAL-X-SIMPLICITY | PASS at round-2 revalidation 2; repair round 3 still pending |
 | VAL-E-LIVE, VAL-X-EVAL | excluded, "Not tonight" |
 
-Open product defects after round 3: no medium (N5 in `native_src/src/lock.rs` closed 2026-10-29 after the commit) and nine itemised lows (boundary 2,
-durable 2, compile 1, licensing 1, tooling 3) plus the perf lane's lows left undone by repair 3 (double faults,
+Open product defects after round 3: no medium (N5 in `native_src/src/lock.rs` closed 2026-10-29 after the commit) and no itemised lows (the nine — boundary 2,
+durable 2, compile 1, licensing 1, tooling 3 — closed 2026-10-29 the same evening, `VALIDATION.md` "The nine lows closed after the
+round", not independently validated); still open: the perf lane's lows left undone by repair 3 (double faults,
 argparse's own refusals, `E_HOST_IO` OS text, text-mode format, `bytes = 2^70` message) and the carried
 owner-decision items (`diagnostic.source`, `E_HOST_IO` OS strings, partial notice bundle, process-start
 floor of about 1.1 ms from linked TLS frameworks, durable `committed_output` O(n²) shared with the reference).

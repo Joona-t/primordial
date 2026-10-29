@@ -204,7 +204,11 @@ def validate_resource_record(data, label):
     carries no NUL byte, which no file system accepts and `Path.resolve` rejects. The fields
     the bundle writer reads after the copy are checked here too: `limits` and `notes`, when
     present, are lists of strings (each limit becomes a caveat line), and
-    `ref.matches_cargo_vcs_info`, when present, is a boolean (it decides a caveat).
+    `ref.matches_cargo_vcs_info`, when present, is a boolean (it decides a caveat), and
+    `ref.tag_object`, when present, is a string. `ref` carries no other key: it is copied into
+    `third-party-notices.json` as supplied, so an unvalidated key there would be a channel for
+    arbitrary bytes into the summary (licensing_closeout_revalidation_r3 defect C: a 100000-deep
+    value under `ref.x` wrote about 2·D² bytes until the disk was full).
     """
     def malformed(what):
         return Diagnostic('E_PACKAGE_INPUT', 'Notice resource record is malformed (' + what + '): ' + label)
@@ -235,6 +239,11 @@ def validate_resource_record(data, label):
                 raise malformed(key + '[' + str(index) + '] is not a string')
     if 'matches_cargo_vcs_info' in ref and not isinstance(ref['matches_cargo_vcs_info'], bool):
         raise malformed('ref.matches_cargo_vcs_info is not a boolean')
+    if 'tag_object' in ref and not isinstance(ref['tag_object'], str):
+        raise malformed('ref.tag_object is not a string')
+    unexpected = sorted(set(ref) - {'kind', 'name', 'commit', 'matches_cargo_vcs_info', 'tag_object'})
+    if unexpected:
+        raise malformed('ref carries unexpected keys: ' + ', '.join(str(key) for key in unexpected))
 
 
 def resource_label(resource):

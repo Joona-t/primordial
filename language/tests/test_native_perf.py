@@ -625,6 +625,10 @@ class HostOptionGrammar(unittest.TestCase):
         # reference completed where a binary refused (revalidation_r2 N1); the grammar now strips the Rust set only.
         (("--fuel", "\x1f5"), "E_BUDGET", "Nonnegative integer budgets required"),
         (("--fuel", "0"), "E_BUDGET", "Positive fuel and depth1..256 required"),
+        # durable_policy_revalidation_r3 L1 (observed on 510e7db before this grammar): Python's int()/float() accepted
+        # underscores, surrounding whitespace and non-ASCII digits that the binary refused. Pinned closed here.
+        (("--depth-limit", "٥"), "E_BUDGET", "Integer budget required"),
+        (("--fuel", "7_0"), "E_BUDGET", "Nonnegative integer budgets required"),
         (("--depth-limit", "5", "--depth-limit", "6"), "E_ARGUMENT", "Duplicate option"),
         (("--json",), "E_ARGUMENT", "Duplicate option"),
         (("--inputs", "{}"), "E_ARGUMENT", "Duplicate option"),
@@ -640,6 +644,15 @@ class HostOptionGrammar(unittest.TestCase):
         (("--timeout", "1_0"), "E_BUDGET", "Positive deadline required"),
         (("--timeout", "nan"), "E_BUDGET", "Positive deadline required"),
         (("--timeout", "0"), "E_BUDGET", "Positive deadline required"),
+        # L1 spellings (see SHAPES): one answer on both engines, no store.
+        (("--timeout", " 5"), "E_BUDGET", "Positive deadline required"),
+        (("--timeout", "5 "), "E_BUDGET", "Positive deadline required"),
+        (("--timeout", "5_0"), "E_BUDGET", "Positive deadline required"),
+        (("--max-calls", "5_0"), "E_BUDGET", "Nonnegative integer budgets required"),
+        (("--max-calls", "٥"), "E_BUDGET", "Nonnegative integer budgets required"),
+        (("--max-calls", "-0"), "E_BUDGET", "Nonnegative integer budgets required"),
+        (("--max-output-bytes", "5_0"), "E_BUDGET", "Nonnegative integer budgets required"),
+        (("--max-output-bytes", "٥"), "E_BUDGET", "Nonnegative integer budgets required"),
         (("--max-calls", "1", "--max-calls", "2"), "E_ARGUMENT", "Duplicate option"),
         # Two bad budgets: both engines judge --timeout, then --max-output-bytes, then --max-calls (revalidation_r2 N2).
         (("--max-calls", "abc", "--timeout", "abc"), "E_BUDGET", "Positive deadline required"),

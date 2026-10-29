@@ -373,7 +373,9 @@ class DistributionTests(unittest.TestCase):
         `licensing_closeout_revalidation_r2`: a record nested about 1000 levels deep exhausted the
         recursive JSON decoder of CPython 3.11 (RecursionError traceback at the CLI), while the
         non-recursive decoder of 3.15 read it and refused it as not an object; both are now one
-        `E_PACKAGE_INPUT`, and the expected message is chosen by probing this interpreter's decoder.
+        `E_PACKAGE_INPUT`, and the expected message is chosen by probing this interpreter's decoder. Found by
+        `licensing_closeout_revalidation_r3` (defect C): a key under `ref` that nothing reads was copied verbatim
+        into the JSON summary, so a deep value there wrote about 2·D² bytes; `ref` now carries only its known keys.
         """
         toolchain = 'release: 1.99.1\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\n'
         with tempfile.TemporaryDirectory(prefix='primordial-notices-') as temp:
@@ -422,6 +424,9 @@ class DistributionTests(unittest.TestCase):
                      ('notes int', lambda data: data.update(notes=5), 'notes is not a list'),
                      ('notes item null', lambda data: data.update(notes=['kept', None]), 'notes[1] is not a string'),
                      ('vcs flag string', lambda data: data['ref'].update(matches_cargo_vcs_info='no'), 'ref.matches_cargo_vcs_info is not a boolean'),
+                     ('ref extra key', lambda data: data['ref'].update(x=[[[]]]), 'ref carries unexpected keys: x'),
+                     ('ref two extra keys', lambda data: data['ref'].update(zz=1, aa='deep' * 1000), 'ref carries unexpected keys: aa, zz'),
+                     ('tag_object int', lambda data: data['ref'].update(tag_object=7), 'ref.tag_object is not a string'),
                      ('not JSON', '{"schema": ', 'not valid JSON'),
                      ('not an object', '[1, 2]', 'not a JSON object'),
                      ('deep nesting', deep, deep_expected)]

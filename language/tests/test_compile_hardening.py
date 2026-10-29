@@ -171,6 +171,28 @@ class NestingBoundTests(unittest.TestCase):
             self.assertEqual(0, verdict.returncode, verdict.stdout + verdict.stderr)
             self.assertEqual('primordial-ir-1', json.loads(verdict.stdout)['format'])
 
+    def test_explicit_type_argument_beyond_the_bound_is_e_limit_not_e_parse(self):
+        """compile_hardening_revalidation_r3 (low): `id<List<...129...>>(xs)` was `E_PARSE "Expected expression"` because the
+        speculative `name<` parse swallowed the bound's Diagnostic and rewound to read `<` as a comparison. The bound's own
+        refusal now propagates with its span; 128 parses and checks, and a real comparison still parses."""
+        def generic(n):
+            deep = 'List<' * n + 'I64' + '>' * n
+            return ('module main;\nfn id<T>(x:T)->T{return x;}\ntask main(xs:' + deep + ')->I64 effects[]{let y = id<' + deep
+                    + '>(xs); return 1;}\n')
+        self.assertEqual('ok', self.outcome(generic(MAX_TYPE_NESTING)))
+        code, message, line, column = self.outcome(generic(MAX_TYPE_NESTING + 1))
+        self.assertEqual(('E_LIMIT', EXPLICIT_TYPE), (code, message))
+        self.assertTrue(line > 0 and column > 0, 'the refusal carries the type argument\'s span')
+        # The annotation at 128 is fine and only the type argument is too deep: still the bound's refusal.
+        narrow = 'List<' * MAX_TYPE_NESTING + 'I64' + '>' * MAX_TYPE_NESTING
+        wide = 'List<' * (MAX_TYPE_NESTING + 1) + 'I64' + '>' * (MAX_TYPE_NESTING + 1)
+        only_argument = ('module main;\nfn id<T>(x:T)->T{return x;}\ntask main(xs:' + narrow + ')->I64 effects[]{let y = id<' + wide
+                         + '>(xs); return 1;}\n')
+        self.assertEqual(('E_LIMIT', EXPLICIT_TYPE), self.outcome(only_argument)[:2])
+        for python in interpreters():
+            self.assertEqual(('E_LIMIT', EXPLICIT_TYPE), tuple(self.check_cli(python, generic(MAX_TYPE_NESTING + 1))['diagnostic'][k] for k in ('code', 'message')), python)
+        self.assertEqual('ok', self.outcome('module main;\ntask main(a:I64,b:I64)->Bool effects[]{let x = a < b; return x && (1 < 2);}\n'))
+
     def test_inferred_type_nesting_is_bounded_like_annotations(self):
         """D12: a type the checker infers, with no annotation anywhere near it, obeys the same 128 bound as an annotation.
 

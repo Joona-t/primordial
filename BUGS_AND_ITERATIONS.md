@@ -790,3 +790,36 @@ records corrected in place with a dated N5 section; the repair-3 receipt carries
 absent-phantom pin); `LockEntryParity.test_library_build_without_a_source_path_keeps_the_closure_statement` now expects
 the set statement. Protocol republished last (`reports/n5_lock_repair_2026-10-29/`): compute geomean **4.197x [4.144, 4.246]** (repair 3: 4.149x [4.110, 4.193]; the intervals overlap and the only runtime change is one sha256 of each module's embedded source per `--lock` process start), kernel 26.12x [25.69, 26.54], durable 2.258x [2.223, 2.288]; 30/30 valid, 0 failed, 818 samples; identity agrees across the checkout and two fresh roots with fresh targets, runtime sources `8a6d503e…`; 17:04–17:12 local on 2026-10-29, load 2.95 → 3.13; `benchmarks/report.*` byte-identical to `reports/n5_lock_repair_2026-10-29/protocol-run/`; no `native_src`, backend, grammar or harness file newer than the publish. Full suite: 385 tests on Python 3.11.17 (255 s) and 3.15.2 (263 s), 384 passed, 1 skipped (`test_provider_live`), 0 failures on both; the three new tests are `LockModuleStatements`; logs `reports/n5_lock_repair_2026-10-29/suite-py3.11.17.log`, `suite-py3.15.2.log`.
 Not independently validated. Ledger: Mac mini unreachable, rows queued in `~/.claude/data/ledger-pending.jsonl`.
+
+## 2026-10-29: FIX — The nine itemised lows of round 3 (Claude)
+
+Closed solo, after N5, each in its lane's test file; not independently validated; no `native_src` change, so the
+published benchmark identities stay current. Detail per item in `language/VALIDATION.md` "The nine lows closed after
+the round".
+
+- **Boundary, 309–4300-digit integer and `-0`** (`boundary_revalidation_r3`): the reference's `parse_inputs` read a
+  JSON integer literal with Python's `int` while the native codec reads it as serde_json does (an integer beyond u64
+  is an f64, beyond f64 non-finite, `-0` the float -0.0). Root cause: the reference's promise "the typed check only
+  ever sees values both engines parse alike" was implemented for floats, constants, nesting and surrogates but not
+  for integer literals. Fix: `parse_int=_integer_like_native` in `capabilities.py`. The reference moved because the
+  native codec cannot see the literal's text and folding `-0.0` there would also accept `-0.0`. Both shapes now one
+  code on both engines (`test_input_boundary`, 5 new shapes + the I64 `-0` case).
+- **Durable H1**: documented in `design/lockfile.md` (the read-only existence check cannot roll a hot journal back;
+  that is the lockless policy; `--lock` once recovers). No engine changed; both agree.
+- **Durable L1**: already closed by `host_options.py` (perf repair 3); verified with the validator's 16 spellings on
+  both engines and pinned in `HostOptionGrammar`.
+- **Compile, 129-deep explicit type argument** (`compile_hardening_revalidation_r3`): the speculative `name<` parse
+  caught every Diagnostic and rewound, so the type bound's `E_LIMIT` became `E_PARSE "Expected expression"`.
+  Fix: `E_LIMIT` propagates (`parser.py`); comparisons still parse. Pinned on every interpreter.
+- **Licensing defect C** (`licensing_closeout_revalidation_r3`): `ref` was copied verbatim into the JSON summary with
+  only its three label keys validated, so an unvalidated key under it carried arbitrary bytes (a 100000-deep value
+  wrote 16 GiB until the disk was full). Fix: `ref` may carry only `kind`, `name`, `commit`,
+  `matches_cargo_vcs_info`, `tag_object` (the keys the shipped records use); others are `E_PACKAGE_INPUT`.
+- **Trace B3** (`tooling_hardening_revalidation_r3`): `trace_legacy` indexed the declared steps by receipt count;
+  more receipts than steps was an IndexError traceback with `--source`. Fix: a matched program bounds the count and
+  the highest step; `E_JOURNAL "Malformed step receipts: …"` (O11 folds in).
+- **Trace B4**: `describe_artifact` took `len()` of a NULL body (reachable past NOT NULL by a schema rewrite),
+  a TypeError traceback. Fix: the `not-text` verdict with 0 bytes.
+- **Trace O3**: `passphrase` added to `COMPOUND_WORDS`; the five split spellings are hidden by default.
+
+Full suite: 390 tests on Python 3.11.17 (264 s) and 3.15.2 (277 s), 389 passed, 1 skipped (`test_provider_live`), 0 failures on both; the five new tests are in `test_input_boundary`, `test_compile_hardening`, `test_trace` (3); logs `reports/lows_repair_2026-10-29/suite-py3.11.17.log`, `suite-py3.15.2.log`. Ledger: Mac mini unreachable, rows queued in `~/.claude/data/ledger-pending.jsonl`.

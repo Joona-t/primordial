@@ -207,12 +207,15 @@ Next, in order:
       `benchmarks/run.py --fresh-root-targets --publish benchmarks` last. Done 2026-10-29 by the integrator after
       the round-3 commit (`VALIDATION.md` "N5 closed after the round"; republished last, compute geomean **4.197x [4.144, 4.246]** (repair 3: 4.149x [4.110, 4.193]; the intervals overlap and the only runtime change is one sha256 of each module's embedded source per `--lock` process start), kernel 26.12x [25.69, 26.54], durable 2.258x [2.223, 2.288]; 30/30 valid, 0 failed, 818 samples; identity agrees across the checkout and two fresh roots with fresh targets, runtime sources `8a6d503e…`; 17:04–17:12 local on 2026-10-29, load 2.95 → 3.13; `benchmarks/report.*` byte-identical to `reports/n5_lock_repair_2026-10-29/protocol-run/`; no `native_src`, backend, grammar or harness file newer than the publish). Not
       independently validated.
-- [ ] The low parity, trace and licensing items from the final revalidations: 309–4300-digit integer and `-0`
+- [x] The low parity, trace and licensing items from the final revalidations: 309–4300-digit integer and `-0`
       host-JSON parity (`capabilities.py` / `codec.rs`); durable H1 (hot journal vs lockless resume) and L1
       (numeric spellings; check whether `host_options.py` already closes it); 129-deep type argument `E_PARSE`
       vs `E_LIMIT` (`parser.py`); licensing C (extra keys under `ref`); trace B3 (`trace.py:624`), B4
-      (`trace.py:308`), O3 (`passphrase` in `COMPOUND_WORDS`); perf-lane lows (double faults, `E_HOST_IO` text,
-      text-mode format, `bytes = 2^70` message).
+      (`trace.py:308`), O3 (`passphrase` in `COMPOUND_WORDS`). Done 2026-10-29 (nine lows; `VALIDATION.md` "The
+      nine lows closed after the round"; the reference moved for the two parity lows, H1 documented, L1 was
+      already closed by `host_options.py` and is now pinned). Not independently validated.
+- [ ] Perf-lane lows (double faults, argparse's own refusals, `E_HOST_IO` text, text-mode format, `bytes = 2^70`
+      message): owner decision on the argparse surfaces first.
 - [ ] Repair round 3 for docs (eight lows in `validation/docs_revalidation_r2`) and simplicity (P1 formatter
       trailing space, P2 `lock.rs` bytes bound), then a fresh-context first-use rerun. Still pending from round 2.
 - [ ] Owner decision inputs the lanes collected: cross-engine envelope differences (`diagnostic.source`,

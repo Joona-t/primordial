@@ -95,12 +95,32 @@ def _holds_lone_surrogate(value):
     return False
 
 
+def _integer_like_native(literal):
+    """serde_json's reading of a JSON integer literal, so the typed check sees what the native codec sees.
+
+    `-0` is the float -0.0 (serde_json keeps the sign); a literal outside i64..u64 is an f64; one
+    beyond f64's range is non-finite and refused as E_INPUT like `1e999`. Python's own `int` kept
+    `-0` as 0 and a 400-digit literal exact, so the engines named these two shapes differently
+    (boundary_revalidation_r3). Primordial has no float type, so a float here is always E_INPUT_TYPE.
+    """
+    if literal == '-0':
+        return -0.0
+    value = int(literal)
+    if -(1 << 63) <= value <= (1 << 64) - 1:
+        return value
+    as_float = float(literal)
+    if as_float in (float('inf'), float('-inf')):
+        raise ValueError('Nonfinite number')
+    return as_float
+
+
 def parse_inputs(text):
     """Parse host JSON inputs with the native codec's strictness.
 
     E_INPUT "Inputs must be valid JSON" for malformed text, trailing data, more than
-    JSON_NESTING_LIMIT open containers, a non-finite number or a lone surrogate, so the
-    typed check (E_INPUT_TYPE) only ever sees values both engines parse alike.
+    JSON_NESTING_LIMIT open containers, a non-finite number (including an integer literal beyond
+    f64) or a lone surrogate, so the typed check (E_INPUT_TYPE) only ever sees values both engines
+    parse alike; integer literals are read as serde_json reads them (`_integer_like_native`).
     """
     if _nesting_exceeds(text, JSON_NESTING_LIMIT):
         raise Diagnostic("E_INPUT", "Inputs must be valid JSON")
@@ -108,7 +128,7 @@ def parse_inputs(text):
         # CPython 3.11's decoder spends one host frame per container; the shared bound,
         # not the interpreter's default recursion limit, decides what is accepted.
         with host_stack(JSON_NESTING_LIMIT + 64):
-            value = json.loads(text, parse_float=_finite_float, parse_constant=_nonfinite)
+            value = json.loads(text, parse_float=_finite_float, parse_constant=_nonfinite, parse_int=_integer_like_native)
     except (ValueError, RecursionError) as exc:
         raise Diagnostic("E_INPUT", "Inputs must be valid JSON") from exc
     if (_SURROGATE_ESCAPE.search(text) or _SURROGATE.search(text)) and _holds_lone_surrogate(value):

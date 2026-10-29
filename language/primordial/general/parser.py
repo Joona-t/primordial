@@ -223,6 +223,9 @@ class Parser:
                 except Exception as exc:
                     from ..frontend import Diagnostic
                     if not isinstance(exc,Diagnostic):raise
+                    # A type-argument list deeper than the bound is the bound's refusal, not a comparison that failed to
+                    # parse as type arguments: no `<`-chain of 129 nested type names is an expression (compile_hardening_revalidation_r3).
+                    if exc.code=='E_LIMIT':raise
                     self.i=saved;self.tokens=saved_tokens;self.type_depth=saved_type_depth;tas=();del self.layout[saved_layout:]
             if self.accept('('):
                 args=[]

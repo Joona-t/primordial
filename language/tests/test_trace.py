@@ -37,6 +37,12 @@ DERIVE_SOURCE = ('module main; task main(x: Text) -> Text effects [store.write,s
 ENVELOPE = 'sum-1\nsum\n3,-1,7'
 
 
+def check_source_steps(path):
+    """The declared steps of a v0.1 workflow source, as trace_legacy sees them."""
+    from primordial.frontend import check
+    return check(Path(path).read_text(encoding='utf-8')).steps
+
+
 class ReceiptFixture(OfflineProvider):
     """Local fixture adapter: no provider, no network. Its receipt carries argv/env-like fields on purpose."""
     identity = 'trace-test-fixture-v1'
@@ -680,6 +686,80 @@ class TraceTests(unittest.TestCase):
                             self.assertIn('E_JOURNAL', process.stderr)
                             self.assertIn(message, process.stderr)
         self.assert_unchanged()
+
+    def test_more_step_receipts_than_declared_steps_is_e_journal_with_source(self):
+        """tooling_hardening_revalidation_r3 B3: a legacy run holding more step receipts than the matched program declares (or a
+        receipt whose step is beyond them, O11) indexed the declared steps by count and was an IndexError traceback with
+        `--source`. It is a malformed journal now, in both views; without `--source` nothing bounds the count and it traces."""
+        declared = len(check_source_steps(LEGACY_SOURCE))
+        with tempfile.TemporaryDirectory(prefix='primordial-trace-steps-') as scratch:
+            for name, rows in (('count', [(n, '{"data":null,"type":"Unit"}') for n in range(4, declared + 1)]),
+                               ('beyond', [(declared + 5, '{"data":null,"type":"Unit"}')]),
+                               ('i64-max', [(2 ** 63 - 1, '{"data":null,"type":"Unit"}')])):
+                with self.subTest(shape=name):
+                    copy = Path(scratch) / f'steps-{name}.sqlite'
+                    shutil.copyfile(self.legacy, copy)
+                    db = sqlite3.connect(str(copy))
+                    for step, result in rows:
+                        db.execute("INSERT INTO steps VALUES ('remembrance', ?, ?)", (step, result))
+                    db.commit()
+                    db.close()
+                    for view in (('--json',), ()):
+                        process = self.cli_process('trace', '--store', str(copy), '--run-id', 'remembrance', '--source', str(LEGACY_SOURCE), *view)
+                        self.assertEqual(1, process.returncode, process.stdout + process.stderr)
+                        self.assertNotIn('Traceback', process.stderr)
+                        if view:
+                            diagnostic = json.loads(process.stdout)['diagnostic']
+                            self.assertEqual('E_JOURNAL', diagnostic['code'])
+                            self.assertTrue(diagnostic['message'].startswith('Malformed step receipts: '), diagnostic['message'])
+                            self.assertIn('for ' + str(declared) + ' declared step(s)', diagnostic['message'])
+                        else:
+                            self.assertIn('E_JOURNAL', process.stderr)
+                    traced = self.cli_json('trace', '--store', str(copy), '--run-id', 'remembrance')
+                    self.assertIn(traced['status'], ('paused', 'undetermined', 'complete'), 'without --source the count is unbounded and the run traces')
+
+    def test_null_artifact_body_is_a_not_text_verdict(self):
+        """tooling_hardening_revalidation_r3 B4: `artifacts.body` is NOT NULL in both schemas, so a NULL is reachable only by a
+        schema rewrite; it was `len(None)`, a TypeError traceback in every view. It is the same verdict the BLOB case gives."""
+        from primordial.trace import describe_artifact
+        db = sqlite3.connect(':memory:')
+        db.row_factory = sqlite3.Row
+        db.execute('CREATE TABLE artifacts (id TEXT PRIMARY KEY, body TEXT)')
+        db.execute("INSERT INTO artifacts VALUES ('sha256:null', NULL)")
+        db.execute("INSERT INTO artifacts VALUES ('sha256:blob', X'0001')")
+        self.assertEqual(describe_artifact(db, 'sha256:null', False), {'id': 'sha256:null', 'integrity': 'not-text', 'bytes': 0})
+        self.assertEqual(describe_artifact(db, 'sha256:blob', False), {'id': 'sha256:blob', 'integrity': 'not-text', 'bytes': 2})
+        self.assertEqual(describe_artifact(db, 'sha256:none', False), {'id': 'sha256:none', 'integrity': 'missing'})
+        # Through the real CLI on the legacy fixture: the constraint rewritten away, the body NULLed, both views answer.
+        with tempfile.TemporaryDirectory(prefix='primordial-trace-null-') as scratch:
+            copy = Path(scratch) / 'null-body.sqlite'
+            shutil.copyfile(self.legacy, copy)
+            db = sqlite3.connect(str(copy), isolation_level=None)
+            db.execute('PRAGMA writable_schema=ON')
+            db.execute("UPDATE sqlite_master SET sql=replace(sql, 'NOT NULL', '') WHERE type='table' AND name='artifacts'")
+            db.execute('PRAGMA writable_schema=OFF')
+            db.close()
+            db = sqlite3.connect(str(copy))
+            self.assertGreaterEqual(db.execute('UPDATE artifacts SET body=NULL').rowcount, 1)
+            db.commit()
+            db.close()
+            for view in (('--json',), ()):
+                process = self.cli_process('trace', '--store', str(copy), '--run-id', 'remembrance', *view)
+                self.assertNotIn('Traceback', process.stderr, process.stderr[-500:])
+                self.assertEqual(0, process.returncode, process.stdout[-300:] + process.stderr[-300:])
+            traced = json.loads(self.cli_process('trace', '--store', str(copy), '--run-id', 'remembrance', '--json').stdout)
+            verdicts = {a['integrity'] for a in traced['artifacts']}
+            self.assertEqual({'not-text'}, verdicts, traced['artifacts'])
+
+    def test_split_passphrase_spellings_are_redacted_by_default(self):
+        """tooling_hardening_revalidation_r1/r3 O3: `pass_phrase`, `pass-phrase`, `passPhrase`, `PassPhrase` and `pass phrase` all
+        normalise to `pass_phrase`, whose parts are in no list; `passphrase` is now in COMPOUND_WORDS, the list that exists
+        for exactly this (apikey, accesstoken, ...)."""
+        from primordial.trace import sensitive_key
+        for spelling in ('passphrase', 'Passphrase', 'pass_phrase', 'pass-phrase', 'passPhrase', 'PassPhrase', 'pass phrase', 'PASS_PHRASE', 'x_passphrase'):
+            self.assertTrue(sensitive_key(spelling), spelling)
+        for spelling in ('phrase', 'pass', 'passage', 'idempotency_key'):
+            self.assertFalse(sensitive_key(spelling), spelling)
 
     def test_blob_text_columns_are_e_journal_not_tracebacks(self):
         """SQLite's TEXT affinity keeps a BLOB in any column, NOT NULL included, so the T1 check over the nullable key

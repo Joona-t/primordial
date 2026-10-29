@@ -51,7 +51,7 @@ REDACTED_PARTS = {'env', 'environ', 'argv', 'cwd', 'home', 'path', 'token', 'sec
                   'authentication', 'oauth', 'bearer', 'apikey', 'key', 'keys', 'signature', 'passphrase', 'jwt',
                   'assertion', 'otp'}
 COMPOUND_WORDS = ('apikey', 'accesstoken', 'authtoken', 'sessiontoken', 'securitytoken', 'idtoken', 'refreshtoken',
-                  'secretkey', 'privatekey', 'subscriptionkey', 'clientsecret', 'setcookie')
+                  'secretkey', 'privatekey', 'subscriptionkey', 'clientsecret', 'setcookie', 'passphrase')
 VISIBLE_KEYS = {'idempotency_key'}
 URL_ANY = re.compile(r'[A-Za-z][A-Za-z0-9+.\-]*://[^\s"\'<>]+')
 WAL_FORMAT = 2  # header bytes 18/19 (write/read version) are 2 for a WAL-mode database file
@@ -304,8 +304,9 @@ def describe_artifact(db, ref, show):
         item.update(integrity='missing')
         return item
     if not isinstance(row['body'], str):
-        # A BLOB in the NOT NULL TEXT column: not a journal row of this run, so a verdict rather than E_JOURNAL.
-        item.update(integrity='not-text', bytes=len(row['body']))
+        # A BLOB in the NOT NULL TEXT column, or a NULL written past the constraint by a schema rewrite
+        # (tooling_hardening_revalidation_r3 B4): not a journal row of this run, so a verdict rather than E_JOURNAL.
+        item.update(integrity='not-text', bytes=0 if row['body'] is None else len(row['body']))
         return item
     try:
         body = json.loads(row['body'])
@@ -581,6 +582,11 @@ def trace_legacy(db, run_id, *, show_bodies, source):
                                'source_hash': program.source_hash, 'run_source_hash': run['source_hash']}
                 program = None
     lines = text.split('\n') if program is not None else []
+    if program is not None and steps and (len(steps) > len(program.steps) or max(step['step'] for step in steps) >= len(program.steps)):
+        # The per-row rule bounds a step below at 0; the matched program bounds it above and bounds the count
+        # (tooling_hardening_revalidation_r3 B3, O11): a receipt the program cannot place is a malformed journal.
+        raise Diagnostic('E_JOURNAL', 'Malformed step receipts: ' + str(len(steps)) + ' receipt(s) with steps up to '
+                         + str(max(step['step'] for step in steps)) + ' for ' + str(len(program.steps)) + ' declared step(s)')
 
     def site(index):
         declared = program.steps[index]

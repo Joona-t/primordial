@@ -316,3 +316,18 @@ that point, rather than the closure-hash words.
 Tests: `tests/test_native_perf.LockModuleStatements` (own lock completes with the same value; eight tampered
 shapes equal on both engines: wrong `sha256` on a dependency and on the entry, `bytes` 0 and 1048576,
 `data` dropped, `util` dropped, phantom present, sha-then-path order; the absent-phantom difference pinned).
+
+## 2026-10-29 — H1: a hot rollback journal and the lockless resume (documented, not changed)
+
+`durable_policy_revalidation_r3` H1: a `-journal` with the rollback-journal magic beside a rollback-mode
+store (what a writer killed after the journal sync leaves) makes a lockless resume and `runtime-inspect`
+answer `E_HOST_IO "attempt to write a readonly database"` on both engines, because the lock policy's
+existence check (`general_runtime.run_exists`, `durable.rs::run_exists`) opens the store read-only and
+SQLite cannot roll a hot journal back through a read-only connection. This is the policy working as
+designed, not an exception to it: a lockless invocation must create and change nothing, and rolling the
+journal back is a write. The recovery is the documented one for a new identity: run once with `--lock`
+and the verified lockfile; the read-write open rolls the journal back and removes it, the original
+identity and artifact are kept (main-file bytes unchanged throughout), and lockless resumes work again.
+A snapshot of an uncommitted transaction (journal header not finalised) is not hot and resumes lockless.
+Both engines agree on every step, so no engine changed; the sentence "resuming an existing identity needs
+no lock" above is to be read with this one exception, which the SQLite message names but does not explain.
