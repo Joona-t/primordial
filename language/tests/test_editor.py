@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Editor contracts through real CLI and framed stdio subprocesses."""
 import io
 import json
@@ -49,10 +50,110 @@ def session(messages, root, suffix=b''):
 class FormatterTests(unittest.TestCase):
     def test_exact_fixture_idempotence_and_evaluation(self):
         source = '# heading\nmodule main;task main()->I64 effects[]{let x=1;# keep\nreturn x+2;}'
-        expected = '# heading\nmodule main;\ntask main() -> I64 effects [] {\n    let x = 1;\n    # keep\n    return x + 2;\n}\n'
+        expected = '# heading\nmodule main;\n\ntask main() -> I64 effects [] {\n  let x = 1;\n  # keep\n  return x + 2;\n}\n'
         self.assertEqual(format_source(source), expected)
         self.assertEqual(format_source(expected), expected)
         self.assertEqual(evaluate(check_source(source)), evaluate(check_source(expected)))
+
+    def test_canonical_layout_is_the_documented_one(self):
+        """SPEC-v1 "Syntax and concept inventory" and design/editor.md: two-space indentation, multi-line blocks, one match
+        arm per line, one-line declarations and record literals, tight generics/calls/indexing/unary operators, spaced
+        binary operators, one blank line between top-level declarations (simplicity_r1 F7)."""
+        source = ('module main;# top\nrecord Pair<T>{a:T,b:T}\nunion Shape{Dot,Box(I64,I64)}\n'
+                  'fn pick<T>(p:Pair<T>,first:Bool)->T{return if first{return p.a;}else{return p.b;};}\n'
+                  '# about main\ntask main(xs:List<I64>,s:Shape)->I64 effects[]{let p:Pair<I64> =Pair<I64>{a:-1,b:2*-3};'
+                  'let n:I64=match xs{[]=>0,[h,..t]=>h-list_len<I64>(t)};'
+                  'return match s{Dot()=>{let k:I64=pick<I64>(p,!false);return k+n;},Box(w,h)=>(w+h)*xs[0]-n};}')
+        expected = ('module main;\n'
+                    '\n'
+                    '# top\n'
+                    'record Pair<T> { a: T, b: T }\n'
+                    '\n'
+                    'union Shape { Dot, Box(I64, I64) }\n'
+                    '\n'
+                    'fn pick<T>(p: Pair<T>, first: Bool) -> T {\n'
+                    '  return if first {\n'
+                    '    return p.a;\n'
+                    '  } else {\n'
+                    '    return p.b;\n'
+                    '  };\n'
+                    '}\n'
+                    '\n'
+                    '# about main\n'
+                    'task main(xs: List<I64>, s: Shape) -> I64 effects [] {\n'
+                    '  let p: Pair<I64> = Pair<I64> { a: -1, b: 2 * -3 };\n'
+                    '  let n: I64 = match xs {\n'
+                    '    [] => 0,\n'
+                    '    [h, ..t] => h - list_len<I64>(t)\n'
+                    '  };\n'
+                    '  return match s {\n'
+                    '    Dot() => {\n'
+                    '      let k: I64 = pick<I64>(p, !false);\n'
+                    '      return k + n;\n'
+                    '    },\n'
+                    '    Box(w, h) => (w + h) * xs[0] - n\n'
+                    '  };\n'
+                    '}\n')
+        self.assertEqual(expected, format_source(source))
+        self.assertEqual(expected, format_source(expected), 'canonical form is a fixed point')
+        inputs = {'xs': [4, 5], 's': {'$type': 'main::Shape', 'tag': 'Box', 'values': [1, 2]}}
+        self.assertEqual(evaluate(check_source(source), inputs=inputs), evaluate(check_source(expected), inputs=inputs))
+        # `a < b` is a comparison and `f<T>` a generic bracket; the parser, not a heuristic, tells them apart.
+        self.assertEqual('module main;\n\ntask main(a: I64, b: I64) -> Bool effects [] {\n  return a < b && b > a;\n}\n',
+                         format_source('module main;task main(a:I64,b:I64)->Bool effects[]{return a<b&&b>a;}'))
+        # The one spelling kept as written (SPEC-v1): a generic close glued to `=` is the single token `>=`, and the
+        # formatter never splits or merges tokens, so `List<I64>= []` stays while `List<I64> = []` is the canonical form.
+        glued = 'module main;\n\ntask main() -> I64 effects [] {\n  let x: List<I64>= [];\n  return list_len<I64>(x);\n}\n'
+        self.assertEqual(glued, format_source('module main;task main()->I64 effects[]{let x:List<I64>=[];return list_len<I64>(x);}'))
+        self.assertEqual(glued.replace('>= [', '> = ['), format_source(glued.replace('>= [', '> = [')))
+        # A bracket after a unary operator or another opening bracket is tight too: `-(x + 1)`, `!(b)`, `[[1], [2]]`,
+        # `f([1])`, `((x))` (simplicity_revalidation_r1 N1/N2 rendered `- (x + 1)` and `[ [1], [2]]`).
+        tight = ('module main;\n\ntask main(x: I64, b: Bool) -> I64 effects [] {\n'
+                 '  let xs: List<List<I64>> = [[1], [2, 3]];\n'
+                 '  let ys: List<List<List<I64>>> = [[[1]]];\n'
+                 '  let n: I64 = -(x + 1) + list_len<I64>([x]) * ((x));\n'
+                 '  return if !(b && true) {\n    return n;\n  } else {\n    return list_len<List<List<I64>>>(ys) - -xs[1][0];\n  };\n}\n')
+        spaced = tight.replace('-(', '- (').replace('!(', '! (').replace('[[', '[ [ ').replace('([', '( [').replace('((', '( (')
+        self.assertNotEqual(tight, spaced)
+        self.assertEqual(tight, format_source(tight), 'tight brackets are a fixed point')
+        self.assertEqual(tight, format_source(spaced))
+        for inputs in ({'x': 4, 'b': True}, {'x': 4, 'b': False}):
+            self.assertEqual(evaluate(check_source(spaced), inputs=inputs), evaluate(check_source(tight), inputs=inputs))
+
+    def test_shipped_sources_and_documented_examples_are_canonical(self):
+        """Every shipped .prm, the SPEC-v1 syntax inventory and the README durable program pass `fmt --check` (simplicity_r1 F7)."""
+        language = ROOT / 'language'
+        shipped = [(language / 'examples' / 'general' / 'collections.prm', None), (language / 'examples' / 'remembrance.prm', None)]
+        shipped += [(path, language / 'apps') for path in sorted((language / 'apps').glob('*.prm'))]
+        self.assertEqual(4, len(shipped) - 2, 'the four application modules are covered')
+        for path, root in shipped:
+            with self.subTest(file=path.relative_to(ROOT).as_posix()):
+                args = [sys.executable, '-m', 'primordial', 'fmt', str(path), '--check', '--json'] + (['--root', str(root)] if root else [])
+                process = subprocess.run(args, env=ENV, text=True, capture_output=True, timeout=60)
+                self.assertEqual(0, process.returncode, process.stdout + process.stderr)
+                self.assertFalse(json.loads(process.stdout)['changed'])
+
+        def fenced_blocks(text):
+            blocks, inside, current = [], False, []
+            for line in text.splitlines():
+                if line.startswith('```'):
+                    if inside:
+                        blocks.append('\n'.join(current) + '\n')
+                        current = []
+                    inside = not inside
+                elif inside:
+                    current.append(line)
+            return blocks
+        spec_example = fenced_blocks((language / 'SPEC-v1.md').read_text(encoding='utf-8'))[0]
+        self.assertTrue(spec_example.startswith('module example;'), spec_example)
+        readme = (language / 'README.md').read_text(encoding='utf-8')
+        notes = next(block for block in fenced_blocks(readme[readme.index('`notes.prm`:'):]) if block.startswith('module notes;'))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'utilities.prm').write_text('module utilities;\n\nfn one() -> I64 {\n  return 1;\n}\n')
+            (root / 'example.prm').write_text(spec_example)
+            self.assertEqual(spec_example, format_source(spec_example, root / 'example.prm', root), 'SPEC-v1 syntax inventory is canonical')
+            self.assertEqual(notes, format_source(notes), 'README notes.prm is canonical')
 
     def test_general_semantic_corpus(self):
         expressions = [('1 + 2*3', 'I64'), ('-7 / -3', 'I64'),
@@ -131,6 +232,19 @@ class DiagnosticTests(unittest.TestCase):
             self.assertIn(required, raised, required + ' is expected to be raised by the implementation')
         unregistered = {code: where for code, where in raised.items() if code not in codes}
         self.assertEqual({}, unregistered, 'raised but unregistered diagnostic codes')
+        # The native checker and runtime forward their own codes verbatim (native_backend.run_checker, cli.rs);
+        # every "E_…" string literal in the Rust sources must be registered too (validation/native_continuation_r1 F2).
+        rust_pattern = re.compile(r'"(E_[A-Z0-9_]+)"')
+        emitted = {}
+        for path in sorted((ROOT / 'language' / 'primordial' / 'native_src' / 'src').rglob('*.rs')):
+            for code in rust_pattern.findall(path.read_text(encoding='utf-8')):
+                emitted.setdefault(code, path.relative_to(ROOT).as_posix())
+        for required in ('E_IR_SCHEMA', 'E_IR_VERSION', 'E_IR_HASH', 'E_IR_MODULE', 'E_IR_SCOPE', 'E_IR_TYPE', 'E_IR_CALL',
+                         'E_IR_EFFECT', 'E_IR_FIELDS', 'E_IR_MATCH', 'E_IR_EXHAUSTIVE', 'E_IR_EXTERN', 'E_IR_SPAN',
+                         'E_IR_VALUE', 'E_IR_LIMIT', 'E_IR_OPCODE', 'E_NATIVE_PANIC'):
+            self.assertIn(required, emitted, required + ' is expected to be emitted by the Rust sources')
+        unregistered_rust = {code: where for code, where in emitted.items() if code not in codes}
+        self.assertEqual({}, unregistered_rust, 'Rust-emitted but unregistered diagnostic codes')
 
     def test_cli_codes_spans_and_runtime(self):
         fixtures = [('"🌋" + 1', 'E_TYPE'), ('missing', 'E_UNBOUND'), ('1 / 0', 'E_DIV_ZERO'), ('9223372036854775807 + 1', 'E_OVERFLOW')]

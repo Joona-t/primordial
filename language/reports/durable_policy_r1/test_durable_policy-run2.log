@@ -1,0 +1,61 @@
+test_alien_declaration_refused_by_reference_and_native_before_mutation (language.tests.test_durable_policy.DurablePolicyTests.test_alien_declaration_refused_by_reference_and_native_before_mutation) ... ok
+test_legacy_engine_refuses_alien_declaration_before_mutation (language.tests.test_durable_policy.DurablePolicyTests.test_legacy_engine_refuses_alien_declaration_before_mutation) ... ok
+test_native_binary_does_not_enforce_the_lock_policy (language.tests.test_durable_policy.DurablePolicyTests.test_native_binary_does_not_enforce_the_lock_policy)
+Documented limit (design/lockfile.md): a compiled binary runs its embedded closure and mints identities freely. ... ok
+test_new_identity_requires_verified_lock_and_resume_does_not (language.tests.test_durable_policy.DurablePolicyTests.test_new_identity_requires_verified_lock_and_resume_does_not) ... ok
+test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine)
+native_revalidation_r1 O1: argument validation completes before the store is opened. ... 
+  test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (engine='native', expected='E_BUDGET', extra=('--fuel', '0'))
+native_revalidation_r1 O1: argument validation completes before the store is opened. ... FAIL
+  test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (engine='native', expected='E_BUDGET', extra=('--depth-limit', '0'))
+native_revalidation_r1 O1: argument validation completes before the store is opened. ... FAIL
+  test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (engine='native', expected='E_BUDGET', extra=('--depth-limit', '257'))
+native_revalidation_r1 O1: argument validation completes before the store is opened. ... FAIL
+  test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (existing=True, engine='native', expected='E_BUDGET', extra=('--fuel', '0'))
+native_revalidation_r1 O1: argument validation completes before the store is opened. ... FAIL
+
+======================================================================
+FAIL: test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (engine='native', expected='E_BUDGET', extra=('--fuel', '0'))
+native_revalidation_r1 O1: argument validation completes before the store is opened.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 247, in test_rejected_arguments_leave_no_store_on_either_engine
+    self.assertFalse(fresh.exists(), 'a rejected run must not create the store')
+AssertionError: True is not false : a rejected run must not create the store
+
+======================================================================
+FAIL: test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (engine='native', expected='E_BUDGET', extra=('--depth-limit', '0'))
+native_revalidation_r1 O1: argument validation completes before the store is opened.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 247, in test_rejected_arguments_leave_no_store_on_either_engine
+    self.assertFalse(fresh.exists(), 'a rejected run must not create the store')
+AssertionError: True is not false : a rejected run must not create the store
+
+======================================================================
+FAIL: test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (engine='native', expected='E_BUDGET', extra=('--depth-limit', '257'))
+native_revalidation_r1 O1: argument validation completes before the store is opened.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 247, in test_rejected_arguments_leave_no_store_on_either_engine
+    self.assertFalse(fresh.exists(), 'a rejected run must not create the store')
+AssertionError: True is not false : a rejected run must not create the store
+
+======================================================================
+FAIL: test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (existing=True, engine='native', expected='E_BUDGET', extra=('--fuel', '0'))
+native_revalidation_r1 O1: argument validation completes before the store is opened.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 260, in test_rejected_arguments_leave_no_store_on_either_engine
+    self.assert_untouched(before)
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 107, in assert_untouched
+    self.assertEqual(before, sha(path), 'rejection must not change the store bytes')
+AssertionError: '8257f84528a3b02eed4bdf88acdf05a02b74a0efbd3cd52e24c8ae1420e17fbb' != '78349f930c36312dbf0281decad15d1372c6ee3555141ebe404bbd29b1fbea58'
+- 8257f84528a3b02eed4bdf88acdf05a02b74a0efbd3cd52e24c8ae1420e17fbb
++ 78349f930c36312dbf0281decad15d1372c6ee3555141ebe404bbd29b1fbea58
+ : rejection must not change the store bytes
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.449s
+
+FAILED (failures=4)

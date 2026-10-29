@@ -1,0 +1,43 @@
+B1 g_events.op BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed general receipt: op is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+B1 g_events.op BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed general receipt: op is not text"}
+B1 g_events.input_hash BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed general receipt: input_hash is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+B1 g_events.input_hash BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed general receipt: input_hash is not text"}
+B1 g_outbox.text BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed outbox entry: text is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+B1 g_outbox.text BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed outbox entry: text is not text"}
+B1 g_children.source BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed child: source is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+B1 g_children.source BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed child: source is not text"}
+B1 g_children.state BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed child: state is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+B1 g_children.state BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed child: state is not text"}
+B1 g_children.id BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed child: id is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+B1 g_children.id BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed child: id is not text"}
+sibling g_children.id NULL | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed child: id is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+sibling g_children.id NULL | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed child: id is not text"}
+sibling artifacts.body BLOB (general, referenced by outbox) | json -> {"exit": 0, "code": null, "message": null, "status": "complete", "traceback": false, "stderr_tail": ""}
+sibling artifacts.body BLOB (general, referenced by outbox) | text -> {"exit": 0, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": ""}
+sibling g_events.result BLOB holding valid JSON | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed general receipt: result is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+sibling g_events.result BLOB holding valid JSON | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed general receipt: result is not text"}
+sibling legacy outbox.text BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed outbox entry: text is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+sibling legacy outbox.text BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed outbox entry: text is not text"}
+sibling legacy runs.adapter BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed run: adapter is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+sibling legacy runs.adapter BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed run: adapter is not text"}
+sibling legacy runs.version BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed run: version is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+sibling legacy runs.version BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed run: version is not text"}
+sibling legacy artifacts.body BLOB | json -> {"exit": 0, "code": null, "message": null, "status": "paused", "traceback": false, "stderr_tail": ""}
+sibling legacy artifacts.body BLOB | text -> {"exit": 0, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": ""}
+control g_events.address BLOB | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed general receipt: address is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+control g_events.address BLOB | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed general receipt: address is not text"}
+control g_events.result BLOB invalid UTF-8 | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed general receipt: result is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+control g_events.result BLOB invalid UTF-8 | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed general receipt: result is not text"}
+control legacy steps.result BLOB invalid UTF-8 | json -> {"exit": 1, "code": "E_JOURNAL", "message": "Malformed step receipt: result is not text", "status": "error", "traceback": false, "stderr_tail": ""}
+control legacy steps.result BLOB invalid UTF-8 | text -> {"exit": 1, "code": null, "message": null, "status": null, "traceback": false, "stderr_tail": "E_JOURNAL at 0:0: Malformed step receipt: result is not text"}
+observation legacy effects.state BLOB -> {"refused_by_schema": true, "error": "CHECK constraint failed: state IN ('pending','complete')"}
+control untampered apps add-1 | json -> {"exit": 0, "code": null, "message": null, "status": "complete", "traceback": false, "stderr_tail": ""}
+control untampered legacy | json -> {"exit": 0, "code": null, "message": null, "status": "paused", "traceback": false, "stderr_tail": ""}
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/reports/tooling_hardening_r1_repair_2/repro.py", line 135, in <module>
+    print(json.dumps({'label': LABEL, 'python': PY, 'tracebacks': sorted(k for k, v in results.items() if v['traceback']),
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/reports/tooling_hardening_r1_repair_2/repro.py", line 135, in <genexpr>
+    print(json.dumps({'label': LABEL, 'python': PY, 'tracebacks': sorted(k for k, v in results.items() if v['traceback']),
+                                                                                                          ~^^^^^^^^^^^^^
+KeyError: 'traceback'

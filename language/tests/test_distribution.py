@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Fresh isolated installation: build, inspect, install into a new venv, run from an unrelated cwd."""
 import hashlib
 import json
@@ -138,8 +139,15 @@ class DistributionTests(unittest.TestCase):
 
     def test_installed_durable_run_commits_once_and_inspects(self):
         store = self.work / 'inventory.sqlite'
-        args = ['run', 'apps/inventory.prm', '--input-file', 'apps/fixtures/inventory-add.json', '--store', str(store),
-                '--run-id', 'add-1', '--capabilities', 'apps/fixtures/capabilities.json', '--json']
+        unlocked = ['run', 'apps/inventory.prm', '--input-file', 'apps/fixtures/inventory-add.json', '--store', str(store),
+                    '--run-id', 'add-1', '--capabilities', 'apps/fixtures/capabilities.json', '--json']
+        # Owner decision 2026-10-27: a new durable identity needs a verified lockfile, through the installed CLI too.
+        refused = json.loads(self.cli(*unlocked, expect=1).stdout)
+        self.assertEqual('E_LOCK_REQUIRED', refused['diagnostic']['code'], refused)
+        self.assertFalse(store.exists(), 'a refused identity creates no store')
+        locked = json.loads(self.cli('lock', 'apps/inventory.prm', '--json').stdout)
+        self.assertEqual(('created', 'apps/primordial.lock'), (locked['status'], locked['lockfile']), locked)
+        args = unlocked + ['--lock', 'apps/primordial.lock']
         first = json.loads(self.cli(*args).stdout)
         self.assertEqual('paused', first['status'], first)
         second = json.loads(self.cli(*args).stdout)
@@ -290,6 +298,160 @@ class DistributionTests(unittest.TestCase):
             found = stdlib_notice(temp / 'out-std-found', 'release: 1.99.1\n', sysroot=str(empty_sysroot))
             self.assertEqual('found', found['status'])
             self.assertEqual(1, len(found['files']))
+
+    def test_tampered_record_paths_are_confined_to_the_bundle(self):
+        """A SOURCE.json path that leaves its directory is refused before anything is read or written.
+
+        The shipped resources are not touched: a copy of `notice_resources/` in a temporary
+        directory is tampered, and a file planted outside both the copy and the output tree
+        carries the hash the record claims, so only the path check can refuse it.
+        """
+        toolchain = 'release: 1.99.1\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\n'
+        with tempfile.TemporaryDirectory(prefix='primordial-notices-') as temp:
+            temp = Path(temp)
+            planted = temp / 'planted.txt'
+            planted.write_text('planted outside the bundle\n')
+            digest = hashlib.sha256(planted.read_bytes()).hexdigest()
+            manifest = temp / 'registry' / 'system-configuration-0.5.1' / 'Cargo.toml'
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text('[package]\nname = "system-configuration"\nversion = "0.5.1"\n')
+            package = {'name': 'system-configuration', 'version': '0.5.1', 'license': 'MIT OR Apache-2.0', 'license_file': None,
+                       'source': 'registry+https://github.com/rust-lang/crates.io-index', 'manifest_path': str(manifest)}
+            bundles = temp / 'bundles'
+            bundles.mkdir()
+            empty_sysroot = temp / 'sysroot'
+            empty_sysroot.mkdir()
+
+            def tampered(directory, path, link_to=None):
+                resources = temp / ('resources-' + str(len(list(temp.iterdir()))))
+                shutil.copytree(NOTICE_RESOURCES, resources)
+                if link_to is not None:
+                    (resources / directory / path).symlink_to(link_to)
+                record = resources / directory / 'SOURCE.json'
+                data = json.loads(record.read_text())
+                data['files'].append({'path': path, 'sha256': digest, 'url': 'tampered'})
+                record.write_text(json.dumps(data))
+                return resources
+
+            cases = [('crate', '../../planted.txt', None), ('crate', str(planted), None), ('crate', 'LICENSE-LINK', planted),
+                     ('crate', '', None), ('std', '../../planted.txt', None), ('std', str(planted), None)]
+            for index, (kind, path, link_to) in enumerate(cases):
+                directory = 'system-configuration-0.5.1' if kind == 'crate' else 'rust-std-1.99.1'
+                resources = tampered(directory, path, link_to)
+                output = bundles / ('out-' + str(index))
+                with self.assertRaises(Diagnostic, msg=(kind, path)) as caught:
+                    if kind == 'crate':
+                        collect_package(package, output, resources=resources)
+                    else:
+                        stdlib_notice(output, toolchain, sysroot=str(empty_sysroot), resources=resources)
+                self.assertEqual('E_PACKAGE_INPUT', caught.exception.code, (kind, path))
+                self.assertIn('Notice resource record path escapes its directory: ' + directory + '/', caught.exception.message)
+                self.assertFalse((bundles / 'planted.txt').exists(), 'a record path must not write beside the output directory')
+                self.assertFalse(output.exists(), 'no partial bundle directory may be left for a refused record: ' + str((kind, path)))
+            self.assertEqual('planted outside the bundle\n', planted.read_text(), 'the planted file must be untouched')
+            self.assertEqual([p.name for p in bundles.iterdir()], [], 'nothing was written under the bundle root')
+            # The untampered copy still supplies both texts: the check rejects escapes, not the shipped records.
+            resources = temp / 'resources-clean'
+            shutil.copytree(NOTICE_RESOURCES, resources)
+            entry, unresolved = collect_package(package, bundles / 'out-clean', resources=resources)
+            self.assertEqual([], unresolved)
+            self.assertEqual(['LICENSE-APACHE', 'LICENSE-MIT'], sorted(f['path'] for f in entry['files']))
+            std = stdlib_notice(bundles / 'out-clean-std', toolchain, sysroot=str(empty_sysroot), resources=resources)
+            self.assertEqual('supplied', std['status'])
+            self.assertEqual(['COPYRIGHT', 'LICENSE-APACHE', 'LICENSE-MIT'], [f['path'] for f in std['files']])
+
+    def test_malformed_records_are_refused_as_package_input(self):
+        """A SOURCE.json the copier cannot use is E_PACKAGE_INPUT, never a Python traceback, and writes nothing.
+
+        Found by validator `licensing_closeout_scrutiny_r1`: a NUL byte or a non-string path reached
+        `Path`/`Path.resolve` (ValueError/TypeError); a `files` that is not a list, an item that is
+        not an object or lacks a key reached the copier (TypeError/KeyError). Found by
+        `licensing_closeout_revalidation_r1`: a `limits` that is not a list reached the bundle writer
+        (`for limit in stdlib['limits']`, TypeError); a non-string limit would reach the Markdown
+        renderer. `notes` and `ref.matches_cargo_vcs_info` are read by the same writer and are
+        checked by the same rule, so a wrong type there is a refusal, not a silent misreading. Found by
+        `licensing_closeout_revalidation_r2`: a record nested about 1000 levels deep exhausted the
+        recursive JSON decoder of CPython 3.11 (RecursionError traceback at the CLI), while the
+        non-recursive decoder of 3.15 read it and refused it as not an object; both are now one
+        `E_PACKAGE_INPUT`, and the expected message is chosen by probing this interpreter's decoder.
+        """
+        toolchain = 'release: 1.99.1\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\n'
+        with tempfile.TemporaryDirectory(prefix='primordial-notices-') as temp:
+            temp = Path(temp)
+            manifest = temp / 'registry' / 'system-configuration-0.5.1' / 'Cargo.toml'
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text('[package]\nname = "system-configuration"\nversion = "0.5.1"\n')
+            package = {'name': 'system-configuration', 'version': '0.5.1', 'license': 'MIT OR Apache-2.0', 'license_file': None,
+                       'source': 'registry+https://github.com/rust-lang/crates.io-index', 'manifest_path': str(manifest)}
+            bundles = temp / 'bundles'
+            bundles.mkdir()
+            empty_sysroot = temp / 'sysroot'
+            empty_sysroot.mkdir()
+            digest = hashlib.sha256(b'x').hexdigest()
+            deep = '[' * 1000 + ']' * 1000
+            try:
+                json.loads(deep)
+                deep_expected = 'not a JSON object'  # a non-recursive decoder reads a list and the object check refuses it
+            except RecursionError:
+                deep_expected = 'not valid JSON'  # a recursive decoder gives up; refused like any unreadable record
+
+            def with_entry(path):
+                def mutate(data):
+                    data['files'].append({'path': path, 'sha256': digest, 'url': 'tampered'})
+                return mutate
+
+            def set_files(value):
+                def mutate(data):
+                    data['files'] = value
+                return mutate
+
+            cases = [('NUL byte', with_entry('LICENSE\x00MIT'), 'files[{n}].path contains a NUL byte'),
+                     ('int path', with_entry(12345), 'files[{n}].path is not a string'),
+                     ('list path', with_entry(['LICENSE-MIT']), 'files[{n}].path is not a string'),
+                     ('null path', with_entry(None), 'files[{n}].path is not a string'),
+                     ('files not a list', set_files('LICENSE-MIT'), 'files is not a list'),
+                     ('item not an object', set_files(['LICENSE-MIT']), 'files[0] is not an object'),
+                     ('item without path', set_files([{'sha256': digest, 'url': 'u'}]), 'files[0].path is not a string'),
+                     ('item without sha256', set_files([{'path': 'LICENSE-MIT', 'url': 'u'}]), 'files[0].sha256 is not a string'),
+                     ('item without url', set_files([{'path': 'LICENSE-MIT', 'sha256': digest}]), 'files[0].url is not a string'),
+                     ('ref not an object', lambda data: data.update(ref='v0.5.1'), 'ref lacks string kind, name and commit'),
+                     ('repository not a string', lambda data: data.update(repository=None), 'repository is not a string'),
+                     ('limits int', lambda data: data.update(limits=5), 'limits is not a list'),
+                     ('limits null', lambda data: data.update(limits=None), 'limits is not a list'),
+                     ('limits item int', lambda data: data.update(limits=[7]), 'limits[0] is not a string'),
+                     ('notes int', lambda data: data.update(notes=5), 'notes is not a list'),
+                     ('notes item null', lambda data: data.update(notes=['kept', None]), 'notes[1] is not a string'),
+                     ('vcs flag string', lambda data: data['ref'].update(matches_cargo_vcs_info='no'), 'ref.matches_cargo_vcs_info is not a boolean'),
+                     ('not JSON', '{"schema": ', 'not valid JSON'),
+                     ('not an object', '[1, 2]', 'not a JSON object'),
+                     ('deep nesting', deep, deep_expected)]
+            index = 0
+            for kind in ('crate', 'std'):
+                directory = 'system-configuration-0.5.1' if kind == 'crate' else 'rust-std-1.99.1'
+                for name, mutate, expected in cases:
+                    resources = temp / ('resources-' + str(index))
+                    shutil.copytree(NOTICE_RESOURCES, resources)
+                    record = resources / directory / 'SOURCE.json'
+                    shipped = len(json.loads(record.read_text())['files'])  # the appended entry's index
+                    if isinstance(mutate, str):
+                        record.write_text(mutate)
+                    else:
+                        data = json.loads(record.read_text())
+                        mutate(data)
+                        record.write_text(json.dumps(data))
+                    output = bundles / ('out-' + str(index))
+                    with self.assertRaises(Diagnostic, msg=(kind, name)) as caught:
+                        if kind == 'crate':
+                            collect_package(package, output, resources=resources)
+                        else:
+                            stdlib_notice(output, toolchain, sysroot=str(empty_sysroot), resources=resources)
+                    self.assertEqual('E_PACKAGE_INPUT', caught.exception.code, (kind, name))
+                    self.assertIn(expected.replace('{n}', str(shipped)), caught.exception.message, (kind, name))
+                    self.assertIn(directory + '/SOURCE.json', caught.exception.message, (kind, name))
+                    self.assertFalse(output.exists(), 'no partial bundle directory may be left for a malformed record: ' + str((kind, name)))
+                    index += 1
+            self.assertEqual([p.name for p in bundles.iterdir()], [], 'nothing was written under the bundle root')
+            self.assertEqual(2 * len(cases), index)
 
     def test_output_claimed_after_the_check_is_refused_as_already_existing(self):
         """A rival run that creates the output between the existence check and mkdir gets the designed refusal.

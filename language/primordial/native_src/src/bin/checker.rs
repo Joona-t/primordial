@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 use primordial_native::{
     codec,
     diagnostic::{Control, Diagnostic, NResult},

@@ -1,0 +1,29 @@
+08:51:51
+test_both_engines_refuse_a_non_utf8_input_file_with_e_encoding (tests.test_input_boundary.InputBoundaryTests.test_both_engines_refuse_a_non_utf8_input_file_with_e_encoding) ... ok
+test_capabilities_reader_and_input_reader_bounds (tests.test_input_boundary.InputBoundaryTests.test_capabilities_reader_and_input_reader_bounds) ... ok
+test_configuration_files_keep_their_one_mib_bound (tests.test_input_boundary.InputBoundaryTests.test_configuration_files_keep_their_one_mib_bound) ... FAIL
+test_native_accepts_exactly_16_mib_and_refuses_one_more_byte (tests.test_input_boundary.InputBoundaryTests.test_native_accepts_exactly_16_mib_and_refuses_one_more_byte) ... ok
+test_reference_cli_agrees_with_the_native_binary_byte_for_byte (tests.test_input_boundary.InputBoundaryTests.test_reference_cli_agrees_with_the_native_binary_byte_for_byte) ... ok
+test_symlink_loop_in_a_file_resource_is_oserror_not_runtimeerror (tests.test_input_boundary.InputBoundaryTests.test_symlink_loop_in_a_file_resource_is_oserror_not_runtimeerror) ... ok
+
+======================================================================
+FAIL: test_configuration_files_keep_their_one_mib_bound (tests.test_input_boundary.InputBoundaryTests.test_configuration_files_keep_their_one_mib_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_input_boundary.py", line 133, in test_configuration_files_keep_their_one_mib_bound
+    self.assertEqual((accepted['status'], code), ('complete', 0), accepted)
+AssertionError: Tuples differ: ('error', 1) != ('complete', 0)
+
+First differing element 0:
+'error'
+'complete'
+
+- ('error', 1)
++ ('complete', 0) : {'diagnostic': {'code': 'E_LOCK_REQUIRED', 'column': 0, 'line': 0, 'message': 'A new durable run identity requires --lock with a verified lockfile; run c does not exist in this store and nothing was created', 'module': None, 'schema': 'primordial-diagnostic-1', 'severity': 'error', 'source': None, 'span': None}, 'status': 'error'}
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.986s
+
+FAILED (failures=1)
+exit=1
+08:51:53

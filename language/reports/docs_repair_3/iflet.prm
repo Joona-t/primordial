@@ -1,0 +1,14 @@
+module iflet;
+
+fn sign(n: I64) -> Text {
+  let label: Text = if n < 0 {
+    return "negative";
+  } else {
+    return "nonnegative";
+  };
+  return label;
+}
+
+task main(n: I64) -> Text effects [] {
+  return sign(n);
+}

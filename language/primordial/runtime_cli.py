@@ -1,8 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
 """CLI extension for host authority, explicit reconciliation, and run inspection."""
 import json
 from pathlib import Path
 from .frontend import Diagnostic
-from .capabilities import Capabilities
+from .capabilities import Capabilities, HOST_CONFIG_FILE_LIMIT
 from .concurrency import Budget
 from .providers import OfflineProvider, LocalCLIProvider
 from .general_runtime import inspect_general, reconcile, verify_operator_attestation
@@ -10,17 +11,20 @@ from .general_runtime import inspect_general, reconcile, verify_operator_attesta
 
 def configure_run(parser):
     parser.add_argument("--capabilities", type=Path, help="Host JSON capability map (grants/files/root/mailboxes)")
-    parser.add_argument("--provider", choices=("stub", "claude"), default="stub")
-    parser.add_argument("--max-calls", type=int, default=100)
-    parser.add_argument("--max-output-bytes", type=int, default=1048576)
-    parser.add_argument("--timeout", type=float, default=60)
+    parser.add_argument("--provider", choices=("stub", "claude"), default="stub", help="Model adapter for derive: the offline extractive stub, or the claude CLI found on PATH")
+    parser.add_argument("--max-calls", type=int, default=100, help="Host budget: provider calls per run")
+    parser.add_argument("--max-output-bytes", type=int, default=1048576, help="Host budget: provider output bytes per run")
+    parser.add_argument("--timeout", type=float, default=60, help="Host budget: seconds per provider call")
 
 
 def read_json(path):
     try:
-        raw = Path(path).read_bytes()
-        if len(raw) > 1048576:
-            raise Diagnostic("E_LIMIT", "Host configuration exceeds1MiB")
+        # Same bound, message and read discipline as the native CLI's host configuration
+        # reader (limit + 1 bytes, judged before any store is opened).
+        with open(path, "rb") as source:
+            raw = source.read(HOST_CONFIG_FILE_LIMIT + 1)
+        if len(raw) > HOST_CONFIG_FILE_LIMIT:
+            raise Diagnostic("E_LIMIT", "Host file exceeds 1 MiB")
         return json.loads(raw.decode("utf-8"))
     except (ValueError, UnicodeError) as exc:
         raise Diagnostic("E_CONFIG", "Invalid host JSON configuration") from exc
@@ -55,14 +59,16 @@ def budget_from_args(args):
 
 
 def register_runtime(subparsers):
+    described = {"runtime-inspect": "Dump one general (schema-2) run: identity, journal, outbox, uncertain intents",
+                 "reconcile": "Record the receipt of an intent whose outcome is uncertain; nothing is retried"}
     for name in ("runtime-inspect", "reconcile"):
-        p = subparsers.add_parser(name)
-        p.add_argument("--store", required=True, type=Path)
-        p.add_argument("--run-id", required=True)
-        p.add_argument("--json", action="store_true")
+        p = subparsers.add_parser(name, help=described[name])
+        p.add_argument("--store", required=True, type=Path, help="SQLite store holding the run")
+        p.add_argument("--run-id", required=True, help="Durable run identity")
+        p.add_argument("--json", action="store_true", help="Emit machine-readable output")
         if name == "reconcile":
-            p.add_argument("--address", required=True)
-            p.add_argument("--receipt", required=True, type=Path)
+            p.add_argument("--address", required=True, help="Dynamic address of the uncertain intent, as runtime-inspect or trace prints it")
+            p.add_argument("--receipt", required=True, type=Path, help="JSON receipt file with receipt_id, intent, text and evidence")
             p.add_argument("--attest", action="store_true", help="Explicit host attestation of receipt evidence; never inferred by language code")
 
 

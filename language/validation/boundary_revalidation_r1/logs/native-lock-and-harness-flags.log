@@ -1,0 +1,16 @@
+== today's native binary, pure run WITH --lock (harness now passes --lock on every candidate run)
+{"closure_hash":"71f7f3104ccf2361bbec6da740d38f48448238287bf54134726221dbbbd9eaf7","semantics":"primordial-general-1","status":"complete","value":5}
+exit=0
+== pure run with a wrong lock (reader.lock belongs to another closure)
+{"diagnostic":{"code":"E_LOCK_MISMATCH","column":0,"line":0,"message":"Closure hash differs from lock","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+exit=1
+== retained repair-run binary (ints, 92965880) accepts --lock? and runs without it
+{"diagnostic":{"code":"E_INPUT","column":0,"line":0,"message":"Inputs must be valid JSON","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+exit=1
+{"diagnostic":{"code":"E_ARGUMENT","column":0,"line":0,"message":"Unknown or incomplete option --lock","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+exit=1
+== today's tree: run.py native run flags
+538:                        "--lock", str(self.locks[family]), "--timing"], self.out
+541:                   "--input-file", case["input_file"], "--fuel", self.args.fuel, "--lock", str(self.locks[family])]
+== published report.json run_flags
+['--json', '--input-file', '<file>', '--fuel', '1000000000000', '--timing']

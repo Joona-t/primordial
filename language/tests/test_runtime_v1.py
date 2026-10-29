@@ -1,6 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
 """General runtime contract probes. Providers here are explicitly local fixtures."""
 import json
 import os
+import shutil
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -64,6 +66,43 @@ class RuntimeTests(unittest.TestCase):
         self.assert_code('E_RUN_MISMATCH',lambda:self.run_program(src,{'x':'b'},effects))
         self.assert_code('E_RUN_MISMATCH',lambda:self.run_program(src,{'x':'a'},effects,adapter=Counting()))
         self.assertEqual(self.db.read_bytes(),before)
+
+    def test_declared_semantics_lock_policy_and_argument_order_through_the_api(self):
+        """Owner decisions 2026-10-27: alien store_meta is refused before mutation by both Python engines; a new
+        identity is refused without a verified lock; arguments are validated before the store exists."""
+        from primordial.migration import migrate
+        from primordial.runtime import Store, check_declared_meta, LEGACY_FORMAT, LEGACY_SEMANTICS
+        src='module main; task main(x: Text) -> Artifact<Text> effects [store.write] { return remember(x); }'
+        effects=['store.write']
+        for kwargs,code in (({'fuel':0},'E_BUDGET'),({'depth_limit':257},'E_BUDGET'),({'depth_limit':0},'E_BUDGET'),({'run_id':'bad id'},'E_RUN_ID'),({'allow_new_identity':False},'E_LOCK_REQUIRED')):
+            with self.subTest(**kwargs):
+                self.assert_code(code,lambda:self.run_program(src,{'x':'a'},effects,**kwargs))
+                self.assertFalse(self.db.exists(),'a rejected run must not create the store')
+        self.assertEqual(self.run_program(src,{'x':'a'},effects)['result'],self.run_program(src,{'x':'a'},effects,allow_new_identity=False)['result'],'resume does not need a lock')
+        before=self.db.read_bytes()
+        self.assert_code('E_LOCK_REQUIRED',lambda:self.run_program(src,{'x':'a'},effects,run_id='other',allow_new_identity=False))
+        self.assert_code('E_BUDGET',lambda:self.run_program(src,{'x':'a'},effects,run_id='other',fuel=0))
+        self.assertEqual(self.db.read_bytes(),before)
+        self.assertEqual('migrated',migrate(self.db,'meta-1')['status'])
+        con=sqlite3.connect(self.db);con.execute("UPDATE store_meta SET value='alien-semantics-9' WHERE key='semantics'");con.commit();con.close()
+        before=self.db.read_bytes()
+        self.assert_code('E_STORE_SEMANTICS',lambda:self.run_program(src,{'x':'a'},effects))
+        self.assert_code('E_STORE_SEMANTICS',lambda:GeneralStore(self.db))
+        self.assert_code('E_STORE_SEMANTICS',lambda:inspect_general(self.db,'run'))
+        self.assertEqual(self.db.read_bytes(),before,'a refused open must not write')
+        legacy=self.root/'legacy.sqlite';shutil.copyfile(FIXTURES/'stores'/'seed-5e709ec-remembrance-paused.sqlite',legacy)
+        self.assertEqual('migrated',migrate(legacy,'meta-1')['status'])
+        con=sqlite3.connect(legacy);con.execute("UPDATE store_meta SET value='primordial-general-2' WHERE key='format'");con.commit();con.close()
+        before=legacy.read_bytes()
+        self.assert_code('E_STORE_SEMANTICS',lambda:Store(legacy))
+        self.assert_code('E_STORE_SEMANTICS',lambda:legacy_execute((LANGUAGE/'examples'/'remembrance.prm').read_text(),legacy,'remembrance',{'store.read','store.write','model.call','outbox.write'}))
+        self.assertEqual(legacy.read_bytes(),before)
+        con=sqlite3.connect(legacy)
+        try:
+            self.assert_code('E_STORE_SEMANTICS',lambda:check_declared_meta(con,LEGACY_FORMAT,LEGACY_SEMANTICS))
+            con.execute("DELETE FROM store_meta WHERE key='format'");con.commit()
+            self.assertIsNone(check_declared_meta(con,LEGACY_FORMAT,LEGACY_SEMANTICS),'no row means no declaration')
+        finally:con.close()
 
     def test_recursive_dynamic_addresses_replay_once(self):
         src='''module main;
@@ -374,8 +413,11 @@ except Diagnostic as exc:print(json.dumps({'code':exc.code}))
         config=self.root/'capabilities.json';config.write_text(json.dumps({'grants':{x:['jobs'] if x.startswith('mailbox.') else ['default'] for x in effects},'mailboxes':{'jobs':1}}))
         env={'PATH':os.environ['PATH'],'PYTHONPATH':str(LANGUAGE)}
         args=[sys.executable,'-m','primordial','run',str(source),'--inputs','{"input":"observed"}','--store',str(self.db),'--run-id','cli','--capabilities',str(config),'--max-calls','1','--json']
-        for _ in range(2):
-            result=subprocess.run(args,env=env,text=True,capture_output=True)
+        # Minting the identity needs a verified lock (owner decision 2026-10-27); the resume below runs without one.
+        lock=subprocess.run([sys.executable,'-m','primordial','lock',str(source),'--json'],env=env,text=True,capture_output=True)
+        self.assertEqual(json.loads(lock.stdout)['status'],'created',lock.stdout+lock.stderr)
+        for extra in (['--lock',str(self.root/'primordial.lock')],[]):
+            result=subprocess.run(args+extra,env=env,text=True,capture_output=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             self.assertEqual(json.loads(result.stdout)['result'],'observed')
         inspection=subprocess.run([sys.executable,'-m','primordial','runtime-inspect','--store',str(self.db),'--run-id','cli','--json'],env=env,text=True,capture_output=True)

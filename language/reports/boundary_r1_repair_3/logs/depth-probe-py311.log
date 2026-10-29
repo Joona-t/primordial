@@ -1,0 +1,22 @@
+3.11.17 recursionlimit 1000
+depth 500 -> parsed
+depth 990 -> parsed
+depth 1000 -> RecursionError
+depth 1500 -> RecursionError
+depth 2048 -> RecursionError
+depth 2049 -> RecursionError
+depth 4096 -> RecursionError
+depth 100000 -> RecursionError
+{"x":NaN} -> {'x': nan}
+{"x":Infinity} -> {'x': inf}
+{"x":-Infinity} -> {'x': -inf}
+{"x":1e999} -> {'x': inf}
+{"x":"\ud800"} -> {'x': '\ud800'}
+{"x":1.5} -> {'x': 1.5}
+{"x":"\ud83d\ude00"} -> {'x': '😀'}
+benign16 16777216 scan 0.064 s -> 0
+benign16 json.loads 0.01 s
+pairs16 16777214 scan 1.048 s -> 0
+pairs16 json.loads 0.0 s
+deep1m 2000006 scan 0.001 s -> 2049
+deep1m json.loads 0.0 s

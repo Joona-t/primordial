@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Exact canonical artifact envelopes and iterative full source-DAG verification.
 use crate::{
     codec::{canonical, digest},

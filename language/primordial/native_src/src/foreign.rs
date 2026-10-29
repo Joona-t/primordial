@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Host-owned checked foreign ABI. Registry2 is an explicit semantic trust choice.
 use crate::codec::{canonical, digest, parse_strict};
 use crate::diagnostic::{fail, Diagnostic, NResult};

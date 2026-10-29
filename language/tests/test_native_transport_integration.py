@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Compiled Primordial -> native transports -> durable cross-engine replay."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -45,6 +46,14 @@ class NativeTransportIntegrationTests(unittest.TestCase):
         self.command(argv)
         return binary
 
+    def lock(self, source, registry=None):
+        """A new durable identity needs a verified lock on both engines (owner decision 2026-10-27); a resume would not."""
+        argv = [sys.executable, "-m", "primordial", "lock", str(source), "--root", str(self.root), "--json"]
+        if registry:
+            argv += ["--foreign-registry", str(registry)]
+        self.assertEqual(self.command(argv)["status"], "created")
+        return self.root / "primordial.lock"
+
     def test_four_transports_resume_across_engines_both_directions(self):
         observed_paths = []
         class Handler(BaseHTTPRequestHandler):
@@ -70,13 +79,14 @@ class NativeTransportIntegrationTests(unittest.TestCase):
             registry = self.root / "registry.json"
             registry.write_text(json.dumps({"abi": "primordial-foreign-1", "registry": "primordial-registry-2", "entries": [entries[0]]}))
             binary = self.compile(source, registry)
+            lock = self.lock(source, registry)
             for entry in entries:
                 registry.write_text(json.dumps({"abi": "primordial-foreign-1", "registry": "primordial-registry-2", "entries": [entry]}))
                 for native_first in [False, True]:
                     with self.subTest(transport=entry["transport"], native_first=native_first):
                         db = self.root / f'{entry["transport"]}-{native_first}.sqlite'
                         args = ["--store", str(db), "--run-id", "same", "--inputs", json.dumps({"input": "native↔reference🜂"}),
-                                "--capabilities", str(caps), "--foreign-registry", str(registry), "--max-calls", "1", "--json"]
+                                "--capabilities", str(caps), "--foreign-registry", str(registry), "--max-calls", "1", "--lock", str(lock), "--json"]
                         reference = [sys.executable, "-m", "primordial", "run", str(source), "--root", str(self.root), *args]
                         native = [str(binary), *args]
                         native_env = dict(self.env, PATH="/nonexistent")
@@ -103,9 +113,10 @@ class NativeTransportIntegrationTests(unittest.TestCase):
         source = self.root / "provider.prm"
         source.write_text('module provider; task main() -> Artifact<Text> effects [store.read,store.write,model.call] { let a=remember("synthetic"); return derive(a); }')
         binary = self.compile(source)
+        lock = self.lock(source)
         db = self.root / "provider.sqlite"
         argv = [str(binary), "--store", str(db), "--run-id", "zero", "--provider", "claude", "--provider-executable", str(self.fixture),
-                "--allow", "store.read,store.write,model.call", "--max-output-bytes", "0", "--json"]
+                "--allow", "store.read,store.write,model.call", "--max-output-bytes", "0", "--lock", str(lock), "--json"]
         error = self.command(argv, code=1)
         self.assertEqual(error["diagnostic"]["code"], "E_EFFECT_UNCERTAIN")
         with sqlite3.connect(db) as connection:

@@ -1,10 +1,12 @@
 # License implementation and proposal for the Primordial language implementation
 
-Status: implementation record and proposal, prepared 2026-10-27 by the `licensing_r1`
-lane for the owner and for the VAL-F-LICENSE validator. It records what has been applied
-from the owner's decision, states what it does not cover, proposes contribution terms the
-owner has not yet accepted, and lists every notice source with its provenance. Nothing in
-this file authorizes publication, a visibility change, a push, or a release.
+Status: implementation record, prepared 2026-10-27 by the `licensing_r1` lane for the owner
+and for the VAL-F-LICENSE validator; status updated the same day by the `licensing_closeout_r1`
+lane after the owner's decisions in `ops/decisions/owner-decisions-2026-10-27.md`. It records
+what has been applied from the owner's decision, states what it does not cover, records the
+contribution terms the owner adopted (§2, now in force through `CONTRIBUTING.md`), and lists
+every notice source with its provenance. Nothing in this file authorizes publication, a
+visibility change, a push, or a release.
 
 ## 1. The implemented decision
 
@@ -50,20 +52,32 @@ This is how that decision is now carried by the files:
 
 ### Open points the owner should confirm (decision inputs, not blockers to implementation)
 
+*Status 2026-10-27:* all three were answered in `ops/decisions/owner-decisions-2026-10-27.md`
+(Licensing items 1, 3 and 4): the copyright line is confirmed unchanged; SPDX headers: "Yes,
+add them"; notice bundle on `compile`: "Yes, by default". Items 2 and 3 are implemented by
+other lanes, not by the licensing closeout; the text below is kept as the record of what was asked.
+
 1. **Legal holder of the copyright line.** `NOTICE` uses the repository author's name. If a
    different legal person should hold it, `NOTICE` and `pyproject.toml` `authors` change together.
 2. **Per-file headers.** Source files carry no SPDX header. Apache-2.0 does not require them;
    adding `# SPDX-License-Identifier: Apache-2.0` to the Python and Rust sources is a mechanical
    change the owner can request. It was not done here because it touches every lane's files.
+   *Implemented 2026-10-27* (lane `spdx_headers_r1`): 103 files, `tools/spdx_headers.py`,
+   guard test `tests/test_spdx_headers.py`; see `design/spdx-headers.md`. `CONTRIBUTING.md` §5
+   states the rule.
 3. **Whether `compile` should write the notice bundle beside each binary** by default. Today
    the bundle is a separate command (`primordial notices`); the README and NOTICE say to ship it.
 
-## 2. Contribution terms — proposal for the owner
+## 2. Contribution terms — adopted by the owner
 
-This section is a proposal. It takes effect only if the owner adopts it; nothing here has
-been applied to the repository.
+**Status: adopted, 2026-10-27.** `ops/decisions/owner-decisions-2026-10-27.md` (Licensing,
+item 2) records: "Contribution terms: owner **adopts** inbound = outbound under Apache-2.0 §5
+with a Developer Certificate of Origin 1.1 sign-off, no CLA, no copyright assignment
+(`language/LICENSE-PROPOSAL.md` §2). To implement as `language/CONTRIBUTING.md`." The terms are
+stated in force in [CONTRIBUTING.md](CONTRIBUTING.md); the text below is the proposal as it was
+adopted, kept as the record. The alternatives listed at the end were not chosen.
 
-**Proposed: inbound = outbound under Apache-2.0 §5, with a Developer Certificate of Origin
+**Adopted: inbound = outbound under Apache-2.0 §5, with a Developer Certificate of Origin
 sign-off; no CLA, no copyright assignment.**
 
 - *Mechanism.* Apache-2.0 §5 already provides that any Contribution intentionally submitted
@@ -92,9 +106,9 @@ sign-off; no CLA, no copyright assignment.**
   per-commit provenance attestation. (c) Copyright assignment: strongest control, highest
   friction, rarely necessary for a permissive project.
 
-**Decision requested from the owner:** adopt the proposed DCO + Apache §5 terms, choose an
-alternative, or defer. Until an answer is recorded in `ops/decisions/`, no contribution
-terms are in force beyond what Apache-2.0 §5 itself says.
+**Decision (recorded):** the owner adopted the DCO + Apache §5 terms on 2026-10-27
+(`ops/decisions/owner-decisions-2026-10-27.md`); no alternative was chosen and nothing was
+deferred. `CONTRIBUTING.md` is the operative statement of the terms.
 
 ## 3. Exact list of notice sources
 

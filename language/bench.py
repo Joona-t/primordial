@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Reference implementation microbenchmarks. Does NOT compare execution with Rust."""
 
 import argparse

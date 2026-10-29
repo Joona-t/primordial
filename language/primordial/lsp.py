@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Bounded dependency-free LSP stdio server backed by the production checker."""
 import json
 from pathlib import Path
@@ -5,6 +6,7 @@ import sys
 from urllib.parse import urlparse, unquote
 from .frontend import Diagnostic
 from .general import lex
+from .general.checker import resolve_path
 from .general.model import Expr
 from .formatter import check_text, format_source
 from .diagnostics import lsp_diagnostic, token_end, utf16_offset, utf16_position
@@ -62,7 +64,9 @@ def uri_path(uri):
     parsed = urlparse(uri)
     if parsed.scheme != 'file' or parsed.netloc not in {'', 'localhost'} or parsed.query or parsed.fragment:
         raise ValueError('Only local file URIs are supported')
-    return Path(unquote(parsed.path)).resolve()
+    # A symlink loop is OSError(ELOOP) on every supported Python (RuntimeError before 3.13 otherwise); the
+    # server answers it like any other OSError instead of dying.
+    return resolve_path(unquote(parsed.path))
 
 
 def signature(decl):
@@ -77,7 +81,7 @@ def signature(decl):
 class Server:
     def __init__(self, output, root=None, registry=None):
         self.output = output
-        self.root = Path(root).resolve() if root else None
+        self.root = resolve_path(root) if root else None
         self.registry = registry
         self.documents = {}
         self.programs = {}
@@ -142,14 +146,14 @@ class Server:
                     exc = Diagnostic('E_HOST_IO', str(exc))
                 source_uri = uri
                 if getattr(exc, 'source_id', None):
-                    target_path = Path(exc.source_id).resolve()
+                    target_path = resolve_path(exc.source_id)
                     candidate = next((open_uri for open_uri, open_path in paths.items()
                                       if open_path == target_path), None)
                     if candidate is not None:
                         source_uri = candidate
                 text = self.documents[source_uri]['text']
                 # Imported errors never claim an unrelated entry-source span.
-                if source_uri == uri and getattr(exc, 'source_id', None) and Path(exc.source_id).resolve() != paths.get(uri):
+                if source_uri == uri and getattr(exc, 'source_id', None) and resolve_path(exc.source_id) != paths.get(uri):
                     text = getattr(exc, 'source_text', '')
                     diagnostic = lsp_diagnostic(exc, text, Path(exc.source_id).as_uri())
                     diagnostic['range'] = {'start': {'line': 0, 'character': 0}, 'end': {'line': 0, 'character': 0}}

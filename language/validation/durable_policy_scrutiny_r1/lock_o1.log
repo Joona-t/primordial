@@ -1,0 +1,120 @@
+[PASS] B1 new identity, no --lock, fresh path: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B1 nothing at all created in the directory []
+[PASS] B1b same under Python 3.15: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B2 new identity with verified lock: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] B2 result is an artifact ref {'$opaque': 'Artifact<Text>', 'id': 'sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890'}
+[PASS] B4a resume existing id without --lock: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] B4a replay returns the identical result 
+[PASS] B4b resume existing id with --lock: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 existing store, new id, no --lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 g_runs holds only r1 ['r1']
+[PASS] B5b existing store, new id, no --lock, different inputs: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5c resume existing id without lock but changed inputs -> identity check still applies: rc=1 code=E_RUN_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5c code is an identity code, not E_LOCK_REQUIRED E_RUN_MISMATCH
+lock document keys: ['closure_hash', 'entry', 'entry_path', 'lock_hash', 'modules', 'schema', 'semantics']
+[PASS] B3a tampered lock (flipped module hash), new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B3a code is E_LOCK_* E_LOCK_INVALID
+[PASS] B3b tampered lock (lock_hash zeroed): rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B3b code is E_LOCK_* E_LOCK_INVALID
+[PASS] B3c empty lock file: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B3d missing lock path: rc=1 code=E_LOCK_MISSING status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B3e --lock /dev/null: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B3f lock is an empty JSON object: rc=1 code=E_LOCK_SCHEMA status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B3g module edited, valid lock, new identity: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B3h module edited, valid lock, RESUME of r1: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B3i module edited, no lock, resume r1 -> identity check (closure hash) applies: rc=1 code=E_RUN_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B3i code is not E_LOCK_REQUIRED E_RUN_MISMATCH
+[PASS] B3 scratch dir has no store after all tampered-lock attempts ['fresh.sqlite', 't1.lock', 't2.lock', 't3.lock', 't4.lock']
+[PASS] B3j lock created for a different program: rc=0 code=None status=created bytes_unchanged=None exists=None sidecars=None
+[PASS] B3k new identity with a lock belonging to another program: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B3k code is E_LOCK_* E_LOCK_MISMATCH
+[PASS] B6a compile --lock (valid): rc=0 code=None status=compiled bytes_unchanged=None exists=None sidecars=None
+[PASS] B6b compile --lock (tampered): rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=None exists=None sidecars=None
+[PASS] B6b no binary written 
+[PASS] B6c compile without lock still allowed: rc=0 code=None status=compiled bytes_unchanged=None exists=None sidecars=None
+[PASS] B7a check without lock: rc=0 code=None status=checked bytes_unchanged=None exists=None sidecars=None
+[PASS] B7b pure run without store needs no lock: rc=1 code=E_HOST_REQUIRED status=error bytes_unchanged=None exists=None sidecars=None
+[PASS] B7b pure run of an effectful task is E_PERMISSION-ish, not E_LOCK_REQUIRED E_HOST_REQUIRED
+[PASS] B7c pure run (effect-free program) without lock completes: rc=0 code=None status=complete bytes_unchanged=None exists=None sidecars=None
+[PASS] B8a legacy run mints without lock (unchanged by decision): rc=0 code=None status=paused bytes_unchanged=False exists=True sidecars=[]
+[PASS] B8b legacy run with --lock is E_ARGUMENT: rc=1 code=E_ARGUMENT status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] B9 native binary mints a new identity with no lock (documented): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] B9 native result equals reference result for same program/input 
+[PASS] B10a store path is a directory, no lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=None exists=None sidecars=None
+[PASS] B10b store path is a directory, with lock: rc=1 code=E_HOST_IO status=error bytes_unchanged=None exists=None sidecars=None
+[PASS] B10b directory store with lock is E_HOST_IO and not a traceback E_HOST_IO
+[PASS] B10c legacy store, general program, new id, no lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+   B10c code: E_LOCK_REQUIRED
+[PASS] B10d legacy store, general program, new id, with lock: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B10e store is a dangling symlink, no lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=None exists=None sidecars=None
+[PASS] B10e symlink target not created 
+[FAIL] B10f hand-forged g_runs row, no lock: policy says existing, identity check must still reject: rc=1 code=E_RUN_MISMATCH status=error bytes_unchanged=False exists=True sidecars=[]
+   B10f code: E_RUN_MISMATCH
+[FAIL] B11a 8 concurrent lockless new identities all E_LOCK_REQUIRED [{'schema': 'primordial-diagnostic-1', 'code': 'E_LOCK_REQUIRED', 'message': 'A new durable run identity requires --lock with a verified lockfile; run c0 does not exist in this store and nothing was created', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': 'main.prm', 'span': None}, {'schema': 'primordial-diagnostic-1', 'code': 'E_LOCK_REQUIRED', 'message': 'A new durable run identity requires --lock with a verified lockfile; run c1 does not exist in this store and nothing was created', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': 'main.prm', 'span': None}, {'schema': 'primordial-diagnostic-1', 'code': 'E_LOCK_REQUIRED', 'message': 'A new durable run identity requires --lock with a verified lockfile; run c2 does not exist in this store and nothing was created', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': 'main.prm', 'span': None}, {'schema': 'primordial-diagnostic-1', 'code': 'E_LOCK_REQUIRED', 'message': 'A new durable run identity requires --lock with a verified lockfile; run c3 does not exist in this store and nothing was created', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': 'main.prm', 'span': None}, {'schema': 'primordial-diagnostic-1', 'code': 'E_LOCK_REQUIRED', 'message': 'A new durable run identity requires --lock with a verified lockfile; run c4 does not exist in this store and nothing was created', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': 'main.prm', 'span': None}, {'schema': 'primordial-diagnostic-1', 'code': 'E_LOCK_REQUIRED', 'message': 'A new durable run identity requires --lock with a verified lockfile; run c5 does not exist in this store and nothing was created', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': 'main.prm', 'span': None}, {'schema': 'primordial-diagnostic-1', 'code': 'E_LOCK_REQUIRED', 'message': 'A new durable run identity requires --lock with a verified lockfile; run c6 does not exist in this store and nothing was created', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': 'main.prm', 'span': None}, {'schema': 'primordial-diagnostic-1', 'code': 'E_LOCK_REQUIRED', 'message': 'A new durable run identity requires --lock with a verified lockfile; run c7 does not exist in this store and nothing was created', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': 'main.prm', 'span': None}]
+[PASS] B11a no store file created 
+[PASS] B11b 8 concurrent locked new identities all complete [('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None)]
+[PASS] B11b exactly 8 identities 8
+   B11c race codes: [('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None)]
+[PASS] B11c one identity minted; lockless runners either refused or resumed the already-minted identity (1, [('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None), ('complete', None)])
+[PASS] C reference fresh path --fuel 0: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] C reference fresh path --fuel -3: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] C reference fresh path --depth-limit 0: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] C reference fresh path --depth-limit 257: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] C reference fresh path --depth-limit -1: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] C reference fresh path --run-id "bad id": rc=1 code=E_RUN_ID status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] C reference fresh path --inputs not JSON: rc=1 code=E_INPUT status=error bytes_unchanged=True exists=False sidecars=[]
+[FAIL] C reference fresh path --inputs wrong type: rc=1 code=E_INPUT_TYPE status=error bytes_unchanged=False exists=True sidecars=[]
+   store created; g_runs rows: [('o1', '{"adapter":"extractive-stub-v1","closure_hash":"d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98","entry":"main","inputs":{"text":5},"semantics":"primordial-general-1"}')]
+[FAIL] C reference fresh path --inputs unknown field: rc=1 code=E_INPUT status=error bytes_unchanged=False exists=True sidecars=[]
+   store created; g_runs rows: [('o1', '{"adapter":"extractive-stub-v1","closure_hash":"d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98","entry":"main","inputs":{"extra":1,"text":"a"},"semantics":"primordial-general-1"}')]
+[FAIL] C reference fresh path --inputs missing field: rc=1 code=E_INPUT status=error bytes_unchanged=False exists=True sidecars=[]
+   store created; g_runs rows: [('o1', '{"adapter":"extractive-stub-v1","closure_hash":"d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98","entry":"main","inputs":{},"semantics":"primordial-general-1"}')]
+[FAIL] C reference fresh path --inputs array: rc=1 code=E_INPUT status=error bytes_unchanged=False exists=True sidecars=[]
+   store created; g_runs rows: [('o1', '{"adapter":"extractive-stub-v1","closure_hash":"d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98","entry":"main","inputs":[],"semantics":"primordial-general-1"}')]
+[FAIL] C reference fresh path --inputs NaN: rc=1 code=E_INPUT_TYPE status=error bytes_unchanged=False exists=True sidecars=[]
+   store created; g_runs rows: [('o1', '{"adapter":"extractive-stub-v1","closure_hash":"d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98","entry":"main","inputs":{"text":NaN},"semantics":"primordial-general-1"}')]
+[PASS] C reference existing store: seed run: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] C reference existing store, new id --fuel 0: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] C reference existing store, resume ok --fuel 0: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] C reference existing store, new id --depth-limit 257: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] C reference existing store, resume ok --depth-limit 257: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] C native fresh path --fuel 0: rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[]
+[FAIL] C native fresh path --fuel -3: rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[]
+[FAIL] C native fresh path --depth-limit 0: rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[]
+[FAIL] C native fresh path --depth-limit 257: rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[]
+[FAIL] C native fresh path --depth-limit -1: rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[]
+[PASS] C native fresh path --run-id "bad id": rc=1 code=E_RUN_ID status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] C native fresh path --inputs not JSON: rc=1 code=E_INPUT status=error bytes_unchanged=True exists=False sidecars=[]
+[FAIL] C native fresh path --inputs wrong type: rc=1 code=E_INPUT_TYPE status=error bytes_unchanged=False exists=True sidecars=[]
+   store created; g_runs rows: [('o1', '{"adapter":"extractive-stub-v1","closure_hash":"d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98","entry":"main","inputs":{"text":5},"semantics":"primordial-general-1"}')]
+[FAIL] C native fresh path --inputs unknown field: rc=1 code=E_INPUT status=error bytes_unchanged=False exists=True sidecars=[]
+   store created; g_runs rows: [('o1', '{"adapter":"extractive-stub-v1","closure_hash":"d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98","entry":"main","inputs":{"extra":1,"text":"a"},"semantics":"primordial-general-1"}')]
+[FAIL] C native fresh path --inputs missing field: rc=1 code=E_INPUT status=error bytes_unchanged=False exists=True sidecars=[]
+   store created; g_runs rows: [('o1', '{"adapter":"extractive-stub-v1","closure_hash":"d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98","entry":"main","inputs":{},"semantics":"primordial-general-1"}')]
+[FAIL] C native fresh path --inputs array: rc=1 code=E_INPUT status=error bytes_unchanged=False exists=True sidecars=[]
+   store created; g_runs rows: [('o1', '{"adapter":"extractive-stub-v1","closure_hash":"d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98","entry":"main","inputs":[],"semantics":"primordial-general-1"}')]
+[PASS] C native fresh path --inputs NaN: rc=1 code=E_INPUT status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] C native existing store: seed run: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[FAIL] C native existing store, new id --fuel 0: rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[]
+[PASS] C native existing store, resume ok --fuel 0: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] C native existing store, new id --depth-limit 257: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] C native existing store, resume ok --depth-limit 257: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=True sidecars=[]
+
+88 records, 71 PASS, 17 FAIL -> ~/Documents/primordial/language/validation/durable_policy_scrutiny_r1/lock_o1_results.json
+  FAIL: B10f hand-forged g_runs row, no lock: policy says existing, identity check must still reject
+  FAIL: B11a 8 concurrent lockless new identities all E_LOCK_REQUIRED
+  FAIL: C reference fresh path --inputs wrong type
+  FAIL: C reference fresh path --inputs unknown field
+  FAIL: C reference fresh path --inputs missing field
+  FAIL: C reference fresh path --inputs array
+  FAIL: C reference fresh path --inputs NaN
+  FAIL: C native fresh path --fuel 0
+  FAIL: C native fresh path --fuel -3
+  FAIL: C native fresh path --depth-limit 0
+  FAIL: C native fresh path --depth-limit 257
+  FAIL: C native fresh path --depth-limit -1
+  FAIL: C native fresh path --inputs wrong type
+  FAIL: C native fresh path --inputs unknown field
+  FAIL: C native fresh path --inputs missing field
+  FAIL: C native fresh path --inputs array
+  FAIL: C native existing store, new id --fuel 0

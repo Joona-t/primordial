@@ -1,0 +1,1068 @@
+[
+ {
+  "section": "N1",
+  "name": "unary_minus_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -5,
+    -5
+   ]
+  },
+  "verdict": "PASS",
+  "note": "r1 rendered `- (x + 1)`",
+  "formatted": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -(x + 1);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/N1/unary_minus_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(x: I64) -> I64 effects [] {\\n  return -(x + 1);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -(x + 1);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.046
+  }
+ },
+ {
+  "section": "N1",
+  "name": "unary_not_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    false,
+    false
+   ]
+  },
+  "verdict": "PASS",
+  "note": "r1 rendered `! (b && true)`",
+  "formatted": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !(b && true);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/N1/unary_not_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(b: Bool) -> Bool effects [] {\\n  return !(b && true);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !(b && true);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "N2",
+  "name": "nested_list_literal",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    2,
+    2
+   ]
+  },
+  "verdict": "PASS",
+  "note": "r1 rendered `[ [1], [2, 3]]`",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1], [2, 3]];\n  return list_len<I64>(xs[1]);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/N2/nested_list_literal.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  let xs: List<List<I64>> = [[1], [2, 3]];\\n  return list_len<I64>(xs[1]);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1], [2, 3]];\n  return list_len<I64>(xs[1]);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "N2",
+  "name": "triple_nested_list_literal",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    1,
+    1
+   ]
+  },
+  "verdict": "PASS",
+  "note": "r1 rendered `[ [ [1]]]`",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<List<I64>>> = [[[1]]];\n  return list_len<List<I64>>(xs[0]);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/N2/triple_nested_list_literal.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  let xs: List<List<List<I64>>> = [[[1]]];\\n  return list_len<List<I64>>(xs[0]);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<List<I64>>> = [[[1]]];\n  return list_len<List<I64>>(xs[0]);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "N1",
+  "name": "receipt_siblings",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    4,
+    4
+   ]
+  },
+  "verdict": "PASS",
+  "note": "the receipt's own sibling cases `f([1])`, `((x))`",
+  "formatted": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  let ys: List<I64> = list_concat<I64>([1], [x]);\n  return ((x)) + ys[0] + -list_len<I64>([1]);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/N1/receipt_siblings.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(x: I64) -> I64 effects [] {\\n  let ys: List<I64> = list_concat<I64>([1], [x]);\\n  return ((x)) + ys[0] + -list_len<I64>([1]);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  let ys: List<I64> = list_concat<I64>([1], [x]);\n  return ((x)) + ys[0] + -list_len<I64>([1]);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "double_unary_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    4,
+    4
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -(-(x));\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/double_unary_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(x: I64) -> I64 effects [] {\\n  return -(-(x));\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -(-(x));\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "double_not_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    false,
+    false
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !(!(b));\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/double_not_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(b: Bool) -> Bool effects [] {\\n  return !(!(b));\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !(!(b));\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "unary_before_list_literal_index",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -1,
+    -1
+   ]
+  },
+  "verdict": "PASS",
+  "note": "unary before `[`",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  return -[1, 2][0];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/unary_before_list_literal_index.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  return -[1, 2][0];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  return -[1, 2][0];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "list_of_parens_and_negatives",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -1,
+    -1
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [(1), (2), -1, -2];\n  return xs[0] + xs[3];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/list_of_parens_and_negatives.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  let xs: List<I64> = [(1), (2), -1, -2];\\n  return xs[0] + xs[3];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [(1), (2), -1, -2];\n  return xs[0] + xs[3];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "nested_empty_lists",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    2,
+    2
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[], []];\n  return list_len<List<I64>>(xs);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/nested_empty_lists.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  let xs: List<List<I64>> = [[], []];\\n  return list_len<List<I64>>(xs);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[], []];\n  return list_len<List<I64>>(xs);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "list_of_call_index_and_literal_index",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    3,
+    3
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn f(x: I64) -> I64 {\n  return x;\n}\n\ntask main(ys: List<I64>) -> I64 effects [] {\n  let xs: List<I64> = [f(1), ys[0], [3][0]];\n  return xs[2];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/list_of_call_index_and_literal_index.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nfn f(x: I64) -> I64 {\\n  return x;\\n}\\n\\ntask main(ys: List<I64>) -> I64 effects [] {\\n  let xs: List<I64> = [f(1), ys[0], [3][0]];\\n  return xs[2];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nfn f(x: I64) -> I64 {\n  return x;\n}\n\ntask main(ys: List<I64>) -> I64 effects [] {\n  let xs: List<I64> = [f(1), ys[0], [3][0]];\n  return xs[2];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "call_with_paren_and_unary_args",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    0,
+    0
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn f(x: I64, b: Bool) -> I64 {\n  return x;\n}\n\ntask main(x: I64, b: Bool) -> I64 effects [] {\n  return f((x), !(b)) + f(-(x), b);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/call_with_paren_and_unary_args.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nfn f(x: I64, b: Bool) -> I64 {\\n  return x;\\n}\\n\\ntask main(x: I64, b: Bool) -> I64 effects [] {\\n  return f((x), !(b)) + f(-(x), b);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nfn f(x: I64, b: Bool) -> I64 {\n  return x;\n}\n\ntask main(x: I64, b: Bool) -> I64 effects [] {\n  return f((x), !(b)) + f(-(x), b);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "index_with_paren_unary_and_list",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    15,
+    15
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return xs[(0)] + xs[-(0)] + xs[[0][0]];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/index_with_paren_unary_and_list.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(xs: List<I64>) -> I64 effects [] {\\n  return xs[(0)] + xs[-(0)] + xs[[0][0]];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return xs[(0)] + xs[-(0)] + xs[[0][0]];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "nested_generic_call_with_nested_list",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    2,
+    2
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  return list_len<List<I64>>([[1], [2]]);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/nested_generic_call_with_nested_list.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  return list_len<List<I64>>([[1], [2]]);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  return list_len<List<I64>>([[1], [2]]);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "record_literal_in_list_and_list_in_record",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    2,
+    2
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nrecord P { a: List<List<I64>> }\n\ntask main() -> I64 effects [] {\n  let ps: List<P> = [P { a: [[1]] }, P { a: [] }];\n  return list_len<P>(ps);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/record_literal_in_list_and_list_in_record.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nrecord P { a: List<List<I64>> }\\n\\ntask main() -> I64 effects [] {\\n  let ps: List<P> = [P { a: [[1]] }, P { a: [] }];\\n  return list_len<P>(ps);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nrecord P { a: List<List<I64>> }\n\ntask main() -> I64 effects [] {\n  let ps: List<P> = [P { a: [[1]] }, P { a: [] }];\n  return list_len<P>(ps);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "paren_after_keywords",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "E_PARSE",
+   "fmt_error": "exit=1",
+   "spaced_check": "E_PARSE",
+   "spaced_formats_to_canonical": false,
+   "values": [
+    null,
+    null
+   ]
+  },
+  "verdict": "FAIL",
+  "note": "`(` after `if`, `return`, `match`, `=>` is spaced: a keyword is not a callable",
+  "formatted": "",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/paren_after_keywords.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 9, \"column\": 7, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/paren_after_keywords.prm\", \"span\": {\"start\": {\"line\": 9, \"column\": 7, \"offset\": 156}, \"end\": {\"line\": 9, \"column\": 8, \"offset\": 157}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 9,
+     "column": 7,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/paren_after_keywords.prm",
+     "span": {
+      "start": {
+       "line": 9,
+       "column": 7,
+       "offset": 156
+      },
+      "end": {
+       "line": 9,
+       "column": 8,
+       "offset": 157
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "unary_after_binary_and_arrow",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "E_PARSE",
+   "fmt_error": "exit=1",
+   "spaced_check": "E_PARSE",
+   "spaced_formats_to_canonical": false,
+   "values": [
+    null,
+    null
+   ]
+  },
+  "verdict": "FAIL",
+  "note": "",
+  "formatted": "",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/unary_after_binary_and_arrow.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 5, \"column\": 5, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/unary_after_binary_and_arrow.prm\", \"span\": {\"start\": {\"line\": 5, \"column\": 5, \"offset\": 84}, \"end\": {\"line\": 5, \"column\": 6, \"offset\": 85}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 5,
+     "column": 5,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/unary_after_binary_and_arrow.prm",
+     "span": {
+      "start": {
+       "line": 5,
+       "column": 5,
+       "offset": 84
+      },
+      "end": {
+       "line": 5,
+       "column": 6,
+       "offset": 85
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "generic_call_double_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    3,
+    3
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn id<T>(v: T) -> T {\n  return v;\n}\n\ntask main() -> I64 effects [] {\n  return id<I64>((1)) + id<List<I64>>([(2)])[0];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/generic_call_double_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nfn id<T>(v: T) -> T {\\n  return v;\\n}\\n\\ntask main() -> I64 effects [] {\\n  return id<I64>((1)) + id<List<I64>>([(2)])[0];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nfn id<T>(v: T) -> T {\n  return v;\n}\n\ntask main() -> I64 effects [] {\n  return id<I64>((1)) + id<List<I64>>([(2)])[0];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "comparison_with_paren_operand",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    true,
+    true
+   ]
+  },
+  "verdict": "PASS",
+  "note": "`<`/`>` are comparisons here, so the paren is spaced from them",
+  "formatted": "module probe;\n\ntask main(a: I64, b: I64) -> Bool effects [] {\n  return a < (b) && (a) > -(b);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/comparison_with_paren_operand.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(a: I64, b: I64) -> Bool effects [] {\\n  return a < (b) && (a) > -(b);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(a: I64, b: I64) -> Bool effects [] {\n  return a < (b) && (a) > -(b);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "double_minus_paren_observation",
+  "expected": "not canonical: E_FORMAT; formatted text is a fixed point and checks",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "value": 4
+  },
+  "verdict": "INFO",
+  "note": "two unary minuses then `(`: what is canonical?",
+  "formatted": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return --(x);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/double_minus_paren_observation.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(x: I64) -> I64 effects [] {\\n  return --(x);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return --(x);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.044
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "comment_inside_nested_list_observation",
+  "expected": "not canonical: E_FORMAT; formatted text is a fixed point and checks",
+  "observed": {
+   "check": "E_FORMAT",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "value": 2
+  },
+  "verdict": "INFO",
+  "note": "comment between nested list elements",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1], \n  # one\n  [2]];\n  return list_len<List<I64>>(xs);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/comment_inside_nested_list_observation.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FORMAT\", \"message\": \"Source requires canonical formatting\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/comment_inside_nested_list_observation.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_FORMAT",
+     "message": "Source requires canonical formatting",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/comment_inside_nested_list_observation.prm",
+     "span": null
+    }
+   },
+   "code": "E_FORMAT",
+   "message": "Source requires canonical formatting",
+   "status": "error",
+   "seconds": 0.045
+  }
+ },
+ {
+  "section": "fresh-fmt",
+  "name": "comment_after_unary_observation",
+  "expected": "not canonical: E_FORMAT; formatted text is a fixed point and checks",
+  "observed": {
+   "check": "E_FORMAT",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "value": -1
+  },
+  "verdict": "INFO",
+  "note": "comment between a unary operator and its parenthesised operand",
+  "formatted": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -\n  # why\n  (x);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/comment_after_unary_observation.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FORMAT\", \"message\": \"Source requires canonical formatting\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/comment_after_unary_observation.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_FORMAT",
+     "message": "Source requires canonical formatting",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/reval_r2/n12/fresh-fmt/comment_after_unary_observation.prm",
+     "span": null
+    }
+   },
+   "code": "E_FORMAT",
+   "message": "Source requires canonical formatting",
+   "status": "error",
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "regress",
+  "name": "readme_notes_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "spec_example_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "collections_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "remembrance_v01_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "apps_apputil_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "apps_indexer_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "apps_inventory_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "apps_worker_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "workload_durable_fmt_check",
+  "expected": "observation (r1 S12: workloads are not canonical; goldens depend on their bytes)",
+  "observed": "E_FORMAT",
+  "verdict": "INFO"
+ },
+ {
+  "section": "regress",
+  "name": "workload_ints_fmt_check",
+  "expected": "observation (r1 S12: workloads are not canonical; goldens depend on their bytes)",
+  "observed": "E_FORMAT",
+  "verdict": "INFO"
+ },
+ {
+  "section": "regress",
+  "name": "workload_lists_fmt_check",
+  "expected": "observation (r1 S12: workloads are not canonical; goldens depend on their bytes)",
+  "observed": "E_FORMAT",
+  "verdict": "INFO"
+ },
+ {
+  "section": "regress",
+  "name": "workload_text_fmt_check",
+  "expected": "observation (r1 S12: workloads are not canonical; goldens depend on their bytes)",
+  "observed": "E_FORMAT",
+  "verdict": "INFO"
+ }
+]

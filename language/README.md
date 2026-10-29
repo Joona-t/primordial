@@ -38,10 +38,15 @@ The `language/` tree is a self-contained Python project (`pyproject.toml`). Buil
 needs setuptools 80.9+ and Python 3.11+; nothing else. The wheel carries the
 reference implementation, the native runtime's Rust sources, the Lean contract
 model and the bundled notice texts as package data. It does not carry the examples,
-applications or specifications: those are in this repository (and in the sdist that
-`build_meta.build_sdist('dist')` produces), so the `language/examples/...` and
-`language/apps/...` paths in this README and in [apps/README.md](apps/README.md)
-refer to a checkout. Compiling to a native executable additionally needs Cargo with
+applications, specifications or design notes: the first three are in this repository
+and in the sdist that `build_meta.build_sdist('dist')` produces, the `design/*.md`
+notes linked from this README and from SPEC-v1 and the `proofs/` directory (the Lean
+model sources, [proofs/README.md](proofs/README.md) and the example contract
+specification `proofs/examples/inventory-reserve.json`) are in the repository only;
+the wheel's `primordial/proof_resources/` holds only the `.lean` contract model the
+`contract` command needs. The `language/examples/...` and `language/apps/...` paths in
+this README and in [apps/README.md](apps/README.md), and every `design/` and `proofs/`
+link, refer to a checkout. Compiling to a native executable additionally needs Cargo with
 the pinned crates available offline (`cargo fetch --locked` once, from
 `primordial/native_src`).
 
@@ -62,8 +67,26 @@ license texts, not importable Python modules, and they are shipped as package da
 a copy of `language/` if `build/` and `*.egg-info` should stay out of the checkout.
 
 From any directory, with `PYTHONPATH` unset, the installed `primordial` command
-behaves as the `python3 -m primordial` commands below; `primordial --help` lists
-every subcommand. Three inspection commands are not interchangeable:
+behaves as the `python3 -m primordial` commands below. `primordial --help` lists
+the seventeen subcommands with a one-line description each; the inventory below says
+what each one is for, and every one answers `primordial NAME --help` with its options:
+
+- `check FILE`: parse, resolve imports and type-check a v0.1 workflow or general program.
+- `run FILE`: evaluate it; pure without `--store`, durable with `--store`, `--run-id`
+  and grants (a new general run identity also needs `--lock`, below).
+- `inspect --store S --run-id R`: step-by-step dump of a v0.1 (schema-1) run.
+- `compile FILE --output PATH`: a v0.1 workflow becomes checked IR (`.pir`); a general
+  program becomes a native executable.
+- `verify FILE`: independently re-check a `.pir` file or general IR saved with
+  `compile --emit-ir`.
+- `lock FILE`: write `primordial.lock` for the program's module closure.
+- `runtime-inspect --store S --run-id R`: dump of one general (schema-2) run.
+- `reconcile --store S --run-id R --address A --receipt FILE [--attest]`: supply the
+  receipt for an intent whose outcome is uncertain; nothing is retried.
+- `fmt`, `lsp`, `contract`, `notices`, `package`, `package-compare`, `store-info`,
+  `migrate`, `trace`: described by `--help` and in the paragraphs below.
+
+Three inspection commands are not interchangeable:
 `inspect` reads v0.1 workflow stores only (schema 1) and rejects a general-program
 store with `E_STORE_SCHEMA`; `runtime-inspect` dumps one general-program run (schema
 2); `trace` is the read-only view of one run in either schema. `primordial notices
@@ -71,11 +94,72 @@ store with `E_STORE_SCHEMA`; `runtime-inspect` dumps one general-program run (sc
 with; see [design/distribution.md](design/distribution.md). `tests/test_distribution.py`
 exercises this path end to end.
 
-To pin a program's module closure, run `primordial lock language/apps/indexer.prm`
-(writes `primordial.lock` beside it) and pass `--lock` to `check`, `run` or `compile`.
-Verification happens before anything is loaded, stored or built; an edited, missing
-or escaping module rejects with an `E_LOCK_*` diagnostic and nothing else happens.
-See [design/lockfile.md](design/lockfile.md).
+A lockfile pins a general program's module closure, and starting a durable run
+requires one. `primordial lock FILE` writes `primordial.lock` beside the entry file
+(`--output PATH` elsewhere; a second program locked to the same path is
+`E_LOCK_EXISTS` unless `--update` replaces it) and prints the modules it covers.
+`run --store S --run-id R` for an R that does not yet exist in S is refused without
+`--lock PATH` as `E_LOCK_REQUIRED` ("A new durable run identity requires --lock with a
+verified lockfile; run R does not exist in this store and nothing was created"), before
+the store is opened or created. Resuming or replaying an existing run ID needs no
+`--lock`; `check`, `run` without a store and `compile` accept `--lock` optionally.
+Verification happens before anything is loaded, stored or built; an edited, missing or
+escaping module rejects with an `E_LOCK_*` diagnostic and nothing else happens. The
+rule is the same on both engines: v0.1 workflows take no lockfile (`--lock` is
+`E_ARGUMENT`), and a compiled binary takes `--lock` and requires it for a new run
+identity exactly as `primordial run` does (see "Compile a general program to a native
+executable"). See [design/lockfile.md](design/lockfile.md) (repository only).
+
+`primordial fmt FILE [--root R] [--check | --write]` prints, checks or rewrites a
+module in the canonical layout described in SPEC-v1 (two-space indentation, multi-line
+blocks, one match arm per line, tight generics). `fmt` formats a program that
+checks, so every shipped program that checks passes `fmt --check`
+(`examples/general/collections.prm`, `examples/remembrance.prm` and `apps/*.prm` with
+`--root apps`); on the three `examples/rejected/*.prm` it returns their intended
+diagnostics (`E_TYPE`, `E_EFFECT_MISSING`, `E_CONSUMED`) instead of a layout verdict.
+
+`primordial contract` binds a program to a separately approved specification
+([design/verification.md](design/verification.md); the fuller walkthrough is
+[proofs/README.md](proofs/README.md), repository only). `contract init-authority
+--authority-dir D` creates a host signing authority: a new directory with mode 0700
+holding the signing key and, later, the approvals. `D` must not exist yet (an existing
+path is `E_HOST_IO` "File exists"; a directory made by hand without mode 0700 fails
+every later command with `E_CONTRACT_AUTHORITY` "Authority directory must be private
+(0700)") and must lie outside the program's `--root` (`E_CONTRACT_AUTHORITY` "Authority
+directory must be outside and separate from implementation root"). `contract approve
+FILE --root R --spec S.json --authority-dir D --approval-name NAME` records an approval
+bound to the exact source closure, specification bytes and verifier (`status: approved`
+with the `program_hash` and `spec_hash`). `contract check FILE --root R --spec S.json
+--authority-dir D --approval-name NAME --inputs JSON` evaluates the specification's
+`entry` function under that approval and checks the inputs and the output against the
+specification's refinements: `--inputs` is an object naming exactly that entry's
+parameters, not the program's `main` input (`{"stock":12,"amount":5}` for
+`reserve_stock`, which answers `status: contract_checked` with the value `Ok(7)`); an
+object with other or missing keys is `E_CONTRACT_SCHEMA` "Unexpected or missing
+contract fields", a message that names the specification although the inputs are what
+to fix. `E_REFINEMENT` "Input violates refinement: stock" reports a violated input
+refinement, and `E_CONTRACT_APPROVAL` "Approval does not match current program_hash"
+follows any source change. `contract prove FILE --root R --spec S.json --lean PATH`
+generates the finite Lean obligation of a specification that carries a `proof` section,
+checks it and reports the case count (35 for the example) and the axioms each obligation
+depends on (`--output` saves the generated Lean source). The package installs no Lean:
+`--lean` names a Lean 4.35.0 executable you provide, whose `lean --version` must report
+4.35.0 (`E_PROOF_TOOL` "Lean 4.35.0 is required" otherwise); the project pins the
+official release archive `lean-4.35.0-darwin_aarch64.tar.zst` from
+`https://github.com/leanprover/lean4/releases/download/v4.35.0/`, whose SHA-256 and
+verification are recorded in `ops/lean-toolchain-receipt.json` (repository only, outside
+`language/`). A proof-bearing specification needs `--lean` on `approve` and `check` as
+well (`E_PROOF_TOOL` "Proof-bearing approval requires explicit pinned Lean path"
+otherwise). The specification schema is `primordial-contract-1`;
+`proofs/examples/inventory-reserve.json` in the repository (not in the wheel or sdist)
+is the example against `apps/inventory.prm`, and `tests/test_contracts.py` runs the whole
+workflow. `primordial reconcile --store S --run-id R --address A --receipt FILE
+--attest` records the receipt of an intent whose outcome is uncertain (a journaled
+provider call that never received its receipt): `A` is the intent's address as
+`runtime-inspect` or `trace` prints it, `FILE` holds the receipt JSON (`receipt_id`,
+`intent`, `text`, `evidence`), and `--attest` is the operator's explicit statement that
+the host verified that evidence; without it the command is `E_RECEIPT_UNVERIFIED`, and
+nothing is ever retried. The compiled binary has the same `reconcile` subcommand.
 
 Stores are never migrated on open. `primordial store-info --store S` reports a store's
 version, format and declared semantics read-only; `primordial migrate --store S --to meta-1`
@@ -83,7 +167,8 @@ backs the store up and adds explicit metadata and migration receipts in one
 transaction, leaving `user_version` as it was. See [design/migration.md](design/migration.md).
 
 For a release-grade build use `primordial package --source language --output DIR`:
-it stages only the allowlisted inputs, builds with a fixed `SOURCE_DATE_EPOCH`,
+it stages only the allowlisted inputs, builds with a fixed `SOURCE_DATE_EPOCH`
+(`--epoch N` sets another),
 rewrites the sdist with normalized metadata (the raw backend output is kept under
 `DIR/raw/`), and writes `build-receipt.json` with every input and artifact hash.
 `primordial package-compare A/build-receipt.json B/build-receipt.json` reports
@@ -150,18 +235,27 @@ task persist(title: Text, body: Text) -> Receipt effects [store.read, store.writ
 
 ```sh
 mkdir -p out
+python3 -m primordial lock notes.prm
 python3 -m primordial run notes.prm --entry persist \
   --inputs '{"title":"groceries","body":"milk"}' \
   --store out/notes.sqlite --run-id notes-1 \
-  --allow store.read,store.write,outbox.write --json
+  --allow store.read,store.write,outbox.write \
+  --lock primordial.lock --json
 ```
 
-The store's directory must exist (`E_HOST_IO` otherwise); the file is created. The
-first invocation journals `remember`, stops at `checkpoint()` and prints
-`{"status": "paused", ...}` with exit status 0. The identical second invocation
-resumes after the checkpoint, publishes to the local SQLite outbox and prints
-`"status": "complete"` with the `Receipt`; further identical invocations replay that
-result without writing again. Changing the inputs, entry or source under the same run
+`lock` writes `primordial.lock` beside `notes.prm` (status `created`, modules
+`["notes"]`) and is needed once per program version. Without `--lock` the `run`
+command is refused with `E_LOCK_REQUIRED` and no store file is created: a new durable
+run identity requires a verified lockfile. The store's directory must exist
+(`E_HOST_IO` otherwise); the file is created. The first invocation journals
+`remember`, stops at `checkpoint()` and prints `{"status": "paused", ...}` with exit
+status 0. The identical second invocation resumes after the checkpoint, publishes to
+the local SQLite outbox and prints `"status": "complete"` with the `Receipt`; further
+identical invocations replay that result without writing again, with or without
+`--lock`, because `notes-1` now exists in the store. A second run ID in the same store
+needs `--lock` again. Editing `notes.prm` after locking makes `run --lock`
+`E_LOCK_MISMATCH` "Locked module notes has changed"; run `lock notes.prm --update`
+when the change is intended. Changing the inputs, entry or source under the same run
 ID is `E_RUN_MISMATCH`; give a new request a new run ID. Without grants the run is
 refused before the store is opened: `E_PERMISSION` "Host has not granted:
 outbox.write, store.read, store.write".
@@ -210,7 +304,29 @@ python3 -m primordial compile notes.prm --output notes-native --json
 independently written Rust checker, emits Rust and builds a release binary with
 `cargo build --offline --locked`. The JSON result records the backend
 (`rust-aot-erased-1`), the closure hash, the SHA-256 of the IR, generated source,
-runtime sources and binary, the path remapping and the `rustc` version. It needs
+runtime sources and binary, the path remapping, the notice bundle and the `rustc`
+version. Cargo runs with the operator's rustc-flag variables (`RUSTFLAGS`,
+`CARGO_ENCODED_RUSTFLAGS`, `CARGO_BUILD_RUSTFLAGS`, `CARGO_TARGET_*_RUSTFLAGS`), profile
+overrides (`CARGO_PROFILE_*`), `CARGO_BUILD_TARGET`, `CARGO_INCREMENTAL` and
+`CARGO_BUILD_INCREMENTAL` removed from its environment, so they can neither displace the path
+remapping that makes binaries reproducible, nor change the release profile, nor move the build
+to another target triple, nor turn on incremental compilation (which changes the bytes); the
+result lists the names that were removed under `cleared_environment` (never their values),
+names the one channel the backend uses (`rustflags_channel`) and records the release profile
+it pinned (`release_profile`: Cargo's release defaults with debuginfo and incremental off,
+passed as `--config` together with `build.incremental=false`, so no `.cargo/config.toml` can
+change those keys or re-enable incremental compilation). The binary that is copied and
+hashed is the one Cargo reports having built for this program (`--message-format=json`),
+never a path the backend assumed, so a stale artifact from an earlier compile is never
+served. Cargo runs from the build's own staging directory, not from your current directory;
+a `[profile.release.package.<crate>]` or `[build] target` key in `$CARGO_HOME/config.toml`
+(the latter changes the binary's hash and, for a foreign triple, its platform, with nothing
+in the result naming it), and `RUSTC` or `RUSTC_WRAPPER`, are the stated limits. By default the third-party notice bundle that `primordial
+notices` produces is also written to `<output>.notices/` beside the binary
+(`notes-native.notices/` above); `notices` in the result records its path, status
+(`complete` or `incomplete`: an incomplete bundle is recorded, not a failure) and
+content hash. `compile --no-notices` (library: `compile_program(..., notices=False)`)
+skips the bundle and records `"notices": null`; the binary is the same. It needs
 Cargo and the pinned crates offline (`E_NATIVE_TOOLCHAIN` / `E_NATIVE_BUILD`
 otherwise), at least 1 GiB of free disk (`E_NATIVE_SPACE`) and a fresh output path
 (`E_HOST_IO` "Native output already exists"). Build products go to
@@ -222,18 +338,39 @@ laptop with a warm cache). `--emit-ir PATH` and `--emit-rust PATH` also save the
 checked IR and the generated Rust source.
 
 The binary embeds the checked IR and the Primordial runtime and needs no Python at
-run time (it was exercised with `env -i PATH=/nonexistent`). It takes the same
-options as `primordial run` for its one program: `--inputs JSON` or `--input-file
-FILE` (an object matching the entry's parameters exactly; there is no stdin input),
-`--entry NAME` (default `main`), `--fuel N`, `--depth-limit N`, and for durable runs
-`--store`, `--run-id` and `--allow` or `--capabilities`, plus the `runtime-inspect
---store S --run-id R` and `reconcile` subcommands. It has no `--help`: an unknown
-option is `E_ARGUMENT` and missing inputs are `E_INPUT`. Output is always one JSON
-line (`--json` is accepted and changes nothing); exit status is 0 for `complete` and
-`paused` and 1 for `error`. A run paused by the binary resumes under the reference
-CLI and the reverse, and `trace` reads either store; both engines refuse an ungranted
-run with the same `E_PERMISSION` text. Compiled binaries link third-party Rust
-crates: ship the `primordial notices` bundle with them (see [NOTICE](NOTICE)).
+run time (it was exercised with `env -i PATH=/nonexistent`). Its `run` (the default
+subcommand) takes these options for its one program, and no others: `--inputs JSON` or
+`--input-file FILE` (an object matching the entry's parameters exactly; there is no
+stdin input), `--entry NAME` (default `main`), `--fuel N`, `--depth-limit N`, `--lock
+PATH`; for durable runs `--store`, `--run-id`, `--allow` or `--capabilities`,
+`--foreign-registry FILE`, `--child-grants FILE` (grants delegated to spawned children,
+[design/host-input-boundary.md](design/host-input-boundary.md)) and the provider
+budgets `--provider stub|claude`, `--provider-executable PATH` (the `claude` executable
+to run; the reference finds `claude` on `PATH` instead), `--max-calls N`,
+`--max-output-bytes N`, `--timeout SECONDS`; `--timing` (one JSON line of kernel CPU and
+wall time on stderr, [design/benchmarks.md](design/benchmarks.md)); `--fault-config
+FILE` (test-only injected failure points); and `--json`, which is accepted and changes
+nothing. Its other subcommands are `runtime-inspect --store S --run-id R` and
+`reconcile --store S --run-id R --address A --receipt FILE --attest`. It has no
+`--help`: an unknown option is `E_ARGUMENT` "Unknown or incomplete option --root" (the
+reference's `--root` and `--stop-after` do not exist here: the closure was resolved
+when the binary was built, and `--stop-after` is a v0.1 option) and missing inputs are
+`E_INPUT`. The lock rule is the one `primordial run` applies: a new durable run
+identity needs `--lock` with a lockfile that verifies, `E_LOCK_REQUIRED` otherwise with
+nothing created (`./notes-native --entry persist ... --store out/native.sqlite --run-id
+native-1 --allow ...` is refused; with `--lock primordial.lock` it prints
+`"status":"paused"`), and resuming an existing identity needs no lock. The binary has
+no module sources to hash, so it verifies the lockfile's integrity (the reference's
+`E_LOCK_MISSING`, `E_LOCK_INVALID` and `E_LOCK_SCHEMA` checks, same messages) and
+requires the lock's closure hash to be the closure it embeds (`E_LOCK_MISMATCH`
+"Closure hash differs from lock" otherwise); the module bytes were checked when `lock`
+wrote the file and, with `compile --lock`, when the binary was built. Output is always
+one JSON line; exit status is 0 for `complete` and `paused` and 1 for `error`. A run
+paused by the binary resumes under the reference CLI and the reverse, and `trace`
+reads either store; both engines refuse an ungranted run with the same
+`E_PERMISSION` text. Compiled binaries link third-party Rust
+crates: ship the `<output>.notices/` bundle that `compile` writes beside them (the same
+bundle `primordial notices` produces; see [NOTICE](NOTICE)).
 Byte-identical binaries across checkouts hold on one toolchain installation only;
 see [design/reproducibility.md](design/reproducibility.md).
 
@@ -326,3 +463,9 @@ not add one there. The owner selected Apache-2.0 on 2026-10-26 for the new langu
 implementation only; [LICENSE](LICENSE) and [NOTICE](NOTICE) in this directory
 record that choice and its scope. Original research outside `language/`, third-party
 crates and user-authored programs are not covered. No public release is authorized.
+
+Contributing: changes to `language/` are accepted under Apache-2.0 section 5 (inbound =
+outbound) with a Developer Certificate of Origin 1.1 `Signed-off-by:` line on each commit,
+no CLA and no copyright assignment; agent-assisted work is signed off by the human who
+submits it, and `Co-Authored-By` lines are not used. The terms and the repository's working
+rules are in [CONTRIBUTING.md](CONTRIBUTING.md).

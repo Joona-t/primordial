@@ -1,0 +1,126 @@
+PASS  build: lock inventory.prm  None
+PASS  build: add-1 paused then complete  ('complete', None)
+PASS  build: reserve-1 paused  ('paused', None)
+PASS  build: err-1 complete with Err  ('complete', None, '{"status": "complete", "run_id": "err-1", "result": {"$type": "Outcome<inventory::Snapshot>", "tag": "Err", "values": ["insufficient stock"]}, "semantics": "primordial-general-1"}\n')
+PASS  build: bad-1 rejected before any call  E_INPUT_TYPE
+PASS  build: uncertain store (lost uncertain, vend complete, plain complete)  ('lost: E_EFFECT_UNCERTAIN\nvend: complete\nplain: complete', '')
+PASS  1 status add-1 = complete/ok  complete
+PASS  1 status reserve-1 = paused/None  paused
+PASS  1 status err-1 = complete/error  complete
+PASS  1 status bad-1 = error/None  error
+PASS  1 lost is uncertain with one UNCERTAIN derive and the adapter named  uncertain
+PASS  2 g_runs.identity=string (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')
+PASS  2 g_runs.identity=string (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\n')
+PASS  2 g_intents.identity=string (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')
+PASS  2 g_intents.identity=string (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\n')
+PASS  2 g_runs.identity=list (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')
+PASS  2 g_runs.identity=list (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\n')
+PASS  2 g_intents.identity=list (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')
+PASS  2 g_intents.identity=list (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\n')
+PASS  2 g_runs.identity=int (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')
+PASS  2 g_runs.identity=int (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\n')
+PASS  2 g_intents.identity=int (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')
+PASS  2 g_intents.identity=int (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\n')
+PASS  2 g_runs.identity=null (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')
+PASS  2 g_runs.identity=null (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\n')
+PASS  2 g_intents.identity=null (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')
+PASS  2 g_intents.identity=null (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\n')
+PASS  2 g_runs.identity=true (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')
+PASS  2 g_runs.identity=true (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\n')
+PASS  2 g_intents.identity=true (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')
+PASS  2 g_intents.identity=true (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\n')
+PASS  2 g_runs.identity=float (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')
+PASS  2 g_runs.identity=float (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\n')
+PASS  2 g_intents.identity=float (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')
+PASS  2 g_intents.identity=float (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\n')
+PASS  2 g_runs.identity=json-string-braces (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')
+PASS  2 g_runs.identity=json-string-braces (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\n')
+PASS  2 g_intents.identity=json-string-braces (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')
+PASS  2 g_intents.identity=json-string-braces (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\n')
+PASS  2 g_runs.identity=nested-list (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')
+PASS  2 g_runs.identity=nested-list (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\n')
+PASS  2 g_intents.identity=nested-list (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')
+PASS  2 g_intents.identity=nested-list (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\n')
+PASS  2 g_runs.identity=empty (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity', '')
+PASS  2 g_runs.identity=empty (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity\n')
+PASS  2 g_intents.identity=empty (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0', '')
+PASS  2 g_intents.identity=empty (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0\n')
+PASS  2 g_runs.identity=garbage (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed run identity', '')
+PASS  2 g_runs.identity=garbage (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed run identity\n')
+PASS  2 g_intents.identity=garbage (json): E_JOURNAL, no traceback  (1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0', '')
+PASS  2 g_intents.identity=garbage (text): E_JOURNAL on stderr, no traceback  (1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0\n')
+PASS  2 g_runs.identity=sqlnull: schema refuses the tamper itself (NOT NULL constraint failed: g_runs.identity)  NOT NULL constraint
+PASS  2 g_intents.identity=sqlnull: schema refuses the tamper itself (NOT NULL constraint failed: g_intents.identity)  NOT NULL constraint
+PASS  2 g_runs.identity dict inputs-string: traced without traceback (json+text, with --source)  (0, None, '', '')
+PASS  2 g_runs.identity dict closure-int: traced without traceback (json+text, with --source)  (0, None, '', '')
+PASS  2 g_runs.identity dict inputs-list: traced without traceback (json+text, with --source)  (0, None, '', '')
+PASS  2 g_runs.identity dict everything-null: traced without traceback (json+text, with --source)  (0, None, '', '')
+PASS  2 g_intents.identity dict endpoint-url-string: traced without traceback and without leaking intent secrets  (0, None, [], '', '')
+PASS  2 g_intents.identity dict endpoint-list: traced without traceback and without leaking intent secrets  (0, None, [], '', '')
+PASS  2 g_intents.identity dict operation-int: traced without traceback and without leaking intent secrets  (0, None, [], '', '')
+PASS  2 g_intents.identity dict source-int: traced without traceback and without leaking intent secrets  (0, None, [], '', '')
+PASS  2 g_intents.identity dict empty-dict: traced without traceback and without leaking intent secrets  (0, None, [], '', '')
+PASS  2 other: g_runs.result=[]: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_runs.result="str": no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_runs.result=garbage: no traceback in json or text view; status/code json=error/E_JOURNAL text_exit=1; leaked=[]  (1, 'E_JOURNAL', 'Malformed run result', '', 1, 'E_JOURNAL at 0:0: Malformed run result | ')
+PASS  2 other: g_events.result=garbage: no traceback in json or text view; status/code json=error/E_JOURNAL text_exit=1; leaked=[]  (1, 'E_JOURNAL', 'Malformed general receipt at entry:inventory::main/inventory:1608:0', '', 1, 'E_JOURNAL at 0:0: Malformed general receipt at entry:inventory::main/inventory:1608:0 | ')
+PASS  2 other: g_events.result="s": no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_events.result=SQL NULL: schema refuses the tamper (NOT NULL constraint failed: g_events.result)  constraint
+PASS  2 other: g_events.input_hash=int 5: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_events.input_hash=SQL NULL: schema refuses the tamper (NOT NULL constraint failed: g_events.input_hash)  constraint
+PASS  2 other: g_events.op=SQL NULL: schema refuses the tamper (NOT NULL constraint failed: g_events.op)  constraint
+PASS  2 other: g_events.op=int: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+FAIL  2 other: g_events.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]  (1, None, '', '+ event[\'address\']) |                                        ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~ | TypeError: can only concatenate str (not "NoneType") to str | ', 1, '+ event[\'address\']) |                                        ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~ | Type
+PASS  2 other: g_events.address=int: schema refuses the tamper (UNIQUE constraint failed: g_events.run, g_events.address)  constraint
+PASS  2 other: g_provider_receipts.body=7: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_provider_receipts.body=url-string: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_provider_receipts.body=list-with-token: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_provider_receipts.body=garbage: no traceback in json or text view; status/code json=error/E_JOURNAL text_exit=1; leaked=[]  (1, 'E_JOURNAL', 'Malformed provider receipt at entry:main::main/main:111:0', '', 1, 'E_JOURNAL at 0:0: Malformed provider receipt at entry:main::main/main:111:0 | ')
+FAIL  2 other: g_provider_receipts.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]  (1, None, '', 'ceipt[\'address\']) |                                       ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~ | TypeError: can only concatenate str (not "NoneType") to str | ', 1, 'ceipt[\'address\']) |                                       ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~ | Type
+PASS  2 other: g_outbox.text=SQL NULL: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: artifacts.body=garbage: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: artifacts.body=7: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+FAIL  2 other: g_intents.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]  (1, None, '', 'address\'], dict) |                                          ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~ | TypeError: can only concatenate str (not "NoneType") to str | ', 1, 'address\'], dict) |                                          ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~ | TypeEr
+PASS  2 other: g_children row with NULL source: schema refuses the tamper (NOT NULL constraint failed: g_children.source)  constraint
+PASS  2 other: g_children row with int source: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_reconciliations.evidence="s": no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_reconciliations.evidence=[]: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]  (0, None, '', '', 0, '')
+PASS  2 other: g_reconciliations.evidence=garbage: no traceback in json or text view; status/code json=error/E_JOURNAL text_exit=1; leaked=[]  (1, 'E_JOURNAL', 'Malformed reconciliation evidence rid-3', '', 1, 'E_JOURNAL at 0:0: Malformed reconciliation evidence rid-3 | ')
+FAIL  2 other: g_reconciliations.evidence secret-bearing authority: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=['SCR-RECON-AUTH']  (0, None, '', '', 0, '')
+PASS  3 vendor/cookie/bearer/credential header markers absent from default JSON  []
+PASS  3 same markers absent from default text view  []
+PASS  3 URL query/userinfo/fragment/embedded/list/nested/two-URL markers absent from default views  []
+PASS  3 --show-receipts JSON body equals the stored row exactly  3092
+PASS  3 --show-receipts JSON shows every secret and URL marker  []
+PASS  3 --show-receipts text view shows the markers too  []
+PASS  3 --show-receipts does NOT reveal bodies (run input text, artifact text)  
+PASS  3 --show-bodies does NOT reveal receipt secrets but reveals the input value  
+PASS  3 default view hides the input text and artifact text  
+PASS  3 innocent keys stay visible verbatim (Content-Type, model, request_id, finish_reason, latency_ms, idempotency_key, usage.*, max_output)  {'Content-Type': 'application/json', 'model': 'fixture-model', 'request_id': 'req-INNOCENT-1', 'finish_reason': 'stop', 'latency_ms': 12, 'idempotency_key': 'IDEMPOTENCY-VISIBLE-9', 'usage': {'prompt_tokens': 3, 'tokens': 7, 'total_tokens': 10}, 'max_output': 65536}
+PASS  3 redacted_fields lists every header key hidden  []
+PASS  3 sha256 of the receipt is the same in default and --show-receipts views and equals sha256(canonical(stored))  de56d5591cca18b5
+PASS  3 URL shapes: query/fragment stripped to ?$redacted, userinfo to $redacted@, plain URL kept  {'u_fragment': 'https://f.invalid/p?$redacted', 'u_list': ['https://l.invalid/?$redacted', 'plain'], 'u_nested': {'inner': {'deep': 'https://n.invalid/?$redacted'}}, 'u_noscheme_userinfo': 'user:SCR-NOSCHEME-U12@h.invalid/p', 'u_pct': 'https://e.invalid/?$redacted', 'u_plain': 'https://plain.invalid
+OBSERVATION probe keys visible by default: {"Stripe-Account": "SCR-STRIPEACCT-P10", "WWW-Authenticate": "Basic realm=SCR-WWWAUTH-P6", "assertion": "SCR-ASSERTION-P3", "cert": "SCR-CERT-P11", "connection_string": "AccountKey=SCR-CONNSTR-P8", "dsn": "Server=h;Password=SCR-DSN-P7;", "https://k.invalid/?token=SCR-URLKEY-P13": "value-under-url-key", "jwt": "SCR-JWT-P2", "nonce": "SCR-NONCE-P5", "otp": "SCR-OTP-P4", "passphrase": "SCR-PASSPHRASE-P1", "ssh": "SCR-SSH-P12", "x-ms-blob-content-md5": "SCR-MD5-P9"}
+PASS  3 (observation recorded, not a verdict) probe keys outside the documented heuristic  {'Stripe-Account': 'SCR-STRIPEACCT-P10', 'WWW-Authenticate': 'Basic realm=SCR-WWWAUTH-P6', 'assertion': 'SCR-ASSERTION-P3', 'cert': 'SCR-CERT-P11', 'connection_string': 'AccountKey=SCR-CONNSTR-P8', 'dsn': 'Server=h;Password=SCR-DSN-P7;', 'https://k.invalid/?token=SCR-URLKEY-P13': 'value-under-url-ke
+PASS  3 lost intent default view: kind/adapter/idempotency_key only, no input text  {'adapter': 'scrutiny2-adapter-v1', 'idempotency_key': '16b0d43ff4be43864c9a7ddc8232f6dbaf970adebc2c00d3739104b2f493e5bf'}
+PASS  3 lost intent --show-receipts view equals the stored intent on the shown keys  ['adapter', 'idempotency_key']
+PASS  4 reconcile --attest through the CLI: attested, operator-attestation, provider_verified false  ('attested', None)
+PASS  4 status reconciled with the documented reason  no result recorded and the last journaled call was completed by an explicit reconciliation (operator-attestation, provider_verified false), not observed by the run; the run awaits resume. A resumed run that failed before its next call looks the same
+PASS  4 the adjudicated derive call carries reconciliation {receipt_id, authority_kind, provider_verified}  {'receipt_id': 'scrutiny-attest-1', 'authority_kind': 'operator-attestation', 'provider_verified': False}
+PASS  4 no other call carries a reconciliation; uncertain list empty  
+PASS  4 reconciliations[] lists the attestation (authority, kind, provider_verified, intent_source, text summary only)  [{'receipt_id': 'scrutiny-attest-1', 'address': 'entry:main::main/main:111:0', 'authority_kind': 'operator-attestation', 'authority': 'scrutiny-operator', 'provider_verified': False, 'text': {'kind': 'text', 'chars': 48, 'bytes': 48, 'sha256': '7c2ae0b7a5ccc5b6b6e1b0b182edf5c8fdfdf27eff74d1f71c602a6
+PASS  4 reconciliation text hidden by default in both views, shown with --show-bodies  
+PASS  4 text view: "status: reconciled" and "reconciled=scrutiny-attest-1" on the call line  run lost  store /private/tmp/tooling_hardening_scrutiny_r1/trace/trace-py311/recon/uncertain.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 1040f2695f23313a…)
+status: reconciled — no result recorded and the last journaled call was completed by an explicit reconciliation (operator-attestati
+PASS  4 the artifact the attestation created is referenced and integrity ok  ['ok', 'ok']
+PASS  4 runtime-inspect agrees: address in provider_uncertain, not in uncertain  ['entry:main::main/main:111:0']
+PASS  4 variant: a later checkpoint after the reconciled call -> paused, derive still shows its reconciliation  paused
+PASS  4 variant: a later non-checkpoint call after the reconciled call -> error (resumed run failed before its next call looks the same)  error
+PASS  4 variant: derive event deleted after reconciliation -> uncertain again, reconciliation still listed  uncertain
+PASS  4 resume completes without calling the provider again  ('complete', '')
+PASS  4 after resume: complete/value, the derive call still shows its reconciliation, result text is the attested text  ('complete', {'kind': 'text', 'chars': 48, 'bytes': 48, 'sha256': '7c2ae0b7a5ccc5b6b6e1b0b182edf5c8fdfdf27eff74d1f71c602a665c40a396'})
+PASS  4 resumed run text view: status complete and the reconciled marker kept  
+PASS  5 stores byte-identical after every trace  
+PASS  5 no file created next to the stores  ['apps.sqlite', 'inventory.lock', 'uncertain.sqlite']
+PASS  5 absent store: E_HOST_IO and still absent  E_HOST_IO
+SUMMARY {'checks': 123, 'failed': ['2 other: g_events.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]', '2 other: g_provider_receipts.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]', '2 other: g_intents.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]', "2 other: g_reconciliations.evidence secret-bearing authority: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=['SCR-RECON-AUTH']"]}

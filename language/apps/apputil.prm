@@ -1,9 +1,15 @@
 module apputil;
 
 fn nonempty_range(parts: List<Text>, low: I64, high: I64) -> List<Text> {
-  return if low == high { return []; } else {
+  return if low == high {
+    return [];
+  } else {
     return if high - low == 1 {
-      return if parts[low] == "" { return []; } else { return [parts[low]]; };
+      return if parts[low] == "" {
+        return [];
+      } else {
+        return [parts[low]];
+      };
     } else {
       let middle = low + (high - low) / 2;
       return list_concat<Text>(nonempty_range(parts, low, middle), nonempty_range(parts, middle, high));
@@ -22,8 +28,12 @@ fn words(text: Text) -> List<Text> {
 }
 
 fn contains_range(items: List<Text>, item: Text, low: I64, high: I64) -> Bool {
-  return if low == high { return false; } else {
-    return if high - low == 1 { return items[low] == item; } else {
+  return if low == high {
+    return false;
+  } else {
+    return if high - low == 1 {
+      return items[low] == item;
+    } else {
       let middle = low + (high - low) / 2;
       return contains_range(items, item, low, middle) || contains_range(items, item, middle, high);
     };
@@ -35,9 +45,15 @@ fn contains(items: List<Text>, item: Text) -> Bool {
 }
 
 fn unique_range(items: List<Text>, low: I64, high: I64) -> List<Text> {
-  return if low == high { return []; } else {
+  return if low == high {
+    return [];
+  } else {
     return if high - low == 1 {
-      return if contains_range(items, items[low], 0, low) { return []; } else { return [items[low]]; };
+      return if contains_range(items, items[low], 0, low) {
+        return [];
+      } else {
+        return [items[low]];
+      };
     } else {
       let middle = low + (high - low) / 2;
       return list_concat<Text>(unique_range(items, low, middle), unique_range(items, middle, high));
@@ -47,16 +63,28 @@ fn unique_range(items: List<Text>, low: I64, high: I64) -> List<Text> {
 
 fn checked_add(a: I64, b: I64) -> Outcome<I64> {
   return if b > 0 {
-    return if a > 9223372036854775807 - b { return Err<I64>("integer overflow"); } else { return Ok<I64>(a + b); };
+    return if a > 9223372036854775807 - b {
+      return Err<I64>("integer overflow");
+    } else {
+      return Ok<I64>(a + b);
+    };
   } else {
     return if b < 0 {
-      return if a < -9223372036854775808 - b { return Err<I64>("integer overflow"); } else { return Ok<I64>(a + b); };
-    } else { return Ok<I64>(a); };
+      return if a < -9223372036854775808 - b {
+        return Err<I64>("integer overflow");
+      } else {
+        return Ok<I64>(a + b);
+      };
+    } else {
+      return Ok<I64>(a);
+    };
   };
 }
 
 fn sum_range(parts: List<Text>, low: I64, high: I64, total: I64) -> Outcome<I64> {
-  return if low == high { return Ok<I64>(total); } else {
+  return if low == high {
+    return Ok<I64>(total);
+  } else {
     return if high - low == 1 {
       return match parse_i64(parts[low]) {
         Ok(value) => checked_add(total, value),
@@ -73,7 +101,9 @@ fn sum_range(parts: List<Text>, low: I64, high: I64, total: I64) -> Outcome<I64>
 }
 
 fn sum_text(payload: Text) -> Outcome<I64> {
-  return if payload == "" { return Ok<I64>(0); } else {
+  return if payload == "" {
+    return Ok<I64>(0);
+  } else {
     let parts = text_split(payload, ",");
     return sum_range(parts, 0, list_len<Text>(parts), 0);
   };

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """CLI surface for read-only run tracing: calls, source positions, artifacts, paused/uncertain state."""
 import json
 from pathlib import Path

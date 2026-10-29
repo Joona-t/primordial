@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Native HTTP transport. The worker is this same native executable, never Python.
 use crate::codec::canonical;
 use crate::diagnostic::{fail, Diagnostic, NResult};

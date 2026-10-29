@@ -139,3 +139,43 @@ beside each binary "Yes, by default" (`--no-notices` opts out); performance "Kee
 FAIL honestly"; "Keep pushing to my branch", no `main` merge, no PR; "Up to three repair rounds
 per lane". Remaining: implement the decisions, fix D6/D5/D3/F2, rerun and publish the benchmark
 protocol, fresh-context VAL-F-DOCS, integrator full suite. Uncommitted at the time of writing.
+
+### Night session round 2: owner decisions implemented, validated and repaired (Claude, 2026-10-29)
+
+Work 2026-10-27 03:00–13:00, integrated 2026-10-29 (workflow `wf_f19fd481-62a`). All eleven owner
+decisions of `ops/decisions/owner-decisions-2026-10-27.md` are implemented: 16 MiB host input bound in
+both engines; `E_STORE_SEMANTICS` in three engines; `--lock` required for new durable identities on both
+engines; `CONTRIBUTING.md` (Apache-2.0 §5 inbound = outbound, DCO 1.1); SPDX headers with a guard test;
+notice bundle beside each binary by default with `--no-notices`; copyright line confirmed; 1.25x kept and
+VAL-C-BENCH reported FAIL; VAL-E-LIVE/VAL-X-EVAL excluded; branch only, no PR; three repair rounds per
+lane. Final validated verdicts (second revalidations, `language/VALIDATION.md`): 16 MiB boundary,
+VAL-F-DIAGNOSTICS, VAL-C-IR-VALIDATION, COMPILE-NOTICES-DEFAULT, VAL-F-MIGRATION, VAL-F-LOCK,
+VAL-E-REPLAY, VAL-F-LICENSE, VAL-F-DOCS, VAL-X-SIMPLICITY, VAL-D-CONTRACTS, VAL-F-TRACE PASS;
+VAL-F-REPRO **FAIL** (D11, incremental compilation); VAL-C-BENCH **FAIL** honestly (13.575x compute
+geomean; identities stale a third time). Round-3 repairs for boundary (host-JSON parity, republished at
+13.40x), compile hardening (D11, D12), durable policy (W1, M1, `--timeout`), licensing (deep
+`SOURCE.json`) and tooling (B2; receipt reconstructed by the integrator) are written but unvalidated; repair
+3 never ran for docs (eight lows) and simplicity (P1, P2). Uncommitted at the time of writing.
+
+Next, in order:
+- [x] Integrator full suite on 3.11 and 3.15 with Rust and the re-provisioned Lean; the two cross-lane test
+      leftovers (`test_depth_bound_reached_before_host_stack` fixture inside `MAX_NESTING=256`,
+      `test_native_transport_integration` passing `--lock`) fixed at integration
+      (`reports/integration_round2_2026-10-29.md`).
+- [x] Stray `language/primordial/__main__.py.orig` removed; public-path grep; commit to
+      `claude/primordial-language-continue` and push (no `main` merge, no PR).
+- [ ] Revalidate the five round-3 repairs (boundary, compile_hardening, durable_policy,
+      licensing_closeout, tooling_hardening) when the account limit allows; VAL-F-REPRO's verdict waits on it.
+      Any `native_src` edit before then re-stales the published benchmark identities: rerun last.
+- [ ] Repair round 3 for docs (eight lows in `validation/docs_revalidation_r2`) and simplicity (P1 formatter
+      trailing space, P2 `lock.rs` bytes bound), then a fresh-context first-use rerun.
+- [ ] Owner decision inputs the lanes collected: cross-engine envelope differences (`diagnostic.source`,
+      `E_HOST_IO` OS strings, `E_LOCK_MISMATCH` vs `E_LOCK_ENTRY`, argparse exit 2 vs `E_ARGUMENT`,
+      run-id/budget order, NaN); partial notice bundle after a refused run; pin `--target <host>` (baseline
+      move) or keep the stated limit; `read_text` 1 MiB; `trace` consulting `store_meta.semantics`; a
+      distinct `E_CONTRACT_SCHEMA` message for wrong `--inputs` keys; re-approval of proof-bearing approvals
+      after the generator change (`reports/proofs_r2` records the old `proof_sha256`); a durable home for
+      Lean outside `/private/tmp`.
+- [ ] Quiet-machine benchmark run (every run so far under load 1.5–18); native optimization pointed at by
+      the measurements is permitted, no re-scoping.
+- [ ] VAL-E-LIVE and VAL-X-EVAL stay excluded until the owner says otherwise.

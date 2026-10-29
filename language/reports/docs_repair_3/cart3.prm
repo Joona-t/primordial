@@ -1,0 +1,14 @@
+module cart3;
+
+union Request { Read(), Add(I64) }
+
+fn describe(request: Request) -> Text {
+  return match request {
+    Read() => "read",
+    Add(amount) => i64_text(amount)
+  };
+}
+
+task main(request: Request) -> Text effects [] {
+  return describe(request);
+}

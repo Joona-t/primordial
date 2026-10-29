@@ -126,3 +126,54 @@ Still excluded or elsewhere: Zenith runtime bookkeeping and the attention items 
 the other machine. Next: integrator full suite, implement the decisions, fix D6/D5/D3/F2, rerun
 and publish the benchmark protocol, fresh-context VAL-F-DOCS trial, then commit to
 `claude/primordial-language-continue`.
+
+## 2026-10-29 — Night session round 2: owner decisions implemented, validated and repaired (Claude)
+
+Integration record for work done 2026-10-27, 03:00–13:00 (workflow `wf_f19fd481-62a`: six implementation
+lanes, seven independent validators, repair and revalidation rounds). Not a completion claim; nothing is
+committed at the time of writing. The eleven owner decisions in `ops/decisions/owner-decisions-2026-10-27.md`
+are implemented. Final validated state of each gate is its second revalidation; round-3 repairs for five
+lanes exist but no revalidation ran (the agents died on the account's model limit); repair 3 for docs and
+simplicity never ran; the tooling repair-3 receipt was reconstructed by the integrator from the agent's
+evidence (`language/reports/tooling_hardening_r1_repair_3.md`).
+
+| Gate | State (source) | Round-3 repair |
+|---|---|---|
+| Owner 16 MiB host input boundary | **PASS**, both engines (`boundary_revalidation_r2`) | host-JSON parsing parity, unvalidated |
+| VAL-C-BENCH | **FAIL**, honest: 13.575x compute geomean vs unratified 1.25x; identities stale a third time (`boundary_revalidation_r2`) | republished at 13.40x, taken last; unvalidated |
+| VAL-F-REPRO | **FAIL** on D11 incremental compilation; D6/D7/D8/D10 closed (`compile_hardening_revalidation_r2`) | D11, D12 claimed closed; unvalidated |
+| VAL-F-DIAGNOSTICS | PASS, 154 codes, 0 unregistered | — |
+| VAL-C-IR-VALIDATION | PASS (low D12) | D12 claimed closed; unvalidated |
+| COMPILE-NOTICES-DEFAULT (owner item 4) | PASS, `--no-notices` wired | — |
+| VAL-F-MIGRATION (owner semantics decision) | PASS, three engines (`durable_policy_revalidation_r2`) | W1, M1 claimed closed; unvalidated |
+| VAL-F-LOCK (owner `--lock` decision) | PASS, both engines | — |
+| VAL-E-REPLAY | PASS, 108/108 rejections leave no file | `--timeout` text; unvalidated |
+| VAL-F-LICENSE (owner items 1–3) | PASS (`licensing_closeout_revalidation_r2`); partial bundle dir open by owner policy | defect B claimed closed; unvalidated |
+| VAL-F-DOCS | PASS at revalidation 2 after FAIL at `docs_r2` and revalidation 1; eight lows open | never ran |
+| VAL-X-SIMPLICITY | PASS at revalidations 1 and 2 after FAIL at `simplicity_r1`; P1, P2 open | never ran |
+| VAL-D-CONTRACTS | PASS, D3 closed (`tooling_hardening_revalidation_r2`) | — |
+| VAL-F-TRACE | PASS, B1 closed; B2 low | B2 per evidence; receipt by integrator; unvalidated |
+| VAL-C-PARITY | round-1 record stands (`native_revalidation_r1`); no round-2 claim | — |
+| VAL-E-LIVE, VAL-X-EVAL | excluded, "Not tonight" | — |
+
+Red in the integrator's first 3.11 run: `test_general_core.test_depth_bound_reached_before_host_stack`
+(nested=True; 400-deep fixture against `MAX_NESTING=256`) and both `test_native_transport_integration` tests
+(`E_LOCK_REQUIRED`); both fixed at integration, see `reports/integration_round2_2026-10-29.md`. Stray
+`language/primordial/__main__.py.orig` removed.
+
+Full suite (integrator, 2026-10-29, Python 3.11 and 3.15, Rust and re-provisioned Lean present):
+
+| Interpreter | Command | Result | Log |
+|---|---|---|---|
+| Python 3.15.1 (`.venv`) | `PRIMORDIAL_CARGO_TARGET_DIR=… PRIMORDIAL_LEAN=… PYTHONPATH=language python -m unittest discover -s language/tests -v` | 362 tests, 361 passed, 1 skipped (`test_provider_live`, needs `PRIMORDIAL_LIVE_TRIAL`), 0 failures, 286 s | `language/reports/integration_round2_2026-10-29/suite-py3.15.1.log` |
+| Python 3.11.17 | same command | 362 tests, 361 passed, 1 skipped (same live test), 0 failures, 254 s | `language/reports/integration_round2_2026-10-29/suite-py3.11.17.log` |
+
+Discovered test count rose from 281 (round 1) to 362. Runs were serial, Rust (Homebrew cargo 1.99.1) and the
+re-provisioned Lean 4.35.0 present, on 2026-10-29 after the two test fixes recorded in
+`language/reports/integration_round2_2026-10-29.md`.
+
+Environment: the machine rebooted 2026-10-28 and wiped `/private/tmp` (Lean, shared Cargo target, all lane
+scratch). Lean 4.35.0 re-provisioned 2026-10-29 from the pinned URL; archive hash `c0c6f34f…77c2` matches
+`ops/lean-toolchain-receipt-second-machine.json`. Still a temporary location. Zenith runtime bookkeeping and
+the attention items above remain on the other machine. Details: `language/VALIDATION.md`,
+`BUGS_AND_ITERATIONS.md`, `language/plan.md` (next steps), `ops/RESUME.md` (how to pick up).

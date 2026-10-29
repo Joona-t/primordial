@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """CLI surface for distribution tooling: notice bundles, reproducible package builds."""
 from pathlib import Path
 
@@ -16,9 +17,23 @@ def register_distribution(commands):
     package.add_argument('--epoch', type=int, default=DEFAULT_EPOCH, help='SOURCE_DATE_EPOCH and archive mtime')
     package.add_argument('--json', action='store_true', help='Emit machine-readable output')
     compare = commands.add_parser('package-compare', help='Compare two build receipts for identical artifacts')
-    compare.add_argument('first', type=Path)
-    compare.add_argument('second', type=Path)
+    compare.add_argument('first', type=Path, help='build-receipt.json of one clean root')
+    compare.add_argument('second', type=Path, help='build-receipt.json of another clean root')
     compare.add_argument('--json', action='store_true', help='Emit machine-readable output')
+
+
+def configure_compile(command):
+    """Distribution options of the `compile` command.
+
+    The third-party notice bundle is written beside each compiled binary by default (owner
+    decision 2026-10-27); `--no-notices` skips it. The compile parser lives in `__main__`,
+    which calls this on it and passes `notices=notices_enabled(args)` to `compile_program`.
+    """
+    command.add_argument('--no-notices', action='store_true', help='Do not write the third-party notice bundle beside the binary')
+
+
+def notices_enabled(args):
+    return not getattr(args, 'no_notices', False)
 
 
 def dispatch_distribution(args):

@@ -1,0 +1,6 @@
+module ledger;
+import money;
+task main(a: I64, b: I64) -> I64 effects [] {
+  let total: money::Amount = money::add(money::Amount { cents: a, currency: "EUR" }, money::Amount { cents: b, currency: "EUR" });
+  return total.cents;
+}

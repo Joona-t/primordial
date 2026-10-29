@@ -1,0 +1,23 @@
+phase=before python=~/.local/bin/python3.11 (3.11.17) recursionlimit=1000
+== baseline (copy untampered)
+[baseline] exit 0; stdout: {"status": "complete", "output": "/private/tmp/licensing_closeout_r1_repair_3/work-before-python3.11/bundle-baseline", "target": "aarch64-apple-darwin", "packages": 116, "unresolved": [], "caveats": [{"package": "rust-std", "caveat": "Repository COPYRIGHT and license texts at the matching tag; not the generated per-com
+[baseline] stderr bytes: 0 
+[baseline] bundle dir: exists (119 entries; rust-std dir: yes; system-configuration dir: yes)
+== std record deep JSON array 1000
+[std-json-deep-1000] exit 1; stdout: 
+[std-json-deep-1000] stderr bytes: 2498 RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+[std-json-deep-1000] bundle dir: exists (116 entries; rust-std dir: no; system-configuration dir: yes)
+== crate record deep JSON object value 1000 (schema matches)
+[crate-json-deep-object-1000] exit 1; stdout: 
+[crate-json-deep-object-1000] stderr bytes: 2529 RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+[crate-json-deep-object-1000] bundle dir: exists (88 entries; rust-std dir: no; system-configuration dir: no)
+== crate record deep JSON array 100000
+[crate-json-deep-100000] exit 1; stdout: 
+[crate-json-deep-100000] stderr bytes: 2529 RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+[crate-json-deep-100000] bundle dir: exists (88 entries; rust-std dir: no; system-configuration dir: no)
+== crate record: full matching record with deep repository value
+[crate-json-deep-repository-1000] exit 1; stdout: 
+[crate-json-deep-repository-1000] stderr bytes: 2529 RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+[crate-json-deep-repository-1000] bundle dir: exists (88 entries; rust-std dir: no; system-configuration dir: no)
+== restored identical: yes
+== files written outside bundle dirs and pkg: /private/tmp/licensing_closeout_r1_repair_3/work-before-python3.11/crate.orig 

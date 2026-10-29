@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Canonical Python ensure_ascii=True, sort_keys=True, separators=(',',':').
 use serde_json::Value;
 use sha2::{Digest, Sha256};

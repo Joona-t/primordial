@@ -1,0 +1,154 @@
+[PASS] setup/lock_created: expected=created observed=created
+[PASS] setup/compile_fresh_binary: expected=compiled observed=compiled
+[PASS] F3/binary_new_identity_without_lock: expected=E_LOCK_REQUIRED observed=E_LOCK_REQUIRED
+[PASS] F3/binary_refusal_creates_no_store: expected=no file observed=False
+[PASS] F3/binary_new_identity_with_lock: expected=paused observed=paused
+[PASS] F3/binary_resume_without_lock: expected=complete observed=complete
+[PASS] N3/control_untampered_reference: expected=paused observed=paused
+[PASS] N3/control_untampered_native: expected=paused observed=paused
+[PASS] N3/control_untampered_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 0, 'stderr': '', 'json': True}
+[PASS] N3/control_untampered_store_files: expected=2 store file(s): one per engine that ran observed=['control_untampered-ref.sqlite', 'control_untampered.sqlite']
+[PASS] N3/control_untampered_engines_agree: expected=same code/status on both engines observed={'ref': (None, None, 'paused'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_2pow70_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_2pow70_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_2pow70_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_2pow70_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_2pow70_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': ('E_LOCK_INVALID', 'Lockfile hash does not match its content', 'error')}
+[PASS] N3/bytes_2pow62_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_2pow62_native: expected=paused observed=paused
+[PASS] N3/bytes_2pow62_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_2pow62_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_2pow62.sqlite']
+[INFO] N3/bytes_2pow62_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_2pow64_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_2pow64_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_2pow64_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_2pow64_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_2pow64_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': ('E_LOCK_INVALID', 'Lockfile hash does not match its content', 'error')}
+[PASS] N3/bytes_u64_max_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_u64_max_native: expected=paused observed=paused
+[PASS] N3/bytes_u64_max_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_u64_max_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_u64_max.sqlite']
+[INFO] N3/bytes_u64_max_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_2pow63_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_2pow63_native: expected=paused observed=paused
+[PASS] N3/bytes_2pow63_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_2pow63_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_2pow63.sqlite']
+[INFO] N3/bytes_2pow63_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_i64_max_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_i64_max_native: expected=paused observed=paused
+[PASS] N3/bytes_i64_max_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_i64_max_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_i64_max.sqlite']
+[INFO] N3/bytes_i64_max_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_2pow40_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_2pow40_native: expected=paused observed=paused
+[PASS] N3/bytes_2pow40_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_2pow40_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_2pow40.sqlite']
+[INFO] N3/bytes_2pow40_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_max_plus_1_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_max_plus_1_native: expected=paused observed=paused
+[PASS] N3/bytes_max_plus_1_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_max_plus_1_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_max_plus_1.sqlite']
+[INFO] N3/bytes_max_plus_1_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_max_reference: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] N3/bytes_max_native: expected=paused observed=paused
+[PASS] N3/bytes_max_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_max_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_max.sqlite']
+[INFO] N3/bytes_max_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_MISMATCH', 'Locked module notes has changed', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_zero_reference: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] N3/bytes_zero_native: expected=paused observed=paused
+[PASS] N3/bytes_zero_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_zero_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_zero.sqlite']
+[INFO] N3/bytes_zero_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_MISMATCH', 'Locked module notes has changed', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_true_plus_1_reference: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] N3/bytes_true_plus_1_native: expected=paused observed=paused
+[PASS] N3/bytes_true_plus_1_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_true_plus_1_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_true_plus_1.sqlite']
+[INFO] N3/bytes_true_plus_1_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_MISMATCH', 'Locked module notes has changed', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_true_minus_1_reference: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] N3/bytes_true_minus_1_native: expected=paused observed=paused
+[PASS] N3/bytes_true_minus_1_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_true_minus_1_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_true_minus_1.sqlite']
+[INFO] N3/bytes_true_minus_1_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_MISMATCH', 'Locked module notes has changed', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_neg1_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_neg1_native: expected=paused observed=paused
+[PASS] N3/bytes_neg1_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_neg1_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_neg1.sqlite']
+[INFO] N3/bytes_neg1_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_i64_min_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_i64_min_native: expected=paused observed=paused
+[PASS] N3/bytes_i64_min_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_i64_min_store_files: expected=1 store file(s): one per engine that ran observed=['bytes_i64_min.sqlite']
+[INFO] N3/bytes_i64_min_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': (None, None, 'paused')}
+[PASS] N3/bytes_i64_min_minus_1_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_i64_min_minus_1_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_i64_min_minus_1_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_i64_min_minus_1_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_i64_min_minus_1_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': ('E_LOCK_INVALID', 'Lockfile hash does not match its content', 'error')}
+[PASS] N3/bytes_string_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_string_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_string_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_string_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_string_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error')}
+[PASS] N3/bytes_float_integral_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_float_integral_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_float_integral_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_float_integral_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_float_integral_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error')}
+[PASS] N3/bytes_bool_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_bool_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_bool_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_bool_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_bool_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error')}
+[PASS] N3/bytes_null_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_null_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_null_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_null_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_null_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error')}
+[PASS] N3/bytes_list_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_list_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_list_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_list_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_list_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'native': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error')}
+[PASS] N3/bytes_exponent_literal_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_exponent_literal_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_exponent_literal_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_exponent_literal_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_exponent_literal_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Lockfile hash does not match its content', 'error'), 'native': ('E_LOCK_INVALID', 'Lockfile hash does not match its content', 'error')}
+[PASS] N3/bytes_4000_digits_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_4000_digits_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_4000_digits_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_4000_digits_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_4000_digits_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Lockfile hash does not match its content', 'error'), 'native': ('E_LOCK_INVALID', 'Lockfile is not valid JSON', 'error')}
+[PASS] N3/bytes_5000_digits_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_5000_digits_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3/bytes_5000_digits_reference_no_traceback: expected=JSON diagnostic or status on stdout, exit 0/1, nothing on stderr observed={'traceback': False, 'exit': 1, 'stderr': '', 'json': True}
+[PASS] N3/bytes_5000_digits_store_files: expected=0 store file(s): one per engine that ran observed=[]
+[PASS] N3/bytes_5000_digits_engines_agree: expected=same code/status on both engines observed={'ref': ('E_LOCK_INVALID', 'Lockfile is not valid JSON', 'error'), 'native': ('E_LOCK_INVALID', 'Lockfile is not valid JSON', 'error')}
+[PASS] N3-paths/check_lock_bytes_2pow62: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3-paths/compile_lock_bytes_2pow62: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3-paths/compile_lock_bytes_2pow62_no_binary: expected=no output written observed=False
+[PASS] N3-paths/pure_run_lock_bytes_2pow62: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3-paths/check_lock_bytes_2pow70: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3-paths/compile_lock_bytes_2pow70: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3-paths/compile_lock_bytes_2pow70_no_binary: expected=no output written observed=False
+[PASS] N3-paths/pure_run_lock_bytes_2pow70: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] N3-paths/check_lock_bytes_max: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] N3-paths/compile_lock_bytes_max: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] N3-paths/compile_lock_bytes_max_no_binary: expected=no output written observed=False
+[PASS] N3-paths/pure_run_lock_bytes_max: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] N3/concurrent_oversized_lock_refusals: expected=both E_LOCK_INVALID, no store, no traceback observed={'codes': ['E_LOCK_INVALID', 'E_LOCK_INVALID'], 'exits': [1, 1], 'stderr_tracebacks': [False, False], 'store': False}
+[PASS] N3-pkg/package_lock_created: expected=created observed=created
+[PASS] N3-pkg/data_bytes_1180591620717411303424: expected=E_LOCK_INVALID with the documented message, no traceback observed={'summary': 'E_LOCK_INVALID', 'message': 'Malformed lock entry for data', 'traceback': False}
+[PASS] N3-pkg/data_bytes_1180591620717411303424_durable_run: expected=refused before the store opens (no run.sqlite) unless the lock verifies observed={'summary': 'E_LOCK_INVALID', 'store': False}
+[PASS] N3-pkg/data_bytes_4611686018427387904: expected=E_LOCK_INVALID with the documented message, no traceback observed={'summary': 'E_LOCK_INVALID', 'message': 'Malformed lock entry for data', 'traceback': False}
+[PASS] N3-pkg/data_bytes_4611686018427387904_durable_run: expected=refused before the store opens (no run.sqlite) unless the lock verifies observed={'summary': 'E_LOCK_INVALID', 'store': False}
+[PASS] N3-pkg/data_bytes_1048577: expected=E_LOCK_INVALID with the documented message, no traceback observed={'summary': 'E_LOCK_INVALID', 'message': 'Malformed lock entry for data', 'traceback': False}
+[PASS] N3-pkg/data_bytes_1048577_durable_run: expected=refused before the store opens (no run.sqlite) unless the lock verifies observed={'summary': 'E_LOCK_INVALID', 'store': False}
+[PASS] N3-pkg/data_bytes_-1: expected=E_LOCK_INVALID with the documented message, no traceback observed={'summary': 'E_LOCK_INVALID', 'message': 'Malformed lock entry for data', 'traceback': False}
+[PASS] N3-pkg/data_bytes_-1_durable_run: expected=refused before the store opens (no run.sqlite) unless the lock verifies observed={'summary': 'E_LOCK_INVALID', 'store': False}
+[PASS] N3-pkg/data_bytes_1048576: expected=E_LOCK_MISMATCH with the documented message, no traceback observed={'summary': 'E_LOCK_MISMATCH', 'message': 'Locked module data has changed', 'traceback': False}
+[PASS] N3-pkg/data_bytes_1048576_durable_run: expected=refused before the store opens (no run.sqlite) unless the lock verifies observed={'summary': 'E_LOCK_MISMATCH', 'store': False}
+[PASS] N3-pkg/data_bytes_43: expected=checked with the documented message, no traceback observed={'summary': 'checked', 'message': None, 'traceback': False}
+[PASS] N3-pkg/data_bytes_43_durable_run: expected=refused before the store opens (no run.sqlite) unless the lock verifies observed={'summary': 'complete', 'store': True}
+[INFO] N3-docs/readme_claims_same_integrity_checks: expected=observation: README says the binary runs the reference's E_LOCK_INVALID checks with the same messages; design/lockfile.md item 2 now bounds `bytes` and says the binary runs `read_lock`'s module-entry checks observed={'readme_same_messages': True, 'design_bound': True, 'design_binary_module_entries': True, 'spec_bound_mentioned': False}
+{"PASS": 140, "INFO": 13}

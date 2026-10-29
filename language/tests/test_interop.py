@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Executed ABI fixtures; no mock transports or real model/provider requests."""
 import json
 import os
@@ -163,8 +164,11 @@ class InteropTests(unittest.TestCase):
         # Two independent CLI hosts execute the same typed program and journal.
         source_path=self.root/'race.prm';source_path.write_text(SOURCE)
         config=self.root/'race-registry.json';config.write_text(json.dumps({'abi':'primordial-foreign-1','entries':[self.config('python')]}))
-        args=[sys.executable,'-m','primordial','run',str(source_path),'--foreign-registry',str(config),'--allow','foreign.call','--store',str(self.db),'--run-id','race','--inputs','{"input":"overlap"}','--max-calls','1','--json']
         env=dict(os.environ,PYTHONPATH=str(LANGUAGE));before=len(self.calls())
+        # A new durable identity needs a verified lock through the CLI (owner decision 2026-10-27); both hosts verify the same lock.
+        lock=subprocess.run([sys.executable,'-m','primordial','lock',str(source_path),'--foreign-registry',str(config),'--output',str(self.root/'race.lock'),'--json'],env=env,capture_output=True,text=True)
+        self.assertEqual(lock.returncode,0,lock.stdout+lock.stderr)
+        args=[sys.executable,'-m','primordial','run',str(source_path),'--lock',str(self.root/'race.lock'),'--foreign-registry',str(config),'--allow','foreign.call','--store',str(self.db),'--run-id','race','--inputs','{"input":"overlap"}','--max-calls','1','--json']
         processes=[subprocess.Popen(args,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) for _ in range(2)]
         try:
             outputs=[p.communicate(timeout=10) for p in processes]
@@ -267,6 +271,42 @@ class InteropTests(unittest.TestCase):
         self.assertEqual(reg.identity,digest(canonical({'foreign_echo':expected})))
         self.code('E_FOREIGN_CONFIG',lambda:self.registry('python',argv=[sys.executable,str(self.root/'missing.py')]))
 
+    def test_symlink_loops_reject_cleanly_at_every_resolve_site(self):
+        """A self-referential symlink at a dependency, direct script, executable or registered file is the same
+        diagnostic a missing file gets, on every supported Python (3.11/3.12 raise RuntimeError from Path.resolve)."""
+        loop=self.root/'loop';loop.symlink_to('loop')
+        self.code('E_FOREIGN_CONFIG',lambda:self.registry('python',dependencies=[str(loop)]))
+        script_loop=self.root/'script.py';script_loop.symlink_to('script.py')
+        self.code('E_FOREIGN_CONFIG',lambda:self.registry('python',argv=[sys.executable,str(script_loop),str(self.marker)]))
+        self.code('E_FOREIGN_CONFIG',lambda:self.registry('python',argv=[str(loop),str(FIXTURE/'python_endpoint.py')]))
+        dep=self.root/'dep.txt';dep.write_text('x')
+        bound=self.registry('python',dependencies=[str(dep)])
+        dep.unlink();dep.symlink_to('dep.txt')
+        self.code('E_FOREIGN_IDENTITY',lambda:bound.endpoints['foreign_echo'].verify_files())
+        self.code('E_FOREIGN_IDENTITY',lambda:self.execute(bound))
+        self.assertEqual([],self.calls(),'no endpoint ran')
+        # Through the real CLI: registry file naming the loop; then a run whose registered dependency became a loop.
+        source=self.root/'main.prm';source.write_text(SOURCE)
+        env=dict(os.environ,PYTHONPATH=str(LANGUAGE));base=[sys.executable,'-m','primordial']
+        def cli(*args):
+            p=subprocess.run(base+list(args)+['--json'],env=env,capture_output=True,text=True,timeout=120)
+            self.assertEqual('',p.stderr,'a symlink loop must not surface as a Python traceback')
+            return p.returncode,json.loads(p.stdout)
+        for name,entry in (('dep',self.config('python',dependencies=[str(loop)])),('script',self.config('python',argv=[sys.executable,str(script_loop),str(self.marker)])),('argv0',self.config('python',argv=[str(loop),str(FIXTURE/'python_endpoint.py')]))):
+            with self.subTest(site=name):
+                registry=self.root/f'{name}.json';registry.write_text(json.dumps({'abi':'primordial-foreign-1','entries':[entry]}))
+                code,body=cli('check',str(source),'--foreign-registry',str(registry))
+                self.assertEqual((1,'E_FOREIGN_CONFIG'),(code,body['diagnostic']['code']))
+        dep2=self.root/'dep2.txt';dep2.write_text('y')
+        registry=self.root/'vf.json';registry.write_text(json.dumps({'abi':'primordial-foreign-1','entries':[self.config('python',dependencies=[str(dep2)])]}))
+        self.assertEqual(0,cli('lock',str(source),'--foreign-registry',str(registry),'--output',str(self.root/'vf.lock'))[0])
+        run=['run',str(source),'--lock',str(self.root/'vf.lock'),'--foreign-registry',str(registry),'--allow','foreign.call','--store',str(self.db),'--inputs','{"input":"hello"}']
+        code,body=cli(*run,'--run-id','ok');self.assertEqual((0,'observed:hello'),(code,body['result']))
+        dep2.unlink();dep2.symlink_to('dep2.txt')
+        code,body=cli(*run,'--run-id','after');self.assertEqual((1,'E_FOREIGN_CONFIG'),(code,body['diagnostic']['code']))
+        self.assertEqual(1,len(self.calls()),'the second run never reached the endpoint')
+        self.assertEqual([],[r[0] for r in __import__('sqlite3').connect(str(self.db)).execute("select id from g_runs where id='after'")],'refused before the store was touched')
+
     def test_cli_real_python_registry(self):
         source=self.root/'main.prm';source.write_text(SOURCE)
         config=self.root/'registry.json';config.write_text(json.dumps({'abi':'primordial-foreign-1','entries':[self.config('python')]}))
@@ -274,7 +314,10 @@ class InteropTests(unittest.TestCase):
         base=[sys.executable,'-m','primordial']
         check=subprocess.run(base+['check',str(source),'--foreign-registry',str(config),'--json'],env=env,capture_output=True,text=True)
         self.assertEqual(check.returncode,0,check.stdout+check.stderr)
-        args=base+['run',str(source),'--foreign-registry',str(config),'--allow','foreign.call','--store',str(self.db),'--run-id','cli','--inputs','{"input":"hello"}','--json']
+        # A new durable identity needs a verified lock through the CLI (owner decision 2026-10-27).
+        lock=subprocess.run(base+['lock',str(source),'--foreign-registry',str(config),'--output',str(self.root/'main.lock'),'--json'],env=env,capture_output=True,text=True)
+        self.assertEqual(lock.returncode,0,lock.stdout+lock.stderr)
+        args=base+['run',str(source),'--lock',str(self.root/'main.lock'),'--foreign-registry',str(config),'--allow','foreign.call','--store',str(self.db),'--run-id','cli','--inputs','{"input":"hello"}','--json']
         first=subprocess.run(args,env=env,capture_output=True,text=True);self.assertEqual(first.returncode,0,first.stdout+first.stderr)
         second=subprocess.run(args,env=env,capture_output=True,text=True);self.assertEqual(second.returncode,0,second.stdout+second.stderr)
         self.assertEqual(json.loads(first.stdout)['result'],'observed:hello');self.assertEqual(len(self.calls()),1)

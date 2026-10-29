@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Executable loopback-only HTTP fixture; no external endpoint or credentials."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json

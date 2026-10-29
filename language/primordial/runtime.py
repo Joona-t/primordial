@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Trusted host interpreter with transactional local effects and durable receipts."""
 
 from contextlib import contextmanager
@@ -9,12 +10,93 @@ import re
 import sqlite3
 
 LEGACY_SEMANTICS = "0.1.0"
+LEGACY_FORMAT = "primordial-core-1"
 from .frontend import ABSENCE_STATES, ARTIFACT, EFFECTS, Diagnostic, check
 from .bytecode import lower
+from .general.checker import resolve_path
 
 REF = re.compile(r"sha256:[0-9a-f]{64}\Z")
 MAX_TEXT_BYTES = 1024 * 1024
 SCHEMA_VERSION = 1
+RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+
+
+class UndecodableText(bytes):
+    """A TEXT cell whose bytes are not UTF-8. sqlite3's default text factory refuses the whole
+    row (OperationalError, surfaced as E_HOST_IO); inside tolerant_text the cell arrives as
+    these bytes instead, so a declaration that is not even text is judged like any other
+    foreign declaration (durable_policy_revalidation_r1 N5). repr matches the native engine."""
+
+
+def _tolerant_text(raw):
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return UndecodableText(raw)
+
+
+def declaration_repr(declared):
+    """Render a store_meta declaration for a diagnostic, the same on every engine.
+
+    Text is quoted like Python's repr (double quotes only when it holds ' and no "), with
+    backslash, the quote, tab, newline and return escaped and the other C0 controls, DEL and
+    the C1 controls as \\xhh; every other code point stands for itself. Python's own repr also
+    escapes what its Unicode database calls non-printable, which differs between interpreters
+    (3.11 carries Unicode 14, 3.15 Unicode 17) and cannot be matched by the native engine, so
+    it is not the oracle (durable_policy_revalidation_r2 M1). Bytes (UndecodableText) and
+    other non-text values keep repr, which native reproduces byte for byte.
+    """
+    if not isinstance(declared, str):
+        return repr(declared)
+    quote = '"' if "'" in declared and '"' not in declared else "'"
+    out = [quote]
+    for char in declared:
+        if char == "\\":
+            out.append("\\\\")
+        elif char == quote:
+            out.append("\\" + quote)
+        elif char == "\t":
+            out.append("\\t")
+        elif char == "\n":
+            out.append("\\n")
+        elif char == "\r":
+            out.append("\\r")
+        elif ord(char) < 0x20 or 0x7F <= ord(char) <= 0x9F:
+            out.append("\\x%02x" % ord(char))
+        else:
+            out.append(char)
+    out.append(quote)
+    return "".join(out)
+
+
+@contextmanager
+def tolerant_text(db):
+    """Read store_meta/store_migrations TEXT cells without failing on non-UTF-8 bytes."""
+    factory = db.text_factory
+    db.text_factory = _tolerant_text
+    try:
+        yield
+    finally:
+        db.text_factory = factory
+
+
+def check_declared_meta(db, format, semantics):
+    """Refuse a store whose store_meta declaration names another engine.
+
+    Runs after the user_version check and before any DDL, inside the caller's
+    transaction, so a refusal rolls back with no page written. A store without a
+    store_meta table (never migrated) or without the row passes unchanged.
+    """
+    present = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='store_meta'").fetchone()
+    if present is None:
+        return
+    with tolerant_text(db):
+        for key, expected in (("format", format), ("semantics", semantics)):
+            for row in db.execute("SELECT value FROM store_meta WHERE key=?", (key,)):
+                declared = row[0]
+                if not isinstance(declared, str) or declared != expected:
+                    raise Diagnostic("E_STORE_SEMANTICS", "Store declares " + key + " " + declaration_repr(declared)
+                                     + "; this engine is " + expected + ". Nothing was changed")
 
 
 def canonical(value):
@@ -53,6 +135,7 @@ class Store:
                 ).fetchall()
                 if version != SCHEMA_VERSION and (version != 0 or tables):
                     raise Diagnostic("E_STORE_SCHEMA", "Store schema is not Primordial Core v1")
+                check_declared_meta(self.db, LEGACY_FORMAT, LEGACY_SEMANTICS)
                 for ddl in (
                     "CREATE TABLE IF NOT EXISTS artifacts (id TEXT PRIMARY KEY, body TEXT NOT NULL)",
                     "CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, source_hash TEXT NOT NULL, "
@@ -157,7 +240,7 @@ def execute(source, path, run_id, grants, *, stop_after=None, adapter=None):
     missing = program.effects - grants
     if missing:
         raise Diagnostic("E_PERMISSION", "Host has not granted: " + ", ".join(sorted(missing)))
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", run_id):
+    if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
         raise Diagnostic("E_RUN_ID", "Use a run ID of 1–128 ASCII letters, digits, dots, _ or -")
     if stop_after is not None and (type(stop_after) is not int or stop_after < 1):
         raise Diagnostic("E_LIMIT", "stop-after must be a positive integer")
@@ -316,14 +399,16 @@ def _local_step(store, run_id, index, step, args):
 
 
 def inspect_store(path, run_id):
-    # URI mode=ro prevents creation and mutation. Path.as_uri escapes ?/# safely.
-    uri = Path(path).resolve().as_uri() + "?mode=ro"
+    # URI mode=ro prevents creation and mutation. Path.as_uri escapes ?/# safely. resolve_path: a symlink
+    # loop is OSError on every supported Python (the CLI maps it to E_HOST_IO), not a RuntimeError traceback.
+    uri = resolve_path(path).as_uri() + "?mode=ro"
     db = sqlite3.connect(uri, uri=True)
     db.row_factory = sqlite3.Row
     try:
+        db.execute("BEGIN")
         if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
             raise Diagnostic("E_STORE_SCHEMA", "Store schema is not Primordial Core v1")
-        db.execute("BEGIN")
+        check_declared_meta(db, LEGACY_FORMAT, LEGACY_SEMANTICS)
         run = db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
         if run is None:
             raise Diagnostic("E_RUN_MISSING", "Run does not exist")

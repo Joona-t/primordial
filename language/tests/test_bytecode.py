@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Independent native/Python validation over valid and deliberately damaged IR."""
 
 import json

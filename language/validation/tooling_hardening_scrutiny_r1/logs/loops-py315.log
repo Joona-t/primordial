@@ -1,0 +1,49 @@
+PASS  [providers] library claude(executable=loop): OSError 62 [Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_scrutiny_r1
+PASS  [providers] run --provider claude, PATH holds only a self-loop `claude`: exit=1 code=E_PROVIDER_CONFIG traceback=False 
+PASS  [providers] run --provider claude, PATH is itself a loop directory: exit=1 code=E_PROVIDER_CONFIG traceback=False 
+PASS  [providers] run --provider claude, PATH `claude` is a symlink into a loop: exit=1 code=E_PROVIDER_CONFIG traceback=False 
+PASS  [providers] no store created by the refused provider runs
+control check with a good registry: exit=0 status=checked
+PASS  [interop] --foreign-registry is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [interop] dependency is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] dependency inside a loop directory: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] direct script is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] argv[0] absolute path is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] argv[0] bare name resolved through a PATH holding only a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] rust transport argv[0] is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] mcp transport argv[0] is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+FAIL  [interop] extra argv entry under a loop with a .py suffix (not declared, not direct): resolution outcome recorded: exit=0 code=None traceback=False 
+control run with registered dependency + alias: exit=0 status=complete code=None 
+PASS  [interop] run after a registered dependency became a loop (verify_files): exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] run after a registered path-binding alias became a loop (verify_files): exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] library verify_files after loop: E_FOREIGN_IDENTITY 
+PASS  [cli] check <file> is a loop: exit=1 code=E_HOST_IO traceback=False   (outside the lane files; observation)
+PASS  [cli] check --root is a loop: exit=1 code=E_IMPORT traceback=False   (outside the lane files; observation)
+PASS  [cli] check --lock is a loop: exit=1 code=E_LOCK_MISSING traceback=False   (outside the lane files; observation)
+PASS  [cli] run --input-file is a loop: exit=1 code=E_HOST_IO traceback=False   (outside the lane files; observation)
+PASS  [cli] run --capabilities is a loop: exit=1 code=E_HOST_IO traceback=False   (outside the lane files; observation)
+PASS  [cli] run --store is a loop: exit=1 code=E_HOST_IO traceback=False   (outside the lane files; observation)
+FAIL  [cli] capabilities.json root is a loop directory (capabilities.py, not a lane file): exit=0 code=None traceback=False   (outside the lane files; observation)
+PASS  [cli] lock --output is a loop: exit=1 code=E_HOST_IO traceback=False   (outside the lane files; observation)
+PASS  [trace] trace --store is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [trace] trace --source is a loop: exit=1 code=E_IMPORT traceback=False 
+PASS  [trace] trace --root is a loop: exit=1 code=E_IMPORT traceback=False 
+PASS  [trace] trace --store inside a loop directory: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] runtime-inspect --store is a loop (general_runtime.inspect_general, not a lane file; receipt calls it unreachable): exit=1 code=E_HOST_IO traceback=False   (outside the lane files; observation)
+PASS  [cli] inspect --store is a loop (legacy runtime.inspect_store, not a lane file): exit=1 code=E_HOST_IO traceback=False   (outside the lane files; observation)
+PASS  [cli] reconcile --receipt is a loop: exit=1 code=E_HOST_IO traceback=False   (outside the lane files; observation)
+PASS  [cli] fmt <file> is a loop (editor_cli, not a lane file): exit=1 code=E_HOST_IO traceback=False   (outside the lane files; observation)
+PASS  [lsp] didOpen loop document: logMessage, no diagnostics for it, server keeps serving: exit=0 replies=5 traceback=False ['textDocument/didOpen: Document must be an existing regular file'] 
+PASS  [lsp] hover on a loop URI never opened: error reply -32602 (or logMessage for a notification), server keeps serving: exit=0 replies=5 traceback=False ({'code': -32602, 'message': 'Document is not open'}, []) 
+PASS  [lsp] definition on a loop URI never opened: error reply -32602 (or logMessage for a notification), server keeps serving: exit=0 replies=5 traceback=False ({'code': -32602, 'message': 'Document is not open'}, []) 
+PASS  [lsp] completion on a loop URI never opened: error reply -32602 (or logMessage for a notification), server keeps serving: exit=0 replies=5 traceback=False ({'code': -32602, 'message': 'Document is not open'}, []) 
+PASS  [lsp] formatting on a loop URI never opened: error reply -32602 (or logMessage for a notification), server keeps serving: exit=0 replies=5 traceback=False ({'code': -32602, 'message': 'Document is not open'}, []) 
+PASS  [lsp] didChange on a loop URI never opened: error reply -32602 (or logMessage for a notification), server keeps serving: exit=0 replies=5 traceback=False (None, ['textDocument/didChange: Document is not open']) 
+PASS  [lsp] didClose on a loop URI never opened: error reply -32602 (or logMessage for a notification), server keeps serving: exit=0 replies=5 traceback=False (None, ['textDocument/didClose: Document is not open']) 
+PASS  [lsp] didOpen a document whose directory is a loop: logMessage, server keeps serving: exit=0 replies=5 traceback=False ['textDocument/didOpen: Document must be an existing regular file'] 
+PASS  [lsp] open document imports a module that is a loop: E_IMPORT diagnostic published, server keeps serving: exit=0 replies=6 traceback=False {'file:///private/tmp/tooling_hardening_scrutiny_r1/loops/loops-py315/lsp/importer.prm': ['E_IMPORT'], 'file:///private/tmp/tooling_hardening_scrutiny_r1/loops/loops-py315/lsp/main.prm': []} 
+this interpreter: non-strict Path.resolve on a loop -> tolerant
+PASS  [lsp] initialize with a loop rootUri: 3.11 -> -32602 error and the server stays uninitialized (-32002 next); 3.13+ -> result: exit=0 replies=3 traceback=False {1: 'result', 2: {'code': -32602, 'message': 'Document escapes workspace root'}, 3: 'result'} 
+PASS  [lsp] initialize with a rootUri whose parent is a loop: same handling: exit=0 replies=2 traceback=False {1: 'result', 3: 'result'} 
+PASS  [lsp] --root is a loop: 3.11 -> E_HOST_IO text diagnostic before the server starts; 3.13+ -> serves: exit=0 replies=4 traceback=False (0, '', [1, 90, 99]) 
+SUMMARY {'cases': 46, 'failed': ['extra argv entry under a loop with a .py suffix (not declared, not direct): resolution outcome recorded', 'capabilities.json root is a loop directory (capabilities.py, not a lane file)'], 'failed_lane_owned': ['extra argv entry under a loop with a .py suffix (not declared, not direct): resolution outcome recorded']}

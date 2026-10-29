@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 pub mod codec;
 pub mod diagnostic;
 pub mod ir;
@@ -13,6 +14,7 @@ pub mod foreign;
 pub mod mcp;
 pub mod http;
 pub mod durable;
+pub mod lock;
 pub mod capabilities;
 pub mod artifacts;
 pub mod mailbox;

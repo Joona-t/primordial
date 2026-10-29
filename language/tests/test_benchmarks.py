@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Harness correctness for VAL-C-BENCH at tiny sizes: goldens, input determinism,
 output normalization, type-strict golden comparison, in-process timing capture,
 process measurement, baseline source discipline and report schema. No Cargo, no
@@ -153,10 +154,30 @@ class NormalizationTests(unittest.TestCase):
                                          b'"kernel_cpu_seconds":true,"kernel_wall_seconds":"1"}}\n')
         self.assertEqual(timing, {'kernel_cpu': None, 'kernel_wall': None, 'startup_cpu': None})
 
+    def test_parse_timing_rejects_negative_nan_and_infinite_fields(self):
+        # benchmarks_revalidation_r1 finding 6: a non-finite or negative figure must never reach a summary.
+        for bad in ('-0.001', '-1', 'NaN', 'Infinity', '-Infinity', '1e999'):
+            line = ('{"timing":{"schema":"primordial-timing-1","startup_cpu_seconds":0.001,'
+                    '"kernel_cpu_seconds":%s,"kernel_wall_seconds":0.002}}\n' % bad).encode()
+            timing, rest = harness.parse_timing(line)
+            self.assertEqual(timing, {'kernel_cpu': None, 'kernel_wall': 0.002, 'startup_cpu': 0.001}, bad)
+            self.assertEqual(rest, '')
+        timing, _ = harness.parse_timing(b'{"timing":{"schema":"primordial-timing-1","startup_cpu_seconds":0,'
+                                         b'"kernel_cpu_seconds":0,"kernel_wall_seconds":0.0}}\n')
+        self.assertEqual(timing, {'kernel_cpu': 0, 'kernel_wall': 0.0, 'startup_cpu': 0})
+
+    def test_host_boundary_limitation_states_sixteen_mib(self):
+        text = ' '.join(harness.STATIC_LIMITATIONS)
+        self.assertIn('16 MiB', text)
+        self.assertNotIn('above 1 MiB', text)
+        self.assertIn('fresh Cargo target', harness.FRESH_TARGETS_LIMITATION)
+        self.assertIn('share the Cargo target cache', harness.SHARED_CACHE_LIMITATION)
+
     def test_candidate_commands_request_timing_and_reference_does_not(self):
         h = harness.Harness.__new__(harness.Harness)
         h.rust_bins = {'ints': Path('/bin/rust-ints')}
         h.prim_bins = {'ints': Path('/bin/prim-ints')}
+        h.locks = {'ints': Path('/tmp/out/locks/ints.lock')}
         h.out = Path('/tmp/out')
         h.python = sys.executable
         h.args = type('Args', (), {'fuel': '7'})()
@@ -165,8 +186,14 @@ class NormalizationTests(unittest.TestCase):
             cmd, _ = h.command(case, who, None)
             self.assertIn('--timing', cmd)
             self.assertIn('--json', cmd)
-        cmd, _ = h.command(case, harness.REFERENCE, None)
-        self.assertNotIn('--timing', cmd)
+        cmd, _ = h.command(case, harness.BASELINE, None)
+        self.assertNotIn('--lock', cmd, 'the Rust baselines are not Primordial programs and take no lock')
+        # Owner decision 2026-10-27: both Primordial engines mint a new durable identity only with --lock,
+        # so the reference and the compiled candidate are handed the same workload lock.
+        for who in (harness.REFERENCE, harness.CANDIDATE):
+            cmd, _ = h.command(case, who, None)
+            self.assertEqual(cmd[cmd.index('--lock') + 1], '/tmp/out/locks/ints.lock')
+        self.assertNotIn('--timing', h.command(case, harness.REFERENCE, None)[0])
 
     def test_golden_comparable_forms(self):
         case = {'golden': {'status': 'error', 'code': 'E_OVERFLOW'}}
@@ -228,6 +255,20 @@ class BaselineSourceTests(unittest.TestCase):
         native = (LANGUAGE / 'primordial' / 'native_src' / 'src' / 'cli.rs').read_text(encoding='utf-8')
         self.assertIn('"--timing"', native)
         self.assertIn('primordial-timing-1', native)
+
+    def test_baseline_argument_and_admission_discipline_match_the_product(self):
+        # benchmarks_revalidation_r1 findings 5 and 7: duplicate options refused like the native CLI;
+        # declared-effect admission before the store with the product's E_PERMISSION vocabulary.
+        common = (BENCH / 'baseline' / 'src' / 'common.rs').read_text(encoding='utf-8')
+        self.assertEqual(common.count('error("E_ARGUMENT", "Duplicate option")'), 2,
+                         'both the flag and the valued-option branch refuse repeats')
+        durable = (self.BIN / 'durable.rs').read_text(encoding='utf-8')
+        self.assertIn('"Host has not granted: {}"', durable)
+        self.assertIn('"Host did not grant {} on default"', durable)
+        self.assertLess(durable.index('admit_declared(&grants);'), durable.index('Connection::open(store)'),
+                        'declared-effect admission must precede the store open')
+        for source in sorted(self.BIN.glob('*.rs')) + [BENCH / 'baseline' / 'src' / 'common.rs']:
+            self.assertNotIn('E_CAPABILITY', source.read_text(encoding='utf-8'), source.name)
 
 
 class MeasurementTests(unittest.TestCase):
@@ -348,8 +389,47 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(kgeo['cases'], geo['cases'])
         self.assertTrue(built['aggregates']['durable_geomean_kernel_cpu_ratio']['cases'])
         for word in ('provisional', 'unratified', 'No parity claim', 'Failed cases (none hidden)', 'Limitations',
-                     'kernel CPU p50 (measured)', 'measured-kernel', 'labelled derived'):
+                     'kernel CPU p50 (measured)', 'measured-kernel', 'labelled derived', 'Gate verdict'):
             self.assertIn(word, text)
+
+    def test_gate_reports_fail_honestly_and_pass_only_inside_the_provisional_bounds(self):
+        # Owner, 2026-10-27: keep 1.25x, report FAIL honestly while the gap stands.
+        built, text = report.build(synthetic_run())
+        gate = built['gate']
+        self.assertEqual(gate['status'], 'FAIL')
+        self.assertEqual(gate['target'], 'VAL-C-BENCH')
+        self.assertFalse(gate['parity_claimed'])
+        self.assertIn('unratified', gate['threshold']['status'])
+        self.assertEqual(gate['failed_cases'], [built['cases'][0]['id']])
+        joined = ' '.join(gate['reasons'])
+        self.assertIn(built['cases'][0]['id'], joined)
+        self.assertIn('geometric-mean CPU ratio', joined)
+        self.assertIn('per-case bound', joined)
+        self.assertIn('**VAL-C-BENCH: FAIL.**', text)
+        self.assertIn('1.25x', text)
+        self.assertIn('No parity claim', text.split('## Gate verdict')[1])
+        # Every case valid and every ratio at 1.0: PASS, scoped as a measurement verdict only.
+        run = synthetic_run()
+        run['cases'][0].update({'valid': True, 'failure_reasons': []})
+        run['cases'][0]['correctness']['rust'] = {'ok': True, 'reason': 'matches golden'}
+        for case in run['cases']:
+            for who in ('primordial', 'rust'):
+                for sample in case.get('timing', {}).get(who, {}).get('samples', []):
+                    sample['cpu'] = 0.01
+                    sample['kernel_cpu'] = 0.009 if sample['kernel_cpu'] is not None else None
+        built, text = report.build(run)
+        self.assertEqual(built['gate']['status'], 'PASS')
+        self.assertEqual(built['gate']['reasons'], [])
+        self.assertIn('not an acceptance', built['gate']['scope'])
+        self.assertIn('**VAL-C-BENCH: PASS.**', text)
+        # A clean run whose geometric mean sits above 1.25x still fails.
+        for case in run['cases']:
+            for sample in case.get('timing', {}).get('primordial', {}).get('samples', []):
+                sample['cpu'] = 0.015
+        built, _ = report.build(run)
+        self.assertEqual(built['gate']['status'], 'FAIL')
+        self.assertEqual(len(built['gate']['reasons']), 1)
+        self.assertIn('above the provisional 1.25x', built['gate']['reasons'][0])
 
     def test_report_survives_missing_kernel_timing_entirely(self):
         run = synthetic_run()

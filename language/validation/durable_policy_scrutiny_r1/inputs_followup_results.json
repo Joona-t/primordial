@@ -1,0 +1,460 @@
+[
+ {
+  "label": "G1 reference: typed-input rejection on a fresh path",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_scrutiny_r1/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 5}",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/reference.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/reference.sqlite",
+  "sha_before": null,
+  "sha_after": "51ee65b2cb4fc78e748b42d02cbc4c8917b65dfd9c8b180404f154a80e14dad8",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_INPUT_TYPE",
+   "store_exists_after": false
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_INPUT_TYPE",
+    "message": "Runtime value does not match Text",
+    "severity": "error",
+    "line": 1,
+    "column": 27,
+    "module": "main",
+    "source": "main.prm",
+    "span": {
+     "start": {
+      "line": 1,
+      "column": 27,
+      "offset": 26
+     },
+     "end": {
+      "line": 1,
+      "column": 31,
+      "offset": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "label": "G1 reference: corrected inputs under the same run id",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_scrutiny_r1/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/reference.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_RUN_MISMATCH",
+  "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/reference.sqlite",
+  "sha_before": "51ee65b2cb4fc78e748b42d02cbc4c8917b65dfd9c8b180404f154a80e14dad8",
+  "sha_after": "51ee65b2cb4fc78e748b42d02cbc4c8917b65dfd9c8b180404f154a80e14dad8",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "complete"
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_RUN_MISMATCH",
+    "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "G1 native: typed-input rejection on a fresh path",
+  "cmd": [
+   "/private/tmp/durable_policy_scrutiny_r1/main-native",
+   "--inputs",
+   "{\"text\": 5}",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/native.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/native.sqlite",
+  "sha_before": null,
+  "sha_after": "337ede600063eafd7fddca019e21fcd5b3bd1922eddc345bc1d912c9c1e51ddc",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_INPUT_TYPE",
+   "store_exists_after": false
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_INPUT_TYPE",
+    "column": 27,
+    "line": 1,
+    "message": "Runtime value does not match Text",
+    "module": "main",
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": "primordial-source://d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98/main.prm",
+    "span": {
+     "end": {
+      "column": 31,
+      "line": 1,
+      "offset": 30
+     },
+     "start": {
+      "column": 27,
+      "line": 1,
+      "offset": 26
+     }
+    }
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "G1 native: corrected inputs under the same run id",
+  "cmd": [
+   "/private/tmp/durable_policy_scrutiny_r1/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/native.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_RUN_MISMATCH",
+  "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/native.sqlite",
+  "sha_before": "337ede600063eafd7fddca019e21fcd5b3bd1922eddc345bc1d912c9c1e51ddc",
+  "sha_after": "337ede600063eafd7fddca019e21fcd5b3bd1922eddc345bc1d912c9c1e51ddc",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "complete"
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_RUN_MISMATCH",
+    "column": 0,
+    "line": 0,
+    "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "G2 reference typed-input rejection",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_scrutiny_r1/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 5}",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/cross.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/cross.sqlite",
+  "sha_before": null,
+  "sha_after": "51ee65b2cb4fc78e748b42d02cbc4c8917b65dfd9c8b180404f154a80e14dad8",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_INPUT_TYPE"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_INPUT_TYPE",
+    "message": "Runtime value does not match Text",
+    "severity": "error",
+    "line": 1,
+    "column": 27,
+    "module": "main",
+    "source": "main.prm",
+    "span": {
+     "start": {
+      "line": 1,
+      "column": 27,
+      "offset": 26
+     },
+     "end": {
+      "line": 1,
+      "column": 31,
+      "offset": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "label": "G2 native with corrected inputs on the same id",
+  "cmd": [
+   "/private/tmp/durable_policy_scrutiny_r1/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/cross.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_RUN_MISMATCH",
+  "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/cross.sqlite",
+  "sha_before": "51ee65b2cb4fc78e748b42d02cbc4c8917b65dfd9c8b180404f154a80e14dad8",
+  "sha_after": "51ee65b2cb4fc78e748b42d02cbc4c8917b65dfd9c8b180404f154a80e14dad8",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "complete"
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_RUN_MISMATCH",
+    "column": 0,
+    "line": 0,
+    "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "G3 py3.15 --fuel 0 fresh path",
+  "cmd": [
+   "~/Documents/primordial/.venv/bin/python",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_scrutiny_r1/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/py315.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--fuel",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.08,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/py315.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_BUDGET",
+   "store_exists_after": false
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Positive fuel and depth1..256 required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "G3 py3.15 typed-input rejection fresh path",
+  "cmd": [
+   "~/Documents/primordial/.venv/bin/python",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_scrutiny_r1/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 5}",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/py315.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.08,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/inputs_followup/py315.sqlite",
+  "sha_before": null,
+  "sha_after": "ba1aa4fc1f37731c6ff8c2d45f41a77b86b8604f1cb24f37463246e13d7da5f5",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_INPUT_TYPE",
+   "store_exists_after": false
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_INPUT_TYPE",
+    "message": "Runtime value does not match Text",
+    "severity": "error",
+    "line": 1,
+    "column": 27,
+    "module": "main",
+    "source": "main.prm",
+    "span": {
+     "start": {
+      "line": 1,
+      "column": 27,
+      "offset": 26
+     },
+     "end": {
+      "line": 1,
+      "column": 31,
+      "offset": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "label": "G4 8 concurrent lockless new identities all E_LOCK_REQUIRED",
+  "verdict": "PASS",
+  "detail": "['E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED']"
+ },
+ {
+  "label": "G4 no store file created",
+  "verdict": "PASS",
+  "detail": ""
+ }
+]

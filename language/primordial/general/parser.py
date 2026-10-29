@@ -1,9 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
 """Bounded lexer and recursive descent grammar; no host evaluation."""
 import json
 import re
 from .model import Token, Type, Expr, Decl, Module, Pattern, fail
 
 MAX_SOURCE=1048576
+# Expression nesting bound: parser recursion and expression tree depth alike (design/compile-hardening.md §4).
+# Fires before any host RecursionError on CPython 3.11 and 3.15 and keeps IR depth below the native checker's 512.
+MAX_NESTING=256
+# Type nesting bound, equal to the native checker's (verify.rs: "Type nesting exceeds128"). Parser.type_ applies it to
+# annotations as they are parsed; check_type_nesting applies it to the type of every checked expression, so a type the
+# checker infers (`[[[…]]]`, a generic call's result) is bounded the same way and check, run and compile agree.
+MAX_TYPE_NESTING=128
 KEYWORDS={'module','import','record','union','fn','task','effects','let','return','if','else','match','true','false','unit'}
 
 def lex(source,module=''):
@@ -39,9 +47,30 @@ def lex(source,module=''):
         if len(result)>100000:fail('E_LIMIT','Too many source tokens',t)
     result.append(Token('eof','',line,col,module,i));return result
 
+def check_nesting(body):
+    """Reject an expression tree deeper than MAX_NESTING at the first node past the bound; a stack walk, no host recursion."""
+    stack=[(body,1)]
+    while stack:
+        e,n=stack.pop()
+        if n>MAX_NESTING:fail('E_LIMIT',f'Source nesting exceeds {MAX_NESTING}',e.token)
+        for part in list(e.args)+(e.value if type(e.value) is list else []):
+            for x in (part if type(part) is tuple else (part,)):
+                if isinstance(x,Expr):stack.append((x,n+1))
+
+def check_type_nesting(typ,token):
+    """Reject a type nested deeper than MAX_TYPE_NESTING at the expression's token; a stack walk, no host recursion."""
+    stack=[(typ,0)]
+    while stack:
+        t,n=stack.pop()
+        if n>MAX_TYPE_NESTING:fail('E_LIMIT',f'Type nesting exceeds {MAX_TYPE_NESTING}',token)
+        stack.extend((a,n+1) for a in t.args)
+
 class Parser:
     def __init__(self,source,module=''):
-        self.source=source;self.tokens=lex(source,module);self.i=0
+        self.source=source;self.tokens=lex(source,module);self.i=0;self.depth=0;self.type_depth=0
+        # Bracket roles by source offset for the formatter: 'generic' for type-argument `<`/`>`,
+        # and what each `{` opens ('decl', 'record', 'match'; any other `{` is a block).
+        self.layout=[]
     def peek(self, distance=0):
         # The final EOF token is a stable sentinel for any bounded lookahead.
         return self.tokens[min(self.i + distance, len(self.tokens) - 1)]
@@ -69,9 +98,10 @@ class Parser:
         else: name = self.ident().value
         self.take("."); return name + "." + self.ident().value
     def integer(self, token, negative=False):
-        digits = token.value.lstrip("0") or "0"
-        if len(digits) > 19: fail("E_OVERFLOW", "Integer literal outside I64", token)
-        return -int(digits) if negative else int(digits)
+        # One spelling per value: a literal is `0` or starts with a nonzero digit (as parse_i64 accepts).
+        if len(token.value) > 1 and token.value[0] == "0": fail("E_PARSE", "Integer literal has a leading zero", token)
+        if len(token.value) > 19: fail("E_OVERFLOW", "Integer literal outside I64", token)
+        return -int(token.value) if negative else int(token.value)
     def qualified(self):
         start=self.i;name=self.ident().value
         j=self.i
@@ -81,20 +111,23 @@ class Parser:
             self.take('::');name+='::'+self.ident().value
         return name
     def type_(self):
-        n=self.qualified();args=self.typeargs() if self.is_('<') else ()
+        if self.type_depth>MAX_TYPE_NESTING:fail('E_LIMIT',f'Type nesting exceeds {MAX_TYPE_NESTING}',self.t)
+        self.type_depth+=1;n=self.qualified();args=self.typeargs() if self.is_('<') else ();self.type_depth-=1
         return Type(n,args)
     def typeargs(self):
-        self.take('<');args=[self.type_()]
+        self.layout.append((self.take('<').offset,'generic'));args=[self.type_()]
         while self.accept(','):args.append(self.type_())
         if self.is_('>='):
             t=self.t
             self.tokens[self.i:self.i+1]=[Token('>','>',t.line,t.column,t.module,t.offset),Token('=','=',t.line,t.column+1,t.module,t.offset+1)]
-        self.take('>');return tuple(args)
+        self.layout.append((self.t.offset,'generic'));self.take('>');return tuple(args)
     def params(self):
-        if not self.accept('<'):return ()
+        opened=self.accept('<')
+        if not opened:return ()
+        self.layout.append((opened.offset,'generic'))
         xs=[self.ident().value]
         while self.accept(','):xs.append(self.ident().value)
-        self.take('>')
+        self.layout.append((self.t.offset,'generic'));self.take('>')
         if len(set(xs))!=len(xs):fail('E_DUPLICATE','Duplicate type parameter',self.t)
         return tuple(xs)
     def parse(self):
@@ -110,27 +143,18 @@ class Parser:
         token=self.t;kind=self.t.value
         if kind not in {'record','union','fn','task'}:fail('E_PARSE','Expected declaration',token)
         self.i+=1;name=self.ident().value;ps=self.params();members=[]
+        # Comma-separated lists have one spelling: no trailing comma at any site.
         if kind in {'record','union'}:
-            self.take('{')
-            while not self.is_('}'):
-                m=self.ident()
-                if kind=='record':self.take(':');v=self.type_()
-                else:
-                    v=[]
-                    if self.accept('('):
-                        if not self.is_(')'):
-                            v.append(self.type_())
-                            while self.accept(','):v.append(self.type_())
-                        self.take(')')
-                    v=tuple(v)
-                members.append((m.value,v))
-                if not self.accept(','):break
+            self.layout.append((self.take('{').offset,'decl'))
+            if not self.is_('}'):
+                members.append(self.member(kind))
+                while self.accept(','):members.append(self.member(kind))
             self.take('}')
             return Decl(kind,name,ps,members,token,module=token.module)
         self.take('(')
-        while not self.is_(')'):
-            n=self.ident();self.take(':');members.append((n.value,self.type_()))
-            if not self.accept(','):break
+        if not self.is_(')'):
+            members.append(self.param())
+            while self.accept(','):members.append(self.param())
         self.take(')');self.take('->');ret=self.type_();effects=[]
         if kind=='task':
             self.take('effects');self.take('[')
@@ -139,7 +163,22 @@ class Parser:
                 while self.accept(','):effects.append(self.effect())
             self.take(']')
         if len(set(effects))!=len(effects):fail('E_EFFECT_DUPLICATE','Duplicate effect',token)
-        return Decl(kind,name,ps,members,token,ret,frozenset(effects),self.block(),token.module)
+        body=self.block();check_nesting(body)
+        return Decl(kind,name,ps,members,token,ret,frozenset(effects),body,token.module)
+    def member(self,kind):
+        m=self.ident()
+        if kind=='record':self.take(':');return (m.value,self.type_())
+        v=[]
+        if self.accept('('):
+            if not self.is_(')'):
+                v.append(self.type_())
+                while self.accept(','):v.append(self.type_())
+            self.take(')')
+        return (m.value,tuple(v))
+    def param(self):
+        n=self.ident();self.take(':');return (n.value,self.type_())
+    def arm(self):
+        pat=self.pattern();self.take('=>');return (pat,self.block() if self.is_('{') else self.expr())
     def block(self):
         t=self.take('{');lets=[]
         while self.accept('let'):
@@ -148,14 +187,15 @@ class Parser:
         self.take('return');ret=self.expr();self.take(';');self.take('}')
         return Expr('block',lets,[ret],t)
     def expr(self,minprec=0):
-        t=self.t
+        t=self.t;self.depth+=1
+        if self.depth>MAX_NESTING:fail('E_LIMIT',f'Source nesting exceeds {MAX_NESTING}',t)
         if self.accept('if'):
             cond=self.expr();yes=self.block();self.take('else');no=self.block();left=Expr('if',None,[cond,yes,no],t)
         elif self.accept('match'):
-            val=self.expr();self.take('{');arms=[]
-            while not self.is_('}'):
-                pat=self.pattern();self.take('=>');e=self.block() if self.is_('{') else self.expr();arms.append((pat,e))
-                if not self.accept(','):break
+            val=self.expr();self.layout.append((self.take('{').offset,'match'));arms=[]
+            if not self.is_('}'):
+                arms.append(self.arm())
+                while self.accept(','):arms.append(self.arm())
             self.take('}');left=Expr('match',arms,[val],t)
         elif self.accept('-'):
             if self.t.kind=='integer':
@@ -171,21 +211,19 @@ class Parser:
             xs=[]
             if not self.is_(']'):
                 xs.append(self.expr())
-                while self.accept(','):
-                    if self.is_(']'):break
-                    xs.append(self.expr())
+                while self.accept(','):xs.append(self.expr())
             self.take(']');left=Expr('list',None,xs,t)
         elif t.kind=='identifier':
             name=self.qualified();tas=()
             if self.is_('<'):
-                saved=self.i;saved_tokens=self.tokens[:]
+                saved=self.i;saved_tokens=self.tokens[:];saved_type_depth=self.type_depth;saved_layout=len(self.layout)
                 try:
                     tas=self.typeargs()
-                    if not (self.is_('(') or self.is_('{')):self.i=saved;self.tokens=saved_tokens;tas=()
+                    if not (self.is_('(') or self.is_('{')):self.i=saved;self.tokens=saved_tokens;tas=();del self.layout[saved_layout:]
                 except Exception as exc:
                     from ..frontend import Diagnostic
                     if not isinstance(exc,Diagnostic):raise
-                    self.i=saved;self.tokens=saved_tokens;tas=()
+                    self.i=saved;self.tokens=saved_tokens;self.type_depth=saved_type_depth;tas=();del self.layout[saved_layout:]
             if self.accept('('):
                 args=[]
                 if not self.is_(')'):
@@ -193,10 +231,10 @@ class Parser:
                     while self.accept(','):args.append(self.expr())
                 self.take(')');left=Expr('call',(name,tas),args,t)
             elif self.is_('{') and (self.peek(1).value == '}' or self.peek(2).value == ':'):
-                self.take('{');fields=[]
-                while not self.is_('}'):
-                    n=self.ident().value;self.take(':');fields.append((n,self.expr()))
-                    if not self.accept(','):break
+                self.layout.append((self.take('{').offset,'record'));fields=[]
+                if not self.is_('}'):
+                    fields.append(self.field())
+                    while self.accept(','):fields.append(self.field())
                 self.take('}');left=Expr('record',(name,tas),fields,t)
             else:left=Expr('name',name,[],t)
         else:fail('E_PARSE','Expected expression',t)
@@ -208,7 +246,9 @@ class Parser:
             prec={'||':1,'&&':2,'==':3,'!=':3,'<':4,'>':4,'<=':4,'>=':4,'+':5,'-':5,'*':6,'/':6,'%':6}.get(self.t.value,-1)
             if prec<minprec:break
             op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
-        return left
+        self.depth-=1;return left
+    def field(self):
+        n=self.ident().value;self.take(':');return (n,self.expr())
     def pattern(self):
         t=self.t
         if self.accept('['):

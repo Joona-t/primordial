@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // A real native executable fixture for the JSON ABI, not a Python launcher.
 use std::{io::{Read,Write},fs::OpenOptions};
 use serde_json::{json,Value};

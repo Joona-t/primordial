@@ -1,0 +1,21 @@
+snapshot at 2026-10-27T03:51:09Z
+language tree hash A: 03fcc63c1d5f9bf4c2e8b40c84bed50d24d8287e8d6d2fee1862f2efb6bdcc64  -
+language tree hash B: 03fcc63c1d5f9bf4c2e8b40c84bed50d24d8287e8d6d2fee1862f2efb6bdcc64  -
+copying cargo registry to root B CARGO_HOME
+367M	/private/tmp/compile_hardening_scrutiny_r1/deeper/other/rootB/cargo-home
+
+== ROOT A: cwd /private/tmp/compile_hardening_scrutiny_r1/rootA, relative paths, default CARGO_HOME, own target, TMPDIR /private/tmp/compile_hardening_scrutiny_r1/rootA/tmp
+   RUSTFLAGS='--cap-lints=warn -Cdebuginfo=2' CARGO_BUILD_RUSTFLAGS='-Copt-level=1' CARGO_ENCODED_RUSTFLAGS='-Cdebuginfo=2'
+env -u CARGO_HOME TMPDIR=$A/tmp PYTHONPATH=$A/language     $PY -m primordial   0.57s user 0.14s system 98% cpu 0.717 total
+package exit=0
+env -u CARGO_HOME TMPDIR=$A/tmp PYTHONPATH=$A/language     $PY -m primordial   135.19s user 13.51s system 438% cpu 33.913 total
+compile exit=0
+
+== ROOT B: cwd /private/tmp/compile_hardening_scrutiny_r1/deeper/other/rootB/work, absolute paths, CARGO_HOME=/private/tmp/compile_hardening_scrutiny_r1/deeper/other/rootB/cargo-home, own target, TMPDIR /private/tmp/compile_hardening_scrutiny_r1/deeper/other/rootB/tmp
+   RUSTFLAGS='-Cdebuginfo=1' CARGO_BUILD_RUSTFLAGS='--cap-lints=allow' CARGO_ENCODED_RUSTFLAGS='-Copt-level=2<US>-Cdebuginfo=2' CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS='-Cdebuginfo=2'
+env CARGO_HOME=$B/cargo-home TMPDIR=$B/tmp PYTHONPATH=$B/language      $PY -m  0.62s user 0.15s system 92% cpu 0.831 total
+package exit=0
+env CARGO_HOME=$B/cargo-home TMPDIR=$B/tmp PYTHONPATH=$B/language      $PY -m  129.71s user 13.40s system 541% cpu 26.410 total
+compile exit=0
+done at 2026-10-27T03:52:15Z
+/dev/disk3s5   228Gi   191Gi    12Gi    95%    1.8M  126M    1%   /System/Volumes/Data

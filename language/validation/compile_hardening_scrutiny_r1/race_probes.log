@@ -1,0 +1,33 @@
+== R0: warm the shared target with one tiny compile (timing reference)
+$PY -m primordial compile tiny.prm --output warm --json > r0.json  0.69s user 0.30s system 103% cpu 0.962 total
+exit=0
+compiled fa2aa8625576289a {'path': 'warm.notices', 'status': 'complete', 'sha256': '52f19d9ee9c3b379440eab9b8e8e5be20a1e4614f6fe4e301f0af261109e784e', 'packages': 116, 'unresolved': 0}
+== R1: TOCTOU — create <output>.notices (with operator data) while the build is running, after the pre-build check
+mkdir: t1.notices: File exists
+compile exit=0
+{"status": "compiled", "output": "t1", "format": "primordial-ir-1", "closure_hash": "5c09772af4a76b4a6ebc666f3c9706f44cf5ec09bb3501271108d2491da2440a", "semantics": "primordial-general-1", "backend": "rust-aot-erased-1", "binary_sha256": "fa2aa8625576289a5e1aed15f3daafe1e184f8b29f6de2fc18fdf43cecf71a89", "ir_sha256": "25478a4a46b9d1f3e7c5700ee50ce31327c8d40bf69cf706f979125646df8863", "generated_source_sha256": "d3207e55fd9af5624840ada46c79ec9e48c00ad8d3ca0ee19c562fef61253696", "runtime_sources_sha256": "5ec399989310f92c70869c088e9f5082d8d33142397a7d680b3c16245ba411e2", "path_remap": {"/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program", "~/.cargo/registry/src": "/primordial-build/registry", "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"}, "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS", "cleared_environment": [], "notices": {"path": "t1.notices", "status": "complete", "sha256": "52f19d9ee9c3b379440eab9b8e8e5be20a1e4614f6fe4e301f0af261109e784e", "packages": 116, "unresolved": 0}, "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"}
+
+stderr: 
+after: t1 binary exists? yes; t1.notices exists? yes; keep.txt exists? no
+== R2: two concurrent compiles to the same output path (both pass the pre-build check)
+exits a=1 b=0
+a: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "[Errno 17] File exists: 't2'", "severity": "error", "line": 0, "column": 0, "module": null, "source": "tiny.prm", "span": null}}
+b: {"status": "compiled", "output": "t2", "format": "primordial-ir-1", "closure_hash": "5c09772af4a76b4a6ebc666f3c9706f44cf5ec09bb3501271108d2491da2440a", "semantics": "primordial-general-1", "backend": "rust-aot-erased-1", "binary_sha256": "fa2aa8625576289a5e1aed15f3daafe1e184f8b29f6de2fc18fdf43cecf71
+after: t2 exists? yes; t2.notices complete? yes files=213
+{"closure_hash":"5c09772af4a76b4a6ebc666f3c9706f44cf5ec09bb3501271108d2491da2440a","semantics":"primordial-general-1","status":"complete","value":42}
+== R3: SIGTERM during the Cargo build (no output may remain)
+/private/tmp/compile_hardening_scrutiny_r1/race_probes.sh:kill:26: kill 34398 failed: no such process
+compile exit=0
+stdout: {"status": "compiled", "output": "t3", "format": "primordial-ir-1", "closure_hash": "5c09772af4a76b4a6ebc666f3c9706f44cf5ec09bb3501271108d2491da2440a", "semantics": "primordial-general-1", "backend": "rust-aot-erased-1", "binary_sha256": "fa2aa8625576289a5e1aed15f3daafe1e184f8b29f6de2fc18fdf43cecf71a89", "ir_sha256": "25478a4a46b9d1f3e7c5700ee50ce31327c8d40bf69cf706f979125646df8863", "generated_source_sha256": "d3207e55fd9af5624840ada46c79ec9e48c00ad8d3ca0ee19c562fef61253696", "runtime_sources_sha256": "5ec399989310f92c70869c088e9f5082d8d33142397a7d680b3c16245ba411e2", "path_remap": {"/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program", "~/.cargo/registry/src": "/primordial-build/registry", "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"}, "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS", "cleared_environment": [], "notices": {"path": "t3.notices", "status": "complete", "sha256": "52f19d9ee9c3b379440eab9b8e8e5be20a1e4614f6fe4e301f0af261109e784e", "packages": 116, "unresolved": 0}, "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"}
+stderr tail: 
+after: t3 exists? yes; t3.notices exists? yes
+(cached release binary present in shared target, as expected)
+== R4: SIGKILL the moment the binary appears (between binary copy and bundle completion)
+killed at first sight of t4 (poll 26)
+compile exit=137
+stdout: 
+after: t4 exists? yes size=4362128; t4.notices exists? no files=0 json=no
+== R5: a second compile to the same output after R4 (does the leftover block it, and is anything repaired?)
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Native output already exists", "severity": "error", "line": 0, "column": 0, "module": null, "source": "tiny.prm", "span": null}}
+exit=1
+done 03:58:11

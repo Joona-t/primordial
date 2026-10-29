@@ -1,5 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
 """Store migration: prechange fixture retains identity, unknown versions reject without mutation,
 interruption rolls back, resume completes once, and engines keep opening migrated stores."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,10 +11,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 LANGUAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LANGUAGE))
 from primordial.frontend import Diagnostic
+from primordial import migration as migration_module
 from primordial.migration import store_info, migrate, logical_hash
 
 FIXTURES = LANGUAGE / 'tests' / 'fixtures'
@@ -189,6 +193,122 @@ class MigrationTests(unittest.TestCase):
         self.assertNotEqual(self.store.stat().st_ino, separate.stat().st_ino)
         self.assertIn('store_meta', self.cli('store-info', '--store', str(hard_link))['tables'], 'the hard link is the store, not a backup')
 
+    def test_sidecar_backup_names_reject_before_mutation(self):
+        """SQLite owns <store>-journal, -wal and -shm and deletes or rewrites them during the migration's own
+        transaction, so a backup there vanishes while the receipt names it (fgates_revalidation_r1 D5)."""
+        before = lhash(self.store)
+        file_hash = __import__('hashlib').sha256(self.store.read_bytes()).hexdigest()
+        for suffix in ('-journal', '-wal', '-shm'):
+            for spelling in (str(self.store) + suffix, 'remembrance.sqlite' + suffix, str(self.base / '.' / ('remembrance.sqlite' + suffix))):
+                with self.subTest(backup=spelling):
+                    self.assertEqual('E_MIGRATION_BACKUP', self.code('migrate', '--store', str(self.store), '--to', 'meta-1', '--backup', spelling))
+                    self.assertEqual(file_hash, __import__('hashlib').sha256(self.store.read_bytes()).hexdigest(), 'rejection must not write the store')
+                    self.assertFalse(Path(str(self.store) + suffix).exists(), 'no sidecar may be created')
+                    self.assertFalse(self.backup.exists(), 'no default backup may be created when the explicit backup is refused')
+                    self.assertNotIn('store_meta', self.cli('store-info', '--store', str(self.store))['tables'])
+        with self.assertRaises(Diagnostic) as caught:
+            migrate(self.store, 'meta-1', backup=str(self.store) + '-wal')
+        self.assertEqual('E_MIGRATION_BACKUP', caught.exception.code)
+        self.assertEqual(before, lhash(self.store))
+        neighbour = self.base / 'remembrance.sqlite-backup'
+        result = self.cli('migrate', '--store', str(self.store), '--to', 'meta-1', '--backup', str(neighbour))
+        self.assertEqual(('migrated', 'created'), (result['status'], result['backup_status']), 'a sibling that is not a sidecar is a real backup')
+        self.assertTrue(neighbour.is_file(), 'the recorded backup exists after commit')
+        self.assertEqual(result['backup_sha256'], __import__('hashlib').sha256(neighbour.read_bytes()).hexdigest())
+        self.assertEqual(before, lhash(neighbour))
+
+    def test_folded_sidecar_names_reject_and_a_vanishing_backup_rolls_back(self):
+        """durable_policy_scrutiny_r1 N1: the default APFS volume resolves S.SQLITE-journal, s.sqlite-WAL or an NFD
+        spelling of the store's name to the very file SQLite writes and deletes. Such names are refused by normalized
+        comparison on any filesystem, and a backup that still vanishes inside the transaction rolls the migration back."""
+        seed_bytes = hashlib.sha256(self.store.read_bytes()).hexdigest()
+        before = lhash(self.store)
+        spellings = ('REMEMBRANCE.SQLITE-journal', 'remembrance.sqlite-JOURNAL', 'Remembrance.sqlite-Journal', 'REMEMBRANCE.SQLITE-wal',
+                     'remembrance.sqlite-WAL', 'remembrance.SQLITE-shm', 'remembrance.sqlite-SHM',
+                     str(self.base).upper() + '/remembrance.sqlite-journal')
+        for spelling in spellings:
+            with self.subTest(backup=spelling):
+                self.assertEqual('E_MIGRATION_BACKUP', self.code('migrate', '--store', str(self.store), '--to', 'meta-1', '--backup', spelling))
+                self.assertEqual(seed_bytes, hashlib.sha256(self.store.read_bytes()).hexdigest(), 'rejection must not write the store')
+                self.assertEqual(['remembrance.sqlite'], sorted(os.listdir(self.base)), 'no backup, sidecar or default backup may appear')
+        # Unicode normalization: an NFC store name against NFD backup spellings and the reverse.
+        nfc, nfd = 'caf\u00e9.sqlite', 'cafe\u0301.sqlite'
+        for store_name, backup_name in ((nfc, nfd), (nfd, nfc)):
+            store = self.base / store_name
+            shutil.copyfile(SEED_STORE, store)
+            for suffix in ('-journal', '-wal', '-shm'):
+                with self.subTest(store=store_name.encode('unicode_escape').decode(), backup=(backup_name + suffix).encode('unicode_escape').decode()):
+                    self.assertEqual('E_MIGRATION_BACKUP', self.code('migrate', '--store', str(store), '--to', 'meta-1', '--backup', str(self.base / (backup_name + suffix))))
+                    self.assertEqual(seed_bytes, hashlib.sha256(store.read_bytes()).hexdigest())
+                    self.assertFalse((self.base / (backup_name + suffix)).exists())
+                    self.assertFalse((self.base / (store_name + suffix)).exists())
+            store.unlink()
+        # Second line of defence, reached only by bypassing the name check: SQLite reuses <store>-journal during the
+        # transaction, the pre-commit verification finds the backup gone or changed, and the migration rolls back.
+        with mock.patch.object(migration_module, 'is_sidecar', lambda store, backup: False):
+            with self.assertRaises(Diagnostic) as caught:
+                migrate(self.store, 'meta-1', backup=str(self.store) + '-journal')
+        self.assertEqual('E_MIGRATION_BACKUP', caught.exception.code)
+        self.assertIn('rolled back', caught.exception.as_dict()['message'])
+        self.assertEqual(seed_bytes, hashlib.sha256(self.store.read_bytes()).hexdigest(), 'the rollback leaves the seed bytes')
+        self.assertEqual(before, lhash(self.store))
+        self.assertNotIn('store_meta', store_info(self.store)['tables'])
+        self.assertEqual(['remembrance.sqlite'], sorted(os.listdir(self.base)), 'the journal is gone and no backup remains')
+        self.assertEqual('migrated', self.cli('migrate', '--store', str(self.store), '--to', 'meta-1')['status'], 'the store migrates normally afterwards')
+        self.assertTrue(self.backup.is_file())
+
+    def test_store_info_describes_non_text_declarations(self):
+        """durable_policy_scrutiny_r1 N2: a BLOB in store_meta or store_migrations is described as hex, not a traceback."""
+        self.assertEqual('migrated', self.cli('migrate', '--store', str(self.store), '--to', 'meta-1')['status'])
+        recorded = self.cli('store-info', '--store', str(self.store))['migrations'][0]['backup_sha256']
+        db = sqlite3.connect(str(self.store))
+        db.execute("UPDATE store_meta SET value=CAST(value AS BLOB) WHERE key='semantics'")
+        db.execute("UPDATE store_migrations SET backup_sha256=CAST(backup_sha256 AS BLOB)")
+        db.commit()
+        db.close()
+        file_hash = hashlib.sha256(self.store.read_bytes()).hexdigest()
+        env = {k: v for k, v in os.environ.items() if k not in {'PYTHONPATH', 'PYTHONHOME'}}
+        env['PYTHONPATH'] = str(LANGUAGE)
+        process = subprocess.run([sys.executable, '-m', 'primordial', 'store-info', '--store', str(self.store), '--json'], cwd=self.base,
+                                 env=env, capture_output=True, text=True, timeout=120)
+        self.assertEqual((0, ''), (process.returncode, process.stderr), process.stdout + process.stderr)
+        info = json.loads(process.stdout)
+        self.assertEqual(('unknown', True), (info['status'], info.get('semantics_conflict')))
+        self.assertEqual({'blob_hex': b'0.1.0'.hex()}, info['declared']['semantics'])
+        self.assertEqual({'blob_hex': recorded.encode().hex()}, info['migrations'][0]['backup_sha256'])
+        self.assertEqual(file_hash, hashlib.sha256(self.store.read_bytes()).hexdigest(), 'store-info must not mutate')
+        self.assertEqual('E_STORE_SEMANTICS', self.code('migrate', '--store', str(self.store), '--to', 'meta-1'))
+        self.assertEqual('E_STORE_SEMANTICS', self.code('inspect', '--store', str(self.store), '--run-id', 'remembrance'), 'the engine still refuses a non-text declaration')
+        self.assertEqual(file_hash, hashlib.sha256(self.store.read_bytes()).hexdigest())
+
+    def test_store_info_describes_undecodable_text(self):
+        """durable_policy_revalidation_r1 N5: a TEXT cell whose bytes are not UTF-8, in a store_meta value, a
+        store_meta key or a store_migrations column, is described as hex rather than refused with E_HOST_IO;
+        the engine and migrate judge the declaration as a semantics mismatch."""
+        self.assertEqual('migrated', self.cli('migrate', '--store', str(self.store), '--to', 'meta-1')['status'])
+        db = sqlite3.connect(str(self.store))
+        db.execute("UPDATE store_meta SET value=CAST(X'ff00fe' AS TEXT) WHERE key='semantics'")
+        db.execute("UPDATE store_meta SET key=CAST(X'ff' AS TEXT) WHERE key='migrated_by'")
+        db.execute("UPDATE store_migrations SET backup=CAST(X'fe' AS TEXT)")
+        db.commit()
+        self.assertEqual(('text', 'text'), tuple(row[0] for row in db.execute("SELECT typeof(value) FROM store_meta WHERE key='semantics' UNION ALL SELECT typeof(backup) FROM store_migrations")))
+        db.close()
+        file_hash = hashlib.sha256(self.store.read_bytes()).hexdigest()
+        env = {k: v for k, v in os.environ.items() if k not in {'PYTHONPATH', 'PYTHONHOME'}}
+        env['PYTHONPATH'] = str(LANGUAGE)
+        process = subprocess.run([sys.executable, '-m', 'primordial', 'store-info', '--store', str(self.store), '--json'], cwd=self.base,
+                                 env=env, capture_output=True, text=True, timeout=120)
+        self.assertEqual((0, ''), (process.returncode, process.stderr), process.stdout + process.stderr)
+        info = json.loads(process.stdout)
+        self.assertEqual(('unknown', True), (info['status'], info.get('semantics_conflict')))
+        self.assertEqual({'invalid_utf8_hex': 'ff00fe'}, info['declared']['semantics'])
+        self.assertIn("b'\\xff'", info['declared'], 'an undecodable key is shown as its repr')
+        self.assertEqual({'invalid_utf8_hex': 'fe'}, info['migrations'][0]['backup'])
+        self.assertEqual(file_hash, hashlib.sha256(self.store.read_bytes()).hexdigest(), 'store-info must not mutate')
+        self.assertEqual('E_STORE_SEMANTICS', self.code('migrate', '--store', str(self.store), '--to', 'meta-1'))
+        self.assertEqual('E_STORE_SEMANTICS', self.code('inspect', '--store', str(self.store), '--run-id', 'remembrance'))
+        self.assertEqual(file_hash, hashlib.sha256(self.store.read_bytes()).hexdigest())
+
     def test_codex_sql_dump_fixture_migrates_and_resumes(self):
         dump = self.base / 'dump.sqlite'
         db = sqlite3.connect(str(dump))
@@ -206,9 +326,11 @@ class MigrationTests(unittest.TestCase):
             raise RuntimeError('Native replay of a migrated store requires Cargo; absence is not a skip')
         apps = LANGUAGE / 'apps'
         store = self.base / 'inventory.sqlite'
+        lock = self.base / 'inventory.lock'
+        self.assertEqual('created', self.cli('lock', str(apps / 'inventory.prm'), '--output', str(lock))['status'])
         args = ['run', str(apps / 'inventory.prm'), '--input-file', str(apps / 'fixtures' / 'inventory-add.json'), '--store', str(store),
                 '--run-id', 'add-1', '--capabilities', str(apps / 'fixtures' / 'capabilities.json')]
-        self.assertEqual('paused', self.cli(*args)['status'])
+        self.assertEqual('paused', self.cli(*args, '--lock', str(lock))['status'], 'the new identity is minted under a verified lock')
         before = lhash(store)
         info = self.cli('store-info', '--store', str(store))
         self.assertEqual('primordial-general-2', info['format'])

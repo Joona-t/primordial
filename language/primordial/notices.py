@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Third-party notice bundle for compiled Primordial applications.
 
 A compiled Primordial program links the Primordial native runtime and the Rust
@@ -179,11 +180,61 @@ def supplied_resource(name, version, resources=None):
     record = directory / 'SOURCE.json'
     if not record.is_file():
         return None
-    data = json.loads(record.read_text(encoding='utf-8'))
+    label = directory.name + '/SOURCE.json'
+    try:
+        data = json.loads(record.read_text(encoding='utf-8'))
+    except (ValueError, UnicodeDecodeError, RecursionError) as exc:
+        # RecursionError: a recursive decoder (CPython <= 3.11 here) gives up on deep nesting; the
+        # record is unreadable package input either way, as for host inputs and lockfiles.
+        raise Diagnostic('E_PACKAGE_INPUT', 'Notice resource record is not valid JSON: ' + label) from exc
+    if not isinstance(data, dict):
+        raise Diagnostic('E_PACKAGE_INPUT', 'Notice resource record is not a JSON object: ' + label)
     if data.get('schema') != RESOURCE_SCHEMA or data.get('package') != name or data.get('version') != version:
         return None
+    validate_resource_record(data, label)
     data['directory'] = directory
     return data
+
+
+def validate_resource_record(data, label):
+    """Refuse a SOURCE.json whose shape the copier cannot use, as bad package input rather than a traceback.
+
+    `repository` and `ref.{kind,name,commit}` are strings (they form the provenance label);
+    `files` is a list of objects whose `path`, `sha256` and `url` are strings, and a path
+    carries no NUL byte, which no file system accepts and `Path.resolve` rejects. The fields
+    the bundle writer reads after the copy are checked here too: `limits` and `notes`, when
+    present, are lists of strings (each limit becomes a caveat line), and
+    `ref.matches_cargo_vcs_info`, when present, is a boolean (it decides a caveat).
+    """
+    def malformed(what):
+        return Diagnostic('E_PACKAGE_INPUT', 'Notice resource record is malformed (' + what + '): ' + label)
+    if not isinstance(data.get('repository'), str):
+        raise malformed('repository is not a string')
+    ref = data.get('ref')
+    if not isinstance(ref, dict) or not all(isinstance(ref.get(key), str) for key in ('kind', 'name', 'commit')):
+        raise malformed('ref lacks string kind, name and commit')
+    files = data.get('files')
+    if not isinstance(files, list):
+        raise malformed('files is not a list')
+    for index, item in enumerate(files):
+        where = 'files[' + str(index) + ']'
+        if not isinstance(item, dict):
+            raise malformed(where + ' is not an object')
+        for key in ('path', 'sha256', 'url'):
+            if not isinstance(item.get(key), str):
+                raise malformed(where + '.' + key + ' is not a string')
+        if '\x00' in item['path']:
+            raise malformed(where + '.path contains a NUL byte')
+    for key in ('limits', 'notes'):
+        if key not in data:
+            continue
+        if not isinstance(data[key], list):
+            raise malformed(key + ' is not a list')
+        for index, text in enumerate(data[key]):
+            if not isinstance(text, str):
+                raise malformed(key + '[' + str(index) + '] is not a string')
+    if 'matches_cargo_vcs_info' in ref and not isinstance(ref['matches_cargo_vcs_info'], bool):
+        raise malformed('ref.matches_cargo_vcs_info is not a boolean')
 
 
 def resource_label(resource):
@@ -191,17 +242,46 @@ def resource_label(resource):
     return 'supplied from upstream repository ' + resource['repository'] + ' at ' + ref['kind'] + ' ' + ref['name'] + ' (commit ' + ref['commit'] + ')'
 
 
+def confined_path(base, relative, label):
+    """base / relative, refused unless it is a relative path that stays inside base once resolved.
+
+    A SOURCE.json record is package data, so a path in it that is absolute, empty, contains
+    `..` or resolves (through a symlink) outside the resource or bundle directory is a bad
+    package input: the run is refused before any byte of that entry is read or written.
+    """
+    try:
+        candidate = Path(relative)
+    except (TypeError, ValueError) as exc:
+        raise Diagnostic('E_PACKAGE_INPUT', 'Notice resource record path is not a path string: ' + label) from exc
+    if candidate.is_absolute() or not candidate.parts or '..' in candidate.parts:
+        raise Diagnostic('E_PACKAGE_INPUT', 'Notice resource record path escapes its directory: ' + label)
+    joined = Path(base) / candidate
+    try:
+        inside = joined.resolve().is_relative_to(Path(base).resolve())
+    except (OSError, RuntimeError, ValueError) as exc:
+        # NUL bytes, symlink loops and unreadable components: the host cannot resolve the path, so the record is bad input.
+        raise Diagnostic('E_PACKAGE_INPUT', 'Notice resource record path cannot be resolved: ' + label) from exc
+    if not inside:
+        raise Diagnostic('E_PACKAGE_INPUT', 'Notice resource record path escapes its directory: ' + label)
+    return joined
+
+
 def copy_supplied(resource, destination):
     """Copy a resource's files, verifying each against SOURCE.json. Returns (file entries, mismatches)."""
     entries, mismatches = [], []
+    # Every path of the record is confined before any file is read or written, so a tampered
+    # record leaves no partial crate directory behind.
+    planned = []
     for item in resource['files']:
-        path = resource['directory'] / item['path']
+        label = resource['directory'].name + '/' + str(item['path'])
+        planned.append((item, confined_path(resource['directory'], item['path'], label),
+                        confined_path(destination, item['path'], label)))
+    for item, path, copied in planned:
         data = path.read_bytes() if path.is_file() else None
         digest = hashlib.sha256(data).hexdigest() if data is not None else None
         if digest != item['sha256']:
             mismatches.append(item['path'])
             continue
-        copied = destination / item['path']
         copied.parent.mkdir(parents=True, exist_ok=True)
         copied.write_bytes(data)
         entries.append({'path': item['path'], 'sha256': digest, 'url': item['url']})

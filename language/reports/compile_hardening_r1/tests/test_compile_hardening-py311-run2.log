@@ -1,0 +1,73 @@
+test_bound_is_the_language_constant (language.tests.test_compile_hardening.NestingBoundTests.test_bound_is_the_language_constant) ... ok
+test_depth_at_the_bound_checks_compiles_runs_and_passes_the_native_checker (language.tests.test_compile_hardening.NestingBoundTests.test_depth_at_the_bound_checks_compiles_runs_and_passes_the_native_checker)
+Programs at the bound (tree depth 256) go through check, IR encoding, the native checker, Cargo and both engines. ... ok
+test_every_shape_rejects_explicitly_before_any_host_backstop (language.tests.test_compile_hardening.NestingBoundTests.test_every_shape_rejects_explicitly_before_any_host_backstop)
+For each shape the largest accepted depth lies in [MAX_NESTING/2 - 2, MAX_NESTING] and the next depth is the explicit E_LIMIT. ... ok
+test_native_checker_bound_is_512_and_documented_as_the_wider_one (language.tests.test_compile_hardening.NestingBoundTests.test_native_checker_bound_is_512_and_documented_as_the_wider_one)
+The native checker's depth bound (512) is wider than the frontend's; IR deepened past 512 by hand is E_IR_LIMIT. ... ERROR
+test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) ... 
+  test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='list', python_count=2) ... FAIL
+test_tree_depth_spine_and_parser_recursion_each_fire_at_the_constant (language.tests.test_compile_hardening.NestingBoundTests.test_tree_depth_spine_and_parser_recursion_each_fire_at_the_constant)
+A left spine recurses almost nothing in the parser; parentheses build almost no tree. Each bound fires at 256. ... ok
+test_type_nesting_bound_matches_the_native_checker (language.tests.test_compile_hardening.NestingBoundTests.test_type_nesting_bound_matches_the_native_checker)
+Type annotations nest at most 128 levels, the native checker's own bound; the IR at 128 passes that checker. ... ok
+test_cargo_environment_clears_every_rustc_flag_spelling_and_records_names_only (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cargo_environment_clears_every_rustc_flag_spelling_and_records_names_only) ... ok
+test_cli_compile_writes_the_bundle_by_default (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cli_compile_writes_the_bundle_by_default) ... ok
+test_default_notice_bundle_is_written_beside_the_binary_and_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_default_notice_bundle_is_written_beside_the_binary_and_recorded) ... ok
+test_existing_bundle_directory_is_refused_before_any_build (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_existing_bundle_directory_is_refused_before_any_build) ... ok
+test_no_notices_skips_the_bundle_and_records_null (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_no_notices_skips_the_bundle_and_records_null) ... ok
+test_operator_rustflags_do_not_reach_the_binary_and_are_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_operator_rustflags_do_not_reach_the_binary_and_are_recorded)
+Two roots, four operator spellings between them: identical binaries and bundles, remap intact, names recorded. ... FAIL
+
+======================================================================
+ERROR: test_native_checker_bound_is_512_and_documented_as_the_wider_one (language.tests.test_compile_hardening.NestingBoundTests.test_native_checker_bound_is_512_and_documented_as_the_wider_one)
+The native checker's depth bound (512) is wider than the frontend's; IR deepened past 512 by hand is E_IR_LIMIT.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 248, in test_native_checker_bound_is_512_and_documented_as_the_wider_one
+    code, verdict = verify(deepen(2))
+                    ^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 238, in verify
+    path.write_text(json.dumps(document, sort_keys=True))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+RecursionError: maximum recursion depth exceeded in comparison
+
+======================================================================
+FAIL: test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='list', python_count=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 165, in test_same_program_is_rejected_identically_by_every_interpreter
+    self.assertEqual(EXPLICIT, result['diagnostic']['message'], result)
+AssertionError: 'Source nesting exceeds 256' != 'Type nesting exceeds 128'
+- Source nesting exceeds 256
+? ^^^^^                   ^^
++ Type nesting exceeds 128
+? ^^^                  + ^
+ : {'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_LIMIT', 'message': 'Type nesting exceeds 128', 'severity': 'error', 'line': 3, 'column': 659, 'module': 'main', 'source': '/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-3x1lphwl/main.prm', 'span': {'start': {'line': 3, 'column': 659, 'offset': 699}, 'end': {'line': 3, 'column': 663, 'offset': 703}}}}
+
+======================================================================
+FAIL: test_operator_rustflags_do_not_reach_the_binary_and_are_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_operator_rustflags_do_not_reach_the_binary_and_are_recorded)
+Two roots, four operator spellings between them: identical binaries and bundles, remap intact, names recorded.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 308, in test_operator_rustflags_do_not_reach_the_binary_and_are_recorded
+    self.assertEqual(str(bundle), result['notices']['path'])
+AssertionError: '/var/folders/ch/lps1rhc94bl6709l2r0__qd00[63 chars]ices' != 'indexer.notices'
+- /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-compile-hardening-iu4wd40z/alpha/indexer.notices
++ indexer.notices
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 17.237s
+
+FAILED (failures=2, errors=1)
+exit=1

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Host CLI for generated direct native entry functions.
 use crate::{
     capabilities::Capabilities,
@@ -54,17 +55,25 @@ impl Timing {
         );
     }
 }
-fn read(path: &str) -> NResult<Vec<u8>> {
+/// Host input files (`--input-file`) are bounded to 16 MiB in both engines, matching
+/// the text value limit (owner decision 2026-10-27, ops/decisions/native-input-boundaries.md).
+/// Host configuration files (capabilities, registry, grants, faults, receipts) keep 1 MiB.
+const HOST_INPUT_FILE_LIMIT: u64 = 16 * 1048576;
+const HOST_CONFIG_FILE_LIMIT: u64 = 1048576;
+fn read_limited(path: &str, limit: u64, over: &str) -> NResult<Vec<u8>> {
     let mut bytes = Vec::new();
     fs::File::open(path)
         .map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?
-        .take(1048577)
+        .take(limit + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?;
-    if bytes.len() > 1048576 {
-        return fail("E_LIMIT", "Host file exceeds 1 MiB");
+    if bytes.len() as u64 > limit {
+        return fail("E_LIMIT", over);
     }
     Ok(bytes)
+}
+fn read(path: &str) -> NResult<Vec<u8>> {
+    read_limited(path, HOST_CONFIG_FILE_LIMIT, "Host file exceeds 1 MiB")
 }
 fn config(path: &str, code: &str) -> NResult<Value> {
     codec::parse_strict(&read(path)?)
@@ -149,16 +158,11 @@ fn link_registry(program: &VerifiedProgram, registry: Option<&Registry>) -> NRes
     }
     Ok(())
 }
-fn evaluate<'a>(
-    program: &'a VerifiedProgram,
-    dispatch: Dispatch,
-    name: &str,
-    inputs: &Value,
-    options: &BTreeMap<String, String>,
-    host: Option<&'a mut dyn crate::execution::Host>,
-) -> NResult<Value> {
+/// Admit the entry and its typed inputs: the one predicate `evaluate` applies, also run by
+/// the durable path before any store is opened so a rejected input mints no identity
+/// (durable_policy_scrutiny_r1 N3). Same codes and messages as the reference.
+fn admit_inputs(program: &VerifiedProgram, name: &str, inputs: &Value) -> NResult<Vec<Val>> {
     let decl = &program.functions[name];
-    let timing = options.contains_key("--timing").then(Timing::start);
     let empty = json!({});
     let inputs = if inputs.is_null() { &empty } else { inputs };
     if !decl.type_params.is_empty() {
@@ -178,8 +182,7 @@ fn evaluate<'a>(
         .at(&decl.at)
         .into());
     }
-    let values = decl
-        .members
+    decl.members
         .iter()
         .map(|m| {
             value::from_json(
@@ -191,12 +194,30 @@ fn evaluate<'a>(
                 false,
             )
         })
-        .collect::<NResult<Vec<_>>>()?;
+        .collect()
+}
+/// Host budgets: validated before the store opens (native_revalidation_r1 O1) and again
+/// by `evaluate` when it starts. Same predicate and message as the reference.
+fn budgets(options: &BTreeMap<String, String>) -> NResult<(u64, i64)> {
     let fuel = counter(options, "--fuel", 100000)?;
     let depth = integer(options, "--depth-limit", 256)?;
     if fuel == 0 || !(1..=256).contains(&depth) {
         return fail("E_BUDGET", "Positive fuel and depth1..256 required");
     }
+    Ok((fuel, depth))
+}
+fn evaluate<'a>(
+    program: &'a VerifiedProgram,
+    dispatch: Dispatch,
+    name: &str,
+    inputs: &Value,
+    options: &BTreeMap<String, String>,
+    host: Option<&'a mut dyn crate::execution::Host>,
+) -> NResult<Value> {
+    let decl = &program.functions[name];
+    let timing = options.contains_key("--timing").then(Timing::start);
+    let values = admit_inputs(program, name, inputs)?;
+    let (fuel, depth) = budgets(options)?;
     let mut ctx = Context::new(program, fuel as u64, depth as usize, host)?;
     let result = dispatch(&mut ctx, name, &values)?;
     value::validate(&result, decl.result.as_ref().unwrap(), program, &decl.at, 0)?;
@@ -229,6 +250,7 @@ pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> 
             "--entry",
             "--fuel",
             "--depth-limit",
+            "--lock",
             "--store",
             "--run-id",
             "--allow",
@@ -259,6 +281,9 @@ pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> 
             .get(key)
             .ok_or_else(|| Diagnostic::new("E_ARGUMENT", format!("Required {key}")))
     };
+    if command != "run" && options.contains_key("--lock") {
+        return fail("E_ARGUMENT", "Unknown or incomplete option --lock");
+    }
     if ["inspect", "runtime-inspect"].contains(&command) {
         return durable::inspect_general(Path::new(required("--store")?), required("--run-id")?);
     }
@@ -283,6 +308,11 @@ pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> 
     let program: Program =
         serde_json::from_value(raw).map_err(|e| Diagnostic::new("E_IR_SCHEMA", e.to_string()))?;
     let program = verify::verify(program)?;
+    // `--lock` is verified first, as the reference verifies it before loading: the lock must
+    // be intact and must name exactly the closure this binary embeds (lock.rs).
+    if let Some(lock) = options.get("--lock") {
+        crate::lock::verify_lock(lock, &program)?;
+    }
     let registry_raw = options
         .get("--foreign-registry")
         .map(|path| config(path, "E_FOREIGN_CONFIG"))
@@ -299,7 +329,17 @@ pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> 
         format!("{}::{entry}", program.ir.entry_module)
     };
     let input = if let Some(path) = options.get("--input-file") {
-        read(path)?
+        let bytes = read_limited(
+            path,
+            HOST_INPUT_FILE_LIMIT,
+            "Host input file exceeds 16 MiB",
+        )?;
+        // Same code and message as the reference's `read_input_file`: encoding is judged
+        // before JSON syntax, so both engines answer a non-UTF-8 file identically.
+        if std::str::from_utf8(&bytes).is_err() {
+            return fail("E_ENCODING", "Input file must be valid UTF-8");
+        }
+        bytes
     } else {
         options
             .get("--inputs")
@@ -325,11 +365,15 @@ pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> 
             .get("--timeout")
             .map(|s| s.parse::<f64>())
             .unwrap_or(Ok(60.0))
-            .map_err(|_| Diagnostic::new("E_BUDGET", "Finite positive timeout required"))?;
+            .map_err(|_| Diagnostic::new("E_BUDGET", "Positive deadline required"))?;
         if !timeout.is_finite() || timeout <= 0.0 {
-            return fail("E_BUDGET", "Finite positive timeout required");
+            // The reference's Budget (and process::Budget::new) say the same words (durable_policy_revalidation_r2).
+            return fail("E_BUDGET", "Positive deadline required");
         }
         let output = counter(&options, "--max-output-bytes", 1048576)?;
+        // --max-calls is judged here with the other host budgets, before grants and the lock
+        // policy, so a doubly faulty invocation names the budget on both engines (N4).
+        let calls = counter(&options, "--max-calls", 100)?;
         let mut provider = json!({"kind":options.get("--provider").map(String::as_str).unwrap_or("stub"),"timeout":timeout,"max_output":output});
         if let Some(executable) = options.get("--provider-executable") {
             provider["executable"] = json!(executable);
@@ -354,7 +398,23 @@ pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> 
                 ),
             );
         }
-        let mut host_options = json!({"store":store,"run_id":options["--run-id"],"capabilities":caps,"provider":provider,"budget":{"calls":counter(&options,"--max-calls",100)?,"output_bytes":output,"seconds":timeout}});
+        // Typed inputs and host budgets are admitted before the store is opened, as in the
+        // reference, so a rejected run leaves no file and no identity row (O1, N3).
+        admit_inputs(&program, &name, &inputs)?;
+        budgets(&options)?;
+        let run_id = options["--run-id"].as_str();
+        durable::validate_run_id(run_id)?;
+        // Owner decision 2026-10-27: minting a new durable run identity requires --lock with a
+        // verified lockfile, on this engine as on the reference; judged after grants, inputs
+        // and budgets and before the store is opened or created. Resuming an existing identity
+        // needs no lock. A lock that reached this point was verified above.
+        if !options.contains_key("--lock") && !durable::run_exists(Path::new(store), run_id)? {
+            return fail(
+                "E_LOCK_REQUIRED",
+                format!("A new durable run identity requires --lock with a verified lockfile; run {run_id} does not exist in this store and nothing was created"),
+            );
+        }
+        let mut host_options = json!({"store":store,"run_id":options["--run-id"],"capabilities":caps,"provider":provider,"budget":{"calls":calls,"output_bytes":output,"seconds":timeout}});
         if let Some(raw) = registry_raw {
             host_options["foreign_registry"] = raw;
         }

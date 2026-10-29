@@ -1,0 +1,17 @@
+test_tampered_record_paths_are_confined_to_the_bundle (language.tests.test_distribution.DistributionTests.test_tampered_record_paths_are_confined_to_the_bundle)
+A SOURCE.json path that leaves its directory is refused before anything is read or written. ... FAIL
+
+======================================================================
+FAIL: test_tampered_record_paths_are_confined_to_the_bundle (language.tests.test_distribution.DistributionTests.test_tampered_record_paths_are_confined_to_the_bundle)
+A SOURCE.json path that leaves its directory is refused before anything is read or written.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/licensing_closeout_r1/old-code/language/tests/test_distribution.py", line 334, in test_tampered_record_paths_are_confined_to_the_bundle
+    with self.assertRaises(Diagnostic, msg=(kind, path)) as caught:
+AssertionError: Diagnostic not raised : ('crate', '../../planted.txt')
+
+----------------------------------------------------------------------
+Ran 1 test in 2.244s
+
+FAILED (failures=1)
+exit 1

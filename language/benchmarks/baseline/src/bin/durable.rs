@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Durable artifact chain / outbox, equivalent work to `workloads/durable.prm`
 //! executed by the Primordial durable runtime: for each event text, in order,
 //! remember → derive (240-scalar extractive stub, source-linked) → compact →
@@ -40,12 +41,34 @@ fn artifact_ref(id: &str) -> Value {
     json!({"$opaque": "Artifact<Text>", "id": id})
 }
 
+/// Up-front admission, as the Primordial runtimes do before opening a store: every
+/// effect the workload declares (the union of the five operations' effects) must have a
+/// grant key, otherwise `E_PERMISSION "Host has not granted: …"` and no store file.
+fn admit_declared(grants: &HashMap<String, HashSet<String>>) {
+    let mut missing: Vec<&str> = EFFECTS
+        .iter()
+        .flat_map(|(_, effects)| effects.iter().copied())
+        .filter(|effect| !grants.contains_key(*effect))
+        .collect();
+    missing.sort_unstable();
+    missing.dedup();
+    if !missing.is_empty() {
+        common::error("E_PERMISSION", &format!("Host has not granted: {}", missing.join(", ")));
+    }
+}
+
 impl Host {
+    /// Per-operation admission on the resource `default` (or a `*` grant), the same
+    /// diagnostic the product's `Capabilities::admit` produces.
     fn admit(&self, op: &str) {
         let effects = EFFECTS.iter().find(|(name, _)| *name == op).map(|(_, e)| *e).unwrap();
         for effect in effects {
-            if !self.grants.get(*effect).is_some_and(|scopes| scopes.contains("default")) {
-                common::error("E_CAPABILITY", &format!("Effect {} is not granted for default", effect));
+            if !self
+                .grants
+                .get(*effect)
+                .is_some_and(|scopes| scopes.contains("default") || scopes.contains("*"))
+            {
+                common::error("E_PERMISSION", &format!("Host did not grant {} on default", effect));
             }
         }
     }
@@ -283,6 +306,8 @@ fn main() {
         Some(Ok(n)) if n >= 0 => n,
         _ => common::error("E_BUDGET", "Invalid --max-calls"),
     };
+    // Declared-effect admission precedes the store, as in both Primordial engines.
+    admit_declared(&grants);
     let db = fail_db(Connection::open(store));
     fail_db(db.execute_batch(
         "PRAGMA foreign_keys=ON;PRAGMA synchronous=FULL;\

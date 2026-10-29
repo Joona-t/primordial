@@ -2,49 +2,70 @@ module inventory;
 import apputil;
 
 union Request { Read, Add(I64), Reserve(I64) }
+
 record Snapshot { key: Text, stock: I64, version: I64, operation: Text }
 
 fn decode_stock(value: Outcome<Text>, version: I64) -> Outcome<I64> {
   return match value {
     Err(reason) => if version == 0 && reason == "E_STATE_MISSING" {
       return Ok<I64>(0);
-    } else { return Err<I64>("state unavailable"); },
+    } else {
+      return Err<I64>("state unavailable");
+    },
     Ok(text) => match parse_i64(text) {
       Err(reason) => Err<I64>("invalid stored stock"),
-      Ok(stock) => if stock < 0 { return Err<I64>("invalid stored stock"); } else { return Ok<I64>(stock); }
+      Ok(stock) => if stock < 0 {
+        return Err<I64>("invalid stored stock");
+      } else {
+        return Ok<I64>(stock);
+      }
     }
   };
 }
 
 fn add_stock(stock: I64, amount: I64) -> Outcome<I64> {
-  return if amount <= 0 { return Err<I64>("quantity must be positive"); } else {
+  return if amount <= 0 {
+    return Err<I64>("quantity must be positive");
+  } else {
     return apputil::checked_add(stock, amount);
   };
 }
 
 fn reserve_stock(stock: I64, amount: I64) -> Outcome<I64> {
-  return if amount <= 0 { return Err<I64>("quantity must be positive"); } else {
-    return if amount > stock { return Err<I64>("insufficient stock"); } else { return Ok<I64>(stock - amount); };
+  return if amount <= 0 {
+    return Err<I64>("quantity must be positive");
+  } else {
+    return if amount > stock {
+      return Err<I64>("insufficient stock");
+    } else {
+      return Ok<I64>(stock - amount);
+    };
   };
 }
 
 task commit(key: Text, stock: I64, expected: I64, operation: Text) -> Outcome<Snapshot> effects [state.write] {
   let version = state_put(key, i64_text(stock), expected);
   let pause = checkpoint();
-  return Ok<Snapshot>(Snapshot {key: key, stock: stock, version: version, operation: operation});
+  return Ok<Snapshot>(Snapshot { key: key, stock: stock, version: version, operation: operation });
 }
 
 task main(key: Text, expected: I64, request: Request) -> Outcome<Snapshot> effects [state.read, state.write] {
-  return if key == "" || expected < 0 { return Err<Snapshot>("invalid request identity or version"); } else {
+  return if key == "" || expected < 0 {
+    return Err<Snapshot>("invalid request identity or version");
+  } else {
     let before = state_version(key);
-    return if before != expected { return Err<Snapshot>("version conflict"); } else {
+    return if before != expected {
+      return Err<Snapshot>("version conflict");
+    } else {
       let value = state_get(key);
       let after = state_version(key);
-      return if before != after { return Err<Snapshot>("state changed while reading"); } else {
+      return if before != after {
+        return Err<Snapshot>("state changed while reading");
+      } else {
         return match decode_stock(value, before) {
           Err(reason) => Err<Snapshot>(reason),
           Ok(stock) => match request {
-            Read() => Ok<Snapshot>(Snapshot {key: key, stock: stock, version: before, operation: "read"}),
+            Read() => Ok<Snapshot>(Snapshot { key: key, stock: stock, version: before, operation: "read" }),
             Add(amount) => match add_stock(stock, amount) {
               Err(reason) => Err<Snapshot>(reason),
               Ok(updated) => commit(key, updated, expected, "add")

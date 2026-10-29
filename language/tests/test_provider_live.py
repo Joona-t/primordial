@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Opt-in live integration; excluded from offline acceptance counts."""
 import os
 from pathlib import Path

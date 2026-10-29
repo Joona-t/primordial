@@ -169,3 +169,57 @@ their attention items stay open as written. Evidence added on this machine is in
    `<<FULL-SUITE-RESULTS>>` in `language/VALIDATION.md`); implement the decisions; fix D6/D5/D3/F2;
    rerun and publish the benchmark protocol under the repaired harness; fresh-context VAL-F-DOCS;
    commit to the branch only ("Keep pushing to my branch"; no `main` merge, no PR, no release).
+
+## 2026-10-29 — Night session round 2: owner decisions implemented, validated and repaired (Claude): what a resuming agent must know
+
+Branch `claude/primordial-language-continue`; the working tree holds round 2 of the 2026-10-27 night
+session, uncommitted at the time of writing (the integrator commits after the full suite). Read, in order:
+`ops/decisions/owner-decisions-2026-10-27.md` (what was decided), `language/VALIDATION.md` 2026-10-29
+section (gate table, verdict history, every receipt and repair with its tests), `BUGS_AND_ITERATIONS.md`
+2026-10-29 section (each defect with status closed / unvalidated / open), `language/plan.md` (next steps).
+
+Which documents are the truth: for every lane the final independent verdict is
+`language/validation/<lane>_revalidation_r2/report.md` (docs: `docs_revalidation_r2`; simplicity:
+`simplicity_revalidation_r2`). Round-3 repair receipts `language/reports/{boundary_r1,compile_hardening_r1,
+durable_policy_r1,licensing_closeout_r1}_repair_3.md` describe product changes that are in the tree but
+have **no** validator verdict; `language/reports/tooling_hardening_r1_repair_3.md` was written by the
+integrator from the agent's evidence directory, not by the agent. Treat all five as claims. A resuming
+validator starts there.
+
+State of the gates: PASS at revalidation 2 for the 16 MiB boundary, VAL-F-DIAGNOSTICS,
+VAL-C-IR-VALIDATION, COMPILE-NOTICES-DEFAULT, VAL-F-MIGRATION, VAL-F-LOCK, VAL-E-REPLAY, VAL-F-LICENSE,
+VAL-F-DOCS, VAL-X-SIMPLICITY, VAL-D-CONTRACTS, VAL-F-TRACE. FAIL: VAL-F-REPRO (D11, repaired unvalidated)
+and VAL-C-BENCH (owner: "Keep 1.25x, report FAIL honestly"; 13.4–13.6x compute geomean). Excluded:
+VAL-E-LIVE, VAL-X-EVAL.
+
+Rules that changed tonight and bite a resuming agent: a durable `run` minting a new identity needs
+`--lock` on both the reference and a compiled binary (`E_LOCK_REQUIRED`, no file created); every engine
+refuses a store whose `store_meta` declares another semantics (`E_STORE_SEMANTICS`); `compile` writes
+`<output>.notices/` beside the binary unless `--no-notices`; the host input file bound is 16 MiB, source
+and configuration files stay 1 MiB; source nesting is bounded at 256 and type nesting at 128; `fmt`'s
+canonical layout is the documented one and the shipped `.prm` files were rewritten to it; every Python and
+Rust source under `language/` starts with an SPDX line (guard test `tests/test_spdx_headers.py`, tool
+`tools/spdx_headers.py --apply` for new files); all pre-existing proof-bearing approvals are invalid after
+the Lean generator change and need re-approval.
+
+Hazards: the two cross-lane test leftovers (`test_depth_bound_reached_before_host_stack` 400-deep fixture vs
+`MAX_NESTING=256`; `test_native_transport_integration` without `--lock`) were fixed at integration on
+2026-10-29 (`reports/integration_round2_2026-10-29.md`); any new test that mints a durable identity through a
+CLI must create a lock first. Any edit to `language/primordial/native_src/` after the last protocol run re-stales
+`language/benchmarks/report.*` (it happened three times tonight): rerun `benchmarks/run.py
+--fresh-root-targets --publish` as the last step before commit. `language/primordial/__main__.py.orig`
+was untracked residue, removed at integration. Every lane's scratch under `/private/tmp` is gone with the
+2026-10-28 reboot; evidence lives under `language/reports/<receipt>/` and `language/validation/<lane>/`.
+
+Environment to re-check at the start of every session: Lean 4.35.0 at the path in
+`ops/lean-toolchain-receipt-second-machine.json` (re-provisioned 2026-10-29 after the reboot; archive hash
+`c0c6f34f…77c2` matched; it can vanish again), the shared Cargo target under
+`PRIMORDIAL_CARGO_TARGET_DIR` (rebuilds from the registry in about a minute), Homebrew rustc 1.99.1,
+Python 3.11.17 and the 3.15.1 `.venv`. The full-suite command is the one recorded in `language/VALIDATION.md`
+for 2026-10-27 (`PYTHONPATH=language python -m unittest discover -s language/tests -v` with the two
+environment variables set).
+
+Next, after the suite: commit and push to the branch only (no `main` merge, no PR; public-path grep first);
+revalidate the five round-3 repairs when the account limit allows; repair round 3 for docs and simplicity;
+put the owner decision inputs listed in `language/plan.md` to the owner. No live provider trial, no paid
+API, no public release.

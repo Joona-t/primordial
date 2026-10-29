@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Opt-in real subscription trial. No mock, API fallback, or automatic retry.
 
 The child process is a host harness over the production language runtime. Faults

@@ -2,13 +2,29 @@
 
 These programs contain their own business logic in `.prm` source. Python is the
 reference executor and test harness, not a hidden implementation of these applications.
-The native compiler is a separate roadmap gate. Commands below run from the repository
+Each program also compiles to a native executable (`python3 -m primordial compile
+language/apps/indexer.prm --root language/apps --output PATH`; the README section
+"Compile a general program to a native executable" describes the binary's options), and
+a binary and the reference CLI resume each other's stores; the walkthroughs below use
+the reference CLI. Native performance against the roadmap target is a separate gate
+(VALIDATION.md), not established by compiling. Commands below run from the repository
 root with Python 3.11+; no model, credentials, network or paid API is needed.
 
 ```sh
 export PYTHONPATH=language
 mkdir -p language/out
+python3 -m primordial lock language/apps/inventory.prm --output language/out/inventory.lock
+python3 -m primordial lock language/apps/worker.prm --output language/out/worker.lock
 ```
+
+The two `lock` commands write one lockfile per durable program (`inventory` with
+`apputil`, `worker` with `apputil`). Starting a durable run under a run ID that does not
+yet exist in the store requires `--lock` with a verified lockfile; without it the first
+command of each walkthrough below is refused with `E_LOCK_REQUIRED` and no store is
+created. `--output` keeps the two locks apart: both programs live in `apps/`, so the
+default path `language/apps/primordial.lock` would be shared and the second `lock`
+there is `E_LOCK_EXISTS`. The indexer declares no effects and runs without a store or
+lock. Repeat `lock ... --update` after editing a program.
 
 Use fresh database filenames for the first walkthrough. Repeating the same run ID
 means resuming/replaying **exactly the same source, imports, entry and input**. Give a
@@ -73,7 +89,8 @@ network, arbitrary file or process operation.
 python3 -m primordial run language/apps/inventory.prm \
   --input-file language/apps/fixtures/inventory-add.json \
   --store language/out/inventory.sqlite --run-id add-1 \
-  --capabilities language/apps/fixtures/capabilities.json --json
+  --capabilities language/apps/fixtures/capabilities.json \
+  --lock language/out/inventory.lock --json
 ```
 
 Run that command twice: the first commits 12 units and pauses, the second returns
@@ -84,7 +101,8 @@ that receipt without adding 12 again. Then run the following command twice:
 python3 -m primordial run language/apps/inventory.prm \
   --input-file language/apps/fixtures/inventory-reserve.json \
   --store language/out/inventory.sqlite --run-id reserve-1 \
-  --capabilities language/apps/fixtures/capabilities.json --json
+  --capabilities language/apps/fixtures/capabilities.json \
+  --lock language/out/inventory.lock --json
 ```
 
 It reserves 5 units and returns stock 7/version 2. Read it once:
@@ -93,7 +111,8 @@ It reserves 5 units and returns stock 7/version 2. Read it once:
 python3 -m primordial run language/apps/inventory.prm \
   --input-file language/apps/fixtures/inventory-read.json \
   --store language/out/inventory.sqlite --run-id read-1 \
-  --capabilities language/apps/fixtures/capabilities.json --json
+  --capabilities language/apps/fixtures/capabilities.json \
+  --lock language/out/inventory.lock --json
 ```
 
 Request variants are `Read()`, `Add(I64)` and `Reserve(I64)` in `inventory::Request`.
@@ -117,7 +136,8 @@ Enqueue the synthetic sum job once:
 python3 -m primordial run language/apps/worker.prm --entry enqueue \
   --input-file language/apps/fixtures/enqueue.json \
   --store language/out/worker.sqlite --run-id enqueue-1 \
-  --capabilities language/apps/fixtures/capabilities.json --json
+  --capabilities language/apps/fixtures/capabilities.json \
+  --lock language/out/worker.lock --json
 ```
 
 It returns sequence 0; mailbox version becomes 1. Now run this command **three times**:
@@ -126,7 +146,8 @@ It returns sequence 0; mailbox version becomes 1. Now run this command **three t
 python3 -m primordial run language/apps/worker.prm \
   --input-file language/apps/fixtures/worker.json \
   --store language/out/worker.sqlite --run-id worker-1 \
-  --capabilities language/apps/fixtures/capabilities.json --json
+  --capabilities language/apps/fixtures/capabilities.json \
+  --lock language/out/worker.lock --json
 ```
 
 First: consume and checkpoint. Second: calculate 9, publish `sum-1:9` into the local

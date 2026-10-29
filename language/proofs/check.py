@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Execute the pinned real Lean checker in an isolated output directory."""
 import argparse
 import json

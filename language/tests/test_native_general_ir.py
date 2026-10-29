@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Independent Rust IR checking, including forged executable representations."""
 import copy
 import json

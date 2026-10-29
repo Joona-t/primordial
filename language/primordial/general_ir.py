@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Versioned native representation; independent Rust validation is mandatory.
 
 Python serializes the checked reference AST but is not the IR validity oracle.

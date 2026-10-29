@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Production native providers. No API client or paid-API fallback.
 use crate::diagnostic::{fail, Diagnostic, NResult};
 use crate::process::{

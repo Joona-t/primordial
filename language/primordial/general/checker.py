@@ -1,10 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
 """Nominal type and effect checking for general semantics 1."""
 import errno
 import hashlib
 import json
 from pathlib import Path
 from .model import *
-from .parser import parse
+from .parser import parse, check_type_nesting
 
 T=Type('T');A=Type('Artifact',(TEXT,));R=Type('Recovery',(TEXT,));O=lambda x:Type('Outcome',(x,));L=lambda x:Type('List',(x,))
 def defaults():
@@ -173,7 +174,8 @@ class Checker:
                 self.equal(bt,ty,body.token)
             if seen!=set(cases):fail('E_EXHAUSTIVE','Missing cases: '+', '.join(sorted(set(cases)-seen)),t)
         else:fail('E_INTERNAL','Unknown syntax node',t)
-        e.typ=ty;return ty
+        # Every type that reaches the IR is an expression's type or a parsed annotation; the parser bounded the latter.
+        check_type_nesting(ty,t);e.typ=ty;return ty
 
 def check_source(source,module='main',intrinsics=None):
     m=parse(source,module)

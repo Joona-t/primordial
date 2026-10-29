@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Real native process and reference-journal parity tests (not an IR interpreter)."""
 import argparse
 import copy
@@ -43,10 +44,12 @@ class NativeDurableTests(unittest.TestCase):
         cls.scratch = tempfile.TemporaryDirectory(prefix='primordial-durable-integration-')
         cls.addClassCleanup(cls.scratch.cleanup)
         cls.executables = {}
+        cls.locks = {}
         global HARNESS
         with build_lock():
+            # native_backend.cargo now requires the manifest's directory as cwd (compile-hardening lane).
             cargo(['build', '--offline', '--locked', '--manifest-path', str(Path(__file__).parent / 'Cargo.toml'),
-                   '--target-dir', str(TARGET)])
+                   '--target-dir', str(TARGET)], Path(__file__).parent)
             harness = Path(cls.scratch.name) / 'host-harness'
             shutil.copy2(TARGET / 'debug/primordial-native-durable-harness', harness)
             HARNESS = harness
@@ -57,6 +60,14 @@ class NativeDurableTests(unittest.TestCase):
             if result.returncode:
                 raise AssertionError(result.stdout + result.stderr)
             cls.executables[name] = binary
+            # Owner decision 2026-10-27, applied by both engines: a compiled binary mints a new durable run
+            # identity only with --lock, so every fixture gets the lock `primordial lock` writes for it.
+            lock = Path(cls.scratch.name) / (name + '.lock')
+            locked = run([sys.executable, '-m', 'primordial', 'lock', FIXTURES / (name + '.prm'), '--root', FIXTURES,
+                          '--output', lock, '--json'])
+            if locked.returncode:
+                raise AssertionError(locked.stdout + locked.stderr)
+            cls.locks[name] = lock
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix='primordial-durable-case-')
@@ -76,7 +87,7 @@ class NativeDurableTests(unittest.TestCase):
                         'budget': {'calls': 100, 'output_bytes': 1048576, 'seconds': 30}}
 
     def native(self, name, inputs, *, run_id='run', extra=(), expected=0):
-        result = run([self.executables[name], '--store', self.db, '--run-id', run_id,
+        result = run([self.executables[name], '--lock', self.locks[name], '--store', self.db, '--run-id', run_id,
                       '--capabilities', self.caps_path, '--inputs', json.dumps(inputs), '--json', *extra])
         self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
         return json.loads(result.stdout)
@@ -160,12 +171,12 @@ class NativeDurableTests(unittest.TestCase):
         address = 'entry:workflow::main/workflow:' + str(publish.token.offset) + ':0'
         fault = self.base / 'fault.json'
         fault.write_text(json.dumps({'phase': 'before_commit', 'address': address, 'exit_code': 71}))
-        crash = run([self.executables['workflow'], '--store', self.db, '--run-id', 'run', '--capabilities', self.caps_path,
+        crash = run([self.executables['workflow'], '--lock', self.locks['workflow'], '--store', self.db, '--run-id', 'run', '--capabilities', self.caps_path,
                      '--inputs', json.dumps(inputs), '--fault-config', fault, '--json'])
         self.assertEqual(71, crash.returncode, crash.stdout + crash.stderr)
         self.assertEqual([(0,)], self.rows('SELECT count(*) FROM g_outbox'))
         fault.write_text(json.dumps({'phase': 'after_commit', 'address': address, 'exit_code': 72}))
-        crash = run([self.executables['workflow'], '--store', self.db, '--run-id', 'run', '--capabilities', self.caps_path,
+        crash = run([self.executables['workflow'], '--lock', self.locks['workflow'], '--store', self.db, '--run-id', 'run', '--capabilities', self.caps_path,
                      '--inputs', json.dumps(inputs), '--fault-config', fault, '--json'])
         self.assertEqual(72, crash.returncode, crash.stdout + crash.stderr)
         self.assertEqual([(1,)], self.rows('SELECT count(*) FROM g_outbox'))
@@ -205,7 +216,7 @@ class NativeDurableTests(unittest.TestCase):
             self.native('workflow', inputs)
             fault = self.base / 'pending-fault.json'
             fault.write_text(json.dumps({'phase': 'after_intent', 'address': address, 'exit_code': 74}))
-            crashed = run([self.executables['workflow'], '--store', self.db, '--run-id', 'run',
+            crashed = run([self.executables['workflow'], '--lock', self.locks['workflow'], '--store', self.db, '--run-id', 'run',
                            '--capabilities', self.caps_path, '--inputs', json.dumps(inputs), '--fault-config', fault])
             self.assertEqual(74, crashed.returncode)
             intent = json.loads(inspect_general(self.db, 'run')['intents'][0]['identity'])
@@ -389,7 +400,7 @@ class NativeDurableTests(unittest.TestCase):
         address = 'entry:deep::main/deep:' + str(derived.token.offset) + ':0'
         fault = self.base / 'deep-fault.json'
         fault.write_text(json.dumps({'phase': 'after_intent', 'address': address, 'exit_code': 75}))
-        crash = run([self.executables['deep'], '--store', self.db, '--run-id', 'run', '--capabilities', self.caps_path,
+        crash = run([self.executables['deep'], '--lock', self.locks['deep'], '--store', self.db, '--run-id', 'run', '--capabilities', self.caps_path,
                      '--inputs', json.dumps(inputs), '--fault-config', fault])
         self.assertEqual(75, crash.returncode, crash.stdout + crash.stderr)
         inspection = inspect_general(self.db, 'run')

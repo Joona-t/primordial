@@ -221,3 +221,143 @@ The validator found three defects; all three reproduced here and are fixed in
 Limits added: immutable reads take no lock, so they are used only when the side
 files prove no connection is open at that instant; the redaction is heuristic by key
 name and URL shape and `--show-receipts` remains the only complete view.
+
+## Hardening note (2026-10-27, after `validation/trace_revalidation_r1`, lane `tooling_hardening_r1`)
+
+The revalidation passed and left three low findings; each reproduced here through the real
+CLI before any change (`reports/tooling_hardening_r1/repro-before-py311.log`, section
+`trace`) and is closed in `trace.py` with tests in `tests/test_trace.py`.
+
+1. **Wrong-type JSON in `g_runs.identity` or `g_intents.identity`.** `load_json` accepted any
+   JSON value and the callers assumed an object, so `"s"`, `[]` or `7` in a tampered row
+   raised `AttributeError` (traceback, exit 1, no diagnostic). `load_json` now takes the
+   expected type and reports `E_JOURNAL "Malformed <what>: expected a JSON object"`, the same
+   code malformed JSON gets. Receipt bodies, reconciliation evidence and results were already
+   handled shape-agnostically and are unchanged.
+2. **Status `reconciled`.** `reconcile()` inserts a `g_reconciliations` row and a `derive`
+   event at the intent's address, so the intent is no longer uncertain, the result is still
+   `NULL` and the last journaled call is not a checkpoint: the old rule printed `error`
+   although the run resumes normally. The status rule now has one more case, tested after
+   `uncertain` and before `paused`: no result, no pending intent and the **last journaled
+   call's address has a `g_reconciliations` row** → `reconciled`, with the reason naming the
+   authority kind and whether a provider verified it ("awaiting resume"). Every call whose
+   address was reconciled carries `reconciliation: {receipt_id, authority_kind,
+   provider_verified}` (also on the text line as `reconciled=<receipt_id>`), so a completed
+   run still shows which call was adjudicated rather than observed. Limit, stated in the
+   reason: a resumed run that failed before its next call leaves the same journal, exactly
+   as for `paused`.
+3. **Redaction heuristic.** The vendor API-key header spellings `x-goog-api-key`,
+   `Ocp-Apim-Subscription-Key`, `anthropic-api-key`, `openai-api-key` and keys with embedded
+   or trailing spaces (`api key`, `token `) passed the heuristic because `key` was not a
+   redacted part and whitespace was not normalized. Decision 7 is amended as follows.
+   Normalization also folds whitespace into `_` and strips edge `_`. A key is hidden when
+   (a) the normalized key is in the documented `REDACTED_KEYS` list, which now names the
+   vendor spellings, `subscription_key`, `signature` and `pin`; or (b) any `_`-separated
+   part is in `REDACTED_PARTS`, which now includes `key`, `keys` and `signature` beside
+   `token`, `secret`, `authorization`, `cookie`, `password`, `bearer`, `auth`, …; or (c) the
+   key with separators removed contains one of the compound words in `COMPOUND_WORDS`
+   (`apikey`, `accesstoken`, `subscriptionkey`, `securitytoken`, `setcookie`, …), so
+   unseparated spellings are caught case-insensitively. One explicit exception keeps the
+   documented behaviour: `idempotency_key` (the runtime's own digest of run, address and
+   identity, needed to match provider logs) stays visible; `VISIBLE_KEYS` lists it. URL
+   query strings and fragments are redacted entirely wherever a URL appears in a string
+   value, including inside free text (`note: see https://h/p?token=… later` →
+   `…https://h/p?$redacted later`), listed as `key:query`. Counts such as `usage.tokens`
+   stay visible (`tokens` is not `token`). The limit stands: a secret under an innocent key
+   that is not URL-shaped is not detected; `--show-receipts` is the full view.
+
+## Repair note (2026-10-27, after `validation/tooling_hardening_scrutiny_r1`, repair round 1)
+
+The independent validation passed VAL-F-TRACE and left two low trace findings and one loop
+finding outside the lane's files; each reproduced through the real CLI on Python 3.11 and 3.15
+before the change (`reports/tooling_hardening_r1_repair_1/repro-before-py3{11,15}.log`).
+
+1. **SQL `NULL` in a nullable journal column (T1).** `g_events.address`, `g_intents.address`,
+   `g_provider_receipts.address`, `g_reconciliations.receipt_id`/`address` and
+   `g_outbox.address`/`artifact` sit in composite keys and the schema leaves them nullable, so a
+   tampered `NULL` reached the `E_JOURNAL` message concatenation (or `sorted(refs)`) and raised
+   `TypeError`. `trace_general` now checks those columns are text right after reading the rows and
+   reports `E_JOURNAL "Malformed <general receipt|intent|provider receipt|reconciliation|outbox
+   entry>: <column> is not text"` in both views. `NOT NULL` columns (`op`, `input_hash`, `result`,
+   `identity`, `body`, `evidence`, `text`, `source`) are refused by SQLite itself and need no check.
+2. **Redaction heuristic, amended again (T2).** Credential names that hold none of the generic
+   words are listed outright: `passphrase`, `jwt`, `assertion` (OAuth client assertion) and `otp`
+   join `REDACTED_KEYS` and `REDACTED_PARTS`. A dict **key** that is itself URL-shaped
+   (`"https://k.invalid/?token=…": value`) is stripped exactly like a URL value before it is
+   printed anywhere: the output key, the `$redacted` marker and the `redacted_fields` entry
+   (`<stripped key>:key`) all carry the stripped form; two keys that collapse to the same stripped
+   form stay two keys (`…?$redacted`, `…?$redacted#`). The stated limit is unchanged: a secret in
+   free text under an innocent key, or under a key that merely looks innocent (`nonce`, `cert`,
+   `dsn`, `connection_string`, `WWW-Authenticate`), is not detected; `--show-receipts` is the full
+   view.
+3. **Loop sites outside the lane (L1).** `general_runtime.inspect_general` (`runtime-inspect
+   --store`), `runtime.inspect_store` (`inspect --store`) and `Capabilities.__post_init__` (the
+   capabilities file's `root`) resolved through a bare `Path.resolve()`, a `RuntimeError`
+   traceback on Python 3.11/3.12. The two store sites use `general.checker.resolve_path`, so the
+   CLI reports `E_HOST_IO` as 3.13+ already did. The root site keeps the native engine's rule
+   (`canonicalize().unwrap_or(absolute)`): a root that cannot be resolved, absent or a loop, is
+   kept as an absolute path on every interpreter and every file read under it fails closed with
+   `E_FILE_READ` through `file_path`/`read_file`; a run that reads no file is unaffected, exactly
+   as with an absent root. No accepted behaviour changed on 3.13+ or in the native engine.
+
+## Repair note (2026-10-27, after `validation/tooling_hardening_revalidation_r1`, repair round 2)
+
+The revalidation passed VAL-F-TRACE and left one low finding, B1, reproduced through the real CLI on
+Python 3.11 and 3.15 before the change (`reports/tooling_hardening_r1_repair_2/repro-before-py3{11,15}.log`).
+
+1. **BLOB in a text column (B1).** Repair round 1 stated that `NOT NULL` columns "are refused by SQLite
+   itself and need no check". That is true of `NULL` and false of a BLOB: SQLite's TEXT affinity coerces
+   numbers to text but stores a BLOB in any column, so a tampered `X'..'` in `g_events.op`/`input_hash`,
+   `g_outbox.text` or `g_children.id`/`source`/`state` reached a format string, `digest()`, `sorted(refs)`
+   or JSON serialization as `bytes` and raised. The rule is now one and total: **every column the trace
+   reads is checked to be text before anything is parsed, printed, hashed or sorted** (`require_text`),
+   in both schemas: general `g_runs.identity`/`result` (`result` may be `NULL`, the runtime leaves it so
+   until `finish`), `g_events.address`/`op`/`input_hash`/`result`, `g_intents.address`/`identity`,
+   `g_provider_receipts.address`/`body`, `g_reconciliations.receipt_id`/`address`/`evidence`,
+   `g_outbox.address`/`artifact`/`text`, `g_children.id`/`source`/`state`; legacy `runs.source_hash`/
+   `version`/`adapter`, `steps.result`, `outbox.artifact`/`text` (`effects.state` is bounded by its CHECK
+   constraint, which refuses a BLOB; recorded in the repro — qualified by repair round 3 below: the
+   constraint holds only against an ordinary write, not against `PRAGMA ignore_check_constraints=ON`, so
+   the column is now checked like the others). The diagnostic is the one already in use,
+   `E_JOURNAL "Malformed <run|general receipt|intent|provider receipt|reconciliation|outbox entry|child|
+   step receipt>: <column> is not text"`, in both views. Two consequences are deliberate: a `NULL`
+   `g_children.id` (nullable inside the composite key, previously traced as `null`) is now `E_JOURNAL`
+   like the other key columns, and a BLOB that happens to hold valid JSON in `identity`/`result`/`body`/
+   `evidence` is `… is not text` instead of being parsed as if it were text (the earlier `Malformed …`
+   message for an invalid-UTF-8 BLOB in those columns is therefore replaced by the column-naming one).
+2. **Artifact body that is not text.** `artifacts.body` is not a row of the run, so `describe_artifact`
+   keeps reporting a verdict instead of failing the trace: a BLOB body is `integrity: "not-text"` with
+   `bytes` = its length, beside `missing`, `invalid-json`, `invalid-envelope`, `hash-mismatch` and `ok`.
+   Previously `invalid-json` handling called `.encode()` on the bytes and raised.
+
+## Repair note (2026-10-27, after `validation/tooling_hardening_revalidation_r2`, repair round 3)
+
+The second revalidation passed VAL-F-TRACE and VAL-D-CONTRACTS and left one low finding, B2, reproduced
+through the real CLI on Python 3.11 and 3.15 before the change
+(`reports/tooling_hardening_r1_repair_3/repro-before-py3{11,15}.log`).
+
+1. **Legacy INTEGER step columns (B2).** Round 2's rule reached every TEXT column but said nothing about
+   the three INTEGER ones, `steps.step`, `effects.step`, `outbox.step`. SQLite's INTEGER affinity keeps
+   non-numeric text, a REAL and any BLOB, and nothing bounds the sign. The value orders the calls
+   (`calls.sort`), keys the effect map and indexes `program.steps` with `--source`, so `'a'` or `X'00'`
+   raised in the sort in every view, `1.5` raised at `program.steps[1.5]` with `--source` (and traced
+   without it), a BLOB `outbox.step` raised in JSON serialization, and `-1` raised nothing at all: it
+   mapped to `program.steps[-1]`, the declared `return`, and the run reported `paused` with a source site
+   that belongs to another step. The rule is now **a legacy step column is a non-negative `int` or the row
+   is malformed** (`require_step`, beside `require_text`): `E_JOURNAL "Malformed <step receipt|effect|
+   outbox entry>: step is not a non-negative integer"`, before anything is built, in the JSON, text and
+   `--source` views. The runtime writes `enumerate` indices, so no store it wrote is affected.
+2. **`effects.state` past its CHECK.** Round 2 wrote that the CHECK constraint "refuses a BLOB" and left the
+   column unchecked. The constraint refuses an ordinary `UPDATE` (the repro records
+   `CHECK constraint failed`), but `PRAGMA ignore_check_constraints=ON` writes past it, after which a BLOB
+   state raised in JSON serialization and printed as `effect=b'\x00'` in the text view, and a text state
+   outside the two the runtime writes (`'done'`) was traced as if it were one. The column is now checked
+   like every other: text (`… state is not text`) and one of `pending`/`complete`
+   (`E_JOURNAL "Malformed effect: state is not pending or complete"`). The sentence in round 2's note is
+   qualified in place. A constraint in the schema is a promise about ordinary writes, not about the bytes
+   on disk; the trace reads the bytes.
+
+No new diagnostic code; `E_JOURNAL` is reused. No change to any untampered store's trace: the seed fixture
+still traces `paused` in every view (with `--source`: the last receipted step is a checkpoint; without: it
+returned `Unit`), and every earlier trace test passes unchanged. Test: `test_legacy_step_columns_and_effect_state_are_e_journal_not_tracebacks` (10 tampers ×
+3 views, plus the recorded `IntegrityError` for the un-bypassed CHECK).

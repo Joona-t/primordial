@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Module lockfile: creation, reuse, and rejection of edited, missing, colliding and escaping dependencies before any effect."""
 import hashlib
 import json
@@ -11,7 +12,7 @@ import unittest
 
 LANGUAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LANGUAGE))
-from primordial.frontend import Diagnostic
+from primordial.frontend import Diagnostic, MAX_SOURCE_BYTES
 from primordial.lockfile import build_lock, read_lock, verify_lock, locked_load, write_lock, canonical, SCHEMA
 from primordial.general import load
 
@@ -188,6 +189,20 @@ class LockfileTests(unittest.TestCase):
         (self.root / 'other-entry.prm').write_text('module other_entry; task main() -> I64 effects[] { return 1; }')
         self.assertEqual('E_LOCK_ENTRY', self.code('check', 'other-entry.prm', '--lock', 'primordial.lock'))
         self.assertEqual('E_LOCK_MISSING', self.code('check', 'main.prm', '--lock', 'absent.lock'))
+
+    def test_bytes_outside_the_source_limit_reject_without_traceback(self):
+        """A lock entry whose `bytes` cannot describe a loadable module (negative, or above the 1 MiB source limit) is
+        malformed before any file is read; 2**70 and 2**62 used to escape verify_lock as OverflowError / MemoryError
+        (simplicity_revalidation_r1 N3). An in-range wrong size is still a content mismatch."""
+        for value in (2 ** 70, 2 ** 62, MAX_SOURCE_BYTES + 1, -1):
+            self.tampered(lambda d: d['modules']['data'].__setitem__('bytes', value))
+            self.assertEqual('E_LOCK_INVALID', self.code('check', 'main.prm', '--lock', 'primordial.lock'), value)
+            with self.assertRaises(Diagnostic) as caught:
+                read_lock(self.lock)
+            self.assertEqual('E_LOCK_INVALID', caught.exception.code, value)
+            self.assertFalse((self.root / 'run.sqlite').exists())
+        self.tampered(lambda d: d['modules']['data'].__setitem__('bytes', MAX_SOURCE_BYTES))
+        self.assertEqual('E_LOCK_MISMATCH', self.code('check', 'main.prm', '--lock', 'primordial.lock'))
 
     def test_legacy_workflow_cannot_be_locked(self):
         legacy = self.root / 'legacy.prm'

@@ -1,0 +1,58 @@
+===== N1/N2 after
+--- unary_minus_paren
+{"status": "formatted", "changed": false, "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -(x + 1);\n}\n"}
+exit=0
+  return -(x + 1);
+}
+--- unary_not_paren
+{"status": "formatted", "changed": false, "source": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !(b && true);\n}\n"}
+exit=0
+  return !(b && true);
+}
+--- nested_list_literal
+{"status": "formatted", "changed": false, "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1], [2, 3]];\n  return list_len<I64>(xs[1]);\n}\n"}
+exit=0
+  let xs: List<List<I64>> = [[1], [2, 3]];
+  return list_len<I64>(xs[1]);
+--- triple_nested_list_literal
+{"status": "formatted", "changed": false, "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<List<I64>>> = [[[1]]];\n  return 1;\n}\n"}
+exit=0
+  let xs: List<List<List<I64>>> = [[[1]]];
+  return 1;
+--- siblings
+{"status": "formatted", "changed": false, "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  let ys: List<I64> = list_concat<I64>([1], [x]);\n  return ((x)) + ys[0] + -xs_len();\n}\n\nfn xs_len() -> I64 {\n  return 1;\n}\n"}
+exit=0
+  let ys: List<I64> = list_concat<I64>([1], [x]);
+  return ((x)) + ys[0] + -xs_len();
+--- siblings2
+{"status": "formatted", "changed": false, "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  let ys: List<I64> = [x];\n  return ((x)) + -ys[0] + list_len<I64>([1]);\n}\n"}
+exit=0
+  let ys: List<I64> = [x];
+  return ((x)) + -ys[0] + list_len<I64>([1]);
+===== N3 after
+--- bytes_2pow70
+exit=1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_INVALID", "message": "Malformed lock entry for data", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+
+--- bytes_2pow62
+exit=1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_INVALID", "message": "Malformed lock entry for data", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+
+--- bytes_2pow40
+exit=1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_INVALID", "message": "Malformed lock entry for data", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+
+--- bytes_neg1
+exit=1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_INVALID", "message": "Malformed lock entry for data", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+
+--- untampered lock still verifies
+{"status": "checked", "module": "main", "semantics": "primordial-general-1", "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8", "functions": ["data::zero", "main::main", "util::twice"], "modules": ["data", "main", "util"]}
+exit=0
+===== N4 after (fake target dir, removed afterwards)
+exit=0
+20b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9", "path_remap": {"/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program", "~/.cargo/registry/src": "/primordial-build/registry", "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"}, "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS", "cleared_environment": [], "release_profile": {"opt-level": 3, "debug": 0, "split-debuginfo": "off", "strip": "debuginfo", "debug-assertions": false, "overflow-checks": false, "lto": false, "panic": "unwind", "incremental": false, "codegen-units": 16, "rpath": false}, "notices": null, "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"}
+
+ls: language/primordial/native_src/target: No such file or directory
+{"closure_hash":"4203e32da0d28c8482a4925950f58197534131c77755d5765d544005f9084fce","semantics":"primordial-general-1","status":"complete","value":7}
+

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Bounded local CLI providers. No API client or paid API fallback."""
 from dataclasses import dataclass
 import hashlib
@@ -13,6 +14,7 @@ import tempfile
 import time
 from .frontend import Diagnostic
 from .concurrency import Cancellation
+from .general.checker import resolve_existing
 
 ENV_ALLOWLIST = frozenset({"HOME", "USER", "LOGNAME", "PATH", "SHELL", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "SYSTEMROOT"})
 
@@ -138,7 +140,7 @@ class LocalCLIProvider:
         executable = executable or shutil.which("claude")
         if executable is None:
             raise Diagnostic("E_PROVIDER_CONFIG", "Claude CLI is not installed")
-        path = str(Path(executable).resolve(strict=True))
+        path = str(resolve_existing(executable))  # a symlink loop is OSError(ELOOP) on every supported Python
         argv = (path, "--safe-mode", "--restricted", "--tools", "", "--strict-mcp-config",
                 "--mcp-config", '{"mcpServers":{}}', "--no-session-persistence", "--output-format", "json", "-p")
         # Bind actual executable bytes and fixed controls; no authentication query.

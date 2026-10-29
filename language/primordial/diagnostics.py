@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Versioned diagnostic views; source coordinates count Unicode scalars."""
 import json
 import re

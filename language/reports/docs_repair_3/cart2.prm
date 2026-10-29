@@ -1,0 +1,7 @@
+module cart2;
+
+union Item { Product(Text, I64), Coupon(I64), Note(Text) }
+
+task main(name: Text) -> Item effects [] {
+  return Product(name, 199);
+}

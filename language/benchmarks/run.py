@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """VAL-C-BENCH harness: build, verify correctness, then time (standard library only).
 
 One canonical way to run the frozen protocol (ops/evaluation-protocol.md, revision 1):
@@ -22,6 +23,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import math
 import os
 import platform
 import shutil
@@ -62,16 +64,21 @@ STATIC_LIMITATIONS = [
     "stderr. Process start-up, IR verification, host JSON parsing and output printing are outside the kernel. The "
     "derived figure (full-process CPU minus the candidate's startup-case p50) is kept beside it as a cross-check and "
     "labelled derived.",
-    "Both Primordial engines refuse a host input file above 1 MiB (E_LIMIT); cases whose input exceeds that bound "
-    "fail correctness at the host boundary and are reported as failed, not worked around.",
+    "Both Primordial engines bound a host input file (--input-file) at 16 MiB (owner decision 2026-10-27; "
+    "E_LIMIT above it); every protocol input is under that bound. A case refused at the host boundary would fail "
+    "correctness and be reported as failed, not worked around.",
     "Primordial threads iteration through range recursion (the language has no loops) and journals every durable "
     "operation with a model-call intent whose identity embeds the full run inputs; the Rust baselines loop and store "
     "an input hash in the intent row. Hashing, admission, closure validation, transaction shape, `synchronous=FULL` "
     "and receipts are the same. This structural difference is disclosed, not corrected.",
-    "The two clean build roots share the Cargo target cache named by PRIMORDIAL_CARGO_TARGET_DIR (the staged runtime "
-    "crate is identical for every root); they do not use separate fresh target directories.",
     "No model or network wait is measured anywhere: the derive adapter is the in-process offline extractive stub.",
 ]
+SHARED_CACHE_LIMITATION = (
+    "The clean build roots share the Cargo target cache named by PRIMORDIAL_CARGO_TARGET_DIR (the staged runtime "
+    "crate is identical for every root); they do not use separate fresh target directories.")
+FRESH_TARGETS_LIMITATION = (
+    "Each clean build root compiled its workloads into its own fresh Cargo target directory under the scratch "
+    "directory (--fresh-root-targets); only the checkout used the shared cache named by PRIMORDIAL_CARGO_TARGET_DIR.")
 
 
 def log(out, message):
@@ -92,6 +99,14 @@ def sha256_file(path):
 
 def tilde(text):
     return text.replace(str(Path.home()), "~")
+
+
+def load_average():
+    """1/5/15-minute load averages, recorded so the report says how busy the host was."""
+    try:
+        return list(os.getloadavg())
+    except (OSError, AttributeError):
+        return None
 
 
 def command_output(cmd, cwd=None, env=None):
@@ -212,7 +227,10 @@ def parse_timing(raw_stderr):
     {"timing":{"schema":"primordial-timing-1","startup_cpu_seconds":…,
     "kernel_cpu_seconds":…,"kernel_wall_seconds":…}} on stderr. Returns
     ({"kernel_cpu":…, "kernel_wall":…, "startup_cpu":…} or None, remaining text).
-    A non-numeric field (the engine prints null when its clock failed) is None.
+    A field that is not a finite, non-negative number is None (the engine prints
+    null when its clock failed; a negative, NaN or infinite value cannot come from
+    the monotonic deltas either engine prints and is treated as unmeasured, never
+    summarized).
     """
     text = raw_stderr.decode("utf-8", errors="replace")
     timing, rest = None, []
@@ -232,7 +250,11 @@ def parse_timing(raw_stderr):
 
     def number(key):
         value = timing.get(key)
-        return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        if math.isnan(value) or math.isinf(value) or value < 0:
+            return None
+        return value
     return ({"kernel_cpu": number("kernel_cpu_seconds"), "kernel_wall": number("kernel_wall_seconds"),
              "startup_cpu": number("startup_cpu_seconds")}, "\n".join(rest))
 
@@ -289,6 +311,7 @@ class Harness:
         self.prim_bins = {}
         self.candidates = {CANDIDATE: {"workloads": {}}, BASELINE: {}}
         self.limitations = list(STATIC_LIMITATIONS)
+        self.limitations.append(FRESH_TARGETS_LIMITATION if args.fresh_root_targets else SHARED_CACHE_LIMITATION)
         self.samples_path = self.out / "samples.jsonl"
         (self.out / "inputs").mkdir(exist_ok=True)
         (self.out / "runs").mkdir(exist_ok=True)
@@ -313,6 +336,37 @@ class Harness:
                       handle, indent=1, ensure_ascii=False)
         log(self.out, "wrote %d cases (%d timed) to %s" % (len(self.cases), sum(c["timed"] for c in self.cases), tilde(str(self.out))))
 
+    # -------------------------------------------------------------- lockfiles
+
+    def lock_workloads(self):
+        """One lockfile per workload for the reference interpreter's supplemental runs.
+
+        Owner decision 2026-10-27: both Primordial engines mint a new durable run identity
+        only with `--lock` (E_LOCK_REQUIRED otherwise; the compiled binary verifies the lock
+        against its embedded closure). The harness therefore writes `primordial lock` output
+        for every workload into the evidence directory and passes it to every reference run
+        and every compiled-candidate run; the Rust baselines are not Primordial programs.
+        """
+        self.locks, self.lock_receipts = {}, {}
+        locks = self.out / "locks"
+        locks.mkdir(exist_ok=True)
+        for family in self.families:
+            output = locks / ("%s.lock" % family)
+            if output.exists():
+                output.unlink()
+            cmd = [self.python, "-m", "primordial", "lock", "benchmarks/workloads/%s.prm" % family, "--json", "--output", str(output)]
+            done = subprocess.run(cmd, cwd=LANGUAGE, env=self.env, capture_output=True, text=True, timeout=300)
+            try:
+                receipt = json.loads(done.stdout.strip().splitlines()[-1])
+            except (ValueError, IndexError):
+                receipt = {"status": "error", "stdout": done.stdout[-500:], "stderr": done.stderr[-500:]}
+            if receipt.get("status") not in ("created", "unchanged", "updated") or not output.exists():
+                raise SystemExit("could not lock %s: %s" % (family, json.dumps(receipt)[:500]))
+            self.locks[family] = output
+            self.lock_receipts[family] = {"path": "locks/%s.lock" % family, "lock_hash": receipt.get("lock_hash"),
+                                          "closure_hash": receipt.get("closure_hash"), "sha256": sha256_file(output)}
+        log(self.out, "lockfiles written for the reference interpreter: %s" % ", ".join(sorted(self.locks)))
+
     # -------------------------------------------------------------- host
 
     def describe_host(self):
@@ -320,7 +374,8 @@ class Harness:
                 "cores": os.cpu_count(), "kernel": " ".join(platform.uname()[:3]), "sqlite": sqlite3.sqlite_version,
                 "rustc": command_output(["rustc", "-vV"]).replace("\n", "; "), "cargo": command_output(["cargo", "--version"]),
                 "notes": ["Other agents were running concurrently on this host during the whole run (stated limitation).",
-                          "Measured with a fresh process per run; CPU and peak RSS from wait4; wall from perf_counter_ns."]}
+                          "Measured with a fresh process per run; CPU and peak RSS from wait4; wall from perf_counter_ns."],
+                "load_average_start": load_average()}
         if sys.platform == "darwin":
             host["cpu"] = command_output(["sysctl", "-n", "machdep.cpu.brand_string"])
             try:
@@ -396,22 +451,39 @@ class Harness:
         receipts = {}
         prim = self.candidates[CANDIDATE]
         prim.update({"backend": None, "toolchain": None, "roots": {k: tilde(str(v)) for k, v in roots.items()},
-                     "run_flags": ["--json", "--input-file", "<file>", "--fuel", self.args.fuel, "--timing"],
+                     "run_flags": ["--json", "--input-file", "<file>", "--fuel", self.args.fuel, "--lock", "locks/<family>.lock", "--timing"],
                      "durable_run_flags": ["--store", "<fresh sqlite>", "--run-id", RUN_ID, "--capabilities",
                                            "workloads/capabilities.json", "--max-calls", "<events+1>"],
                      "compile_command": "python -m primordial compile benchmarks/workloads/<family>.prm --json --output <bin>",
                      "cargo_target_dir": tilde(self.target_dir), "workloads": {}})
         timed_root = "root-a" if self.args.roots else "checkout"
+        # With --fresh-root-targets every clean root builds into its own empty Cargo
+        # target directory; the checkout keeps the shared cache. Otherwise all roots
+        # share PRIMORDIAL_CARGO_TARGET_DIR (disclosed in the limitations).
+        targets = {}
+        for root_name in roots:
+            if self.args.fresh_root_targets and root_name != "checkout":
+                target = self.scratch / "root-targets" / root_name
+                if target.exists():
+                    shutil.rmtree(target)
+                target.mkdir(parents=True)
+                targets[root_name] = str(target)
+            else:
+                targets[root_name] = self.target_dir
+        prim["cargo_target_dir_by_root"] = {k: tilde(v) for k, v in targets.items()}
+        prim["fresh_root_targets"] = bool(self.args.fresh_root_targets)
         agrees = True
+        prim["reference_run_flags"] = ["--json", "--input-file", "<file>", "--fuel", self.args.fuel, "--lock", "locks/<family>.lock"]
         for family in self.families:
-            entry = {"source": "benchmarks/workloads/%s.prm" % family,
-                     "source_sha256": sha256_file(WORKLOADS / ("%s.prm" % family)), "binary_sha256_by_root": {}, "receipts": {}}
+            entry = {"source": "benchmarks/workloads/%s.prm" % family, "source_sha256": sha256_file(WORKLOADS / ("%s.prm" % family)),
+                     "binary_sha256_by_root": {}, "receipts": {}, "reference_lock": self.lock_receipts.get(family)}
             for root_name, root in roots.items():
                 output = bins / root_name / family
                 output.parent.mkdir(parents=True, exist_ok=True)
                 cmd = [self.python, "-m", "primordial", "compile", "benchmarks/workloads/%s.prm" % family, "--json", "--output", str(output)]
-                log(self.out, "compiling %s from %s" % (family, root_name))
-                done = subprocess.run(cmd, cwd=root, env=self.env, capture_output=True, text=True, timeout=1800)
+                log(self.out, "compiling %s from %s (target %s)" % (family, root_name, tilde(targets[root_name])))
+                env = dict(self.env, PRIMORDIAL_CARGO_TARGET_DIR=targets[root_name])
+                done = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True, timeout=1800)
                 try:
                     receipt = json.loads(done.stdout.strip().splitlines()[-1])
                 except (ValueError, IndexError):
@@ -444,7 +516,8 @@ class Harness:
             prim["workloads"][family] = entry
             receipts[family] = entry["receipts"]
         prim["identity_agrees"] = agrees
-        prim["identity_note"] = "binary SHA-256 compared across %s; timed binaries from %s" % (", ".join(roots), timed_root)
+        prim["identity_note"] = "binary SHA-256 compared across %s (%s); timed binaries from %s" % (
+            ", ".join(roots), "fresh Cargo target per clean root" if self.args.fresh_root_targets else "shared Cargo target cache", timed_root)
         with open(self.out / "compile-receipts.json", "w", encoding="utf-8") as handle:
             json.dump(receipts, handle, indent=1, sort_keys=True)
         log(self.out, "Primordial identity across roots: %s" % ("agree" if agrees else "DISAGREE"))
@@ -461,10 +534,11 @@ class Harness:
         if who == BASELINE:
             cmd, cwd = [str(self.rust_bins[family]), "--json", "--input-file", case["input_file"], "--timing"], self.out
         elif who == CANDIDATE:
-            cmd, cwd = [str(self.prim_bins[family]), "--json", "--input-file", case["input_file"], "--fuel", self.args.fuel, "--timing"], self.out
+            cmd, cwd = [str(self.prim_bins[family]), "--json", "--input-file", case["input_file"], "--fuel", self.args.fuel,
+                        "--lock", str(self.locks[family]), "--timing"], self.out
         else:
             cmd = [self.python, "-m", "primordial", "run", "benchmarks/workloads/%s.prm" % family, "--json",
-                   "--input-file", case["input_file"], "--fuel", self.args.fuel]
+                   "--input-file", case["input_file"], "--fuel", self.args.fuel, "--lock", str(self.locks[family])]
             cwd = LANGUAGE
         if family == "durable":
             cmd += ["--store", str(store), "--run-id", RUN_ID, "--capabilities", str(CAPABILITIES), "--max-calls", str(case["size"] + 1)]
@@ -568,12 +642,14 @@ class Harness:
     # -------------------------------------------------------------- report
 
     def record(self):
+        self.host["load_average_end"] = load_average()
         return {
             "mode": self.args.sizes, "seed": goldens.SEED, "protocol": "ops/evaluation-protocol.md revision 1",
             "started": self.started, "finished": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
             "configuration": {"pairs": self.args.pairs, "warmups": self.args.warmups, "timeout_seconds": self.args.timeout,
                               "fuel": self.args.fuel, "rss_budget_bytes": RSS_BUDGET, "roots": self.args.roots,
                               "families": self.families, "reference_checked": not self.args.no_reference,
+                              "fresh_root_targets": bool(self.args.fresh_root_targets),
                               "evidence_dir": tilde(str(self.out)), "scratch_dir": tilde(str(self.scratch)),
                               "cache_policy": "warm OS cache; fresh writable SQLite per durable run; no cold-cache control"},
             "host": self.host, "candidates": self.candidates, "limitations": self.limitations,
@@ -584,6 +660,7 @@ class Harness:
         self.started = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
         self.write_inputs()
         self.describe_host()
+        self.lock_workloads()
         self.build_rust()
         self.compile_primordial()
         self.verify_correctness()
@@ -601,12 +678,15 @@ class Harness:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", required=True, help="evidence directory (inputs, logs, samples, report)")
-    parser.add_argument("--scratch", default="/private/tmp/benchmarks_r1/scratch", help="binaries, roots, stores")
+    parser.add_argument("--scratch", default="/private/tmp/benchmarks_r1/scratch", help="binaries, roots, stores, per-root targets")
     parser.add_argument("--sizes", choices=("protocol", "tiny"), default="protocol")
     parser.add_argument("--pairs", type=int, default=20)
     parser.add_argument("--warmups", type=int, default=3)
     parser.add_argument("--timeout", type=int, default=60)
     parser.add_argument("--roots", type=int, default=2, help="clean copies of language/ to compile from (identity check)")
+    parser.add_argument("--fresh-root-targets", action="store_true",
+                        help="give every clean root its own empty Cargo target directory under --scratch (the checkout keeps "
+                             "the shared cache); stronger identity evidence at the cost of one runtime build per root")
     parser.add_argument("--families", default=",".join(goldens.FAMILIES))
     parser.add_argument("--fuel", default=DEFAULT_FUEL)
     parser.add_argument("--python", default=sys.executable)

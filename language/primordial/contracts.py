@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Host-approved contracts and kernel-checked, explicitly finite obligations.
 
 Source/contract data never becomes Python or Lean source verbatim. The small Lean
@@ -17,6 +18,7 @@ import tempfile
 
 from .frontend import Diagnostic
 from .general import load, evaluate
+from .general.checker import resolve_existing
 from .general.evaluator import validate_value
 from .general.model import I64_MIN, I64_MAX
 
@@ -190,9 +192,10 @@ def term_value(term, inputs, result_type):
 
 
 def prepare(source, root, spec_path):
-    root = Path(root).resolve(strict=True)
-    source = Path(source).resolve(strict=True)
-    spec_path = Path(spec_path).resolve(strict=True)
+    # A symlink loop is OSError(ELOOP) on every supported Python here (RuntimeError before 3.13 otherwise).
+    root = resolve_existing(root)
+    source = resolve_existing(source)
+    spec_path = resolve_existing(spec_path)
     if not source.is_relative_to(root):
         error('E_CONTRACT_SCOPE', 'Program must be inside implementation root')
     # Load once: proof and approval are bound to this exact in-memory closure.
@@ -373,7 +376,11 @@ def proof_source(program, fn, name, spec):
     env = {n: 'x' + str(i) for i, n in enumerate(parameters)}
     expected = translator.term(spec['expected'], env)
     header = read_bytes(PROOFS / 'ContractModel.lean').decode('utf-8')
+    # Generated binders may legitimately be unused (constant expected term, ignored parameter, unused let).
+    # Only the unusedVariables linter is silenced, inside the hashed source; -DwarningAsError stays on the
+    # command line for every other warning, and the kernel verdict on each `decide` is untouched.
     lines = [header, 'namespace PrimordialContract',
+             'set_option linter.unusedVariables false',
              'set_option maxRecDepth 4096', 'set_option maxHeartbeats 8000000',
              *translator.definitions,
              'def expected' + ''.join(' (' + env[n] + ' : V)' for n in parameters) + ' : V := ' + expected,
@@ -390,7 +397,7 @@ def proof_source(program, fn, name, spec):
 
 
 def run_lean(lean, source, expected_count):
-    lean = Path(lean).resolve(strict=True)
+    lean = resolve_existing(lean)
     try:
         version = subprocess.run([str(lean), '--version'], capture_output=True, text=True, timeout=10)
     except (subprocess.TimeoutExpired, OSError) as exc:
@@ -409,7 +416,10 @@ def run_lean(lean, source, expected_count):
     output = result.stdout + result.stderr
     dependencies = re.findall(r"'PrimordialContract\.obligation_\d+' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])", output)
     if result.returncode or len(dependencies) != expected_count:
-        error('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: ' + output[:12000])
+        # Lean's linter notes name themselves; a lint promoted by -DwarningAsError is not a kernel verdict.
+        what = ('Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): '
+                if 'linter can be disabled' in output else 'Lean rejected the finite obligation: ')
+        error('E_CONTRACT_PROOF', what + output[:12000])
     for deps in dependencies:
         if any(x.strip() not in {'propext', 'Quot.sound', 'Classical.choice'} for x in deps.split(',') if x.strip()):
             error('E_PROOF_AXIOM', 'Unexpected theorem axiom: ' + deps)
@@ -429,7 +439,7 @@ def verifier_identity():
 
 
 def authority_path(directory, root=None):
-    directory = Path(directory).resolve(strict=True)
+    directory = resolve_existing(directory)
     if not directory.is_dir() or directory.stat().st_mode & 0o077:
         error('E_CONTRACT_AUTHORITY', 'Authority directory must be private (0700)')
     if root is not None and (directory.is_relative_to(root) or root.is_relative_to(directory)):

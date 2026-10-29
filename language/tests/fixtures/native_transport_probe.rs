@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Harmless local native transport fixture and probe. Not a production CLI.
 use primordial_native::diagnostic::{Diagnostic, NResult};
 use primordial_native::{

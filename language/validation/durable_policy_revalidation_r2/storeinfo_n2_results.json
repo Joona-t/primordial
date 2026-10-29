@@ -1,0 +1,2416 @@
+[
+ {
+  "label": "h1.sqlite: migrate meta-1",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "4432d3f27ec650d0d21dd70a072c8e1dd4a681b9d1ef750de63fc2b3785202cc",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "b2aba015f6a992877d4df67716b43ef110cc0cdbe4ac696e176b7445991ae4ba",
+   "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite.pre-meta-1.bak",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:41+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "H1 BLOB semantics: store-info",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "unknown",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+  "sha_before": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "sha_after": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "user_version": 1,
+   "tables": [
+    "artifacts",
+    "effects",
+    "outbox",
+    "runs",
+    "steps",
+    "store_meta",
+    "store_migrations"
+   ],
+   "rows": {
+    "artifacts": 2,
+    "effects": 1,
+    "outbox": 0,
+    "runs": 1,
+    "steps": 4,
+    "store_meta": 4,
+    "store_migrations": 1
+   },
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:41+00:00"
+    }
+   ],
+   "declared": {
+    "schema": "1",
+    "format": "primordial-core-1",
+    "semantics": {
+     "blob_hex": "302e312e30"
+    },
+    "migrated_by": "0.1.0"
+   },
+   "status": "unknown",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "semantics_conflict": true,
+   "logical_sha256": "80cf3792ead26d9a1a2c5a7a1d7d9dcf106980132f78d88c6358e2af50d46df0",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+   "file_sha256": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955"
+  }
+ },
+ {
+  "label": "H1 BLOB semantics: no stderr, valid JSON, status=unknown, declared present",
+  "verdict": "PASS",
+  "detail": "{'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': {'blob_hex': '302e312e30'}, 'migrated_by': '0.1.0'}, 'conflict': True, 'stderr': ''}"
+ },
+ {
+  "label": "H1 declared.semantics is {blob_hex} of the right bytes and semantics_conflict",
+  "verdict": "PASS",
+  "detail": "{'schema': '1', 'format': 'primordial-core-1', 'semantics': {'blob_hex': '302e312e30'}, 'migrated_by': '0.1.0'}"
+ },
+ {
+  "label": "H1: legacy run",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "~/Documents/primordial/language/examples/remembrance.prm",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+   "--run-id",
+   "remembrance",
+   "--allow",
+   "store.read,store.write,model.call,outbox.write",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics b'0.1.0'; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+  "sha_before": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "sha_after": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics b'0.1.0'; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "~/Documents/primordial/language/examples/remembrance.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H1: legacy inspect",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+   "--run-id",
+   "remembrance",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics b'0.1.0'; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+  "sha_before": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "sha_after": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics b'0.1.0'; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H1: reference general run (resume attempt)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--lock",
+   "primordial.lock",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+  "sha_before": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "sha_after": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SCHEMA",
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H1: native general run",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r2/main-native",
+   "--lock",
+   "primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+  "sha_before": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "sha_after": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_STORE_SCHEMA",
+    "column": 0,
+    "line": 0,
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "H1: migrate again",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics this implementation does not know: {'blob_hex': '302e312e30'}",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h1.sqlite",
+  "sha_before": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "sha_after": "d222525fb0cea3d2ebbc25b84b59b43257bdb2619b5cd821c238388e0479b955",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics this implementation does not know: {'blob_hex': '302e312e30'}",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "h2.sqlite: migrate meta-1",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h2.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h2.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "daab7baa421d3515b9829d5961fa361e77d4722e9a8f3bb5d42f5109561fc886",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h2.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "eead32a22b41b928251b109896e006b85dedb388a80aaff4d5de921296810579",
+   "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h2.sqlite.pre-meta-1.bak",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h2.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "H2 BLOB migrations columns: store-info",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h2.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "known",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h2.sqlite",
+  "sha_before": "ef2875705858809c5111d0e287955668bf7ccfe8e6369e539a9f091fbac1a76e",
+  "sha_after": "ef2875705858809c5111d0e287955668bf7ccfe8e6369e539a9f091fbac1a76e",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "user_version": 1,
+   "tables": [
+    "artifacts",
+    "effects",
+    "outbox",
+    "runs",
+    "steps",
+    "store_meta",
+    "store_migrations"
+   ],
+   "rows": {
+    "artifacts": 2,
+    "effects": 1,
+    "outbox": 0,
+    "runs": 1,
+    "steps": 4,
+    "store_meta": 4,
+    "store_migrations": 1
+   },
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": {
+      "blob_hex": "00ff"
+     },
+     "backup_sha256": {
+      "blob_hex": "39623730313562353832316130343935326666306239333234653334383731386265363130656130623030663761336338333165333562303862646665343966"
+     },
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ],
+   "declared": {
+    "schema": "1",
+    "format": "primordial-core-1",
+    "semantics": "0.1.0",
+    "migrated_by": "0.1.0"
+   },
+   "status": "known",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "logical_sha256": "0677d0c11831e91d1a2b6dfa2760ddc7f3cb746d4edea89bceb967fef9801125",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h2.sqlite",
+   "file_sha256": "ef2875705858809c5111d0e287955668bf7ccfe8e6369e539a9f091fbac1a76e"
+  }
+ },
+ {
+  "label": "H2 BLOB migrations columns: no stderr, valid JSON, status=known, declared present",
+  "verdict": "PASS",
+  "detail": "{'status': 'known', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': '0.1.0', 'migrated_by': '0.1.0'}, 'conflict': None, 'stderr': ''}"
+ },
+ {
+  "label": "H2 migrations rendered with blob_hex",
+  "verdict": "PASS",
+  "detail": "[{'name': 'meta-1', 'format': 'primordial-core-1', 'pre_logical_sha256': '2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e', 'backup': {'blob_hex': '00ff'}, 'backup_sha256': {'blob_hex': '39623730313562353832316130343935326666306239333234653334383731386265363130656130623030663761336338333165333562303862646665343966'}, 'tool_version': '0.1.0', 'applied_at': '2026-10-27T08:53:42+00:00'}]"
+ },
+ {
+  "label": "h3.sqlite: migrate meta-1",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h3.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h3.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "6b780c029dc757358dd61175a21a290855ff40000feed457be4f1e12f9f9de94",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h3.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "e9b6af13025883050ae392ece4ae727e952fdebf71ed28178c91083f684ccfa6",
+   "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h3.sqlite.pre-meta-1.bak",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h3.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "H3 BLOB key: store-info",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h3.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "known",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h3.sqlite",
+  "sha_before": "2b3a9eca9e0c39459b8e8b91dd8b602122021f5329a711e24ea50d42e6b96170",
+  "sha_after": "2b3a9eca9e0c39459b8e8b91dd8b602122021f5329a711e24ea50d42e6b96170",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "user_version": 1,
+   "tables": [
+    "artifacts",
+    "effects",
+    "outbox",
+    "runs",
+    "steps",
+    "store_meta",
+    "store_migrations"
+   ],
+   "rows": {
+    "artifacts": 2,
+    "effects": 1,
+    "outbox": 0,
+    "runs": 1,
+    "steps": 4,
+    "store_meta": 4,
+    "store_migrations": 1
+   },
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h3.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ],
+   "declared": {
+    "schema": "1",
+    "format": "primordial-core-1",
+    "semantics": "0.1.0",
+    "b'migrated_by'": "0.1.0"
+   },
+   "status": "known",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "logical_sha256": "cf0b228b2869ae9cc6ad53d3c4caea92a4a3ba84410c8e4be1f6c36755859db0",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h3.sqlite",
+   "file_sha256": "2b3a9eca9e0c39459b8e8b91dd8b602122021f5329a711e24ea50d42e6b96170"
+  }
+ },
+ {
+  "label": "H3 BLOB key: no stderr, valid JSON, status=known, declared present",
+  "verdict": "PASS",
+  "detail": "{'status': 'known', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': '0.1.0', \"b'migrated_by'\": '0.1.0'}, 'conflict': None, 'stderr': ''}"
+ },
+ {
+  "label": "H3 blob key rendered as repr, no crash",
+  "verdict": "PASS",
+  "detail": "['schema', 'format', 'semantics', \"b'migrated_by'\"]"
+ },
+ {
+  "label": "h4.sqlite: migrate meta-1",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "83bdeaadf01e4547dc3b4ebb9d83d1020dabf0e58f5dd24b2642dca9757f4837",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "3cb860208d0494f16ec69f9e0200d2157df0424efffc7a5d6960807031e4bc55",
+   "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite.pre-meta-1.bak",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "H4 INTEGER 7: store-info",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "unknown",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+  "sha_before": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "sha_after": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "user_version": 1,
+   "tables": [
+    "artifacts",
+    "effects",
+    "outbox",
+    "runs",
+    "steps",
+    "store_meta",
+    "store_migrations"
+   ],
+   "rows": {
+    "artifacts": 2,
+    "effects": 1,
+    "outbox": 0,
+    "runs": 1,
+    "steps": 4,
+    "store_meta": 4,
+    "store_migrations": 1
+   },
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ],
+   "declared": {
+    "schema": "1",
+    "format": "primordial-core-1",
+    "semantics": 7,
+    "migrated_by": "0.1.0"
+   },
+   "status": "unknown",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "semantics_conflict": true,
+   "logical_sha256": "f6b172141e1ef67c0301486da393a9c4bc6857ad4d37753697a7eb6630430af0",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+   "file_sha256": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083"
+  }
+ },
+ {
+  "label": "H4 INTEGER 7: no stderr, valid JSON, status=unknown, declared present",
+  "verdict": "PASS",
+  "detail": "{'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': 7, 'migrated_by': '0.1.0'}, 'conflict': True, 'stderr': ''}"
+ },
+ {
+  "label": "H4 INTEGER 7: declared.semantics == 7 and conflict",
+  "verdict": "PASS",
+  "detail": "{'schema': '1', 'format': 'primordial-core-1', 'semantics': 7, 'migrated_by': '0.1.0'}"
+ },
+ {
+  "label": "H4 INTEGER 7: legacy run",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "~/Documents/primordial/language/examples/remembrance.prm",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+   "--run-id",
+   "remembrance",
+   "--allow",
+   "store.read,store.write,model.call,outbox.write",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics 7; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+  "sha_before": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "sha_after": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics 7; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "~/Documents/primordial/language/examples/remembrance.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H4 INTEGER 7: legacy inspect",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+   "--run-id",
+   "remembrance",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics 7; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+  "sha_before": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "sha_after": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics 7; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H4 INTEGER 7: reference general run (resume attempt)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--lock",
+   "primordial.lock",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+  "sha_before": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "sha_after": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SCHEMA",
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H4 INTEGER 7: native general run",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r2/main-native",
+   "--lock",
+   "primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+  "sha_before": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "sha_after": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_STORE_SCHEMA",
+    "column": 0,
+    "line": 0,
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "H4 INTEGER 7: migrate again",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics this implementation does not know: 7",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h4.sqlite",
+  "sha_before": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "sha_after": "38c86d60d90a41647a4e5bf521ba5881380c0b262e8b657657e64695ce7c0083",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics this implementation does not know: 7",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "h5.sqlite: migrate meta-1",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "e01fbda8105d689a0083d4ba54cd6ba3da3b4cfa269b330473b8676c636783eb",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "c03be5f27ee77e20706d59397888380c9081dd9328fdfd448cc37f15fdc6eae9",
+   "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite.pre-meta-1.bak",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "H5 REAL 1.5: store-info",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "unknown",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+  "sha_before": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "sha_after": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "user_version": 1,
+   "tables": [
+    "artifacts",
+    "effects",
+    "outbox",
+    "runs",
+    "steps",
+    "store_meta",
+    "store_migrations"
+   ],
+   "rows": {
+    "artifacts": 2,
+    "effects": 1,
+    "outbox": 0,
+    "runs": 1,
+    "steps": 4,
+    "store_meta": 4,
+    "store_migrations": 1
+   },
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ],
+   "declared": {
+    "schema": "1",
+    "format": "primordial-core-1",
+    "semantics": 1.5,
+    "migrated_by": "0.1.0"
+   },
+   "status": "unknown",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "semantics_conflict": true,
+   "logical_sha256": "e9d9d56147aab3fa9fd94ae6d83311bc2934526d4c667ffce3bc52bb3043656e",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+   "file_sha256": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa"
+  }
+ },
+ {
+  "label": "H5 REAL 1.5: no stderr, valid JSON, status=unknown, declared present",
+  "verdict": "PASS",
+  "detail": "{'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': 1.5, 'migrated_by': '0.1.0'}, 'conflict': True, 'stderr': ''}"
+ },
+ {
+  "label": "H5 REAL 1.5: declared.semantics == 1.5 and conflict",
+  "verdict": "PASS",
+  "detail": "{'schema': '1', 'format': 'primordial-core-1', 'semantics': 1.5, 'migrated_by': '0.1.0'}"
+ },
+ {
+  "label": "H5 REAL 1.5: legacy run",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "~/Documents/primordial/language/examples/remembrance.prm",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+   "--run-id",
+   "remembrance",
+   "--allow",
+   "store.read,store.write,model.call,outbox.write",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics 1.5; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+  "sha_before": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "sha_after": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics 1.5; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "~/Documents/primordial/language/examples/remembrance.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H5 REAL 1.5: legacy inspect",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+   "--run-id",
+   "remembrance",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics 1.5; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+  "sha_before": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "sha_after": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics 1.5; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H5 REAL 1.5: reference general run (resume attempt)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--lock",
+   "primordial.lock",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+  "sha_before": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "sha_after": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SCHEMA",
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H5 REAL 1.5: native general run",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r2/main-native",
+   "--lock",
+   "primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+  "sha_before": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "sha_after": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_STORE_SCHEMA",
+    "column": 0,
+    "line": 0,
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "H5 REAL 1.5: migrate again",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics this implementation does not know: 1.5",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h5.sqlite",
+  "sha_before": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "sha_after": "4e59ac3b9e34d136a65ef5b97f1dcc6ad1a0faa37b74d0e0e79398ec2e56d1aa",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics this implementation does not know: 1.5",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "h6.sqlite: migrate meta-1",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "e4156f0edc96b4e08ef6c8068ed352d344afe780a00840f5ab3b4b831d98b628",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "3777641662fb9b950dcddb42b7c9f2b175373a969e2b47c619ea2652ff63bf95",
+   "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite.pre-meta-1.bak",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "H6 NULL: store-info",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "unknown",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+  "sha_before": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "sha_after": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "user_version": 1,
+   "tables": [
+    "artifacts",
+    "effects",
+    "outbox",
+    "runs",
+    "steps",
+    "store_meta",
+    "store_migrations"
+   ],
+   "rows": {
+    "artifacts": 2,
+    "effects": 1,
+    "outbox": 0,
+    "runs": 1,
+    "steps": 4,
+    "store_meta": 4,
+    "store_migrations": 1
+   },
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:42+00:00"
+    }
+   ],
+   "declared": {
+    "schema": "1",
+    "format": "primordial-core-1",
+    "semantics": null,
+    "migrated_by": "0.1.0"
+   },
+   "status": "unknown",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "semantics_conflict": true,
+   "logical_sha256": "e03fbfecce0826fceffe78a9009f6b7b685ed72e0755e4c7d4c5d95e63572ef7",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+   "file_sha256": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83"
+  }
+ },
+ {
+  "label": "H6 NULL: no stderr, valid JSON, status=unknown, declared present",
+  "verdict": "PASS",
+  "detail": "{'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': None, 'migrated_by': '0.1.0'}, 'conflict': True, 'stderr': ''}"
+ },
+ {
+  "label": "H6 NULL: declared.semantics == None and conflict",
+  "verdict": "PASS",
+  "detail": "{'schema': '1', 'format': 'primordial-core-1', 'semantics': None, 'migrated_by': '0.1.0'}"
+ },
+ {
+  "label": "H6 NULL: legacy run",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "~/Documents/primordial/language/examples/remembrance.prm",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+   "--run-id",
+   "remembrance",
+   "--allow",
+   "store.read,store.write,model.call,outbox.write",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics None; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+  "sha_before": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "sha_after": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics None; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "~/Documents/primordial/language/examples/remembrance.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H6 NULL: legacy inspect",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+   "--run-id",
+   "remembrance",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics None; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+  "sha_before": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "sha_after": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true,
+   "sidecars_after": []
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics None; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H6 NULL: reference general run (resume attempt)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--lock",
+   "primordial.lock",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+  "sha_before": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "sha_after": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SCHEMA",
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H6 NULL: native general run",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r2/main-native",
+   "--lock",
+   "primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+   "--run-id",
+   "x",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+  "sha_before": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "sha_after": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_STORE_SCHEMA",
+    "column": 0,
+    "line": 0,
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "H6 NULL: migrate again",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics this implementation does not know: None",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h6.sqlite",
+  "sha_before": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "sha_after": "c53eb495ee211571105b92c109117ce9487c40969109cdc0549df488c66e7e83",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SEMANTICS",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics this implementation does not know: None",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "h7.sqlite: migrate meta-1",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "284aaf401564ad232b0cd7912e5f090156c4406d5196a01cb9c104c88b7f59bd",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "61d0d27288a83147e620a54fc504a787b0bad7f270bd259f79a13a08eeb75489",
+   "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite.pre-meta-1.bak",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:43+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "H7 invalid-UTF-8 TEXT semantics: store-info",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "unknown",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+  "sha_before": "8845787102885d7b73ceadcd0399838f27314f200eaa9b23f247f82e6389ba1a",
+  "sha_after": "8845787102885d7b73ceadcd0399838f27314f200eaa9b23f247f82e6389ba1a",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "stdout_json": {
+   "user_version": 1,
+   "tables": [
+    "artifacts",
+    "effects",
+    "outbox",
+    "runs",
+    "steps",
+    "store_meta",
+    "store_migrations"
+   ],
+   "rows": {
+    "artifacts": 2,
+    "effects": 1,
+    "outbox": 0,
+    "runs": 1,
+    "steps": 4,
+    "store_meta": 4,
+    "store_migrations": 1
+   },
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite.pre-meta-1.bak",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:43+00:00"
+    }
+   ],
+   "declared": {
+    "schema": "1",
+    "format": "primordial-core-1",
+    "semantics": {
+     "invalid_utf8_hex": "ff00fe"
+    },
+    "migrated_by": "0.1.0"
+   },
+   "status": "unknown",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "semantics_conflict": true,
+   "logical_sha256": "dd23dc15b44f35a27a38d0bd3e1db0d75b51749648c19f39c521e4ca9a68a6ed",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+   "file_sha256": "8845787102885d7b73ceadcd0399838f27314f200eaa9b23f247f82e6389ba1a"
+  }
+ },
+ {
+  "label": "H7 store-info outcome",
+  "verdict": "NOTE",
+  "detail": "{'rc': 0, 'code': None, 'stderr_tail': '', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': {'invalid_utf8_hex': 'ff00fe'}, 'migrated_by': '0.1.0'}}"
+ },
+ {
+  "label": "H7 store-info: no Python traceback on stderr",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "H7 legacy run",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "~/Documents/primordial/language/examples/remembrance.prm",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+   "--run-id",
+   "remembrance",
+   "--allow",
+   "store.read,store.write,model.call,outbox.write",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+  "sha_before": "8845787102885d7b73ceadcd0399838f27314f200eaa9b23f247f82e6389ba1a",
+  "sha_after": "8845787102885d7b73ceadcd0399838f27314f200eaa9b23f247f82e6389ba1a",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "bytes_unchanged": true,
+   "returncode": 1
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "~/Documents/primordial/language/examples/remembrance.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H7 legacy run: a diagnostic, not a traceback",
+  "verdict": "PASS",
+  "detail": "{'code': 'E_STORE_SEMANTICS', 'stderr': ''}"
+ },
+ {
+  "label": "H7 legacy inspect",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+   "--run-id",
+   "remembrance",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is 0.1.0. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+  "sha_before": "8845787102885d7b73ceadcd0399838f27314f200eaa9b23f247f82e6389ba1a",
+  "sha_after": "8845787102885d7b73ceadcd0399838f27314f200eaa9b23f247f82e6389ba1a",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "bytes_unchanged": true,
+   "returncode": 1
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is 0.1.0. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H7 legacy inspect: a diagnostic, not a traceback",
+  "verdict": "PASS",
+  "detail": "{'code': 'E_STORE_SEMANTICS', 'stderr': ''}"
+ },
+ {
+  "label": "H7 migrate",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics this implementation does not know: {'invalid_utf8_hex': 'ff00fe'}",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/h7.sqlite",
+  "sha_before": "8845787102885d7b73ceadcd0399838f27314f200eaa9b23f247f82e6389ba1a",
+  "sha_after": "8845787102885d7b73ceadcd0399838f27314f200eaa9b23f247f82e6389ba1a",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "bytes_unchanged": true,
+   "returncode": 1
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics this implementation does not know: {'invalid_utf8_hex': 'ff00fe'}",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H7 migrate: a diagnostic, not a traceback",
+  "verdict": "PASS",
+  "detail": "{'code': 'E_STORE_SEMANTICS', 'stderr': ''}"
+ },
+ {
+  "label": "H7g mint a general store (reference, lock)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+   "--run-id",
+   "r1",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "complete",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+  "sha_before": null,
+  "sha_after": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "complete"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "complete",
+   "run_id": "r1",
+   "result": {
+    "$opaque": "Artifact<Text>",
+    "id": "sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"
+   },
+   "semantics": "primordial-general-1"
+  }
+ },
+ {
+  "label": "H7g migrate",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+  "sha_before": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "sha_after": "cf6fa551b373a97232bfcacba8e22cd8a65f6fb9e92d218b03a2f2d277cee19d",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-general-2",
+   "semantics": "primordial-general-1",
+   "user_version": 2,
+   "pre_logical_sha256": "e57d8fe1aeef64cc01acc837ba9a1e8789fbe07b4b4fab020579a5723b731a1d",
+   "post_logical_sha256": "51a3966ec54ed07e088b52845b1ca2a3f2b7cf1b5c80f454ef44e8f66a810ce7",
+   "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite.pre-meta-1.bak",
+   "backup_sha256": "1f74d83b1626ceddeb92f36979e4ebfb219435465a17d34d8f00161e5d2bcd27",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-general-2",
+     "pre_logical_sha256": "e57d8fe1aeef64cc01acc837ba9a1e8789fbe07b4b4fab020579a5723b731a1d",
+     "backup": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite.pre-meta-1.bak",
+     "backup_sha256": "1f74d83b1626ceddeb92f36979e4ebfb219435465a17d34d8f00161e5d2bcd27",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T08:53:43+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "H7g reference resume",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+   "--run-id",
+   "r1",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.04,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+  "sha_before": "c3644d1304b1e2cbf767baabe5541824be917d82888beeda310f195dee8667c5",
+  "sha_after": "c3644d1304b1e2cbf767baabe5541824be917d82888beeda310f195dee8667c5",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H7g native resume",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r2/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+   "--run-id",
+   "r1",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+  "sha_before": "c3644d1304b1e2cbf767baabe5541824be917d82888beeda310f195dee8667c5",
+  "sha_after": "c3644d1304b1e2cbf767baabe5541824be917d82888beeda310f195dee8667c5",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_STORE_SEMANTICS",
+    "column": 0,
+    "line": 0,
+    "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "H7g reference runtime-inspect",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "runtime-inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+   "--run-id",
+   "r1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+  "sha_before": "c3644d1304b1e2cbf767baabe5541824be917d82888beeda310f195dee8667c5",
+  "sha_after": "c3644d1304b1e2cbf767baabe5541824be917d82888beeda310f195dee8667c5",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SEMANTICS",
+    "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "H7g native runtime-inspect",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r2/main-native",
+   "runtime-inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+   "--run-id",
+   "r1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SEMANTICS",
+  "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r2/storeinfo_n2/g7.sqlite",
+  "sha_before": "c3644d1304b1e2cbf767baabe5541824be917d82888beeda310f195dee8667c5",
+  "sha_after": "c3644d1304b1e2cbf767baabe5541824be917d82888beeda310f195dee8667c5",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_STORE_SEMANTICS",
+    "column": 0,
+    "line": 0,
+    "message": "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "H7g codes reference/native run, inspect",
+  "verdict": "NOTE",
+  "detail": "['E_STORE_SEMANTICS', 'E_STORE_SEMANTICS', 'E_STORE_SEMANTICS', 'E_STORE_SEMANTICS']"
+ },
+ {
+  "label": "H7g both engines refuse with a diagnostic and no traceback",
+  "verdict": "PASS",
+  "detail": "[('E_STORE_SEMANTICS', ''), ('E_STORE_SEMANTICS', ''), ('E_STORE_SEMANTICS', ''), ('E_STORE_SEMANTICS', '')]"
+ },
+ {
+  "label": "H7g engines agree on the code",
+  "verdict": "PASS",
+  "detail": "['E_STORE_SEMANTICS', 'E_STORE_SEMANTICS', 'E_STORE_SEMANTICS', 'E_STORE_SEMANTICS']"
+ }
+]

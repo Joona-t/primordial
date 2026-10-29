@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Executable local ABI fixture. No real provider/network account."""
 import json
 from pathlib import Path

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Content-identity lockfile for Primordial module closures.
 
 The loader already resolves imports under a host root and binds the closure hash into
@@ -12,7 +13,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from .frontend import Diagnostic
+from .frontend import Diagnostic, MAX_SOURCE_BYTES
 from .general import load, SEMANTICS
 from .general.checker import resolve_existing, resolve_path
 
@@ -110,6 +111,10 @@ def read_lock(lock_path):
         if not isinstance(entry, dict) or set(entry) != {'path', 'sha256', 'bytes', 'imports'}:
             raise Diagnostic('E_LOCK_INVALID', 'Malformed lock entry for ' + str(name))
         if not isinstance(entry['path'], str) or not isinstance(entry['sha256'], str) or not isinstance(entry['bytes'], int) or isinstance(entry['bytes'], bool):
+            raise Diagnostic('E_LOCK_INVALID', 'Malformed lock entry for ' + str(name))
+        # No module can be larger than the source limit, so a size outside it describes nothing loadable; refuse
+        # it here rather than letting verify_lock size a read by it (2**70 overflowed, 2**62 exhausted memory).
+        if not 0 <= entry['bytes'] <= MAX_SOURCE_BYTES:
             raise Diagnostic('E_LOCK_INVALID', 'Malformed lock entry for ' + str(name))
     if document['entry'] not in modules:
         raise Diagnostic('E_LOCK_INVALID', 'Lockfile entry module is not listed')

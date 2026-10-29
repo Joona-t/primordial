@@ -1,0 +1,31 @@
+## before  (native binary sha256: 478a980fec987410...)
+### N1 sidecar case/NFD spellings
+--backup S.SQLITE-journal: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=NO migrations_row=/private/tmp/durable_policy_r1_repair_1/before/n1-S.SQLITE-journal/S.SQLITE-journal
+--backup s.sqlite-JOURNAL: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=NO migrations_row=/private/tmp/durable_policy_r1_repair_1/before/n1-s.sqlite-JOURNAL/s.sqlite-JOURNAL
+--backup s.sqlite-Journal: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=NO migrations_row=/private/tmp/durable_policy_r1_repair_1/before/n1-s.sqlite-Journal/s.sqlite-Journal
+--backup S.sqlite-wal: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=NO migrations_row=/private/tmp/durable_policy_r1_repair_1/before/n1-S.sqlite-wal/S.sqlite-wal
+--backup s.sqlite-WAL: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=NO migrations_row=/private/tmp/durable_policy_r1_repair_1/before/n1-s.sqlite-WAL/s.sqlite-WAL
+--backup s.SQLITE-shm: rc=0 migrated None | files=[s.SQLITE-shm s.sqlite ] seed_bytes=NO migrations_row=/private/tmp/durable_policy_r1_repair_1/before/n1-s.SQLITE-shm/s.SQLITE-shm
+--backup s.sqlite-SHM: rc=0 migrated None | files=[s.SQLITE-shm s.sqlite ] seed_bytes=NO migrations_row=/private/tmp/durable_policy_r1_repair_1/before/n1-s.sqlite-SHM/s.sqlite-SHM
+--backup NFD cafe+U+0301.sqlite-journal against NFC café.sqlite: rc=1 error E_MIGRATION_BACKUP | files=1 seed_bytes=NO
+control exact -journal: rc=1 error E_MIGRATION_BACKUP
+control sibling s.sqlite-backup: rc=0 migrated None files=[s.sqlite s.sqlite-backup ]
+### N2 store-info on a BLOB store_meta row
+store-info: rc=1 stderr_lines=21 stderr_tail=TypeError: Object of type bytes is not JSON serializable stdout={'status': None, 'declared': None, 'semantics_conflict': None} bytes_unchanged=yes
+### N3 rejected --inputs, both engines (fresh path, then corrected invocation under the same run id)
+reference --inputs '{"text": 5}': E_INPUT_TYPE store_exists=yes g_runs=1 | corrected: error E_RUN_MISMATCH
+native --inputs '{"text": 5}': E_INPUT_TYPE store_exists=yes g_runs=1 | corrected: error E_RUN_MISMATCH
+reference --inputs '{"text": "a", "extra": 1}': E_INPUT store_exists=yes g_runs=1 | corrected: error E_RUN_MISMATCH
+native --inputs '{"text": "a", "extra": 1}': E_INPUT store_exists=yes g_runs=1 | corrected: error E_RUN_MISMATCH
+reference --inputs '{}': E_INPUT store_exists=yes g_runs=1 | corrected: error E_RUN_MISMATCH
+native --inputs '{}': E_INPUT store_exists=yes g_runs=1 | corrected: error E_RUN_MISMATCH
+reference --inputs '[]': E_INPUT store_exists=yes g_runs=1 | corrected: error E_RUN_MISMATCH
+native --inputs '[]': E_INPUT store_exists=yes g_runs=1 | corrected: error E_RUN_MISMATCH
+### O1 native budgets (fresh path)
+native --fuel 0: E_BUDGET store_exists=yes g_runs=1
+native --fuel -3: E_BUDGET store_exists=yes g_runs=1
+native --depth-limit 0: E_BUDGET store_exists=yes g_runs=1
+native --depth-limit 257: E_BUDGET store_exists=yes g_runs=1
+native --depth-limit -1: E_BUDGET store_exists=yes g_runs=1
+native --run-id 'bad id': E_RUN_ID store_exists=no
+native existing store, new id, --fuel 0: E_BUDGET bytes_unchanged=NO g_runs=new,ok

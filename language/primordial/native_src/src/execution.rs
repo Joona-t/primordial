@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Runtime helpers called by direct generated Rust code, never an AST evaluator.
 use crate::{
     diagnostic::{fail_at, Diagnostic, NResult},

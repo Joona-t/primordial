@@ -1,0 +1,199 @@
+{
+ "checks": [
+  {
+   "check": "published report.json == evidence",
+   "ok": true,
+   "detail": {
+    "published": "4c82bcca993b5f169a7ff694c74d676fbd02b7b73c082d4bee4541d6a8babc94",
+    "evidence": "4c82bcca993b5f169a7ff694c74d676fbd02b7b73c082d4bee4541d6a8babc94"
+   }
+  },
+  {
+   "check": "no home path in published report.json",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "check": "published report.md == evidence",
+   "ok": true,
+   "detail": {
+    "published": "7a1b8ac83153843b07892b249a615beb6718dbe0abd65c5061c2b9068f14fa22",
+    "evidence": "7a1b8ac83153843b07892b249a615beb6718dbe0abd65c5061c2b9068f14fa22"
+   }
+  },
+  {
+   "check": "no home path in published report.md",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "check": "run_flags carry --lock",
+   "ok": true,
+   "detail": [
+    "--json",
+    "--input-file",
+    "<file>",
+    "--fuel",
+    "1000000000000",
+    "--lock",
+    "locks/<family>.lock",
+    "--timing"
+   ]
+  },
+  {
+   "check": "report.md lockfile sentence names both engines",
+   "ok": true,
+   "detail": [
+    "Goldens were computed independently in `goldens.py` from the generated inputs before any candidate ran. Every case, timed or not, was checked for both candidates; durable stores were additionally checked by direct SQLite queries. The Python reference interpreter was run on the smallest timed size of each family and on every non-timed case as supplemental agreement. The per-workload lockfiles (`locks/`, hashes in `report.json`) were passed to the native candidate and to the reference interpreter alike, because both engines mint a new durable run identity only under `--lock`."
+   ]
+  },
+  {
+   "check": "identity agrees across roots",
+   "ok": true,
+   "detail": "binary SHA-256 compared across checkout, root-a, root-b (fresh Cargo target per clean root); timed binaries from root-a"
+  },
+  {
+   "check": "30/30 valid",
+   "ok": true,
+   "detail": {
+    "cases": 30,
+    "invalid": []
+   }
+  },
+  {
+   "check": "gate FAIL stated, no parity claim",
+   "ok": true,
+   "detail": {
+    "compute_geomean_cpu_ratio": {
+     "high": 13.510108905797393,
+     "low": 13.288612508629315,
+     "point": 13.396482295176128
+    },
+    "compute_geomean_kernel_cpu_ratio": {
+     "high": 176.80333913724056,
+     "low": 170.78858442239328,
+     "point": 173.69069921669885
+    },
+    "durable_geomean_cpu_ratio": {
+     "high": 2.95406993917581,
+     "low": 2.9138212643649686,
+     "point": 2.9338881779427974
+    },
+    "failed_cases": [],
+    "parity_claimed": false,
+    "reasons": [
+     "compute geometric-mean CPU ratio 13.396 is above the provisional 1.25x",
+     "valid compute case(s) above the 2x per-case bound: ints-n1000 2.55x, ints-n10000 6.08x, ints-n100000 18.88x, lists-n1000 3.35x, lists-n10000 12.11x, lists-n100000 44.20x, text-n1000 13.25x, text-n10000 38.81x, text-n100000 51.52x"
+    ],
+    "scope": "measurement gate only (correctness, geometric mean, per-case bound); not an acceptance and not a parity claim",
+    "status": "FAIL",
+    "target": "VAL-C-BENCH",
+    "threshold": {
+     "geometric_mean_cpu_ratio_max": 1.25,
+     "status": "provisional and unratified; the owner kept 1.25x on 2026-10-27 and asked for the gate to report FAIL honestly while the gap stands",
+     "unexplained_per_case_max": 2.0
+    }
+   }
+  },
+  {
+   "check": "fresh compile ints == pinned binary",
+   "ok": true,
+   "detail": {
+    "now": "42e7cc5222110b340e604f126a3fb665cc0c90b93a812a1d5fff66b378f17080",
+    "pinned": "42e7cc5222110b340e604f126a3fb665cc0c90b93a812a1d5fff66b378f17080",
+    "status": "compiled"
+   }
+  },
+  {
+   "check": "fresh compile ints runtime sources == pinned",
+   "ok": true,
+   "detail": {
+    "now": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9",
+    "pinned": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9"
+   }
+  },
+  {
+   "check": "fresh compile lists == pinned binary",
+   "ok": true,
+   "detail": {
+    "now": "cdf0dd08cc4f38d4de727d10f82160b5a746f555fc172120562abaffafe8a86f",
+    "pinned": "cdf0dd08cc4f38d4de727d10f82160b5a746f555fc172120562abaffafe8a86f",
+    "status": "compiled"
+   }
+  },
+  {
+   "check": "fresh compile lists runtime sources == pinned",
+   "ok": true,
+   "detail": {
+    "now": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9",
+    "pinned": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9"
+   }
+  },
+  {
+   "check": "fresh compile text == pinned binary",
+   "ok": true,
+   "detail": {
+    "now": "b468b063d7d09ec3303c7fee52ef5d412c149af9b3006af8bb922de516267fe2",
+    "pinned": "b468b063d7d09ec3303c7fee52ef5d412c149af9b3006af8bb922de516267fe2",
+    "status": "compiled"
+   }
+  },
+  {
+   "check": "fresh compile text runtime sources == pinned",
+   "ok": true,
+   "detail": {
+    "now": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9",
+    "pinned": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9"
+   }
+  },
+  {
+   "check": "fresh compile durable == pinned binary",
+   "ok": true,
+   "detail": {
+    "now": "fe88ba0d426ce9bd07201f5dcf1186480329ea6ff5b27a6a43f9a956264c867e",
+    "pinned": "fe88ba0d426ce9bd07201f5dcf1186480329ea6ff5b27a6a43f9a956264c867e",
+    "status": "compiled"
+   }
+  },
+  {
+   "check": "fresh compile durable runtime sources == pinned",
+   "ok": true,
+   "detail": {
+    "now": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9",
+    "pinned": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9"
+   }
+  },
+  {
+   "check": "baseline source src/bin/durable.rs == pinned",
+   "ok": true,
+   "detail": "16e34656928342f066fe87c4999cd52df4a862ece77dc6e60367a155b90552c3"
+  },
+  {
+   "check": "baseline source src/bin/ints.rs == pinned",
+   "ok": true,
+   "detail": "a6185aa56b9e538ce90f0da9c6c0c1488907ea22248cdbadea8df721abef5609"
+  },
+  {
+   "check": "baseline source src/bin/lists.rs == pinned",
+   "ok": true,
+   "detail": "f045499b9e39f0583f27984890fa552a217fa7ad475d66ebd2c6e270f6e85c8d"
+  },
+  {
+   "check": "baseline source src/bin/text.rs == pinned",
+   "ok": true,
+   "detail": "e7fb75824e6cd6ba026395ce8f186d1995871b5aea2564193e954abeda3f35ec"
+  },
+  {
+   "check": "baseline source src/common.rs == pinned",
+   "ok": true,
+   "detail": "1698201a5b72cac465b3dd9b902916e308c2e28be6a938ae0169085bf5f65d1c"
+  },
+  {
+   "check": "Cargo.lock == pinned",
+   "ok": true,
+   "detail": "f5e779b717138a1b7b2249e558f5d7c5966e5ec9bac91c3f2634a3d95665d956"
+  }
+ ],
+ "ok": true,
+ "summary": "23 checks, 0 problems"
+}

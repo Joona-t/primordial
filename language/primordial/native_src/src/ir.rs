@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 use crate::types::Type;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

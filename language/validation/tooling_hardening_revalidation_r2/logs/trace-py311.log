@@ -1,0 +1,135 @@
+PASS  S lock written  None
+PASS  S add-1 complete  ('complete', None)
+PASS  S reserve-1 paused  ('paused', None)
+PASS  S perm-1 stopped on E_PERMISSION  E_PERMISSION
+PASS  S library store: lost -> E_EFFECT_UNCERTAIN, vend -> complete  ('E_EFFECT_UNCERTAIN\ncomplete\n', '')
+PASS  S baseline add-1 -> complete  ('complete', None)
+PASS  S baseline reserve-1 -> paused  ('paused', None)
+PASS  S baseline perm-1 -> error  ('error', None)
+PASS  S baseline lost -> uncertain  ('uncertain', None)
+PASS  S baseline vend -> complete  ('complete', None)
+PASS  S baseline remembrance -> paused  ('paused', None)
+OBS   S vend run g_outbox rows (artifact_text does not write the outbox)  0
+OBS   S event counts add-1 / reserve-1  (5, 5)
+--- (A) BLOB / NULL in every column trace reads
+PASS  A[0] general receipt.op <- op=X'6465726976' WHERE run=' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed general receipt: op is not text', 'E_JOURNAL at 0:0: Malformed general receipt: op is not text', '')
+PASS  A[1] general receipt.input_hash <- input_hash=X'00' WHERE run=' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed general receipt: input_hash is not text', 'E_JOURNAL at 0:0: Malformed general receipt: input_hash is not text', '')
+PASS  A[2] outbox entry.text <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed outbox entry: text is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: text is not text', '')
+PASS  A[3] child.source <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed child: source is not text', 'E_JOURNAL at 0:0: Malformed child: source is not text', '')
+PASS  A[4] child.state <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed child: state is not text', 'E_JOURNAL at 0:0: Malformed child: state is not text', '')
+PASS  A[5] child.id <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed child: id is not text', 'E_JOURNAL at 0:0: Malformed child: id is not text', '')
+PASS  A[6] run.identity <- identity=X'00' WHERE id='add -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run: identity is not text', 'E_JOURNAL at 0:0: Malformed run: identity is not text', '')
+PASS  A[7] run.identity <- identity=X'7b7d' WHERE id='a -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run: identity is not text', 'E_JOURNAL at 0:0: Malformed run: identity is not text', '')
+PASS  A[8] run.result <- result=X'00' WHERE id='add-1 -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run: result is not text', 'E_JOURNAL at 0:0: Malformed run: result is not text', '')
+PASS  A[9] run.result <- result=X'7b7d' WHERE id='add -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run: result is not text', 'E_JOURNAL at 0:0: Malformed run: result is not text', '')
+PASS  A[10] general receipt.address <- address=X'00' WHERE run='add -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed general receipt: address is not text', 'E_JOURNAL at 0:0: Malformed general receipt: address is not text', '')
+PASS  A[11] general receipt.result <- result=X'00' WHERE run='add- -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed general receipt: result is not text', 'E_JOURNAL at 0:0: Malformed general receipt: result is not text', '')
+PASS  A[12] general receipt.result <- result=X'7b7d' WHERE run='ad -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed general receipt: result is not text', 'E_JOURNAL at 0:0: Malformed general receipt: result is not text', '')
+PASS  A[13] general receipt.result <- result=X'ff' WHERE run='add- -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed general receipt: result is not text', 'E_JOURNAL at 0:0: Malformed general receipt: result is not text', '')
+PASS  A[14] intent.address <- address=X'00' WHERE run='los -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent: address is not text', 'E_JOURNAL at 0:0: Malformed intent: address is not text', '')
+PASS  A[15] intent.identity <- identity=X'00' WHERE run='lo -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent: identity is not text', 'E_JOURNAL at 0:0: Malformed intent: identity is not text', '')
+PASS  A[16] intent.identity <- identity=X'7b7d' WHERE run=' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent: identity is not text', 'E_JOURNAL at 0:0: Malformed intent: identity is not text', '')
+PASS  A[17] provider receipt.address <- address=X'00' WHERE run='ven -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed provider receipt: address is not text', 'E_JOURNAL at 0:0: Malformed provider receipt: address is not text', '')
+PASS  A[18] provider receipt.body <- body=X'00' WHERE run='vend' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed provider receipt: body is not text', 'E_JOURNAL at 0:0: Malformed provider receipt: body is not text', '')
+PASS  A[19] provider receipt.body <- body=X'7b7d' WHERE run='vend -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed provider receipt: body is not text', 'E_JOURNAL at 0:0: Malformed provider receipt: body is not text', '')
+PASS  A[20] reconciliation.receipt_id <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: receipt_id is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: receipt_id is not text', '')
+PASS  A[21] reconciliation.address <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: address is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: address is not text', '')
+PASS  A[22] reconciliation.evidence <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: evidence is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: evidence is not text', '')
+PASS  A[23] reconciliation.evidence <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: evidence is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: evidence is not text', '')
+PASS  A[24] outbox entry.address <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed outbox entry: address is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: address is not text', '')
+PASS  A[25] outbox entry.artifact <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed outbox entry: artifact is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text', '')
+PASS  A[26] general receipt.address <- address=NULL WHERE run='add- -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed general receipt: address is not text', 'E_JOURNAL at 0:0: Malformed general receipt: address is not text', '')
+PASS  A[27] intent.address <- address=NULL WHERE run='lost -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent: address is not text', 'E_JOURNAL at 0:0: Malformed intent: address is not text', '')
+PASS  A[28] provider receipt.address <- address=NULL WHERE run='vend -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed provider receipt: address is not text', 'E_JOURNAL at 0:0: Malformed provider receipt: address is not text', '')
+PASS  A[29] reconciliation.address <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: address is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: address is not text', '')
+PASS  A[30] outbox entry.address <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed outbox entry: address is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: address is not text', '')
+PASS  A[31] outbox entry.artifact <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed outbox entry: artifact is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text', '')
+PASS  A[32] child.id <- INSERT -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed child: id is not text', 'E_JOURNAL at 0:0: Malformed child: id is not text', '')
+PASS  A g_runs.result NULL (runtime-written, perm-1) is traced as error, not E_JOURNAL  ('error', None)
+PASS  A scoping: BLOBs in reserve-1 rows leave add-1 complete, untouched  ('complete', None, [5, 1])
+PASS  A scoping: the tampered reserve-1 itself is E_JOURNAL  Malformed run: identity is not text
+PASS  A g_events.run as a BLOB: the row leaves the run; trace completes (one call fewer), no traceback  (0, 'complete', 4)
+OBS   A g_events.run BLOB: status of add-1 afterwards  complete
+PASS  A integer in g_events.op is stored as text "5" (affinity) and traced, no traceback  ('complete', '5')
+OBS   A artifacts referenced by vend  ['sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'sha256:f6a09b83eabe84470c2ece6e78b366a9bcc4c483bca734e77c98faf71ee29921']
+PASS  A vend references at least one artifact with integrity ok  [{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'bytes': 25, 'chars': 25, 'text_sha256': '6a4bee7728ae9feb7ea2c5e0d4fd6701793d5d9e58face30b79e34febf308d51', 'sources': [], 'integrity': 'ok'}, {'id': 'sha256:f6a09b83eabe84470c2ece6e78b366a9bcc4c483bca734e77c98faf71e
+PASS  A artifacts.body BLOB (general) -> integrity not-text, bytes 2, trace exit 0, status unchanged  (0, None, [{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'integrity': 'not-text', 'bytes': 2}])
+PASS  A artifacts.body BLOB text view: integrity=not-text  bytes=2  
+PASS  A artifacts.body BLOB with --show-bodies: still the not-text verdict, no bytes leaked as text  [{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'integrity': 'not-text', 'bytes': 2}]
+PASS  A artifacts.body integer 7 (coerced text) -> invalid-envelope verdict, no traceback  [{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'integrity': 'invalid-envelope'}]
+PASS  A artifact row deleted -> integrity missing, trace completes  [{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'integrity': 'missing'}]
+--- (A) legacy schema
+PASS  L[0] legacy run.source_hash BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run: source_hash is not text', 'E_JOURNAL at 0:0: Malformed run: source_hash is not text', '')
+PASS  L[0] same with --source (check precedes the source read)  ('E_JOURNAL', 'Malformed run: source_hash is not text')
+PASS  L[1] legacy run.version BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run: version is not text', 'E_JOURNAL at 0:0: Malformed run: version is not text', '')
+PASS  L[1] same with --source (check precedes the source read)  ('E_JOURNAL', 'Malformed run: version is not text')
+PASS  L[2] legacy run.adapter BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run: adapter is not text', 'E_JOURNAL at 0:0: Malformed run: adapter is not text', '')
+PASS  L[2] same with --source (check precedes the source read)  ('E_JOURNAL', 'Malformed run: adapter is not text')
+PASS  L[3] legacy step receipt.result BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed step receipt: result is not text', 'E_JOURNAL at 0:0: Malformed step receipt: result is not text', '')
+PASS  L[4] legacy step receipt.result BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed step receipt: result is not text', 'E_JOURNAL at 0:0: Malformed step receipt: result is not text', '')
+PASS  L[5] legacy outbox entry.artifact BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed outbox entry: artifact is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text', '')
+PASS  L[6] legacy outbox entry.text BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed outbox entry: text is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: text is not text', '')
+PASS  L artifacts.body BLOB (legacy) -> one not-text verdict, bytes 1, others ok, exit 0  (0, None, [('sha256:593c4def3', 'not-text'), ('sha256:c226a9d80', 'ok')])
+PASS  L effects.state BLOB refused by the CHECK constraint (receipt claim)  CHECK constraint failed: state IN ('pending','complete')
+OBS   L effects.state BLOB past the CHECK (PRAGMA ignore_check_constraints): JSON / text / --source  [(1, None, True, 'TypeError: Object of type bytes is not JSON serializable'), (0, None, False, ''), (1, None, True, 'TypeError: Object of type bytes is not JSON serializable')]
+FAIL  L effects.state BLOB written past the CHECK constraint: no traceback in any view  (1, 0, 1)
+OBS   LI[0] steps.step text: (exit, code, traceback, last stderr line) for JSON / text / --source  [(1, None, True, "TypeError: '<' not supported between instances of 'str' and 'int'"), (1, None, True, "TypeError: '<' not supported between instances of 'str' and 'int'"), (1, None, True, "TypeError: '<' not supported between instances of 'str' and 'int'")]
+FAIL  LI[0] legacy INTEGER column steps.step text: no traceback in JSON, text or --source view  (1, 1, 1)
+OBS   LI[1] steps.step BLOB: (exit, code, traceback, last stderr line) for JSON / text / --source  [(1, None, True, "TypeError: '<' not supported between instances of 'bytes' and 'int'"), (1, None, True, "TypeError: '<' not supported between instances of 'bytes' and 'int'"), (1, None, True, "TypeError: '<' not supported between instances of 'bytes' and 'int'")]
+FAIL  LI[1] legacy INTEGER column steps.step BLOB: no traceback in JSON, text or --source view  (1, 1, 1)
+OBS   LI[2] effects.step text: (exit, code, traceback, last stderr line) for JSON / text / --source  [(0, None, False, ''), (0, None, False, ''), (0, None, False, '')]
+PASS  LI[2] legacy INTEGER column effects.step text: no traceback in JSON, text or --source view  (0, 0, 0)
+OBS   LI[3] outbox.step text: (exit, code, traceback, last stderr line) for JSON / text / --source  [(0, None, False, ''), (0, None, False, ''), (0, None, False, '')]
+PASS  LI[3] legacy INTEGER column outbox.step text: no traceback in JSON, text or --source view  (0, 0, 0)
+OBS   LI[4] steps.step real 1.5: (exit, code, traceback, last stderr line) for JSON / text / --source  [(0, None, False, ''), (0, None, False, ''), (1, None, True, 'TypeError: tuple indices must be integers or slices, not float')]
+FAIL  LI[4] legacy INTEGER column steps.step real 1.5: no traceback in JSON, text or --source view  (0, 0, 1)
+--- (B) redaction
+PASS  B default JSON view: exit 0, none of the secret markers, no input text  []
+PASS  B default text view: exit 0, none of the secret markers, no input text  []
+PASS  B every header key is {"$redacted": key} (22 spellings incl. X-API-KEY, apiKey, Api-Key, NBSP, private-key, refresh_token, id_token)  []
+PASS  B passphrase/jwt/client_assertion/otp redacted  {'passphrase': {'$redacted': 'passphrase'}, 'jwt': {'$redacted': 'jwt'}, 'client_assertion': {'$redacted': 'client_assertion'}, 'otp': {'$redacted': 'otp'}}
+PASS  B url query stripped  https://p.invalid/v1?$redacted
+PASS  B fragment stripped  https://p.invalid/v2?$redacted
+PASS  B userinfo stripped  https://$redacted@m.invalid/v1
+PASS  B list element stripped, plain kept  ['https://a.invalid/?$redacted', 'https://b.invalid/plain']
+PASS  B URL embedded in free text stripped  see https://t.invalid/x?$redacted for details
+PASS  B URL-shaped keys stripped before printing  ['https://k.invalid/?$redacted', 'https://$redacted@h.invalid/p']
+PASS  B visible by design: idempotency_key, usage counts, model, request_id, Content-Type  ('R2-IDEM-VISIBLE-bc1fac8f', {'prompt_tokens': 2, 'tokens': 5, 'tokens_used': 5})
+PASS  B redacted_fields carries no marker and names stripped forms only  ['Api-Key', 'Authorization', 'Cookie', 'Ocp-Apim-Subscription-Key', 'Proxy-Authorization', 'Set-Cookie', 'X-API-KEY', 'X-Amz-Security-Token', 'X-Auth-Token', 'X-Hub-Signature-256', 'anthropic-api-key', 'apiKey']
+OBS   B keys outside the documented heuristic still visible by default (zero-width-space key, name/value header list, nonce, WWW-Authenticate, connection_string)  ['HARLIST', 'CONNSTR', 'WWWAUTH', 'ZWSP', 'NONCE']
+PASS  B --show-receipts body == stored row == RECEIPT, every marker present, redacted_fields absent, sha256 equal  []
+PASS  B --show-receipts reveals no input text and no artifact text  
+PASS  B --show-receipts text view shows the markers  []
+PASS  B --show-bodies reveals the input text and no receipt marker  
+PASS  B lost intent default view: adapter and idempotency_key only, no input text  {'adapter': 'r2-adapter-v1', 'idempotency_key': '24d570764a4900785f438431e2c53cae9614ec54b5991c183ea79f7a475542a9'}
+PASS  B foreign intent with vendor headers/cookie/bearer/URL key/argv/env/cwd/files: default JSON hides every marker; op is call  ([], 'call')
+PASS  B foreign intent default text view hides every marker, shows endpoint=vendor_call/http  []
+PASS  B foreign intent: headers all {"$redacted"}, url query stripped, argv/env/cwd/files hidden, name/transport/timeout_ms visible  {'name': 'vendor_call', 'transport': 'http', 'url': 'https://api.vendor.invalid/v1/complete?$redacted', 'headers': {'Authorization': {'$redacted': 'Authorization'}, 'Cookie': {'$redacted': 'Cookie'}, 'x-goog-api-key': {'$redacted': 'x-goog-api-key'}, 'Ocp-Apim-Subscription-Key': {'$redacted': 'Ocp-A
+PASS  B foreign intent intent_redacted_fields carries no marker  ['Authorization', 'Cookie', 'Ocp-Apim-Subscription-Key', 'X-Api-Key', 'argv', 'cwd', 'env', 'files', 'url:query', 'x-goog-api-key']
+PASS  B foreign intent --show-receipts: endpoint equals the stored descriptor, every marker present, no redacted list  
+PASS  B foreign intent --show-receipts does not reveal the input text  
+--- (C) reconciled, not resumed
+PASS  C reconcile --attest -> attested, operator-attestation, provider_verified false  ('attested', None, None)
+PASS  C status reconciled, outcome null, reason names operator-attestation / provider_verified false / awaits resume  ('reconciled', 'no result recorded and the last journaled call was completed by an explicit reconciliation (operator-attestation, provider_verified false), not observed by the ')
+PASS  C the adjudicated call is complete/derive with reconciliation{receipt_id, authority_kind, provider_verified}  [{'index': 1, 'state': 'complete', 'op': 'derive', 'address': 'entry:main::main/main:111:0', 'input_hash': '03c9965769206ea3a57594f81452973fa3674ed07aeab54963848ab84497b64c', 'result': {'kind': 'opaque', 'type': 'Artifact<Text>', 'id': 'sha256:26dbbf6359334353cc0d3815bbf1bfca8d04da91f8c6d9d49d6a22a3
+PASS  C uncertain empty; no other call carries a reconciliation  
+PASS  C reconciliations[0]: text summary with sha256, text hidden  {'receipt_id': 'r2-attest-1', 'address': 'entry:main::main/main:111:0', 'authority_kind': 'operator-attestation', 'authority': 'r2-operator', 'provider_verified': False, 'text': {'kind': 'text', 'chars': 47, 'bytes': 47, 'sha256': '6c4e843e22081cd9e0e937a0f520b2549624e7469e133cab5c0fe1ea8060aab3'}, 
+PASS  C text view: status: reconciled, reconciled=r2-attest-1 on the call line, text hidden  
+PASS  C --show-bodies reveals the attested text  
+PASS  C runtime-inspect agrees: address under provider_uncertain and not under uncertain  (0, None)
+PASS  C real g_reconciliations.receipt_id BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: receipt_id is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: receipt_id is not text', '')
+PASS  C real g_reconciliations.evidence BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: evidence is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: evidence is not text', '')
+PASS  C real g_reconciliations.address BLOB -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: address is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: address is not text', '')
+OBS   C g_reconciliations.evidence holding a JSON list (wrong type, text): status / authority_kind  (0, None, 'reconciled', None)
+PASS  C evidence as a JSON list: no traceback  (0, None)
+PASS  C real resume completes without calling the provider  ('{"status": "complete", "run_id": "lost", "result": "RECON-TEXT-MARKER-r2 the output an operator saw", "semantics": "primordial-general-1"}\n', '')
+PASS  C after resume: complete/value, result sha256 = sha256(attested text), derive still marked reconciled  complete
+--- (D) concurrent writer, read-only
+PASS  D writer holding a RESERVED lock (BEGIN IMMEDIATE + uncommitted insert): trace reads the committed state (0.0s)  (0, None, None)
+PASS  D the uncommitted run is not visible to the trace  E_RUN_MISSING
+PASS  D writer holding an EXCLUSIVE lock: trace refuses with a diagnostic (no traceback) after the busy timeout (10.7s)  (1, 'E_HOST_IO', 'database is locked')
+PASS  D busy copy byte-identical to the source store after both reads  
+PASS  D stores byte-identical after every trace  {'apps.sqlite': True, 'unc.sqlite': True, 'legacy.sqlite': True}
+PASS  D store directory listing unchanged  ['apps.sqlite', 'caps-other.json', 'inventory.lock', 'legacy.sqlite', 'unc.sqlite']
+PASS  D absent store -> E_HOST_IO, still absent  E_HOST_IO
+SUMMARY {'checks': 117, 'failed': ['L effects.state BLOB written past the CHECK constraint: no traceback in any view', 'LI[0] legacy INTEGER column steps.step text: no traceback in JSON, text or --source view', 'LI[1] legacy INTEGER column steps.step BLOB: no traceback in JSON, text or --source view', 'LI[4] legacy INTEGER column steps.step real 1.5: no traceback in JSON, text or --source view']}

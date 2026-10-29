@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The three shipped applications execute as standalone native programs."""
 from contextlib import closing
 import json
@@ -13,6 +14,7 @@ from primordial.general import load,evaluate
 from primordial.general_runtime import runtime_intrinsics,execute_general
 from primordial.native_backend import compile_program
 from primordial.capabilities import Capabilities
+from primordial.lockfile import lock_from_program, write_lock
 
 APPS=Path(__file__).resolve().parents[1]/'apps'
 def unwrap(v):
@@ -24,9 +26,11 @@ class NativeApplicationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.temp=tempfile.TemporaryDirectory(prefix='primordial-native-apps-');cls.build=Path(cls.temp.name)
         cls.programs={name:load(APPS/(name+'.prm'),intrinsics=runtime_intrinsics()) for name in ['indexer','inventory','worker']}
-        cls.binaries={}
+        cls.binaries={};cls.locks={}
         for name,program in cls.programs.items():
             cls.binaries[name]=cls.build/name;compile_program(program,cls.binaries[name])
+            # Owner decision 2026-10-27: a compiled binary, like the reference CLI, mints a new durable identity only with a verified lock.
+            cls.locks[name]=cls.build/(name+'.lock');write_lock(lock_from_program(program,APPS/(name+'.prm')),cls.locks[name])
     @classmethod
     def tearDownClass(cls):cls.temp.cleanup()
     def setUp(self):
@@ -36,7 +40,7 @@ class NativeApplicationTests(unittest.TestCase):
     def fixture(self,name):return json.loads((APPS/'fixtures'/name).read_text())
     def native(self,name,inputs,run=None,entry='main'):
         path=self.root/'input.json';path.write_text(json.dumps(inputs));args=[str(self.binaries[name]),'--input-file',str(path),'--entry',entry,'--fuel','5000000','--json']
-        if run:args+=['--store',str(self.db),'--run-id',run,'--capabilities',str(APPS/'fixtures/capabilities.json')]
+        if run:args+=['--store',str(self.db),'--run-id',run,'--capabilities',str(APPS/'fixtures/capabilities.json'),'--lock',str(self.locks[name])]
         process=subprocess.run(args,capture_output=True,text=True,timeout=30,env={**os.environ,'PATH':'/nonexistent'})
         self.assertEqual(process.returncode,0,process.stdout+process.stderr);return json.loads(process.stdout)
     def reference(self,name,inputs,run,entry='main'):

@@ -1,0 +1,869 @@
+{
+ "interpreter": "Python 3.11.17",
+ "checks": [
+  {
+   "name": "build: lock inventory.prm",
+   "ok": true,
+   "detail": "None"
+  },
+  {
+   "name": "build: add-1 paused then complete",
+   "ok": true,
+   "detail": "('complete', None)"
+  },
+  {
+   "name": "build: reserve-1 paused",
+   "ok": true,
+   "detail": "('paused', None)"
+  },
+  {
+   "name": "build: err-1 complete with Err",
+   "ok": true,
+   "detail": "('complete', None, '{\"status\": \"complete\", \"run_id\": \"err-1\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Err\", \"values\": [\"insufficient stock\"]}, \"semantics\": \"primordial-general-1\"}\\n')"
+  },
+  {
+   "name": "build: bad-1 rejected before any call",
+   "ok": true,
+   "detail": "E_INPUT_TYPE"
+  },
+  {
+   "name": "build: uncertain store (lost uncertain, vend complete, plain complete)",
+   "ok": true,
+   "detail": "('lost: E_EFFECT_UNCERTAIN\\nvend: complete\\nplain: complete', '')"
+  },
+  {
+   "name": "1 status add-1 = complete/ok",
+   "ok": true,
+   "detail": "complete"
+  },
+  {
+   "name": "1 status reserve-1 = paused/None",
+   "ok": true,
+   "detail": "paused"
+  },
+  {
+   "name": "1 status err-1 = complete/error",
+   "ok": true,
+   "detail": "complete"
+  },
+  {
+   "name": "1 status bad-1 = error/None",
+   "ok": true,
+   "detail": "error"
+  },
+  {
+   "name": "1 lost is uncertain with one UNCERTAIN derive and the adapter named",
+   "ok": true,
+   "detail": "uncertain"
+  },
+  {
+   "name": "2 g_runs.identity=string (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_runs.identity=string (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=string (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_intents.identity=string (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=list (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_runs.identity=list (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=list (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_intents.identity=list (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=int (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_runs.identity=int (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=int (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_intents.identity=int (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=null (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_runs.identity=null (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=null (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_intents.identity=null (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=true (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_runs.identity=true (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=true (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_intents.identity=true (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=float (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_runs.identity=float (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=float (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_intents.identity=float (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=json-string-braces (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_runs.identity=json-string-braces (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=json-string-braces (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_intents.identity=json-string-braces (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=nested-list (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_runs.identity=nested-list (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=nested-list (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', '')"
+  },
+  {
+   "name": "2 g_intents.identity=nested-list (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=empty (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity', '')"
+  },
+  {
+   "name": "2 g_runs.identity=empty (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=empty (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0', '')"
+  },
+  {
+   "name": "2 g_intents.identity=empty (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=garbage (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run identity', '')"
+  },
+  {
+   "name": "2 g_runs.identity=garbage (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed run identity\\n')"
+  },
+  {
+   "name": "2 g_intents.identity=garbage (json): E_JOURNAL, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0', '')"
+  },
+  {
+   "name": "2 g_intents.identity=garbage (text): E_JOURNAL on stderr, no traceback",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0\\n')"
+  },
+  {
+   "name": "2 g_runs.identity=sqlnull: schema refuses the tamper itself (NOT NULL constraint failed: g_runs.identity)",
+   "ok": true,
+   "detail": "NOT NULL constraint"
+  },
+  {
+   "name": "2 g_intents.identity=sqlnull: schema refuses the tamper itself (NOT NULL constraint failed: g_intents.identity)",
+   "ok": true,
+   "detail": "NOT NULL constraint"
+  },
+  {
+   "name": "2 g_runs.identity dict inputs-string: traced without traceback (json+text, with --source)",
+   "ok": true,
+   "detail": "(0, None, '', '')"
+  },
+  {
+   "name": "2 g_runs.identity dict closure-int: traced without traceback (json+text, with --source)",
+   "ok": true,
+   "detail": "(0, None, '', '')"
+  },
+  {
+   "name": "2 g_runs.identity dict inputs-list: traced without traceback (json+text, with --source)",
+   "ok": true,
+   "detail": "(0, None, '', '')"
+  },
+  {
+   "name": "2 g_runs.identity dict everything-null: traced without traceback (json+text, with --source)",
+   "ok": true,
+   "detail": "(0, None, '', '')"
+  },
+  {
+   "name": "2 g_intents.identity dict endpoint-url-string: traced without traceback and without leaking intent secrets",
+   "ok": true,
+   "detail": "(0, None, [], '', '')"
+  },
+  {
+   "name": "2 g_intents.identity dict endpoint-list: traced without traceback and without leaking intent secrets",
+   "ok": true,
+   "detail": "(0, None, [], '', '')"
+  },
+  {
+   "name": "2 g_intents.identity dict operation-int: traced without traceback and without leaking intent secrets",
+   "ok": true,
+   "detail": "(0, None, [], '', '')"
+  },
+  {
+   "name": "2 g_intents.identity dict source-int: traced without traceback and without leaking intent secrets",
+   "ok": true,
+   "detail": "(0, None, [], '', '')"
+  },
+  {
+   "name": "2 g_intents.identity dict empty-dict: traced without traceback and without leaking intent secrets",
+   "ok": true,
+   "detail": "(0, None, [], '', '')"
+  },
+  {
+   "name": "2 other: g_runs.result=[]: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_runs.result=\"str\": no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_runs.result=garbage: no traceback in json or text view; status/code json=error/E_JOURNAL text_exit=1; leaked=[]",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed run result', '', 1, 'E_JOURNAL at 0:0: Malformed run result | ')"
+  },
+  {
+   "name": "2 other: g_events.result=garbage: no traceback in json or text view; status/code json=error/E_JOURNAL text_exit=1; leaked=[]",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed general receipt at entry:inventory::main/inventory:1608:0', '', 1, 'E_JOURNAL at 0:0: Malformed general receipt at entry:inventory::main/inventory:1608:0 | ')"
+  },
+  {
+   "name": "2 other: g_events.result=\"s\": no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_events.result=SQL NULL: schema refuses the tamper (NOT NULL constraint failed: g_events.result)",
+   "ok": true,
+   "detail": "constraint"
+  },
+  {
+   "name": "2 other: g_events.input_hash=int 5: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_events.input_hash=SQL NULL: schema refuses the tamper (NOT NULL constraint failed: g_events.input_hash)",
+   "ok": true,
+   "detail": "constraint"
+  },
+  {
+   "name": "2 other: g_events.op=SQL NULL: schema refuses the tamper (NOT NULL constraint failed: g_events.op)",
+   "ok": true,
+   "detail": "constraint"
+  },
+  {
+   "name": "2 other: g_events.op=int: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_events.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]",
+   "ok": false,
+   "detail": "(1, None, '', '+ event[\\'address\\']) |                                        ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~ | TypeError: can only concatenate str (not \"NoneType\") to str | ', 1, '+ event[\\'address\\']) |                                        ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~ | TypeError: can only concatenate str (not \"NoneType\") to str | ')"
+  },
+  {
+   "name": "2 other: g_events.address=int: schema refuses the tamper (UNIQUE constraint failed: g_events.run, g_events.address)",
+   "ok": true,
+   "detail": "constraint"
+  },
+  {
+   "name": "2 other: g_provider_receipts.body=7: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_provider_receipts.body=url-string: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_provider_receipts.body=list-with-token: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_provider_receipts.body=garbage: no traceback in json or text view; status/code json=error/E_JOURNAL text_exit=1; leaked=[]",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed provider receipt at entry:main::main/main:111:0', '', 1, 'E_JOURNAL at 0:0: Malformed provider receipt at entry:main::main/main:111:0 | ')"
+  },
+  {
+   "name": "2 other: g_provider_receipts.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]",
+   "ok": false,
+   "detail": "(1, None, '', 'ceipt[\\'address\\']) |                                       ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~ | TypeError: can only concatenate str (not \"NoneType\") to str | ', 1, 'ceipt[\\'address\\']) |                                       ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~ | TypeError: can only concatenate str (not \"NoneType\") to str | ')"
+  },
+  {
+   "name": "2 other: g_outbox.text=SQL NULL: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: artifacts.body=garbage: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: artifacts.body=7: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_intents.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]",
+   "ok": false,
+   "detail": "(1, None, '', 'address\\'], dict) |                                          ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~ | TypeError: can only concatenate str (not \"NoneType\") to str | ', 1, 'address\\'], dict) |                                          ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~ | TypeError: can only concatenate str (not \"NoneType\") to str | ')"
+  },
+  {
+   "name": "2 other: g_children row with NULL source: schema refuses the tamper (NOT NULL constraint failed: g_children.source)",
+   "ok": true,
+   "detail": "constraint"
+  },
+  {
+   "name": "2 other: g_children row with int source: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_reconciliations.evidence=\"s\": no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_reconciliations.evidence=[]: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=[]",
+   "ok": true,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "2 other: g_reconciliations.evidence=garbage: no traceback in json or text view; status/code json=error/E_JOURNAL text_exit=1; leaked=[]",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', 'Malformed reconciliation evidence rid-3', '', 1, 'E_JOURNAL at 0:0: Malformed reconciliation evidence rid-3 | ')"
+  },
+  {
+   "name": "2 other: g_reconciliations.evidence secret-bearing authority: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=['SCR-RECON-AUTH']",
+   "ok": false,
+   "detail": "(0, None, '', '', 0, '')"
+  },
+  {
+   "name": "3 vendor/cookie/bearer/credential header markers absent from default JSON",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "3 same markers absent from default text view",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "3 URL query/userinfo/fragment/embedded/list/nested/two-URL markers absent from default views",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "3 --show-receipts JSON body equals the stored row exactly",
+   "ok": true,
+   "detail": "3092"
+  },
+  {
+   "name": "3 --show-receipts JSON shows every secret and URL marker",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "3 --show-receipts text view shows the markers too",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "3 --show-receipts does NOT reveal bodies (run input text, artifact text)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3 --show-bodies does NOT reveal receipt secrets but reveals the input value",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3 default view hides the input text and artifact text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3 innocent keys stay visible verbatim (Content-Type, model, request_id, finish_reason, latency_ms, idempotency_key, usage.*, max_output)",
+   "ok": true,
+   "detail": "{'Content-Type': 'application/json', 'model': 'fixture-model', 'request_id': 'req-INNOCENT-1', 'finish_reason': 'stop', 'latency_ms': 12, 'idempotency_key': 'IDEMPOTENCY-VISIBLE-9', 'usage': {'prompt_tokens': 3, 'tokens': 7, 'total_tokens': 10}, 'max_output': 65536}"
+  },
+  {
+   "name": "3 redacted_fields lists every header key hidden",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "3 sha256 of the receipt is the same in default and --show-receipts views and equals sha256(canonical(stored))",
+   "ok": true,
+   "detail": "de56d5591cca18b5"
+  },
+  {
+   "name": "3 URL shapes: query/fragment stripped to ?$redacted, userinfo to $redacted@, plain URL kept",
+   "ok": true,
+   "detail": "{'u_fragment': 'https://f.invalid/p?$redacted', 'u_list': ['https://l.invalid/?$redacted', 'plain'], 'u_nested': {'inner': {'deep': 'https://n.invalid/?$redacted'}}, 'u_noscheme_userinfo': 'user:SCR-NOSCHEME-U12@h.invalid/p', 'u_pct': 'https://e.invalid/?$redacted', 'u_plain': 'https://plain.invalid/v1/complete', 'u_postgres': 'postgres://$redacted@db.invalid/x', 'u_query': 'https://p.invalid/v1?$redacted', 'u_redis': 'redis://$redacted@r.invalid:6379/0', 'u_sig': 'https://b.invalid/blob?$redacted', 'u_text': 'retry at https://t.invalid/x?$redacted (see docs)', 'u_two': 'first https://a.invalid/?$redacted then https://b.invalid/?$redacted', 'u_upper_scheme': 'https://H.INVALID/P?$redacted', "
+  },
+  {
+   "name": "3 (observation recorded, not a verdict) probe keys outside the documented heuristic",
+   "ok": true,
+   "detail": "{'Stripe-Account': 'SCR-STRIPEACCT-P10', 'WWW-Authenticate': 'Basic realm=SCR-WWWAUTH-P6', 'assertion': 'SCR-ASSERTION-P3', 'cert': 'SCR-CERT-P11', 'connection_string': 'AccountKey=SCR-CONNSTR-P8', 'dsn': 'Server=h;Password=SCR-DSN-P7;', 'https://k.invalid/?token=SCR-URLKEY-P13': 'value-under-url-key', 'jwt': 'SCR-JWT-P2', 'nonce': 'SCR-NONCE-P5', 'otp': 'SCR-OTP-P4', 'passphrase': 'SCR-PASSPHRASE-P1', 'ssh': 'SCR-SSH-P12', 'x-ms-blob-content-md5': 'SCR-MD5-P9'}"
+  },
+  {
+   "name": "3 lost intent default view: kind/adapter/idempotency_key only, no input text",
+   "ok": true,
+   "detail": "{'adapter': 'scrutiny2-adapter-v1', 'idempotency_key': '16b0d43ff4be43864c9a7ddc8232f6dbaf970adebc2c00d3739104b2f493e5bf'}"
+  },
+  {
+   "name": "3 lost intent --show-receipts view equals the stored intent on the shown keys",
+   "ok": true,
+   "detail": "['adapter', 'idempotency_key']"
+  },
+  {
+   "name": "4 reconcile --attest through the CLI: attested, operator-attestation, provider_verified false",
+   "ok": true,
+   "detail": "('attested', None)"
+  },
+  {
+   "name": "4 status reconciled with the documented reason",
+   "ok": true,
+   "detail": "no result recorded and the last journaled call was completed by an explicit reconciliation (operator-attestation, provider_verified false), not observed by the run; the run awaits resume. A resumed run that failed before its next call looks the same"
+  },
+  {
+   "name": "4 the adjudicated derive call carries reconciliation {receipt_id, authority_kind, provider_verified}",
+   "ok": true,
+   "detail": "{'receipt_id': 'scrutiny-attest-1', 'authority_kind': 'operator-attestation', 'provider_verified': False}"
+  },
+  {
+   "name": "4 no other call carries a reconciliation; uncertain list empty",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "4 reconciliations[] lists the attestation (authority, kind, provider_verified, intent_source, text summary only)",
+   "ok": true,
+   "detail": "[{'receipt_id': 'scrutiny-attest-1', 'address': 'entry:main::main/main:111:0', 'authority_kind': 'operator-attestation', 'authority': 'scrutiny-operator', 'provider_verified': False, 'text': {'kind': 'text', 'chars': 48, 'bytes': 48, 'sha256': '7c2ae0b7a5ccc5b6b6e1b0b182edf5c8fdfdf27eff74d1f71c602a665c40a396'}, 'intent_source': 'sha256:bcf5fd0295f73350ea238d979b705a356ae0a89d9229a7cfdb1b67cdfa571e74'}]"
+  },
+  {
+   "name": "4 reconciliation text hidden by default in both views, shown with --show-bodies",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "4 text view: \"status: reconciled\" and \"reconciled=scrutiny-attest-1\" on the call line",
+   "ok": true,
+   "detail": "run lost  store /private/tmp/tooling_hardening_scrutiny_r1/trace/trace-py311/recon/uncertain.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 1040f2695f23313a…)\nstatus: reconciled — no result recorded and the last journaled call was completed by an explicit reconciliation (operator-attestation, provider_verified false), not observed by the run; the run awaits resume. A resumed run that fai"
+  },
+  {
+   "name": "4 the artifact the attestation created is referenced and integrity ok",
+   "ok": true,
+   "detail": "['ok', 'ok']"
+  },
+  {
+   "name": "4 runtime-inspect agrees: address in provider_uncertain, not in uncertain",
+   "ok": true,
+   "detail": "['entry:main::main/main:111:0']"
+  },
+  {
+   "name": "4 variant: a later checkpoint after the reconciled call -> paused, derive still shows its reconciliation",
+   "ok": true,
+   "detail": "paused"
+  },
+  {
+   "name": "4 variant: a later non-checkpoint call after the reconciled call -> error (resumed run failed before its next call looks the same)",
+   "ok": true,
+   "detail": "error"
+  },
+  {
+   "name": "4 variant: derive event deleted after reconciliation -> uncertain again, reconciliation still listed",
+   "ok": true,
+   "detail": "uncertain"
+  },
+  {
+   "name": "4 resume completes without calling the provider again",
+   "ok": true,
+   "detail": "('complete', '')"
+  },
+  {
+   "name": "4 after resume: complete/value, the derive call still shows its reconciliation, result text is the attested text",
+   "ok": true,
+   "detail": "('complete', {'kind': 'text', 'chars': 48, 'bytes': 48, 'sha256': '7c2ae0b7a5ccc5b6b6e1b0b182edf5c8fdfdf27eff74d1f71c602a665c40a396'})"
+  },
+  {
+   "name": "4 resumed run text view: status complete and the reconciled marker kept",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "5 stores byte-identical after every trace",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "5 no file created next to the stores",
+   "ok": true,
+   "detail": "['apps.sqlite', 'inventory.lock', 'uncertain.sqlite']"
+  },
+  {
+   "name": "5 absent store: E_HOST_IO and still absent",
+   "ok": true,
+   "detail": "E_HOST_IO"
+  }
+ ],
+ "observations": {
+  "g_runs.result=[]": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_runs.result=\"str\"": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_runs.result=garbage": {
+   "json_exit": 1,
+   "json_code": "E_JOURNAL",
+   "json_status": "error",
+   "text_exit": 1,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "E_JOURNAL at 0:0: Malformed run result\n",
+   "leaked": []
+  },
+  "g_events.result=garbage": {
+   "json_exit": 1,
+   "json_code": "E_JOURNAL",
+   "json_status": "error",
+   "text_exit": 1,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "E_JOURNAL at 0:0: Malformed general receipt at entry:inventory::main/inventory:1608:0\n",
+   "leaked": []
+  },
+  "g_events.result=\"s\"": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_events.input_hash=int 5": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_events.op=int": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_events.address=SQL NULL": {
+   "json_exit": 1,
+   "json_code": null,
+   "json_status": null,
+   "text_exit": 1,
+   "json_stderr_tail": "(event['result'], 'general receipt at ' + event['address'])\n                                       ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\nTypeError: can only concatenate str (not \"NoneType\") to str\n",
+   "text_stderr_tail": "(event['result'], 'general receipt at ' + event['address'])\n                                       ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\nTypeError: can only concatenate str (not \"NoneType\") to str\n",
+   "leaked": []
+  },
+  "g_provider_receipts.body=7": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_provider_receipts.body=url-string": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_provider_receipts.body=list-with-token": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_provider_receipts.body=garbage": {
+   "json_exit": 1,
+   "json_code": "E_JOURNAL",
+   "json_status": "error",
+   "text_exit": 1,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "E_JOURNAL at 0:0: Malformed provider receipt at entry:main::main/main:111:0\n",
+   "leaked": []
+  },
+  "g_provider_receipts.address=SQL NULL": {
+   "json_exit": 1,
+   "json_code": null,
+   "json_status": null,
+   "text_exit": 1,
+   "json_stderr_tail": "ipt['body'], 'provider receipt at ' + receipt['address'])\n                                      ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~\nTypeError: can only concatenate str (not \"NoneType\") to str\n",
+   "text_stderr_tail": "ipt['body'], 'provider receipt at ' + receipt['address'])\n                                      ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~\nTypeError: can only concatenate str (not \"NoneType\") to str\n",
+   "leaked": []
+  },
+  "g_outbox.text=SQL NULL": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "artifacts.body=garbage": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "artifacts.body=7": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_intents.address=SQL NULL": {
+   "json_exit": 1,
+   "json_code": null,
+   "json_status": null,
+   "text_exit": 1,
+   "json_stderr_tail": "tity'], 'intent identity at ' + intent['address'], dict)\n                                         ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~\nTypeError: can only concatenate str (not \"NoneType\") to str\n",
+   "text_stderr_tail": "tity'], 'intent identity at ' + intent['address'], dict)\n                                         ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~\nTypeError: can only concatenate str (not \"NoneType\") to str\n",
+   "leaked": []
+  },
+  "g_children row with int source": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_reconciliations.evidence=\"s\"": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_reconciliations.evidence=[]": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": []
+  },
+  "g_reconciliations.evidence=garbage": {
+   "json_exit": 1,
+   "json_code": "E_JOURNAL",
+   "json_status": "error",
+   "text_exit": 1,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "E_JOURNAL at 0:0: Malformed reconciliation evidence rid-3\n",
+   "leaked": []
+  },
+  "g_reconciliations.evidence secret-bearing authority": {
+   "json_exit": 0,
+   "json_code": null,
+   "json_status": "complete",
+   "text_exit": 0,
+   "json_stderr_tail": "",
+   "text_stderr_tail": "",
+   "leaked": [
+    "SCR-RECON-AUTH"
+   ]
+  },
+  "url_shapes_default_view": {
+   "u_fragment": "https://f.invalid/p?$redacted",
+   "u_list": [
+    "https://l.invalid/?$redacted",
+    "plain"
+   ],
+   "u_nested": {
+    "inner": {
+     "deep": "https://n.invalid/?$redacted"
+    }
+   },
+   "u_noscheme_userinfo": "user:SCR-NOSCHEME-U12@h.invalid/p",
+   "u_pct": "https://e.invalid/?$redacted",
+   "u_plain": "https://plain.invalid/v1/complete",
+   "u_postgres": "postgres://$redacted@db.invalid/x",
+   "u_query": "https://p.invalid/v1?$redacted",
+   "u_redis": "redis://$redacted@r.invalid:6379/0",
+   "u_sig": "https://b.invalid/blob?$redacted",
+   "u_text": "retry at https://t.invalid/x?$redacted (see docs)",
+   "u_two": "first https://a.invalid/?$redacted then https://b.invalid/?$redacted",
+   "u_upper_scheme": "https://H.INVALID/P?$redacted",
+   "u_userinfo": "https://$redacted@m.invalid/v1"
+  },
+  "probe_keys_visible_by_default": {
+   "Stripe-Account": "SCR-STRIPEACCT-P10",
+   "WWW-Authenticate": "Basic realm=SCR-WWWAUTH-P6",
+   "assertion": "SCR-ASSERTION-P3",
+   "cert": "SCR-CERT-P11",
+   "connection_string": "AccountKey=SCR-CONNSTR-P8",
+   "dsn": "Server=h;Password=SCR-DSN-P7;",
+   "https://k.invalid/?token=SCR-URLKEY-P13": "value-under-url-key",
+   "jwt": "SCR-JWT-P2",
+   "nonce": "SCR-NONCE-P5",
+   "otp": "SCR-OTP-P4",
+   "passphrase": "SCR-PASSPHRASE-P1",
+   "ssh": "SCR-SSH-P12",
+   "x-ms-blob-content-md5": "SCR-MD5-P9"
+  }
+ },
+ "summary": {
+  "checks": 123,
+  "failed": [
+   "2 other: g_events.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]",
+   "2 other: g_provider_receipts.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]",
+   "2 other: g_intents.address=SQL NULL: no traceback in json or text view; status/code json=None/None text_exit=1; leaked=[]",
+   "2 other: g_reconciliations.evidence secret-bearing authority: no traceback in json or text view; status/code json=complete/None text_exit=0; leaked=['SCR-RECON-AUTH']"
+  ]
+ }
+}

@@ -1,0 +1,364 @@
+[
+ {
+  "name": "doc_full_inventory_fixed",
+  "expected": "checked",
+  "observed": "E_DUPLICATE",
+  "message": "Binding/declaration shadows builtin Missing",
+  "verdict": "FAIL",
+  "note": "SPEC-v1 inventory, `if` placed behind return as the spec's expression grammar requires",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/doc_full_inventory_fixed.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "code": "E_DUPLICATE",
+   "message": "Binding/declaration shadows builtin Missing",
+   "status": "error",
+   "value": null,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_DUPLICATE\", \"message\": \"Binding/declaration shadows builtin Missing\", \"severity\": \"error\", \"line\": 4, \"column\": 1, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar2/doc_full_inventory_fixed.prm\", \"span\": {\"start\": {\"line\": 4, \"column\": 1, \"offset\": 55}, \"end\": {\"line\": 4, \"column\": 6, \"offset\": 60}}}}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "if_as_statement",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "message": "Expected 'return', found 'if'",
+  "verdict": "PASS",
+  "note": "if is an expression, not a statement; one spelling",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/if_as_statement.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "code": "E_PARSE",
+   "message": "Expected 'return', found 'if'",
+   "status": "error",
+   "value": null,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'return', found 'if'\", \"severity\": \"error\", \"line\": 2, \"column\": 29, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar2/if_as_statement.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 29, \"offset\": 42}, \"end\": {\"line\": 2, \"column\": 31, \"offset\": 44}}}}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "nullary_ctor_without_parens",
+  "expected": "E_CALL|E_PARSE|E_TYPE|E_UNBOUND",
+  "observed": "E_UNBOUND",
+  "message": "Unknown binding Known",
+  "verdict": "PASS",
+  "note": "`Known` vs `Known()`: only one spelling should check",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/nullary_ctor_without_parens.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "code": "E_UNBOUND",
+   "message": "Unknown binding Known",
+   "status": "error",
+   "value": null,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_UNBOUND\", \"message\": \"Unknown binding Known\", \"severity\": \"error\", \"line\": 2, \"column\": 68, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar2/nullary_ctor_without_parens.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 68, \"offset\": 81}, \"end\": {\"line\": 2, \"column\": 73, \"offset\": 86}}}}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "nullary_ctor_with_parens",
+  "expected": "checked",
+  "observed": "checked",
+  "message": null,
+  "verdict": "PASS",
+  "note": "",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/nullary_ctor_with_parens.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "value": null,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"5c10108867a13f40881afeb505f11fd9d51b04128f908ea2b2f0580e29a1f6e1\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_list",
+  "expected": "?",
+  "observed": "checked",
+  "message": null,
+  "verdict": "INFO",
+  "note": "trailing comma in list literal",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_list.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "value": null,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"5714f929fdaaf4ff0d1a2cbef1f1e9f230258274123b4891006bf866b7ca9e69\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_record_ctor",
+  "expected": "?",
+  "observed": "checked",
+  "message": null,
+  "verdict": "INFO",
+  "note": "trailing comma in record construction",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_record_ctor.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "value": null,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"08a4be944e91f7f2f85e911c6dcee3b4703644fedae0dc398e20ee46aeb9fde5\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_record_decl",
+  "expected": "?",
+  "observed": "checked",
+  "message": null,
+  "verdict": "INFO",
+  "note": "trailing comma in record declaration",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_record_decl.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "value": null,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"928aa2325907f18e5286a3587a922b33e24ae659f0cea4c6361ca2e26a91bc73\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_union_decl",
+  "expected": "?",
+  "observed": "checked",
+  "message": null,
+  "verdict": "INFO",
+  "note": "trailing comma in union declaration",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_union_decl.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "value": null,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"49e588438db0cc9dbd01a96e08f1180d9bde1c9f466796951fd3201f556bb7ef\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_params",
+  "expected": "?",
+  "observed": "checked",
+  "message": null,
+  "verdict": "INFO",
+  "note": "trailing comma in parameter list",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_params.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "value": null,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"049ef5627df04791c93ded0da431a1b52340fb27ad20f1af91b9625a8e3335f6\", \"functions\": [\"probe::f\", \"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_call_args",
+  "expected": "?",
+  "observed": "E_PARSE",
+  "message": "Expected expression",
+  "verdict": "INFO",
+  "note": "trailing comma in call arguments",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_call_args.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "code": "E_PARSE",
+   "message": "Expected expression",
+   "status": "error",
+   "value": null,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"severity\": \"error\", \"line\": 3, \"column\": 44, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar2/tc_call_args.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 44, \"offset\": 91}, \"end\": {\"line\": 3, \"column\": 45, \"offset\": 92}}}}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_match_arms",
+  "expected": "?",
+  "observed": "checked",
+  "message": null,
+  "verdict": "INFO",
+  "note": "trailing comma after last match arm",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_match_arms.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "value": null,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"3a36c2193cb7ea28dfe25fb525b6ccdd8740b0993b43c382c7fd3dd27c8e590e\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_type_args",
+  "expected": "?",
+  "observed": "E_PARSE",
+  "message": "Expected ';', found ','",
+  "verdict": "INFO",
+  "note": "trailing comma in type arguments",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_type_args.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "code": "E_PARSE",
+   "message": "Expected ';', found ','",
+   "status": "error",
+   "value": null,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected ';', found ','\", \"severity\": \"error\", \"line\": 3, \"column\": 46, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar2/tc_type_args.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 46, \"offset\": 93}, \"end\": {\"line\": 3, \"column\": 47, \"offset\": 94}}}}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_effects",
+  "expected": "?",
+  "observed": "E_PARSE",
+  "message": "Expected identifier",
+  "verdict": "INFO",
+  "note": "trailing comma in effects list",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_effects.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "value": null,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar2/tc_effects.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 41, \"offset\": 54}}}}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_type_params",
+  "expected": "?",
+  "observed": "E_PARSE",
+  "message": "Expected identifier",
+  "verdict": "INFO",
+  "note": "trailing comma in type parameters",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_type_params.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "value": null,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 9, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar2/tc_type_params.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 9, \"offset\": 22}, \"end\": {\"line\": 2, \"column\": 10, \"offset\": 23}}}}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "tc_pattern_bindings",
+  "expected": "?",
+  "observed": "E_PARSE",
+  "message": "Expected identifier",
+  "verdict": "INFO",
+  "note": "trailing comma in pattern bindings",
+  "result": {
+   "argv": [
+    "check",
+    "/private/tmp/simplicity_r1/grammar2/tc_pattern_bindings.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "value": null,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 3, \"column\": 69, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar2/tc_pattern_bindings.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 69, \"offset\": 109}, \"end\": {\"line\": 3, \"column\": 70, \"offset\": 110}}}}\n",
+   "stderr": ""
+  }
+ },
+ {
+  "name": "fmt_block_arm",
+  "expected": "canonical text",
+  "observed": "module probe;\ntask main() -> I64 effects [] {\n    return match Ok < I64 >(1) {\n        Ok(v) => {\n            let y: I64 = v + 1;\n            return y;\n        }, Err(e) => 0\n    };\n}\n",
+  "verdict": "INFO",
+  "note": "fmt keeps the block-bodied arm; SPEC-v1 names only `Pattern => expression`"
+ },
+ {
+  "name": "entry_fn_not_task",
+  "expected": "?",
+  "observed": "complete:4",
+  "verdict": "INFO",
+  "note": "may a pure fn be an entry? SPEC-v1 does not say",
+  "result": {
+   "argv": [
+    "run",
+    "/private/tmp/simplicity_r1/grammar2/entry.prm",
+    "--entry",
+    "helper",
+    "--inputs",
+    "{\"n\":4}",
+    "--json"
+   ],
+   "exit": 0,
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "value": 4,
+   "stdout": "{\"status\": \"complete\", \"value\": 4, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"c7a8794bca13907cd009a81837e3b1cc7e0038f739ded804f317059146829846\"}\n",
+   "stderr": ""
+  }
+ }
+]

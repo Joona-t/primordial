@@ -1,0 +1,19 @@
+[PASS] N4/product_tree_has_no_target_dir: expected=native_src/target absent before the probe observed=False
+[INFO] N4/staging_ignore_set: expected=observation: one constant shared by runtime_hash and copytree observed={'STAGING_IGNORE': ['target', '__pycache__']}
+[PASS] N4-fn/copy_hash_equals_root_hash: expected=same digest for identical files at the same relative paths observed={'equal': True}
+[PASS] N4-fn/generated_files_under_ignored_dirs_do_not_count: expected=digest unchanged observed={'equal': True}
+[PASS] N4-fn/staged_copy_hash_equals_digest: expected=copytree with STAGING_IGNORE reproduces the digest observed={'equal': True, 'target_copied': False, 'pycache_copied': False}
+[PASS] N4-fn/target_dir_inside_src_consistent: expected=observation: both hash and copy skip src/target/*.rs (consistent; such a source would be dropped silently) observed={'hash_unchanged': True, 'copied': False}
+[PASS] N4-fn/file_named_target_rs_counted_by_both: expected=digest changes and the file is copied; staged digest equals root digest observed={'hash_changed': True, 'copied': True, 'staged_equal': True}
+[PASS] N4-fn/plain_file_named_target_consistent: expected=digest unchanged, file not copied, staged digest equal observed={'hash_equal': True, 'copied': False, 'staged_equal': True}
+[PASS] N4-fn/source_edit_changes_digest: expected=digest changes observed={'changed': True}
+[PASS] N4-fn/cargo_lock_edit_changes_digest: expected=digest changes observed={'changed': True}
+[PASS] N4-cli/package_copy_hash_equals_product: expected=the copy's native_src digest equals the product's despite the planted target/ observed={'equal': True}
+[PASS] N4-cli/compile_with_polluted_resource_root: expected=compiled observed=compiled
+[PASS] N4-cli/compile_used_the_copy_as_resource_root: expected=path_remap names the scratch copy's native_src observed={'path_remap_sources': ['/private/tmp/primordial-native-readiness/target/program-build', '/private/tmp/simplicity_r1/reval_r2/n4/pkgcopy/primordial/native_src', '~/.cargo/registry/src']}
+[PASS] N4-cli/binary_from_polluted_root_runs: expected=value 7 observed=7
+[PASS] N4-cli/compile_against_product_tree: expected=compiled observed=compiled
+[PASS] N4-cli/same_runtime_sources_and_binary: expected=runtime_sources_sha256 and binary_sha256 equal between the polluted copy and the product tree observed={'runtime_sources_equal': True, 'binary_equal': True, 'on_disk_equal': True}
+[PASS] N4-cli/compile_with_target_dir_inside_src: expected=compiled observed=compiled
+[PASS] N4/product_tree_still_has_no_target_dir: expected=native_src/target absent after the probe observed=False
+{"PASS": 17, "INFO": 1}

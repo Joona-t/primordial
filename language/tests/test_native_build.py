@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
 """Build artifact identity under actual concurrent compiler invocations."""
 import concurrent.futures
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -11,7 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from primordial.general import check_source
 from primordial.frontend import Diagnostic
-from primordial.native_backend import compile_program,path_remap,reported_remap,target_root
+from primordial.native_backend import STAGING_IGNORE,compile_program,path_remap,reported_remap,runtime_hash,target_root
 
 class NativeBuildTests(unittest.TestCase):
     def test_portable_target_default_and_override(self):
@@ -44,6 +46,20 @@ class NativeBuildTests(unittest.TestCase):
                 result=subprocess.run([str(root/str(index))],capture_output=True,text=True,env={**os.environ,'PATH':'/nonexistent'},timeout=20)
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 value=json.loads(result.stdout);self.assertEqual(value['value'],want);self.assertEqual(value['closure_hash'],results[index]['closure_hash'])
+    def test_runtime_hash_matches_what_staging_copies(self):
+        """`cargo check` run inside native_src leaves target/**/out/*.rs; staging omits target/, so the two hashes must
+        agree or every compile fails E_NATIVE_RESOURCES (simplicity_revalidation_r1 N4)."""
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)/'native_src';(root/'src').mkdir(parents=True)
+            (root/'Cargo.toml').write_text('[package]\n');(root/'Cargo.lock').write_text('');(root/'src'/'lib.rs').write_text('fn a(){}\n')
+            clean=runtime_hash(root)
+            generated=root/'target'/'debug'/'build'/'libsqlite3-sys-0'/'out';generated.mkdir(parents=True)
+            (generated/'bindgen.rs').write_text('pub const X:u8=1;\n');(root/'__pycache__').mkdir();(root/'__pycache__'/'x.rs').write_text('')
+            self.assertEqual(clean,runtime_hash(root),'generated files under ignored directories do not count')
+            shutil.copytree(root,Path(td)/'staged',ignore=shutil.ignore_patterns(*STAGING_IGNORE))
+            self.assertEqual(clean,runtime_hash(Path(td)/'staged'))
+            (root/'src'/'lib.rs').write_text('fn b(){}\n')
+            self.assertNotEqual(clean,runtime_hash(root),'runtime sources still count')
     def test_output_collision_rejected_before_build(self):
         program=check_source('module main;task main()->I64 effects[]{return 1;}')
         with tempfile.TemporaryDirectory() as td:

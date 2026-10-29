@@ -301,3 +301,66 @@ the README, each line checked by running it; the fresh-context rerun has not hap
 Environment: `/private/tmp` does not survive a reboot. Lean vanished at about 02:14 and was
 re-provisioned from the receipted archive (hash matched); the Cargo target rebuilt from the registry
 in about a minute. Nobody deleted anything, and the records say so.
+
+### 2026-10-29 — Night session round 2: owner decisions implemented, validated and repaired (Claude)
+
+Written at integration on 2026-10-29 about work done on 2026-10-27 between 03:00 and 13:00. Six lanes
+implemented the eleven owner decisions, seven validators tried to break them, and three repair rounds
+followed. The third round ended on the account's model limit, not on the work: four repair receipts
+written and none revalidated, one repair (tooling) leaving evidence without a receipt, two (docs,
+simplicity) never starting. The final validated word on every lane is its second revalidation. What the
+receipts say they learned, with sources:
+
+The owner's decisions were cheap to implement and expensive to make true everywhere. `E_LOCK_REQUIRED`
+landed on the reference CLI in one lane (`reports/durable_policy_r1.md`) and within the hour had broken
+the first-use trial (`validation/docs_r2`: the README's first durable command stopped on a diagnostic no
+public document named), the simplicity audit (`validation/simplicity_r1` F3: the compiled binary minted
+without a lock) and four other lanes' tests. The rule became true on the binary through the simplicity
+repair (`reports/simplicity_repair_1.md`: a `lock.rs` that checks integrity exactly as the reference and
+then the embedded closure hash, since it has no sources to re-hash), and the documents were rewritten from
+the edited text and re-executed (`reports/docs_repair_2.md`). Three receipts say the same thing in three
+ways: a rule that lands on one engine is a divergence until the other engine's tests say otherwise, and a
+report describes a tree at a moment.
+
+Cargo has more voices than we knew. The remap flags (D6), the release profile (D7), the artifact path
+(D10) and incremental compilation (D11) were each outranked by an environment variable or a config file
+Cargo reads from the home directory or the cwd. Four repairs applied one fix (clear and name the operator's
+spellings, speak through the channel nothing outranks, ask Cargo what it built instead of assuming where it
+put it) and the validator found the next voice each time (`validation/compile_hardening_revalidation_r2`).
+Saying a default out loud moved the binary baseline once (`reports/compile_hardening_r1_repair_1.md`:
+Cargo hashes "set" differently from "unset"); that is allowed when it is written down. VAL-F-REPRO is
+still FAIL until someone independently confirms the fourth fix.
+
+The filesystem and the database are part of the environment. The sidecar check compared bytes while APFS
+compares folded names (`validation/durable_policy_scrutiny_r1` N1); sqlite3 decides that TEXT is UTF-8 and
+rusqlite panics on an owned value when it is not (N5, `reports/durable_policy_r1_repair_2.md`); Apple's
+SQLite refuses a read-only open of a WAL store with no index while Python's builds one (W1); Python's
+`repr` differs between 3.11 and 3.15 on U+1FA89, so it cannot be the oracle for a cross-engine message (M1,
+`reports/durable_policy_r1_repair_3.md`). When the oracle moves, write the rule down and make every engine
+follow the written rule.
+
+A validator's own probe outranks a validated sentence. "Refused by SQLite itself" was true for NULL and
+false for a BLOB (`validation/tooling_hardening_revalidation_r1` B1, corrected in
+`reports/tooling_hardening_r1_repair_2.md`); "equal to the native checker" was true of annotations and
+false of inferred types (D12); "the native binary does not enforce the lock" was true when written and
+stale when read. The validators that reopened closed items (D5 → N1; the lock rule; the benchmark
+identities, three times) each did it with inputs the lane had not thought of, which is what they are for.
+
+The benchmark gate told the truth three times and was stale three times: every protocol run pinned the
+bytes the tree built at that moment, and a neighbouring lane edited `native_src` before the validator
+arrived. The compute geomean moved from 8.6x (round 1) to 12.8–13.6x once the 100k cases fit through the
+16 MiB boundary and both candidates were handed their lock; the owner keeps 1.25x and the gate says FAIL.
+The repair-3 run was taken last, after every edit (`reports/boundary_r1_repair_3.md`), which is the only
+ordering that works when lanes share a tree; nobody has validated that run.
+
+The one disagreement this round could not settle was between two lanes' intentions, not between a lane
+and a validator: a 400-deep fixture written to prove the reference reaches its own depth bound now trips
+the 256 source-nesting bound another lane added. Five receipts name it, none owned both files, and the
+full suite is red on it until someone decides which intent wins.
+
+Infrastructure: the account's session limit ended the night twice. The orchestration script now tolerates a
+missing agent result and resumes from cache; receipts written before revalidation are what let a dead
+agent's work survive (the tooling repair-3 evidence did, its receipt did not, and the integrator wrote one
+from the files and said so). `/private/tmp` was wiped again by the 2026-10-28 reboot; Lean was
+re-provisioned on 2026-10-29 from the receipted hash. A toolchain under `/private/tmp` has now vanished
+twice.

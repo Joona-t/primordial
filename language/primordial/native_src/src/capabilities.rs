@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Host-owned named scopes. Language values cannot construct authority.
 use crate::diagnostic::{fail, Diagnostic, NResult};
 use serde_json::Value;

@@ -1,0 +1,5464 @@
+[
+ {
+  "section": "F1",
+  "name": "readme_lock_notes",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "notes.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"889a9855a811fe9cac32b53305cac1d32db8c884a64083fab763ebf44d6cd63b\", \"closure_hash\": \"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\", \"modules\": [\"notes\"], \"added\": [\"notes\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "primordial.lock",
+    "lock_hash": "889a9855a811fe9cac32b53305cac1d32db8c884a64083fab763ebf44d6cd63b",
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "modules": [
+     "notes"
+    ],
+    "added": [
+     "notes"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.044
+  }
+ },
+ {
+  "section": "F1",
+  "name": "readme_lock_modules",
+  "expected": "['notes']",
+  "observed": "notes",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "readme_run_1_paused",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "out/notes.sqlite",
+    "--run-id",
+    "notes-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--lock",
+    "primordial.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"notes-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "notes-1",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.045
+  },
+  "exit_expected": 0,
+  "exit_ok": true
+ },
+ {
+  "section": "F1",
+  "name": "readme_run_2_complete",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "out/notes.sqlite",
+    "--run-id",
+    "notes-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--lock",
+    "primordial.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"notes-1\", \"result\": {\"$opaque\": \"Receipt\", \"id\": \"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\"}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "notes-1",
+    "result": {
+     "$opaque": "Receipt",
+     "id": "f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9"
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.045
+  }
+ },
+ {
+  "section": "F1",
+  "name": "readme_run_3_replay_without_lock",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "out/notes.sqlite",
+    "--run-id",
+    "notes-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"notes-1\", \"result\": {\"$opaque\": \"Receipt\", \"id\": \"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\"}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "notes-1",
+    "result": {
+     "$opaque": "Receipt",
+     "id": "f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9"
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.044
+  }
+ },
+ {
+  "section": "F1",
+  "name": "readme_replay_same_receipt",
+  "expected": "identical result",
+  "observed": "same",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "readme_second_id_without_lock",
+  "expected": "E_LOCK_REQUIRED",
+  "observed": "E_LOCK_REQUIRED",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "out/notes.sqlite",
+    "--run-id",
+    "notes-2",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_REQUIRED\", \"message\": \"A new durable run identity requires --lock with a verified lockfile; run notes-2 does not exist in this store and nothing was created\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_REQUIRED",
+     "message": "A new durable run identity requires --lock with a verified lockfile; run notes-2 does not exist in this store and nothing was created",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_REQUIRED",
+   "message": "A new durable run identity requires --lock with a verified lockfile; run notes-2 does not exist in this store and nothing was created",
+   "status": "error",
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "F1",
+  "name": "readme_fresh_store_without_lock",
+  "expected": "E_LOCK_REQUIRED",
+  "observed": "E_LOCK_REQUIRED",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "fresh/n.sqlite",
+    "--run-id",
+    "notes-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_REQUIRED\", \"message\": \"A new durable run identity requires --lock with a verified lockfile; run notes-1 does not exist in this store and nothing was created\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_REQUIRED",
+     "message": "A new durable run identity requires --lock with a verified lockfile; run notes-1 does not exist in this store and nothing was created",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_REQUIRED",
+   "message": "A new durable run identity requires --lock with a verified lockfile; run notes-1 does not exist in this store and nothing was created",
+   "status": "error",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "F1",
+  "name": "readme_fresh_store_no_file",
+  "expected": "no file in fresh/",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "readme_no_grants_text",
+  "expected": "E_PERMISSION \"Host has not granted: outbox.write, store.read, store.write\"",
+  "observed": "E_PERMISSION \"Host has not granted: outbox.write, store.read, store.write\"",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "fresh/n2.sqlite",
+    "--run-id",
+    "notes-1",
+    "--lock",
+    "primordial.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PERMISSION\", \"message\": \"Host has not granted: outbox.write, store.read, store.write\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PERMISSION",
+     "message": "Host has not granted: outbox.write, store.read, store.write",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_PERMISSION",
+   "message": "Host has not granted: outbox.write, store.read, store.write",
+   "status": "error",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "F1",
+  "name": "readme_no_grants_no_file",
+  "expected": "no n2.sqlite",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "readme_edit_after_lock",
+  "expected": "E_LOCK_MISMATCH \"Locked module notes has changed\"",
+  "observed": "E_LOCK_MISMATCH \"Locked module notes has changed\"",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "out/notes.sqlite",
+    "--run-id",
+    "notes-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--lock",
+    "primordial.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Locked module notes has changed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Locked module notes has changed",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Locked module notes has changed",
+   "status": "error",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "F1",
+  "name": "readme_lock_update",
+  "expected": "updated",
+  "observed": "updated",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "notes.prm",
+    "--update",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"updated\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"ffc24ef3887dcef15e8438ddaf11d010d95b727d7d0b6334f851c4ae01d1ef0c\", \"closure_hash\": \"c973ca573793f6f2978ae107dc58d78009fe12dfd27f546414b4d85a6e56e5ea\", \"modules\": [\"notes\"], \"added\": [], \"removed\": [], \"changed\": [\"notes\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "updated",
+    "lockfile": "primordial.lock",
+    "lock_hash": "ffc24ef3887dcef15e8438ddaf11d010d95b727d7d0b6334f851c4ae01d1ef0c",
+    "closure_hash": "c973ca573793f6f2978ae107dc58d78009fe12dfd27f546414b4d85a6e56e5ea",
+    "modules": [
+     "notes"
+    ],
+    "added": [],
+    "removed": [],
+    "changed": [
+     "notes"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "status": "updated",
+   "seconds": 0.045
+  },
+  "note": "status name is the validator's guess; any success status counts if the next run passes"
+ },
+ {
+  "section": "F1",
+  "name": "readme_run_after_update",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "out/notes.sqlite",
+    "--run-id",
+    "notes-3",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--lock",
+    "primordial.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"notes-3\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "notes-3",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.046
+  }
+ },
+ {
+  "section": "F1",
+  "name": "spec_row_host_required_before",
+  "expected": "E_HOST_REQUIRED",
+  "observed": "E_HOST_REQUIRED",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"a\",\"body\":\"b\"}",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_REQUIRED\", \"message\": \"remember requires a granted host runtime\", \"severity\": \"error\", \"line\": 12, \"column\": 34, \"module\": \"notes\", \"source\": \"notes.prm\", \"span\": {\"start\": {\"line\": 12, \"column\": 34, \"offset\": 338}, \"end\": {\"line\": 12, \"column\": 42, \"offset\": 346}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_HOST_REQUIRED",
+     "message": "remember requires a granted host runtime",
+     "severity": "error",
+     "line": 12,
+     "column": 34,
+     "module": "notes",
+     "source": "notes.prm",
+     "span": {
+      "start": {
+       "line": 12,
+       "column": 34,
+       "offset": 338
+      },
+      "end": {
+       "line": 12,
+       "column": 42,
+       "offset": 346
+      }
+     }
+    }
+   },
+   "code": "E_HOST_REQUIRED",
+   "message": "remember requires a granted host runtime",
+   "status": "error",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "F1",
+  "name": "spec_row_host_required_repaired",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"a\",\"body\":\"b\"}",
+    "--store",
+    "out/row.sqlite",
+    "--run-id",
+    "row-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--lock",
+    "primordial.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"row-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "row-1",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.044
+  }
+ },
+ {
+  "section": "F1",
+  "name": "spec_has_lock_required_row",
+  "expected": "row present",
+  "observed": "present",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "public_docs_name_E_LOCK_REQUIRED",
+  "expected": "README, SPEC-v1, apps/README",
+  "observed": [
+   "README",
+   "SPEC-v1",
+   "apps/README"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "apps_readme_command_count",
+  "expected": "8 primordial commands (2 lock, 1 indexer, 3 inventory, 2 worker)",
+  "observed": 8,
+  "verdict": "PASS",
+  "commands": [
+   "python3 -m primordial lock language/apps/inventory.prm --output language/out/simplicity_reval_r1/inventory.lock",
+   "python3 -m primordial lock language/apps/worker.prm --output language/out/simplicity_reval_r1/worker.lock",
+   "python3 -m primordial run language/apps/indexer.prm    --input-file language/apps/fixtures/index.json --json",
+   "python3 -m primordial run language/apps/inventory.prm    --input-file language/apps/fixtures/inventory-add.json    --store language/out/simplicity_reval_r1/inventory.sqlite --run-id add-1    --capabilities language/apps/fixtures/capabilities.json    --lock language/out/simplicity_reval_r1/inventory.lock --json",
+   "python3 -m primordial run language/apps/inventory.prm    --input-file language/apps/fixtures/inventory-reserve.json    --store language/out/simplicity_reval_r1/inventory.sqlite --run-id reserve-1    --capabilities language/apps/fixtures/capabilities.json    --lock language/out/simplicity_reval_r1/inventory.lock --json",
+   "python3 -m primordial run language/apps/inventory.prm    --input-file language/apps/fixtures/inventory-read.json    --store language/out/simplicity_reval_r1/inventory.sqlite --run-id read-1    --capabilities language/apps/fixtures/capabilities.json    --lock language/out/simplicity_reval_r1/inventory.lock --json",
+   "python3 -m primordial run language/apps/worker.prm --entry enqueue    --input-file language/apps/fixtures/enqueue.json    --store language/out/simplicity_reval_r1/worker.sqlite --run-id enqueue-1    --capabilities language/apps/fixtures/capabilities.json    --lock language/out/simplicity_reval_r1/worker.lock --json",
+   "python3 -m primordial run language/apps/worker.prm    --input-file language/apps/fixtures/worker.json    --store language/out/simplicity_reval_r1/worker.sqlite --run-id worker-1    --capabilities language/apps/fixtures/capabilities.json    --lock language/out/simplicity_reval_r1/worker.lock --json"
+  ]
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory.prm",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "language/apps/inventory.prm",
+    "--output",
+    "language/out/simplicity_reval_r1/inventory.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\n  \"status\": \"created\",\n  \"lockfile\": \"language/out/simplicity_reval_r1/inventory.lock\",\n  \"lock_hash\": \"5a9b7de3fa8625681ff19df5b299f022c95d95bf2c78ded14b6247bdfd314939\",\n  \"closure_hash\": \"cd7de5532921c04e3431d33cfff7c1243b99d1883dc80dc31d3221457e6287af\",\n  \"modules\": [\n    \"apputil\",\n    \"inventory\"\n  ],\n  \"added\": [\n    \"apputil\",\n    \"inventory\"\n  ],\n  \"removed\": [],\n  \"changed\": []\n}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "language/out/simplicity_reval_r1/inventory.lock",
+    "lock_hash": "5a9b7de3fa8625681ff19df5b299f022c95d95bf2c78ded14b6247bdfd314939",
+    "closure_hash": "cd7de5532921c04e3431d33cfff7c1243b99d1883dc80dc31d3221457e6287af",
+    "modules": [
+     "apputil",
+     "inventory"
+    ],
+    "added": [
+     "apputil",
+     "inventory"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.048
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_worker.prm",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "language/apps/worker.prm",
+    "--output",
+    "language/out/simplicity_reval_r1/worker.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\n  \"status\": \"created\",\n  \"lockfile\": \"language/out/simplicity_reval_r1/worker.lock\",\n  \"lock_hash\": \"a0d3822f669ee4992f7927e689292bb3f4995a29f31b44b7a35b8772cffa6244\",\n  \"closure_hash\": \"7b64a3e673b39b6752280af2d474eb36d5d1bb81a5768793e72b168abf6d3a59\",\n  \"modules\": [\n    \"apputil\",\n    \"worker\"\n  ],\n  \"added\": [\n    \"apputil\",\n    \"worker\"\n  ],\n  \"removed\": [],\n  \"changed\": []\n}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "language/out/simplicity_reval_r1/worker.lock",
+    "lock_hash": "a0d3822f669ee4992f7927e689292bb3f4995a29f31b44b7a35b8772cffa6244",
+    "closure_hash": "7b64a3e673b39b6752280af2d474eb36d5d1bb81a5768793e72b168abf6d3a59",
+    "modules": [
+     "apputil",
+     "worker"
+    ],
+    "added": [
+     "apputil",
+     "worker"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.048
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_indexer_without_store",
+  "expected": "complete, no lock",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/indexer.prm",
+    "--input-file",
+    "language/apps/fixtures/index.json",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": {\"$type\": \"Outcome<indexer::Index>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"indexer::Index\", \"fields\": {\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-a\", \"text\": \"green \\ud83d\\udf02\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-c\", \"text\": \"green red\"}}], \"postings\": [{\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"green\", \"documents\": [\"doc-a\", \"doc-c\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"\\ud83d\\udf02\", \"documents\": [\"doc-a\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"red\", \"documents\": [\"doc-c\"]}}], \"queries\": [{\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"green\", \"documents\": [\"doc-a\", \"doc-c\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"blue\", \"documents\": []}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"\\ud83d\\udf02\", \"documents\": [\"doc-a\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"red\", \"documents\": [\"doc-c\"]}}]}}]}, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"eaa8ca5b8f7ecf05c291ff89a8dd1509eba9af38ba71a205aca9f0bdcdd54cc6\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": {
+     "$type": "Outcome<indexer::Index>",
+     "tag": "Ok",
+     "values": [
+      {
+       "$type": "indexer::Index",
+       "fields": {
+        "documents": [
+         {
+          "$type": "indexer::Document",
+          "fields": {
+           "id": "doc-a",
+           "text": "green \ud83d\udf02"
+          }
+         },
+         {
+          "$type": "indexer::Document",
+          "fields": {
+           "id": "doc-c",
+           "text": "green red"
+          }
+         }
+        ],
+        "postings": [
+         {
+          "$type": "indexer::Posting",
+          "fields": {
+           "term": "green",
+           "documents": [
+            "doc-a",
+            "doc-c"
+           ]
+          }
+         },
+         {
+          "$type": "indexer::Posting",
+          "fields": {
+           "term": "\ud83d\udf02",
+           "documents": [
+            "doc-a"
+           ]
+          }
+         },
+         {
+          "$type": "indexer::Posting",
+          "fields": {
+           "term": "red",
+           "documents": [
+            "doc-c"
+           ]
+          }
+         }
+        ],
+        "queries": [
+         {
+          "$type": "indexer::QueryResult",
+          "fields": {
+           "term": "green",
+           "documents": [
+            "doc-a",
+            "doc-c"
+           ]
+          }
+         },
+         {
+          "$type": "indexer::QueryResult",
+          "fields": {
+           "term": "blue",
+           "documents": []
+          }
+         },
+         {
+          "$type": "indexer::QueryResult",
+          "fields": {
+           "term": "\ud83d\udf02",
+           "documents": [
+            "doc-a"
+           ]
+          }
+         },
+         {
+          "$type": "indexer::QueryResult",
+          "fields": {
+           "term": "red",
+           "documents": [
+            "doc-c"
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "semantics": "primordial-general-1",
+    "closure_hash": "eaa8ca5b8f7ecf05c291ff89a8dd1509eba9af38ba71a205aca9f0bdcdd54cc6"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.055
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory_add_1",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/inventory.prm",
+    "--input-file",
+    "language/apps/fixtures/inventory-add.json",
+    "--store",
+    "language/out/simplicity_reval_r1/inventory.sqlite",
+    "--run-id",
+    "add-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--lock",
+    "language/out/simplicity_reval_r1/inventory.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"add-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "add-1",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.05
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory_add_2",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/inventory.prm",
+    "--input-file",
+    "language/apps/fixtures/inventory-add.json",
+    "--store",
+    "language/out/simplicity_reval_r1/inventory.sqlite",
+    "--run-id",
+    "add-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--lock",
+    "language/out/simplicity_reval_r1/inventory.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"add-1\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 12, \"version\": 1, \"operation\": \"add\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "add-1",
+    "result": {
+     "$type": "Outcome<inventory::Snapshot>",
+     "tag": "Ok",
+     "values": [
+      {
+       "$type": "inventory::Snapshot",
+       "fields": {
+        "key": "warehouse",
+        "stock": 12,
+        "version": 1,
+        "operation": "add"
+       }
+      }
+     ]
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.048
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory_add_snapshot",
+  "expected": "stock 12, version 1, add",
+  "observed": "{\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 12, \"version\": 1, \"operation\": \"add\"}}]}",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory_reserve_1",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/inventory.prm",
+    "--input-file",
+    "language/apps/fixtures/inventory-reserve.json",
+    "--store",
+    "language/out/simplicity_reval_r1/inventory.sqlite",
+    "--run-id",
+    "reserve-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--lock",
+    "language/out/simplicity_reval_r1/inventory.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"reserve-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "reserve-1",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.05
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory_reserve_2",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/inventory.prm",
+    "--input-file",
+    "language/apps/fixtures/inventory-reserve.json",
+    "--store",
+    "language/out/simplicity_reval_r1/inventory.sqlite",
+    "--run-id",
+    "reserve-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--lock",
+    "language/out/simplicity_reval_r1/inventory.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"reserve-1\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 7, \"version\": 2, \"operation\": \"reserve\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "reserve-1",
+    "result": {
+     "$type": "Outcome<inventory::Snapshot>",
+     "tag": "Ok",
+     "values": [
+      {
+       "$type": "inventory::Snapshot",
+       "fields": {
+        "key": "warehouse",
+        "stock": 7,
+        "version": 2,
+        "operation": "reserve"
+       }
+      }
+     ]
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.048
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory_reserve_snapshot",
+  "expected": "stock 7, version 2",
+  "observed": "{\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 7, \"version\": 2, \"operation\": \"reserve\"}}]}",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory_read",
+  "expected": "complete or paused",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/inventory.prm",
+    "--input-file",
+    "language/apps/fixtures/inventory-read.json",
+    "--store",
+    "language/out/simplicity_reval_r1/inventory.sqlite",
+    "--run-id",
+    "read-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--lock",
+    "language/out/simplicity_reval_r1/inventory.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"read-1\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 7, \"version\": 2, \"operation\": \"read\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "read-1",
+    "result": {
+     "$type": "Outcome<inventory::Snapshot>",
+     "tag": "Ok",
+     "values": [
+      {
+       "$type": "inventory::Snapshot",
+       "fields": {
+        "key": "warehouse",
+        "stock": 7,
+        "version": 2,
+        "operation": "read"
+       }
+      }
+     ]
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.049
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_worker_enqueue",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/worker.prm",
+    "--entry",
+    "enqueue",
+    "--input-file",
+    "language/apps/fixtures/enqueue.json",
+    "--store",
+    "language/out/simplicity_reval_r1/worker.sqlite",
+    "--run-id",
+    "enqueue-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--lock",
+    "language/out/simplicity_reval_r1/worker.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"enqueue-1\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "enqueue-1",
+    "result": {
+     "$type": "Outcome<I64>",
+     "tag": "Ok",
+     "values": [
+      0
+     ]
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.05
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_worker_enqueue_sequence_0",
+  "expected": "0",
+  "observed": "{\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "apps_worker_1",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/worker.prm",
+    "--input-file",
+    "language/apps/fixtures/worker.json",
+    "--store",
+    "language/out/simplicity_reval_r1/worker.sqlite",
+    "--run-id",
+    "worker-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--lock",
+    "language/out/simplicity_reval_r1/worker.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"worker-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "worker-1",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.049
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_worker_2",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/worker.prm",
+    "--input-file",
+    "language/apps/fixtures/worker.json",
+    "--store",
+    "language/out/simplicity_reval_r1/worker.sqlite",
+    "--run-id",
+    "worker-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--lock",
+    "language/out/simplicity_reval_r1/worker.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"worker-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "worker-1",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.05
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_worker_3",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/worker.prm",
+    "--input-file",
+    "language/apps/fixtures/worker.json",
+    "--store",
+    "language/out/simplicity_reval_r1/worker.sqlite",
+    "--run-id",
+    "worker-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--lock",
+    "language/out/simplicity_reval_r1/worker.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"worker-1\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"sum-1\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"22949fa70bbf979501f4c7c9afb5a2d973e60697887e54675d04be5689a2ff69\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "worker-1",
+    "result": {
+     "$type": "Outcome<worker::WorkReceipt>",
+     "tag": "Ok",
+     "values": [
+      {
+       "$type": "worker::WorkReceipt",
+       "fields": {
+        "job": "sum-1",
+        "status": "complete",
+        "source": {
+         "$opaque": "Artifact<Text>",
+         "id": "sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54"
+        },
+        "output": {
+         "$opaque": "Artifact<Text>",
+         "id": "sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397"
+        },
+        "publication": {
+         "$opaque": "Receipt",
+         "id": "22949fa70bbf979501f4c7c9afb5a2d973e60697887e54675d04be5689a2ff69"
+        }
+       }
+      }
+     ]
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.048
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_worker_receipt",
+  "expected": "WorkReceipt",
+  "observed": "{\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"sum-1\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha25",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory_without_lock",
+  "expected": "E_LOCK_REQUIRED",
+  "observed": "E_LOCK_REQUIRED",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/apps/inventory.prm",
+    "--input-file",
+    "language/apps/fixtures/inventory-add.json",
+    "--store",
+    "language/out/simplicity_reval_r1/nolock.sqlite",
+    "--run-id",
+    "add-1",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_REQUIRED\", \"message\": \"A new durable run identity requires --lock with a verified lockfile; run add-1 does not exist in this store and nothing was created\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"language/apps/inventory.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_REQUIRED",
+     "message": "A new durable run identity requires --lock with a verified lockfile; run add-1 does not exist in this store and nothing was created",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "language/apps/inventory.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_REQUIRED",
+   "message": "A new durable run identity requires --lock with a verified lockfile; run add-1 does not exist in this store and nothing was created",
+   "status": "error",
+   "seconds": 0.045
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_inventory_without_lock_no_store",
+  "expected": "no nolock.sqlite",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F1",
+  "name": "apps_default_lock_first",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "inventory.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"5a9b7de3fa8625681ff19df5b299f022c95d95bf2c78ded14b6247bdfd314939\", \"closure_hash\": \"cd7de5532921c04e3431d33cfff7c1243b99d1883dc80dc31d3221457e6287af\", \"modules\": [\"apputil\", \"inventory\"], \"added\": [\"apputil\", \"inventory\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "primordial.lock",
+    "lock_hash": "5a9b7de3fa8625681ff19df5b299f022c95d95bf2c78ded14b6247bdfd314939",
+    "closure_hash": "cd7de5532921c04e3431d33cfff7c1243b99d1883dc80dc31d3221457e6287af",
+    "modules": [
+     "apputil",
+     "inventory"
+    ],
+    "added": [
+     "apputil",
+     "inventory"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.046
+  }
+ },
+ {
+  "section": "F1",
+  "name": "apps_default_lock_second_collides",
+  "expected": "E_LOCK_EXISTS",
+  "observed": "E_LOCK_EXISTS",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "worker.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_EXISTS\", \"message\": \"Lockfile exists and differs; pass --update to replace it\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"worker.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_EXISTS",
+     "message": "Lockfile exists and differs; pass --update to replace it",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "worker.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_EXISTS",
+   "message": "Lockfile exists and differs; pass --update to replace it",
+   "status": "error",
+   "seconds": 0.045
+  }
+ },
+ {
+  "section": "F2",
+  "name": "spec_example_checks",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f2/example.prm",
+    "--root",
+    "/private/tmp/simplicity_r1/reval_r1/f/f2",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"example\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"bc277919a29fea1b369c6a993cddbdbd9ccd5dfa8216e179cbf209ec45268910\", \"functions\": [\"example::hits\", \"example::identity\", \"example::main\"], \"modules\": [\"example\", \"utilities\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "example",
+    "semantics": "primordial-general-1",
+    "closure_hash": "bc277919a29fea1b369c6a993cddbdbd9ccd5dfa8216e179cbf209ec45268910",
+    "functions": [
+     "example::hits",
+     "example::identity",
+     "example::main"
+    ],
+    "modules": [
+     "example",
+     "utilities"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "F2",
+  "name": "spec_example_fmt_check",
+  "expected": "changed false",
+  "observed": false,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r1/f/f2/example.prm",
+    "--root",
+    "/private/tmp/simplicity_r1/reval_r1/f/f2",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module example;\\nimport utilities;\\n\\nrecord Entry { title: Text, hits: I64 }\\n\\nunion Result<T> { Found(T), Absent(Text) }\\n\\nfn identity<T>(value: T) -> T {\\n  return value;\\n}\\n\\nfn hits(entry: Entry) -> I64 {\\n  return entry.hits;\\n}\\n\\ntask main(input: List<I64>) -> I64 effects [] {\\n  let first: I64 = input[0];\\n  return identity<I64>(first);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module example;\nimport utilities;\n\nrecord Entry { title: Text, hits: I64 }\n\nunion Result<T> { Found(T), Absent(Text) }\n\nfn identity<T>(value: T) -> T {\n  return value;\n}\n\nfn hits(entry: Entry) -> I64 {\n  return entry.hits;\n}\n\ntask main(input: List<I64>) -> I64 effects [] {\n  let first: I64 = input[0];\n  return identity<I64>(first);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F2",
+  "name": "spec_example_uses_Absent",
+  "expected": "Absent(Text), no Missing",
+  "observed": "Absent",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F2",
+  "name": "spec_Missing_still_reserved",
+  "expected": "E_DUPLICATE",
+  "observed": "E_DUPLICATE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f2/missing.prm",
+    "--root",
+    "/private/tmp/simplicity_r1/reval_r1/f/f2",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_DUPLICATE\", \"message\": \"Binding/declaration shadows builtin Missing\", \"severity\": \"error\", \"line\": 6, \"column\": 1, \"module\": \"missing\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f2/missing.prm\", \"span\": {\"start\": {\"line\": 6, \"column\": 1, \"offset\": 76}, \"end\": {\"line\": 6, \"column\": 6, \"offset\": 81}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_DUPLICATE",
+     "message": "Binding/declaration shadows builtin Missing",
+     "severity": "error",
+     "line": 6,
+     "column": 1,
+     "module": "missing",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f2/missing.prm",
+     "span": {
+      "start": {
+       "line": 6,
+       "column": 1,
+       "offset": 76
+      },
+      "end": {
+       "line": 6,
+       "column": 6,
+       "offset": 81
+      }
+     }
+    }
+   },
+   "code": "E_DUPLICATE",
+   "message": "Binding/declaration shadows builtin Missing",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F2",
+  "name": "spec_example_runs",
+  "expected": "7",
+  "observed": 7,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/reval_r1/f/f2/example.prm",
+    "--root",
+    "/private/tmp/simplicity_r1/reval_r1/f/f2",
+    "--inputs",
+    "{\"input\":[7,8]}",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 7, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"bc277919a29fea1b369c6a993cddbdbd9ccd5dfa8216e179cbf209ec45268910\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 7,
+    "semantics": "primordial-general-1",
+    "closure_hash": "bc277919a29fea1b369c6a993cddbdbd9ccd5dfa8216e179cbf209ec45268910"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F4",
+  "name": "compile_no_notices_accepted",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "notes.prm",
+    "--output",
+    "notes-native",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"notes-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"71ec4071e9b3454867625c54a1c6258f4ecae36d3a316d06d6ad7fb2b78131e4\", \"ir_sha256\": \"ff189ebb583a33e1a70b283d0a3870a1941ae68040371c6621a3887fda19fb7d\", \"generated_source_sha256\": \"7d0283a1ca9d1e178fb7cb3044120ceff563c98540af38bb3aae6b014d5ecd5b\", \"runtime_sources_sha256\": \"5625338b43ab2d5201207fad1b3a425ca88d2d80019bc174804afa03425c8cb9\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "notes-native",
+    "format": "primordial-ir-1",
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "semantics": "primordial-general-1",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "71ec4071e9b3454867625c54a1c6258f4ecae36d3a316d06d6ad7fb2b78131e4",
+    "ir_sha256": "ff189ebb583a33e1a70b283d0a3870a1941ae68040371c6621a3887fda19fb7d",
+    "generated_source_sha256": "7d0283a1ca9d1e178fb7cb3044120ceff563c98540af38bb3aae6b014d5ecd5b",
+    "runtime_sources_sha256": "5625338b43ab2d5201207fad1b3a425ca88d2d80019bc174804afa03425c8cb9",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 0.691
+  }
+ },
+ {
+  "section": "F4",
+  "name": "compile_no_notices_null",
+  "expected": "notices null",
+  "observed": null,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F4",
+  "name": "compile_no_notices_no_bundle",
+  "expected": "no notes-native.notices/",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F4",
+  "name": "compile_default_writes_bundle",
+  "expected": "notes-native-2.notices/ exists",
+  "observed": true,
+  "verdict": "PASS",
+  "seconds": 0.99
+ },
+ {
+  "section": "F3",
+  "name": "native_new_id_without_lock",
+  "expected": "E_LOCK_REQUIRED",
+  "observed": "E_LOCK_REQUIRED",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/n.sqlite",
+    "--run-id",
+    "native-1"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_REQUIRED\",\"column\":0,\"line\":0,\"message\":\"A new durable run identity requires --lock with a verified lockfile; run native-1 does not exist in this store and nothing was created\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_REQUIRED",
+     "column": 0,
+     "line": 0,
+     "message": "A new durable run identity requires --lock with a verified lockfile; run native-1 does not exist in this store and nothing was created",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_REQUIRED",
+   "message": "A new durable run identity requires --lock with a verified lockfile; run native-1 does not exist in this store and nothing was created",
+   "status": "error",
+   "seconds": 0.072
+  }
+ },
+ {
+  "section": "F3",
+  "name": "native_new_id_without_lock_no_file",
+  "expected": "native/ empty",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F3",
+  "name": "engines_agree_lock_required_message",
+  "expected": "same code and message",
+  "observed": {
+   "native": [
+    "E_LOCK_REQUIRED",
+    "A new durable run identity requires --lock with a verified lockfile; run native-1 does not exist in this store and nothing was created"
+   ],
+   "ref": [
+    "E_LOCK_REQUIRED",
+    "A new durable run identity requires --lock with a verified lockfile; run native-1 does not exist in this store and nothing was created"
+   ]
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "F3",
+  "name": "native_new_id_with_lock_paused",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/n.sqlite",
+    "--run-id",
+    "native-1",
+    "--lock",
+    "primordial.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"native-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "native-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.007
+  },
+  "exit": 0
+ },
+ {
+  "section": "F3",
+  "name": "native_resume_without_lock",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/n.sqlite",
+    "--run-id",
+    "native-1"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":{\"$opaque\":\"Receipt\",\"id\":\"3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336\"},\"run_id\":\"native-1\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+   "stderr": "",
+   "json": {
+    "result": {
+     "$opaque": "Receipt",
+     "id": "3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336"
+    },
+    "run_id": "native-1",
+    "semantics": "primordial-general-1",
+    "status": "complete"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.006
+  }
+ },
+ {
+  "section": "F3",
+  "name": "reference_replays_native_store_without_lock",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/n.sqlite",
+    "--run-id",
+    "native-1",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"native-1\", \"result\": {\"$opaque\": \"Receipt\", \"id\": \"3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336\"}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "native-1",
+    "result": {
+     "$opaque": "Receipt",
+     "id": "3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336"
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "F3",
+  "name": "cross_engine_same_result",
+  "expected": "same Receipt",
+  "observed": {
+   "native": {
+    "$opaque": "Receipt",
+    "id": "3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336"
+   },
+   "ref": {
+    "$opaque": "Receipt",
+    "id": "3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336"
+   }
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "F3",
+  "name": "native_second_id_without_lock",
+  "expected": "E_LOCK_REQUIRED",
+  "observed": "E_LOCK_REQUIRED",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/n.sqlite",
+    "--run-id",
+    "native-2"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_REQUIRED\",\"column\":0,\"line\":0,\"message\":\"A new durable run identity requires --lock with a verified lockfile; run native-2 does not exist in this store and nothing was created\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_REQUIRED",
+     "column": 0,
+     "line": 0,
+     "message": "A new durable run identity requires --lock with a verified lockfile; run native-2 does not exist in this store and nothing was created",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_REQUIRED",
+   "message": "A new durable run identity requires --lock with a verified lockfile; run native-2 does not exist in this store and nothing was created",
+   "status": "error",
+   "seconds": 0.005
+  }
+ },
+ {
+  "section": "F3",
+  "name": "reference_mints_ref-1",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/n.sqlite",
+    "--run-id",
+    "ref-1",
+    "--lock",
+    "primordial.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"ref-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "ref-1",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "F3",
+  "name": "native_resumes_reference_identity",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/n.sqlite",
+    "--run-id",
+    "ref-1"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":{\"$opaque\":\"Receipt\",\"id\":\"fcbfb9eb46e1a247379c387b1327b178d5385737fd956a996daa5db3f1f43d86\"},\"run_id\":\"ref-1\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+   "stderr": "",
+   "json": {
+    "result": {
+     "$opaque": "Receipt",
+     "id": "fcbfb9eb46e1a247379c387b1327b178d5385737fd956a996daa5db3f1f43d86"
+    },
+    "run_id": "ref-1",
+    "semantics": "primordial-general-1",
+    "status": "complete"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.006
+  }
+ },
+ {
+  "section": "F3",
+  "name": "native_bad_run_id_before_policy",
+  "expected": "E_RUN_ID",
+  "observed": "E_RUN_ID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/x.sqlite",
+    "--run-id",
+    "bad id"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_RUN_ID\",\"column\":0,\"line\":0,\"message\":\"Invalid run identity\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_RUN_ID",
+     "column": 0,
+     "line": 0,
+     "message": "Invalid run identity",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_RUN_ID",
+   "message": "Invalid run identity",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "native_fuel_0_before_policy",
+  "expected": "E_BUDGET",
+  "observed": "E_BUDGET",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/x.sqlite",
+    "--run-id",
+    "x-1",
+    "--fuel",
+    "0"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_BUDGET\",\"column\":0,\"line\":0,\"message\":\"Positive fuel and depth1..256 required\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_BUDGET",
+     "column": 0,
+     "line": 0,
+     "message": "Positive fuel and depth1..256 required",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_BUDGET",
+   "message": "Positive fuel and depth1..256 required",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "native_arg_errors_no_file",
+  "expected": "no native/x.sqlite",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F3",
+  "name": "tamper_other_closure_rehashed_native",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-other_closure_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_other_closure_rehashed.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_MISMATCH\",\"column\":0,\"line\":0,\"message\":\"Closure hash differs from lock\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_MISMATCH",
+     "column": 0,
+     "line": 0,
+     "message": "Closure hash differs from lock",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Closure hash differs from lock",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_other_closure_rehashed_reference",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-other_closure_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_other_closure_rehashed.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Closure hash differs from lock\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Closure hash differs from lock",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Closure hash differs from lock",
+   "status": "error",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_other_closure_rehashed_agree",
+  "expected": "same code (and message)",
+  "observed": {
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Closure hash differs from lock"
+   ],
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Closure hash differs from lock"
+   ]
+  },
+  "verdict": "PASS",
+  "same_message": true
+ },
+ {
+  "section": "F3",
+  "name": "tamper_module_hash_edited_not_rehashed_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-module_hash_edited_not_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_module_hash_edited_not_rehashed.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile hash does not match its content\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile hash does not match its content",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile hash does not match its content",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_module_hash_edited_not_rehashed_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-module_hash_edited_not_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_module_hash_edited_not_rehashed.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Lockfile hash does not match its content\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Lockfile hash does not match its content",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile hash does not match its content",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_module_hash_edited_not_rehashed_agree",
+  "expected": "same code (and message)",
+  "observed": {
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ]
+  },
+  "verdict": "PASS",
+  "same_message": true
+ },
+ {
+  "section": "F3",
+  "name": "tamper_wrong_schema_native",
+  "expected": "E_LOCK_SCHEMA",
+  "observed": "E_LOCK_SCHEMA",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-wrong_schema",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_wrong_schema.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_SCHEMA\",\"column\":0,\"line\":0,\"message\":\"Unsupported lockfile schema\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_SCHEMA",
+     "column": 0,
+     "line": 0,
+     "message": "Unsupported lockfile schema",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_SCHEMA",
+   "message": "Unsupported lockfile schema",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_wrong_schema_reference",
+  "expected": "E_LOCK_SCHEMA",
+  "observed": "E_LOCK_SCHEMA",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-wrong_schema",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_wrong_schema.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_SCHEMA\", \"message\": \"Unsupported lockfile schema\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_SCHEMA",
+     "message": "Unsupported lockfile schema",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_SCHEMA",
+   "message": "Unsupported lockfile schema",
+   "status": "error",
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_wrong_schema_agree",
+  "expected": "same code (and message)",
+  "observed": {
+   "native": [
+    "E_LOCK_SCHEMA",
+    "Unsupported lockfile schema"
+   ],
+   "ref": [
+    "E_LOCK_SCHEMA",
+    "Unsupported lockfile schema"
+   ]
+  },
+  "verdict": "PASS",
+  "same_message": true
+ },
+ {
+  "section": "F3",
+  "name": "tamper_extra_field_rehashed_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-extra_field_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_extra_field_rehashed.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile has unexpected or missing fields\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile has unexpected or missing fields",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile has unexpected or missing fields",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_extra_field_rehashed_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-extra_field_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_extra_field_rehashed.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Lockfile has unexpected or missing fields\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Lockfile has unexpected or missing fields",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile has unexpected or missing fields",
+   "status": "error",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_extra_field_rehashed_agree",
+  "expected": "same code (and message)",
+  "observed": {
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile has unexpected or missing fields"
+   ],
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile has unexpected or missing fields"
+   ]
+  },
+  "verdict": "PASS",
+  "same_message": true
+ },
+ {
+  "section": "F3",
+  "name": "tamper_wrong_entry_rehashed_native",
+  "expected": "E_LOCK_COLLISION|E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-wrong_entry_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_wrong_entry_rehashed.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_MISMATCH\",\"column\":0,\"line\":0,\"message\":\"Closure hash differs from lock\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_MISMATCH",
+     "column": 0,
+     "line": 0,
+     "message": "Closure hash differs from lock",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Closure hash differs from lock",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_wrong_entry_rehashed_reference",
+  "expected": "E_LOCK_COLLISION|E_LOCK_MISMATCH",
+  "observed": "E_LOCK_COLLISION",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-wrong_entry_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_wrong_entry_rehashed.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_COLLISION\", \"message\": \"Locked modules notes and other resolve to one file\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_COLLISION",
+     "message": "Locked modules notes and other resolve to one file",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_COLLISION",
+   "message": "Locked modules notes and other resolve to one file",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_wrong_entry_rehashed_agree",
+  "expected": "both refuse; codes may differ (path collision is a source-level check the binary cannot make)",
+  "observed": {
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Closure hash differs from lock"
+   ],
+   "ref": [
+    "E_LOCK_COLLISION",
+    "Locked modules notes and other resolve to one file"
+   ]
+  },
+  "verdict": "INFO"
+ },
+ {
+  "section": "F3",
+  "name": "tamper_empty_modules_rehashed_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-empty_modules_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_empty_modules_rehashed.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile lists no modules\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile lists no modules",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile lists no modules",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_empty_modules_rehashed_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-empty_modules_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_empty_modules_rehashed.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Lockfile lists no modules\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Lockfile lists no modules",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile lists no modules",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_empty_modules_rehashed_agree",
+  "expected": "same code (and message)",
+  "observed": {
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile lists no modules"
+   ],
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile lists no modules"
+   ]
+  },
+  "verdict": "PASS",
+  "same_message": true
+ },
+ {
+  "section": "F3",
+  "name": "tamper_bytes_as_string_rehashed_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-bytes_as_string_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_bytes_as_string_rehashed.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Malformed lock entry for notes\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Malformed lock entry for notes",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_bytes_as_string_rehashed_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-bytes_as_string_rehashed",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_bytes_as_string_rehashed.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_bytes_as_string_rehashed_agree",
+  "expected": "same code (and message)",
+  "observed": {
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "same_message": true
+ },
+ {
+  "section": "F3",
+  "name": "tamper_not_an_object_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-not_an_object",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_not_an_object.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile must be a JSON object\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile must be a JSON object",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile must be a JSON object",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_not_an_object_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-not_an_object",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/tamper_not_an_object.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Lockfile must be a JSON object\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Lockfile must be a JSON object",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile must be a JSON object",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F3",
+  "name": "tamper_not_an_object_agree",
+  "expected": "same code (and message)",
+  "observed": {
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile must be a JSON object"
+   ],
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile must be a JSON object"
+   ]
+  },
+  "verdict": "PASS",
+  "same_message": true
+ },
+ {
+  "section": "F3",
+  "name": "tamper_no_store_created",
+  "expected": "no native/t.sqlite",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F3",
+  "name": "absent_lock_native",
+  "expected": "E_LOCK_MISSING",
+  "observed": "E_LOCK_MISSING",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-absent",
+    "--lock",
+    "nope.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_MISSING\",\"column\":0,\"line\":0,\"message\":\"Lockfile cannot be read: No such file or directory (os error 2)\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_MISSING",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile cannot be read: No such file or directory (os error 2)",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_MISSING",
+   "message": "Lockfile cannot be read: No such file or directory (os error 2)",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "absent_lock_reference",
+  "expected": "E_LOCK_MISSING",
+  "observed": "E_LOCK_MISSING",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-absent",
+    "--lock",
+    "nope.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISSING\", \"message\": \"Lockfile cannot be read: [Errno 2] No such file or directory: 'nope.lock'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISSING",
+     "message": "Lockfile cannot be read: [Errno 2] No such file or directory: 'nope.lock'",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISSING",
+   "message": "Lockfile cannot be read: [Errno 2] No such file or directory: 'nope.lock'",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F3",
+  "name": "empty_lock_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-e",
+    "--lock",
+    "empty.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile is not valid JSON\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile is not valid JSON",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile is not valid JSON",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "empty_lock_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-e",
+    "--lock",
+    "empty.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Lockfile is not valid JSON\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Lockfile is not valid JSON",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile is not valid JSON",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F3",
+  "name": "dir_lock_native",
+  "expected": "E_LOCK_INVALID|E_LOCK_MISSING",
+  "observed": "E_LOCK_MISSING",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-d",
+    "--lock",
+    "dir.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_MISSING\",\"column\":0,\"line\":0,\"message\":\"Lockfile cannot be read: Is a directory (os error 21)\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_MISSING",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile cannot be read: Is a directory (os error 21)",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_MISSING",
+   "message": "Lockfile cannot be read: Is a directory (os error 21)",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "dir_lock_reference",
+  "expected": "E_LOCK_INVALID|E_LOCK_MISSING",
+  "observed": "E_LOCK_MISSING",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/t.sqlite",
+    "--run-id",
+    "t-d",
+    "--lock",
+    "dir.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISSING\", \"message\": \"Lockfile cannot be read: [Errno 21] Is a directory: 'dir.lock'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISSING",
+     "message": "Lockfile cannot be read: [Errno 21] Is a directory: 'dir.lock'",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISSING",
+   "message": "Lockfile cannot be read: [Errno 21] Is a directory: 'dir.lock'",
+   "status": "error",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "F3",
+  "name": "dir_lock_agree",
+  "expected": "same code",
+  "observed": [
+   "E_LOCK_MISSING",
+   "E_LOCK_MISSING"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F3",
+  "name": "symlink_lock_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/s.sqlite",
+    "--run-id",
+    "s-1",
+    "--lock",
+    "link.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"s-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "s-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.007
+  }
+ },
+ {
+  "section": "F3",
+  "name": "symlink_lock_reference",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "native/s2.sqlite",
+    "--run-id",
+    "s-1",
+    "--lock",
+    "link.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"s-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "s-1",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "F3",
+  "name": "big_lock_both",
+  "expected": "E_LOCK_INVALID \"Lockfile exceeds 4 MiB\" on both",
+  "observed": {
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile exceeds 4 MiB"
+   ],
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile exceeds 4 MiB"
+   ]
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "F3",
+  "name": "native_runtime_inspect_lock",
+  "expected": "E_ARGUMENT",
+  "observed": "E_ARGUMENT",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "runtime-inspect",
+    "--store",
+    "native/n.sqlite",
+    "--run-id",
+    "native-1",
+    "--lock",
+    "primordial.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_ARGUMENT\",\"column\":0,\"line\":0,\"message\":\"Unknown or incomplete option --lock\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_ARGUMENT",
+     "column": 0,
+     "line": 0,
+     "message": "Unknown or incomplete option --lock",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_ARGUMENT",
+   "message": "Unknown or incomplete option --lock",
+   "status": "error",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F3",
+  "name": "reference_runtime_inspect_lock",
+  "expected": "argparse exit 2",
+  "observed": "exit=2",
+  "verdict": "PASS",
+  "stderr": "usage: __main__.py [-h] [--version]\n                   {check,run,inspect,compile,verify,lock,runtime-inspect,reconcile,fmt,lsp,contract,notices,package,package-compare,store-info,migrate,trace}\n                   ...\n__main__.py: error: unrecognized arguments: --lock primordial.lock\n"
+ },
+ {
+  "section": "F3",
+  "name": "native_runtime_inspect_ok",
+  "expected": "complete|json",
+  "observed": "json",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "runtime-inspect",
+    "--store",
+    "native/n.sqlite",
+    "--run-id",
+    "native-1"
+   ],
+   "exit": 0,
+   "stdout": "{\"children\":[],\"events\":[{\"address\":\"entry:notes::persist/notes:338:0\",\"input_hash\":\"51b0c555aaec5d3889adba6c1a37a0ce66c35c15f8704c1a95f89ef95771169c\",\"op\":\"remember\",\"result\":\"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\\\"}\",\"run\":\"native-1\"},{\"address\":\"entry:notes::persist/notes:390:0\",\"input_hash\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"op\":\"checkpoint\",\"result\":\"null\",\"run\":\"native-1\"},{\"address\":\"entry:notes::persist/notes:413:0\",\"input_hash\":\"fa25f200e559562e66d31f70ea44393a3ef2532cc7c54c4c3b59d3ae4480021e\",\"op\":\"publish\",\"result\":\"{\\\"$opaque\\\":\\\"Receipt\\\",\\\"id\\\":\\\"3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336\\\"}\",\"run\":\"native-1\"}],\"intents\":[],\"outbox\":[{\"address\":\"entry:notes::persist/notes:413:0\",\"artifact\":\"sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\",\"run\":\"native-1\",\"text\":\"groceries: milk\"}],\"provider_receipts\":[],\"provider_uncertain\":[],\"reconciliations\":[],\"run\":{\"id\":\"native-1\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\\\",\\\"entry\\\":\\\"persist\\\",\\\"inputs\\\":{\\\"body\\\":\\\"milk\\\",\\\"title\\\":\\\"groceries\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\",\"result\":\"{\\\"$opaque\\\":\\\"Receipt\\\",\\\"id\\\":\\\"3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336\\\"}\"},\"uncertain\":[]}\n",
+   "stderr": "",
+   "json": {
+    "children": [],
+    "events": [
+     {
+      "address": "entry:notes::persist/notes:338:0",
+      "input_hash": "51b0c555aaec5d3889adba6c1a37a0ce66c35c15f8704c1a95f89ef95771169c",
+      "op": "remember",
+      "result": "{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\"}",
+      "run": "native-1"
+     },
+     {
+      "address": "entry:notes::persist/notes:390:0",
+      "input_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "op": "checkpoint",
+      "result": "null",
+      "run": "native-1"
+     },
+     {
+      "address": "entry:notes::persist/notes:413:0",
+      "input_hash": "fa25f200e559562e66d31f70ea44393a3ef2532cc7c54c4c3b59d3ae4480021e",
+      "op": "publish",
+      "result": "{\"$opaque\":\"Receipt\",\"id\":\"3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336\"}",
+      "run": "native-1"
+     }
+    ],
+    "intents": [],
+    "outbox": [
+     {
+      "address": "entry:notes::persist/notes:413:0",
+      "artifact": "sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad",
+      "run": "native-1",
+      "text": "groceries: milk"
+     }
+    ],
+    "provider_receipts": [],
+    "provider_uncertain": [],
+    "reconciliations": [],
+    "run": {
+     "id": "native-1",
+     "identity": "{\"adapter\":\"extractive-stub-v1\",\"closure_hash\":\"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\",\"entry\":\"persist\",\"inputs\":{\"body\":\"milk\",\"title\":\"groceries\"},\"semantics\":\"primordial-general-1\"}",
+     "result": "{\"$opaque\":\"Receipt\",\"id\":\"3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336\"}"
+    },
+    "uncertain": []
+   },
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.005
+  },
+  "note": "any JSON without diagnostic counts"
+ },
+ {
+  "section": "F3",
+  "name": "compile_with_tampered_lock",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "notes.prm",
+    "--output",
+    "never-built",
+    "--no-notices",
+    "--lock",
+    "tamper_other_closure_rehashed.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Closure hash differs from lock\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Closure hash differs from lock",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Closure hash differs from lock",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F3",
+  "name": "compile_with_tampered_lock_no_binary",
+  "expected": "never-built absent",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F5",
+  "name": "binary_option_names",
+  "expected": "all documented in README compile section",
+  "observed": {
+   "count": 23,
+   "undocumented": []
+  },
+  "verdict": "PASS",
+  "names": [
+   "--address",
+   "--allow",
+   "--attest",
+   "--capabilities",
+   "--child-grants",
+   "--depth-limit",
+   "--entry",
+   "--fault-config",
+   "--foreign-registry",
+   "--fuel",
+   "--input-file",
+   "--inputs",
+   "--json",
+   "--lock",
+   "--max-calls",
+   "--max-output-bytes",
+   "--provider",
+   "--provider-executable",
+   "--receipt",
+   "--run-id",
+   "--store",
+   "--timeout",
+   "--timing"
+  ]
+ },
+ {
+  "section": "F5",
+  "name": "reference_only_options_named",
+  "expected": "--root and --stop-after named as reference-only",
+  "observed": [
+   "--root",
+   "--stop-after"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F5",
+  "name": "binary_accepts_--child-grants",
+  "expected": "not E_ARGUMENT 'Unknown ... option'",
+  "observed": [
+   null,
+   null
+  ],
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--inputs",
+    "{\"title\":\"a\",\"body\":\"b\"}",
+    "--child-grants",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/nonexistent.json"
+   ],
+   "exit": 0,
+   "stdout": "{\"closure_hash\":\"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":\"a: b\"}\n",
+   "stderr": "",
+   "json": {
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "semantics": "primordial-general-1",
+    "status": "complete",
+    "value": "a: b"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F5",
+  "name": "binary_accepts_--fault-config",
+  "expected": "not E_ARGUMENT 'Unknown ... option'",
+  "observed": [
+   null,
+   null
+  ],
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--inputs",
+    "{\"title\":\"a\",\"body\":\"b\"}",
+    "--fault-config",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/nonexistent.json"
+   ],
+   "exit": 0,
+   "stdout": "{\"closure_hash\":\"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":\"a: b\"}\n",
+   "stderr": "",
+   "json": {
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "semantics": "primordial-general-1",
+    "status": "complete",
+    "value": "a: b"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F5",
+  "name": "binary_accepts_--provider-executable",
+  "expected": "not E_ARGUMENT 'Unknown ... option'",
+  "observed": [
+   null,
+   null
+  ],
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--inputs",
+    "{\"title\":\"a\",\"body\":\"b\"}",
+    "--provider-executable",
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/nonexistent.json"
+   ],
+   "exit": 0,
+   "stdout": "{\"closure_hash\":\"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":\"a: b\"}\n",
+   "stderr": "",
+   "json": {
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "semantics": "primordial-general-1",
+    "status": "complete",
+    "value": "a: b"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F5",
+  "name": "binary_accepts_--timing",
+  "expected": "not E_ARGUMENT 'Unknown ... option'",
+  "observed": [
+   null,
+   null
+  ],
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r1/f/f3/notes-native",
+    "--inputs",
+    "{\"title\":\"a\",\"body\":\"b\"}",
+    "--timing"
+   ],
+   "exit": 0,
+   "stdout": "{\"closure_hash\":\"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":\"a: b\"}\n",
+   "stderr": "{\"timing\":{\"kernel_cpu_seconds\":9.999999999999593e-6,\"kernel_wall_seconds\":9.583e-6,\"schema\":\"primordial-timing-1\",\"startup_cpu_seconds\":0.002573}}\n",
+   "json": {
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "semantics": "primordial-general-1",
+    "status": "complete",
+    "value": "a: b"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "F5",
+  "name": "binary_rejects_root",
+  "expected": "E_ARGUMENT \"Unknown or incomplete option --root\"",
+  "observed": [
+   "E_ARGUMENT",
+   "Unknown or incomplete option --root"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_primordial_reconcile",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_contract_approve",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_contract_check",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_contract_init-authority",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_contract_prove",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md",
+   "design/contracts.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_--address",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_--approval-name",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_--authority-dir",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_--epoch",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_--lean",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_--spec",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "doc_primordial_fmt",
+  "expected": "in a public document (README/SPEC-v1/apps/README)",
+  "observed": [
+   "README.md",
+   "SPEC-v1.md",
+   "design/editor.md"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "add_argument_without_help",
+  "expected": "only --version",
+  "observed": [
+   "~/Documents/primordial/language/primordial/__main__.py:37:    parser.add_argument('--version',action='version',version=VERSION)"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "F6",
+  "name": "top_help_describes_every_subcommand",
+  "expected": "17 described",
+  "observed": 17,
+  "verdict": "PASS",
+  "subcommands": [
+   "check",
+   "run",
+   "inspect",
+   "compile",
+   "verify",
+   "lock",
+   "runtime-inspect",
+   "reconcile",
+   "fmt",
+   "lsp",
+   "contract",
+   "notices",
+   "package",
+   "package-compare",
+   "store-info",
+   "migrate",
+   "trace"
+  ]
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_collections.prm",
+  "expected": "changed false",
+  "observed": false,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "language/examples/general/collections.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module collections;\\n\\nrecord Entry { title: Text, hits: I64 }\\n\\nunion Selection<T> { Selected(T), Empty(Text) }\\n\\nfn identity<T>(value: T) -> T {\\n  return value;\\n}\\n\\nfn total(values: List<I64>) -> I64 {\\n  return match values {\\n    [] => 0,\\n    [head, ..tail] => head + total(tail)\\n  };\\n}\\n\\ntask main(input: List<I64>) -> I64 effects [] {\\n  let chosen: Selection<I64> = Selected<I64>(total(input));\\n  return match chosen {\\n    Selected(value) => identity<I64>(value),\\n    Empty(reason) => 0\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module collections;\n\nrecord Entry { title: Text, hits: I64 }\n\nunion Selection<T> { Selected(T), Empty(Text) }\n\nfn identity<T>(value: T) -> T {\n  return value;\n}\n\nfn total(values: List<I64>) -> I64 {\n  return match values {\n    [] => 0,\n    [head, ..tail] => head + total(tail)\n  };\n}\n\ntask main(input: List<I64>) -> I64 effects [] {\n  let chosen: Selection<I64> = Selected<I64>(total(input));\n  return match chosen {\n    Selected(value) => identity<I64>(value),\n    Empty(reason) => 0\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "F7",
+  "name": "fmt_fixed_point_collections.prm",
+  "expected": "fmt output equals file",
+  "observed": "equal",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_apputil.prm",
+  "expected": "changed false",
+  "observed": false,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "language/apps/apputil.prm",
+    "--check",
+    "--json",
+    "--root",
+    "language/apps"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module apputil;\\n\\nfn nonempty_range(parts: List<Text>, low: I64, high: I64) -> List<Text> {\\n  return if low == high {\\n    return [];\\n  } else {\\n    return if high - low == 1 {\\n      return if parts[low] == \\\"\\\" {\\n        return [];\\n      } else {\\n        return [parts[low]];\\n      };\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return list_concat<Text>(nonempty_range(parts, low, middle), nonempty_range(parts, middle, high));\\n    };\\n  };\\n}\\n\\nfn words(text: Text) -> List<Text> {\\n  let a = text_join(text_split(text, \\\"\\\\n\\\"), \\\" \\\");\\n  let b = text_join(text_split(a, \\\"\\\\r\\\"), \\\" \\\");\\n  let c = text_join(text_split(b, \\\"\\\\t\\\"), \\\" \\\");\\n  let d = text_join(text_split(c, \\\"\\\\u000b\\\"), \\\" \\\");\\n  let e = text_join(text_split(d, \\\"\\\\u000c\\\"), \\\" \\\");\\n  let parts = text_split(e, \\\" \\\");\\n  return nonempty_range(parts, 0, list_len<Text>(parts));\\n}\\n\\nfn contains_range(items: List<Text>, item: Text, low: I64, high: I64) -> Bool {\\n  return if low == high {\\n    return false;\\n  } else {\\n    return if high - low == 1 {\\n      return items[low] == item;\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return contains_range(items, item, low, middle) || contains_range(items, item, middle, high);\\n    };\\n  };\\n}\\n\\nfn contains(items: List<Text>, item: Text) -> Bool {\\n  return contains_range(items, item, 0, list_len<Text>(items));\\n}\\n\\nfn unique_range(items: List<Text>, low: I64, high: I64) -> List<Text> {\\n  return if low == high {\\n    return [];\\n  } else {\\n    return if high - low == 1 {\\n      return if contains_range(items, items[low], 0, low) {\\n        return [];\\n      } else {\\n        return [items[low]];\\n      };\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return list_concat<Text>(unique_range(items, low, middle), unique_range(items, middle, high));\\n    };\\n  };\\n}\\n\\nfn checked_add(a: I64, b: I64) -> Outcome<I64> {\\n  return if b > 0 {\\n    return if a > 9223372036854775807 - b {\\n      return Err<I64>(\\\"integer overflow\\\");\\n    } else {\\n      return Ok<I64>(a + b);\\n    };\\n  } else {\\n    return if b < 0 {\\n      return if a < -9223372036854775808 - b {\\n        return Err<I64>(\\\"integer overflow\\\");\\n      } else {\\n        return Ok<I64>(a + b);\\n      };\\n    } else {\\n      return Ok<I64>(a);\\n    };\\n  };\\n}\\n\\nfn sum_range(parts: List<Text>, low: I64, high: I64, total: I64) -> Outcome<I64> {\\n  return if low == high {\\n    return Ok<I64>(total);\\n  } else {\\n    return if high - low == 1 {\\n      return match parse_i64(parts[low]) {\\n        Ok(value) => checked_add(total, value),\\n        Err(reason) => Err<I64>(reason)\\n      };\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return match sum_range(parts, low, middle, total) {\\n        Ok(left) => sum_range(parts, middle, high, left),\\n        Err(reason) => Err<I64>(reason)\\n      };\\n    };\\n  };\\n}\\n\\nfn sum_text(payload: Text) -> Outcome<I64> {\\n  return if payload == \\\"\\\" {\\n    return Ok<I64>(0);\\n  } else {\\n    let parts = text_split(payload, \\\",\\\");\\n    return sum_range(parts, 0, list_len<Text>(parts), 0);\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module apputil;\n\nfn nonempty_range(parts: List<Text>, low: I64, high: I64) -> List<Text> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      return if parts[low] == \"\" {\n        return [];\n      } else {\n        return [parts[low]];\n      };\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<Text>(nonempty_range(parts, low, middle), nonempty_range(parts, middle, high));\n    };\n  };\n}\n\nfn words(text: Text) -> List<Text> {\n  let a = text_join(text_split(text, \"\\n\"), \" \");\n  let b = text_join(text_split(a, \"\\r\"), \" \");\n  let c = text_join(text_split(b, \"\\t\"), \" \");\n  let d = text_join(text_split(c, \"\\u000b\"), \" \");\n  let e = text_join(text_split(d, \"\\u000c\"), \" \");\n  let parts = text_split(e, \" \");\n  return nonempty_range(parts, 0, list_len<Text>(parts));\n}\n\nfn contains_range(items: List<Text>, item: Text, low: I64, high: I64) -> Bool {\n  return if low == high {\n    return false;\n  } else {\n    return if high - low == 1 {\n      return items[low] == item;\n    } else {\n      let middle = low + (high - low) / 2;\n      return contains_range(items, item, low, middle) || contains_range(items, item, middle, high);\n    };\n  };\n}\n\nfn contains(items: List<Text>, item: Text) -> Bool {\n  return contains_range(items, item, 0, list_len<Text>(items));\n}\n\nfn unique_range(items: List<Text>, low: I64, high: I64) -> List<Text> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      return if contains_range(items, items[low], 0, low) {\n        return [];\n      } else {\n        return [items[low]];\n      };\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<Text>(unique_range(items, low, middle), unique_range(items, middle, high));\n    };\n  };\n}\n\nfn checked_add(a: I64, b: I64) -> Outcome<I64> {\n  return if b > 0 {\n    return if a > 9223372036854775807 - b {\n      return Err<I64>(\"integer overflow\");\n    } else {\n      return Ok<I64>(a + b);\n    };\n  } else {\n    return if b < 0 {\n      return if a < -9223372036854775808 - b {\n        return Err<I64>(\"integer overflow\");\n      } else {\n        return Ok<I64>(a + b);\n      };\n    } else {\n      return Ok<I64>(a);\n    };\n  };\n}\n\nfn sum_range(parts: List<Text>, low: I64, high: I64, total: I64) -> Outcome<I64> {\n  return if low == high {\n    return Ok<I64>(total);\n  } else {\n    return if high - low == 1 {\n      return match parse_i64(parts[low]) {\n        Ok(value) => checked_add(total, value),\n        Err(reason) => Err<I64>(reason)\n      };\n    } else {\n      let middle = low + (high - low) / 2;\n      return match sum_range(parts, low, middle, total) {\n        Ok(left) => sum_range(parts, middle, high, left),\n        Err(reason) => Err<I64>(reason)\n      };\n    };\n  };\n}\n\nfn sum_text(payload: Text) -> Outcome<I64> {\n  return if payload == \"\" {\n    return Ok<I64>(0);\n  } else {\n    let parts = text_split(payload, \",\");\n    return sum_range(parts, 0, list_len<Text>(parts), 0);\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.054
+  }
+ },
+ {
+  "section": "F7",
+  "name": "fmt_fixed_point_apputil.prm",
+  "expected": "fmt output equals file",
+  "observed": "equal",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_indexer.prm",
+  "expected": "changed false",
+  "observed": false,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "language/apps/indexer.prm",
+    "--check",
+    "--json",
+    "--root",
+    "language/apps"
+   ],
+   "exit": 0,
+   "stdout": "t<Document>>(reason)\\n      };\\n    };\\n  };\\n}\\n\\nfn tokenize(documents: List<Document>, low: I64, high: I64) -> List<IndexedDocument> {\\n  return if low == high {\\n    return [];\\n  } else {\\n    return if high - low == 1 {\\n      let parts = apputil::words(documents[low].text);\\n      return [IndexedDocument { id: documents[low].id, terms: apputil::unique_range(parts, 0, list_len<Text>(parts)) }];\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return list_concat<IndexedDocument>(tokenize(documents, low, middle), tokenize(documents, middle, high));\\n    };\\n  };\\n}\\n\\nfn all_terms(documents: List<IndexedDocument>, low: I64, high: I64) -> List<Text> {\\n  return if low == high {\\n    return [];\\n  } else {\\n    return if high - low == 1 {\\n      return documents[low].terms;\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return list_concat<Text>(all_terms(documents, low, middle), all_terms(documents, middle, high));\\n    };\\n  };\\n}\\n\\nfn matching_ids(documents: List<IndexedDocument>, term: Text, low: I64, high: I64) -> List<Text> {\\n  return if low == high {\\n    return [];\\n  } else {\\n    return if high - low == 1 {\\n      return if apputil::contains(documents[low].terms, term) {\\n        return [documents[low].id];\\n      } else {\\n        return [];\\n      };\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return list_concat<Text>(matching_ids(documents, term, low, middle), matching_ids(documents, term, middle, high));\\n    };\\n  };\\n}\\n\\nfn make_postings(documents: List<IndexedDocument>, terms: List<Text>, low: I64, high: I64) -> List<Posting> {\\n  return if low == high {\\n    return [];\\n  } else {\\n    return if high - low == 1 {\\n      return [Posting { term: terms[low], documents: matching_ids(documents, terms[low], 0, list_len<IndexedDocument>(documents)) }];\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return list_concat<Posting>(make_postings(documents, terms, low, middle), make_postings(documents, terms, middle, high));\\n    };\\n  };\\n}\\n\\nfn lookup(postings: List<Posting>, term: Text, low: I64, high: I64) -> List<Text> {\\n  return if low == high {\\n    return [];\\n  } else {\\n    return if high - low == 1 {\\n      return if postings[low].term == term {\\n        return postings[low].documents;\\n      } else {\\n        return [];\\n      };\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return list_concat<Text>(lookup(postings, term, low, middle), lookup(postings, term, middle, high));\\n    };\\n  };\\n}\\n\\nfn answer_queries(postings: List<Posting>, queries: List<Text>, low: I64, high: I64) -> List<QueryResult> {\\n  return if low == high {\\n    return [];\\n  } else {\\n    return if high - low == 1 {\\n      return [QueryResult { term: queries[low], documents: lookup(postings, queries[low], 0, list_len<Posting>(postings)) }];\\n    } else {\\n      let middle = low + (high - low) / 2;\\n      return list_concat<QueryResult>(answer_queries(postings, queries, low, middle), answer_queries(postings, queries, middle, high));\\n    };\\n  };\\n}\\n\\ntask main(documents: List<Document>, edits: List<Edit>, queries: List<Text>) -> Outcome<Index> effects [] {\\n  return if !valid_documents(documents, 0, list_len<Document>(documents)) {\\n    return Err<Index>(\\\"document ids must be nonempty and unique\\\");\\n  } else {\\n    return match apply_edits(documents, edits, 0, list_len<Edit>(edits)) {\\n      Err(reason) => Err<Index>(reason),\\n      Ok(updated) => {\\n        let tokenized = tokenize(updated, 0, list_len<Document>(updated));\\n        let terms = all_terms(tokenized, 0, list_len<IndexedDocument>(tokenized));\\n        let unique = apputil::unique_range(terms, 0, list_len<Text>(terms));\\n        let postings = make_postings(tokenized, unique, 0, list_len<Text>(unique));\\n        return Ok<Index>(Index { documents: updated, postings: postings, queries: answer_queries(postings, queries, 0, list_len<Text>(queries)) });\\n      }\\n    };\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module indexer;\nimport apputil;\n\nrecord Document { id: Text, text: Text }\n\nunion Edit { Upsert(Document), Delete(Text) }\n\nrecord IndexedDocument { id: Text, terms: List<Text> }\n\nrecord Posting { term: Text, documents: List<Text> }\n\nrecord QueryResult { term: Text, documents: List<Text> }\n\nrecord Index { documents: List<Document>, postings: List<Posting>, queries: List<QueryResult> }\n\nfn id_exists(documents: List<Document>, id: Text, low: I64, high: I64) -> Bool {\n  return if low == high {\n    return false;\n  } else {\n    return if high - low == 1 {\n      return documents[low].id == id;\n    } else {\n      let middle = low + (high - low) / 2;\n      return id_exists(documents, id, low, middle) || id_exists(documents, id, middle, high);\n    };\n  };\n}\n\nfn valid_documents(documents: List<Document>, low: I64, high: I64) -> Bool {\n  return if low == high {\n    return true;\n  } else {\n    return if high - low == 1 {\n      return documents[low].id != \"\" && !id_exists(documents, documents[low].id, 0, low);\n    } else {\n      let middle = low + (high - low) / 2;\n      return valid_documents(documents, low, middle) && valid_documents(documents, middle, high);\n    };\n  };\n}\n\nfn replace_range(documents: List<Document>, replacement: Document, low: I64, high: I64) -> List<Document> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      return if documents[low].id == replacement.id {\n        return [replacement];\n      } else {\n        return [documents[low]];\n      };\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<Document>(replace_range(documents, replacement, low, middle), replace_range(documents, replacement, middle, high));\n    };\n  };\n}\n\nfn delete_range(documents: List<Document>, id: Text, low: I64, high: I64) -> List<Document> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      return if documents[low].id == id {\n        return [];\n      } else {\n        return [documents[low]];\n      };\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<Document>(delete_range(documents, id, low, middle), delete_range(documents, id, middle, high));\n    };\n  };\n}\n\nfn apply_edit(documents: List<Document>, edit: Edit) -> Outcome<List<Document>> {\n  let size = list_len<Document>(documents);\n  return match edit {\n    Upsert(document) => if document.id == \"\" {\n      return Err<List<Document>>(\"empty document id\");\n    } else {\n      return if id_exists(documents, document.id, 0, size) {\n        return Ok<List<Document>>(replace_range(documents, document, 0, size));\n      } else {\n        return Ok<List<Document>>(list_push<Document>(documents, document));\n      };\n    },\n    Delete(id) => if id == \"\" {\n      return Err<List<Document>>(\"empty document id\");\n    } else {\n      return if id_exists(documents, id, 0, size) {\n        return Ok<List<Document>>(delete_range(documents, id, 0, size));\n      } else {\n        return Err<List<Document>>(\"missing document id\");\n      };\n    }\n  };\n}\n\nfn apply_edits(documents: List<Document>, edits: List<Edit>, low: I64, high: I64) -> Outcome<List<Document>> {\n  return if low == high {\n    return Ok<List<Document>>(documents);\n  } else {\n    return if high - low == 1 {\n      return apply_edit(documents, edits[low]);\n    } else {\n      let middle = low + (high - low) / 2;\n      return match apply_edits(documents, edits, low, middle) {\n        Ok(left) => apply_edits(left, edits, middle, high),\n        Err(reason) => Err<List<Document>>(reason)\n      };\n    };\n  };\n}\n\nfn tokenize(documents: List<Document>, low: I64, high: I64) -> List<IndexedDocument> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      let parts = apputil::words(documents[low].text);\n      return [IndexedDocument { id: documents[low].id, terms: apputil::unique_range(parts, 0, list_len<Text>(parts)) }];\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<IndexedDocument>(tokenize(documents, low, middle), tokenize(documents, middle, high));\n    };\n  };\n}\n\nfn all_terms(documents: List<IndexedDocument>, low: I64, high: I64) -> List<Text> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      return documents[low].terms;\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<Text>(all_terms(documents, low, middle), all_terms(documents, middle, high));\n    };\n  };\n}\n\nfn matching_ids(documents: List<IndexedDocument>, term: Text, low: I64, high: I64) -> List<Text> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      return if apputil::contains(documents[low].terms, term) {\n        return [documents[low].id];\n      } else {\n        return [];\n      };\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<Text>(matching_ids(documents, term, low, middle), matching_ids(documents, term, middle, high));\n    };\n  };\n}\n\nfn make_postings(documents: List<IndexedDocument>, terms: List<Text>, low: I64, high: I64) -> List<Posting> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      return [Posting { term: terms[low], documents: matching_ids(documents, terms[low], 0, list_len<IndexedDocument>(documents)) }];\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<Posting>(make_postings(documents, terms, low, middle), make_postings(documents, terms, middle, high));\n    };\n  };\n}\n\nfn lookup(postings: List<Posting>, term: Text, low: I64, high: I64) -> List<Text> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      return if postings[low].term == term {\n        return postings[low].documents;\n      } else {\n        return [];\n      };\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<Text>(lookup(postings, term, low, middle), lookup(postings, term, middle, high));\n    };\n  };\n}\n\nfn answer_queries(postings: List<Posting>, queries: List<Text>, low: I64, high: I64) -> List<QueryResult> {\n  return if low == high {\n    return [];\n  } else {\n    return if high - low == 1 {\n      return [QueryResult { term: queries[low], documents: lookup(postings, queries[low], 0, list_len<Posting>(postings)) }];\n    } else {\n      let middle = low + (high - low) / 2;\n      return list_concat<QueryResult>(answer_queries(postings, queries, low, middle), answer_queries(postings, queries, middle, high));\n    };\n  };\n}\n\ntask main(documents: List<Document>, edits: List<Edit>, queries: List<Text>) -> Outcome<Index> effects [] {\n  return if !valid_documents(documents, 0, list_len<Document>(documents)) {\n    return Err<Index>(\"document ids must be nonempty and unique\");\n  } else {\n    return match apply_edits(documents, edits, 0, list_len<Edit>(edits)) {\n      Err(reason) => Err<Index>(reason),\n      Ok(updated) => {\n        let tokenized = tokenize(updated, 0, list_len<Document>(updated));\n        let terms = all_terms(tokenized, 0, list_len<IndexedDocument>(tokenized));\n        let unique = apputil::unique_range(terms, 0, list_len<Text>(terms));\n        let postings = make_postings(tokenized, unique, 0, list_len<Text>(unique));\n        return Ok<Index>(Index { documents: updated, postings: postings, queries: answer_queries(postings, queries, 0, list_len<Text>(queries)) });\n      }\n    };\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.083
+  }
+ },
+ {
+  "section": "F7",
+  "name": "fmt_fixed_point_indexer.prm",
+  "expected": "fmt output equals file",
+  "observed": "equal",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_inventory.prm",
+  "expected": "changed false",
+  "observed": false,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "language/apps/inventory.prm",
+    "--check",
+    "--json",
+    "--root",
+    "language/apps"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module inventory;\\nimport apputil;\\n\\nunion Request { Read, Add(I64), Reserve(I64) }\\n\\nrecord Snapshot { key: Text, stock: I64, version: I64, operation: Text }\\n\\nfn decode_stock(value: Outcome<Text>, version: I64) -> Outcome<I64> {\\n  return match value {\\n    Err(reason) => if version == 0 && reason == \\\"E_STATE_MISSING\\\" {\\n      return Ok<I64>(0);\\n    } else {\\n      return Err<I64>(\\\"state unavailable\\\");\\n    },\\n    Ok(text) => match parse_i64(text) {\\n      Err(reason) => Err<I64>(\\\"invalid stored stock\\\"),\\n      Ok(stock) => if stock < 0 {\\n        return Err<I64>(\\\"invalid stored stock\\\");\\n      } else {\\n        return Ok<I64>(stock);\\n      }\\n    }\\n  };\\n}\\n\\nfn add_stock(stock: I64, amount: I64) -> Outcome<I64> {\\n  return if amount <= 0 {\\n    return Err<I64>(\\\"quantity must be positive\\\");\\n  } else {\\n    return apputil::checked_add(stock, amount);\\n  };\\n}\\n\\nfn reserve_stock(stock: I64, amount: I64) -> Outcome<I64> {\\n  return if amount <= 0 {\\n    return Err<I64>(\\\"quantity must be positive\\\");\\n  } else {\\n    return if amount > stock {\\n      return Err<I64>(\\\"insufficient stock\\\");\\n    } else {\\n      return Ok<I64>(stock - amount);\\n    };\\n  };\\n}\\n\\ntask commit(key: Text, stock: I64, expected: I64, operation: Text) -> Outcome<Snapshot> effects [state.write] {\\n  let version = state_put(key, i64_text(stock), expected);\\n  let pause = checkpoint();\\n  return Ok<Snapshot>(Snapshot { key: key, stock: stock, version: version, operation: operation });\\n}\\n\\ntask main(key: Text, expected: I64, request: Request) -> Outcome<Snapshot> effects [state.read, state.write] {\\n  return if key == \\\"\\\" || expected < 0 {\\n    return Err<Snapshot>(\\\"invalid request identity or version\\\");\\n  } else {\\n    let before = state_version(key);\\n    return if before != expected {\\n      return Err<Snapshot>(\\\"version conflict\\\");\\n    } else {\\n      let value = state_get(key);\\n      let after = state_version(key);\\n      return if before != after {\\n        return Err<Snapshot>(\\\"state changed while reading\\\");\\n      } else {\\n        return match decode_stock(value, before) {\\n          Err(reason) => Err<Snapshot>(reason),\\n          Ok(stock) => match request {\\n            Read() => Ok<Snapshot>(Snapshot { key: key, stock: stock, version: before, operation: \\\"read\\\" }),\\n            Add(amount) => match add_stock(stock, amount) {\\n              Err(reason) => Err<Snapshot>(reason),\\n              Ok(updated) => commit(key, updated, expected, \\\"add\\\")\\n            },\\n            Reserve(amount) => match reserve_stock(stock, amount) {\\n              Err(reason) => Err<Snapshot>(reason),\\n              Ok(updated) => commit(key, updated, expected, \\\"reserve\\\")\\n            }\\n          }\\n        };\\n      };\\n    };\\n  };\\n}\\n\\ntask version(key: Text) -> I64 effects [state.read] {\\n  return state_version(key);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module inventory;\nimport apputil;\n\nunion Request { Read, Add(I64), Reserve(I64) }\n\nrecord Snapshot { key: Text, stock: I64, version: I64, operation: Text }\n\nfn decode_stock(value: Outcome<Text>, version: I64) -> Outcome<I64> {\n  return match value {\n    Err(reason) => if version == 0 && reason == \"E_STATE_MISSING\" {\n      return Ok<I64>(0);\n    } else {\n      return Err<I64>(\"state unavailable\");\n    },\n    Ok(text) => match parse_i64(text) {\n      Err(reason) => Err<I64>(\"invalid stored stock\"),\n      Ok(stock) => if stock < 0 {\n        return Err<I64>(\"invalid stored stock\");\n      } else {\n        return Ok<I64>(stock);\n      }\n    }\n  };\n}\n\nfn add_stock(stock: I64, amount: I64) -> Outcome<I64> {\n  return if amount <= 0 {\n    return Err<I64>(\"quantity must be positive\");\n  } else {\n    return apputil::checked_add(stock, amount);\n  };\n}\n\nfn reserve_stock(stock: I64, amount: I64) -> Outcome<I64> {\n  return if amount <= 0 {\n    return Err<I64>(\"quantity must be positive\");\n  } else {\n    return if amount > stock {\n      return Err<I64>(\"insufficient stock\");\n    } else {\n      return Ok<I64>(stock - amount);\n    };\n  };\n}\n\ntask commit(key: Text, stock: I64, expected: I64, operation: Text) -> Outcome<Snapshot> effects [state.write] {\n  let version = state_put(key, i64_text(stock), expected);\n  let pause = checkpoint();\n  return Ok<Snapshot>(Snapshot { key: key, stock: stock, version: version, operation: operation });\n}\n\ntask main(key: Text, expected: I64, request: Request) -> Outcome<Snapshot> effects [state.read, state.write] {\n  return if key == \"\" || expected < 0 {\n    return Err<Snapshot>(\"invalid request identity or version\");\n  } else {\n    let before = state_version(key);\n    return if before != expected {\n      return Err<Snapshot>(\"version conflict\");\n    } else {\n      let value = state_get(key);\n      let after = state_version(key);\n      return if before != after {\n        return Err<Snapshot>(\"state changed while reading\");\n      } else {\n        return match decode_stock(value, before) {\n          Err(reason) => Err<Snapshot>(reason),\n          Ok(stock) => match request {\n            Read() => Ok<Snapshot>(Snapshot { key: key, stock: stock, version: before, operation: \"read\" }),\n            Add(amount) => match add_stock(stock, amount) {\n              Err(reason) => Err<Snapshot>(reason),\n              Ok(updated) => commit(key, updated, expected, \"add\")\n            },\n            Reserve(amount) => match reserve_stock(stock, amount) {\n              Err(reason) => Err<Snapshot>(reason),\n              Ok(updated) => commit(key, updated, expected, \"reserve\")\n            }\n          }\n        };\n      };\n    };\n  };\n}\n\ntask version(key: Text) -> I64 effects [state.read] {\n  return state_version(key);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.059
+  }
+ },
+ {
+  "section": "F7",
+  "name": "fmt_fixed_point_inventory.prm",
+  "expected": "fmt output equals file",
+  "observed": "equal",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_worker.prm",
+  "expected": "changed false",
+  "observed": false,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "language/apps/worker.prm",
+    "--check",
+    "--json",
+    "--root",
+    "language/apps"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module worker;\\nimport apputil;\\n\\nrecord Job { id: Text, operation: Text, payload: Text }\\n\\nrecord WorkReceipt { job: Text, status: Text, source: Artifact<Text>, output: Artifact<Text>, publication: Receipt }\\n\\nfn valid_identity(id: Text) -> Bool {\\n  return id != \\\"\\\" && text_len(id) <= 128 && !text_contains(id, \\\"\\\\n\\\") && !text_contains(id, \\\"\\\\r\\\");\\n}\\n\\nfn decode(text: Text) -> Outcome<Job> {\\n  let parts = text_split(text, \\\"\\\\n\\\");\\n  return if list_len<Text>(parts) != 3 {\\n    return Err<Job>(\\\"invalid job envelope\\\");\\n  } else {\\n    return if !valid_identity(parts[0]) {\\n      return Err<Job>(\\\"invalid job id\\\");\\n    } else {\\n      return Ok<Job>(Job { id: parts[0], operation: parts[1], payload: parts[2] });\\n    };\\n  };\\n}\\n\\nfn compute(job: Job) -> Outcome<I64> {\\n  return if job.operation == \\\"sum\\\" {\\n    return apputil::sum_text(job.payload);\\n  } else {\\n    return if job.operation == \\\"count\\\" {\\n      return Ok<I64>(list_len<Text>(apputil::words(job.payload)));\\n    } else {\\n      return Err<I64>(\\\"unsupported operation\\\");\\n    };\\n  };\\n}\\n\\ntask enqueue(queue: Text, id: Text, operation: Text, payload: Text, expected: I64) -> Outcome<I64> effects [store.write, store.read, mailbox.send] {\\n  return if !valid_identity(id) || text_contains(payload, \\\"\\\\n\\\") || expected < 0 {\\n    return Err<I64>(\\\"invalid job input\\\");\\n  } else {\\n    return if operation != \\\"sum\\\" && operation != \\\"count\\\" {\\n      return Err<I64>(\\\"unsupported operation\\\");\\n    } else {\\n      let envelope = text_concat(text_concat(text_concat(id, \\\"\\\\n\\\"), text_concat(operation, \\\"\\\\n\\\")), payload);\\n      let evidence = remember(envelope);\\n      let sequence = mailbox_send(queue, id, evidence, expected);\\n      return Ok<I64>(sequence);\\n    };\\n  };\\n}\\n\\ntask emit(id: Text, status: Text, text: Text, source: Artifact<Text>) -> Outcome<WorkReceipt> effects [store.write, store.read, outbox.write] {\\n  let output = remember(text);\\n  let publication = publish(output);\\n  let pause = checkpoint();\\n  return Ok<WorkReceipt>(WorkReceipt { job: id, status: status, source: source, output: output, publication: publication });\\n}\\n\\ntask main(queue: Text, expected: I64) -> Outcome<WorkReceipt> effects [mailbox.receive, store.read, store.write, outbox.write] {\\n  return if expected < 0 {\\n    return Err<WorkReceipt>(\\\"invalid mailbox version\\\");\\n  } else {\\n    return match mailbox_receive(queue, expected) {\\n      Err(reason) => Err<WorkReceipt>(reason),\\n      Ok(source) => {\\n        let received = checkpoint();\\n        let text = artifact_text(source);\\n        return match decode(text) {\\n          Err(reason) => emit(\\\"unparsed\\\", \\\"rejected\\\", text_concat(\\\"error:\\\", reason), source),\\n          Ok(job) => match compute(job) {\\n            Err(reason) => emit(job.id, \\\"rejected\\\", text_concat(\\\"error:\\\", reason), source),\\n            Ok(value) => emit(job.id, \\\"complete\\\", text_concat(text_concat(job.id, \\\":\\\"), i64_text(value)), source)\\n          }\\n        };\\n      }\\n    };\\n  };\\n}\\n\\ntask version(queue: Text) -> I64 effects [mailbox.read] {\\n  return mailbox_version(queue);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module worker;\nimport apputil;\n\nrecord Job { id: Text, operation: Text, payload: Text }\n\nrecord WorkReceipt { job: Text, status: Text, source: Artifact<Text>, output: Artifact<Text>, publication: Receipt }\n\nfn valid_identity(id: Text) -> Bool {\n  return id != \"\" && text_len(id) <= 128 && !text_contains(id, \"\\n\") && !text_contains(id, \"\\r\");\n}\n\nfn decode(text: Text) -> Outcome<Job> {\n  let parts = text_split(text, \"\\n\");\n  return if list_len<Text>(parts) != 3 {\n    return Err<Job>(\"invalid job envelope\");\n  } else {\n    return if !valid_identity(parts[0]) {\n      return Err<Job>(\"invalid job id\");\n    } else {\n      return Ok<Job>(Job { id: parts[0], operation: parts[1], payload: parts[2] });\n    };\n  };\n}\n\nfn compute(job: Job) -> Outcome<I64> {\n  return if job.operation == \"sum\" {\n    return apputil::sum_text(job.payload);\n  } else {\n    return if job.operation == \"count\" {\n      return Ok<I64>(list_len<Text>(apputil::words(job.payload)));\n    } else {\n      return Err<I64>(\"unsupported operation\");\n    };\n  };\n}\n\ntask enqueue(queue: Text, id: Text, operation: Text, payload: Text, expected: I64) -> Outcome<I64> effects [store.write, store.read, mailbox.send] {\n  return if !valid_identity(id) || text_contains(payload, \"\\n\") || expected < 0 {\n    return Err<I64>(\"invalid job input\");\n  } else {\n    return if operation != \"sum\" && operation != \"count\" {\n      return Err<I64>(\"unsupported operation\");\n    } else {\n      let envelope = text_concat(text_concat(text_concat(id, \"\\n\"), text_concat(operation, \"\\n\")), payload);\n      let evidence = remember(envelope);\n      let sequence = mailbox_send(queue, id, evidence, expected);\n      return Ok<I64>(sequence);\n    };\n  };\n}\n\ntask emit(id: Text, status: Text, text: Text, source: Artifact<Text>) -> Outcome<WorkReceipt> effects [store.write, store.read, outbox.write] {\n  let output = remember(text);\n  let publication = publish(output);\n  let pause = checkpoint();\n  return Ok<WorkReceipt>(WorkReceipt { job: id, status: status, source: source, output: output, publication: publication });\n}\n\ntask main(queue: Text, expected: I64) -> Outcome<WorkReceipt> effects [mailbox.receive, store.read, store.write, outbox.write] {\n  return if expected < 0 {\n    return Err<WorkReceipt>(\"invalid mailbox version\");\n  } else {\n    return match mailbox_receive(queue, expected) {\n      Err(reason) => Err<WorkReceipt>(reason),\n      Ok(source) => {\n        let received = checkpoint();\n        let text = artifact_text(source);\n        return match decode(text) {\n          Err(reason) => emit(\"unparsed\", \"rejected\", text_concat(\"error:\", reason), source),\n          Ok(job) => match compute(job) {\n            Err(reason) => emit(job.id, \"rejected\", text_concat(\"error:\", reason), source),\n            Ok(value) => emit(job.id, \"complete\", text_concat(text_concat(job.id, \":\"), i64_text(value)), source)\n          }\n        };\n      }\n    };\n  };\n}\n\ntask version(queue: Text) -> I64 effects [mailbox.read] {\n  return mailbox_version(queue);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.06
+  }
+ },
+ {
+  "section": "F7",
+  "name": "fmt_fixed_point_worker.prm",
+  "expected": "fmt output equals file",
+  "observed": "equal",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_remembrance.prm",
+  "expected": "changed false",
+  "observed": false,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "language/examples/remembrance.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"# Primordial Core: evidence survives eviction; a local publication survives restart.\\ntask remembrance effects [store.read, store.write, model.call, outbox.write] {\\n  let evidence = remember(\\\"The Forge records what it knows. A summary keeps a path to its evidence. An uncertain action is never silently retried.\\\");\\n  let report = derive(evidence);\\n  let handle = compact(report);\\n  checkpoint;\\n  let restored = require recover(handle);\\n  let receipt = publish(restored);\\n  checkpoint;\\n  return receipt;\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "# Primordial Core: evidence survives eviction; a local publication survives restart.\ntask remembrance effects [store.read, store.write, model.call, outbox.write] {\n  let evidence = remember(\"The Forge records what it knows. A summary keeps a path to its evidence. An uncertain action is never silently retried.\");\n  let report = derive(evidence);\n  let handle = compact(report);\n  checkpoint;\n  let restored = require recover(handle);\n  let receipt = publish(restored);\n  checkpoint;\n  return receipt;\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "F7",
+  "name": "fmt_fixed_point_remembrance.prm",
+  "expected": "fmt output equals file",
+  "observed": "equal",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_readme_notes",
+  "expected": "changed false",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_workload_durable.prm",
+  "expected": "observation (receipt: not canonical)",
+  "observed": "E_FORMAT",
+  "verdict": "INFO",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "~/Documents/primordial/language/benchmarks/workloads/durable.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FORMAT\", \"message\": \"Source requires canonical formatting\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"~/Documents/primordial/language/benchmarks/workloads/durable.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_FORMAT",
+     "message": "Source requires canonical formatting",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "~/Documents/primordial/language/benchmarks/workloads/durable.prm",
+     "span": null
+    }
+   },
+   "code": "E_FORMAT",
+   "message": "Source requires canonical formatting",
+   "status": "error",
+   "seconds": 0.047
+  }
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_workload_ints.prm",
+  "expected": "observation (receipt: not canonical)",
+  "observed": "E_FORMAT",
+  "verdict": "INFO",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "~/Documents/primordial/language/benchmarks/workloads/ints.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FORMAT\", \"message\": \"Source requires canonical formatting\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"~/Documents/primordial/language/benchmarks/workloads/ints.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_FORMAT",
+     "message": "Source requires canonical formatting",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "~/Documents/primordial/language/benchmarks/workloads/ints.prm",
+     "span": null
+    }
+   },
+   "code": "E_FORMAT",
+   "message": "Source requires canonical formatting",
+   "status": "error",
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_workload_lists.prm",
+  "expected": "observation (receipt: not canonical)",
+  "observed": "E_FORMAT",
+  "verdict": "INFO",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "~/Documents/primordial/language/benchmarks/workloads/lists.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FORMAT\", \"message\": \"Source requires canonical formatting\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"~/Documents/primordial/language/benchmarks/workloads/lists.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_FORMAT",
+     "message": "Source requires canonical formatting",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "~/Documents/primordial/language/benchmarks/workloads/lists.prm",
+     "span": null
+    }
+   },
+   "code": "E_FORMAT",
+   "message": "Source requires canonical formatting",
+   "status": "error",
+   "seconds": 0.046
+  }
+ },
+ {
+  "section": "F7",
+  "name": "fmt_check_workload_text.prm",
+  "expected": "observation (receipt: not canonical)",
+  "observed": "E_FORMAT",
+  "verdict": "INFO",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "~/Documents/primordial/language/benchmarks/workloads/text.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FORMAT\", \"message\": \"Source requires canonical formatting\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"~/Documents/primordial/language/benchmarks/workloads/text.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_FORMAT",
+     "message": "Source requires canonical formatting",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "~/Documents/primordial/language/benchmarks/workloads/text.prm",
+     "span": null
+    }
+   },
+   "code": "E_FORMAT",
+   "message": "Source requires canonical formatting",
+   "status": "error",
+   "seconds": 0.053
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_list",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_list.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"severity\": \"error\", \"line\": 2, \"column\": 59, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_list.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 59, \"offset\": 72}, \"end\": {\"line\": 2, \"column\": 60, \"offset\": 73}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected expression",
+     "severity": "error",
+     "line": 2,
+     "column": 59,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_list.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 59,
+       "offset": 72
+      },
+      "end": {
+       "line": 2,
+       "column": 60,
+       "offset": 73
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected expression",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_record_ctor",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_record_ctor.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 3, \"column\": 54, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_record_ctor.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 54, \"offset\": 87}, \"end\": {\"line\": 3, \"column\": 55, \"offset\": 88}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 3,
+     "column": 54,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_record_ctor.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 54,
+       "offset": 87
+      },
+      "end": {
+       "line": 3,
+       "column": 55,
+       "offset": 88
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_record_decl",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_record_decl.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 20, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_record_decl.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 20, \"offset\": 33}, \"end\": {\"line\": 2, \"column\": 21, \"offset\": 34}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 2,
+     "column": 20,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_record_decl.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 20,
+       "offset": 33
+      },
+      "end": {
+       "line": 2,
+       "column": 21,
+       "offset": 34
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_union_decl",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_union_decl.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 24, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_union_decl.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 24, \"offset\": 37}, \"end\": {\"line\": 2, \"column\": 25, \"offset\": 38}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 2,
+     "column": 24,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_union_decl.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 24,
+       "offset": 37
+      },
+      "end": {
+       "line": 2,
+       "column": 25,
+       "offset": 38
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_params",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_params.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 13, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_params.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 13, \"offset\": 26}, \"end\": {\"line\": 2, \"column\": 14, \"offset\": 27}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 2,
+     "column": 13,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_params.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 13,
+       "offset": 26
+      },
+      "end": {
+       "line": 2,
+       "column": 14,
+       "offset": 27
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_call_args",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_call_args.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"severity\": \"error\", \"line\": 3, \"column\": 44, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_call_args.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 44, \"offset\": 91}, \"end\": {\"line\": 3, \"column\": 45, \"offset\": 92}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected expression",
+     "severity": "error",
+     "line": 3,
+     "column": 44,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_call_args.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 44,
+       "offset": 91
+      },
+      "end": {
+       "line": 3,
+       "column": 45,
+       "offset": 92
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected expression",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_match_arms",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_match_arms.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 84, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_match_arms.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 84, \"offset\": 97}, \"end\": {\"line\": 2, \"column\": 85, \"offset\": 98}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 2,
+     "column": 84,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_match_arms.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 84,
+       "offset": 97
+      },
+      "end": {
+       "line": 2,
+       "column": 85,
+       "offset": 98
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_type_args",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_type_args.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected ';', found ','\", \"severity\": \"error\", \"line\": 3, \"column\": 46, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_type_args.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 46, \"offset\": 93}, \"end\": {\"line\": 3, \"column\": 47, \"offset\": 94}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected ';', found ','",
+     "severity": "error",
+     "line": 3,
+     "column": 46,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_type_args.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 46,
+       "offset": 93
+      },
+      "end": {
+       "line": 3,
+       "column": 47,
+       "offset": 94
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected ';', found ','",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_effects",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_effects.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_effects.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 41, \"offset\": 54}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_effects.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_type_params",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_type_params.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 9, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_type_params.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 9, \"offset\": 22}, \"end\": {\"line\": 2, \"column\": 10, \"offset\": 23}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 2,
+     "column": 9,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_type_params.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 9,
+       "offset": 22
+      },
+      "end": {
+       "line": 2,
+       "column": 10,
+       "offset": 23
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_pattern_bindings",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_pattern_bindings.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 3, \"column\": 69, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_pattern_bindings.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 69, \"offset\": 109}, \"end\": {\"line\": 3, \"column\": 70, \"offset\": 110}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 3,
+     "column": 69,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_pattern_bindings.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 69,
+       "offset": 109
+      },
+      "end": {
+       "line": 3,
+       "column": 70,
+       "offset": 110
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_union_ctor_args",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_union_ctor_args.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 25, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_union_ctor_args.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 25, \"offset\": 38}, \"end\": {\"line\": 2, \"column\": 26, \"offset\": 39}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 2,
+     "column": 25,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_union_ctor_args.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 25,
+       "offset": 38
+      },
+      "end": {
+       "line": 2,
+       "column": 26,
+       "offset": 39
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "tc_import_list_na",
+  "expected": "E_TYPE",
+  "observed": "E_TYPE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_import_list_na.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected I64, received List<I64>\", \"severity\": \"error\", \"line\": 2, \"column\": 31, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/tc_import_list_na.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 31, \"offset\": 44}, \"end\": {\"line\": 2, \"column\": 32, \"offset\": 45}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TYPE",
+     "message": "Expected I64, received List<I64>",
+     "severity": "error",
+     "line": 2,
+     "column": 31,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/tc_import_list_na.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 31,
+       "offset": 44
+      },
+      "end": {
+       "line": 2,
+       "column": 32,
+       "offset": 45
+      }
+     }
+    }
+   },
+   "code": "E_TYPE",
+   "message": "Expected I64, received List<I64>",
+   "status": "error",
+   "seconds": 0.041
+  },
+  "note": "control: a real type error, not E_PARSE"
+ },
+ {
+  "section": "F8",
+  "name": "lit_007",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_007.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Integer literal has a leading zero\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/lit_007.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 43, \"offset\": 56}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Integer literal has a leading zero",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_007.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 43,
+       "offset": 56
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Integer literal has a leading zero",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_neg007",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_neg007.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Integer literal has a leading zero\", \"severity\": \"error\", \"line\": 2, \"column\": 41, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/lit_neg007.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 41, \"offset\": 54}, \"end\": {\"line\": 2, \"column\": 44, \"offset\": 57}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Integer literal has a leading zero",
+     "severity": "error",
+     "line": 2,
+     "column": 41,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_neg007.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      },
+      "end": {
+       "line": 2,
+       "column": 44,
+       "offset": 57
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Integer literal has a leading zero",
+   "status": "error",
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_00",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_00.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Integer literal has a leading zero\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/lit_00.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 42, \"offset\": 55}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Integer literal has a leading zero",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_00.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Integer literal has a leading zero",
+   "status": "error",
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_neg00",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_neg00.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Integer literal has a leading zero\", \"severity\": \"error\", \"line\": 2, \"column\": 41, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/lit_neg00.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 41, \"offset\": 54}, \"end\": {\"line\": 2, \"column\": 43, \"offset\": 56}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Integer literal has a leading zero",
+     "severity": "error",
+     "line": 2,
+     "column": 41,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_neg00.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      },
+      "end": {
+       "line": 2,
+       "column": 43,
+       "offset": 56
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Integer literal has a leading zero",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_0123456789",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_0123456789.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Integer literal has a leading zero\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/lit_0123456789.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 50, \"offset\": 63}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Integer literal has a leading zero",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_0123456789.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 50,
+       "offset": 63
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Integer literal has a leading zero",
+   "status": "error",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_0",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_0.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"6f087b328c9de3f4673d0c3d1870ff043b44a90ea2b569e81a168d470555ec4a\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "6f087b328c9de3f4673d0c3d1870ff043b44a90ea2b569e81a168d470555ec4a",
+    "functions": [
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_neg0",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_neg0.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"1f23e4d5a7d40f53363d96ccf5f676314c44f0ae63485263e7e406db3a4bcd6f\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "1f23e4d5a7d40f53363d96ccf5f676314c44f0ae63485263e7e406db3a4bcd6f",
+    "functions": [
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_10neg1",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_10neg1.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"b1c51a9cf719817fe7b4c6b11224ab5666337aa0c1043be96ecf3d1df6766906\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "b1c51a9cf719817fe7b4c6b11224ab5666337aa0c1043be96ecf3d1df6766906",
+    "functions": [
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_9223372036854775807",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_9223372036854775807.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"e076427b10fbce41f5899ba8b52e439650560972d30db68a1f1812085eb73e98\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "e076427b10fbce41f5899ba8b52e439650560972d30db68a1f1812085eb73e98",
+    "functions": [
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "status": "checked",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_9223372036854775808",
+  "expected": "E_OVERFLOW|E_PARSE",
+  "observed": "E_OVERFLOW",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_9223372036854775808.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_OVERFLOW\", \"message\": \"Integer literal outside I64\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/lit_9223372036854775808.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 59, \"offset\": 72}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_OVERFLOW",
+     "message": "Integer literal outside I64",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_9223372036854775808.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 59,
+       "offset": 72
+      }
+     }
+    }
+   },
+   "code": "E_OVERFLOW",
+   "message": "Integer literal outside I64",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "lit_00000000000000000001",
+  "expected": "E_PARSE",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_00000000000000000001.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Integer literal has a leading zero\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/reval_r1/f/f8/lit_00000000000000000001.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 60, \"offset\": 73}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Integer literal has a leading zero",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/reval_r1/f/f8/lit_00000000000000000001.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 60,
+       "offset": 73
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Integer literal has a leading zero",
+   "status": "error",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "F8",
+  "name": "leading_zero_message",
+  "expected": "Integer literal has a leading zero",
+  "observed": "Integer literal has a leading zero",
+  "verdict": "PASS"
+ },
+ {
+  "section": "F8",
+  "name": "parse_i64_007",
+  "expected": -1,
+  "observed": -1,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F8",
+  "name": "parse_i64_0",
+  "expected": 0,
+  "observed": 0,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F8",
+  "name": "parse_i64_-0",
+  "expected": 0,
+  "observed": 0,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F8",
+  "name": "parse_i64_12",
+  "expected": 12,
+  "observed": 12,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F8",
+  "name": "block_arm_evaluates",
+  "expected": 2,
+  "observed": 2,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F8",
+  "name": "spec_documents_block_arm",
+  "expected": "SPEC-v1 names `=> { let \u2026; return \u2026; }`",
+  "observed": true,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F8",
+  "name": "spec_documents_trailing_comma_rule",
+  "expected": "SPEC-v1 says no trailing comma (E_PARSE)",
+  "observed": true,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F8",
+  "name": "block_arm_fmt_canonical",
+  "expected": "changed false",
+  "observed": false,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r1/f/f8/block_arm.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  return match Ok<I64>(1) {\\n    Ok(v) => {\\n      let w: I64 = v + 1;\\n      return w;\\n    },\\n    Err(e) => 0\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  return match Ok<I64>(1) {\n    Ok(v) => {\n      let w: I64 = v + 1;\n      return w;\n    },\n    Err(e) => 0\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.042
+  }
+ }
+]

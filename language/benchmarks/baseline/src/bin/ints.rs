@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Checked integer accumulation: sequential left-to-right fold with
 //! `checked_add`; overflow is reported as E_OVERFLOW, exactly like the
 //! Primordial workload `workloads/ints.prm`.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Reference evaluation with checked integers and explicit host-effect boundary."""
 import copy
 from contextlib import contextmanager
@@ -181,7 +182,9 @@ class Evaluator:
         if self.host is None: fail('E_HOST_REQUIRED',f'{n} requires a granted host runtime',t)
         return self.host(n,copy.deepcopy(a),address,effects)
 
-def evaluate(program,entry='main',inputs=None,host=None,budget=100000,depth_limit=256):
+def validate_inputs(program,entry='main',inputs=None):
+    """Admit the entry and its typed inputs: the one predicate evaluate applies, also run by the
+    durable host before any store is opened so a rejected input mints no identity (N3)."""
     name=entry if '::' in entry else program.entry_module+'::'+entry
     if name not in program.functions: fail('E_ENTRY',f'No entry function {name}')
     d=program.functions[name]
@@ -189,6 +192,10 @@ def evaluate(program,entry='main',inputs=None,host=None,budget=100000,depth_limi
     inputs={} if inputs is None else inputs
     if type(inputs) is not dict or set(inputs)!={n for n,_ in d.members}: fail('E_INPUT','Input object must match entry parameter names exactly',d.token)
     for n,t in d.members: validate_value(inputs[n],t,program,d.token,allow_opaque=False)
+    return name,d,inputs
+
+def evaluate(program,entry='main',inputs=None,host=None,budget=100000,depth_limit=256):
+    name,d,inputs=validate_inputs(program,entry,inputs)
     ev=Evaluator(program,host,budget,depth_limit)
     with host_stack(host_recursion_frames(program,depth_limit)):
         try: result=ev.invoke(name,[copy.deepcopy(inputs[n]) for n,_ in d.members],(),f'entry:{name}',0)

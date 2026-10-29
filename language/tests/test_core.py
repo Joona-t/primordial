@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Behavioral contracts, negative cases and real subprocess crash/restart tests."""
 
 import json

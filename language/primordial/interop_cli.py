@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Trusted host registry loading; never callable from Primordial source."""
 from .frontend import Diagnostic
 from .runtime_cli import read_json

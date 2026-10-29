@@ -1,14 +1,119 @@
+# SPDX-License-Identifier: Apache-2.0
 """Host-owned, resource-scoped authority. Source values never create grants."""
+import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
 from urllib.parse import urlsplit
 from .frontend import Diagnostic
+from .general.checker import resolve_existing, resolve_path
+from .general.evaluator import host_stack
 
 ALL_EFFECTS = frozenset({"store.read", "store.write", "outbox.write", "model.call",
     "file.read", "state.read", "state.write", "task.spawn", "task.join", "task.cancel",
     "mailbox.send", "mailbox.receive", "mailbox.read", "foreign.call"})
+
+# Host input files (`--input-file`) are bounded to 16 MiB in both engines, matching the
+# text value limit (owner decision 2026-10-27; ops/decisions/native-input-boundaries.md).
+# Source, IR, provider, foreign and configuration-file limits are separate and unchanged.
+HOST_INPUT_FILE_LIMIT = 16 * 1048576
+# Host configuration files (capabilities, receipts) stay at 1 MiB in both engines.
+HOST_CONFIG_FILE_LIMIT = 1048576
+
+
+def read_input_file(path):
+    """Read a host JSON input file for `run --input-file` under the 16 MiB host bound.
+
+    The same bytes, code and message as the native CLI: a file of exactly the bound is
+    read, one byte more is E_LIMIT before any store is opened. Decoding is UTF-8.
+    """
+    with open(path, "rb") as source:
+        raw = source.read(HOST_INPUT_FILE_LIMIT + 1)
+    if len(raw) > HOST_INPUT_FILE_LIMIT:
+        raise Diagnostic("E_LIMIT", "Host input file exceeds 16 MiB")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise Diagnostic("E_ENCODING", "Input file must be valid UTF-8") from exc
+
+
+# Host JSON inputs (`--inputs`, `--input-file`) are parsed as strictly as the native codec
+# (`codec::parse_inputs`): more than 2048 open containers (the outer object counts), a
+# non-finite number (NaN, Infinity, -Infinity, 1e999) or a lone surrogate is E_INPUT on
+# both engines whatever the Python version; duplicate keys keep the last value, as there.
+# boundary_revalidation_r2 found the reference lenient here (design/host-input-boundary.md,
+# repair round 3); checked through both CLIs by tests/test_input_boundary.py.
+JSON_NESTING_LIMIT = 2048
+_JSON_STRING = re.compile(r'"[^"\\]*(?:\\.[^"\\]*)*"', re.DOTALL)
+_JSON_BRACKET = re.compile(r"[\[\]{}]")
+_SURROGATE = re.compile("[\ud800-\udfff]")
+_SURROGATE_ESCAPE = re.compile(r"\\u[dD][89a-fA-F]")
+
+
+def _nonfinite(token):
+    raise ValueError("Nonfinite number")
+
+
+def _finite_float(token):
+    value = float(token)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError("Nonfinite number")
+    return value
+
+
+def _nesting_exceeds(text, bound):
+    """True when more than `bound` containers are open at once, strings skipped, as the native pre-scan counts."""
+    skeleton = _JSON_STRING.sub("", text)
+    if skeleton.count("[") + skeleton.count("{") <= bound:
+        return False
+    depth = 0
+    for match in _JSON_BRACKET.finditer(skeleton):
+        if match.group() in "[{":
+            depth += 1
+            if depth > bound:
+                return True
+        elif depth:
+            depth -= 1
+    return False
+
+
+def _holds_lone_surrogate(value):
+    """A decoded key or string holding a surrogate code point, which no valid JSON text can carry."""
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str):
+            if _SURROGATE.search(item):
+                return True
+        elif isinstance(item, dict):
+            pending.extend(item.keys())
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+    return False
+
+
+def parse_inputs(text):
+    """Parse host JSON inputs with the native codec's strictness.
+
+    E_INPUT "Inputs must be valid JSON" for malformed text, trailing data, more than
+    JSON_NESTING_LIMIT open containers, a non-finite number or a lone surrogate, so the
+    typed check (E_INPUT_TYPE) only ever sees values both engines parse alike.
+    """
+    if _nesting_exceeds(text, JSON_NESTING_LIMIT):
+        raise Diagnostic("E_INPUT", "Inputs must be valid JSON")
+    try:
+        # CPython 3.11's decoder spends one host frame per container; the shared bound,
+        # not the interpreter's default recursion limit, decides what is accepted.
+        with host_stack(JSON_NESTING_LIMIT + 64):
+            value = json.loads(text, parse_float=_finite_float, parse_constant=_nonfinite)
+    except (ValueError, RecursionError) as exc:
+        raise Diagnostic("E_INPUT", "Inputs must be valid JSON") from exc
+    if (_SURROGATE_ESCAPE.search(text) or _SURROGATE.search(text)) and _holds_lone_surrogate(value):
+        raise Diagnostic("E_INPUT", "Inputs must be valid JSON")
+    return value
 
 
 @dataclass(frozen=True)
@@ -26,7 +131,16 @@ class Capabilities:
             if not isinstance(resources, (list, tuple, set, frozenset)) or not all(isinstance(r, str) and r for r in resources):
                 raise Diagnostic("E_SCOPE", "Grant scopes must be nonempty names")
             normalized[effect] = frozenset(resources)
-        root = Path(self.root).resolve() if self.root is not None else None
+        root = None
+        if self.root is not None:
+            # Like the native engine (`canonicalize().unwrap_or(absolute)`): a root that cannot be resolved,
+            # absent or a symlink loop, is kept as an absolute path on every interpreter and every file read
+            # under it fails closed in file_path/read_file (E_FILE_READ). Before Python 3.13 a bare
+            # Path.resolve raised RuntimeError on a loop here.
+            try:
+                root = resolve_path(self.root)
+            except OSError:
+                root = Path(self.root).absolute()
         object.__setattr__(self, "grants", MappingProxyType(normalized))
         object.__setattr__(self, "files", MappingProxyType(dict(self.files)))
         object.__setattr__(self, "root", root)
@@ -63,12 +177,16 @@ class Capabilities:
         if ".." in configured.parts:
             raise Diagnostic("E_SCOPE", "Parent traversal is not an admitted file resource")
         path = configured if configured.is_absolute() else self.root / configured
-        resolved = path.resolve(strict=True)
+        # A symlink loop is OSError(ELOOP) on every supported Python here (before 3.13
+        # pathlib raised RuntimeError); callers map OSError to E_FILE_READ.
+        resolved = resolve_existing(path)
         if not resolved.is_relative_to(self.root) or not resolved.is_file():
             raise Diagnostic("E_SCOPE", "File resource escapes host root")
         return resolved
 
-    def read_file(self, name, declared=None, limit=1048576):
+    def read_file(self, name, declared=None, limit=HOST_INPUT_FILE_LIMIT):
+        # The caller decides what the length means (read_text refuses over 1 MiB in
+        # both engines); the default only bounds how much is read: limit + 1 bytes.
         resolved = self.file_path(name, declared)
         relative = resolved.relative_to(self.root)
         # Walk using directory descriptors and O_NOFOLLOW. Replacing a path with

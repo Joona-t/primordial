@@ -9,10 +9,19 @@ formatted code cannot resume a run bound to old bytes.
 returns 1 with E_FORMAT if changes are required; `--write` replaces only that file
 once validation succeeds. `--json` emits formatted source and change status instead
 of raw source. Invalid source is rejected by the actual checker before writing.
-Indentation is four spaces; braces/semicolons create lines, commas use spaces,
-operators are separated, punctuation is tight. Comments become their own indented
-lines at the same token boundary, retain exact comment text, and end with LF.
-Blank lines and input indentation are not retained. Strings retain exact lexemes.
+Indentation is two spaces (changed 2026-10-27, `reports/simplicity_repair_1.md`: the
+documented and shipped layout became the canonical one). Blocks are multi-line (`{`
+ends the opening line, `}` starts its own, `} else {`); a `match` body holds one arm
+per line; record/union declarations and record literals stay on one line with spaces
+inside the braces; generic brackets, calls, indexing and unary `-`/`!` are tight, and so
+is a bracket after a unary operator or another opening bracket (`-(x + 1)`, `[[1], [2]]`,
+`f([1])`; `reports/simplicity_repair_2.md`);
+binary operators, `->`, `=>`, `=` and the right side of `:` are spaced; one blank line
+separates top-level declarations and no other blank line is kept. Bracket roles
+(generic `<`/`>`, the kind of each `{`) come from the parser's layout record, not from
+a token heuristic. Comments become their own indented lines at the same token
+boundary, retain exact comment text, and end with LF. Input indentation and other
+blank lines are not retained. Strings retain exact lexemes.
 
 `primordial lsp [--root ROOT]` serves JSON-RPC over stdin/stdout. Content-Length is
 UTF-8 byte length. Limits: 8 MiB message, 8 KiB headers, existing 1 MiB source and

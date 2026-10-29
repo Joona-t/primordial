@@ -1,0 +1,44 @@
+        d3 constant_expected_term                       exit=0 code=None status=proved traceback=False 
+        d3 lazy_and_constant_false                      exit=0 code=None status=proved traceback=False 
+        d3 entry_unused_parameter                       exit=0 code=None status=proved traceback=False 
+        d3 callee_unused_parameter                      exit=0 code=None status=proved traceback=False 
+        d3 unused_let_binding                           exit=0 code=None status=proved traceback=False 
+        d3 constant_function_body                       exit=0 code=None status=proved traceback=False 
+        d3 control_all_used                             exit=0 code=None status=proved traceback=False 
+        d3 WRONG_entry_unused_param_wrong_spec          exit=1 code=E_CONTRACT_PROOF status=error traceback=False 
+        d3 WRONG_constant_function_wrong_value          exit=1 code=E_CONTRACT_PROOF status=error traceback=False 
+        d3 WRONG_constant_expected_wrong_value          exit=1 code=E_CONTRACT_PROOF status=error traceback=False 
+     trace lock inventory.prm                           exit=0 code=None status=created traceback=False 
+     trace build apps store                             exit=0 code=None status=paused traceback=False 
+     trace g_runs.identity="s"                          exit=1 code=E_JOURNAL status=error traceback=False 
+     trace g_runs.identity=[]                           exit=1 code=E_JOURNAL status=error traceback=False 
+     trace g_runs.identity=7                            exit=1 code=E_JOURNAL status=error traceback=False 
+     trace leaky vendor headers (default view)          exit=0 code=None status=complete traceback=False 
+     trace vendor markers visible by default: []
+     trace g_intents.identity="s"                       exit=1 code=E_JOURNAL status=error traceback=False 
+     trace g_intents.identity=[]                        exit=1 code=E_JOURNAL status=error traceback=False 
+     trace reconcile --attest                           exit=0 code=None status=attested traceback=False 
+     trace trace after attest, before resume            exit=0 code=None status=reconciled traceback=False 
+     trace status after attest before resume: reconciled
+ contracts init-authority                               exit=0 code=None status=authority_created traceback=False 
+ contracts approve (control)                            exit=0 code=None status=approved traceback=False 
+ contracts approve source=loop                          exit=1 code=E_HOST_IO status=error traceback=False 
+ contracts approve --root loop                          exit=1 code=E_HOST_IO status=error traceback=False 
+ contracts approve --spec loop                          exit=1 code=E_HOST_IO status=error traceback=False 
+ contracts approve --authority-dir loop                 exit=1 code=E_HOST_IO status=error traceback=False 
+ contracts check --lean loop (proof spec)               exit=1 code=E_HOST_IO status=error traceback=False 
+ contracts check (control)                              exit=0 code=None status=contract_checked traceback=False 
+ providers LocalCLIProvider.claude(executable=loop)     exit=0 code=None status=OSError [Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_r1/repro-after-py315/loop' traceback=False 
+ providers run --provider claude, PATH has only a loop claude exit=1 code=E_PROVIDER_CONFIG status=error traceback=False 
+   interop lock main.prm                                exit=0 code=None status=created traceback=False 
+   interop check registry (control)                     exit=0 code=None status=checked traceback=False 
+   interop dependency = loop                            exit=1 code=E_FOREIGN_CONFIG status=error traceback=False 
+   interop direct script = loop                         exit=1 code=E_FOREIGN_CONFIG status=error traceback=False 
+   interop argv[0] = loop                               exit=1 code=E_FOREIGN_CONFIG status=error traceback=False 
+   interop run with registered dependency (control)     exit=0 code=None status=complete traceback=False 
+   interop run after dependency became a loop           exit=1 code=E_FOREIGN_CONFIG status=error traceback=False 
+   interop verify_files after dependency became a loop (library) exit=0 code=E_FOREIGN_IDENTITY status=None traceback=False 
+       lsp didOpen loop document then shutdown          exit=0 code=None status=4 replies traceback=False 
+       lsp hover on loop uri (never opened)             exit=0 code=None status=3 replies traceback=False 
+       lsp initialize with loop rootUri (no --root)     exit=0 code=None status= traceback=False 
+       lsp lsp --root loop, didOpen ok doc              exit=0 code=None status=3 replies traceback=False 

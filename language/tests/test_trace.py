@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Read-only run tracing through the real CLI over stores the shipped apps wrote: complete, paused,
 error and uncertain runs; byte-identical stores; one-run scoping; hidden bodies; redacted receipts
 (credential-like keys in any spelling, URL queries) and redacted unreceipted foreign intents; WAL-mode
@@ -63,6 +64,40 @@ class LeakyFixture(OfflineProvider):
             'usage': {'tokens': 5, 'model': 'fixture'}})
 
 
+VENDOR_SECRETS = ('TH-GOOG-1', 'TH-OCP-2', 'TH-ANTH-3', 'TH-OAI-4', 'TH-XAUTH-5', 'TH-SPACE-6', 'TH-TRAIL-7', 'TH-AMZ-8',
+                  'TH-CAMEL-9', 'TH-UPPER-10', 'TH-SIG-11', 'TH-URL-12', 'TH-SQUASH-13')
+
+
+class VendorFixture(OfflineProvider):
+    """Receipt keys that escaped the earlier heuristic (trace_revalidation_r1 defect C): vendor API-key header
+    spellings, keys with embedded or trailing spaces, an unseparated compound and a URL inside free text."""
+    identity = 'trace-test-vendor-v1'
+
+    def derive(self, text, **kw):
+        return ProviderResult(text.upper(), {
+            'fixture': True, 'usage': {'tokens': 2}, 'model': 'fixture', 'idempotency_key': 'not-a-secret-but-a-key-name',
+            'headers': {'x-goog-api-key': 'TH-GOOG-1', 'Ocp-Apim-Subscription-Key': 'TH-OCP-2', 'anthropic-api-key': 'TH-ANTH-3',
+                        'openai-api-key': 'TH-OAI-4', 'X-Auth-Token': 'TH-XAUTH-5', 'api key': 'TH-SPACE-6', 'token ': 'TH-TRAIL-7',
+                        'X-Amz-Security-Token': 'TH-AMZ-8', 'Content-Type': 'application/json'},
+            'apiKey': 'TH-CAMEL-9', 'API_KEY': 'TH-UPPER-10', 'signature': 'TH-SIG-11', 'sessiontoken': 'TH-SQUASH-13',
+            'note': 'see https://p.invalid/x?token=TH-URL-12 later'})
+
+
+PROBE_SECRETS = ('TH2-PASSPHRASE-1', 'TH2-JWT-2', 'TH2-ASSERTION-3', 'TH2-OTP-4', 'TH2-URLKEY-5', 'TH2-URLKEY-6')
+
+
+class ProbeFixture(OfflineProvider):
+    """Receipt keys that escaped the hardened heuristic (tooling_hardening_scrutiny_r1 defect T2): credential names
+    holding none of the generic words, and dict keys that are themselves URLs with a query (two collapse to one)."""
+    identity = 'trace-test-probe-v1'
+
+    def derive(self, text, **kw):
+        return ProviderResult(text.upper(), {
+            'fixture': True, 'usage': {'tokens': 2}, 'model': 'fixture',
+            'passphrase': 'TH2-PASSPHRASE-1', 'jwt': 'TH2-JWT-2', 'assertion': 'TH2-ASSERTION-3', 'otp': 'TH2-OTP-4',
+            'https://k.invalid/?token=TH2-URLKEY-5': 'under-url-key', 'https://k.invalid/?token=TH2-URLKEY-6': 'under-second-url-key'})
+
+
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -84,19 +119,32 @@ class TraceTests(unittest.TestCase):
         caps = ['--capabilities', str(FIXTURES / 'capabilities.json')]
         inventory, worker = str(APPS / 'inventory.prm'), str(APPS / 'worker.prm')
         store = ['--store', str(cls.apps)]
+        # A new durable identity needs a verified lock through the CLI (owner decision 2026-10-27); the locks live
+        # in the temporary directory, so the apps directory is not written.
+        locks = {}
+        for name, program in (('inventory', inventory), ('worker', worker)):
+            cls.cli('lock', program, '--root', str(APPS), '--output', str(cls.base / (name + '.lock')))
+            locks[program] = ['--lock', str(cls.base / (name + '.lock'))]
         for _ in range(2):
-            cls.cli('run', inventory, '--input-file', str(FIXTURES / 'inventory-add.json'), *store, '--run-id', 'add-1', *caps)
+            cls.cli('run', inventory, *locks[inventory], '--input-file', str(FIXTURES / 'inventory-add.json'), *store, '--run-id', 'add-1', *caps)
         for _ in range(2):
-            cls.cli('run', inventory, '--input-file', str(FIXTURES / 'inventory-reserve.json'), *store, '--run-id', 'reserve-1', *caps)
-        cls.err_run = cls.cli_json('run', inventory, '--inputs', inputs('warehouse', 2, 'Reserve', 100), *store, '--run-id', 'err-1', *caps)
-        cls.bad_run = cls.cli_json('run', inventory, '--inputs', inputs('warehouse', 'two', 'Read'), *store, '--run-id', 'bad-1', *caps, expect=1)
-        cls.paused_run = cls.cli_json('run', inventory, '--inputs', inputs('warehouse', 2, 'Add', 3), *store, '--run-id', 'add-paused', *caps)
-        cls.cli('run', worker, '--entry', 'enqueue', '--input-file', str(FIXTURES / 'enqueue.json'), *store, '--run-id', 'enqueue-1', *caps)
-        first = cls.cli_json('run', worker, '--input-file', str(FIXTURES / 'worker.json'), *store, '--run-id', 'worker-1', *caps)
+            cls.cli('run', inventory, *locks[inventory], '--input-file', str(FIXTURES / 'inventory-reserve.json'), *store, '--run-id', 'reserve-1', *caps)
+        cls.err_run = cls.cli_json('run', inventory, *locks[inventory], '--inputs', inputs('warehouse', 2, 'Reserve', 100), *store, '--run-id', 'err-1', *caps)
+        # A run that stopped on a host diagnostic after minting its identity: the grants name another resource, so the
+        # first state call is E_PERMISSION and the journal keeps the identity row with a NULL result and no call.
+        # (A mistyped input no longer serves: since native_revalidation_r1 O1 every argument is validated before
+        # the store is opened, so it leaves no row; `mistyped-1` pins that.)
+        other = cls.base / 'caps-other.json'
+        other.write_text(json.dumps({'grants': {'state.read': ['other'], 'state.write': ['other'], 'store.read': ['default'], 'store.write': ['default']}}))
+        cls.bad_run = cls.cli_json('run', inventory, *locks[inventory], '--inputs', inputs('warehouse', 0, 'Read'), *store, '--run-id', 'bad-1', '--capabilities', str(other), expect=1)
+        cls.mistyped_run = cls.cli_json('run', inventory, *locks[inventory], '--inputs', inputs('warehouse', 'two', 'Read'), *store, '--run-id', 'mistyped-1', *caps, expect=1)
+        cls.paused_run = cls.cli_json('run', inventory, *locks[inventory], '--inputs', inputs('warehouse', 2, 'Add', 3), *store, '--run-id', 'add-paused', *caps)
+        cls.cli('run', worker, *locks[worker], '--entry', 'enqueue', '--input-file', str(FIXTURES / 'enqueue.json'), *store, '--run-id', 'enqueue-1', *caps)
+        first = cls.cli_json('run', worker, *locks[worker], '--input-file', str(FIXTURES / 'worker.json'), *store, '--run-id', 'worker-1', *caps)
         assert first['status'] == 'paused', first
         cls.worker_paused = cls.cli_json('trace', *store, '--run-id', 'worker-1', '--source', worker)
         for _ in range(2):
-            cls.worker_final = cls.cli_json('run', worker, '--input-file', str(FIXTURES / 'worker.json'), *store, '--run-id', 'worker-1', *caps)
+            cls.worker_final = cls.cli_json('run', worker, *locks[worker], '--input-file', str(FIXTURES / 'worker.json'), *store, '--run-id', 'worker-1', *caps)
         # Uncertain run exactly as test_runtime_v1 produces it: the receipt is lost after the provider answered.
         program = check_source(DERIVE_SOURCE, intrinsics=runtime_intrinsics())
         grants = Capabilities.unrestricted_names(['store.write', 'store.read', 'model.call'])
@@ -111,6 +159,7 @@ class TraceTests(unittest.TestCase):
             assert exc.code == 'E_EFFECT_UNCERTAIN', exc.code
         cls.ok_run = execute_general(program, {'x': 'hello receipt'}, cls.uncertain, 'ok', grants, adapter=ReceiptFixture())
         cls.leaky_run = execute_general(program, {'x': 'hello leaky'}, cls.uncertain, 'leaky', grants, adapter=LeakyFixture())
+        cls.vendor_run = execute_general(program, {'x': 'hello vendor'}, cls.uncertain, 'vendor', grants, adapter=VendorFixture())
         # Uncertain foreign run: a real python-transport endpoint whose argv carries a token-like argument; the
         # observation is lost after the endpoint answered, so the intent (with its endpoint descriptor) remains.
         cls.foreign = cls.base / 'foreign.sqlite'
@@ -145,6 +194,12 @@ class TraceTests(unittest.TestCase):
 
     def trace(self, store, run, *extra, expect=0):
         return self.cli_json('trace', '--store', str(store), '--run-id', run, *extra, expect=expect)
+
+    def cli_process(self, *args):
+        """The raw process, for asserting on stderr (a traceback is never an acceptable refusal)."""
+        env = {k: v for k, v in os.environ.items() if k not in {'PYTHONPATH', 'PYTHONHOME'}}
+        env['PYTHONPATH'] = str(LANGUAGE)
+        return subprocess.run([sys.executable, '-m', 'primordial', *args], cwd=self.base, env=env, capture_output=True, text=True, timeout=120)
 
     def rows(self, store, sql, *args):
         db = sqlite3.connect(str(store))
@@ -203,7 +258,9 @@ class TraceTests(unittest.TestCase):
         self.assert_unchanged()
 
     def test_error_runs_from_diagnostic_and_from_outcome(self):
-        self.assertEqual('E_INPUT_TYPE', self.bad_run['diagnostic']['code'])
+        self.assertEqual('E_PERMISSION', self.bad_run['diagnostic']['code'])
+        self.assertEqual('E_INPUT_TYPE', self.mistyped_run['diagnostic']['code'])
+        self.assertEqual('E_RUN_MISSING', self.trace(self.apps, 'mistyped-1', expect=1)['diagnostic']['code'], 'a mistyped input mints no identity')
         bad = self.trace(self.apps, 'bad-1')
         self.assertEqual('error', bad['status'])
         self.assertEqual([], bad['calls'])
@@ -532,6 +589,296 @@ class TraceTests(unittest.TestCase):
         general = self.trace(self.legacy, 'remembrance', '--source', str(APPS / 'worker.prm'))
         self.assertEqual('mismatch', general['source']['status'])
         self.assertEqual(sha256(SEED_STORE), sha256(self.legacy), 'fixture copy must be byte-identical to the tracked fixture')
+        self.assert_unchanged()
+
+    # ----------------------------------------------------------- hardening (trace_revalidation_r1 low findings)
+
+    def test_vendor_api_key_headers_and_embedded_urls_redacted_unless_requested(self):
+        default = self.cli('trace', '--store', str(self.uncertain), '--run-id', 'vendor', '--json')
+        for secret in VENDOR_SECRETS:
+            self.assertNotIn(secret, default, secret)
+        receipt = json.loads(default)['provider_receipts'][0]
+        body = receipt['body']
+        for key in ('x-goog-api-key', 'Ocp-Apim-Subscription-Key', 'anthropic-api-key', 'openai-api-key', 'X-Auth-Token',
+                    'api key', 'token ', 'X-Amz-Security-Token'):
+            self.assertEqual({'$redacted': key}, body['headers'][key], key)
+        self.assertEqual('application/json', body['headers']['Content-Type'])
+        for key in ('apiKey', 'API_KEY', 'signature', 'sessiontoken'):
+            self.assertEqual({'$redacted': key}, body[key], key)
+        self.assertEqual('see https://p.invalid/x?$redacted later', body['note'], 'a URL inside free text loses its query')
+        self.assertEqual({'tokens': 2}, body['usage'], 'a token count is not a token')
+        self.assertEqual('fixture', body['model'])
+        self.assertEqual('not-a-secret-but-a-key-name', body['idempotency_key'], 'the documented exception stays visible')
+        self.assertEqual(sorted(['API_KEY', 'Ocp-Apim-Subscription-Key', 'X-Amz-Security-Token', 'X-Auth-Token', 'anthropic-api-key', 'api key',
+                                 'apiKey', 'note:query', 'openai-api-key', 'sessiontoken', 'signature', 'token ', 'x-goog-api-key']),
+                         receipt['redacted_fields'])
+        text = self.cli('trace', '--store', str(self.uncertain), '--run-id', 'vendor')
+        for secret in VENDOR_SECRETS:
+            self.assertNotIn(secret, text)
+        shown = self.trace(self.uncertain, 'vendor', '--show-receipts')
+        full = json.dumps(shown['provider_receipts'][0]['body'])
+        for secret in VENDOR_SECRETS:
+            self.assertIn(secret, full)
+        self.assertEqual(receipt['sha256'], shown['provider_receipts'][0]['sha256'])
+        # The unreceipted intent keeps its idempotency_key (the runtime's own digest), as design/trace.md decision 7 says.
+        intent = self.trace(self.uncertain, 'lost')['calls'][1]['intent']
+        self.assertRegex(intent['idempotency_key'], '^[0-9a-f]{64}$')
+        self.assert_unchanged()
+
+    def test_wrong_type_identity_rows_are_e_journal_not_tracebacks(self):
+        with tempfile.TemporaryDirectory(prefix='primordial-trace-tamper-') as scratch:
+            cases = [(self.apps, 'add-1', 'g_runs', "UPDATE g_runs SET identity=? WHERE id='add-1'", 'run identity'),
+                     (self.uncertain, 'lost', 'g_intents', "UPDATE g_intents SET identity=? WHERE run='lost'", 'intent identity')]
+            for store, run, table, sql, what in cases:
+                for value in ('"s"', '[]', '7', 'null'):
+                    with self.subTest(table=table, value=value):
+                        copy = Path(scratch) / f'{table}-{len(value)}.sqlite'
+                        shutil.copyfile(store, copy)
+                        db = sqlite3.connect(str(copy))
+                        db.execute(sql, (value,))
+                        db.commit()
+                        db.close()
+                        process = self.cli_process('trace', '--store', str(copy), '--run-id', run, '--json')
+                        self.assertEqual(1, process.returncode)
+                        self.assertEqual('', process.stderr, 'a tampered row must not surface as a Python traceback')
+                        diagnostic = json.loads(process.stdout)['diagnostic']
+                        self.assertEqual('E_JOURNAL', diagnostic['code'])
+                        self.assertIn('Malformed ' + what, diagnostic['message'])
+                        self.assertIn('expected a JSON object', diagnostic['message'])
+        self.assert_unchanged()
+
+    def test_null_text_columns_are_e_journal_not_tracebacks(self):
+        """The schema leaves address/receipt_id/artifact nullable inside composite keys; a SQL NULL there must be the
+        same E_JOURNAL as any malformed row, not a TypeError while the diagnostic message is built (scrutiny T1)."""
+        with tempfile.TemporaryDirectory(prefix='primordial-trace-null-') as scratch:
+            cases = [(self.apps, 'add-1', 'general receipt', 'address',
+                      "UPDATE g_events SET address=NULL WHERE run='add-1' AND rowid=(SELECT MIN(rowid) FROM g_events WHERE run='add-1')"),
+                     (self.uncertain, 'lost', 'intent', 'address', "UPDATE g_intents SET address=NULL WHERE run='lost'"),
+                     (self.uncertain, 'ok', 'provider receipt', 'address', "UPDATE g_provider_receipts SET address=NULL WHERE run='ok'"),
+                     (self.uncertain, 'ok', 'reconciliation', 'receipt_id',
+                      "INSERT INTO g_reconciliations VALUES (NULL,'ok',(SELECT address FROM g_events WHERE run='ok' AND op='derive'),'{}')"),
+                     (self.uncertain, 'ok', 'reconciliation', 'address', "INSERT INTO g_reconciliations VALUES ('rid-null','ok',NULL,'{}')"),
+                     (self.apps, 'worker-1', 'outbox entry', 'artifact', "UPDATE g_outbox SET artifact=NULL WHERE run='worker-1'")]
+            for index, (store, run, what, column, sql) in enumerate(cases):
+                with self.subTest(what=what, column=column):
+                    copy = Path(scratch) / f'null-{index}.sqlite'
+                    shutil.copyfile(store, copy)
+                    db = sqlite3.connect(str(copy))
+                    self.assertGreaterEqual(db.execute(sql).rowcount, 1, 'the tamper must hit a row')
+                    db.commit()
+                    db.close()
+                    for view in (('--json',), ()):
+                        process = self.cli_process('trace', '--store', str(copy), '--run-id', run, *view)
+                        self.assertEqual(1, process.returncode)
+                        self.assertNotIn('Traceback', process.stderr, 'a tampered row must not surface as a Python traceback')
+                        message = 'Malformed ' + what + ': ' + column + ' is not text'
+                        if view:
+                            self.assertEqual('', process.stderr)
+                            diagnostic = json.loads(process.stdout)['diagnostic']
+                            self.assertEqual(('E_JOURNAL', message), (diagnostic['code'], diagnostic['message']))
+                        else:
+                            self.assertIn('E_JOURNAL', process.stderr)
+                            self.assertIn(message, process.stderr)
+        self.assert_unchanged()
+
+    def test_blob_text_columns_are_e_journal_not_tracebacks(self):
+        """SQLite's TEXT affinity keeps a BLOB in any column, NOT NULL included, so the T1 check over the nullable key
+        columns left `op`, `input_hash`, `text`, `source`, `state`, the legacy run columns and a valid-JSON BLOB in a
+        receipt column to traceback or trace (revalidation B1). Every column the trace reads is now text or E_JOURNAL,
+        in both schemas and both views; an artifact body that is not text is an integrity verdict, not a traceback."""
+        first = "rowid=(SELECT MIN(rowid) FROM g_events WHERE run='add-1')"
+        outbox_address = "'entry:main::main/main:1:0'"
+        legacy_artifact = "'sha256:593c4def3eed5b7f71b15bdece25c6bc4892529c908d5eccd2e875597d3e981a'"
+        cases = [  # (store, run, row name, column, tamper SQL): the six validator sites first
+            (self.apps, 'add-1', 'general receipt', 'op', "UPDATE g_events SET op=X'6465726976' WHERE run='add-1' AND " + first),
+            (self.apps, 'add-1', 'general receipt', 'input_hash', "UPDATE g_events SET input_hash=X'00' WHERE run='add-1' AND " + first),
+            (self.uncertain, 'ok', 'outbox entry', 'text', "INSERT INTO g_outbox VALUES ('ok'," + outbox_address + ",'sha256:abc',X'00')"),
+            (self.uncertain, 'ok', 'child', 'source', "INSERT INTO g_children VALUES ('ok','c1',X'00','running')"),
+            (self.uncertain, 'ok', 'child', 'state', "INSERT INTO g_children VALUES ('ok','c2','sha256:abc',X'00')"),
+            (self.uncertain, 'ok', 'child', 'id', "INSERT INTO g_children VALUES ('ok',X'00','sha256:abc','running')"),
+            # siblings: the nullable child id, a BLOB that happens to hold valid JSON, and the schema-1 tables
+            (self.uncertain, 'ok', 'child', 'id', "INSERT INTO g_children VALUES ('ok',NULL,'sha256:abc','running')"),
+            (self.apps, 'add-1', 'general receipt', 'result', "UPDATE g_events SET result=X'7b7d' WHERE run='add-1' AND " + first),
+            (self.uncertain, 'ok', 'run', 'identity', "UPDATE g_runs SET identity=X'7b7d' WHERE id='ok'"),
+            (self.legacy, 'remembrance', 'outbox entry', 'text', "INSERT INTO outbox VALUES ('remembrance',3," + legacy_artifact + ",X'00')"),
+            (self.legacy, 'remembrance', 'run', 'adapter', "UPDATE runs SET adapter=X'00' WHERE id='remembrance'"),
+            (self.legacy, 'remembrance', 'run', 'version', "UPDATE runs SET version=X'00' WHERE id='remembrance'"),
+            (self.legacy, 'remembrance', 'step receipt', 'result', "UPDATE steps SET result=X'7b7d' WHERE run='remembrance' AND step=0")]
+        with tempfile.TemporaryDirectory(prefix='primordial-trace-blob-') as scratch:
+            for index, (store, run, what, column, sql) in enumerate(cases):
+                with self.subTest(what=what, column=column, sql=sql):
+                    copy = Path(scratch) / f'blob-{index}.sqlite'
+                    shutil.copyfile(store, copy)
+                    db = sqlite3.connect(str(copy))
+                    self.assertGreaterEqual(db.execute(sql).rowcount, 1, 'the tamper must hit a row')
+                    db.commit()
+                    db.close()
+                    message = 'Malformed ' + what + ': ' + column + ' is not text'
+                    for view in (('--json',), ()):
+                        process = self.cli_process('trace', '--store', str(copy), '--run-id', run, *view)
+                        self.assertEqual(1, process.returncode)
+                        self.assertNotIn('Traceback', process.stderr, 'a tampered row must not surface as a Python traceback')
+                        if view:
+                            self.assertEqual('', process.stderr)
+                            diagnostic = json.loads(process.stdout)['diagnostic']
+                            self.assertEqual(('E_JOURNAL', message), (diagnostic['code'], diagnostic['message']))
+                        else:
+                            self.assertIn('E_JOURNAL', process.stderr)
+                            self.assertIn(message, process.stderr)
+            # An artifact body that is a BLOB is not a row of the run: the trace completes and says so per artifact.
+            for index, (store, run, sqls) in enumerate([
+                    (self.uncertain, 'ok', ("INSERT INTO artifacts VALUES ('sha256:blob',X'00')",
+                                            "INSERT INTO g_outbox VALUES ('ok'," + outbox_address + ",'sha256:blob','t')")),
+                    (self.legacy, 'remembrance', ("UPDATE artifacts SET body=X'00' WHERE id=" + legacy_artifact,))]):
+                with self.subTest(artifact_store=store.name):
+                    copy = Path(scratch) / f'artifact-blob-{index}.sqlite'
+                    shutil.copyfile(store, copy)
+                    db = sqlite3.connect(str(copy))
+                    for sql in sqls:
+                        self.assertGreaterEqual(db.execute(sql).rowcount, 1, 'the tamper must hit a row')
+                    db.commit()
+                    db.close()
+                    trace = self.trace(copy, run)
+                    verdicts = {a['id']: a for a in trace['artifacts']}
+                    bad = [a for a in trace['artifacts'] if a['integrity'] == 'not-text']
+                    self.assertEqual(1, len(bad), verdicts)
+                    self.assertEqual({'bytes': 1}, {k: bad[0][k] for k in bad[0] if k not in {'id', 'integrity'}})
+                    self.assertTrue(all(a['integrity'] == 'ok' for a in trace['artifacts'] if a is not bad[0]), verdicts)
+                    process = self.cli_process('trace', '--store', str(copy), '--run-id', run)
+                    self.assertEqual((0, ''), (process.returncode, process.stderr))
+                    self.assertIn(bad[0]['id'] + '  integrity=not-text  bytes=1', process.stdout)
+        self.assert_unchanged()
+
+    def test_legacy_step_columns_and_effect_state_are_e_journal_not_tracebacks(self):
+        """The B1 rule covered the text columns; the legacy INTEGER step columns and the CHECK-bounded effects.state
+        were left to SQLite (revalidation-r2 B2). INTEGER affinity keeps non-numeric text, a REAL and any BLOB, nothing
+        bounds the sign, and PRAGMA ignore_check_constraints writes past a CHECK: steps.step text/BLOB raised in
+        calls.sort, 1.5 raised at program.steps[1.5] with --source, -1 silently mapped to the last declared step, a
+        BLOB state raised in JSON serialization and printed as effect=b'\x00' in the text view. Every such value is now
+        E_JOURNAL before anything is built, in the JSON, text and --source views."""
+        artifact = "'sha256:593c4def3eed5b7f71b15bdece25c6bc4892529c908d5eccd2e875597d3e981a'"
+        step = 'step is not a non-negative integer'
+        bypass = ('PRAGMA ignore_check_constraints=ON',)
+        cases = [  # (row name, message tail, tamper SQL, pragmas): the validator's five INTEGER cases and its CHECK bypass first
+            ('step receipt', step, "UPDATE steps SET step='a' WHERE run='remembrance' AND step=3", ()),
+            ('step receipt', step, "UPDATE steps SET step=X'00' WHERE run='remembrance' AND step=3", ()),
+            ('effect', step, "UPDATE effects SET step='a' WHERE run='remembrance'", ()),
+            ('outbox entry', step, "INSERT INTO outbox VALUES ('remembrance','a'," + artifact + ",'t')", ()),
+            ('step receipt', step, "UPDATE steps SET step=1.5 WHERE run='remembrance' AND step=3", ()),
+            ('effect', 'state is not text', "UPDATE effects SET state=X'00' WHERE run='remembrance'", bypass),
+            # siblings: a negative index (wrong source mapping, no traceback), a REAL effect step, a BLOB outbox step,
+            # and a text state outside the two the runtime writes
+            ('step receipt', step, "UPDATE steps SET step=-1 WHERE run='remembrance' AND step=3", ()),
+            ('effect', step, "UPDATE effects SET step=1.5 WHERE run='remembrance'", ()),
+            ('outbox entry', step, "INSERT INTO outbox VALUES ('remembrance',X'00'," + artifact + ",'t')", ()),
+            ('effect', 'state is not pending or complete', "UPDATE effects SET state='done' WHERE run='remembrance'", bypass)]
+        with tempfile.TemporaryDirectory(prefix='primordial-trace-step-') as scratch:
+            # The CHECK constraint does refuse an ordinary write; the bypass below is what the check in trace is for.
+            guarded = Path(scratch) / 'guarded.sqlite'
+            shutil.copyfile(self.legacy, guarded)
+            db = sqlite3.connect(str(guarded))
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("UPDATE effects SET state=X'00' WHERE run='remembrance'")
+            db.close()
+            for index, (what, tail, sql, pragmas) in enumerate(cases):
+                with self.subTest(what=what, sql=sql):
+                    copy = Path(scratch) / f'step-{index}.sqlite'
+                    shutil.copyfile(self.legacy, copy)
+                    db = sqlite3.connect(str(copy))
+                    for pragma in pragmas:
+                        db.execute(pragma)
+                    self.assertGreaterEqual(db.execute(sql).rowcount, 1, 'the tamper must hit a row')
+                    db.commit()
+                    db.close()
+                    message = 'Malformed ' + what + ': ' + tail
+                    for view in (('--json',), (), ('--json', '--source', str(LEGACY_SOURCE))):
+                        process = self.cli_process('trace', '--store', str(copy), '--run-id', 'remembrance', *view)
+                        self.assertEqual(1, process.returncode, (view, process.stdout, process.stderr))
+                        self.assertNotIn('Traceback', process.stderr, 'a tampered row must not surface as a Python traceback')
+                        if view:
+                            self.assertEqual('', process.stderr)
+                            diagnostic = json.loads(process.stdout)['diagnostic']
+                            self.assertEqual(('E_JOURNAL', message), (diagnostic['code'], diagnostic['message']))
+                        else:
+                            self.assertIn('E_JOURNAL', process.stderr)
+                            self.assertIn(message, process.stderr)
+        self.assert_unchanged()
+
+    def test_credential_names_without_listed_words_and_url_shaped_keys_redacted(self):
+        """passphrase/jwt/assertion/otp are listed outright; a key that is itself a URL loses its query before it is
+        printed anywhere, including redacted_fields and the $redacted marker (scrutiny T2)."""
+        with tempfile.TemporaryDirectory(prefix='primordial-trace-probe-') as scratch:
+            store = Path(scratch) / 'probe.sqlite'
+            program = check_source(DERIVE_SOURCE, intrinsics=runtime_intrinsics())
+            execute_general(program, {'x': 'hello probe'}, store, 'probe',
+                            Capabilities.unrestricted_names(['store.write', 'store.read', 'model.call']), adapter=ProbeFixture())
+            default = self.cli('trace', '--store', str(store), '--run-id', 'probe', '--json')
+            for secret in PROBE_SECRETS:
+                self.assertNotIn(secret, default, secret)
+            receipt = json.loads(default)['provider_receipts'][0]
+            body = receipt['body']
+            for key in ('passphrase', 'jwt', 'assertion', 'otp'):
+                self.assertEqual({'$redacted': key}, body[key], key)
+            self.assertEqual(sorted(['assertion', 'fixture', 'https://k.invalid/?$redacted', 'https://k.invalid/?$redacted#', 'jwt', 'model',
+                                     'otp', 'passphrase', 'usage']), sorted(body), 'two URL keys differing only in their query stay two keys')
+            self.assertEqual({'under-url-key', 'under-second-url-key'}, {body['https://k.invalid/?$redacted'], body['https://k.invalid/?$redacted#']})
+            self.assertEqual(sorted(['assertion', 'https://k.invalid/?$redacted#:key', 'https://k.invalid/?$redacted:key', 'jwt', 'otp', 'passphrase']),
+                             receipt['redacted_fields'])
+            self.assertEqual({'tokens': 2}, body['usage'])
+            text = self.cli('trace', '--store', str(store), '--run-id', 'probe')
+            for secret in PROBE_SECRETS:
+                self.assertNotIn(secret, text, secret)
+            shown = self.cli_json('trace', '--store', str(store), '--run-id', 'probe', '--show-receipts')
+            full = json.dumps(shown['provider_receipts'][0]['body'])
+            for secret in PROBE_SECRETS:
+                self.assertIn(secret, full, secret)
+            self.assertEqual(receipt['sha256'], shown['provider_receipts'][0]['sha256'])
+            self.assertNotIn('redacted_fields', shown['provider_receipts'][0])
+        self.assert_unchanged()
+
+    def test_reconciled_run_reports_reconciled_until_resumed(self):
+        with tempfile.TemporaryDirectory(prefix='primordial-trace-reconcile-') as scratch:
+            copy = Path(scratch) / 'uncertain.sqlite'
+            shutil.copyfile(self.uncertain, copy)
+            address, identity = self.rows(copy, "select address, identity from g_intents where run='lost'")[0]
+            text = 'HELLO UNCERTAIN'
+            receipt = {'receipt_id': 'trace-test-attest-1', 'intent': json.loads(identity), 'text': text,
+                       'evidence': {'kind': 'operator-observation', 'authority': 'trace-test-operator',
+                                    'statement': 'the provider output was observed on the console',
+                                    'observed_output_sha256': hashlib.sha256(text.encode('utf-8')).hexdigest()}}
+            receipt_path = Path(scratch) / 'receipt.json'
+            receipt_path.write_text(json.dumps(receipt))
+            attested = self.cli_json('reconcile', '--store', str(copy), '--run-id', 'lost', '--address', address, '--receipt', str(receipt_path), '--attest')
+            self.assertEqual(('attested', False), (attested['status'], attested['provider_verified']))
+            trace = self.trace(copy, 'lost')
+            self.assertEqual('reconciled', trace['status'], trace['status_reason'])
+            self.assertIn('operator-attestation', trace['status_reason'])
+            self.assertIn('provider_verified false', trace['status_reason'])
+            self.assertIn('awaits resume', trace['status_reason'])
+            self.assertEqual([], trace['uncertain'])
+            self.assertIsNone(trace['run']['result'])
+            derive = [c for c in trace['calls'] if c['address'] == address]
+            self.assertEqual(1, len(derive))
+            self.assertEqual('complete', derive[0]['state'])
+            self.assertEqual({'receipt_id': 'trace-test-attest-1', 'authority_kind': 'operator-attestation', 'provider_verified': False},
+                             derive[0]['reconciliation'])
+            self.assertEqual('trace-test-attest-1', trace['reconciliations'][0]['receipt_id'])
+            self.assertTrue(all('reconciliation' not in c for c in trace['calls'] if c['address'] != address))
+            rendered = self.cli('trace', '--store', str(copy), '--run-id', 'lost')
+            self.assertIn('status: reconciled', rendered)
+            self.assertIn('reconciled=trace-test-attest-1', rendered)
+            self.assertNotIn(text, rendered, 'reconciliation text is a body and stays hidden')
+            program = check_source(DERIVE_SOURCE, intrinsics=runtime_intrinsics())
+            resumed = execute_general(program, {'x': 'hello uncertain'}, copy, 'lost',
+                                      Capabilities.unrestricted_names(['store.write', 'store.read', 'model.call']), adapter=ReceiptFixture())
+            self.assertEqual('complete', resumed['status'])
+            after = self.trace(copy, 'lost')
+            self.assertEqual(('complete', 'value'), (after['status'], after['outcome']))
+            self.assertEqual(hashlib.sha256(text.encode('utf-8')).hexdigest(), after['run']['result']['sha256'])
+            still = [c for c in after['calls'] if c['address'] == address][0]
+            self.assertEqual('trace-test-attest-1', still['reconciliation']['receipt_id'], 'a completed run still shows which call was adjudicated')
+            # An ordinary interrupted run is still 'error': the new status needs a reconciliation row at the last call.
+            self.assertEqual('error', self.trace(self.apps, 'bad-1')['status'])
         self.assert_unchanged()
 
 

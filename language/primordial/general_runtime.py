@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Versioned durable host for the general language; schema2 is separate from v0.1."""
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -8,13 +9,15 @@ import re
 import sqlite3
 import threading
 from .frontend import Diagnostic
-from .runtime import Store, canonical, digest, validate_text, REF
+from .runtime import Store, canonical, digest, validate_text, REF, RUN_ID, check_declared_meta
 from .capabilities import Capabilities
+from .general.checker import resolve_path
 from .concurrency import Budget, Cancellation, TaskGroup
 from .providers import OfflineProvider, ProviderResult
 from .mailbox import Mailboxes
 
 SEMANTICS = "primordial-general-1"
+FORMAT = "primordial-general-2"
 SCHEMA_VERSION = 2
 
 # Signature text is the single public runtime manifest. The general checker imports
@@ -87,6 +90,7 @@ class GeneralStore(Store):
                 tables = self.db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
                 if version != SCHEMA_VERSION and (version != 0 or tables):
                     raise Diagnostic("E_STORE_SCHEMA", "General programs require a schema2 store; legacy stores are unchanged")
+                check_declared_meta(self.db, FORMAT, SEMANTICS)
                 for ddl in (
                     "CREATE TABLE IF NOT EXISTS artifacts (id TEXT PRIMARY KEY,body TEXT NOT NULL)",
                     "CREATE TABLE IF NOT EXISTS g_runs (id TEXT PRIMARY KEY,identity TEXT NOT NULL,result TEXT)",
@@ -131,7 +135,7 @@ class DurableHost:
         self.mailboxes = Mailboxes(store)
         self.fault = fault or (lambda phase, address: None)
         self.completed = 0
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", run_id):
+        if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
             raise Diagnostic("E_RUN_ID", "Invalid run identity")
         with store.transaction():
             row = store.db.execute("SELECT * FROM g_runs WHERE id=?", (run_id,)).fetchone()
@@ -511,10 +515,39 @@ class DurableHost:
         self.group.close()
 
 
+def read_only_uri(path):
+    """mode=ro on the real path, which creates nothing; plus immutable=1 for a WAL-mode store with no live
+    WAL index (trace.no_live_wal_index: header says WAL, no -shm, no or an empty -wal), so that reading it
+    creates no -wal/-shm and succeeds on a system SQLite that refuses a plain read-only open of such a
+    store (durable_policy_revalidation_r2 W1). A missing file or a symlink loop is left to sqlite3 to refuse."""
+    from .trace import no_live_wal_index  # lazy: trace imports this package's runtime
+    uri = resolve_path(path).as_uri() + "?mode=ro"
+    return uri + "&immutable=1" if no_live_wal_index(path) else uri
+
+
+def run_exists(path, run_id):
+    """Read-only: does this store already hold a g_runs identity row for run_id?
+
+    A missing file, a file without a g_runs table, or no row all mean the run would be
+    minted. Nothing is created: the connection is mode=ro on the real path (read_only_uri).
+    """
+    path = Path(path)
+    if not path.is_file():
+        return False
+    db = sqlite3.connect(read_only_uri(path), uri=True, timeout=10)
+    try:
+        if db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='g_runs'").fetchone() is None:
+            return False
+        return db.execute("SELECT 1 FROM g_runs WHERE id=?", (run_id,)).fetchone() is not None
+    finally:
+        db.close()
+
+
 def execute_general(program, inputs, path, run_id, capabilities, *, entry="main", adapter=None,
                     budget=None, cancellation=None, fault=None, child_grants=None, fuel=100000, depth_limit=256,
-                    foreign_registry=None):
+                    foreign_registry=None, allow_new_identity=True):
     from .general import evaluate
+    from .general.evaluator import validate_inputs
     adapter = adapter or OfflineProvider()
     if not isinstance(adapter.identity, str) or not adapter.identity:
         raise Diagnostic("E_ADAPTER", "Adapter requires stable identity")
@@ -532,6 +565,18 @@ def execute_general(program, inputs, path, run_id, capabilities, *, entry="main"
     missing = declaration.effects - capabilities.grants.keys()
     if missing:
         raise Diagnostic("E_PERMISSION", "Host has not granted: " + ", ".join(sorted(missing)))
+    # Every argument is validated before the store is opened, so a rejected run leaves
+    # no file and no identity row (native_revalidation_r1 O1; typed inputs per
+    # durable_policy_scrutiny_r1 N3). Same predicates and messages as the evaluator,
+    # which checks again when it starts.
+    validate_inputs(program, entry, inputs)
+    if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
+        raise Diagnostic("E_RUN_ID", "Invalid run identity")
+    if type(fuel) is not int or fuel <= 0 or type(depth_limit) is not int or not 1 <= depth_limit <= 256:
+        raise Diagnostic("E_BUDGET", "Positive fuel and depth1..256 required")
+    if not allow_new_identity and not run_exists(path, run_id):
+        raise Diagnostic("E_LOCK_REQUIRED", "A new durable run identity requires --lock with a verified lockfile; "
+                         "run " + run_id + " does not exist in this store and nothing was created")
     store = GeneralStore(path)
     host = None
     try:
@@ -613,13 +658,14 @@ def reconcile(path, run_id, address, receipt, *, verify_receipt=None):
 
 
 def inspect_general(path, run_id):
-    uri = Path(path).resolve().as_uri() + "?mode=ro"
-    db = sqlite3.connect(uri, uri=True)
+    # resolve_path (in read_only_uri): a symlink loop is OSError on every supported Python (the CLI maps it to E_HOST_IO).
+    db = sqlite3.connect(read_only_uri(path), uri=True)
     db.row_factory = sqlite3.Row
     try:
         db.execute("BEGIN")
         if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
             raise Diagnostic("E_STORE_SCHEMA", "Expected general schema2 store")
+        check_declared_meta(db, FORMAT, SEMANTICS)
         row = db.execute("SELECT * FROM g_runs WHERE id=?", (run_id,)).fetchone()
         if not row: raise Diagnostic("E_RUN_MISSING", "No general run")
         result = {"run": dict(row)}

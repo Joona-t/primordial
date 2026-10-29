@@ -1,0 +1,332 @@
+[
+ {
+  "section": "N4",
+  "name": "product_tree_has_no_target_dir",
+  "expected": "native_src/target absent before the probe",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4",
+  "name": "staging_ignore_set",
+  "expected": "observation: one constant shared by runtime_hash and copytree",
+  "observed": {
+   "STAGING_IGNORE": [
+    "target",
+    "__pycache__"
+   ]
+  },
+  "verdict": "INFO"
+ },
+ {
+  "section": "N4-fn",
+  "name": "copy_hash_equals_root_hash",
+  "expected": "same digest for identical files at the same relative paths",
+  "observed": {
+   "equal": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-fn",
+  "name": "generated_files_under_ignored_dirs_do_not_count",
+  "expected": "digest unchanged",
+  "observed": {
+   "equal": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-fn",
+  "name": "staged_copy_hash_equals_digest",
+  "expected": "copytree with STAGING_IGNORE reproduces the digest",
+  "observed": {
+   "equal": true,
+   "target_copied": false,
+   "pycache_copied": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-fn",
+  "name": "target_dir_inside_src_consistent",
+  "expected": "observation: both hash and copy skip src/target/*.rs (consistent; such a source would be dropped silently)",
+  "observed": {
+   "hash_unchanged": true,
+   "copied": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-fn",
+  "name": "file_named_target_rs_counted_by_both",
+  "expected": "digest changes and the file is copied; staged digest equals root digest",
+  "observed": {
+   "hash_changed": true,
+   "copied": true,
+   "staged_equal": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-fn",
+  "name": "plain_file_named_target_consistent",
+  "expected": "digest unchanged, file not copied, staged digest equal",
+  "observed": {
+   "hash_equal": true,
+   "copied": false,
+   "staged_equal": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-fn",
+  "name": "source_edit_changes_digest",
+  "expected": "digest changes",
+  "observed": {
+   "changed": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-fn",
+  "name": "cargo_lock_edit_changes_digest",
+  "expected": "digest changes",
+  "observed": {
+   "changed": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-cli",
+  "name": "package_copy_hash_equals_product",
+  "expected": "the copy's native_src digest equals the product's despite the planted target/",
+  "observed": {
+   "equal": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-cli",
+  "name": "compile_with_polluted_resource_root",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "/private/tmp/simplicity_r1/reval_r2/n4/probe.prm",
+    "--output",
+    "/private/tmp/simplicity_r1/reval_r2/n4/out_copy",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/simplicity_r1/reval_r2/n4/out_copy\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"5ee905a6f85a6a60894ac33cef0c8bc676aaa31c24ffb92f18f0c71326d87440\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"5714c01d334958468df95fbf39ef595fb13db9e58b1eb998f1f286106172b8be\", \"ir_sha256\": \"5eb53dad87111172f5b925855ba35d12ad1d2c820bcff5a19087cddb83ad7aca\", \"generated_source_sha256\": \"dec85a2b934b5437bc15298bdd9ae449aa1771f6164bde46642c22e95a29f314\", \"runtime_sources_sha256\": \"5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"/private/tmp/simplicity_r1/reval_r2/n4/pkgcopy/primordial/native_src\": \"/primordial-build/native_src\", \"~/.cargo/registry/src\": \"/primordial-build/registry\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "/private/tmp/simplicity_r1/reval_r2/n4/out_copy",
+    "format": "primordial-ir-1",
+    "closure_hash": "5ee905a6f85a6a60894ac33cef0c8bc676aaa31c24ffb92f18f0c71326d87440",
+    "semantics": "primordial-general-1",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "5714c01d334958468df95fbf39ef595fb13db9e58b1eb998f1f286106172b8be",
+    "ir_sha256": "5eb53dad87111172f5b925855ba35d12ad1d2c820bcff5a19087cddb83ad7aca",
+    "generated_source_sha256": "dec85a2b934b5437bc15298bdd9ae449aa1771f6164bde46642c22e95a29f314",
+    "runtime_sources_sha256": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "/private/tmp/simplicity_r1/reval_r2/n4/pkgcopy/primordial/native_src": "/primordial-build/native_src",
+     "~/.cargo/registry/src": "/primordial-build/registry"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 28.293
+  },
+  "note": "28.3 s; PYTHONPATH is the scratch copy"
+ },
+ {
+  "section": "N4-cli",
+  "name": "compile_used_the_copy_as_resource_root",
+  "expected": "path_remap names the scratch copy's native_src",
+  "observed": {
+   "path_remap_sources": [
+    "/private/tmp/primordial-native-readiness/target/program-build",
+    "/private/tmp/simplicity_r1/reval_r2/n4/pkgcopy/primordial/native_src",
+    "~/.cargo/registry/src"
+   ]
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-cli",
+  "name": "binary_from_polluted_root_runs",
+  "expected": "value 7",
+  "observed": 7,
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-cli",
+  "name": "compile_against_product_tree",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "/private/tmp/simplicity_r1/reval_r2/n4/probe.prm",
+    "--output",
+    "/private/tmp/simplicity_r1/reval_r2/n4/out_real",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/simplicity_r1/reval_r2/n4/out_real\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"5ee905a6f85a6a60894ac33cef0c8bc676aaa31c24ffb92f18f0c71326d87440\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"5714c01d334958468df95fbf39ef595fb13db9e58b1eb998f1f286106172b8be\", \"ir_sha256\": \"5eb53dad87111172f5b925855ba35d12ad1d2c820bcff5a19087cddb83ad7aca\", \"generated_source_sha256\": \"dec85a2b934b5437bc15298bdd9ae449aa1771f6164bde46642c22e95a29f314\", \"runtime_sources_sha256\": \"5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "/private/tmp/simplicity_r1/reval_r2/n4/out_real",
+    "format": "primordial-ir-1",
+    "closure_hash": "5ee905a6f85a6a60894ac33cef0c8bc676aaa31c24ffb92f18f0c71326d87440",
+    "semantics": "primordial-general-1",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "5714c01d334958468df95fbf39ef595fb13db9e58b1eb998f1f286106172b8be",
+    "ir_sha256": "5eb53dad87111172f5b925855ba35d12ad1d2c820bcff5a19087cddb83ad7aca",
+    "generated_source_sha256": "dec85a2b934b5437bc15298bdd9ae449aa1771f6164bde46642c22e95a29f314",
+    "runtime_sources_sha256": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 20.609
+  }
+ },
+ {
+  "section": "N4-cli",
+  "name": "same_runtime_sources_and_binary",
+  "expected": "runtime_sources_sha256 and binary_sha256 equal between the polluted copy and the product tree",
+  "observed": {
+   "runtime_sources_equal": true,
+   "binary_equal": true,
+   "on_disk_equal": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N4-cli",
+  "name": "compile_with_target_dir_inside_src",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "/private/tmp/simplicity_r1/reval_r2/n4/probe.prm",
+    "--output",
+    "/private/tmp/simplicity_r1/reval_r2/n4/out_copy2",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/simplicity_r1/reval_r2/n4/out_copy2\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"5ee905a6f85a6a60894ac33cef0c8bc676aaa31c24ffb92f18f0c71326d87440\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"5714c01d334958468df95fbf39ef595fb13db9e58b1eb998f1f286106172b8be\", \"ir_sha256\": \"5eb53dad87111172f5b925855ba35d12ad1d2c820bcff5a19087cddb83ad7aca\", \"generated_source_sha256\": \"dec85a2b934b5437bc15298bdd9ae449aa1771f6164bde46642c22e95a29f314\", \"runtime_sources_sha256\": \"5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"/private/tmp/simplicity_r1/reval_r2/n4/pkgcopy2/primordial/native_src\": \"/primordial-build/native_src\", \"~/.cargo/registry/src\": \"/primordial-build/registry\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "/private/tmp/simplicity_r1/reval_r2/n4/out_copy2",
+    "format": "primordial-ir-1",
+    "closure_hash": "5ee905a6f85a6a60894ac33cef0c8bc676aaa31c24ffb92f18f0c71326d87440",
+    "semantics": "primordial-general-1",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "5714c01d334958468df95fbf39ef595fb13db9e58b1eb998f1f286106172b8be",
+    "ir_sha256": "5eb53dad87111172f5b925855ba35d12ad1d2c820bcff5a19087cddb83ad7aca",
+    "generated_source_sha256": "dec85a2b934b5437bc15298bdd9ae449aa1771f6164bde46642c22e95a29f314",
+    "runtime_sources_sha256": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "/private/tmp/simplicity_r1/reval_r2/n4/pkgcopy2/primordial/native_src": "/primordial-build/native_src",
+     "~/.cargo/registry/src": "/primordial-build/registry"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 22.979
+  },
+  "note": "observation: a .rs under src/target/ is neither hashed nor staged; cargo never sees it"
+ },
+ {
+  "section": "N4",
+  "name": "product_tree_still_has_no_target_dir",
+  "expected": "native_src/target absent after the probe",
+  "observed": false,
+  "verdict": "PASS"
+ }
+]

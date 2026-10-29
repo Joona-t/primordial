@@ -1,0 +1,122 @@
+PASS  S lock written  None
+PASS  S add-1 complete  ('complete', None)
+PASS  S reserve-1 paused  ('paused', None)
+PASS  S perm-1 stopped on E_PERMISSION (identity row, NULL result)  E_PERMISSION
+PASS  S mistyped-1 refused before the store opens (E_INPUT_TYPE)  E_INPUT_TYPE
+PASS  S library store: lost -> E_EFFECT_UNCERTAIN, vend -> complete  ('E_EFFECT_UNCERTAIN\ncomplete\n', '')
+PASS  S baseline add-1 -> complete  ('complete', None)
+PASS  S baseline reserve-1 -> paused  ('paused', None)
+PASS  S baseline perm-1 -> error  ('error', None)
+PASS  S baseline lost -> uncertain  ('uncertain', None)
+PASS  S baseline vend -> complete  ('complete', None)
+PASS  S mistyped-1 has no row -> E_RUN_MISSING  E_RUN_MISSING
+PASS  A1 g_runs.identity='"s"' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')
+PASS  A1 g_intents.identity='"s"' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')
+PASS  A1 g_runs.identity='[]' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')
+PASS  A1 g_intents.identity='[]' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')
+PASS  A1 g_runs.identity='7' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')
+PASS  A1 g_intents.identity='7' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')
+PASS  A1 g_runs.identity='null' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')
+PASS  A1 g_intents.identity='null' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')
+PASS  A1 g_runs.identity='true' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')
+PASS  A1 g_intents.identity='true' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')
+PASS  A1 g_runs.identity='3.5' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')
+PASS  A1 g_intents.identity='3.5' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')
+PASS  A1 g_runs.identity='"{}"' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')
+PASS  A1 g_intents.identity='"{}"' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')
+PASS  A1 g_runs.identity='[{"inputs":{}}]' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')
+PASS  A1 g_intents.identity='[{"inputs":{}}]' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')
+PASS  A1 g_runs.identity='' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity', 'text:', 'E_JOURNAL at 0:0: Malformed run identity')
+PASS  A1 g_intents.identity='' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0')
+PASS  A1 g_runs.identity='{not json' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed run identity', 'text:', 'E_JOURNAL at 0:0: Malformed run identity')
+PASS  A1 g_intents.identity='{not json' -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0')
+PASS  A2 SQL NULL: general receipt: address is not text -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed general receipt: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed general receipt: address is not text')
+PASS  A2 SQL NULL: intent: address is not text -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed intent: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed intent: address is not text')
+PASS  A2 SQL NULL: provider receipt: address is not text -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed provider receipt: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed provider receipt: address is not text')
+PASS  A2 SQL NULL: reconciliation: receipt_id is not text -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: receipt_id is not text', 'text:', 'E_JOURNAL at 0:0: Malformed reconciliation: receipt_id is not text')
+PASS  A2 SQL NULL: reconciliation: address is not text -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed reconciliation: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed reconciliation: address is not text')
+PASS  A2 SQL NULL: outbox entry: address is not text -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed outbox entry: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed outbox entry: address is not text')
+PASS  A2 SQL NULL: outbox entry: artifact is not text -> E_JOURNAL both views  ('E_JOURNAL', 'Malformed outbox entry: artifact is not text', 'text:', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text')
+PASS  A3 g_events.address = BLOB: no traceback in either view (E_JOURNAL or traced)  (1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed general receipt: address is not text')
+FAIL  A3 g_events.op = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)  (1, None, "when serializing dict item 'calls'", '| text:', 1, 'ok', 'TypeError: unsupported format string passed to bytes.__format__')
+FAIL  A3 g_events.input_hash = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)  (1, None, "when serializing dict item 'calls'", '| text:', 0, 'ok', '')
+PASS  A3 g_events.result = BLOB invalid UTF-8: no traceback in either view (E_JOURNAL or traced)  (1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed general receipt at entry:inventory::main/inventory:1687:0')
+PASS  A3 g_runs.identity = BLOB invalid UTF-8: no traceback in either view (E_JOURNAL or traced)  (1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed run identity')
+PASS  A3 g_runs.result = BLOB invalid UTF-8: no traceback in either view (E_JOURNAL or traced)  (1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed run result')
+PASS  A3 g_intents.address = BLOB: no traceback in either view (E_JOURNAL or traced)  (1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed intent: address is not text')
+PASS  A3 g_provider_receipts.address = BLOB: no traceback in either view (E_JOURNAL or traced)  (1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed provider receipt: address is not text')
+PASS  A3 g_provider_receipts.body = BLOB invalid UTF-8: no traceback in either view (E_JOURNAL or traced)  (1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed provider receipt at entry:main::main/main:111:0')
+PASS  A3 g_reconciliations.receipt_id = BLOB: no traceback in either view (E_JOURNAL or traced)  (1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed reconciliation: receipt_id is not text')
+FAIL  A3 g_outbox.text = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)  (1, None, "AttributeError: 'bytes' object has no attribute 'encode'. Did you mean '.decode' instead of '.encode", '| text:', 1, 'ok', "AttributeError: 'bytes' object has no attribute 'encode'. Did you mean '.decode' instead of '.encode")
+PASS  A3 g_outbox.artifact = BLOB: no traceback in either view (E_JOURNAL or traced)  (1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text')
+FAIL  A3 g_children.source = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)  (1, None, "TypeError: '<' not supported between instances of 'bytes' and 'str'", '| text:', 1, 'ok', "TypeError: '<' not supported between instances of 'bytes' and 'str'")
+FAIL  A3 g_children.state = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)  (1, None, "when serializing dict item 'children'", '| text:', 0, 'ok', '')
+FAIL  A3 g_children.id = BLOB: no traceback in either view (E_JOURNAL or traced)  (1, None, "when serializing dict item 'children'", '| text:', 0, 'ok', '')
+PASS  A3 g_children.id = NULL: no traceback in either view (E_JOURNAL or traced)  (0, 'complete', '', '| text:', 0, 'ok', '')
+PASS  A4 identity inputs a string: traces in both views, no traceback  (0, 0, '')
+PASS  A4 identity inputs a list: traces in both views, no traceback  (0, 0, '')
+PASS  A4 identity empty dict: traces in both views, no traceback  (0, 0, '')
+PASS  A4 identity closure_hash int: traces in both views, no traceback  (0, 0, '')
+PASS  B default JSON and text views exit 0  (0, 0, '')
+PASS  B default JSON: none of 43 secret markers present  []
+PASS  B default text: none of 43 secret markers present  []
+PASS  B default views: input text marker hidden  
+PASS  B idempotency_key visible by documented exception  RV-IDEM-VISIBLE-1b246a
+PASS  B innocent keys verbatim (model, request_id, finish_reason, Content-Type, usage incl. tokens_used)  ({'prompt_tokens': 1, 'tokens': 3, 'tokens_used': 3}, 'reval-fixture')
+PASS  B all 18 header keys are {"$redacted": key}  []
+PASS  B T2 key 'passphrase' redacted  {'$redacted': 'passphrase'}
+PASS  B T2 key 'Passphrase' redacted  {'$redacted': 'Passphrase'}
+PASS  B T2 key 'PASSPHRASE' redacted  {'$redacted': 'PASSPHRASE'}
+PASS  B T2 key 'x-passphrase' redacted  {'$redacted': 'x-passphrase'}
+PASS  B T2 key 'jwt' redacted  {'$redacted': 'jwt'}
+PASS  B T2 key 'JWT' redacted  {'$redacted': 'JWT'}
+PASS  B T2 key 'id_jwt' redacted  {'$redacted': 'id_jwt'}
+PASS  B T2 key 'x-jwt-assertion' redacted  {'$redacted': 'x-jwt-assertion'}
+PASS  B T2 key 'assertion' redacted  {'$redacted': 'assertion'}
+PASS  B T2 key 'client_assertion' redacted  {'$redacted': 'client_assertion'}
+PASS  B T2 key 'clientAssertion' redacted  {'$redacted': 'clientAssertion'}
+PASS  B T2 key 'otp' redacted  {'$redacted': 'otp'}
+PASS  B T2 key 'otp_code' redacted  {'$redacted': 'otp_code'}
+PASS  B T2 key 'OTP' redacted  {'$redacted': 'OTP'}
+PASS  B url query stripped  https://p.invalid/v1?$redacted
+PASS  B fragment inside free text stripped  retry https://t.invalid/x?$redacted later
+PASS  B userinfo stripped  https://$redacted@m.invalid/v1
+PASS  B list element stripped, plain kept  ['https://a.invalid/?$redacted', 'https://b.invalid/plain']
+OBS   B URL-shaped keys as printed  ['$redacted', 'https://$redacted@h.invalid/p', 'https://k.invalid/?$redacted#', 'https://k.invalid/?$redacted##', 'https://k.invalid/?$redacted###', 'https://k.invalid/?$redacted####', 'see https://k.invalid/x?$redacted now']
+FAIL  B URL-shaped key with query stripped to ...?$redacted (no marker)  ['$redacted', 'https://$redacted@h.invalid/p', 'https://k.invalid/?$redacted#', 'https://k.invalid/?$redacted##', 'https://k.invalid/?$redacted###', 'https://k.invalid/?$redacted####', 'see https://k.invalid/x?$redacted now']
+PASS  B three query-bearing keys plus the literal "...?$redacted" key stay four distinct keys  ['https://k.invalid/?$redacted#', 'https://k.invalid/?$redacted##', 'https://k.invalid/?$redacted###', 'https://k.invalid/?$redacted####']
+PASS  B the four values under the collided keys are all present  {'https://k.invalid/?$redacted#': 'legit-literal-key', 'https://k.invalid/?$redacted##': 'under-url-key-2', 'https://k.invalid/?$redacted###': 'under-url-key-1', 'https://k.invalid/?$redacted####': {'holder': 'RV-NESTEDVAL-0cd506', 'token': {'$redacted': 'token'}}}
+PASS  B nested value under a URL key: token redacted, holder visible (documented heuristic)  {'https://k.invalid/?$redacted#': 'legit-literal-key', 'https://k.invalid/?$redacted##': 'under-url-key-2', 'https://k.invalid/?$redacted###': 'under-url-key-1', 'https://k.invalid/?$redacted####': {'holder': 'RV-NESTEDVAL-0cd506', 'token': {'$redacted': 'token'}}}
+PASS  B userinfo-bearing key stripped  ['https://$redacted@h.invalid/p']
+PASS  B URL embedded in a key text stripped  ['see https://k.invalid/x?$redacted now']
+PASS  B unparseable URL key becomes $redacted  ['$redacted']
+PASS  B redacted_fields names the stripped key forms (":key") and no raw marker  ['$redacted:key', 'https://$redacted@h.invalid/p:key', 'https://k.invalid/?$redacted####:key', 'https://k.invalid/?$redacted###:key', 'https://k.invalid/?$redacted##:key', 'https://k.invalid/?$redacted#:key', 'see https://k.invalid/x?$redacted now:key']
+OBS   B probe keys outside the documented heuristic still visible by default  ['PASS-PHRASE-SPACE', 'PASSPHRASE-CAMEL', 'OTPC', 'NONCE', 'DSN', 'WWWAUTH']
+PASS  B --show-receipts body equals the stored row and my RECEIPT dict  []
+PASS  B --show-receipts: every secret marker present, redacted_fields absent, sha256 equal to default view  
+PASS  B --show-receipts does not reveal the input text  
+PASS  B --show-receipts text view shows the markers  []
+PASS  B --show-bodies reveals the input text and no receipt marker  
+PASS  B lost intent default view: adapter + idempotency_key only, input text hidden  {'adapter': 'reval-adapter-v1', 'idempotency_key': '80f6826ea2e44499027064b18e2720f2071ded6a50ba3c599f6681ddaf23e32f'}
+PASS  C reconcile --attest -> attested, provider_verified false  ('attested', None)
+PASS  C trace status reconciled, outcome null, reason names operator-attestation / provider_verified false / awaits resume  ('reconciled', 'no result recorded and the last journaled call was completed by an explicit reconciliation (operator-attestation, provider_verified false), not observed by the ')
+PASS  C the adjudicated call is complete/derive and carries reconciliation{receipt_id, authority_kind, provider_verified}  [{'index': 1, 'state': 'complete', 'op': 'derive', 'address': 'entry:main::main/main:111:0', 'input_hash': 'ccd210fc44a15308685f587d91055e82c32d61ec41b584199ac501eb1eb04d45', 'result': {'kind': 'opaque', 'type': 'Artifact<Text>', 'id': 'sha256:fdaf67dfc6b9785af9931c70122a2a4ab56ca15fd84ed80f0f5e1ee1
+PASS  C no other call carries a reconciliation; uncertain empty  
+PASS  C reconciliations[0]: receipt_id, address, authority_kind, provider_verified false, text summary with sha256 (text absent)  {'receipt_id': 'reval-attest-1', 'address': 'entry:main::main/main:111:0', 'authority_kind': 'operator-attestation', 'authority': 'reval-operator https://ops.invalid/?ticket=RV-OPSQ-TICKET', 'provider_verified': False, 'text': {'kind': 'text', 'chars': 42, 'bytes': 42, 'sha256': '968136de9854b9c382e
+OBS   C O1 (earlier info): operator authority string with a URL query as printed  reval-operator https://ops.invalid/?ticket=RV-OPSQ-TICKET
+PASS  C text view: status: reconciled, reconciled=<id> on the call line, text hidden  run lost  store /private/tmp/tooling_hardening_revalidation_r1/trace/trace-py315/recon.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 f5649db3d6785b2d…)
+status: reconciled — no result record
+PASS  C --show-bodies reveals the attested text  
+PASS  C runtime-inspect agrees: address under provider_uncertain, not uncertain  (0, None, ['run', 'events', 'intents', 'provider_receipts', 'reconciliations', 'outbox', 'children', 'uncertain', 'provider_uncertain'])
+PASS  C variant: an extra non-checkpoint event after the reconciled call -> error  
+PASS  C variant: an extra checkpoint event -> paused, derive still carries its reconciliation  paused
+PASS  C variant: derive event deleted -> uncertain again, reconciliation still listed  uncertain
+PASS  C real resume completes without calling the provider  ('{"status": "complete", "run_id": "lost", "result": "RECON-TEXT-MARKER-4d2a the observed output", "semantics": "primordial-general-1"}\n', '')
+PASS  C after resume: complete/value, result sha256 = sha256(attested text), derive still marked reconciled  complete
+PASS  C after resume text view: status: complete and reconciled= marker kept  
+OBS   C CLI resume of the library-built reconciled run with the stub adapter (identity holds adapter reval-adapter-v1)  (1, 'error', 'E_RUN_MISMATCH', 'Run source/modules/inputs/entry/semantics/adapter differ')
+PASS  C CLI resume with a different adapter identity does not silently complete under a new identity  ('error', 'E_RUN_MISMATCH')
+PASS  D stores byte-identical after every trace  {'/private/tmp/tooling_hardening_revalidation_r1/trace/trace-py315/stores/apps.sqlite': True, '/private/tmp/tooling_hardening_revalidation_r1/trace/trace-py315/stores/unc.sqlite': True}
+PASS  D store directory listing unchanged  ['apps.sqlite', 'caps-other.json', 'inventory.lock', 'unc.sqlite']
+PASS  D absent store -> E_HOST_IO, still absent  E_HOST_IO
+SUMMARY {'checks': 116, 'failed': ['A3 g_events.op = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)', 'A3 g_events.input_hash = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)', 'A3 g_outbox.text = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)', 'A3 g_children.source = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)', 'A3 g_children.state = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)', 'A3 g_children.id = BLOB: no traceback in either view (E_JOURNAL or traced)', 'B URL-shaped key with query stripped to ...?$redacted (no marker)']}

@@ -1,0 +1,25 @@
+== package
+exit 0
+built {'primordial_language-0.1.0-py3-none-any.whl': {'sha256': '0b2b5dcb9102b2b6a269050f788f20470d7f0e399c0de113ebac540b27c302e3', 'bytes': 219525, 'members': 76}, 'primordial_language-0.1.0.tar.gz': {'sha256': '317da65fa100c380308cf7933681bbf6b81bf2be77e07c64b5f1955ddece39bb', 'bytes': 202980, 'members': 118, 'content_sha256': 'ba7aae59e939e28370bd3bba0acc200d1d26903a1c4b9ac8119ad6d486f0ff57'}}
+pip exit 0
+== which primordial
+/private/tmp/licensing_closeout_r1/cli/venv/bin/primordial
+installed resources: /private/tmp/licensing_closeout_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources
+== untampered run
+exit 0
+complete 116 [] supplied
+tampered record paths: ['LICENSE-MIT', 'LICENSE-APACHE', '../../../../../../../../private/tmp/licensing_closeout_r1/cli/planted.txt']
+== tampered run (relative escape)
+exit 1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record path escapes its directory: system-configuration-0.5.1/../../../../../../../../private/tmp/licensing_closeout_r1/cli/planted.txt", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+bundle-tampered exists: yes
+stray planted copies under unrelated-cwd or cli root: <S>/planted.txt
+== tampered run (absolute path)
+exit 1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record path escapes its directory: system-configuration-0.5.1//private/tmp/licensing_closeout_r1/cli/planted-abs.txt", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+planted-abs.txt exists: no
+== restore and rerun
+record restored byte-identical
+exit 0
+complete 116 []
+exit 0

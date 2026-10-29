@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Durable mailbox primitives. Caller must hold the journal transaction.
 use crate::{
     artifacts,

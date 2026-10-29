@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Two clean roots must yield byte-identical artifacts; tampering and missing dependencies must reject."""
 import io
 import json
@@ -94,24 +95,42 @@ class ReproducibilityTests(unittest.TestCase):
     def test_two_clean_roots_compile_identical_native_binaries(self):
         hashes = {}
         outputs = {}
+        bundles = {}
+        # One root compiles under an operator RUSTFLAGS that would defeat the remap if Cargo saw it
+        # (validation/fgates_revalidation_r1 D6); the backend clears it and records the name.
+        operator = {'alpha-root': {'RUSTFLAGS': '--cap-lints=warn'}, 'beta-root': {}}
         for name, root in self.roots.items():
             target = root / 'cargo-target'
             self.assertFalse(target.exists(), 'each root must start with its own clean target directory')
             result = self.cli(root, 'compile', 'language/apps/indexer.prm', '--output', 'indexer', '--json',
-                              env={'PRIMORDIAL_CARGO_TARGET_DIR': str(target)})
+                              env={'PRIMORDIAL_CARGO_TARGET_DIR': str(target), **operator[name]})
             self.assertEqual('compiled', result['status'])
             self.assertIn('/primordial-build/native_src', result['path_remap'].values())
             self.assertIn('/primordial-build/registry', result['path_remap'].values())
+            self.assertEqual(sorted(operator[name]), result['cleared_environment'], result)
+            self.assertNotIn('--cap-lints', json.dumps(result), 'cleared values are never recorded')
             binary = (root / 'indexer').read_bytes()
             self.assertEqual(result['binary_sha256'], __import__('hashlib').sha256(binary).hexdigest())
             self.assertNotIn(str(root).encode(), binary, 'the build root must not be embedded in the executable')
             self.assertNotIn(str(Path.home() / '.cargo' / 'registry').encode(), binary, 'registry paths must be remapped')
+            self.assertNotIn(b'/.cargo/registry', binary, 'registry paths must be remapped under operator RUSTFLAGS too')
             hashes[name] = result['binary_sha256']
+            bundle = root / 'indexer.notices'
+            self.assertTrue((bundle / 'THIRD-PARTY-NOTICES.md').is_file(), 'the notice bundle is written beside the binary by default')
+            self.assertEqual('indexer.notices', result['notices']['path'], 'reported as the output was given')
+            self.assertIn(result['notices']['status'], {'complete', 'incomplete'})
+            tree = __import__('hashlib').sha256(b''.join(str(p.relative_to(bundle)).encode() + b'\0' + p.read_bytes()
+                                                       for p in sorted(bundle.rglob('*')) if p.is_file())).hexdigest()
+            self.assertEqual(tree, result['notices']['sha256'])
+            bundles[name] = result['notices']['sha256']
             run = subprocess.run([str(root / 'indexer'), '--input-file', str(root / 'language/apps/fixtures/index.json'), '--fuel', '5000000', '--json'],
                                  capture_output=True, text=True, timeout=60, env={**os.environ, 'PATH': '/nonexistent'})
             self.assertEqual(0, run.returncode, run.stderr)
             outputs[name] = json.loads(run.stdout)
         self.assertEqual(len(set(hashes.values())), 1, hashes)
+        self.assertEqual(len(set(bundles.values())), 1, bundles)
+        self.assertEqual((self.roots['alpha-root'] / 'indexer.notices' / 'THIRD-PARTY-NOTICES.md').read_bytes(),
+                         (self.roots['beta-root'] / 'indexer.notices' / 'THIRD-PARTY-NOTICES.md').read_bytes())
         self.assertEqual(outputs['alpha-root'], outputs['beta-root'])
         self.cli(self.roots['alpha-root'], 'compile', 'language/apps/indexer.prm', '--output', 'indexer', '--json', expect=1,
                  env={'PRIMORDIAL_CARGO_TARGET_DIR': str(self.roots['alpha-root'] / 'cargo-target')})

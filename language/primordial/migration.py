@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Explicit, transactional store migration with backups and receipts.
 
 Engines mark stores with SQLite's user_version alone and never migrate on open. This
@@ -11,9 +12,11 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import unicodedata
 
 from . import VERSION
 from .frontend import Diagnostic
+from .runtime import UndecodableText, tolerant_text
 
 LEGACY_TABLES = {'artifacts', 'runs', 'steps', 'effects', 'outbox'}
 GENERAL_TABLES = {'artifacts', 'g_runs', 'g_events', 'g_intents', 'g_provider_receipts', 'g_reconciliations',
@@ -45,11 +48,24 @@ def logical_hash(db):
     """SHA-256 over user_version, each table's declaration and its sorted rows."""
     digest = hashlib.sha256()
     digest.update(canonical({'user_version': db.execute('PRAGMA user_version').fetchone()[0]}).encode('utf-8'))
-    for name in table_names(db):
-        sql = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone()[0]
-        rows = sorted(canonical(list(row)) for row in db.execute('SELECT * FROM "' + name.replace('"', '""') + '"'))
-        digest.update(canonical({'table': name, 'sql': sql, 'rows': rows}).encode('utf-8'))
+    with tolerant_text(db):
+        for name in table_names(db):
+            sql = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone()[0]
+            # A TEXT cell that is not UTF-8 is digested by its hex, distinct from a BLOB of the same
+            # bytes (canonical renders a BLOB through str); every other cell is digested as before.
+            rows = sorted(canonical([{'invalid_utf8_hex': cell.hex()} if isinstance(cell, UndecodableText) else cell for cell in row])
+                          for row in db.execute('SELECT * FROM "' + name.replace('"', '""') + '"'))
+            digest.update(canonical({'table': name, 'sql': sql, 'rows': rows}).encode('utf-8'))
     return digest.hexdigest()
+
+
+def displayable(value):
+    """store_meta and store_migrations hold TEXT, but SQLite keeps whatever a tool wrote; a BLOB is
+    shown as hex so store-info can still describe such a store (durable_policy_scrutiny_r1 N2), and
+    so is a TEXT cell whose bytes are not UTF-8 (durable_policy_revalidation_r1 N5)."""
+    if isinstance(value, UndecodableText):
+        return {'invalid_utf8_hex': value.hex()}
+    return {'blob_hex': value.hex()} if isinstance(value, bytes) else value
 
 
 def describe_connection(db):
@@ -65,14 +81,16 @@ def describe_connection(db):
         info.update(status='known', format=known[0], semantics=known[1])
     else:
         info.update(status='unknown', format=None, semantics=None)
-    if 'store_meta' in tables:
-        info['declared'] = {row[0]: row[1] for row in db.execute('SELECT key, value FROM store_meta')}
-        declared = info['declared'].get('semantics')
-        if info['status'] == 'known' and (declared != known[1] or info['declared'].get('format') != known[0]):
-            info.update(status='unknown', semantics_conflict=True)
-    if 'store_migrations' in tables:
-        info['migrations'] = [dict(zip(('name', 'format', 'pre_logical_sha256', 'backup', 'backup_sha256', 'tool_version', 'applied_at'), row))
-                              for row in db.execute('SELECT name, format, pre_logical_sha256, backup, backup_sha256, tool_version, applied_at FROM store_migrations ORDER BY name')]
+    with tolerant_text(db):
+        if 'store_meta' in tables:
+            info['declared'] = {row[0] if isinstance(row[0], str) else repr(row[0]): displayable(row[1])
+                                for row in db.execute('SELECT key, value FROM store_meta')}
+            declared = info['declared'].get('semantics')
+            if info['status'] == 'known' and (declared != known[1] or info['declared'].get('format') != known[0]):
+                info.update(status='unknown', semantics_conflict=True)
+        if 'store_migrations' in tables:
+            info['migrations'] = [dict(zip(('name', 'format', 'pre_logical_sha256', 'backup', 'backup_sha256', 'tool_version', 'applied_at'), map(displayable, row)))
+                                  for row in db.execute('SELECT name, format, pre_logical_sha256, backup, backup_sha256, tool_version, applied_at FROM store_migrations ORDER BY name')]
     info['logical_sha256'] = logical_hash(db)
     return info
 
@@ -92,8 +110,10 @@ def store_info(path):
 def require_migratable(info):
     if info['status'] == 'empty':
         raise Diagnostic('E_STORE_EMPTY', 'Store has no schema to migrate')
-    if info.get('semantics_conflict') or info['declared'].get('semantics') not in ({None} | KNOWN_SEMANTICS):
-        raise Diagnostic('E_STORE_SEMANTICS', 'Store declares semantics this implementation does not know: ' + str(info['declared'].get('semantics')))
+    declared = info['declared'].get('semantics')
+    # A non-text declaration is rendered as a dict by describe_connection and is never known.
+    if info.get('semantics_conflict') or not (declared is None or (isinstance(declared, str) and declared in KNOWN_SEMANTICS)):
+        raise Diagnostic('E_STORE_SEMANTICS', 'Store declares semantics this implementation does not know: ' + str(declared))
     if info['status'] != 'known':
         raise Diagnostic('E_STORE_SCHEMA', 'Unknown store schema (user_version ' + str(info['user_version']) + '); nothing was changed')
 
@@ -109,12 +129,35 @@ def aliases_store(store, backup):
         return False
 
 
+SIDECARS = ('-journal', '-wal', '-shm')
+
+
+def folded(path):
+    """NFC-normalized, case-folded path text: how the default APFS volume compares names."""
+    return unicodedata.normalize('NFC', str(path)).casefold()
+
+
+def is_sidecar(store, backup):
+    """True when the backup names a file SQLite owns beside the store (rollback journal, WAL, WAL index).
+
+    Real paths are compared after NFC normalization and case folding: on the default macOS volume
+    S.SQLITE-journal or an NFD spelling of the store's name is the very file SQLite writes and deletes
+    (durable_policy_scrutiny_r1 N1). The refusal does not depend on how the filesystem folds, so a
+    case-sensitive volume refuses the same spellings.
+    """
+    real = folded(os.path.realpath(store))
+    return folded(os.path.realpath(backup)) in {real + suffix for suffix in SIDECARS}
+
+
 def make_backup(store, backup, expected_hash):
     backup = Path(backup)
     if backup.is_symlink():
         raise Diagnostic('E_MIGRATION_BACKUP', 'Backup path is a symbolic link')
     if aliases_store(store, backup):
         raise Diagnostic('E_MIGRATION_BACKUP', 'Backup path is the store itself; a backup must be a separate file')
+    if is_sidecar(store, backup):
+        # SQLite creates and deletes these names during the migration's own transaction (fgates_revalidation_r1 D5).
+        raise Diagnostic('E_MIGRATION_BACKUP', 'Backup path is an SQLite sidecar of the store (' + '/'.join(SIDECARS) + '); choose another name')
     if backup.exists():
         existing = read_only(backup)
         try:
@@ -181,6 +224,12 @@ def migrate(path, target, *, backup=None, fault=None):
                 raise Diagnostic('E_MIGRATION_INTERRUPTED', 'Injected fault before commit; transaction rolled back')
             if db.execute('PRAGMA user_version').fetchone()[0] != info['user_version']:
                 raise Diagnostic('E_MIGRATION_INTERRUPTED', 'user_version must not change')
+            # The backup is verified while the transaction can still be rolled back; a backup that
+            # vanished or changed during the migration (SQLite reusing its name, another process)
+            # leaves the store exactly as it was instead of a receipt row naming a missing file.
+            if not backup_path.is_file() or hashlib.sha256(backup_path.read_bytes()).hexdigest() != backup_hash:
+                raise Diagnostic('E_MIGRATION_BACKUP', 'Backup at ' + str(backup_path)
+                                 + ' vanished or changed during the migration; the transaction was rolled back and nothing was changed')
             db.execute('COMMIT')
         except BaseException:
             db.execute('ROLLBACK')
@@ -189,6 +238,9 @@ def migrate(path, target, *, backup=None, fault=None):
         raise Diagnostic('E_MIGRATION_INTERRUPTED', 'Migration failed and was rolled back: ' + str(exc))
     finally:
         db.close()
+    if not backup_path.is_file() or hashlib.sha256(backup_path.read_bytes()).hexdigest() != backup_hash:
+        raise Diagnostic('E_MIGRATION_BACKUP', 'The store was migrated but its backup at ' + str(backup_path)
+                         + ' is missing or changed; the recorded receipt names a backup that cannot be trusted')
     after = store_info(path)
     return {'status': 'migrated', 'store': str(path), 'migration': target, 'format': info['format'], 'semantics': info['semantics'],
             'user_version': after['user_version'], 'pre_logical_sha256': info['logical_sha256'], 'post_logical_sha256': after['logical_sha256'],

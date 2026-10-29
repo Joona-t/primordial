@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 import itertools
 import json
 from pathlib import Path
@@ -87,8 +88,9 @@ class GeneralCoreTests(unittest.TestCase):
     def test_depth_bound_reached_before_host_stack(self):
         count='fn count(n: I64) -> I64 { return if n == 0 { return 0; } else { return 1 + count(n - 1); }; }'
         plain=source('count(n)',params='n: I64',prefix=count)
-        # A body nested far deeper than any shipped program: the host bound must scale with the program, not a constant.
-        nested=source('count(n)',params='n: I64',prefix='fn count(n: I64) -> I64 { return if n == 0 { return 0; } else { return '+'1+('*400+'count(n - 1)'+')'*400+' - 399; }; }')
+        # A body nested far deeper than any shipped program, inside the parser's explicit MAX_NESTING of 256 (compile_hardening_r1; each `1+(` costs two levels):
+        # the host bound must scale with the program, not a constant.
+        nested=source('count(n)',params='n: I64',prefix='fn count(n: I64) -> I64 { return if n == 0 { return 0; } else { return '+'1+('*100+'count(n - 1)'+')'*100+' - 99; }; }')
         before=sys.getrecursionlimit()
         for s in (plain,nested):
             with self.subTest(nested=s is nested):
@@ -118,9 +120,18 @@ class GeneralCoreTests(unittest.TestCase):
             self.assertEqual(run('--inputs','{"n":10}','--depth-limit','10')['diagnostic']['code'],'E_RECURSION')
             for bad in ('0','257'):self.assertEqual(run('--inputs','{"n":1}','--depth-limit',bad)['diagnostic']['code'],'E_BUDGET')
             db=str(Path(td)/'run.sqlite')
-            self.assertEqual(run('--inputs','{"n":9}','--depth-limit','10','--store',db,'--run-id','ok')['result'],9)
-            self.assertEqual(run('--inputs','{"n":10}','--depth-limit','10','--store',db,'--run-id','deep')['diagnostic']['code'],'E_RECURSION')
-            self.assertEqual(run('--inputs','{"n":255}','--store',db,'--run-id','full')['result'],255)
+            # A new durable identity needs a verified lock (owner decision 2026-10-27); a rejected bound opens no store.
+            self.assertEqual(run('--inputs','{"n":9}','--depth-limit','10','--store',db,'--run-id','ok')['diagnostic']['code'],'E_LOCK_REQUIRED')
+            self.assertFalse(Path(db).exists())
+            lock=subprocess.run([sys.executable,'-m','primordial','lock',str(path),'--json'],cwd=ROOT,env=env,capture_output=True,text=True)
+            self.assertEqual(json.loads(lock.stdout)['status'],'created',lock.stdout+lock.stderr)
+            locked=('--lock',str(Path(td)/'primordial.lock'))
+            self.assertEqual(run('--inputs','{"n":1}','--depth-limit','0','--store',db,'--run-id','ok',*locked)['diagnostic']['code'],'E_BUDGET')
+            self.assertFalse(Path(db).exists(),'a rejected depth limit must not open the store')
+            self.assertEqual(run('--inputs','{"n":9}','--depth-limit','10','--store',db,'--run-id','ok',*locked)['result'],9)
+            self.assertEqual(run('--inputs','{"n":9}','--depth-limit','10','--store',db,'--run-id','ok')['result'],9,'resume needs no lock')
+            self.assertEqual(run('--inputs','{"n":10}','--depth-limit','10','--store',db,'--run-id','deep',*locked)['diagnostic']['code'],'E_RECURSION')
+            self.assertEqual(run('--inputs','{"n":255}','--store',db,'--run-id','full',*locked)['result'],255)
     def test_unicode_and_string_literals(self):
         self.assertEqual(self.value(source('text_len("a🜂é")')),3)
         self.assertEqual(self.value(source('text_join(text_split("a|🜂", "|"), ",")','Text')),'a,🜂')
@@ -210,6 +221,33 @@ class GeneralCoreTests(unittest.TestCase):
             dep.write_text('module dep; fn text()->Text{return "two";}')
             with self.assertRaises(Diagnostic) as got:execute_general(load(main,intrinsics=runtime_intrinsics()),{},db,'module-case',caps)
             self.assertEqual(got.exception.code,'E_RUN_MISMATCH')
+    def test_one_spelling_per_construct(self):
+        """SPEC-v1 names one spelling where the parser used to tolerate two (simplicity_r1 F8): no trailing comma at any of
+        the eleven comma-separated sites, no leading zeros on integer literals; a match arm body is an expression or a block."""
+        trailing = {'list literal': source('list_len<I64>([1, 2,])'),
+                    'record literal': source('R { a: 1, }.a', prefix='record R { a: I64 }'),
+                    'record declaration': source('1', prefix='record R { a: I64, }'),
+                    'union declaration': source('1', prefix='union U { A(I64), B(), }'),
+                    'parameters': source('f(1)', prefix='fn f(x: I64,) -> I64 { return x; }'),
+                    'match arms': source('match true { true => 1, false => 0, }'),
+                    'call arguments': source('f(1,)', prefix='fn f(x: I64) -> I64 { return x; }'),
+                    'type arguments': source('id<I64,>(1)', prefix='fn id<T>(x: T) -> T { return x; }'),
+                    'effects': 'module main; task main() -> I64 effects [store.read,] { return 1; }',
+                    'type parameters': source('1', prefix='fn id<T,>(x: T) -> T { return x; }'),
+                    'pattern bindings': source('match Pair(1, 2) { Pair(a, b,) => a }', prefix='union P { Pair(I64, I64) }')}
+        for site, s in trailing.items():
+            with self.subTest(site=site):self.rejects(s,'E_PARSE')
+        for literal in ('007', '-007', '00', '-00', '0123456789'):
+            with self.subTest(literal=literal):
+                with self.assertRaises(Diagnostic) as got:self.value(source(literal))
+                self.assertEqual(('E_PARSE','Integer literal has a leading zero'),(got.exception.code,got.exception.message))
+        self.assertEqual(self.value(source('0')),0)
+        self.assertEqual(self.value(source('-0')),0)
+        self.assertEqual(self.value(source('10 - 1')),9)
+        # The spellings that remain: the same lists without the trailing comma, and a block-bodied arm (apps/indexer.prm, apps/worker.prm).
+        self.assertEqual(self.value(source('list_len<I64>([1, 2])')),2)
+        self.assertEqual(self.value(source('match Ok<I64>(1) { Ok(v) => { let y: I64 = v + 1; return y; }, Err(e) => 0 }')),2)
+        self.assertEqual(self.value(source('match Pair(1, 2) { Pair(a, b) => a + b }', prefix='union P { Pair(I64, I64) }')),3)
     def test_truncated_expression_prefixes_are_structured(self):
         expressions=['Foo {','Foo {field: 1, other: [1,2]}','match [1] {[]=>0,[h,..t]=>h}','Ok<List<I64>>([1,2])','if true {return 1;} else {return 0;}']
         prefix='module main; task main()->I64 effects[]{return '

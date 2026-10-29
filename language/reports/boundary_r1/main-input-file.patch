@@ -1,0 +1,19 @@
+--- a/language/primordial/__main__.py
++++ b/language/primordial/__main__.py
+@@ -11,6 +11,7 @@
+ from .runtime import execute, inspect_store
+ from .general import lex, load, evaluate, SEMANTICS
+ from .diagnostics import diagnostic_dict
++from .capabilities import read_input_file
+ from . import editor_cli
+ 
+ 
+@@ -120,7 +121,7 @@
+                     from .native_backend import compile_program
+                     result=compile_program(program,args.output,emit_ir=args.emit_ir,emit_rust=args.emit_rust)
+                 else:
+-                    text=read_source(args.input_file) if args.input_file else args.inputs
++                    text=read_input_file(args.input_file) if args.input_file else args.inputs
+                     try: inputs=json.loads(text)
+                     except (ValueError, RecursionError) as exc: raise Diagnostic('E_INPUT','Inputs must be valid JSON') from exc
+                     if bool(args.store)!=bool(args.run_id): raise Diagnostic('E_ARGUMENT','Provide both --store and --run-id for durable execution')

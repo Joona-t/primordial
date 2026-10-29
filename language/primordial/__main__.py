@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Canonical CLI for legacy finite workflows and general language programs."""
 import argparse
 import importlib.util
@@ -11,6 +12,7 @@ from .bytecode import MAX_IR_BYTES, lower, verify
 from .runtime import execute, inspect_store
 from .general import lex, load, evaluate, SEMANTICS
 from .diagnostics import diagnostic_dict
+from .capabilities import parse_inputs, read_input_file
 from . import editor_cli
 
 
@@ -34,10 +36,16 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description='Primordial — typed programs and durable agent workflows')
     parser.add_argument('--version',action='version',version=VERSION)
     commands=parser.add_subparsers(dest='command',required=True)
+    described={'check':'Parse, resolve imports and type-check a v0.1 workflow or general program',
+               'run':'Evaluate a program: pure without --store, durable with --store, --run-id and grants',
+               'inspect':'Step-by-step dump of one v0.1 (schema-1) run',
+               'compile':'v0.1 workflow to checked IR (.pir); general program to a native executable',
+               'verify':'Independently re-check a .pir file or general IR saved with compile --emit-ir',
+               'lock':'Write primordial.lock for the module closure of a general program'}
     for name in ('check','run','inspect','compile','verify','lock'):
-        command=commands.add_parser(name)
+        command=commands.add_parser(name,help=described[name])
         command.add_argument('--json',action='store_true',help='Emit machine-readable output')
-        if name!='inspect': command.add_argument('file',type=Path)
+        if name!='inspect': command.add_argument('file',type=Path,help='Source file (.prm), or the IR file for verify')
         if name in {'check','run','compile','lock'}:
             command.add_argument('--root',type=Path,help='Host-selected package root')
             command.add_argument('--foreign-registry',type=Path,help='Host-selected typed foreign registry')
@@ -47,22 +55,23 @@ def main(argv=None):
             command.add_argument('--output',type=Path,help='Lockfile path; defaults to <root>/primordial.lock')
             command.add_argument('--update',action='store_true',help='Replace a lockfile that differs')
         if name in {'run','inspect'}:
-            command.add_argument('--store',required=name=='inspect',type=Path)
-            command.add_argument('--run-id',required=name=='inspect')
+            command.add_argument('--store',required=name=='inspect',type=Path,help='SQLite store of durable runs (with --run-id)')
+            command.add_argument('--run-id',required=name=='inspect',help='Durable run identity; a new general identity needs --lock')
         if name=='run':
             command.add_argument('--allow',default='',help='Comma-separated host grants; defaults to none')
-            command.add_argument('--stop-after',type=int)
-            command.add_argument('--entry',default='main')
+            command.add_argument('--stop-after',type=int,help='v0.1 workflows only: pause after this many steps')
+            command.add_argument('--entry',default='main',help='Entry task or function of a general program')
             inputs=command.add_mutually_exclusive_group()
             inputs.add_argument('--inputs',default='{}',help='JSON object of typed entry parameters')
-            inputs.add_argument('--input-file',type=Path)
-            command.add_argument('--fuel',type=int,default=100000)
+            inputs.add_argument('--input-file',type=Path,help='File holding the JSON object of typed entry parameters (at most 16 MiB)')
+            command.add_argument('--fuel',type=int,default=100000,help='Expression/call budget for one evaluation')
             command.add_argument('--depth-limit',type=int,default=256,help='Function recursion bound 1..256, reached before any host stack limit')
             if runtime_cli: runtime_cli.configure_run(command)
         if name=='compile':
-            command.add_argument('--output',required=True,type=Path)
+            command.add_argument('--output',required=True,type=Path,help='New output path: .pir for a v0.1 workflow, the executable for a general program')
             command.add_argument('--emit-ir',type=Path,help='Save independently checked general IR')
             command.add_argument('--emit-rust',type=Path,help='Save direct generated native source')
+            if distribution_cli: distribution_cli.configure_compile(command)
     if runtime_cli: runtime_cli.register_runtime(commands)
     editor_cli.register_editor(commands)
     if contract_cli: contract_cli.register_contracts(commands)
@@ -118,15 +127,16 @@ def main(argv=None):
                     result={'status':'checked','module':program.entry_module,'semantics':SEMANTICS,'closure_hash':program.closure_hash,'functions':sorted(program.functions),'modules':sorted(program.modules)}
                 elif args.command=='compile':
                     from .native_backend import compile_program
-                    result=compile_program(program,args.output,emit_ir=args.emit_ir,emit_rust=args.emit_rust)
+                    result=compile_program(program,args.output,emit_ir=args.emit_ir,emit_rust=args.emit_rust,notices=distribution_cli.notices_enabled(args) if distribution_cli else True)
                 else:
-                    text=read_source(args.input_file) if args.input_file else args.inputs
-                    try: inputs=json.loads(text)
-                    except (ValueError, RecursionError) as exc: raise Diagnostic('E_INPUT','Inputs must be valid JSON') from exc
+                    text=read_input_file(args.input_file) if args.input_file else args.inputs
+                    inputs=parse_inputs(text)
                     if bool(args.store)!=bool(args.run_id): raise Diagnostic('E_ARGUMENT','Provide both --store and --run-id for durable execution')
                     if args.store:
                         if not general_runtime or not runtime_cli: raise Diagnostic('E_HOST_REQUIRED','General durable runtime unavailable')
-                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=args.fuel,depth_limit=args.depth_limit,**({"foreign_registry":registry} if registry is not None else {}))
+                        # Owner decision 2026-10-27: minting a new durable identity needs a verified lock; a lock that
+                        # reached this point passed locked_load. Resuming an existing identity is unchanged.
+                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=args.fuel,depth_limit=args.depth_limit,allow_new_identity=bool(getattr(args,'lock',None)),**({"foreign_registry":registry} if registry is not None else {}))
                     else:
                         if args.stop_after is not None: raise Diagnostic('E_ARGUMENT','--stop-after is a legacy workflow option')
                         value=evaluate(program,entry=args.entry,inputs=inputs,budget=args.fuel,depth_limit=args.depth_limit)

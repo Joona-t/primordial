@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Shared helpers for the VAL-C-BENCH Rust baselines: argument handling, JSON
 //! input, structured output, and the canonical JSON + SHA-256 identity used by
 //! the Primordial durable runtime (Python `json.dumps(sort_keys=True,
@@ -7,17 +8,24 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 
+/// Command-line discipline equal to the Primordial native CLI's: `--json` and
+/// `--timing` take no value, every other `--option` takes one, and a repeated option
+/// is `E_ARGUMENT "Duplicate option"` rather than last-wins.
 pub fn options() -> HashMap<String, String> {
     let mut map = HashMap::new();
     let mut args = std::env::args().skip(1);
     while let Some(flag) = args.next() {
         if flag == "--json" || flag == "--timing" {
-            map.insert(flag, String::new());
+            if map.insert(flag, String::new()).is_some() {
+                error("E_ARGUMENT", "Duplicate option");
+            }
             continue;
         }
         match args.next() {
             Some(value) if flag.starts_with("--") => {
-                map.insert(flag, value);
+                if map.insert(flag, value).is_some() {
+                    error("E_ARGUMENT", "Duplicate option");
+                }
             }
             _ => error("E_ARGUMENT", &format!("Unknown or incomplete option {}", flag)),
         }

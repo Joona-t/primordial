@@ -1,0 +1,74 @@
+[PASS] F0 filesystem is case-insensitive (APFS default) 
+[PASS] F0 filesystem is Unicode-normalization-insensitive 
+[FAIL] F1a --backup S.SQLITE-journal (case variant of the store name): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+   files before=['s.sqlite'] after=['s.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations'] store_migrations=[('meta-1', '/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1a/S.SQLITE-journal', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')] backup_exists=False store_is_seed=False
+[FAIL] F1a --backup S.SQLITE-journal (case variant of the store name): store bytes unchanged and no receipt row {'migrated': True, 'backup_exists': False}
+[FAIL] F1b --backup s.sqlite-JOURNAL (case variant of the suffix): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+   files before=['s.sqlite'] after=['s.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations'] store_migrations=[('meta-1', '/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1b/s.sqlite-JOURNAL', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')] backup_exists=False store_is_seed=False
+[FAIL] F1b --backup s.sqlite-JOURNAL (case variant of the suffix): store bytes unchanged and no receipt row {'migrated': True, 'backup_exists': False}
+[FAIL] F1c --backup s.sqlite-Journal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+   files before=['s.sqlite'] after=['s.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations'] store_migrations=[('meta-1', '/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1c/s.sqlite-Journal', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')] backup_exists=False store_is_seed=False
+[FAIL] F1c --backup s.sqlite-Journal: store bytes unchanged and no receipt row {'migrated': True, 'backup_exists': False}
+[FAIL] F1d --backup S.sqlite-wal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+   files before=['s.sqlite'] after=['s.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations'] store_migrations=[('meta-1', '/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1d/S.sqlite-wal', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')] backup_exists=False store_is_seed=False
+[FAIL] F1d --backup S.sqlite-wal: store bytes unchanged and no receipt row {'migrated': True, 'backup_exists': False}
+[FAIL] F1e --backup s.sqlite-WAL: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+   files before=['s.sqlite'] after=['s.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations'] store_migrations=[('meta-1', '/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1e/s.sqlite-WAL', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')] backup_exists=False store_is_seed=False
+[FAIL] F1e --backup s.sqlite-WAL: store bytes unchanged and no receipt row {'migrated': True, 'backup_exists': False}
+[FAIL] F1f --backup s.SQLITE-shm: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=['/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1f/s.sqlite-shm']
+   files before=['s.sqlite'] after=['s.SQLITE-shm', 's.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations'] store_migrations=[('meta-1', '/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1f/s.SQLITE-shm', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')] backup_exists=True store_is_seed=False
+[FAIL] F1f --backup s.SQLITE-shm: store bytes unchanged and no receipt row {'migrated': True, 'backup_exists': True}
+[FAIL] F1g --backup s.sqlite-SHM: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=['/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1g/s.sqlite-shm']
+   files before=['s.sqlite'] after=['s.sqlite', 's.sqlite-SHM']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations'] store_migrations=[('meta-1', '/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1g/s.sqlite-SHM', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')] backup_exists=True store_is_seed=False
+[FAIL] F1g --backup s.sqlite-SHM: store bytes unchanged and no receipt row {'migrated': True, 'backup_exists': True}
+[FAIL] F2a NFD-spelled store + -journal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+   files before=['café.sqlite'] after=['café.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations'] store_migrations=[('meta-1', '/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2a/café.sqlite-journal', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')] backup_exists=False store_is_seed=False
+[FAIL] F2a NFD-spelled store + -journal: store bytes unchanged and no receipt row {'migrated': True, 'backup_exists': False}
+[FAIL] F2b NFD-spelled store + -wal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+   files before=['café.sqlite'] after=['café.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps', 'store_meta', 'store_migrations'] store_migrations=[('meta-1', '/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2b/café.sqlite-wal', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')] backup_exists=False store_is_seed=False
+[FAIL] F2b NFD-spelled store + -wal: store bytes unchanged and no receipt row {'migrated': True, 'backup_exists': False}
+[PASS] F3a exact -journal (control: refused): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+   files before=['s.sqlite'] after=['s.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps'] store_migrations=None backup_exists=False store_is_seed=True
+[PASS] F3a exact -journal (control: refused): store bytes unchanged and no receipt row {'migrated': False, 'backup_exists': False}
+[PASS] F3b exact -wal (control: refused): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+   files before=['s.sqlite'] after=['s.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps'] store_migrations=None backup_exists=False store_is_seed=True
+[PASS] F3b exact -wal (control: refused): store bytes unchanged and no receipt row {'migrated': False, 'backup_exists': False}
+[PASS] F3c exact -shm (control: refused): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+   files before=['s.sqlite'] after=['s.sqlite']
+   store tables=['artifacts', 'effects', 'outbox', 'runs', 'steps'] store_migrations=None backup_exists=False store_is_seed=True
+[PASS] F3c exact -shm (control: refused): store bytes unchanged and no receipt row {'migrated': False, 'backup_exists': False}
+[PASS] F4 store via symlink, --backup link.sqlite-journal (SQLite journals the REAL name): rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+   F4 files after: ['link.sqlite', 'link.sqlite-journal', 'real.sqlite']
+[PASS] F4 the backup exists after commit and has the recorded hash 
+   F4 backup is a database with tables ['artifacts', 'runs', 'steps', 'effects', 'outbox']
+
+28 records, 10 PASS, 18 FAIL -> ~/Documents/primordial/language/validation/durable_policy_scrutiny_r1/sidecar_case_results.json
+  FAIL: F1a --backup S.SQLITE-journal (case variant of the store name)
+  FAIL: F1a --backup S.SQLITE-journal (case variant of the store name): store bytes unchanged and no receipt row
+  FAIL: F1b --backup s.sqlite-JOURNAL (case variant of the suffix)
+  FAIL: F1b --backup s.sqlite-JOURNAL (case variant of the suffix): store bytes unchanged and no receipt row
+  FAIL: F1c --backup s.sqlite-Journal
+  FAIL: F1c --backup s.sqlite-Journal: store bytes unchanged and no receipt row
+  FAIL: F1d --backup S.sqlite-wal
+  FAIL: F1d --backup S.sqlite-wal: store bytes unchanged and no receipt row
+  FAIL: F1e --backup s.sqlite-WAL
+  FAIL: F1e --backup s.sqlite-WAL: store bytes unchanged and no receipt row
+  FAIL: F1f --backup s.SQLITE-shm
+  FAIL: F1f --backup s.SQLITE-shm: store bytes unchanged and no receipt row
+  FAIL: F1g --backup s.sqlite-SHM
+  FAIL: F1g --backup s.sqlite-SHM: store bytes unchanged and no receipt row
+  FAIL: F2a NFD-spelled store + -journal
+  FAIL: F2a NFD-spelled store + -journal: store bytes unchanged and no receipt row
+  FAIL: F2b NFD-spelled store + -wal
+  FAIL: F2b NFD-spelled store + -wal: store bytes unchanged and no receipt row

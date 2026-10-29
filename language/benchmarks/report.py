@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Statistics and report writer for VAL-C-BENCH (standard library only).
 
 Input: the run record assembled by run.py (every sample of every run). Output:
@@ -200,7 +201,60 @@ def build(run):
                 "kernel CPU of the same runs (pairs where both processes reported a timing line).",
     }
     report["failures"] = failures
+    report["gate"] = gate(report)
     return report, markdown(report)
+
+
+THRESHOLD_STATUS = ("provisional and unratified; the owner kept 1.25x on 2026-10-27 and asked for the gate "
+                    "to report FAIL honestly while the gap stands")
+
+
+def gate(report):
+    """VAL-C-BENCH measurement verdict against the provisional threshold.
+
+    FAIL when any catalogued case is invalid (each missing or incorrect case fails
+    correctness), when no compute case was measured, when the compute geometric-mean
+    CPU ratio or the upper end of its interval is above the provisional 1.25x, or when
+    any valid compute case is above the 2x per-case bound. PASS here means only that
+    these measurements sit inside an unratified figure; it is not an acceptance, not a
+    parity claim, and independent validation, VAL-C-PARITY and owner ratification lie
+    outside this report.
+    """
+    reasons = []
+    failures = report.get("failures", [])
+    if failures:
+        reasons.append("%d catalogued case(s) failed correctness or timing: %s" % (
+            len(failures), ", ".join(f["id"] for f in failures)))
+    geo = report["aggregates"]["compute_geomean_cpu_ratio"]
+    if geo.get("point") is None:
+        reasons.append("no valid compute case was measured, so there is no geometric mean to compare")
+    else:
+        if geo["point"] > ROADMAP_GEOMEAN_MAX:
+            reasons.append("compute geometric-mean CPU ratio %.3f is above the provisional %.2fx" % (geo["point"], ROADMAP_GEOMEAN_MAX))
+        elif geo.get("high") is not None and geo["high"] > ROADMAP_GEOMEAN_MAX:
+            reasons.append("the 95%% interval of the compute geometric mean reaches %.3f, above the provisional %.2fx"
+                           % (geo["high"], ROADMAP_GEOMEAN_MAX))
+    over = []
+    for case in report["cases"]:
+        if case.get("valid") and case.get("timed") and not case.get("startup") and case.get("family") in COMPUTE_FAMILIES:
+            ratio = (case.get("timing") or {}).get("ratio", {}).get("cpu", {})
+            if ratio.get("point") is not None and ratio["point"] > UNEXPLAINED_PER_CASE:
+                over.append("%s %.2fx" % (case["id"], ratio["point"]))
+    if over:
+        reasons.append("valid compute case(s) above the %.0fx per-case bound: %s" % (UNEXPLAINED_PER_CASE, ", ".join(over)))
+    return {
+        "target": "VAL-C-BENCH",
+        "status": "FAIL" if reasons else "PASS",
+        "scope": "measurement gate only (correctness, geometric mean, per-case bound); not an acceptance and not a parity claim",
+        "threshold": {"geometric_mean_cpu_ratio_max": ROADMAP_GEOMEAN_MAX, "unexplained_per_case_max": UNEXPLAINED_PER_CASE,
+                      "status": THRESHOLD_STATUS},
+        "compute_geomean_cpu_ratio": {k: geo.get(k) for k in ("point", "low", "high")},
+        "compute_geomean_kernel_cpu_ratio": {k: report["aggregates"]["compute_geomean_kernel_cpu_ratio"].get(k) for k in ("point", "low", "high")},
+        "durable_geomean_cpu_ratio": {k: report["aggregates"]["durable_geomean_cpu_ratio"].get(k) for k in ("point", "low", "high")},
+        "failed_cases": [f["id"] for f in failures],
+        "reasons": reasons,
+        "parity_claimed": False,
+    }
 
 
 # ------------------------------------------------------------------ markdown
@@ -285,7 +339,9 @@ def markdown(report):
     add("Goldens were computed independently in `goldens.py` from the generated inputs before any candidate ran. "
         "Every case, timed or not, was checked for both candidates; durable stores were additionally checked by "
         "direct SQLite queries. The Python reference interpreter was run on the smallest timed size of each family "
-        "and on every non-timed case as supplemental agreement.")
+        "and on every non-timed case as supplemental agreement. The per-workload lockfiles (`locks/`, hashes in "
+        "`report.json`) were passed to the native candidate and to the reference interpreter alike, because both "
+        "engines mint a new durable run identity only under `--lock`.")
     add("")
     add("| case | size | timed | input SHA-256 | primordial | rust | reference | valid |")
     add("|---|---|---|---|---|---|---|---|")
@@ -374,6 +430,24 @@ def markdown(report):
     add("- Geometric mean measured-kernel CPU ratio over valid durable cases (%s): **%s**."
         % (", ".join("`%s`" % c for c in kdur.get("cases", [])) or "none measured", _interval(kdur)))
     add("- %s" % agg["note"])
+    add("")
+    verdict = report["gate"]
+    add("## Gate verdict")
+    add("")
+    add("**VAL-C-BENCH: %s.** Measured compute geometric-mean CPU ratio %s and measured-kernel ratio %s stand beside "
+        "the roadmap figure of %.2fx, which is %s. Durable geometric mean %s, reported separately. **No parity claim "
+        "is made.** A PASS from this section would mean only that the measurements sit inside an unratified figure; "
+        "it is not an acceptance." % (
+            verdict["status"], _interval(agg["compute_geomean_cpu_ratio"]), _interval(agg.get("compute_geomean_kernel_cpu_ratio", {})),
+            ROADMAP_GEOMEAN_MAX, verdict["threshold"]["status"], _interval(agg["durable_geomean_cpu_ratio"])))
+    add("")
+    if verdict["reasons"]:
+        add("Reasons:")
+        add("")
+        for reason in verdict["reasons"]:
+            add("- %s" % reason)
+    else:
+        add("Every catalogued case is valid and every measured ratio is inside the provisional bounds.")
     add("")
     add("## Limitations and disclosures")
     add("")

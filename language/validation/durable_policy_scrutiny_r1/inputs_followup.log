@@ -1,0 +1,23 @@
+[FAIL] G1 reference: typed-input rejection on a fresh path: rc=1 code=E_INPUT_TYPE status=error bytes_unchanged=False exists=True sidecars=[]
+[FAIL] G1 reference: corrected inputs under the same run id: rc=1 code=E_RUN_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+   -> E_RUN_MISMATCH Run source/modules/inputs/entry/semantics/adapter differ
+   g_runs: [('job', None)] events: (0,)
+[FAIL] G1 native: typed-input rejection on a fresh path: rc=1 code=E_INPUT_TYPE status=error bytes_unchanged=False exists=True sidecars=[]
+[FAIL] G1 native: corrected inputs under the same run id: rc=1 code=E_RUN_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+   -> E_RUN_MISMATCH Run source/modules/inputs/entry/semantics/adapter differ
+   g_runs: [('job', None)] events: (0,)
+[PASS] G2 reference typed-input rejection: rc=1 code=E_INPUT_TYPE status=error bytes_unchanged=False exists=True sidecars=[]
+[FAIL] G2 native with corrected inputs on the same id: rc=1 code=E_RUN_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+   -> E_RUN_MISMATCH
+[PASS] G3 py3.15 --fuel 0 fresh path: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+[FAIL] G3 py3.15 typed-input rejection fresh path: rc=1 code=E_INPUT_TYPE status=error bytes_unchanged=False exists=True sidecars=[]
+[PASS] G4 8 concurrent lockless new identities all E_LOCK_REQUIRED ['E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED', 'E_LOCK_REQUIRED']
+[PASS] G4 no store file created 
+
+10 records, 4 PASS, 6 FAIL -> ~/Documents/primordial/language/validation/durable_policy_scrutiny_r1/inputs_followup_results.json
+  FAIL: G1 reference: typed-input rejection on a fresh path
+  FAIL: G1 reference: corrected inputs under the same run id
+  FAIL: G1 native: typed-input rejection on a fresh path
+  FAIL: G1 native: corrected inputs under the same run id
+  FAIL: G2 native with corrected inputs on the same id
+  FAIL: G3 py3.15 typed-input rejection fresh path

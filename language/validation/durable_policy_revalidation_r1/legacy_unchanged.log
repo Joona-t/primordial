@@ -1,0 +1,56 @@
+fixture sha: bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380
+== [head] store-info (read-only) before
+{'status': 'known', 'format': 'primordial-core-1', 'semantics': '0.1.0', 'user_version': 1, 'logical_sha256': '2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e', 'file_sha256': 'bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380'}
+   sha after store-info: bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380
+== [head] resume 1
+{"status": "paused", "run_id": "remembrance", "completed_steps": 7, "total_steps": 8, "result": null}
+== [head] resume 2
+{"status": "complete", "run_id": "remembrance", "completed_steps": 8, "total_steps": 8, "result": {"type": "Receipt", "data": {"artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db", "destination": "local-outbox", "run_id": "remembrance", "step": 5}}}
+== [head] replay 3
+{"status": "complete", "run_id": "remembrance", "completed_steps": 8, "total_steps": 8, "result": {"data": {"artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db", "destination": "local-outbox", "run_id": "remembrance", "step": 5}, "type": "Receipt"}}
+== [head] inspect
+528564b7c8c7e4943317edc4de6071e442dc867efb92c6e807f36ce5dbe02cca
+== [head] sql dump
+76d8a89eb90168fd8c0da7ce3b3702bfdca2f98d3b33666cf807ed078775fa07
+== [head] file sha after: edaa6a24bd5037f20ac244811e52c2ea1c3b08e77de736708374e05635ed0590
+== [wt] store-info (read-only) before
+{'status': 'known', 'format': 'primordial-core-1', 'semantics': '0.1.0', 'user_version': 1, 'logical_sha256': '2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e', 'file_sha256': 'bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380'}
+   sha after store-info: bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380
+== [wt] resume 1
+{"status": "paused", "run_id": "remembrance", "completed_steps": 7, "total_steps": 8, "result": null}
+== [wt] resume 2
+{"status": "complete", "run_id": "remembrance", "completed_steps": 8, "total_steps": 8, "result": {"type": "Receipt", "data": {"artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db", "destination": "local-outbox", "run_id": "remembrance", "step": 5}}}
+== [wt] replay 3
+{"status": "complete", "run_id": "remembrance", "completed_steps": 8, "total_steps": 8, "result": {"data": {"artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db", "destination": "local-outbox", "run_id": "remembrance", "step": 5}, "type": "Receipt"}}
+== [wt] inspect
+528564b7c8c7e4943317edc4de6071e442dc867efb92c6e807f36ce5dbe02cca
+== [wt] sql dump
+76d8a89eb90168fd8c0da7ce3b3702bfdca2f98d3b33666cf807ed078775fa07
+== [wt] file sha after: edaa6a24bd5037f20ac244811e52c2ea1c3b08e77de736708374e05635ed0590
+== diff inspect head vs wt
+IDENTICAL_INSPECT
+== diff dump head vs wt
+IDENTICAL_DUMP
+IDENTICAL_FILE_BYTES
+== [head2] codex store sha: 66157bc01110691fa0d6949c455a5419988c1c1cfa2f3efb23defa912b91797c
+== [head2] inspect legacy before
+{"run": {"id": "legacy", "source_hash": "be5f31cb2c78ef6955665d48cd77834bc743c1566df9f881918a28fea1fd5272", "version": "0.1.0", "adapter": "extractive-stub-v1"}, "steps": [{"step": 0, "result": {"data": "sha256:2ff4ebe3c6bce5062496971eace1c4b2426b2f3d772724367bbf84f8eced4cab", "type": "Artifact<Text>"}}, {"step": 1, "result": {"data": null, "type": "Unit"}}], "effects": [], "outbox": [], "artifact_count": 1}
+== [head2] resume legacy with fixture program
+{"status": "complete", "run_id": "legacy", "completed_steps": 4, "total_steps": 4, "result": {"type": "Receipt", "data": {"destination": "local-outbox", "run_id": "legacy", "step": 2, "artifact": "sha256:2ff4ebe3c6bce5062496971eace1c4b2426b2f3d772724367bbf84f8eced4cab"}}}
+== [head2] new id on never-migrated store
+{"status": "paused", "run_id": "second", "completed_steps": 2, "total_steps": 4, "result": null}
+   dump sha dc873139f714fd6852be348caf3de7921068855ae30ad159c5fbb108bae38c8e
+== [wt2] codex store sha: 66157bc01110691fa0d6949c455a5419988c1c1cfa2f3efb23defa912b91797c
+== [wt2] inspect legacy before
+{"run": {"id": "legacy", "source_hash": "be5f31cb2c78ef6955665d48cd77834bc743c1566df9f881918a28fea1fd5272", "version": "0.1.0", "adapter": "extractive-stub-v1"}, "steps": [{"step": 0, "result": {"data": "sha256:2ff4ebe3c6bce5062496971eace1c4b2426b2f3d772724367bbf84f8eced4cab", "type": "Artifact<Text>"}}, {"step": 1, "result": {"data": null, "type": "Unit"}}], "effects": [], "outbox": [], "artifact_count": 1}
+== [wt2] resume legacy with fixture program
+{"status": "complete", "run_id": "legacy", "completed_steps": 4, "total_steps": 4, "result": {"type": "Receipt", "data": {"destination": "local-outbox", "run_id": "legacy", "step": 2, "artifact": "sha256:2ff4ebe3c6bce5062496971eace1c4b2426b2f3d772724367bbf84f8eced4cab"}}}
+== [wt2] new id on never-migrated store
+{"status": "paused", "run_id": "second", "completed_steps": 2, "total_steps": 4, "result": null}
+   dump sha dc873139f714fd6852be348caf3de7921068855ae30ad159c5fbb108bae38c8e
+== diff codex dumps head vs wt
+IDENTICAL_CODEX_DUMP
+== store-info on the committed fixture itself (read-only; sha must not move)
+{"user_version": 1, "tables": ["artifacts", "effects", "outbox", "runs", "steps"], "rows": {"artifacts": 2, "effects": 1, "outbox": 0, "runs": 1, "steps": 4}, "migrations": [], "declared": {}, "status": "known", "format": "primordial-core-1", "semantics": "0.1.0", "logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e", "store": "~/Documents/primordial/langu
+bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380
+~/Documents/primordial/language/tests/fixtures/stores/seed-5e709ec-remembrance-paused.sqlite

@@ -1,0 +1,950 @@
+test_bound_is_the_language_constant (language.tests.test_compile_hardening.NestingBoundTests.test_bound_is_the_language_constant) ... ok
+test_depth_at_the_bound_checks_compiles_runs_and_passes_the_native_checker (language.tests.test_compile_hardening.NestingBoundTests.test_depth_at_the_bound_checks_compiles_runs_and_passes_the_native_checker)
+Programs at the bound (tree depth 256) go through check, IR encoding, the native checker, Cargo and both engines. ... ok
+test_every_shape_rejects_explicitly_before_any_host_backstop (language.tests.test_compile_hardening.NestingBoundTests.test_every_shape_rejects_explicitly_before_any_host_backstop)
+For each shape the largest accepted depth lies in [MAX_NESTING/2 - 2, MAX_NESTING] and the next depth is the explicit E_LIMIT. ... 
+  test_every_shape_rejects_explicitly_before_any_host_backstop (language.tests.test_compile_hardening.NestingBoundTests.test_every_shape_rejects_explicitly_before_any_host_backstop) (shape='list')
+For each shape the largest accepted depth lies in [MAX_NESTING/2 - 2, MAX_NESTING] and the next depth is the explicit E_LIMIT. ... FAIL
+  test_every_shape_rejects_explicitly_before_any_host_backstop (language.tests.test_compile_hardening.NestingBoundTests.test_every_shape_rejects_explicitly_before_any_host_backstop) (shape='index')
+For each shape the largest accepted depth lies in [MAX_NESTING/2 - 2, MAX_NESTING] and the next depth is the explicit E_LIMIT. ... FAIL
+test_native_checker_bound_is_512_and_documented_as_the_wider_one (language.tests.test_compile_hardening.NestingBoundTests.test_native_checker_bound_is_512_and_documented_as_the_wider_one)
+The native checker's depth bound (512) is wider than the frontend's; IR deepened past 512 by hand is E_IR_LIMIT. ... ERROR
+test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) ... 
+  test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='spine', python_count=2) ... FAIL
+  test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='paren', python_count=2) ... FAIL
+  test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='neg', python_count=2) ... FAIL
+  test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='if', python_count=2) ... FAIL
+  test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='list', python_count=2) ... FAIL
+test_tree_depth_spine_and_parser_recursion_each_fire_at_the_constant (language.tests.test_compile_hardening.NestingBoundTests.test_tree_depth_spine_and_parser_recursion_each_fire_at_the_constant)
+A left spine recurses almost nothing in the parser; parentheses build almost no tree. Each bound fires at 256. ... ok
+test_cargo_environment_clears_every_rustc_flag_spelling_and_records_names_only (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cargo_environment_clears_every_rustc_flag_spelling_and_records_names_only) ... ok
+test_cli_compile_writes_the_bundle_by_default (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cli_compile_writes_the_bundle_by_default) ... FAIL
+test_default_notice_bundle_is_written_beside_the_binary_and_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_default_notice_bundle_is_written_beside_the_binary_and_recorded) ... FAIL
+test_existing_bundle_directory_is_refused_before_any_build (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_existing_bundle_directory_is_refused_before_any_build) ... ok
+test_no_notices_skips_the_bundle_and_records_null (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_no_notices_skips_the_bundle_and_records_null) ... ok
+test_operator_rustflags_do_not_reach_the_binary_and_are_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_operator_rustflags_do_not_reach_the_binary_and_are_recorded)
+Two roots, four operator spellings between them: identical binaries and bundles, remap intact, names recorded. ... FAIL
+
+======================================================================
+ERROR: test_native_checker_bound_is_512_and_documented_as_the_wider_one (language.tests.test_compile_hardening.NestingBoundTests.test_native_checker_bound_is_512_and_documented_as_the_wider_one)
+The native checker's depth bound (512) is wider than the frontend's; IR deepened past 512 by hand is E_IR_LIMIT.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 193, in test_native_checker_bound_is_512_and_documented_as_the_wider_one
+    ir = json.loads(encode(load(root / 'main.prm')))
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/checker.py", line 234, in load
+    entry=visit(path)
+          ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/checker.py", line 220, in visit
+    try:m=parse(s)
+          ^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 242, in parse
+    try:return Parser(source,module).parse()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 120, in parse
+    while self.t.kind!='eof':decls.append(self.declaration())
+                                          ^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 155, in declaration
+    body=self.block();check_nesting(body)
+         ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 162, in block
+    self.take('return');ret=self.expr();self.take(';');self.take('}')
+                            ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 178, in expr
+    else:left=Expr('unary','-',[self.expr(7)],t)
+                                ^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 180, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 166, in expr
+    if self.depth>MAX_NESTING:fail('E_LIMIT',f'Source nesting exceeds {MAX_NESTING}',t)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/model.py", line 95, in fail
+    raise e
+primordial.general.model.GeneralDiagnostic: Source nesting exceeds 256
+
+======================================================================
+FAIL: test_every_shape_rejects_explicitly_before_any_host_backstop (language.tests.test_compile_hardening.NestingBoundTests.test_every_shape_rejects_explicitly_before_any_host_backstop) (shape='list')
+For each shape the largest accepted depth lies in [MAX_NESTING/2 - 2, MAX_NESTING] and the next depth is the explicit E_LIMIT.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 129, in test_every_shape_rejects_explicitly_before_any_host_backstop
+    self.assertEqual(('E_LIMIT', EXPLICIT), self.outcome(shape(kind, n))[:2], (kind, n))
+AssertionError: Tuples differ: ('E_LIMIT', 'Source nesting exceeds 256') != ('E_LIMIT', 'Source nesting exceeds parser limit')
+
+First differing element 1:
+'Source nesting exceeds 256'
+'Source nesting exceeds parser limit'
+
+- ('E_LIMIT', 'Source nesting exceeds 256')
+?                                     ^^^
+
++ ('E_LIMIT', 'Source nesting exceeds parser limit')
+?                                     ^^^^^^^^^^^^
+ : ('list', 512)
+
+======================================================================
+FAIL: test_every_shape_rejects_explicitly_before_any_host_backstop (language.tests.test_compile_hardening.NestingBoundTests.test_every_shape_rejects_explicitly_before_any_host_backstop) (shape='index')
+For each shape the largest accepted depth lies in [MAX_NESTING/2 - 2, MAX_NESTING] and the next depth is the explicit E_LIMIT.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 129, in test_every_shape_rejects_explicitly_before_any_host_backstop
+    self.assertEqual(('E_LIMIT', EXPLICIT), self.outcome(shape(kind, n))[:2], (kind, n))
+AssertionError: Tuples differ: ('E_LIMIT', 'Source nesting exceeds 256') != ('E_LIMIT', 'Source nesting exceeds parser limit')
+
+First differing element 1:
+'Source nesting exceeds 256'
+'Source nesting exceeds parser limit'
+
+- ('E_LIMIT', 'Source nesting exceeds 256')
+?                                     ^^^
+
++ ('E_LIMIT', 'Source nesting exceeds parser limit')
+?                                     ^^^^^^^^^^^^
+ : ('index', 512)
+
+======================================================================
+FAIL: test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='spine', python_count=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 142, in test_same_program_is_rejected_identically_by_every_interpreter
+    self.assertEqual(1, len({json.dumps(r['diagnostic'], sort_keys=True) for r in results}),
+AssertionError: 1 != 2 : interpreters disagree: [{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Source nesting exceeds 256", "severity": "error", "line": 3, "column": 37, "module": "main", "source": "/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-t4budc09/main.prm", "span": {"start": {"line": 3, "column": 37, "offset": 77}, "end": {"line": 3, "column": 38, "offset": 78}}}}, {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Source nesting exceeds 256", "severity": "error", "line": 3, "column": 37, "module": "main", "source": "/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-2l0f5yvn/main.prm", "span": {"start": {"line": 3, "column": 37, "offset": 77}, "end": {"line": 3, "column": 38, "offset": 78}}}}]
+
+======================================================================
+FAIL: test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='paren', python_count=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 142, in test_same_program_is_rejected_identically_by_every_interpreter
+    self.assertEqual(1, len({json.dumps(r['diagnostic'], sort_keys=True) for r in results}),
+AssertionError: 1 != 2 : interpreters disagree: [{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Source nesting exceeds 256", "severity": "error", "line": 3, "column": 291, "module": "main", "source": "/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-mftgsmvt/main.prm", "span": {"start": {"line": 3, "column": 291, "offset": 331}, "end": {"line": 3, "column": 292, "offset": 332}}}}, {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Source nesting exceeds 256", "severity": "error", "line": 3, "column": 291, "module": "main", "source": "/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-172z34ii/main.prm", "span": {"start": {"line": 3, "column": 291, "offset": 331}, "end": {"line": 3, "column": 292, "offset": 332}}}}]
+
+======================================================================
+FAIL: test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='neg', python_count=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 142, in test_same_program_is_rejected_identically_by_every_interpreter
+    self.assertEqual(1, len({json.dumps(r['diagnostic'], sort_keys=True) for r in results}),
+AssertionError: 1 != 2 : interpreters disagree: [{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Source nesting exceeds 256", "severity": "error", "line": 3, "column": 291, "module": "main", "source": "/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-23293pxk/main.prm", "span": {"start": {"line": 3, "column": 291, "offset": 331}, "end": {"line": 3, "column": 292, "offset": 332}}}}, {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Source nesting exceeds 256", "severity": "error", "line": 3, "column": 291, "module": "main", "source": "/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-9kmvqgw8/main.prm", "span": {"start": {"line": 3, "column": 291, "offset": 331}, "end": {"line": 3, "column": 292, "offset": 332}}}}]
+
+======================================================================
+FAIL: test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='if', python_count=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 142, in test_same_program_is_rejected_identically_by_every_interpreter
+    self.assertEqual(1, len({json.dumps(r['diagnostic'], sort_keys=True) for r in results}),
+AssertionError: 1 != 2 : interpreters disagree: [{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Source nesting exceeds 256", "severity": "error", "line": 3, "column": 4118, "module": "main", "source": "/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-b6nqqyox/main.prm", "span": {"start": {"line": 3, "column": 4118, "offset": 4158}, "end": {"line": 3, "column": 4122, "offset": 4162}}}}, {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Source nesting exceeds 256", "severity": "error", "line": 3, "column": 4118, "module": "main", "source": "/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-q0opfa07/main.prm", "span": {"start": {"line": 3, "column": 4118, "offset": 4158}, "end": {"line": 3, "column": 4122, "offset": 4162}}}}]
+
+======================================================================
+FAIL: test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) (shape='list', python_count=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 140, in test_same_program_is_rejected_identically_by_every_interpreter
+    self.assertEqual(EXPLICIT, result['diagnostic']['message'], result)
+AssertionError: 'Source nesting exceeds 256' != 'Source nesting exceeds parser limit'
+- Source nesting exceeds 256
+?                        ^^^
++ Source nesting exceeds parser limit
+?                        ^^^^^^^^^^^^
+ : {'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_LIMIT', 'message': 'Source nesting exceeds parser limit', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': '/private/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-rz0qin_7/main.prm', 'span': None}}
+
+======================================================================
+FAIL: test_cli_compile_writes_the_bundle_by_default (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cli_compile_writes_the_bundle_by_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 343, in test_cli_compile_writes_the_bundle_by_default
+    self.assertEqual(str(self.root / 'tiny-cli.notices'), result['notices']['path'])
+AssertionError: '/var/folders/ch/lps1rhc94bl6709l2r0__qd00[58 chars]ices' != 'tiny-cli.notices'
+- /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-compile-hardening-iqnu825w/tiny-cli.notices
++ tiny-cli.notices
+
+
+======================================================================
+FAIL: test_default_notice_bundle_is_written_beside_the_binary_and_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_default_notice_bundle_is_written_beside_the_binary_and_recorded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 309, in test_default_notice_bundle_is_written_beside_the_binary_and_recorded
+    self.assertEqual(result['notices']['sha256'], again['notices']['sha256'])
+AssertionError: 'af492774008709c57cde238d8e5bfcfc88f3ad5b82d548aa4df450a1653ca218' != '9305103b4ecc9f03d1b5f9e12c4aa1a46b132eed697614bbbe79d295acc52870'
+- af492774008709c57cde238d8e5bfcfc88f3ad5b82d548aa4df450a1653ca218
++ 9305103b4ecc9f03d1b5f9e12c4aa1a46b132eed697614bbbe79d295acc52870
+
+
+======================================================================
+FAIL: test_operator_rustflags_do_not_reach_the_binary_and_are_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_operator_rustflags_do_not_reach_the_binary_and_are_recorded)
+Two roots, four operator spellings between them: identical binaries and bundles, remap intact, names recorded.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 268, in test_operator_rustflags_do_not_reach_the_binary_and_are_recorded
+    self.assertEqual(0, process.returncode, process.stdout + process.stderr)
+AssertionError: 0 != 1 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_IMPORT", "message": "Missing or escaping module", "severity": "error", "line": 0, "column": 0, "module": null, "source": "indexer.prm", "span": null}}
+
+
+----------------------------------------------------------------------
+Ran 12 tests in 13.029s
+
+FAILED (failures=10, errors=1)
+exit=1

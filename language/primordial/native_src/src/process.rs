@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Bounded Unix subprocesses. Configuration is supplied by the trusted host only.
 use crate::diagnostic::{fail, Diagnostic, NResult};
 use sha2::{Digest, Sha256};

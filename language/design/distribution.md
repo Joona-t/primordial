@@ -86,3 +86,33 @@ What this does not establish: trace tooling
 (VAL-F-TRACE), independent first-use evidence (VAL-F-DOCS), or acceptance of
 VAL-F-LICENSE, whose validator must still compare these artifacts to the owner's
 decision. It also does not make the package public.
+
+## 2026-10-27 — The notice bundle is written beside every compiled binary by default
+
+Owner decision (`ops/decisions/owner-decisions-2026-10-27.md`, Licensing 4): "Yes, by
+default". Design and tests in `design/compile-hardening.md` §2. Decisions recorded here
+for the distribution surface:
+
+- `compile_program(program, output, ..., notices=True)` writes the bundle that
+  `primordial notices` produces into the sibling directory `<output>.notices/`
+  (`indexer` → `indexer.notices/`), by calling `notices.build_bundle`; `notices.py` is not
+  changed. The directory is claimed with the other outputs: if it exists, `E_HOST_IO
+  "Native output already exists"` before any build, and no binary is written. The claim
+  itself is `write_notices`' exclusive `mkdir` after the build; a directory that appeared in
+  between is refused (`E_HOST_IO "Notice bundle output already exists"`) and left as found,
+  and only a directory that call created is ever removed (repair of
+  `compile_hardening_scrutiny_r1` D8, 2026-10-27; `design/compile-hardening.md` §5).
+- The compile result's `notices` field records `path` (as the output was given), `status`
+  (`complete`/`incomplete`), `sha256` (content hash of the tree), `packages` and
+  `unresolved` counts. An incomplete bundle is a recorded fact, not a build failure;
+  `null` records that the bundle was skipped.
+- Skipping: `notices=False` in the library; the CLI option `--no-notices` is defined by
+  `distribution_cli.configure_compile` with `notices_enabled(args)` for the dispatch. The
+  `compile` parser in `__main__.py` calls `configure_compile` and passes
+  `notices=notices_enabled(args)` (wired 2026-10-27 by `licensing_closeout_r1_repair_1`
+  after validator `licensing_closeout_scrutiny_r1` found the flag unrecognized).
+- The bundle is deterministic across roots and output names (`output` rewritten to `.`);
+  its hash is part of the two-root identity test. About 0.35 s and 1.5 MB per compile on
+  this host.
+- `tests/test_distribution.py` is untouched; its installed-CLI compile now also writes
+  `indexer-native.notices/` in its scratch directory, which it does not inspect.

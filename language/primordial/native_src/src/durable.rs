@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Schema2 journal compatible with the reference host. No database lock spans
 //! provider execution, foreign invocation, or a child join.
 use crate::{
@@ -16,9 +17,10 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::{
     collections::BTreeMap,
-    fs::OpenOptions,
-    os::unix::fs::OpenOptionsExt,
-    path::Path,
+    fs::{self, File, OpenOptions},
+    io::Read,
+    os::unix::{ffi::OsStrExt, fs::OpenOptionsExt},
+    path::{Path, PathBuf},
     sync::{Arc, Mutex},
     time::Duration,
 };
@@ -29,6 +31,118 @@ impl From<rusqlite::Error> for Control {
     }
 }
 const SEMANTICS: &str = "primordial-general-1";
+const FORMAT: &str = "primordial-general-2";
+/// Python-style repr of code units: `prefix`, single quotes unless the units hold `'` and no
+/// `"`, backslash, the quote, tab, newline and return escaped, every other unit below 0x20 or
+/// from 0x7f up to `escape_to` as `\xhh`, and the rest literal.
+fn python_repr(units: &[u32], prefix: &str, escape_to: u32) -> String {
+    let quote = if units.contains(&('\'' as u32)) && !units.contains(&('"' as u32)) { '"' } else { '\'' };
+    let mut out = String::from(prefix);
+    out.push(quote);
+    for &u in units {
+        match u {
+            0x5c => out.push_str("\\\\"),
+            0x09 => out.push_str("\\t"),
+            0x0a => out.push_str("\\n"),
+            0x0d => out.push_str("\\r"),
+            _ if u == quote as u32 => {
+                out.push('\\');
+                out.push(quote);
+            }
+            _ if u < 0x20 || (0x7f..=escape_to).contains(&u) => out.push_str(&format!("\\x{u:02x}")),
+            _ => out.push(char::from_u32(u).unwrap_or('\u{fffd}')),
+        }
+    }
+    out.push(quote);
+    out
+}
+/// Python's `repr(bytes)`: `\xNN` for every byte outside printable ASCII.
+fn bytes_repr(bytes: &[u8]) -> String {
+    python_repr(&bytes.iter().map(|&b| b as u32).collect::<Vec<_>>(), "b", 0xff)
+}
+/// The reference's `runtime.declaration_repr` for valid text: C0 controls, DEL and the C1
+/// controls escaped, every other code point literal. Python's own `repr(str)` also escapes
+/// what its Unicode database calls non-printable, which differs between interpreters, so it
+/// is not the oracle (durable_policy_revalidation_r2 M1).
+fn text_repr(text: &str) -> String {
+    python_repr(&text.chars().map(|c| c as u32).collect::<Vec<_>>(), "", 0x9f)
+}
+/// Open an existing store for reading without creating files: the reference's
+/// `general_runtime.read_only_uri` rule (shared with the trace lane). A WAL-mode store
+/// (header bytes 18/19 == 2) with no `-shm` and no or an empty `-wal` has no live connection,
+/// so it is opened `immutable=1`: no `-wal`/`-shm` is created, and the system SQLite accepts
+/// it where it refuses a plain read-only open of such a store ("unable to open database
+/// file"; durable_policy_revalidation_r2 W1). Every other store opens plain read-only; a
+/// missing file is left to SQLite to refuse, as before.
+fn open_read_only(path: &Path) -> NResult<Connection> {
+    let side = |suffix: &str| -> PathBuf {
+        let mut name = path.as_os_str().to_owned();
+        name.push(suffix);
+        PathBuf::from(name)
+    };
+    let mut header = [0u8; 100];
+    let wal = File::open(path)
+        .and_then(|mut file| file.read_exact(&mut header))
+        .map(|_| header.starts_with(b"SQLite format 3\0") && header[18] == 2 && header[19] == 2)
+        .unwrap_or(false);
+    let wal_empty = fs::metadata(side("-wal")).map(|meta| meta.len() == 0).unwrap_or(true);
+    if wal && !side("-shm").exists() && wal_empty {
+        let real = fs::canonicalize(path).map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?;
+        let mut uri = String::from("file:");
+        for &b in real.as_os_str().as_bytes() {
+            match b {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' | b'/' => uri.push(b as char),
+                _ => uri.push_str(&format!("%{b:02X}")),
+            }
+        }
+        uri.push_str("?immutable=1");
+        return Ok(Connection::open_with_flags(
+            uri,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_URI,
+        )?);
+    }
+    Ok(Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?)
+}
+/// Refuse a store whose `store_meta` declaration names another engine. Runs after the
+/// `user_version` check and before any DDL, inside the caller's transaction, so a refusal
+/// rolls back with no page written. A store without `store_meta` (never migrated) or
+/// without the row passes unchanged. Same code and order as both Python engines.
+fn check_declared_meta(db: &Connection) -> NResult<()> {
+    let present: i64 = db.query_row(
+        "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='store_meta'",
+        [],
+        |r| r.get(0),
+    )?;
+    if present == 0 {
+        return Ok(());
+    }
+    for (key, expected) in [("format", FORMAT), ("semantics", SEMANTICS)] {
+        let mut statement = db.prepare("SELECT value FROM store_meta WHERE key=?")?;
+        // Read the cell as a ValueRef: converting to an owned Value panics on a TEXT cell
+        // whose bytes are not UTF-8 (durable_policy_revalidation_r1 N5). Such a cell is a
+        // declaration that is not this engine's, judged like any other, with the bytes
+        // shown as the reference shows them (Python bytes repr).
+        let declared = statement
+            .query_map([key], |row| {
+                Ok(match row.get_ref(0)? {
+                    rusqlite::types::ValueRef::Text(bytes) if bytes == expected.as_bytes() => None,
+                    rusqlite::types::ValueRef::Text(bytes) => Some(match std::str::from_utf8(bytes) {
+                        Ok(text) => text_repr(text),
+                        Err(_) => bytes_repr(bytes),
+                    }),
+                    other => Some(format!("{other:?}")),
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        if let Some(shown) = declared.into_iter().flatten().next() {
+            return fail(
+                "E_STORE_SEMANTICS",
+                format!("Store declares {key} {shown}; this engine is {expected}. Nothing was changed"),
+            );
+        }
+    }
+    Ok(())
+}
 const DDL:[&str;11]=[
 "CREATE TABLE IF NOT EXISTS artifacts (id TEXT PRIMARY KEY,body TEXT NOT NULL)",
 "CREATE TABLE IF NOT EXISTS g_runs (id TEXT PRIMARY KEY,identity TEXT NOT NULL,result TEXT)",
@@ -74,6 +188,7 @@ impl Journal {
                     "General programs require a schema2 store; legacy stores are unchanged",
                 );
             }
+            check_declared_meta(db)?;
             for ddl in DDL {
                 db.execute(ddl, [])?;
             }
@@ -597,6 +712,44 @@ pub struct DurableHost {
     child_operations: BTreeMap<String, (Value, Vec<String>)>,
     pub completed: u64,
 }
+/// The run identity predicate, shared by `DurableHost::open` and the CLI, which applies
+/// it before the lock policy so a malformed id is `E_RUN_ID` whether or not a lock is given.
+pub fn validate_run_id(run_id: &str) -> NResult<()> {
+    if run_id.is_empty()
+        || run_id.len() > 128
+        || !run_id.as_bytes()[0].is_ascii_alphanumeric()
+        || !run_id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_' || b == b'-')
+    {
+        return fail("E_RUN_ID", "Invalid run identity");
+    }
+    Ok(())
+}
+/// Read-only: does this store already hold a `g_runs` identity row for `run_id`? A missing
+/// file, a file without a `g_runs` table or no row all mean the run would be minted. Nothing
+/// is created: the connection is opened read-only (`open_read_only`) and only when the file
+/// exists (the same predicate as the reference's `general_runtime.run_exists`).
+pub fn run_exists(path: &Path, run_id: &str) -> NResult<bool> {
+    if !path.is_file() {
+        return Ok(false);
+    }
+    let db = open_read_only(path)?;
+    let table: Option<String> = db
+        .query_row(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='g_runs'",
+            [],
+            |r| r.get(0),
+        )
+        .optional()?;
+    if table.is_none() {
+        return Ok(false);
+    }
+    let row: Option<i64> = db
+        .query_row("SELECT 1 FROM g_runs WHERE id=?", [run_id], |r| r.get(0))
+        .optional()?;
+    Ok(row.is_some())
+}
 impl DurableHost {
     pub fn open(identity: &Value, options: &Value) -> NResult<Self> {
         let path = options
@@ -607,15 +760,7 @@ impl DurableHost {
             .get("run_id")
             .and_then(Value::as_str)
             .ok_or_else(|| Diagnostic::new("E_RUN_ID", "Invalid run identity"))?;
-        if run_id.is_empty()
-            || run_id.len() > 128
-            || !run_id.as_bytes()[0].is_ascii_alphanumeric()
-            || !run_id
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_' || b == b'-')
-        {
-            return fail("E_RUN_ID", "Invalid run identity");
-        }
+        validate_run_id(run_id)?;
         let empty = json!({});
         let capabilities =
             Capabilities::from_config(options.get("capabilities").unwrap_or(&empty))?;
@@ -1088,12 +1233,13 @@ impl Drop for DurableHost {
 
 /// Read-only inspection, preserving the reference's raw encoded journal columns.
 pub fn inspect_general(path: &Path, run_id: &str) -> NResult<Value> {
-    let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let db = open_read_only(path)?;
     db.execute_batch("BEGIN")?;
     let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     if version != 2 {
         return fail("E_STORE_SCHEMA", "Expected general schema2 store");
     }
+    check_declared_meta(&db)?;
     let run: Option<(String, String, Option<String>)> = db
         .query_row(
             "SELECT id,identity,result FROM g_runs WHERE id=?",

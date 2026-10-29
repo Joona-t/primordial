@@ -1,0 +1,68 @@
+FFFFF.
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='rust', native_first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 86, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(self.command(first, env=first_env)["status"], "paused")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 38, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+AssertionError: 1 != 0 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_REQUIRED", "message": "A new durable run identity requires --lock with a verified lockfile; run same does not exist in this store and nothing was created", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-native-transport-integration-01yp09j3/foreign.prm", "span": null}}
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='python', native_first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 86, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(self.command(first, env=first_env)["status"], "paused")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 38, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+AssertionError: 1 != 0 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_REQUIRED", "message": "A new durable run identity requires --lock with a verified lockfile; run same does not exist in this store and nothing was created", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-native-transport-integration-01yp09j3/foreign.prm", "span": null}}
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='mcp', native_first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 86, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(self.command(first, env=first_env)["status"], "paused")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 38, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+AssertionError: 1 != 0 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_REQUIRED", "message": "A new durable run identity requires --lock with a verified lockfile; run same does not exist in this store and nothing was created", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-native-transport-integration-01yp09j3/foreign.prm", "span": null}}
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='http', native_first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 86, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(self.command(first, env=first_env)["status"], "paused")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 38, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+AssertionError: 1 != 0 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_REQUIRED", "message": "A new durable run identity requires --lock with a verified lockfile; run same does not exist in this store and nothing was created", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-native-transport-integration-01yp09j3/foreign.prm", "span": null}}
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 92, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(observed_paths, ["/a/../b?x=%2F", "/a/../b?x=%2F"])
+AssertionError: Lists differ: ['/a/../b?x=%2F'] != ['/a/../b?x=%2F', '/a/../b?x=%2F']
+
+Second list contains 1 additional elements.
+First extra element 1:
+'/a/../b?x=%2F'
+
+- ['/a/../b?x=%2F']
++ ['/a/../b?x=%2F', '/a/../b?x=%2F']
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.422s
+
+FAILED (failures=5)

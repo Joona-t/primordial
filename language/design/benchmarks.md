@@ -295,3 +295,95 @@ reproduced, and what changed. Nothing here revises the protocol or the roadmap f
   copy of `language/` (not the checkout) with the `--input-file` bound alone raised to
   64 MiB is recorded in `reports/benchmarks_repair_1.md` so the decision can be made on
   numbers; the frozen protocol was not amended.
+
+## Boundary r1 (2026-10-27, lane `boundary_r1`, after `validation/benchmarks_revalidation_r1`)
+
+Recorded before the harness was edited. Inputs: the revalidation report's open findings
+1, 2, 5, 6 and 7, the owner decisions of 2026-10-27 ("Raise to 16 MiB in both engines";
+"Keep 1.25x, report FAIL honestly"), the frozen protocol (unchanged) and the contract.
+
+### Research
+
+- The three 100k cases fail only at the host input boundary (1 349 054 / 1 349 080 /
+  6 993 673 bytes against 1 048 576). With the bound at 16 MiB (`design/host-input-boundary.md`)
+  the native binaries accept them; the reference interpreter is never run on the 100k
+  sizes by the protocol (smallest timed size only), so the `__main__.py` switch that is
+  outside this lane does not gate the measurement.
+- `run.py` compiles every workload from the checkout and two clean copies through the
+  *shared* `PRIMORDIAL_CARGO_TARGET_DIR`; identity has agreed in every run so far, with the
+  shared cache disclosed. A fresh target directory per clean root costs one runtime crate
+  build each (about a minute and roughly 0.5 GiB on this host; 16 GiB free tonight).
+- `parse_timing()` accepts any `int`/`float`, so `-1`, `NaN` and `Infinity` would be summarized
+  (`serde_json` cannot emit them; the hole is latent). `common::options()` in the baseline
+  re-inserts a repeated `--timing`/`--json` silently where the native CLI answers
+  `E_ARGUMENT "Duplicate option"`. The baseline's durable admission is per operation
+  (`E_CAPABILITY`, store already created) where the product refuses up front
+  (`E_PERMISSION "Host has not granted: …"`, no store file) and per operation
+  (`E_PERMISSION "Host did not grant X on R"`).
+- `report.py` prints the roadmap figure as provisional and "neither ratifies it nor tests
+  acceptance against it"; the owner now wants the gate's verdict stated: FAIL while the gap
+  stands, with the geometric means beside the unratified 1.25x, never a parity claim.
+
+### Decisions
+
+1. **Protocol unchanged**; one canonical command. The published `benchmarks/report.md` /
+   `report.json` are regenerated only from a complete fresh protocol run (`--publish`), never
+   edited by hand, and the stale run-1 report is replaced, not kept beside a newer one.
+2. **Fresh target per clean root** behind `--fresh-root-targets`: each clean copy compiles with
+   its own `PRIMORDIAL_CARGO_TARGET_DIR` under scratch; the checkout keeps the shared cache. The
+   limitation text says which mode ran. Default stays the shared cache so the tiny self-test
+   and the unit tests cost nothing extra.
+3. **Baseline argument discipline equals the native CLI's**: any repeated option is
+   `E_ARGUMENT "Duplicate option"`; `--json`/`--timing` take no value; unknown or incomplete
+   options stay `E_ARGUMENT`.
+4. **`parse_timing` accepts only finite, non-negative numbers**; anything else counts the run
+   as unmeasured (`None`), which the report already counts and never drops.
+5. **Durable baseline admission mirrors the product**: before the store is opened, the union
+   of the five operations' effects (`store.read`, `store.write`, `model.call`, `outbox.write`,
+   the same set `durable.prm` declares) must each have a grant key, otherwise
+   `E_PERMISSION "Host has not granted: <sorted, comma-separated>"` and no store file; each
+   operation still admits its effects on `default` (or `*`), otherwise
+   `E_PERMISSION "Host did not grant <effect> on default"`. `E_CAPABILITY` disappears from the
+   baseline (it was never a product code). The comparison stays equivalent work: the up-front
+   check is a map lookup outside the kernel; the store is opened after it on both sides.
+6. **Gate verdict in the report**: `report.json.gate` = `{"target": "VAL-C-BENCH", "status":
+   "FAIL" | "PASS", "threshold_status": "provisional and unratified", "reasons": [...]}`.
+   FAIL when any case is invalid, when the compute geometric-mean CPU ratio is above 1.25 or
+   its interval reaches above it, when any valid compute case exceeds 2x, or when no compute
+   case was measured. The Markdown states the verdict in one section beside the geometric
+   means and repeats that no parity claim is made and that the threshold is unratified (owner,
+   2026-10-27: "Keep 1.25x, report FAIL honestly").
+7. **Static limitation text** about the host boundary now states 16 MiB and that the 100k
+   cases are measurable; a run that still fails a case at the boundary would list it under
+   failed cases as before.
+8. **Load record**: the harness records `os.getloadavg()` at start and end in `report.json`
+   (`host.load_average_start/end`), and the receipt records `uptime` before and after the run;
+   other agents are running and that is said, not corrected.
+
+### Plan
+
+1. Edit `common.rs` (`options`), `durable.rs` (up-front admission, `E_PERMISSION`),
+   `run.py` (`parse_timing`, `--fresh-root-targets`, load averages, limitation text),
+   `report.py` (gate), `tests/test_benchmarks.py` (each of the above).
+2. Rebuild the baselines offline/locked; tiny end-to-end run; unit tests.
+3. Full protocol run with `--fresh-root-targets --publish benchmarks` into
+   `reports/boundary_r1/protocol-run/`, `uptime` before and after.
+4. Receipt `reports/boundary_r1.md`.
+
+### Tests (decisive)
+
+- `parse_timing` on `-0.001`, `NaN`, `Infinity`, `-Infinity` fields → that field `None`;
+  finite non-negative values unchanged; `0` accepted.
+- Baseline source: no `E_CAPABILITY`; `"Host has not granted: "` present in `durable.rs`
+  before `Connection::open`; `"Duplicate option"` present in `common.rs`.
+- Report gate: synthetic run with one failed case → `FAIL` with the failed case named; a
+  synthetic all-valid run at ratio 3 → `FAIL` naming the geometric mean; a synthetic run at
+  ratio 1.0 with intervals inside 1.25 and all cases valid → `PASS`; Markdown contains
+  "Gate verdict" and still "No parity claim".
+- Harness command line: `--fresh-root-targets` gives each clean root its own target dir and
+  the limitation text names the mode.
+- Real binaries (self-test through the CLI, in the receipt): duplicate `--timing` →
+  `E_ARGUMENT` for all four baselines; capabilities without `model.call` → `E_PERMISSION`
+  "Host has not granted: model.call", exit 1, no store file, for the baseline and the native
+  workload alike; a grant with the wrong resource → `E_PERMISSION "Host did not grant … on
+  default"` on both.

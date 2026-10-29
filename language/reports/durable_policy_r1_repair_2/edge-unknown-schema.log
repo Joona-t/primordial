@@ -1,0 +1,10 @@
+# Edge probe: unknown-schema store (extra table) with a non-text semantics declaration; migrate must refuse with a diagnostic, not a TypeError traceback (pre-fix: traceback 'unhashable type: dict' in require_migratable)
+{"status": "migrated", "store": "edge/v.sqlite", "migration"
+## BLOB semantics, migrate:
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_STORE_SEMANTICS", "message": "Store declares semantics this implementation does not know: {'blob_hex': '302e312e30'}", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+
+## undecodable TEXT semantics, migrate:
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_STORE_SEMANTICS", "message": "Store declares semantics this implementation does not know: {'invalid_utf8_hex': 'ff00fe'}", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+
+## store-info:
+{'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': {'invalid_utf8_hex': 'ff00fe'}, 'migrated_by': '0.1.0'}, 'semantics_conflict': None}

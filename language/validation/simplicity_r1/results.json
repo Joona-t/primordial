@@ -1,0 +1,4938 @@
+[
+ {
+  "section": "A-grammar",
+  "name": "doc_full_inventory",
+  "expected": "checked",
+  "observed": "E_PARSE",
+  "verdict": "FAIL",
+  "note": "SPEC-v1 inventory: records, unions, generics, fn/task, let, if/else, match on union/list/Bool, all operators, builtins, State",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/doc_full_inventory.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'return', found 'if'\", \"severity\": \"error\", \"line\": 27, \"column\": 29, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/doc_full_inventory.prm\", \"span\": {\"start\": {\"line\": 27, \"column\": 29, \"offset\": 1010}, \"end\": {\"line\": 27, \"column\": 31, \"offset\": 1012}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected 'return', found 'if'",
+     "severity": "error",
+     "line": 27,
+     "column": 29,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/doc_full_inventory.prm",
+     "span": {
+      "start": {
+       "line": 27,
+       "column": 29,
+       "offset": 1010
+      },
+      "end": {
+       "line": 27,
+       "column": 31,
+       "offset": 1012
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected 'return', found 'if'",
+   "seconds": 0.065
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "doc_unannotated_let",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "note": "`let name[: Type]` annotation optional",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/doc_unannotated_let.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"b689d04db5038359dc7971da8162d51e00d1ccf0b81ed9ebdd7d85c231166fd7\", \"functions\": [\"probe::f\", \"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "b689d04db5038359dc7971da8162d51e00d1ccf0b81ed9ebdd7d85c231166fd7",
+    "functions": [
+     "probe::f",
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.06
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "doc_nested_shadowing",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "note": "nested shadowing permitted",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/doc_nested_shadowing.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"09b72a4998c9eb11297dd03ee75bd9bdc19a121522a89d93e2fc4786ba5cac4b\", \"functions\": [\"probe::f\", \"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "09b72a4998c9eb11297dd03ee75bd9bdc19a121522a89d93e2fc4786ba5cac4b",
+    "functions": [
+     "probe::f",
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.059
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "doc_host_ops_in_task",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "note": "host operations with declared effects type-check without a host",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/doc_host_ops_in_task.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"9ff8f9d0ee74f63aaa4b129740da7be31b61827a813800bdc2db6c18ee77749c\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "9ff8f9d0ee74f63aaa4b129740da7be31b61827a813800bdc2db6c18ee77749c",
+    "functions": [
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "doc_negative_literal_spellings",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "note": "-N and - N both literals; I64 bounds",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/doc_negative_literal_spellings.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"1101779f9741fb9cd20e0c87b69be6e091b980c0d7c725384ad0bf1a015141c9\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "1101779f9741fb9cd20e0c87b69be6e091b980c0d7c725384ad0bf1a015141c9",
+    "functions": [
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.056
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "tol_match_arm_block",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "note": "arm body as block: used by apps/*.prm, not in SPEC-v1's `Found(value) => expression`",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/tol_match_arm_block.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"9ddd459871b29e5945c2ea7d3878ac39823ac021f22da7ca2cf73ec77631d552\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "9ddd459871b29e5945c2ea7d3878ac39823ac021f22da7ca2cf73ec77631d552",
+    "functions": [
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "tol_trailing_commas",
+  "expected": "checked",
+  "observed": "E_PARSE",
+  "verdict": "FAIL",
+  "note": "trailing commas accepted everywhere; not in SPEC-v1",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/tol_trailing_commas.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"severity\": \"error\", \"line\": 5, \"column\": 126, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/tol_trailing_commas.prm\", \"span\": {\"start\": {\"line\": 5, \"column\": 126, \"offset\": 220}, \"end\": {\"line\": 5, \"column\": 127, \"offset\": 221}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected expression",
+     "severity": "error",
+     "line": 5,
+     "column": 126,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/tol_trailing_commas.prm",
+     "span": {
+      "start": {
+       "line": 5,
+       "column": 126,
+       "offset": 220
+      },
+      "end": {
+       "line": 5,
+       "column": 127,
+       "offset": 221
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected expression",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "tol_leading_zeros",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "note": "leading zeros accepted (`decimal I64 literals`)",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/tol_leading_zeros.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"48022a7eef1aa1c0608af1751a4472afe93a81cb2edeb9292c986e466276a2b1\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "48022a7eef1aa1c0608af1751a4472afe93a81cb2edeb9292c986e466276a2b1",
+    "functions": [
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_else_if",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "else-if chain",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_else_if.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'return', found 'if'\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_else_if.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 42, \"offset\": 55}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected 'return', found 'if'",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_else_if.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected 'return', found 'if'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_let_mut",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "mutable binding",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_let_mut.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected '=', found 'x'\", \"severity\": \"error\", \"line\": 2, \"column\": 41, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_let_mut.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 41, \"offset\": 54}, \"end\": {\"line\": 2, \"column\": 42, \"offset\": 55}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected '=', found 'x'",
+     "severity": "error",
+     "line": 2,
+     "column": 41,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_let_mut.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      },
+      "end": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected '=', found 'x'",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_assignment",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "assignment",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_assignment.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'return', found 'x'\", \"severity\": \"error\", \"line\": 2, \"column\": 49, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_assignment.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 49, \"offset\": 62}, \"end\": {\"line\": 2, \"column\": 50, \"offset\": 63}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected 'return', found 'x'",
+     "severity": "error",
+     "line": 2,
+     "column": 49,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_assignment.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 49,
+       "offset": 62
+      },
+      "end": {
+       "line": 2,
+       "column": 50,
+       "offset": 63
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected 'return', found 'x'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_compound_assign",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "+=",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_compound_assign.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'return', found 'x'\", \"severity\": \"error\", \"line\": 2, \"column\": 49, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_compound_assign.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 49, \"offset\": 62}, \"end\": {\"line\": 2, \"column\": 50, \"offset\": 63}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected 'return', found 'x'",
+     "severity": "error",
+     "line": 2,
+     "column": 49,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_compound_assign.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 49,
+       "offset": 62
+      },
+      "end": {
+       "line": 2,
+       "column": 50,
+       "offset": 63
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected 'return', found 'x'",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_while",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "loop syntax",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_while.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'return', found 'while'\", \"severity\": \"error\", \"line\": 2, \"column\": 33, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_while.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 33, \"offset\": 46}, \"end\": {\"line\": 2, \"column\": 38, \"offset\": 51}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected 'return', found 'while'",
+     "severity": "error",
+     "line": 2,
+     "column": 33,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_while.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 33,
+       "offset": 46
+      },
+      "end": {
+       "line": 2,
+       "column": 38,
+       "offset": 51
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected 'return', found 'while'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_wildcard_pattern",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "wildcard arm (SPEC: wildcard rejects)",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_wildcard_pattern.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected '(', found '=>'\", \"severity\": \"error\", \"line\": 2, \"column\": 73, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_wildcard_pattern.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 73, \"offset\": 86}, \"end\": {\"line\": 2, \"column\": 75, \"offset\": 88}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected '(', found '=>'",
+     "severity": "error",
+     "line": 2,
+     "column": 73,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_wildcard_pattern.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 73,
+       "offset": 86
+      },
+      "end": {
+       "line": 2,
+       "column": 75,
+       "offset": 88
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected '(', found '=>'",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_hex_literal",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "hex literal",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_hex_literal.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected ';', found 'x10'\", \"severity\": \"error\", \"line\": 2, \"column\": 41, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_hex_literal.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 41, \"offset\": 54}, \"end\": {\"line\": 2, \"column\": 44, \"offset\": 57}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected ';', found 'x10'",
+     "severity": "error",
+     "line": 2,
+     "column": 41,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_hex_literal.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      },
+      "end": {
+       "line": 2,
+       "column": 44,
+       "offset": 57
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected ';', found 'x10'",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_underscore_digits",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "digit separator",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_underscore_digits.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected ';', found '_000'\", \"severity\": \"error\", \"line\": 2, \"column\": 41, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_underscore_digits.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 41, \"offset\": 54}, \"end\": {\"line\": 2, \"column\": 45, \"offset\": 58}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected ';', found '_000'",
+     "severity": "error",
+     "line": 2,
+     "column": 41,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_underscore_digits.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      },
+      "end": {
+       "line": 2,
+       "column": 45,
+       "offset": 58
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected ';', found '_000'",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_float_literal",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "float",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_float_literal.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 42, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_float_literal.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 42, \"offset\": 55}, \"end\": {\"line\": 2, \"column\": 43, \"offset\": 56}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 2,
+     "column": 42,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_float_literal.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      },
+      "end": {
+       "line": 2,
+       "column": 43,
+       "offset": 56
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_slash_comment",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "// comment (only # is documented)",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_slash_comment.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'return', found '/'\", \"severity\": \"error\", \"line\": 2, \"column\": 33, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_slash_comment.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 33, \"offset\": 46}, \"end\": {\"line\": 2, \"column\": 34, \"offset\": 47}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected 'return', found '/'",
+     "severity": "error",
+     "line": 2,
+     "column": 33,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_slash_comment.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 33,
+       "offset": 46
+      },
+      "end": {
+       "line": 2,
+       "column": 34,
+       "offset": 47
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected 'return', found '/'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_single_quote",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TOKEN",
+  "verdict": "PASS",
+  "note": "single-quoted string",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_single_quote.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TOKEN\", \"message\": \"Unexpected character \\\"'\\\"\", \"severity\": \"error\", \"line\": 2, \"column\": 41, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/grammar/alias_single_quote.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 41, \"offset\": 54}, \"end\": {\"line\": 2, \"column\": 42, \"offset\": 55}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TOKEN",
+     "message": "Unexpected character \"'\"",
+     "severity": "error",
+     "line": 2,
+     "column": 41,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/grammar/alias_single_quote.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      },
+      "end": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      }
+     }
+    }
+   },
+   "code": "E_TOKEN",
+   "message": "Unexpected character \"'\"",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_text_plus",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TYPE",
+  "verdict": "PASS",
+  "note": "+ on Text (text_concat is the one way)",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_text_plus.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected I64, received Text\", \"severity\": \"error\", \"line\": 2, \"column\": 45, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_text_plus.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 45, \"offset\": 58}, \"end\": {\"line\": 2, \"column\": 46, \"offset\": 59}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TYPE",
+     "message": "Expected I64, received Text",
+     "severity": "error",
+     "line": 2,
+     "column": 45,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_text_plus.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 45,
+       "offset": 58
+      },
+      "end": {
+       "line": 2,
+       "column": 46,
+       "offset": 59
+      }
+     }
+    }
+   },
+   "code": "E_TYPE",
+   "message": "Expected I64, received Text",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_bool_int_cast",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TYPE",
+  "verdict": "PASS",
+  "note": "implicit Bool\u2192I64",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_bool_int_cast.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected Bool, received I64\", \"severity\": \"error\", \"line\": 2, \"column\": 42, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_bool_int_cast.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 42, \"offset\": 55}, \"end\": {\"line\": 2, \"column\": 43, \"offset\": 56}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TYPE",
+     "message": "Expected Bool, received I64",
+     "severity": "error",
+     "line": 2,
+     "column": 42,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_bool_int_cast.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      },
+      "end": {
+       "line": 2,
+       "column": 43,
+       "offset": 56
+      }
+     }
+    }
+   },
+   "code": "E_TYPE",
+   "message": "Expected Bool, received I64",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_outcome_unwrap",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TYPE",
+  "verdict": "PASS",
+  "note": "implicit Outcome unwrap",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_outcome_unwrap.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected I64, received Outcome<I64>\", \"severity\": \"error\", \"line\": 2, \"column\": 51, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_outcome_unwrap.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 51, \"offset\": 64}, \"end\": {\"line\": 2, \"column\": 52, \"offset\": 65}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TYPE",
+     "message": "Expected I64, received Outcome<I64>",
+     "severity": "error",
+     "line": 2,
+     "column": 51,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_outcome_unwrap.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 51,
+       "offset": 64
+      },
+      "end": {
+       "line": 2,
+       "column": 52,
+       "offset": 65
+      }
+     }
+    }
+   },
+   "code": "E_TYPE",
+   "message": "Expected I64, received Outcome<I64>",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_generic_inference",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TYPE_ARITY",
+  "verdict": "PASS",
+  "note": "inferred type args",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_generic_inference.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE_ARITY\", \"message\": \"id expects 1 explicit type arguments\", \"severity\": \"error\", \"line\": 3, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_generic_inference.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 40, \"offset\": 87}, \"end\": {\"line\": 3, \"column\": 42, \"offset\": 89}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TYPE_ARITY",
+     "message": "id expects 1 explicit type arguments",
+     "severity": "error",
+     "line": 3,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_generic_inference.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 40,
+       "offset": 87
+      },
+      "end": {
+       "line": 3,
+       "column": 42,
+       "offset": 89
+      }
+     }
+    }
+   },
+   "code": "E_TYPE_ARITY",
+   "message": "id expects 1 explicit type arguments",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_missing_param_type",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "untyped parameter",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_missing_param_type.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected ':', found ')'\", \"severity\": \"error\", \"line\": 2, \"column\": 7, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_missing_param_type.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 7, \"offset\": 20}, \"end\": {\"line\": 2, \"column\": 8, \"offset\": 21}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected ':', found ')'",
+     "severity": "error",
+     "line": 2,
+     "column": 7,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_missing_param_type.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 7,
+       "offset": 20
+      },
+      "end": {
+       "line": 2,
+       "column": 8,
+       "offset": 21
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected ':', found ')'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_missing_return_type",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "inferred return type",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_missing_return_type.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected '->', found '{'\", \"severity\": \"error\", \"line\": 2, \"column\": 14, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_missing_return_type.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 14, \"offset\": 27}, \"end\": {\"line\": 2, \"column\": 15, \"offset\": 28}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected '->', found '{'",
+     "severity": "error",
+     "line": 2,
+     "column": 14,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_missing_return_type.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 14,
+       "offset": 27
+      },
+      "end": {
+       "line": 2,
+       "column": 15,
+       "offset": 28
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected '->', found '{'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_task_without_effects",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "task missing effects list",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_task_without_effects.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'effects', found '{'\", \"severity\": \"error\", \"line\": 2, \"column\": 20, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_task_without_effects.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 20, \"offset\": 33}, \"end\": {\"line\": 2, \"column\": 21, \"offset\": 34}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected 'effects', found '{'",
+     "severity": "error",
+     "line": 2,
+     "column": 20,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_task_without_effects.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 20,
+       "offset": 33
+      },
+      "end": {
+       "line": 2,
+       "column": 21,
+       "offset": 34
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected 'effects', found '{'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_fn_with_effects",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "fn with effects",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_fn_with_effects.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected '{', found 'effects'\", \"severity\": \"error\", \"line\": 2, \"column\": 15, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_fn_with_effects.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 15, \"offset\": 28}, \"end\": {\"line\": 2, \"column\": 22, \"offset\": 35}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected '{', found 'effects'",
+     "severity": "error",
+     "line": 2,
+     "column": 15,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_fn_with_effects.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 15,
+       "offset": 28
+      },
+      "end": {
+       "line": 2,
+       "column": 22,
+       "offset": 35
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected '{', found 'effects'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_if_without_else",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "if without else",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_if_without_else.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'return', found 'if'\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_if_without_else.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 42, \"offset\": 55}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected 'return', found 'if'",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_if_without_else.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected 'return', found 'if'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_if_expression_branches",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "branches without return",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_if_expression_branches.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected 'return', found '1'\", \"severity\": \"error\", \"line\": 2, \"column\": 54, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_if_expression_branches.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 54, \"offset\": 67}, \"end\": {\"line\": 2, \"column\": 55, \"offset\": 68}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected 'return', found '1'",
+     "severity": "error",
+     "line": 2,
+     "column": 54,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_if_expression_branches.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 54,
+       "offset": 67
+      },
+      "end": {
+       "line": 2,
+       "column": 55,
+       "offset": 68
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected 'return', found '1'",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_two_returns",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "two returns in one block",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_two_returns.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected '}', found 'return'\", \"severity\": \"error\", \"line\": 2, \"column\": 43, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_two_returns.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 43, \"offset\": 56}, \"end\": {\"line\": 2, \"column\": 49, \"offset\": 62}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected '}', found 'return'",
+     "severity": "error",
+     "line": 2,
+     "column": 43,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_two_returns.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 43,
+       "offset": 56
+      },
+      "end": {
+       "line": 2,
+       "column": 49,
+       "offset": 62
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected '}', found 'return'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_let_after_return",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "let after return",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_let_after_return.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected '}', found 'let'\", \"severity\": \"error\", \"line\": 2, \"column\": 43, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_let_after_return.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 43, \"offset\": 56}, \"end\": {\"line\": 2, \"column\": 46, \"offset\": 59}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected '}', found 'let'",
+     "severity": "error",
+     "line": 2,
+     "column": 43,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_let_after_return.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 43,
+       "offset": 56
+      },
+      "end": {
+       "line": 2,
+       "column": 46,
+       "offset": 59
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected '}', found 'let'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_missing_semicolon",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "missing ;",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_missing_semicolon.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected ';', found 'return'\", \"severity\": \"error\", \"line\": 2, \"column\": 48, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_missing_semicolon.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 48, \"offset\": 61}, \"end\": {\"line\": 2, \"column\": 54, \"offset\": 67}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected ';', found 'return'",
+     "severity": "error",
+     "line": 2,
+     "column": 48,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_missing_semicolon.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 48,
+       "offset": 61
+      },
+      "end": {
+       "line": 2,
+       "column": 54,
+       "offset": 67
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected ';', found 'return'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_tuple",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "tuple",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_tuple.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected ')', found ','\", \"severity\": \"error\", \"line\": 2, \"column\": 43, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_tuple.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 43, \"offset\": 56}, \"end\": {\"line\": 2, \"column\": 44, \"offset\": 57}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected ')', found ','",
+     "severity": "error",
+     "line": 2,
+     "column": 43,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_tuple.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 43,
+       "offset": 56
+      },
+      "end": {
+       "line": 2,
+       "column": 44,
+       "offset": 57
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected ')', found ','",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_lambda",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TOKEN",
+  "verdict": "PASS",
+  "note": "closure",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_lambda.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TOKEN\", \"message\": \"Unexpected character '|'\", \"severity\": \"error\", \"line\": 2, \"column\": 41, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/grammar/alias_lambda.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 41, \"offset\": 54}, \"end\": {\"line\": 2, \"column\": 42, \"offset\": 55}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TOKEN",
+     "message": "Unexpected character '|'",
+     "severity": "error",
+     "line": 2,
+     "column": 41,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/grammar/alias_lambda.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      },
+      "end": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      }
+     }
+    }
+   },
+   "code": "E_TOKEN",
+   "message": "Unexpected character '|'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_single_amp",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TOKEN",
+  "verdict": "PASS",
+  "note": "bitwise/single &",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_single_amp.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TOKEN\", \"message\": \"Unexpected character '&'\", \"severity\": \"error\", \"line\": 2, \"column\": 46, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/grammar/alias_single_amp.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 46, \"offset\": 59}, \"end\": {\"line\": 2, \"column\": 47, \"offset\": 60}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TOKEN",
+     "message": "Unexpected character '&'",
+     "severity": "error",
+     "line": 2,
+     "column": 46,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/grammar/alias_single_amp.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 46,
+       "offset": 59
+      },
+      "end": {
+       "line": 2,
+       "column": 47,
+       "offset": 60
+      }
+     }
+    }
+   },
+   "code": "E_TOKEN",
+   "message": "Unexpected character '&'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_unicode_ident",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TOKEN",
+  "verdict": "PASS",
+  "note": "non-ASCII identifier",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_unicode_ident.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TOKEN\", \"message\": \"Unexpected character '\\u00e9'\", \"severity\": \"error\", \"line\": 2, \"column\": 37, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/grammar/alias_unicode_ident.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 37, \"offset\": 50}, \"end\": {\"line\": 2, \"column\": 38, \"offset\": 51}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TOKEN",
+     "message": "Unexpected character '\u00e9'",
+     "severity": "error",
+     "line": 2,
+     "column": 37,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/grammar/alias_unicode_ident.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 37,
+       "offset": 50
+      },
+      "end": {
+       "line": 2,
+       "column": 38,
+       "offset": 51
+      }
+     }
+    }
+   },
+   "code": "E_TOKEN",
+   "message": "Unexpected character '\u00e9'",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_list_pattern_on_union",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_MATCH",
+  "verdict": "PASS",
+  "note": "earlier F3",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_list_pattern_on_union.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_MATCH\", \"message\": \"Pattern form does not match scrutinee type\", \"severity\": \"error\", \"line\": 2, \"column\": 59, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_list_pattern_on_union.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 59, \"offset\": 72}, \"end\": {\"line\": 2, \"column\": 60, \"offset\": 73}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_MATCH",
+     "message": "Pattern form does not match scrutinee type",
+     "severity": "error",
+     "line": 2,
+     "column": 59,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_list_pattern_on_union.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 59,
+       "offset": 72
+      },
+      "end": {
+       "line": 2,
+       "column": 60,
+       "offset": 73
+      }
+     }
+    }
+   },
+   "code": "E_MATCH",
+   "message": "Pattern form does not match scrutinee type",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_ctor_pattern_on_list",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_MATCH",
+  "verdict": "PASS",
+  "note": "earlier F3",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_ctor_pattern_on_list.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_MATCH\", \"message\": \"Pattern form does not match scrutinee type\", \"severity\": \"error\", \"line\": 2, \"column\": 64, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_ctor_pattern_on_list.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 64, \"offset\": 77}, \"end\": {\"line\": 2, \"column\": 67, \"offset\": 80}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_MATCH",
+     "message": "Pattern form does not match scrutinee type",
+     "severity": "error",
+     "line": 2,
+     "column": 64,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_ctor_pattern_on_list.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 64,
+       "offset": 77
+      },
+      "end": {
+       "line": 2,
+       "column": 67,
+       "offset": 80
+      }
+     }
+    }
+   },
+   "code": "E_MATCH",
+   "message": "Pattern form does not match scrutinee type",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_shadow_builtin_fn",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_DUPLICATE",
+  "verdict": "PASS",
+  "note": "earlier F2",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_shadow_builtin_fn.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_DUPLICATE\", \"message\": \"Duplicate/reserved declaration Ok\", \"severity\": \"error\", \"line\": 2, \"column\": 1, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_shadow_builtin_fn.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 1, \"offset\": 14}, \"end\": {\"line\": 2, \"column\": 3, \"offset\": 16}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_DUPLICATE",
+     "message": "Duplicate/reserved declaration Ok",
+     "severity": "error",
+     "line": 2,
+     "column": 1,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_shadow_builtin_fn.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 1,
+       "offset": 14
+      },
+      "end": {
+       "line": 2,
+       "column": 3,
+       "offset": 16
+      }
+     }
+    }
+   },
+   "code": "E_DUPLICATE",
+   "message": "Duplicate/reserved declaration Ok",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_shadow_builtin_let",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_DUPLICATE",
+  "verdict": "PASS",
+  "note": "reserved builtin as local",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_shadow_builtin_let.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_DUPLICATE\", \"message\": \"Binding/declaration shadows builtin text_len\", \"severity\": \"error\", \"line\": 2, \"column\": 37, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_shadow_builtin_let.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 37, \"offset\": 50}, \"end\": {\"line\": 2, \"column\": 45, \"offset\": 58}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_DUPLICATE",
+     "message": "Binding/declaration shadows builtin text_len",
+     "severity": "error",
+     "line": 2,
+     "column": 37,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_shadow_builtin_let.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 37,
+       "offset": 50
+      },
+      "end": {
+       "line": 2,
+       "column": 45,
+       "offset": 58
+      }
+     }
+    }
+   },
+   "code": "E_DUPLICATE",
+   "message": "Binding/declaration shadows builtin text_len",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_import_after_decl",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "import after declaration",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_import_after_decl.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected declaration\", \"severity\": \"error\", \"line\": 3, \"column\": 1, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_import_after_decl.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 1, \"offset\": 42}, \"end\": {\"line\": 3, \"column\": 7, \"offset\": 48}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected declaration",
+     "severity": "error",
+     "line": 3,
+     "column": 1,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_import_after_decl.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 1,
+       "offset": 42
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 48
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected declaration",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_duplicate_effect",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_EFFECT_DUPLICATE",
+  "verdict": "PASS",
+  "note": "duplicate effect",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_duplicate_effect.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EFFECT_DUPLICATE\", \"message\": \"Duplicate effect\", \"severity\": \"error\", \"line\": 2, \"column\": 1, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_duplicate_effect.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 1, \"offset\": 14}, \"end\": {\"line\": 2, \"column\": 5, \"offset\": 18}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_EFFECT_DUPLICATE",
+     "message": "Duplicate effect",
+     "severity": "error",
+     "line": 2,
+     "column": 1,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_duplicate_effect.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 1,
+       "offset": 14
+      },
+      "end": {
+       "line": 2,
+       "column": 5,
+       "offset": 18
+      }
+     }
+    }
+   },
+   "code": "E_EFFECT_DUPLICATE",
+   "message": "Duplicate effect",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_comparison_chain",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TYPE",
+  "verdict": "PASS",
+  "note": "chained comparison",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_comparison_chain.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected I64, received Bool\", \"severity\": \"error\", \"line\": 2, \"column\": 47, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_comparison_chain.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 47, \"offset\": 60}, \"end\": {\"line\": 2, \"column\": 48, \"offset\": 61}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TYPE",
+     "message": "Expected I64, received Bool",
+     "severity": "error",
+     "line": 2,
+     "column": 47,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_comparison_chain.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 47,
+       "offset": 60
+      },
+      "end": {
+       "line": 2,
+       "column": 48,
+       "offset": 61
+      }
+     }
+    }
+   },
+   "code": "E_TYPE",
+   "message": "Expected I64, received Bool",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_bool_ordering",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TYPE",
+  "verdict": "PASS",
+  "note": "Bool ordering",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_bool_ordering.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Bool supports only equality comparison\", \"severity\": \"error\", \"line\": 2, \"column\": 46, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_bool_ordering.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 46, \"offset\": 59}, \"end\": {\"line\": 2, \"column\": 47, \"offset\": 60}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TYPE",
+     "message": "Bool supports only equality comparison",
+     "severity": "error",
+     "line": 2,
+     "column": 46,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_bool_ordering.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 46,
+       "offset": 59
+      },
+      "end": {
+       "line": 2,
+       "column": 47,
+       "offset": 60
+      }
+     }
+    }
+   },
+   "code": "E_TYPE",
+   "message": "Bool supports only equality comparison",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_text_arith",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_TYPE",
+  "verdict": "PASS",
+  "note": "mixed operand types",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_text_arith.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected Text, received I64\", \"severity\": \"error\", \"line\": 2, \"column\": 54, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_text_arith.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 54, \"offset\": 67}, \"end\": {\"line\": 2, \"column\": 55, \"offset\": 68}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TYPE",
+     "message": "Expected Text, received I64",
+     "severity": "error",
+     "line": 2,
+     "column": 54,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_text_arith.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 54,
+       "offset": 67
+      },
+      "end": {
+       "line": 2,
+       "column": 55,
+       "offset": 68
+      }
+     }
+    }
+   },
+   "code": "E_TYPE",
+   "message": "Expected Text, received I64",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_lowercase_type",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_NAME",
+  "verdict": "PASS",
+  "note": "lowercase nominal type",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_lowercase_type.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_NAME\", \"message\": \"Type names start with uppercase ASCII\", \"severity\": \"error\", \"line\": 2, \"column\": 1, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_lowercase_type.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 1, \"offset\": 14}, \"end\": {\"line\": 2, \"column\": 7, \"offset\": 20}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_NAME",
+     "message": "Type names start with uppercase ASCII",
+     "severity": "error",
+     "line": 2,
+     "column": 1,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_lowercase_type.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 1,
+       "offset": 14
+      },
+      "end": {
+       "line": 2,
+       "column": 7,
+       "offset": 20
+      }
+     }
+    }
+   },
+   "code": "E_NAME",
+   "message": "Type names start with uppercase ASCII",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_keyword_binding",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "keyword as name",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_keyword_binding.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected identifier\", \"severity\": \"error\", \"line\": 2, \"column\": 37, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_keyword_binding.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 37, \"offset\": 50}, \"end\": {\"line\": 2, \"column\": 42, \"offset\": 55}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected identifier",
+     "severity": "error",
+     "line": 2,
+     "column": 37,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_keyword_binding.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 37,
+       "offset": 50
+      },
+      "end": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected identifier",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_semicolon_arm",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "; between arms",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_semicolon_arm.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected '}', found ';'\", \"severity\": \"error\", \"line\": 2, \"column\": 69, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_semicolon_arm.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 69, \"offset\": 82}, \"end\": {\"line\": 2, \"column\": 70, \"offset\": 83}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected '}', found ';'",
+     "severity": "error",
+     "line": 2,
+     "column": 69,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_semicolon_arm.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 69,
+       "offset": 82
+      },
+      "end": {
+       "line": 2,
+       "column": 70,
+       "offset": 83
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected '}', found ';'",
+   "seconds": 0.056
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_literal_overflow",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_OVERFLOW",
+  "verdict": "PASS",
+  "note": "literal above I64",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_literal_overflow.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_OVERFLOW\", \"message\": \"Integer literal outside I64\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_literal_overflow.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 59, \"offset\": 72}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_OVERFLOW",
+     "message": "Integer literal outside I64",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_literal_overflow.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 59,
+       "offset": 72
+      }
+     }
+    }
+   },
+   "code": "E_OVERFLOW",
+   "message": "Integer literal outside I64",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_unary_plus",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "unary +",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_unary_plus.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"severity\": \"error\", \"line\": 2, \"column\": 40, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/grammar/alias_unary_plus.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 40, \"offset\": 53}, \"end\": {\"line\": 2, \"column\": 41, \"offset\": 54}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected expression",
+     "severity": "error",
+     "line": 2,
+     "column": 40,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/grammar/alias_unary_plus.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 40,
+       "offset": 53
+      },
+      "end": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected expression",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_string_escape_raw_newline",
+  "expected": "E_CALL|E_DUPLICATE|E_EFFECT_DUPLICATE|E_EXHAUSTIVE|E_FIELD|E_LIMIT|E_MATCH|E_NAME|E_OVERFLOW|E_PARSE|E_STRING|E_TOKEN|E_TYPE|E_TYPE_ARITY|E_UNBOUND",
+  "observed": "E_STRING",
+  "verdict": "PASS",
+  "note": "raw newline inside string",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/grammar/alias_string_escape_raw_newline.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_STRING\", \"message\": \"Invalid JSON string\", \"severity\": \"error\", \"line\": 2, \"column\": 41, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/grammar/alias_string_escape_raw_newline.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 41, \"offset\": 54}, \"end\": {\"line\": 2, \"column\": 42, \"offset\": 55}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_STRING",
+     "message": "Invalid JSON string",
+     "severity": "error",
+     "line": 2,
+     "column": 41,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/grammar/alias_string_escape_raw_newline.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 41,
+       "offset": 54
+      },
+      "end": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      }
+     }
+    }
+   },
+   "code": "E_STRING",
+   "message": "Invalid JSON string",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "doc_module_qualified_call",
+  "expected": "complete:42",
+  "observed": "complete:42",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/modules/main.prm",
+    "--root",
+    "/private/tmp/simplicity_r1/modules",
+    "--inputs",
+    "{\"n\":21}",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 42, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"ff364ed064951b533426747bbc0c41896b3bd6fefc463d00cd77293c6f5b5a84\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 42,
+    "semantics": "primordial-general-1",
+    "closure_hash": "ff364ed064951b533426747bbc0c41896b3bd6fefc463d00cd77293c6f5b5a84"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.06
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_dot_qualified_call",
+  "expected": "rejected",
+  "observed": "E_PARSE",
+  "verdict": "PASS",
+  "note": "`a.b.f` instead of `a.b::f`",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/modules/alias.prm",
+    "--root",
+    "/private/tmp/simplicity_r1/modules",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected ';', found '('\", \"severity\": \"error\", \"line\": 3, \"column\": 61, \"module\": \"alias\", \"source\": \"/private/tmp/simplicity_r1/modules/alias.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 61, \"offset\": 92}, \"end\": {\"line\": 3, \"column\": 62, \"offset\": 93}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PARSE",
+     "message": "Expected ';', found '('",
+     "severity": "error",
+     "line": 3,
+     "column": 61,
+     "module": "alias",
+     "source": "/private/tmp/simplicity_r1/modules/alias.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 61,
+       "offset": 92
+      },
+      "end": {
+       "line": 3,
+       "column": 62,
+       "offset": 93
+      }
+     }
+    }
+   },
+   "code": "E_PARSE",
+   "message": "Expected ';', found '('",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "A-grammar",
+  "name": "alias_unqualified_import_use",
+  "expected": "rejected",
+  "observed": "E_CALL",
+  "verdict": "PASS",
+  "note": "imported name must be qualified",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/modules/alias2.prm",
+    "--root",
+    "/private/tmp/simplicity_r1/modules",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_CALL\", \"message\": \"Unknown function or constructor twice\", \"severity\": \"error\", \"line\": 3, \"column\": 46, \"module\": \"alias2\", \"source\": \"/private/tmp/simplicity_r1/modules/alias2.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 46, \"offset\": 78}, \"end\": {\"line\": 3, \"column\": 51, \"offset\": 83}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_CALL",
+     "message": "Unknown function or constructor twice",
+     "severity": "error",
+     "line": 3,
+     "column": 46,
+     "module": "alias2",
+     "source": "/private/tmp/simplicity_r1/modules/alias2.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 46,
+       "offset": 78
+      },
+      "end": {
+       "line": 3,
+       "column": 51,
+       "offset": 83
+      }
+     }
+    }
+   },
+   "code": "E_CALL",
+   "message": "Unknown function or constructor twice",
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "A-fmt",
+  "name": "fmt_trailing_comma",
+  "expected": "fmt output",
+  "observed": "module probe; | task main() -> I64 effects [] { |     let xs: List < I64 > = [1, 2, ]; |     return xs[0]; | }",
+  "verdict": "INFO",
+  "note": "does the canonical form keep the tolerated spelling?",
+  "check_after": "formatted"
+ },
+ {
+  "section": "A-fmt",
+  "name": "fmt_leading_zeros",
+  "expected": "fmt output",
+  "observed": "module probe; | task main() -> I64 effects [] { |     return 007; | }",
+  "verdict": "INFO",
+  "note": "does the canonical form keep the tolerated spelling?",
+  "check_after": "formatted"
+ },
+ {
+  "section": "B-repair",
+  "name": "exhaustive",
+  "expected": "E_EXHAUSTIVE then 12",
+  "observed": "E_EXHAUSTIVE then 12",
+  "verdict": "PASS",
+  "note": "row: add an Err arm",
+  "before": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/exhaustive.before.prm",
+    "--inputs",
+    "{\"n\":12}",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EXHAUSTIVE\", \"message\": \"Missing cases: Err\", \"severity\": \"error\", \"line\": 2, \"column\": 46, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/repair/exhaustive.before.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 46, \"offset\": 59}, \"end\": {\"line\": 2, \"column\": 51, \"offset\": 64}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_EXHAUSTIVE",
+     "message": "Missing cases: Err",
+     "severity": "error",
+     "line": 2,
+     "column": 46,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/repair/exhaustive.before.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 46,
+       "offset": 59
+      },
+      "end": {
+       "line": 2,
+       "column": 51,
+       "offset": 64
+      }
+     }
+    }
+   },
+   "code": "E_EXHAUSTIVE",
+   "message": "Missing cases: Err",
+   "seconds": 0.057
+  },
+  "after": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/exhaustive.after.prm",
+    "--inputs",
+    "{\"n\":12}",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 12, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"c64bc6744824dc3907d1d9a4f7b37afedb5f697855dffe95dffa959eb0ae38ca\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 12,
+    "semantics": "primordial-general-1",
+    "closure_hash": "c64bc6744824dc3907d1d9a4f7b37afedb5f697855dffe95dffa959eb0ae38ca"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "B-repair",
+  "name": "type_arity",
+  "expected": "E_TYPE_ARITY then 3",
+  "observed": "E_TYPE_ARITY then 3",
+  "verdict": "PASS",
+  "note": "row: supply explicit type arguments",
+  "before": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/type_arity.before.prm",
+    "--inputs",
+    "{\"n\":3}",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE_ARITY\", \"message\": \"id expects 1 explicit type arguments\", \"severity\": \"error\", \"line\": 3, \"column\": 46, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/repair/type_arity.before.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 46, \"offset\": 93}, \"end\": {\"line\": 3, \"column\": 48, \"offset\": 95}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_TYPE_ARITY",
+     "message": "id expects 1 explicit type arguments",
+     "severity": "error",
+     "line": 3,
+     "column": 46,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/repair/type_arity.before.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 46,
+       "offset": 93
+      },
+      "end": {
+       "line": 3,
+       "column": 48,
+       "offset": 95
+      }
+     }
+    }
+   },
+   "code": "E_TYPE_ARITY",
+   "message": "id expects 1 explicit type arguments",
+   "seconds": 0.058
+  },
+  "after": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/type_arity.after.prm",
+    "--inputs",
+    "{\"n\":3}",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 3, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"2b32add396e7bb819738391a997be33a426b26799dcc84edad9775cbae30471f\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 3,
+    "semantics": "primordial-general-1",
+    "closure_hash": "2b32add396e7bb819738391a997be33a426b26799dcc84edad9775cbae30471f"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "B-repair",
+  "name": "fields",
+  "expected": "E_FIELDS then 1",
+  "observed": "E_FIELDS then 1",
+  "verdict": "PASS",
+  "note": "row: supply exactly the record's fields",
+  "before": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/fields.before.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FIELDS\", \"message\": \"Record fields must match exactly once\", \"severity\": \"error\", \"line\": 3, \"column\": 44, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/repair/fields.before.prm\", \"span\": {\"start\": {\"line\": 3, \"column\": 44, \"offset\": 86}, \"end\": {\"line\": 3, \"column\": 45, \"offset\": 87}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_FIELDS",
+     "message": "Record fields must match exactly once",
+     "severity": "error",
+     "line": 3,
+     "column": 44,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/repair/fields.before.prm",
+     "span": {
+      "start": {
+       "line": 3,
+       "column": 44,
+       "offset": 86
+      },
+      "end": {
+       "line": 3,
+       "column": 45,
+       "offset": 87
+      }
+     }
+    }
+   },
+   "code": "E_FIELDS",
+   "message": "Record fields must match exactly once",
+   "seconds": 0.058
+  },
+  "after": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/fields.after.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 1, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"ecebdfc7abe2bf7ce0b54f3c0851da674caab17f920d8900a76f334dcc44c98d\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 1,
+    "semantics": "primordial-general-1",
+    "closure_hash": "ecebdfc7abe2bf7ce0b54f3c0851da674caab17f920d8900a76f334dcc44c98d"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "B-repair",
+  "name": "effect_missing",
+  "expected": "E_EFFECT_MISSING then checked",
+  "observed": "E_EFFECT_MISSING then checked",
+  "verdict": "PASS",
+  "note": "row: move the call into a declared task",
+  "before": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/repair/effect_missing.before.prm",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EFFECT_MISSING\", \"message\": \"Declare effects: store.write\", \"severity\": \"error\", \"line\": 2, \"column\": 42, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/repair/effect_missing.before.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 42, \"offset\": 55}, \"end\": {\"line\": 2, \"column\": 50, \"offset\": 63}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_EFFECT_MISSING",
+     "message": "Declare effects: store.write",
+     "severity": "error",
+     "line": 2,
+     "column": 42,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/repair/effect_missing.before.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 42,
+       "offset": 55
+      },
+      "end": {
+       "line": 2,
+       "column": 50,
+       "offset": 63
+      }
+     }
+    }
+   },
+   "code": "E_EFFECT_MISSING",
+   "message": "Declare effects: store.write",
+   "seconds": 0.058
+  },
+  "after": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/repair/effect_missing.after.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"probe\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"46c54786ab4145ee3f10b881c8463625bfd84a24a3855064f550c65262acfe4b\", \"functions\": [\"probe::main\"], \"modules\": [\"probe\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "probe",
+    "semantics": "primordial-general-1",
+    "closure_hash": "46c54786ab4145ee3f10b881c8463625bfd84a24a3855064f550c65262acfe4b",
+    "functions": [
+     "probe::main"
+    ],
+    "modules": [
+     "probe"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "B-repair",
+  "name": "input_type_walkthrough",
+  "expected": "E_INPUT_TYPE then 6",
+  "observed": "E_INPUT_TYPE then 6",
+  "verdict": "PASS",
+  "note": "SPEC-v1 public walkthrough",
+  "before": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/input_type_walkthrough.before.prm",
+    "--inputs",
+    "{\"input\":[1,true,3]}",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_INPUT_TYPE\", \"message\": \"Runtime value does not match I64\", \"severity\": \"error\", \"line\": 11, \"column\": 1, \"module\": \"collections\", \"source\": \"/private/tmp/simplicity_r1/repair/input_type_walkthrough.before.prm\", \"span\": {\"start\": {\"line\": 11, \"column\": 1, \"offset\": 278}, \"end\": {\"line\": 11, \"column\": 5, \"offset\": 282}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_INPUT_TYPE",
+     "message": "Runtime value does not match I64",
+     "severity": "error",
+     "line": 11,
+     "column": 1,
+     "module": "collections",
+     "source": "/private/tmp/simplicity_r1/repair/input_type_walkthrough.before.prm",
+     "span": {
+      "start": {
+       "line": 11,
+       "column": 1,
+       "offset": 278
+      },
+      "end": {
+       "line": 11,
+       "column": 5,
+       "offset": 282
+      }
+     }
+    }
+   },
+   "code": "E_INPUT_TYPE",
+   "message": "Runtime value does not match I64",
+   "seconds": 0.059
+  },
+  "after": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/input_type_walkthrough.after.prm",
+    "--inputs",
+    "{\"input\":[1,2,3]}",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 6, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 6,
+    "semantics": "primordial-general-1",
+    "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "B-repair",
+  "name": "host_required_row_literal",
+  "expected": "E_HOST_REQUIRED then complete (SPEC-v1 repair row)",
+  "observed": "E_HOST_REQUIRED then E_LOCK_REQUIRED (store created: False)",
+  "verdict": "FAIL",
+  "note": "the repair table's E_HOST_REQUIRED row does not mention --lock",
+  "before": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/host.prm",
+    "--inputs",
+    "{\"t\":\"x\"}",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_REQUIRED\", \"message\": \"remember requires a granted host runtime\", \"severity\": \"error\", \"line\": 2, \"column\": 105, \"module\": \"probe\", \"source\": \"/private/tmp/simplicity_r1/repair/host.prm\", \"span\": {\"start\": {\"line\": 2, \"column\": 105, \"offset\": 118}, \"end\": {\"line\": 2, \"column\": 113, \"offset\": 126}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_HOST_REQUIRED",
+     "message": "remember requires a granted host runtime",
+     "severity": "error",
+     "line": 2,
+     "column": 105,
+     "module": "probe",
+     "source": "/private/tmp/simplicity_r1/repair/host.prm",
+     "span": {
+      "start": {
+       "line": 2,
+       "column": 105,
+       "offset": 118
+      },
+      "end": {
+       "line": 2,
+       "column": 113,
+       "offset": 126
+      }
+     }
+    }
+   },
+   "code": "E_HOST_REQUIRED",
+   "message": "remember requires a granted host runtime",
+   "seconds": 0.059
+  },
+  "after": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/host.prm",
+    "--inputs",
+    "{\"t\":\"x\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/repair/out/host.sqlite",
+    "--run-id",
+    "host-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_REQUIRED\", \"message\": \"A new durable run identity requires --lock with a verified lockfile; run host-1 does not exist in this store and nothing was created\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/repair/host.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_REQUIRED",
+     "message": "A new durable run identity requires --lock with a verified lockfile; run host-1 does not exist in this store and nothing was created",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/repair/host.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_REQUIRED",
+   "message": "A new durable run identity requires --lock with a verified lockfile; run host-1 does not exist in this store and nothing was created",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "B-repair",
+  "name": "host_required_with_lock_then_resume_without",
+  "expected": "complete then complete (resume unchanged without --lock)",
+  "observed": "complete then complete",
+  "verdict": "PASS",
+  "lock": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "/private/tmp/simplicity_r1/repair/host.prm",
+    "--output",
+    "/private/tmp/simplicity_r1/repair/host.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"/private/tmp/simplicity_r1/repair/host.lock\", \"lock_hash\": \"1a2045ccd7140787a3845c8ab4d83c07173badc48693d8ef6e05daa80681fedf\", \"closure_hash\": \"1663801d88de569b8cb23d75441c62943cf2295f900102650d52f08d48362113\", \"modules\": [\"probe\"], \"added\": [\"probe\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "/private/tmp/simplicity_r1/repair/host.lock",
+    "lock_hash": "1a2045ccd7140787a3845c8ab4d83c07173badc48693d8ef6e05daa80681fedf",
+    "closure_hash": "1663801d88de569b8cb23d75441c62943cf2295f900102650d52f08d48362113",
+    "modules": [
+     "probe"
+    ],
+    "added": [
+     "probe"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.059
+  },
+  "with_lock": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/host.prm",
+    "--inputs",
+    "{\"t\":\"x\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/repair/out/host.sqlite",
+    "--run-id",
+    "host-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--lock",
+    "/private/tmp/simplicity_r1/repair/host.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"host-1\", \"result\": {\"$opaque\": \"Receipt\", \"id\": \"6f446c45f570a9fdf4c4dbeb9f976b0cb5e179acbe573382ab13ef6bfbc36e31\"}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "host-1",
+    "result": {
+     "$opaque": "Receipt",
+     "id": "6f446c45f570a9fdf4c4dbeb9f976b0cb5e179acbe573382ab13ef6bfbc36e31"
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.062
+  },
+  "resume": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/host.prm",
+    "--inputs",
+    "{\"t\":\"x\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/repair/out/host.sqlite",
+    "--run-id",
+    "host-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"host-1\", \"result\": {\"$opaque\": \"Receipt\", \"id\": \"6f446c45f570a9fdf4c4dbeb9f976b0cb5e179acbe573382ab13ef6bfbc36e31\"}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "host-1",
+    "result": {
+     "$opaque": "Receipt",
+     "id": "6f446c45f570a9fdf4c4dbeb9f976b0cb5e179acbe573382ab13ef6bfbc36e31"
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.059
+  }
+ },
+ {
+  "section": "B-repair",
+  "name": "permission_row",
+  "expected": "E_PERMISSION then complete",
+  "observed": "E_PERMISSION then complete",
+  "verdict": "PASS",
+  "before": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/host.prm",
+    "--inputs",
+    "{\"t\":\"y\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/repair/out/host.sqlite",
+    "--run-id",
+    "host-2",
+    "--lock",
+    "/private/tmp/simplicity_r1/repair/host.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PERMISSION\", \"message\": \"Host has not granted: outbox.write, store.read, store.write\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/repair/host.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PERMISSION",
+     "message": "Host has not granted: outbox.write, store.read, store.write",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/repair/host.prm",
+     "span": null
+    }
+   },
+   "code": "E_PERMISSION",
+   "message": "Host has not granted: outbox.write, store.read, store.write",
+   "seconds": 0.06
+  },
+  "after": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/repair/host.prm",
+    "--inputs",
+    "{\"t\":\"y\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/repair/out/host.sqlite",
+    "--run-id",
+    "host-2",
+    "--lock",
+    "/private/tmp/simplicity_r1/repair/host.lock",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"run_id\": \"host-2\", \"result\": {\"$opaque\": \"Receipt\", \"id\": \"38c10b91aa1e332b85bc36488c5bc83435736ab6677bb501423f46da9868fd45\"}, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "run_id": "host-2",
+    "result": {
+     "$opaque": "Receipt",
+     "id": "38c10b91aa1e332b85bc36488c5bc83435736ab6677bb501423f46da9868fd45"
+    },
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.061
+  }
+ },
+ {
+  "section": "B-repair",
+  "name": "import_row",
+  "expected": "E_IMPORT then 1",
+  "observed": "E_IMPORT then 1",
+  "verdict": "PASS",
+  "before": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "/private/tmp/simplicity_r1/modules/bad/main.prm",
+    "--root",
+    "/private/tmp/simplicity_r1/modules",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_IMPORT\", \"message\": \"Expected module bad.helper, found helper\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/modules/bad/main.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_IMPORT",
+     "message": "Expected module bad.helper, found helper",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/modules/bad/main.prm",
+     "span": null
+    }
+   },
+   "code": "E_IMPORT",
+   "message": "Expected module bad.helper, found helper",
+   "seconds": 0.057
+  },
+  "after": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/modules/bad/main.prm",
+    "--root",
+    "/private/tmp/simplicity_r1/modules",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 1, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"edab7d1a5664dff049d02fb4e50579443bd2bd6c7cc206d127a253efe12e16d6\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 1,
+    "semantics": "primordial-general-1",
+    "closure_hash": "edab7d1a5664dff049d02fb4e50579443bd2bd6c7cc206d127a253efe12e16d6"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "C-readme",
+  "name": "check_collections",
+  "expected": "checked",
+  "observed": "checked",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "language/examples/general/collections.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"collections\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\", \"functions\": [\"collections::identity\", \"collections::main\", \"collections::total\"], \"modules\": [\"collections\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "collections",
+    "semantics": "primordial-general-1",
+    "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570",
+    "functions": [
+     "collections::identity",
+     "collections::main",
+     "collections::total"
+    ],
+    "modules": [
+     "collections"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "C-readme",
+  "name": "run_collections",
+  "expected": 6,
+  "observed": 6,
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--inputs",
+    "{\"input\":[1,2,3]}",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 6, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 6,
+    "semantics": "primordial-general-1",
+    "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "C-readme",
+  "name": "durable_walkthrough_as_written",
+  "expected": "paused, exit 0 (README 'Durable general programs')",
+  "observed": "E_LOCK_REQUIRED, exit 1, store exists: False",
+  "verdict": "FAIL",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/readme/notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+    "--run-id",
+    "notes-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_REQUIRED\", \"message\": \"A new durable run identity requires --lock with a verified lockfile; run notes-1 does not exist in this store and nothing was created\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/readme/notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_REQUIRED",
+     "message": "A new durable run identity requires --lock with a verified lockfile; run notes-1 does not exist in this store and nothing was created",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/readme/notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_REQUIRED",
+   "message": "A new durable run identity requires --lock with a verified lockfile; run notes-1 does not exist in this store and nothing was created",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "C-readme",
+  "name": "durable_without_grants",
+  "expected": "E_PERMISSION 'Host has not granted: outbox.write, store.read, store.write' (README)",
+  "observed": "E_PERMISSION: Host has not granted: outbox.write, store.read, store.write",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/readme/notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+    "--run-id",
+    "notes-1",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PERMISSION\", \"message\": \"Host has not granted: outbox.write, store.read, store.write\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/readme/notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_PERMISSION",
+     "message": "Host has not granted: outbox.write, store.read, store.write",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/readme/notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_PERMISSION",
+   "message": "Host has not granted: outbox.write, store.read, store.write",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "C-readme",
+  "name": "durable_walkthrough_with_lock",
+  "expected": "paused, complete, complete",
+  "observed": "paused, complete, complete",
+  "verdict": "PASS",
+  "lock": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "/private/tmp/simplicity_r1/readme/notes.prm",
+    "--output",
+    "/private/tmp/simplicity_r1/readme/notes.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"/private/tmp/simplicity_r1/readme/notes.lock\", \"lock_hash\": \"889a9855a811fe9cac32b53305cac1d32db8c884a64083fab763ebf44d6cd63b\", \"closure_hash\": \"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\", \"modules\": [\"notes\"], \"added\": [\"notes\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "/private/tmp/simplicity_r1/readme/notes.lock",
+    "lock_hash": "889a9855a811fe9cac32b53305cac1d32db8c884a64083fab763ebf44d6cd63b",
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "modules": [
+     "notes"
+    ],
+    "added": [
+     "notes"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.06
+  },
+  "runs": [
+   {
+    "argv": [
+     "~/.local/bin/python3.11",
+     "-m",
+     "primordial",
+     "run",
+     "/private/tmp/simplicity_r1/readme/notes.prm",
+     "--entry",
+     "persist",
+     "--inputs",
+     "{\"title\":\"groceries\",\"body\":\"milk\"}",
+     "--store",
+     "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+     "--run-id",
+     "notes-1",
+     "--allow",
+     "store.read,store.write,outbox.write",
+     "--json",
+     "--lock",
+     "/private/tmp/simplicity_r1/readme/notes.lock"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"notes-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "json": {
+     "status": "paused",
+     "run_id": "notes-1",
+     "result": null,
+     "semantics": "primordial-general-1"
+    },
+    "code": null,
+    "message": null,
+    "seconds": 0.062
+   },
+   {
+    "argv": [
+     "~/.local/bin/python3.11",
+     "-m",
+     "primordial",
+     "run",
+     "/private/tmp/simplicity_r1/readme/notes.prm",
+     "--entry",
+     "persist",
+     "--inputs",
+     "{\"title\":\"groceries\",\"body\":\"milk\"}",
+     "--store",
+     "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+     "--run-id",
+     "notes-1",
+     "--allow",
+     "store.read,store.write,outbox.write",
+     "--json",
+     "--lock",
+     "/private/tmp/simplicity_r1/readme/notes.lock"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"notes-1\", \"result\": {\"$opaque\": \"Receipt\", \"id\": \"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\"}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "json": {
+     "status": "complete",
+     "run_id": "notes-1",
+     "result": {
+      "$opaque": "Receipt",
+      "id": "f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9"
+     },
+     "semantics": "primordial-general-1"
+    },
+    "code": null,
+    "message": null,
+    "seconds": 0.061
+   },
+   {
+    "argv": [
+     "~/.local/bin/python3.11",
+     "-m",
+     "primordial",
+     "run",
+     "/private/tmp/simplicity_r1/readme/notes.prm",
+     "--entry",
+     "persist",
+     "--inputs",
+     "{\"title\":\"groceries\",\"body\":\"milk\"}",
+     "--store",
+     "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+     "--run-id",
+     "notes-1",
+     "--allow",
+     "store.read,store.write,outbox.write",
+     "--json",
+     "--lock",
+     "/private/tmp/simplicity_r1/readme/notes.lock"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"notes-1\", \"result\": {\"$opaque\": \"Receipt\", \"id\": \"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\"}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": "",
+    "json": {
+     "status": "complete",
+     "run_id": "notes-1",
+     "result": {
+      "$opaque": "Receipt",
+      "id": "f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9"
+     },
+     "semantics": "primordial-general-1"
+    },
+    "code": null,
+    "message": null,
+    "seconds": 0.06
+   }
+  ]
+ },
+ {
+  "section": "C-readme",
+  "name": "changed_input_same_run_id",
+  "expected": "E_RUN_MISMATCH",
+  "observed": "E_RUN_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/readme/notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"bread\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+    "--run-id",
+    "notes-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--json",
+    "--lock",
+    "/private/tmp/simplicity_r1/readme/notes.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_RUN_MISMATCH\", \"message\": \"Run source/modules/inputs/entry/semantics/adapter differ\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/readme/notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_RUN_MISMATCH",
+     "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/readme/notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_RUN_MISMATCH",
+   "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+   "seconds": 0.06
+  }
+ },
+ {
+  "section": "C-views",
+  "name": "read_only_views_of_one_run",
+  "expected": "inspect rejects schema-2 (E_STORE_SCHEMA); others succeed",
+  "observed": {
+   "store-info": "ok",
+   "runtime-inspect": "ok",
+   "trace": "ok",
+   "trace-text": "exit=0",
+   "inspect(legacy)": "E_STORE_SCHEMA"
+  },
+  "verdict": "PASS",
+  "keys": {
+   "store-info": [
+    "declared",
+    "file_sha256",
+    "format",
+    "logical_sha256",
+    "migrations",
+    "rows",
+    "semantics",
+    "status",
+    "store",
+    "tables",
+    "user_version"
+   ],
+   "runtime-inspect": [
+    "children",
+    "events",
+    "intents",
+    "outbox",
+    "provider_receipts",
+    "provider_uncertain",
+    "reconciliations",
+    "run",
+    "uncertain"
+   ],
+   "trace": [
+    "artifacts",
+    "calls",
+    "children",
+    "notes",
+    "outbox",
+    "outcome",
+    "provider_receipts",
+    "reconciliations",
+    "run",
+    "source",
+    "status",
+    "status_reason",
+    "store",
+    "uncertain",
+    "visibility"
+   ],
+   "trace-text": "exit=0",
+   "inspect(legacy)": [
+    "diagnostic",
+    "status"
+   ]
+  },
+  "results": {
+   "store-info": {
+    "argv": [
+     "~/.local/bin/python3.11",
+     "-m",
+     "primordial",
+     "store-info",
+     "--store",
+     "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+     "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"user_version\": 2, \"tables\": [\"artifacts\", \"g_children\", \"g_events\", \"g_intents\", \"g_mailboxes\", \"g_messages\", \"g_outbox\", \"g_provider_receipts\", \"g_reconciliations\", \"g_runs\", \"g_state\"], \"rows\": {\"artifacts\": 1, \"g_children\": 0, \"g_events\": 3, \"g_intents\": 0, \"g_mailboxes\": 0, \"g_messages\": 0, \"g_outbox\": 1, \"g_provider_receipts\": 0, \"g_reconciliations\": 0, \"g_runs\": 1, \"g_state\": 0}, \"migrations\": [], \"declared\": {}, \"status\": \"known\", \"format\": \"primordial-general-2\", \"semantics\": \"primordial-general-1\", \"logical_sha256\": \"3658bf421ce922bb55a0e6b902f3d1c2a934c6a7788f568da78088949ea11dfa\", \"store\": \"/private/tmp/simplicity_r1/readme/out/notes.sqlite\", \"file_sha256\": \"7e1e612c0c728c26fdbd5f40058886ef899bdedb6612fa1a8cca1b6e8ecb3ca5\"}\n",
+    "stderr": "",
+    "json": {
+     "user_version": 2,
+     "tables": [
+      "artifacts",
+      "g_children",
+      "g_events",
+      "g_intents",
+      "g_mailboxes",
+      "g_messages",
+      "g_outbox",
+      "g_provider_receipts",
+      "g_reconciliations",
+      "g_runs",
+      "g_state"
+     ],
+     "rows": {
+      "artifacts": 1,
+      "g_children": 0,
+      "g_events": 3,
+      "g_intents": 0,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 0,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "migrations": [],
+     "declared": {},
+     "status": "known",
+     "format": "primordial-general-2",
+     "semantics": "primordial-general-1",
+     "logical_sha256": "3658bf421ce922bb55a0e6b902f3d1c2a934c6a7788f568da78088949ea11dfa",
+     "store": "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+     "file_sha256": "7e1e612c0c728c26fdbd5f40058886ef899bdedb6612fa1a8cca1b6e8ecb3ca5"
+    },
+    "code": null,
+    "message": null,
+    "seconds": 0.058
+   },
+   "runtime-inspect": {
+    "argv": [
+     "~/.local/bin/python3.11",
+     "-m",
+     "primordial",
+     "runtime-inspect",
+     "--store",
+     "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+     "--run-id",
+     "notes-1",
+     "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"run\": {\"id\": \"notes-1\", \"identity\": \"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\\\",\\\"entry\\\":\\\"persist\\\",\\\"inputs\\\":{\\\"body\\\":\\\"milk\\\",\\\"title\\\":\\\"groceries\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": \"{\\\"$opaque\\\":\\\"Receipt\\\",\\\"id\\\":\\\"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\\\"}\"}, \"events\": [{\"run\": \"notes-1\", \"address\": \"entry:notes::persist/notes:338:0\", \"op\": \"remember\", \"input_hash\": \"51b0c555aaec5d3889adba6c1a37a0ce66c35c15f8704c1a95f89ef95771169c\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\\\"}\"}, {\"run\": \"notes-1\", \"address\": \"entry:notes::persist/notes:390:0\", \"op\": \"checkpoint\", \"input_hash\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"result\": \"null\"}, {\"run\": \"notes-1\", \"address\": \"entry:notes::persist/notes:413:0\", \"op\": \"publish\", \"input_hash\": \"fa25f200e559562e66d31f70ea44393a3ef2532cc7c54c4c3b59d3ae4480021e\", \"result\": \"{\\\"$opaque\\\":\\\"Receipt\\\",\\\"id\\\":\\\"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\\\"}\"}], \"intents\": [], \"provider_receipts\": [], \"reconciliations\": [], \"outbox\": [{\"run\": \"notes-1\", \"address\": \"entry:notes::persist/notes:413:0\", \"artifact\": \"sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\", \"text\": \"groceries: milk\"}], \"children\": [], \"uncertain\": [], \"provider_uncertain\": []}\n",
+    "stderr": "",
+    "json": {
+     "run": {
+      "id": "notes-1",
+      "identity": "{\"adapter\":\"extractive-stub-v1\",\"closure_hash\":\"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\",\"entry\":\"persist\",\"inputs\":{\"body\":\"milk\",\"title\":\"groceries\"},\"semantics\":\"primordial-general-1\"}",
+      "result": "{\"$opaque\":\"Receipt\",\"id\":\"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\"}"
+     },
+     "events": [
+      {
+       "run": "notes-1",
+       "address": "entry:notes::persist/notes:338:0",
+       "op": "remember",
+       "input_hash": "51b0c555aaec5d3889adba6c1a37a0ce66c35c15f8704c1a95f89ef95771169c",
+       "result": "{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\"}"
+      },
+      {
+       "run": "notes-1",
+       "address": "entry:notes::persist/notes:390:0",
+       "op": "checkpoint",
+       "input_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+       "result": "null"
+      },
+      {
+       "run": "notes-1",
+       "address": "entry:notes::persist/notes:413:0",
+       "op": "publish",
+       "input_hash": "fa25f200e559562e66d31f70ea44393a3ef2532cc7c54c4c3b59d3ae4480021e",
+       "result": "{\"$opaque\":\"Receipt\",\"id\":\"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\"}"
+      }
+     ],
+     "intents": [],
+     "provider_receipts": [],
+     "reconciliations": [],
+     "outbox": [
+      {
+       "run": "notes-1",
+       "address": "entry:notes::persist/notes:413:0",
+       "artifact": "sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad",
+       "text": "groceries: milk"
+      }
+     ],
+     "children": [],
+     "uncertain": [],
+     "provider_uncertain": []
+    },
+    "code": null,
+    "message": null,
+    "seconds": 0.058
+   },
+   "trace": {
+    "argv": [
+     "~/.local/bin/python3.11",
+     "-m",
+     "primordial",
+     "trace",
+     "--store",
+     "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+     "--run-id",
+     "notes-1",
+     "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"status_reason\": \"g_runs.result is recorded\", \"outcome\": \"value\", \"run\": {\"id\": \"notes-1\", \"identity\": {\"semantics\": \"primordial-general-1\", \"closure_hash\": \"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\", \"entry\": \"persist\", \"adapter\": \"extractive-stub-v1\", \"inputs\": {\"keys\": [\"body\", \"title\"], \"sha256\": \"1936251467e9b833a5bac24b8f630b84eb2154709a6fd03514518573babcfedf\"}}, \"result\": {\"kind\": \"opaque\", \"type\": \"Receipt\", \"id\": \"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\"}}, \"calls\": [{\"index\": 0, \"state\": \"complete\", \"op\": \"remember\", \"address\": \"entry:notes::persist/notes:338:0\", \"input_hash\": \"51b0c555aaec5d3889adba6c1a37a0ce66c35c15f8704c1a95f89ef95771169c\", \"result\": {\"kind\": \"opaque\", \"type\": \"Artifact<Text>\", \"id\": \"sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\"}}, {\"index\": 1, \"state\": \"complete\", \"op\": \"checkpoint\", \"address\": \"entry:notes::persist/notes:390:0\", \"input_hash\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"result\": {\"kind\": \"unit\"}}, {\"index\": 2, \"state\": \"complete\", \"op\": \"publish\", \"address\": \"entry:notes::persist/notes:413:0\", \"input_hash\": \"fa25f200e559562e66d31f70ea44393a3ef2532cc7c54c4c3b59d3ae4480021e\", \"result\": {\"kind\": \"opaque\", \"type\": \"Receipt\", \"id\": \"f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\"}}], \"uncertain\": [], \"artifacts\": [{\"id\": \"sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\", \"bytes\": 15, \"chars\": 15, \"text_sha256\": \"c4cf1c5fc7c3b022561acc5f4fb4838bf90f128154025cc133849a74ac7aea47\", \"sources\": [], \"integrity\": \"ok\"}], \"outbox\": [{\"address\": \"entry:notes::persist/notes:413:0\", \"artifact\": \"sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\", \"kind\": \"text\", \"chars\": 15, \"bytes\": 15, \"sha256\": \"c4cf1c5fc7c3b022561acc5f4fb4838bf90f128154025cc133849a74ac7aea47\"}], \"children\": [], \"provider_receipts\": [], \"reconciliations\": [], \"source\": {\"status\": \"not-provided\"}, \"store\": {\"path\": \"/private/tmp/simplicity_r1/readme/out/notes.sqlite\", \"schema\": 2, \"format\": \"primordial-general-2\", \"mode\": \"ro\", \"journal\": \"rollback\", \"file_sha256\": \"7e1e612c0c728c26fdbd5f40058886ef899bdedb6612fa1a8cca1b6e8ecb3ca5\"}, \"visibility\": {\"bodies\": \"hidden (artifact, outbox and reconciliation text and run inputs may hold user data; pass --show-bodies)\", \"receipts\": \"environment/argv-like, host-path and credential-like fields of provider receipts and unreceipted intents redacted, URL queries stripped (pass --show-receipts)\"}, \"notes\": [\"The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.\", \"This trace read one run with a read-only connection; it replayed nothing and wrote no row.\"]}\n",
+    "stderr": "",
+    "json": {
+     "status": "complete",
+     "status_reason": "g_runs.result is recorded",
+     "outcome": "value",
+     "run": {
+      "id": "notes-1",
+      "identity": {
+       "semantics": "primordial-general-1",
+       "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+       "entry": "persist",
+       "adapter": "extractive-stub-v1",
+       "inputs": {
+        "keys": [
+         "body",
+         "title"
+        ],
+        "sha256": "1936251467e9b833a5bac24b8f630b84eb2154709a6fd03514518573babcfedf"
+       }
+      },
+      "result": {
+       "kind": "opaque",
+       "type": "Receipt",
+       "id": "f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9"
+      }
+     },
+     "calls": [
+      {
+       "index": 0,
+       "state": "complete",
+       "op": "remember",
+       "address": "entry:notes::persist/notes:338:0",
+       "input_hash": "51b0c555aaec5d3889adba6c1a37a0ce66c35c15f8704c1a95f89ef95771169c",
+       "result": {
+        "kind": "opaque",
+        "type": "Artifact<Text>",
+        "id": "sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad"
+       }
+      },
+      {
+       "index": 1,
+       "state": "complete",
+       "op": "checkpoint",
+       "address": "entry:notes::persist/notes:390:0",
+       "input_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+       "result": {
+        "kind": "unit"
+       }
+      },
+      {
+       "index": 2,
+       "state": "complete",
+       "op": "publish",
+       "address": "entry:notes::persist/notes:413:0",
+       "input_hash": "fa25f200e559562e66d31f70ea44393a3ef2532cc7c54c4c3b59d3ae4480021e",
+       "result": {
+        "kind": "opaque",
+        "type": "Receipt",
+        "id": "f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9"
+       }
+      }
+     ],
+     "uncertain": [],
+     "artifacts": [
+      {
+       "id": "sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad",
+       "bytes": 15,
+       "chars": 15,
+       "text_sha256": "c4cf1c5fc7c3b022561acc5f4fb4838bf90f128154025cc133849a74ac7aea47",
+       "sources": [],
+       "integrity": "ok"
+      }
+     ],
+     "outbox": [
+      {
+       "address": "entry:notes::persist/notes:413:0",
+       "artifact": "sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad",
+       "kind": "text",
+       "chars": 15,
+       "bytes": 15,
+       "sha256": "c4cf1c5fc7c3b022561acc5f4fb4838bf90f128154025cc133849a74ac7aea47"
+      }
+     ],
+     "children": [],
+     "provider_receipts": [],
+     "reconciliations": [],
+     "source": {
+      "status": "not-provided"
+     },
+     "store": {
+      "path": "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+      "schema": 2,
+      "format": "primordial-general-2",
+      "mode": "ro",
+      "journal": "rollback",
+      "file_sha256": "7e1e612c0c728c26fdbd5f40058886ef899bdedb6612fa1a8cca1b6e8ecb3ca5"
+     },
+     "visibility": {
+      "bodies": "hidden (artifact, outbox and reconciliation text and run inputs may hold user data; pass --show-bodies)",
+      "receipts": "environment/argv-like, host-path and credential-like fields of provider receipts and unreceipted intents redacted, URL queries stripped (pass --show-receipts)"
+     },
+     "notes": [
+      "The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.",
+      "This trace read one run with a read-only connection; it replayed nothing and wrote no row."
+     ]
+    },
+    "code": null,
+    "message": null,
+    "seconds": 0.062
+   },
+   "trace-text": {
+    "argv": [
+     "~/.local/bin/python3.11",
+     "-m",
+     "primordial",
+     "trace",
+     "--store",
+     "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+     "--run-id",
+     "notes-1"
+    ],
+    "exit": 0,
+    "stdout": "run notes-1  store /private/tmp/simplicity_r1/readme/out/notes.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 7e1e612c0c728c26\u2026)\nstatus: complete (value) \u2014 g_runs.result is recorded\nidentity: semantics=primordial-general-1  closure_hash=a69abd9e4da2e346\u2026  entry=persist  adapter=extractive-stub-v1\ninputs: keys=['body', 'title'] sha256=1936251467e9b833\u2026\nresult: Receipt f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\ncalls (3 journaled, 0 uncertain):\n    0  remember         entry:notes::persist/notes:338:0  in=51b0c555aaec\u2026  -> Artifact<Text> sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad\n    1  checkpoint       entry:notes::persist/notes:390:0  in=4f53cda18c2b\u2026  -> Unit\n    2  publish          entry:notes::persist/notes:413:0  in=fa25f200e559\u2026  -> Receipt f27ecd719b951aafc34085472d1ea456935ce716246e9b8546b590c095d476d9\nartifacts (1 referenced; hidden (artifact, outbox and reconciliation text and run inputs may hold user data; pass --show-bodies)):\n  sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad  integrity=ok  bytes=15  sources=0\noutbox (1):\n  entry:notes::persist/notes:413:0  artifact=sha256:0b56ab34ac4bb46467b153fb481922ef28d4aa9724c0ae11cc87f5962f6694ad  bytes=15  sha256=c4cf1c5fc7c3b022\u2026\nchildren (0):\nprovider receipts (0; environment/argv-like, host-path and credential-like fields of provider receipts and unreceipted intents redacted, URL queries stripped (pass --show-receipts)):\nsource: not provided (pass --source FILE [--root R] to map addresses)\nnote: The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.\nnote: This trace read one run with a read-only connection; it replayed nothing and wrote no row.\n",
+    "stderr": "",
+    "json": null,
+    "code": null,
+    "message": null,
+    "seconds": 0.061
+   },
+   "inspect(legacy)": {
+    "argv": [
+     "~/.local/bin/python3.11",
+     "-m",
+     "primordial",
+     "inspect",
+     "--store",
+     "/private/tmp/simplicity_r1/readme/out/notes.sqlite",
+     "--run-id",
+     "notes-1",
+     "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_STORE_SCHEMA\", \"message\": \"Store schema is not Primordial Core v1\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+    "stderr": "",
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_STORE_SCHEMA",
+      "message": "Store schema is not Primordial Core v1",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "source": null,
+      "span": null
+     }
+    },
+    "code": "E_STORE_SCHEMA",
+    "message": "Store schema is not Primordial Core v1",
+    "seconds": 0.057
+   }
+  }
+ },
+ {
+  "section": "C-flags",
+  "name": "json_flag_meaning_on_check",
+  "expected": "both outputs parse as JSON (flag toggles indentation only)",
+  "observed": "plain parses=True json parses=True equal=True",
+  "verdict": "INFO",
+  "plain": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "language/examples/general/collections.prm"
+   ],
+   "exit": 0,
+   "stdout": "{\n  \"status\": \"checked\",\n  \"module\": \"collections\",\n  \"semantics\": \"primordial-general-1\",\n  \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\",\n  \"functions\": [\n    \"collections::identity\",\n    \"collections::main\",\n    \"collections::total\"\n  ],\n  \"modules\": [\n    \"collections\"\n  ]\n}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "collections",
+    "semantics": "primordial-general-1",
+    "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570",
+    "functions": [
+     "collections::identity",
+     "collections::main",
+     "collections::total"
+    ],
+    "modules": [
+     "collections"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.058
+  },
+  "json": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "language/examples/general/collections.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"checked\", \"module\": \"collections\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\", \"functions\": [\"collections::identity\", \"collections::main\", \"collections::total\"], \"modules\": [\"collections\"]}\n",
+   "stderr": "",
+   "json": {
+    "status": "checked",
+    "module": "collections",
+    "semantics": "primordial-general-1",
+    "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570",
+    "functions": [
+     "collections::identity",
+     "collections::main",
+     "collections::total"
+    ],
+    "modules": [
+     "collections"
+    ]
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.059
+  }
+ },
+ {
+  "section": "C-flags",
+  "name": "json_flag_meaning_on_trace",
+  "expected": "text vs JSON",
+  "observed": "plain parses=False json parses=True",
+  "verdict": "INFO"
+ },
+ {
+  "section": "C-flags",
+  "name": "unknown_option_reference",
+  "expected": "argparse exit 2",
+  "observed": "exit=2 json=False",
+  "verdict": "INFO",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--bogus"
+   ],
+   "exit": 2,
+   "stdout": "",
+   "stderr": "usage: __main__.py [-h] [--version]\n                   {check,run,inspect,compile,verify,lock,runtime-inspect,reconcile,fmt,lsp,contract,notices,package,package-compare,store-info,migrate,trace}\n                   ...\n__main__.py: error: unrecognized arguments: --bogus\n",
+   "json": null,
+   "code": null,
+   "message": null,
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "C-flags",
+  "name": "legacy_stop_after_on_general",
+  "expected": "E_ARGUMENT",
+  "observed": "E_ARGUMENT",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--stop-after",
+    "1",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_ARGUMENT\", \"message\": \"--stop-after is a legacy workflow option\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"language/examples/general/collections.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_ARGUMENT",
+     "message": "--stop-after is a legacy workflow option",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "language/examples/general/collections.prm",
+     "span": null
+    }
+   },
+   "code": "E_ARGUMENT",
+   "message": "--stop-after is a legacy workflow option",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "C-flags",
+  "name": "allow_and_capabilities_together",
+  "expected": "E_CONFIG (one way to grant)",
+  "observed": "E_CONFIG",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--allow",
+    "store.read",
+    "--capabilities",
+    "language/apps/fixtures/capabilities.json",
+    "--store",
+    "/private/tmp/simplicity_r1/readme/out/x.sqlite",
+    "--run-id",
+    "x",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_CONFIG\", \"message\": \"Use either scoped capabilities or --allow, not both\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"language/examples/general/collections.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_CONFIG",
+     "message": "Use either scoped capabilities or --allow, not both",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "language/examples/general/collections.prm",
+     "span": null
+    }
+   },
+   "code": "E_CONFIG",
+   "message": "Use either scoped capabilities or --allow, not both",
+   "seconds": 0.058
+  }
+ },
+ {
+  "section": "C-readme",
+  "name": "fmt_check_shipped_example",
+  "expected": "exit 0 or E_FORMAT",
+  "observed": "E_FORMAT",
+  "verdict": "INFO",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "language/examples/general/collections.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FORMAT\", \"message\": \"Source requires canonical formatting\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"language/examples/general/collections.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_FORMAT",
+     "message": "Source requires canonical formatting",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "language/examples/general/collections.prm",
+     "span": null
+    }
+   },
+   "code": "E_FORMAT",
+   "message": "Source requires canonical formatting",
+   "seconds": 0.059
+  }
+ },
+ {
+  "section": "C-flags",
+  "name": "fmt_check_and_write_exclusive",
+  "expected": "argparse exit 2",
+  "observed": "exit=2",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "language/examples/general/collections.prm",
+    "--check",
+    "--write",
+    "--json"
+   ],
+   "exit": 2,
+   "stdout": "",
+   "stderr": "usage: __main__.py fmt [-h] [--root ROOT] [--json]\n                       [--foreign-registry FOREIGN_REGISTRY]\n                       [--check | --write]\n                       file\n__main__.py fmt: error: argument --write: not allowed with argument --check\n",
+   "json": null,
+   "code": null,
+   "message": null,
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "C-flags",
+  "name": "compile_no_notices_accepted",
+  "expected": "owner decision names --no-notices; README says not yet wired",
+  "observed": "exit=2 stderr_tail=__main__.py: error: unrecognized arguments: --no-notices",
+  "verdict": "INFO",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "/private/tmp/simplicity_r1/readme/notes.prm",
+    "--output",
+    "/private/tmp/simplicity_r1/readme/never",
+    "--no-notices"
+   ],
+   "exit": 2,
+   "stdout": "",
+   "stderr": "usage: __main__.py [-h] [--version]\n                   {check,run,inspect,compile,verify,lock,runtime-inspect,reconcile,fmt,lsp,contract,notices,package,package-compare,store-info,migrate,trace}\n                   ...\n__main__.py: error: unrecognized arguments: --no-notices\n",
+   "json": null,
+   "code": null,
+   "message": null,
+   "seconds": 0.057
+  }
+ },
+ {
+  "section": "D-native",
+  "name": "compile_collections",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "seconds": 1.011,
+  "notices_dir_exists": true,
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "language/examples/general/collections.prm",
+    "--output",
+    "/private/tmp/simplicity_r1/native/collections-native",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/simplicity_r1/native/collections-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"5abae02ccb5f6d703688bb4871c850ecf096399cf4c0a5831c4601eef55b19ce\", \"ir_sha256\": \"46b218faa862edd8712069eacf7a231903452878c324bf047a90d7940d56dd11\", \"generated_source_sha256\": \"4645f0c65f47a78d6f151716c9bc493bd65996c1b6841d22ba6c30ca3ab804d1\", \"runtime_sources_sha256\": \"5ec399989310f92c70869c088e9f5082d8d33142397a7d680b3c16245ba411e2\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"notices\": {\"path\": \"/private/tmp/simplicity_r1/native/collections-native.notices\", \"status\": \"complete\", \"sha256\": \"52f19d9ee9c3b379440eab9b8e8e5be20a1e4614f6fe4e301f0af261109e784e\", \"packages\": 116, \"unresolved\": 0}, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "code": null,
+   "message": null,
+   "seconds": 1.011
+  },
+  "compile_json_keys": [
+   "backend",
+   "binary_sha256",
+   "cleared_environment",
+   "closure_hash",
+   "format",
+   "generated_source_sha256",
+   "ir_sha256",
+   "notices",
+   "output",
+   "path_remap",
+   "runtime_sources_sha256",
+   "rustflags_channel",
+   "semantics",
+   "status",
+   "toolchain"
+  ]
+ },
+ {
+  "section": "D-native",
+  "name": "agree_value",
+  "expected": "reference == native",
+  "observed": "reference=6 native=6 exits=0/0",
+  "verdict": "PASS",
+  "reference": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--inputs",
+    "{\"input\":[1,2,3]}",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 6, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 6,
+    "semantics": "primordial-general-1",
+    "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.058
+  },
+  "native": {
+   "argv": [
+    "/private/tmp/simplicity_r1/native/collections-native",
+    "--inputs",
+    "{\"input\":[1,2,3]}"
+   ],
+   "exit": 0,
+   "stdout": "{\"closure_hash\":\"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":6}\n",
+   "stderr": "",
+   "json": {
+    "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570",
+    "semantics": "primordial-general-1",
+    "status": "complete",
+    "value": 6
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.205
+  }
+ },
+ {
+  "section": "D-native",
+  "name": "agree_input_type",
+  "expected": "reference == native",
+  "observed": "reference=E_INPUT_TYPE native=E_INPUT_TYPE exits=1/1",
+  "verdict": "PASS",
+  "reference": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--inputs",
+    "{\"input\":[1,true,3]}",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_INPUT_TYPE\", \"message\": \"Runtime value does not match I64\", \"severity\": \"error\", \"line\": 11, \"column\": 1, \"module\": \"collections\", \"source\": \"language/examples/general/collections.prm\", \"span\": {\"start\": {\"line\": 11, \"column\": 1, \"offset\": 278}, \"end\": {\"line\": 11, \"column\": 5, \"offset\": 282}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_INPUT_TYPE",
+     "message": "Runtime value does not match I64",
+     "severity": "error",
+     "line": 11,
+     "column": 1,
+     "module": "collections",
+     "source": "language/examples/general/collections.prm",
+     "span": {
+      "start": {
+       "line": 11,
+       "column": 1,
+       "offset": 278
+      },
+      "end": {
+       "line": 11,
+       "column": 5,
+       "offset": 282
+      }
+     }
+    }
+   },
+   "code": "E_INPUT_TYPE",
+   "message": "Runtime value does not match I64",
+   "seconds": 0.077
+  },
+  "native": {
+   "argv": [
+    "/private/tmp/simplicity_r1/native/collections-native",
+    "--inputs",
+    "{\"input\":[1,true,3]}"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_INPUT_TYPE\",\"column\":1,\"line\":11,\"message\":\"Runtime value does not match I64\",\"module\":\"collections\",\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":\"primordial-source://cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570/collections.prm\",\"span\":{\"end\":{\"column\":5,\"line\":11,\"offset\":282},\"start\":{\"column\":1,\"line\":11,\"offset\":278}}},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_INPUT_TYPE",
+     "column": 1,
+     "line": 11,
+     "message": "Runtime value does not match I64",
+     "module": "collections",
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": "primordial-source://cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570/collections.prm",
+     "span": {
+      "end": {
+       "column": 5,
+       "line": 11,
+       "offset": 282
+      },
+      "start": {
+       "column": 1,
+       "line": 11,
+       "offset": 278
+      }
+     }
+    },
+    "status": "error"
+   },
+   "code": "E_INPUT_TYPE",
+   "message": "Runtime value does not match I64",
+   "seconds": 0.005
+  }
+ },
+ {
+  "section": "D-native",
+  "name": "agree_bounds",
+  "expected": "reference == native",
+  "observed": "reference=0 native=0 exits=0/0",
+  "verdict": "PASS",
+  "reference": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--inputs",
+    "{\"input\":[]}",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"complete\", \"value\": 0, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "complete",
+    "value": 0,
+    "semantics": "primordial-general-1",
+    "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.062
+  },
+  "native": {
+   "argv": [
+    "/private/tmp/simplicity_r1/native/collections-native",
+    "--inputs",
+    "{\"input\":[]}"
+   ],
+   "exit": 0,
+   "stdout": "{\"closure_hash\":\"cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":0}\n",
+   "stderr": "",
+   "json": {
+    "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570",
+    "semantics": "primordial-general-1",
+    "status": "complete",
+    "value": 0
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.005
+  }
+ },
+ {
+  "section": "D-native",
+  "name": "agree_wrong_param",
+  "expected": "reference == native",
+  "observed": "reference=E_INPUT native=E_INPUT exits=1/1",
+  "verdict": "PASS",
+  "reference": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--inputs",
+    "{\"inputs\":[1]}",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_INPUT\", \"message\": \"Input object must match entry parameter names exactly\", \"severity\": \"error\", \"line\": 11, \"column\": 1, \"module\": \"collections\", \"source\": \"language/examples/general/collections.prm\", \"span\": {\"start\": {\"line\": 11, \"column\": 1, \"offset\": 278}, \"end\": {\"line\": 11, \"column\": 5, \"offset\": 282}}}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_INPUT",
+     "message": "Input object must match entry parameter names exactly",
+     "severity": "error",
+     "line": 11,
+     "column": 1,
+     "module": "collections",
+     "source": "language/examples/general/collections.prm",
+     "span": {
+      "start": {
+       "line": 11,
+       "column": 1,
+       "offset": 278
+      },
+      "end": {
+       "line": 11,
+       "column": 5,
+       "offset": 282
+      }
+     }
+    }
+   },
+   "code": "E_INPUT",
+   "message": "Input object must match entry parameter names exactly",
+   "seconds": 0.058
+  },
+  "native": {
+   "argv": [
+    "/private/tmp/simplicity_r1/native/collections-native",
+    "--inputs",
+    "{\"inputs\":[1]}"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_INPUT\",\"column\":1,\"line\":11,\"message\":\"Input object must match entry parameter names exactly\",\"module\":\"collections\",\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":\"primordial-source://cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570/collections.prm\",\"span\":{\"end\":{\"column\":5,\"line\":11,\"offset\":282},\"start\":{\"column\":1,\"line\":11,\"offset\":278}}},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_INPUT",
+     "column": 1,
+     "line": 11,
+     "message": "Input object must match entry parameter names exactly",
+     "module": "collections",
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": "primordial-source://cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570/collections.prm",
+     "span": {
+      "end": {
+       "column": 5,
+       "line": 11,
+       "offset": 282
+      },
+      "start": {
+       "column": 1,
+       "line": 11,
+       "offset": 278
+      }
+     }
+    },
+    "status": "error"
+   },
+   "code": "E_INPUT",
+   "message": "Input object must match entry parameter names exactly",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "D-native",
+  "name": "agree_depth_limit_257",
+  "expected": "same code",
+  "observed": "reference=E_BUDGET native=E_BUDGET",
+  "verdict": "PASS",
+  "reference": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--depth-limit",
+    "257",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_BUDGET\", \"message\": \"Positive fuel and depth1..256 required\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"language/examples/general/collections.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_BUDGET",
+     "message": "Positive fuel and depth1..256 required",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "language/examples/general/collections.prm",
+     "span": null
+    }
+   },
+   "code": "E_BUDGET",
+   "message": "Positive fuel and depth1..256 required",
+   "seconds": 0.058
+  },
+  "native": {
+   "argv": [
+    "/private/tmp/simplicity_r1/native/collections-native",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--depth-limit",
+    "257"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_BUDGET\",\"column\":0,\"line\":0,\"message\":\"Positive fuel and depth1..256 required\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_BUDGET",
+     "column": 0,
+     "line": 0,
+     "message": "Positive fuel and depth1..256 required",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_BUDGET",
+   "message": "Positive fuel and depth1..256 required",
+   "seconds": 0.005
+  }
+ },
+ {
+  "section": "D-native",
+  "name": "agree_fuel_0",
+  "expected": "same code",
+  "observed": "reference=E_BUDGET native=E_BUDGET",
+  "verdict": "PASS",
+  "reference": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--fuel",
+    "0",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_BUDGET\", \"message\": \"Positive fuel and depth1..256 required\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"language/examples/general/collections.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_BUDGET",
+     "message": "Positive fuel and depth1..256 required",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "language/examples/general/collections.prm",
+     "span": null
+    }
+   },
+   "code": "E_BUDGET",
+   "message": "Positive fuel and depth1..256 required",
+   "seconds": 0.057
+  },
+  "native": {
+   "argv": [
+    "/private/tmp/simplicity_r1/native/collections-native",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--fuel",
+    "0"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_BUDGET\",\"column\":0,\"line\":0,\"message\":\"Positive fuel and depth1..256 required\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_BUDGET",
+     "column": 0,
+     "line": 0,
+     "message": "Positive fuel and depth1..256 required",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_BUDGET",
+   "message": "Positive fuel and depth1..256 required",
+   "seconds": 0.005
+  }
+ },
+ {
+  "section": "D-native",
+  "name": "agree_entry_missing",
+  "expected": "same code",
+  "observed": "reference=E_ENTRY native=E_ENTRY",
+  "verdict": "PASS",
+  "reference": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--entry",
+    "nope",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_ENTRY\", \"message\": \"No entry function collections::nope\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"language/examples/general/collections.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_ENTRY",
+     "message": "No entry function collections::nope",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "language/examples/general/collections.prm",
+     "span": null
+    }
+   },
+   "code": "E_ENTRY",
+   "message": "No entry function collections::nope",
+   "seconds": 0.058
+  },
+  "native": {
+   "argv": [
+    "/private/tmp/simplicity_r1/native/collections-native",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--entry",
+    "nope"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_ENTRY\",\"column\":0,\"line\":0,\"message\":\"Unknown general entry\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_ENTRY",
+     "column": 0,
+     "line": 0,
+     "message": "Unknown general entry",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_ENTRY",
+   "message": "Unknown general entry",
+   "seconds": 0.005
+  }
+ },
+ {
+  "section": "D-native",
+  "name": "unknown_option_both_engines",
+  "expected": "README: reference argparse exit 2, native E_ARGUMENT",
+  "observed": "reference exit=2 native=E_ARGUMENT exit=1",
+  "verdict": "INFO",
+  "reference": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "language/examples/general/collections.prm",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--bogus"
+   ],
+   "exit": 2,
+   "stdout": "",
+   "stderr": "usage: __main__.py [-h] [--version]\n                   {check,run,inspect,compile,verify,lock,runtime-inspect,reconcile,fmt,lsp,contract,notices,package,package-compare,store-info,migrate,trace}\n                   ...\n__main__.py: error: unrecognized arguments: --bogus\n",
+   "json": null,
+   "code": null,
+   "message": null,
+   "seconds": 0.056
+  },
+  "native": {
+   "argv": [
+    "/private/tmp/simplicity_r1/native/collections-native",
+    "--inputs",
+    "{\"input\":[1]}",
+    "--bogus"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_ARGUMENT\",\"column\":0,\"line\":0,\"message\":\"Unknown or incomplete option --bogus\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_ARGUMENT",
+     "column": 0,
+     "line": 0,
+     "message": "Unknown or incomplete option --bogus",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_ARGUMENT",
+   "message": "Unknown or incomplete option --bogus",
+   "seconds": 0.004
+  }
+ },
+ {
+  "section": "D-native",
+  "name": "new_identity_without_lock_both_engines",
+  "expected": "one error path across engines",
+  "observed": "reference=E_LOCK_REQUIRED (store: False) native=paused (store: True)",
+  "verdict": "FAIL",
+  "reference": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "/private/tmp/simplicity_r1/readme/notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/native/notes-ref.sqlite",
+    "--run-id",
+    "notes-1",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_REQUIRED\", \"message\": \"A new durable run identity requires --lock with a verified lockfile; run notes-1 does not exist in this store and nothing was created\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/simplicity_r1/readme/notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_REQUIRED",
+     "message": "A new durable run identity requires --lock with a verified lockfile; run notes-1 does not exist in this store and nothing was created",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "/private/tmp/simplicity_r1/readme/notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_REQUIRED",
+   "message": "A new durable run identity requires --lock with a verified lockfile; run notes-1 does not exist in this store and nothing was created",
+   "seconds": 0.074
+  },
+  "native": {
+   "argv": [
+    "/private/tmp/simplicity_r1/native/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--store",
+    "/private/tmp/simplicity_r1/native/notes-native.sqlite",
+    "--run-id",
+    "notes-1",
+    "--allow",
+    "store.read,store.write,outbox.write"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"notes-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "notes-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "seconds": 0.199
+  },
+  "note": "durable_policy_r1 receipt discloses that the native binary does not enforce E_LOCK_REQUIRED"
+ }
+]

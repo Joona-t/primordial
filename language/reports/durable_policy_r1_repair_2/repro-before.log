@@ -1,0 +1,51 @@
+## before (binary sha256 ac55889669a047b3..., ac55889669a047b3325b41aba7344b06bcdc6cbce5af8e2a1409d0dd0a0605ff)
+### N4: --max-calls -1 on a fresh path, lock / no lock, both engines
+N4 reference lock --max-calls -1: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+    message='Nonnegative integer budgets required'
+    store exists after: False
+N4 reference no lock --max-calls -1: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+    message='Nonnegative integer budgets required'
+    store exists after: False
+N4 native lock --max-calls -1: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+    message='Nonnegative integer budgets required'
+    store exists after: False
+N4 native no lock --max-calls -1: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[]
+    message='A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created'
+    store exists after: False
+### N5: non-UTF-8 TEXT store_meta.semantics
+N5g mint (reference, lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+N5g migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+    typeof(value) after tamper: [('text', 'FF00FE')]
+N5g reference run (resume): rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'value' with text '�'"
+N5g reference run (new id, lock): rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'value' with text '�'"
+N5g reference runtime-inspect: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'value' with text '�'"
+N5g native run (resume): rc=1 code=E_NATIVE_PANIC status=error bytes_unchanged=True exists=True sidecars=[]
+    message='Native runtime panicked'
+    stderr="thread '<unnamed>' (1231160) panicked at /primordial-build/registry/index.crates.io-1949cf8c6b5b557f/rusqlite-0.32.1/src/types/from_sql.rs:251:18:\ninvalid UTF-8: Utf8Error { valid_up_to: 0, error_len: Some(1) }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+N5g native run (new id, lock): rc=1 code=E_NATIVE_PANIC status=error bytes_unchanged=True exists=True sidecars=[]
+    message='Native runtime panicked'
+    stderr="thread '<unnamed>' (1231163) panicked at /primordial-build/registry/index.crates.io-1949cf8c6b5b557f/rusqlite-0.32.1/src/types/from_sql.rs:251:18:\ninvalid UTF-8: Utf8Error { valid_up_to: 0, error_len: Some(1) }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+N5g native runtime-inspect: rc=1 code=E_NATIVE_PANIC status=error bytes_unchanged=True exists=True sidecars=[]
+    message='Native runtime panicked'
+    stderr="thread '<unnamed>' (1231166) panicked at /primordial-build/registry/index.crates.io-1949cf8c6b5b557f/rusqlite-0.32.1/src/types/from_sql.rs:251:18:\ninvalid UTF-8: Utf8Error { valid_up_to: 0, error_len: Some(1) }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+N5g store-info: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'value' with text '�'"
+N5g migrate again: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'value' with text '�'"
+    g_runs: [('r1',)]
+N5l migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+N5l legacy run: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'value' with text '�'"
+N5l legacy inspect: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'value' with text '�'"
+N5l store-info: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'value' with text '�'"
+N5l migrate again: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'value' with text '�'"
+N5k migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+N5k store-info (undecodable key and migrations.backup): rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Could not decode to UTF-8 column 'key' with text '�'"
+N5k legacy inspect (semantics still valid): rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=[]

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Read-only, run-scoped trace of a durable journal (VAL-F-TRACE).
 
 The store is opened with SQLite's ``mode=ro`` URI and ``query_only``; nothing here
@@ -19,27 +20,40 @@ from urllib.parse import urlsplit, urlunsplit
 
 from .frontend import Diagnostic
 from .diagnostics import scalar_position
+from .general.checker import resolve_path
 from .runtime import canonical, digest, REF
 
 GENERAL_SCHEMA = 2
 LEGACY_SCHEMA = 1
 # Redaction is by key name and by value shape, not by content inspection. A key is compared after
-# normalization (camelCase split, lower case, '-' and '.' to '_'): the whole key against REDACTED_KEYS and
-# each '_'-separated part against REDACTED_PARTS. Host environment/argv/path carriers (the foreign endpoint
-# descriptor's argv, files and path_bindings hold absolute host paths) and credential carriers (tokens,
-# cookies, authorization headers, api keys in any spelling) are hidden; URL-shaped string values lose their
-# userinfo, query and fragment. Secrets embedded in free text under an innocent key are not detected;
-# --show-receipts is the full view.
+# normalization (camelCase split, lower case, '-', '.' and whitespace to '_', edge '_' stripped): the whole key
+# against REDACTED_KEYS (which names the vendor API-key header spellings), each '_'-separated part against
+# REDACTED_PARTS (key, token, secret, authorization, cookie, password, bearer, auth, ...) and the key with
+# separators removed against COMPOUND_WORDS (apikey, accesstoken, ...), all case-insensitively. Host
+# environment/argv/path carriers (the foreign endpoint descriptor's argv, files and path_bindings hold absolute
+# host paths) and credential carriers are hidden; VISIBLE_KEYS lists the one documented exception,
+# idempotency_key, the runtime's own digest of run, address and identity. Credential names that hold none of
+# the generic words (passphrase, jwt, assertion, otp) are listed outright. Every URL inside a string value,
+# whole or embedded in free text, loses its userinfo, query and fragment; a dict key that is itself URL-shaped
+# is stripped the same way before it is printed or named in redacted_fields. Secrets embedded in free text
+# under an innocent key and not URL-shaped are not detected; --show-receipts is the full view. See design/trace.md.
 REDACTED_KEYS = {'env', 'environ', 'environment', 'argv', 'args', 'arguments', 'command', 'cmd', 'cwd',
                  'path', 'home', 'token', 'secret', 'api_key', 'apikey', 'x_api_key', 'authorization',
                  'proxy_authorization', 'password', 'passwd', 'pwd', 'credentials', 'credential',
                  'session_id', 'sessionid', 'session', 'cookie', 'cookies', 'set_cookie', 'bearer', 'auth',
                  'oauth', 'files', 'dependencies', 'path_bindings', 'private_key', 'secret_key',
-                 'client_secret', 'access_token', 'refresh_token', 'id_token'}
+                 'client_secret', 'access_token', 'refresh_token', 'id_token',
+                 'x_goog_api_key', 'ocp_apim_subscription_key', 'anthropic_api_key', 'openai_api_key',
+                 'x_auth_token', 'x_amz_security_token', 'subscription_key', 'signature', 'pin',
+                 'passphrase', 'jwt', 'assertion', 'otp'}
 REDACTED_PARTS = {'env', 'environ', 'argv', 'cwd', 'home', 'path', 'token', 'secret', 'secrets', 'password',
                   'passwd', 'credential', 'credentials', 'cookie', 'cookies', 'auth', 'authorization',
-                  'authentication', 'oauth', 'bearer', 'apikey'}
-URL_SCHEME = re.compile(r'^[A-Za-z][A-Za-z0-9+.\-]*://')
+                  'authentication', 'oauth', 'bearer', 'apikey', 'key', 'keys', 'signature', 'passphrase', 'jwt',
+                  'assertion', 'otp'}
+COMPOUND_WORDS = ('apikey', 'accesstoken', 'authtoken', 'sessiontoken', 'securitytoken', 'idtoken', 'refreshtoken',
+                  'secretkey', 'privatekey', 'subscriptionkey', 'clientsecret', 'setcookie')
+VISIBLE_KEYS = {'idempotency_key'}
+URL_ANY = re.compile(r'[A-Za-z][A-Za-z0-9+.\-]*://[^\s"\'<>]+')
 WAL_FORMAT = 2  # header bytes 18/19 (write/read version) are 2 for a WAL-mode database file
 NO_DIAGNOSTIC = ('The journal records no diagnostic: a run that stopped on a host diagnostic or an '
                  'interrupted process keeps its committed calls and a NULL result only. The diagnostic '
@@ -62,6 +76,19 @@ def journal_kind(path):
     return 'wal' if header[18] == WAL_FORMAT and header[19] == WAL_FORMAT else 'rollback'
 
 
+def no_live_wal_index(path):
+    """True for a WAL-mode store (header bytes 18/19) with no -shm and no or an empty -wal: no connection
+    is open on it, so an immutable=1 read is consistent and creates no side file. Shared with the general
+    runtime's read-only openers (run_exists, inspect_general), which otherwise fail on a system SQLite that
+    refuses a plain read-only open of such a store (durable_policy_revalidation_r2 W1)."""
+    path = Path(path)
+    if not path.is_file() or journal_kind(path) != 'wal':
+        return False
+    files = side_files(path)
+    wal_empty = not files['-wal'].exists() or files['-wal'].stat().st_size == 0
+    return not files['-shm'].exists() and wal_empty
+
+
 def open_read_only(path):
     """Open the store for reading without creating files.
 
@@ -78,11 +105,8 @@ def open_read_only(path):
     kind = journal_kind(path)
     files = side_files(path)
     present = {suffix: file.exists() for suffix, file in files.items()}
-    immutable = False
-    if kind == 'wal':
-        wal_empty = not present['-wal'] or files['-wal'].stat().st_size == 0
-        immutable = not present['-shm'] and wal_empty
-    uri = path.resolve().as_uri() + '?mode=ro' + ('&immutable=1' if immutable else '')
+    immutable = no_live_wal_index(path)
+    uri = resolve_path(path).as_uri() + '?mode=ro' + ('&immutable=1' if immutable else '')
     db = sqlite3.connect(uri, uri=True, timeout=10)
     db.row_factory = sqlite3.Row
     try:
@@ -104,11 +128,39 @@ def created_side_files(path, access):
     return sorted(file.name for suffix, file in side_files(path).items() if not access['present'][suffix] and file.exists())
 
 
-def load_json(text, what):
+def load_json(text, what, expect=None):
+    """Parse a journal column; a wrong JSON type (a tampered row holding "s" or []) is as malformed as bad JSON."""
     try:
-        return json.loads(text)
+        value = json.loads(text)
     except (ValueError, TypeError) as exc:
         raise Diagnostic('E_JOURNAL', 'Malformed ' + what) from exc
+    if expect is not None and not isinstance(value, expect):
+        raise Diagnostic('E_JOURNAL', 'Malformed ' + what + ': expected a JSON ' + ('object' if expect is dict else expect.__name__))
+    return value
+
+
+def require_text(what, rows, columns, nullable=()):
+    """Every journal column the trace parses, prints, hashes or sorts must hold text. SQLite's TEXT affinity
+    coerces numbers to text but keeps a BLOB in any column, NOT NULL included, and a column inside a composite
+    key may hold NULL; either value would reach a format, a comparison, a digest or JSON serialization as
+    bytes/None and surface as a traceback. A tampered row is as malformed as bad JSON and is refused here,
+    before anything is built from it. ``nullable`` names the columns the runtime itself leaves NULL."""
+    for item in rows:
+        for column in columns:
+            value = item[column]
+            if not isinstance(value, str) and not (value is None and column in nullable):
+                raise Diagnostic('E_JOURNAL', 'Malformed ' + what + ': ' + column + ' is not text')
+
+
+def require_step(what, rows):
+    """The legacy step columns are INTEGER, but SQLite's INTEGER affinity keeps non-numeric text, a REAL and any
+    BLOB, and nothing bounds the sign. The value orders the calls, keys the effect map and indexes
+    ``program.steps``; anything but a non-negative int reaches a comparison or a tuple index as str/bytes/float
+    and raises, and a negative one silently names the wrong declared step. Refused here like a non-text column."""
+    for item in rows:
+        value = item['step']
+        if not isinstance(value, int) or value < 0:
+            raise Diagnostic('E_JOURNAL', 'Malformed ' + what + ': step is not a non-negative integer')
 
 
 # ---------------------------------------------------------------- summaries
@@ -168,27 +220,47 @@ def referenced_artifacts(value, found, depth=0):
 
 def normalize_key(key):
     key = re.sub(r'(?<=[a-z0-9])(?=[A-Z])', '_', str(key))
-    return key.lower().replace('-', '_').replace('.', '_')
+    return re.sub(r'[\s.\-]+', '_', key.lower()).strip('_')
 
 
 def sensitive_key(key):
     norm = normalize_key(key)
-    return norm in REDACTED_KEYS or any(part in REDACTED_PARTS for part in norm.split('_') if part)
+    if norm in VISIBLE_KEYS:
+        return False
+    squashed = norm.replace('_', '')
+    return (norm in REDACTED_KEYS or any(part in REDACTED_PARTS for part in norm.split('_') if part)
+            or any(word in squashed for word in COMPOUND_WORDS))
 
 
-def redact_url(text):
-    """A URL-shaped string without its userinfo, query and fragment; None when there was nothing to strip."""
-    if not URL_SCHEME.match(text):
-        return None
+def strip_url(url):
+    """One URL without its userinfo, query and fragment; None when there was nothing to strip."""
     try:
-        parts = urlsplit(text)
+        parts = urlsplit(url)
     except ValueError:
-        return {'$redacted': 'url'}
+        return '$redacted'
     userinfo = '@' in parts.netloc
     if not (userinfo or parts.query or parts.fragment):
         return None
     netloc = '$redacted@' + parts.netloc.rsplit('@', 1)[1] if userinfo else parts.netloc
     return urlunsplit((parts.scheme, netloc, parts.path, '', '')) + ('?$redacted' if parts.query or parts.fragment else '')
+
+
+def redact_url(text):
+    """The string with every URL in it (whole or embedded in free text) stripped of userinfo, query and fragment;
+    None when there was nothing to strip. A whole-string URL that cannot be parsed becomes {"$redacted": "url"}."""
+    changed = False
+
+    def replace(match):
+        nonlocal changed
+        stripped = strip_url(match.group(0))
+        if stripped is None:
+            return match.group(0)
+        changed = True
+        return stripped
+    result = URL_ANY.sub(replace, text)
+    if not changed:
+        return None
+    return {'$redacted': 'url'} if result == '$redacted' else result
 
 
 def redact(value, removed, label='', depth=0):
@@ -200,11 +272,20 @@ def redact(value, removed, label='', depth=0):
     if isinstance(value, dict):
         result = {}
         for key, item in value.items():
+            shown = str(key)
+            stripped = redact_url(shown)
+            if stripped is not None:
+                # A key can carry a URL with a query (`https://h/?token=…: value`); the key itself is stripped
+                # before it is printed anywhere, including the redacted_fields list and the $redacted marker.
+                shown = stripped if isinstance(stripped, str) else '$redacted'
+                while shown in result or shown in value:
+                    shown += '#'
+                removed.append(shown + ':key')
             if sensitive_key(key):
-                removed.append(str(key))
-                result[key] = {'$redacted': str(key)}
+                removed.append(shown)
+                result[shown] = {'$redacted': shown}
             else:
-                result[key] = redact(item, removed, str(key), depth + 1)
+                result[shown] = redact(item, removed, shown, depth + 1)
         return result
     if isinstance(value, list):
         return [redact(item, removed, label, depth + 1) for item in value]
@@ -221,6 +302,10 @@ def describe_artifact(db, ref, show):
     item = {'id': ref}
     if row is None:
         item.update(integrity='missing')
+        return item
+    if not isinstance(row['body'], str):
+        # A BLOB in the NOT NULL TEXT column: not a journal row of this run, so a verdict rather than E_JOURNAL.
+        item.update(integrity='not-text', bytes=len(row['body']))
         return item
     try:
         body = json.loads(row['body'])
@@ -295,14 +380,24 @@ def trace_general(db, run_id, *, show_bodies, show_receipts, source, root):
     row = db.execute('SELECT * FROM g_runs WHERE id=?', (run_id,)).fetchone()
     if row is None:
         raise Diagnostic('E_RUN_MISSING', 'No general run ' + run_id)
-    identity = load_json(row['identity'], 'run identity')
-    result = None if row['result'] is None else load_json(row['result'], 'run result')
     events = [dict(x) for x in db.execute('SELECT rowid AS seq, address, op, input_hash, result FROM g_events WHERE run=? ORDER BY rowid', (run_id,))]
     intents = [dict(x) for x in db.execute('SELECT rowid AS seq, address, identity FROM g_intents WHERE run=? ORDER BY rowid', (run_id,))]
     receipts = [dict(x) for x in db.execute('SELECT address, body FROM g_provider_receipts WHERE run=? ORDER BY rowid', (run_id,))]
     reconciliations = [dict(x) for x in db.execute('SELECT receipt_id, address, evidence FROM g_reconciliations WHERE run=? ORDER BY rowid', (run_id,))]
     outbox = [dict(x) for x in db.execute('SELECT address, artifact, text FROM g_outbox WHERE run=? ORDER BY rowid', (run_id,))]
     children = [dict(x) for x in db.execute('SELECT id, source, state FROM g_children WHERE run=? ORDER BY rowid', (run_id,))]
+    # Every column read above is checked to be text before anything is parsed, printed, hashed or sorted: a SQL
+    # NULL in a composite-key column or a BLOB in any column (NOT NULL does not refuse one) is E_JOURNAL, not a
+    # TypeError somewhere downstream. g_runs.result is the one column the runtime itself leaves NULL.
+    require_text('run', (row,), ('identity', 'result'), nullable=('result',))
+    require_text('general receipt', events, ('address', 'op', 'input_hash', 'result'))
+    require_text('intent', intents, ('address', 'identity'))
+    require_text('provider receipt', receipts, ('address', 'body'))
+    require_text('reconciliation', reconciliations, ('receipt_id', 'address', 'evidence'))
+    require_text('outbox entry', outbox, ('address', 'artifact', 'text'))
+    require_text('child', children, ('id', 'source', 'state'))
+    identity = load_json(row['identity'], 'run identity', dict)
+    result = None if row['result'] is None else load_json(row['result'], 'run result')
 
     program, source_info = None, {'status': 'not-provided'}
     if source is not None:
@@ -315,6 +410,15 @@ def trace_general(db, run_id, *, show_bodies, show_receipts, source, root):
                            'source_closure_hash': program.closure_hash, 'run_closure_hash': identity.get('closure_hash')}
             program = None
 
+    # reconcile() completes an intent by inserting a g_reconciliations row and a derive event at the same
+    # address; the call is then journaled but was adjudicated, not observed, and the trace says which.
+    reconciled = {}
+    for item in reconciliations:
+        evidence = load_json(item['evidence'], 'reconciliation evidence ' + item['receipt_id'])
+        reconciled[item['address']] = {'receipt_id': item['receipt_id'],
+                                       'authority_kind': evidence.get('authority_kind') if isinstance(evidence, dict) else None,
+                                       'provider_verified': evidence.get('provider_verified') if isinstance(evidence, dict) else None}
+
     refs = set()
     calls = []
     completed = set()
@@ -323,6 +427,8 @@ def trace_general(db, run_id, *, show_bodies, show_receipts, source, root):
         referenced_artifacts(value, refs)
         call = {'index': index, 'state': 'complete', 'op': event['op'], 'address': event['address'],
                 'input_hash': event['input_hash'], 'result': summarize(value, show_bodies)}
+        if event['address'] in reconciled:
+            call['reconciliation'] = reconciled[event['address']]
         if program is not None:
             call['source'] = map_general_address(program, event['address'])
         calls.append(call)
@@ -331,7 +437,7 @@ def trace_general(db, run_id, *, show_bodies, show_receipts, source, root):
     for intent in intents:
         if intent['address'] in completed:
             continue
-        body = load_json(intent['identity'], 'intent identity at ' + intent['address'])
+        body = load_json(intent['identity'], 'intent identity at ' + intent['address'], dict)
         if isinstance(body.get('source'), str):
             refs.add(body['source'])
         call = {'index': len(calls), 'state': 'UNCERTAIN', 'address': intent['address'],
@@ -368,6 +474,11 @@ def trace_general(db, run_id, *, show_bodies, show_receipts, source, root):
             reason += '; an intent without receipt remains (listed as UNCERTAIN)'
     elif uncertain:
         status, reason = 'uncertain', str(len(uncertain)) + ' intent(s) have no receipt; the run cannot continue until reconciled'
+    elif events and events[-1]['address'] in reconciled:
+        last = reconciled[events[-1]['address']]
+        status, reason = 'reconciled', ('no result recorded and the last journaled call was completed by an explicit reconciliation ('
+                                        + str(last['authority_kind']) + ', provider_verified ' + json.dumps(last['provider_verified'])
+                                        + '), not observed by the run; the run awaits resume. A resumed run that failed before its next call looks the same')
     elif events and events[-1]['op'] == 'checkpoint':
         status, reason = 'paused', 'no result recorded and the last journaled call is a checkpoint; a resumed run that failed before its next call looks the same'
     else:
@@ -428,8 +539,23 @@ def trace_legacy(db, run_id, *, show_bodies, source):
     if run is None:
         raise Diagnostic('E_RUN_MISSING', 'No legacy run ' + run_id)
     steps = [dict(x) for x in db.execute('SELECT step, result FROM steps WHERE run=? ORDER BY step', (run_id,))]
-    effects = {x['step']: x['state'] for x in db.execute('SELECT step, state FROM effects WHERE run=?', (run_id,))}
+    effect_rows = [dict(x) for x in db.execute('SELECT step, state FROM effects WHERE run=?', (run_id,))]
     outbox = [dict(x) for x in db.execute('SELECT step, artifact, text FROM outbox WHERE run=? ORDER BY step', (run_id,))]
+    # Same rule as trace_general: every column read is checked before anything is built from it. A TEXT column may
+    # hold a BLOB, an INTEGER column may hold text, a REAL or a BLOB, and a CHECK constraint holds only while nobody
+    # writes past it (PRAGMA ignore_check_constraints), so effects.state is checked against the two states the
+    # runtime writes rather than trusted to its constraint.
+    require_text('run', (run,), ('source_hash', 'version', 'adapter'))
+    require_step('step receipt', steps)
+    require_text('step receipt', steps, ('result',))
+    require_step('effect', effect_rows)
+    require_text('effect', effect_rows, ('state',))
+    for item in effect_rows:
+        if item['state'] not in ('pending', 'complete'):
+            raise Diagnostic('E_JOURNAL', 'Malformed effect: state is not pending or complete')
+    require_step('outbox entry', outbox)
+    require_text('outbox entry', outbox, ('artifact', 'text'))
+    effects = {x['step']: x['state'] for x in effect_rows}
 
     program, source_info = None, {'status': 'not-provided'}
     if source is not None:
@@ -582,6 +708,8 @@ def render_text(t):
             line += '  -> ' + describe(call['result'])
         if call.get('effect'):
             line += f"  effect={call['effect']}"
+        if call.get('reconciliation'):
+            line += f"  reconciled={call['reconciliation']['receipt_id']}"
         out.append(line)
         site = call.get('source')
         if site:

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Host registered, typed foreign observations. Never a source import facility."""
 from dataclasses import dataclass
 import hashlib
@@ -12,6 +13,7 @@ from types import MappingProxyType
 from urllib.parse import urlsplit
 from .frontend import Diagnostic
 from .general import Type, Intrinsic
+from .general.checker import resolve_existing
 from .capabilities import ALL_EFFECTS
 from .runtime import canonical, digest
 from .providers import run_bounded
@@ -125,12 +127,12 @@ class Endpoint:
         config = self.descriptor
         try:
             for alias, target in config.get("path_bindings", {}).items():
-                if str(Path(alias).resolve(strict=True)) != target:
+                if str(resolve_existing(alias)) != target:
                     raise Diagnostic("E_FOREIGN_IDENTITY", "Registered dependency path changed target")
             for path, expected in config["files"].items():
-                if str(Path(path).resolve(strict=True)) != path or file_hash(path) != expected:
+                if str(resolve_existing(path)) != path or file_hash(path) != expected:
                     raise Diagnostic("E_FOREIGN_IDENTITY", "Registered executable/dependency changed")
-        except (OSError, RuntimeError) as exc:
+        except OSError as exc:  # resolve_existing reports a symlink loop as OSError(ELOOP) on every Python
             raise Diagnostic("E_FOREIGN_IDENTITY", "Registered file is missing or no longer resolves") from exc
 
     def invoke(self, args, *, cancellation, budget):
@@ -199,8 +201,8 @@ class Registry:
             dependency_paths = {}
             try:
                 for path in dependencies:
-                    dependency_paths[str(Path(path).absolute())] = str(Path(path).resolve(strict=True))
-            except (OSError, RuntimeError) as exc:
+                    dependency_paths[str(Path(path).absolute())] = str(resolve_existing(path))
+            except OSError as exc:
                 raise Diagnostic("E_FOREIGN_CONFIG", "Dependency path cannot be resolved") from exc
             files = set(dependency_paths.values())
             bindings = {alias:target for alias,target in dependency_paths.items() if alias != target}
@@ -212,7 +214,9 @@ class Registry:
                     raise Diagnostic("E_FOREIGN_CONFIG", "Host argv required")
                 executable = shutil.which(argv[0])
                 if executable is None: raise Diagnostic("E_FOREIGN_CONFIG", "Executable unavailable")
-                argv[0] = str(Path(executable).resolve(strict=True)); files.add(argv[0])
+                try: argv[0] = str(resolve_existing(executable))
+                except OSError as exc: raise Diagnostic("E_FOREIGN_CONFIG", "Executable unavailable") from exc
+                files.add(argv[0])
                 interpreter = Path(argv[0]).name.lower()
                 script_index = direct_script_index(argv, interpreter)
                 for index, arg in enumerate(argv[1:], 1):
@@ -221,8 +225,8 @@ class Registry:
                     recognized = Path(arg).suffix in {".py", ".js", ".mjs", ".sh", ".rb"} and Path(arg).is_file()
                     if declared or direct or recognized:
                         try:
-                            target = declared or str(Path(arg).resolve(strict=True))
-                        except (OSError, RuntimeError) as exc:
+                            target = declared or str(resolve_existing(arg))
+                        except OSError as exc:
                             raise Diagnostic("E_FOREIGN_CONFIG", "Direct script path cannot be resolved") from exc
                         # Execute the very path whose bytes are committed. A loaded
                         # registration never follows a subsequently retargeted alias.

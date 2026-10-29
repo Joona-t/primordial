@@ -1,0 +1,15 @@
+== fixed backend: baseline (no overrides) 07:39:16
+exit=0
+base compiled binary e7a67edc8355b15c cleared [] notices 52f19d9ee9c3b379 release_profile_keys 11
+== fixed backend P1: CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CARGO_PROFILE_RELEASE_DEBUG=2
+exit=0
+P1 compiled binary e7a67edc8355b15c cleared ['CARGO_PROFILE_RELEASE_DEBUG', 'CARGO_PROFILE_RELEASE_OPT_LEVEL'] notices 52f19d9ee9c3b379 release_profile_keys 11
+== fixed backend P2: cwd .cargo/config.toml with [profile.release] opt-level=1 debug=2 codegen-units=1 and [build] rustflags
+exit=0
+P2 compiled binary e7a67edc8355b15c cleared [] notices 52f19d9ee9c3b379 release_profile_keys 11
+== strings census on fix-p1
+registry=0 home=0 tmp=0
+== run
+{"closure_hash":"5c09772af4a76b4a6ebc666f3c9706f44cf5ec09bb3501271108d2491da2440a","semantics":"primordial-general-1","status":"complete","value":42}
+
+done 07:39:19

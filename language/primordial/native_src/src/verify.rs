@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 //! Independent nominal, lexical, effect and exhaustiveness checking for IR1.
 use crate::{
     codec,

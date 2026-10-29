@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Transactional bounded mailboxes; caller owns the journal transaction."""
 from .frontend import Diagnostic
 from .runtime import canonical, digest

@@ -1,0 +1,86 @@
+test_apply_is_idempotent_positional_and_refuses_what_it_would_break (tests.test_spdx_headers.SpdxHeaderTests.test_apply_is_idempotent_positional_and_refuses_what_it_would_break) ... ok
+test_every_source_file_in_scope_carries_the_header (tests.test_spdx_headers.SpdxHeaderTests.test_every_source_file_in_scope_carries_the_header) ... FAIL
+test_header_position_is_line_one_or_after_a_shebang (tests.test_spdx_headers.SpdxHeaderTests.test_header_position_is_line_one_or_after_a_shebang) ... FAIL
+test_license_text_and_notice_copyright_line (tests.test_spdx_headers.SpdxHeaderTests.test_license_text_and_notice_copyright_line) ... ok
+test_scope_covers_the_decided_groups_and_excludes_evidence (tests.test_spdx_headers.SpdxHeaderTests.test_scope_covers_the_decided_groups_and_excludes_evidence) ... ok
+test_tool_check_mode_through_the_real_command (tests.test_spdx_headers.SpdxHeaderTests.test_tool_check_mode_through_the_real_command) ... FAIL
+
+======================================================================
+FAIL: test_every_source_file_in_scope_carries_the_header (tests.test_spdx_headers.SpdxHeaderTests.test_every_source_file_in_scope_carries_the_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/licensing_closeout_revalidation_r1/spdxcopy2/tests/test_spdx_headers.py", line 28, in test_every_source_file_in_scope_carries_the_header
+    self.assertEqual([], offending, 'files without the SPDX header on the required line:\n' + '\n'.join(offending))
+AssertionError: Lists differ: [] != ['primordial/native_src/src/durable.rs (no[166 chars]ne)']
+
+Second list contains 4 additional elements.
+First extra element 0:
+'primordial/native_src/src/durable.rs (no header)'
+
+- []
++ ['primordial/native_src/src/durable.rs (no header)',
++  'primordial/notices.py (no header)',
++  'proofs/check.py (no header)',
++  'tools/spdx_headers.py (an SPDX-License-Identifier line exists but is not the '
++  'header line)'] : files without the SPDX header on the required line:
+primordial/native_src/src/durable.rs (no header)
+primordial/notices.py (no header)
+proofs/check.py (no header)
+tools/spdx_headers.py (an SPDX-License-Identifier line exists but is not the header line)
+
+======================================================================
+FAIL: test_header_position_is_line_one_or_after_a_shebang (tests.test_spdx_headers.SpdxHeaderTests.test_header_position_is_line_one_or_after_a_shebang)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/licensing_closeout_revalidation_r1/spdxcopy2/tests/test_spdx_headers.py", line 58, in test_header_position_is_line_one_or_after_a_shebang
+    self.assertEqual(RS_HEADER, lines[0], path)
+AssertionError: '// SPDX-License-Identifier: Apache-2.0' != '//! Schema2 journal compatible with the reference host. No database lock spans'
+- // SPDX-License-Identifier: Apache-2.0
++ //! Schema2 journal compatible with the reference host. No database lock spans
+ : /private/tmp/licensing_closeout_revalidation_r1/spdxcopy2/primordial/native_src/src/durable.rs
+
+======================================================================
+FAIL: test_tool_check_mode_through_the_real_command (tests.test_spdx_headers.SpdxHeaderTests.test_tool_check_mode_through_the_real_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/licensing_closeout_revalidation_r1/spdxcopy2/tests/test_spdx_headers.py", line 70, in test_tool_check_mode_through_the_real_command
+    self.assertEqual(0, process.returncode, process.stdout + process.stderr)
+AssertionError: 0 != 1 : {
+  "added": [],
+  "compliant": false,
+  "header": {
+    ".py": "# SPDX-License-Identifier: Apache-2.0",
+    ".rs": "// SPDX-License-Identifier: Apache-2.0"
+  },
+  "misplaced": [
+    {
+      "path": "tools/spdx_headers.py",
+      "reason": "an SPDX-License-Identifier line exists but is not the header line"
+    }
+  ],
+  "missing": [
+    {
+      "path": "primordial/native_src/src/durable.rs",
+      "reason": "no header"
+    },
+    {
+      "path": "primordial/notices.py",
+      "reason": "no header"
+    },
+    {
+      "path": "proofs/check.py",
+      "reason": "no header"
+    }
+  ],
+  "mode": "check",
+  "ok": 102,
+  "refused": [],
+  "root": "/private/tmp/licensing_closeout_revalidation_r1/spdxcopy2",
+  "scanned": 106
+}
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.056s
+
+FAILED (failures=3)

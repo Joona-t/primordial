@@ -1,0 +1,41 @@
+usage: __main__.py [-h] [--version]
+                   {check,run,inspect,compile,verify,lock,runtime-inspect,reconcile,fmt,lsp,contract,notices,package,package-compare,store-info,migrate,trace}
+                   ...
+
+Primordial — typed programs and durable agent workflows
+
+positional arguments:
+  {check,run,inspect,compile,verify,lock,runtime-inspect,reconcile,fmt,lsp,contract,notices,package,package-compare,store-info,migrate,trace}
+    check               Parse, resolve imports and type-check a v0.1 workflow
+                        or general program
+    run                 Evaluate a program: pure without --store, durable with
+                        --store, --run-id and grants
+    inspect             Step-by-step dump of one v0.1 (schema-1) run
+    compile             v0.1 workflow to checked IR (.pir); general program to
+                        a native executable
+    verify              Independently re-check a .pir file or general IR saved
+                        with compile --emit-ir
+    lock                Write primordial.lock for the module closure of a
+                        general program
+    runtime-inspect     Dump one general (schema-2) run: identity, journal,
+                        outbox, uncertain intents
+    reconcile           Record the receipt of an intent whose outcome is
+                        uncertain; nothing is retried
+    fmt                 Check and format canonical source
+    lsp                 Serve LSP over framed stdin/stdout
+    contract            Approve and check source-bound contracts
+    notices             Assemble third-party license notices for compiled
+                        programs
+    package             Build sdist and wheel reproducibly with a hashed
+                        receipt
+    package-compare     Compare two build receipts for identical artifacts
+    store-info          Describe a store read-only: schema, format, declared
+                        semantics, migrations
+    migrate             Apply one explicit, transactional store migration
+                        after a backup
+    trace               Read-only trace of one durable run: calls, source
+                        positions, artifacts, outbox, paused/uncertain state
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit

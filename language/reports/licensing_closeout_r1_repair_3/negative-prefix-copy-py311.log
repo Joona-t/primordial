@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+  File "/private/tmp/licensing_closeout_r1_repair_3/work-before-python3.11/pkg/tests/test_distribution.py", line 445, in test_malformed_records_are_refused_as_package_input
+    collect_package(package, output, resources=resources)
+  File "/private/tmp/licensing_closeout_r1_repair_3/work-before-python3.11/pkg/primordial/notices.py", line 321, in collect_package
+    resource = supplied_resource(package['name'], package['version'], resources)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/licensing_closeout_r1_repair_3/work-before-python3.11/pkg/primordial/notices.py", line 185, in supplied_resource
+    data = json.loads(record.read_text(encoding='utf-8'))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+notices module: /private/tmp/licensing_closeout_r1_repair_3/work-before-python3.11/pkg/primordial/notices.py

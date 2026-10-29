@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Serializable general-core syntax and structural types (semantics 1)."""
 from dataclasses import dataclass, field
 from ..frontend import Diagnostic

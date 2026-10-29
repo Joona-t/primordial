@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Direct Rust AOT emission after independent executable-representation checking."""
 from importlib.resources import files
 from contextlib import contextmanager
@@ -6,11 +7,86 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
 from .frontend import Diagnostic
 from .general_ir import encode
+
+# Operator spellings of rustc flags that Cargo would honour instead of the backend's remap
+# flags (validation/fgates_revalidation_r1 D6), and operator profile overrides
+# (CARGO_PROFILE_<name>_<key>) that change codegen with nothing in the result naming them
+# (validation/compile_hardening_scrutiny_r1 D7). They are removed from every Cargo child
+# environment; the compile result records their names, never their values. CARGO_BUILD_TARGET
+# (validation/compile_hardening_revalidation_r1 D10) selects a target triple, which moves every
+# artifact into a per-triple directory; `compile` builds for Cargo's default target only.
+# CARGO_INCREMENTAL and CARGO_BUILD_INCREMENTAL (validation/compile_hardening_revalidation_r2 D11)
+# outrank the profile's own `incremental` key, so they turned the pinned `incremental=false`
+# into an incremental build whose bytes differ while the result still reported the pin.
+CLEARED_VARIABLES = re.compile(r'^(RUSTFLAGS|CARGO_ENCODED_RUSTFLAGS|CARGO_BUILD_RUSTFLAGS|CARGO_TARGET_[A-Za-z0-9_]+_RUSTFLAGS|CARGO_PROFILE_[A-Za-z0-9_]+|CARGO_BUILD_TARGET|CARGO_INCREMENTAL|CARGO_BUILD_INCREMENTAL)$')
+# The one channel the backend uses for its own flags: the highest-precedence source Cargo
+# reads, so neither a variable nor a config file's [target.<triple>] rustflags displaces it.
+RUSTFLAGS_CHANNEL = 'CARGO_ENCODED_RUSTFLAGS'
+# The release profile every compiled binary is built with: Cargo's documented `release`
+# defaults made explicit, with debuginfo and incremental compilation off. It is written into
+# the staged manifest and handed to Cargo again as `--config` overrides, the source that
+# outranks environment variables and every config file, so a `[profile.release]` table in
+# `$CARGO_HOME/config.toml` or in a `.cargo/config.toml` above the build cannot change these
+# keys either. The compile result records the table as `release_profile`.
+RELEASE_PROFILE = {'opt-level': 3, 'debug': 0, 'split-debuginfo': 'off', 'strip': 'debuginfo',
+                   'debug-assertions': False, 'overflow-checks': False, 'lto': False, 'panic': 'unwind',
+                   'incremental': False, 'codegen-units': 16, 'rpath': False}
+# The `[build]` keys Cargo lets outrank the profile: `build.incremental` (config file or
+# CARGO_BUILD_INCREMENTAL) and, above it, CARGO_INCREMENTAL decide incremental compilation
+# whatever `profile.release.incremental` says. The variables are cleared; the config key is
+# pinned here through `--config`, which outranks every config file, so the profile's answer
+# is the build's answer.
+BUILD_CONFIG = {'incremental': False}
+
+
+def toml_value(value):
+    if isinstance(value, bool):
+        return 'true' if value else 'false'
+    if isinstance(value, int):
+        return str(value)
+    return json.dumps(value)
+
+
+def release_manifest_profile():
+    return '[profile.release]\n' + ''.join(key + '=' + toml_value(value) + '\n' for key, value in RELEASE_PROFILE.items())
+
+
+def release_profile_config():
+    """`--config` arguments pinning every key of RELEASE_PROFILE above any variable or config file."""
+    return [arg for key, value in RELEASE_PROFILE.items() for arg in ('--config', 'profile.release.' + key + '=' + toml_value(value))]
+
+
+def build_config():
+    """`--config` arguments pinning every key of BUILD_CONFIG above any config file's `[build]` table."""
+    return [arg for key, value in BUILD_CONFIG.items() for arg in ('--config', 'build.' + key + '=' + toml_value(value))]
+
+
+def cargo_environment(rustflags=None, environ=None):
+    """The child environment for Cargo and the sorted names of the variables removed from it.
+
+    Cargo uses the first of CARGO_ENCODED_RUSTFLAGS, RUSTFLAGS, a config file's
+    target.<triple>.rustflags and build.rustflags (also spelled CARGO_BUILD_RUSTFLAGS) that
+    it finds, and ignores the rest, so an operator's variable silently replaced the remap
+    flags handed over as --config. Every operator spelling is dropped here and the backend's
+    flags, when given, travel in the highest-precedence channel joined by U+001F. Profile
+    variables (`CARGO_PROFILE_*`) are dropped and recorded the same way; the profile itself is
+    pinned by `release_profile_config` on the command line. `CARGO_BUILD_TARGET` is dropped and
+    recorded too: it would select the target triple, and with it where Cargo writes the artifact.
+    `CARGO_INCREMENTAL` and `CARGO_BUILD_INCREMENTAL` are dropped and recorded because Cargo lets
+    them override the profile's `incremental`; the config-file spelling is pinned by `build_config`.
+    """
+    environ = os.environ if environ is None else environ
+    cleared = sorted(name for name in environ if CLEARED_VARIABLES.match(name))
+    env = {name: value for name, value in environ.items() if name not in set(cleared)}
+    if rustflags is not None:
+        env[RUSTFLAGS_CHANNEL] = '\x1f'.join(rustflags)
+    return env, cleared
 
 
 def resource_root():
@@ -44,12 +120,21 @@ def reserve():
         raise Diagnostic('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
 
 
-def cargo(args, cwd=None):
+def cargo(args, cwd, rustflags=None):
+    """Run Cargo from `cwd`, the directory of the manifest being built.
+
+    Cargo discovers `.cargo/config.toml` files from its working directory upward, so running
+    it from the operator's directory let that hierarchy's profile tables into the build. From
+    the manifest's directory it reads the build's own hierarchy (the target root and its
+    ancestors) and `$CARGO_HOME/config.toml`; the keys that matter for identity are pinned
+    above all of them by `release_profile_config`.
+    """
     reserve()
     if not shutil.which('cargo'):
         raise Diagnostic('E_NATIVE_TOOLCHAIN', 'Cargo and a Rust toolchain are required')
+    env, _ = cargo_environment(rustflags)
     try:
-        result = subprocess.run(['cargo', *args], cwd=cwd, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(['cargo', *args], cwd=cwd, env=env, capture_output=True, text=True, timeout=300)
     except subprocess.TimeoutExpired as exc:
         raise Diagnostic('E_NATIVE_BUILD', 'Native build exceeded 300 seconds') from exc
     reserve()
@@ -58,11 +143,53 @@ def cargo(args, cwd=None):
     return result
 
 
+# Cargo reports every unit it built, or found up to date, as one JSON line on stdout while rustc's
+# diagnostics stay rendered on stderr for `E_NATIVE_BUILD`.
+ARTIFACT_REPORT = '--message-format=json-render-diagnostics'
+
+
+def built_executable(report, name, target):
+    """The executable Cargo itself reports for the binary target `name`, from a build run with ARTIFACT_REPORT.
+
+    The backend used to assume the artifact at `<target>/release/<name>` (`debug` for the checker).
+    A target triple from the operator's `CARGO_BUILD_TARGET` or a config file's `[build] target`
+    moves Cargo's output to `<target>/<triple>/...`, and the assumed path then held whatever the
+    previous build left there: that binary was copied and certified as this program's with a
+    correct closure hash beside the wrong bytes, or, in an empty cache, a raw `[Errno 2]` escaped
+    (validation/compile_hardening_revalidation_r1 D10). Cargo's own report is now the one source
+    of the path; it names the artifact of the unit this build produced or found fresh, so the
+    copied bytes belong to this build by construction. The path must lie under the target
+    directory this build was given.
+    """
+    executables = []
+    for line in report.splitlines():
+        if not line.strip():
+            continue
+        try:
+            message = json.loads(line)
+        except ValueError as exc:
+            raise Diagnostic('E_NATIVE_BUILD', 'Cargo artifact report is not JSON') from exc
+        if message.get('reason') != 'compiler-artifact':
+            continue
+        unit = message.get('target') or {}
+        if unit.get('name') == name and 'bin' in (unit.get('kind') or []) and message.get('executable'):
+            executables.append(Path(message['executable']))
+    if len(executables) != 1:
+        raise Diagnostic('E_NATIVE_BUILD', 'Cargo reported ' + str(len(executables)) + ' built executables for ' + name + ', expected one')
+    executable = executables[0]
+    if not executable.resolve().is_relative_to(Path(target).resolve()):
+        raise Diagnostic('E_NATIVE_BUILD', 'Cargo reported an executable outside the build target directory for ' + name)
+    if not executable.is_file():
+        raise Diagnostic('E_NATIVE_BUILD', 'Cargo reported an executable that does not exist for ' + name)
+    return executable
+
+
 def checker_binary():
     root = resource_root()
-    cargo(['build', '--offline', '--locked', '--manifest-path', str(root/'Cargo.toml'),
-           '--target-dir', str(target_root()), '--bin', 'primordial-native-checker'])
-    return target_root()/'debug'/'primordial-native-checker'
+    target = target_root()
+    built = cargo(['build', '--offline', '--locked', '--manifest-path', str(root/'Cargo.toml'),
+                   '--target-dir', str(target), '--bin', 'primordial-native-checker', ARTIFACT_REPORT], cwd=root)
+    return built_executable(built.stdout, 'primordial-native-checker', target)
 
 
 def verify_bytes(raw):
@@ -216,10 +343,21 @@ class Emitter:
         ])+'\n'
 
 
+STAGING_IGNORE = ('target', '__pycache__')
+
+
 def runtime_hash(root):
+    """Content hash of the runtime crate: Cargo.toml, Cargo.lock and every .rs file that staging copies.
+
+    Directories in STAGING_IGNORE are skipped exactly as `copytree` skips them below; a `target/` left by
+    `cargo check` inside the resource root holds build-script output (`out/bindgen.rs`) that would otherwise
+    make the staged copy's hash differ from the root's and fail every compile with E_NATIVE_RESOURCES.
+    """
+    def staged(p):
+        return p.is_file() and not set(p.relative_to(root).parts[:-1]) & set(STAGING_IGNORE)
     return hashlib.sha256(b''.join(
         str(p.relative_to(root)).encode()+b'\0'+p.read_bytes()
-        for p in sorted(root.rglob('*')) if p.is_file() and (p.suffix=='.rs' or p.name in {'Cargo.toml','Cargo.lock'})
+        for p in sorted(root.rglob('*')) if staged(p) and (p.suffix=='.rs' or p.name in {'Cargo.toml','Cargo.lock'})
     )).hexdigest()
 
 
@@ -260,15 +398,71 @@ def reported_remap(remap):
     return dict(sorted(reported.items()))
 
 
-def compile_program(program, output, *, emit_ir=None, emit_rust=None):
+def notices_path(output):
+    """The third-party notice bundle directory paired with a binary: `<output>.notices/`."""
     output = Path(output)
+    return output.with_name(output.name + '.notices')
+
+
+def tree_hash(root):
+    """Content hash of a directory tree: sorted relative paths, NUL, file bytes (as runtime_hash)."""
+    root = Path(root)
+    return hashlib.sha256(b''.join(
+        str(p.relative_to(root)).encode()+b'\0'+p.read_bytes() for p in sorted(root.rglob('*')) if p.is_file()
+    )).hexdigest()
+
+
+def write_notices(bundle):
+    """Write the third-party notice bundle a compiled binary owes, deterministically.
+
+    `notices.build_bundle` does the work (owner decision 2026-10-27: written by default). Its
+    JSON record names the bundle's absolute path; that one field is rewritten to `.` (the
+    bundle directory itself) so the bundle depends on the toolchain and dependency graph
+    only, never on the root or the output name. Nothing else is altered. An incomplete
+    bundle is a recorded status, not a failure.
+
+    The exclusive `mkdir` here is the claim on the directory, and the only directory this
+    function ever removes is the one that `mkdir` created: a directory that appeared since
+    the pre-build check is refused with `E_HOST_IO` and left exactly as found
+    (validation/compile_hardening_scrutiny_r1 D8). `build_bundle` refuses an existing output,
+    so it builds into a staging child of the claimed directory, whose contents are then moved
+    up one level; the layout it produces is unchanged.
+    """
+    from .notices import build_bundle
+    bundle = Path(bundle)
+    try:
+        bundle.mkdir()
+    except FileExistsError as exc:
+        raise Diagnostic('E_HOST_IO', 'Notice bundle output already exists') from exc
+    try:
+        staging = bundle/'.staging'
+        summary = build_bundle(staging)
+        for child in sorted(staging.iterdir()):
+            child.rename(bundle/child.name)
+        staging.rmdir()
+        record = bundle/'third-party-notices.json'
+        data = json.loads(record.read_text(encoding='utf-8'))
+        data['output'] = '.'
+        record.write_text(json.dumps(data, indent=2, sort_keys=True)+'\n', encoding='utf-8')
+    except BaseException:
+        shutil.rmtree(bundle, ignore_errors=True)
+        raise
+    return {'path': str(bundle), 'status': summary['status'], 'sha256': tree_hash(bundle),
+            'packages': len(summary['packages']), 'unresolved': len(summary['unresolved'])}
+
+
+def compile_program(program, output, *, emit_ir=None, emit_rust=None, notices=True):
+    output = Path(output)
+    bundle = notices_path(output) if notices else None
     paths = [output, *[Path(p) for p in (emit_ir, emit_rust) if p is not None]]
-    if len({p.resolve() for p in paths}) != len(paths):
+    claimed = paths + ([bundle] if bundle is not None else [])
+    if len({p.resolve() for p in claimed}) != len(claimed):
         raise Diagnostic('E_HOST_IO', 'Native output paths must be distinct')
-    if any(p.exists() or p.is_symlink() for p in paths):
+    if any(p.exists() or p.is_symlink() for p in claimed):
         raise Diagnostic('E_HOST_IO', 'Native output already exists')
-    if any(not p.parent.is_dir() for p in paths):
+    if any(not p.parent.is_dir() for p in claimed):
         raise Diagnostic('E_HOST_IO', 'Native output parent does not exist')
+    _, cleared = cargo_environment()
     raw = encode(program)
     verdict = verify_bytes(raw)
     ir = json.loads(raw)
@@ -285,23 +479,23 @@ def compile_program(program, output, *, emit_ir=None, emit_rust=None):
         runtime_copy = stage/'native_src'
         if not runtime_copy.is_dir() or runtime_hash(runtime_copy) != runtime_digest:
             shutil.rmtree(runtime_copy, ignore_errors=True)
-            shutil.copytree(root, runtime_copy, ignore=shutil.ignore_patterns('target', '__pycache__'), copy_function=shutil.copy2)
+            shutil.copytree(root, runtime_copy, ignore=shutil.ignore_patterns(*STAGING_IGNORE), copy_function=shutil.copy2)
             if runtime_hash(runtime_copy) != runtime_digest:
                 raise Diagnostic('E_NATIVE_RESOURCES', 'Native runtime resources could not be staged intact')
         (stage/'src').mkdir(exist_ok=True)
         (stage/'src/main.rs').write_text(source, encoding='utf-8')
-        manifest = '[package]\nname="primordial-program"\nversion="0.0.0"\nedition="2021"\n[workspace]\n[dependencies]\nprimordial-native={path="native_src"}\n[profile.release]\ndebug=0\nincremental=false\n'
+        manifest = '[package]\nname="primordial-program"\nversion="0.0.0"\nedition="2021"\n[workspace]\n[dependencies]\nprimordial-native={path="native_src"}\n' + release_manifest_profile()
         (stage/'Cargo.toml').write_text(manifest)
         # Resolve only the already-pinned, offline available dependency graph.
         shutil.copyfile(runtime_copy/'Cargo.lock', stage/'Cargo.lock')
-        cargo(['generate-lockfile', '--offline', '--manifest-path', str(stage/'Cargo.toml')])
+        cargo(['generate-lockfile', '--offline', '--manifest-path', str(stage/'Cargo.toml')], cwd=stage)
         remap = path_remap(root, stage)
         rustflags = ['--remap-path-prefix=' + source + '=' + mapped for source, mapped in remap.items()]
-        cargo(['build', '--offline', '--locked', '--release', '--manifest-path', str(stage/'Cargo.toml'), '--target-dir', str(target),
-               '--config', 'build.rustflags=' + json.dumps(rustflags)])
+        built = cargo(['build', '--offline', '--locked', '--release', '--manifest-path', str(stage/'Cargo.toml'), '--target-dir', str(target),
+                       ARTIFACT_REPORT, *release_profile_config(), *build_config()], cwd=stage, rustflags=rustflags)
         if runtime_hash(root) != runtime_digest:
             raise Diagnostic('E_NATIVE_RESOURCES', 'Native runtime resources changed during compilation; rebuild from a stable snapshot')
-        binary = target/'release'/'primordial-program'
+        binary = built_executable(built.stdout, 'primordial-program', target)
         with output.open('xb') as dest, binary.open('rb') as src:
             shutil.copyfileobj(src, dest)
         output.chmod(0o755)
@@ -311,6 +505,17 @@ def compile_program(program, output, *, emit_ir=None, emit_rust=None):
     if emit_rust:
         with Path(emit_rust).open('x', encoding='utf-8') as file:
             file.write(source)
+    notice_bundle = None
+    if bundle is not None:
+        try:
+            notice_bundle = write_notices(bundle)
+        except BaseException:
+            # Keep compile's property that a refused build leaves no output behind. The bundle
+            # directory is write_notices' own: it removed one it created and leaves alone one
+            # that was already there, so only this compile's files are unlinked here.
+            for path in paths:
+                path.unlink(missing_ok=True)
+            raise
     return {'status': 'compiled', 'output': str(output), 'format': verdict['format'],
             'closure_hash': ir['closure_hash'], 'semantics': ir['semantics'],
             'backend': 'rust-aot-erased-1',
@@ -318,4 +523,6 @@ def compile_program(program, output, *, emit_ir=None, emit_rust=None):
             'ir_sha256': hashlib.sha256(raw).hexdigest(),
             'generated_source_sha256': hashlib.sha256(source.encode('utf-8')).hexdigest(),
             'runtime_sources_sha256': runtime_digest, 'path_remap': reported_remap(remap),
+            'rustflags_channel': RUSTFLAGS_CHANNEL, 'cleared_environment': cleared,
+            'release_profile': dict(RELEASE_PROFILE), 'notices': notice_bundle,
             'toolchain': subprocess.run(['rustc','--version'],capture_output=True,text=True,check=True).stdout.strip()}

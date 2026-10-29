@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Independent expected outcomes for actual Primordial application sources."""
 from contextlib import closing
 import json
@@ -18,6 +19,7 @@ from primordial.general import load, evaluate, check_source
 from primordial.general_runtime import execute_general, runtime_intrinsics, inspect_general
 from primordial.capabilities import Capabilities
 from primordial.frontend import Diagnostic
+from primordial.lockfile import lock_from_program, write_lock
 
 
 def record(name,**fields): return {'$type':name,'fields':fields}
@@ -79,7 +81,11 @@ class ApplicationTests(unittest.TestCase):
     def cli(self,app,inputs,run=None,entry='main'):
         path=self.root/'input.json';path.write_text(json.dumps(inputs))
         command=[sys.executable,'-m','primordial','run',str(APPS/(app+'.prm')),'--input-file',str(path),'--entry',entry,'--fuel','5000000','--json']
-        if run:command+=['--store',str(self.db),'--run-id',run,'--capabilities',str(APPS/'fixtures/capabilities.json')]
+        if run:
+            # Owner decision 2026-10-27: minting a durable run identity through the CLI needs a verified lock, one per entry program.
+            lock=self.root/(app+'.lock')
+            if not lock.exists():write_lock(lock_from_program(self.programs[app],APPS/(app+'.prm')),lock)
+            command+=['--store',str(self.db),'--run-id',run,'--capabilities',str(APPS/'fixtures/capabilities.json'),'--lock',str(lock)]
         out=subprocess.run(command,cwd=self.root,env=self.env,capture_output=True,text=True,timeout=30)
         self.assertTrue(out.stdout,out.stderr)
         return out.returncode,json.loads(out.stdout)

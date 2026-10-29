@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Real native transport probes; all endpoints are local synthetic fixtures."""
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

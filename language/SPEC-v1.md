@@ -8,33 +8,104 @@ compatible finite grammar. General source starts with `module name;`.
 ```
 module example;
 import utilities;
+
 record Entry { title: Text, hits: I64 }
-union Result<T> { Found(T), Missing(Text) }
-fn identity<T>(value: T) -> T { return value; }
-fn hits(entry: Entry) -> I64 { return entry.hits; }
+
+union Result<T> { Found(T), Absent(Text) }
+
+union Item { Product(Text, I64), Note(Text) }
+
+fn identity<T>(value: T) -> T {
+  return value;
+}
+
+fn hits(entry: Entry) -> I64 {
+  return entry.hits;
+}
+
+fn cents(item: Item) -> I64 {
+  return match item {
+    Product(name, price) => price,
+    Note(text) => 0
+  };
+}
+
+fn sign(n: I64) -> I64 {
+  return if n < 0 {
+    return -1;
+  } else {
+    return 1;
+  };
+}
+
 task main(input: List<I64>) -> I64 effects [] {
   let first: I64 = input[0];
   return identity<I64>(first);
 }
 ```
 
+The example is in canonical layout (`primordial fmt --check` passes on it; see the
+formatter paragraph at the end). Each construct has one spelling: comma-separated
+lists (list literals, record fields and literals, union cases, parameters, arguments,
+type parameters and arguments, effects, pattern bindings, match arms) take no trailing
+comma (E_PARSE), an integer literal is `0` or starts with a nonzero digit (`007` is
+E_PARSE "Integer literal has a leading zero", the rule `parse_i64` applies to text), and
+a match arm's body is an expression or a block `Found(value) => { let …; return …; }`.
+A block holds zero or more `let` lines and exactly one final `return`, so `if` is an
+expression and not a statement: both branches are blocks, `else` is required, and the
+`if` itself is returned or bound (`return if n < 0 { return -1; } else { return 1; };`
+as in `sign` above, or `let label: Text = if … { return …; } else { return …; };`). A
+block that begins with `if` is E_PARSE "Expected 'return', found 'if'", a branch written
+as a bare value (`{ 1 }`) is E_PARSE "Expected 'return', found '1'", and an `if` without
+`else` is E_PARSE "Expected 'else', found ';'". A union constructor declares zero or more
+positional fields (`Product(Text, I64)`, `Note(Text)`, `Read()`); the value is built with
+that many arguments (`Product(name, 199)`) and the pattern binds exactly that many names
+(`Product(name, price)`; another count is E_ARITY "Pattern payload arity mismatch").
+
 ASCII identifiers (record/union names start uppercase), JSON strings (Unicode scalar values), decimal I64 literals,
 `#` comments. Public declarations, type parameters, function parameters, local bindings, pattern
 bindings and user union constructors cannot shadow builtin types, functions or
-constructors. Record field labels remain in their nominal record namespace. Imports
-are host-rooted logical names (`a.b` resolves `a/b.prm`) and qualified source names
-use `a.b::function` / `a.b::Type`. All declarations are exported. Cycles, escapes,
+constructors (E_DUPLICATE): the types `Outcome`, `State`, `Knowledge`, `Storage`,
+`Access`, `Artifact`, `Recovery`, `Child`, `Receipt`, the constructors `Ok`, `Err`,
+`Known`, `Unknown`, `Invalid`, `Resident`, `Recoverable`, `Missing`, `Allowed`,
+`Withheld`, and the builtin functions tabulated below (so a user union cannot have a
+`Missing` case; the example above says `Absent`). Record field labels remain in their
+nominal record namespace. Imports are host-rooted logical names (`a.b` resolves
+`a/b.prm`) under the package root: `--root R` when given (`check`, `run`, `compile`,
+`lock`, `fmt`, `trace --source`), otherwise the directory of the entry file, so a
+single-directory program needs no `--root`. The entry file must lie under the root
+(E_IMPORT "Entry source escapes package root"). An import that resolves to no file
+under the root is E_IMPORT "Missing or escaping module", reported at line 0 without
+the module's name: check each `import` against `<root>/a/b.prm`, and check `--root`
+itself, since passing the entry's parent directory as the root moves every lookup
+(`--root app/..` with `app/ledger.prm` importing `money` looks for `money.prm` beside
+`app/`, not inside it). A file found under the right path but declaring another name
+is E_IMPORT "Expected module a.b, found c". Qualified source names use
+`a.b::function` / `a.b::Type`. All declarations are exported. Cycles, escapes,
 symlink escapes and mismatched module declarations reject. A closure hash commits
 to exact bytes and logical module names, independently of directory location.
 
 `primordial lock FILE [--root R]` writes `primordial.lock`: canonical JSON naming each
 module's relative path, byte count, SHA-256 and imports, plus the closure hash and a
-hash of the lock itself. `check`, `run` and `compile` accept `--lock PATH` and verify
-every locked module on disk before loading, before any store is opened and before any
-native build: a changed module is E_LOCK_MISMATCH, a missing one E_LOCK_MISSING, a path
-or symlink leaving the root E_LOCK_ESCAPE, two entries on one file E_LOCK_COLLISION,
-and a lock whose own hash or paths are inconsistent E_LOCK_INVALID. The lock holds no
-absolute paths, so two copies of a package produce identical locks.
+hash of the lock itself (`--output PATH` places it elsewhere; a differing lock at the
+path is E_LOCK_EXISTS unless `--update`). `check`, `run` and `compile` accept
+`--lock PATH` and verify every locked module on disk before loading, before any store
+is opened and before any native build: a changed module is E_LOCK_MISMATCH, a missing
+one E_LOCK_MISSING, a path or symlink leaving the root E_LOCK_ESCAPE, two entries on one
+file E_LOCK_COLLISION, and a lock whose own hash or paths are inconsistent
+E_LOCK_INVALID. For `run` with `--store S --run-id R` the lock is required whenever R
+does not yet exist in S: without `--lock` the run is E_LOCK_REQUIRED ("A new durable
+run identity requires --lock with a verified lockfile; run R does not exist in this
+store and nothing was created"), judged after grants and inputs and before the store is
+opened or created. Resuming or replaying an existing R, `check`, `run` without a store
+and `compile` keep the lock optional. v0.1 workflows take no lock (`--lock` is
+E_ARGUMENT). A compiled native binary applies the same rule with the same codes and
+messages: its `--lock PATH` verifies the lockfile's integrity (E_LOCK_MISSING,
+E_LOCK_INVALID, E_LOCK_SCHEMA as above) and requires the lock's `closure_hash` and entry
+to be the closure the binary embeds (E_LOCK_MISMATCH "Closure hash differs from lock"
+otherwise); it carries no module sources, so the per-module bytes are those `lock`
+hashed when it wrote the file and, with `compile --lock`, those verified at build time.
+The lock holds no absolute paths, so two copies of a package produce identical locks.
 
 Durable stores carry SQLite `user_version` 1 (v0.1 workflows) or 2 (general programs);
 engines refuse the other and never migrate on open. `primordial store-info --store S`
@@ -68,12 +139,14 @@ Expressions: literals (`true`, `false`, integers, strings, `unit`), immutable na
 exact named records `Entry { title: "x", hits: 1 }`, union constructor `Found<I64>(3)`,
 function calls with explicit generic arguments, lists, projection, list indexing,
 unary `-` / `!`, arithmetic/comparison/boolean operators, `if ... { return ...; }
-else { return ...; }`, and exhaustive `match` expressions. A block contains zero or
+else { return ...; }` (an expression whose two block branches have one common type;
+there is no `if` statement), and exhaustive `match` expressions. A block contains zero or
 more `let name[: Type] = expression;` and exactly one final `return expression;`.
 No assignment, runtime reflection, macros, implicit casts or implicit unwrap.
 
-Union pattern: `Found(value) => expression`. List patterns: `[] => expression` and
-`[head, ..tail] => expression`. Bool patterns: `true` / `false`. Pattern form is checked against the scrutinee: list
+Union pattern: `Found(value) => expression` (or `=> { let …; return …; }`), with one
+binding per declared field: `Product(name, price) => price`, `Read() => "read"`. List
+patterns: `[] => expression` and `[head, ..tail] => expression`. Bool patterns: `true` / `false`. Pattern form is checked against the scrutinee: list
 syntax only matches List, Bool literals only match Bool, and constructor patterns
 only match nominal unions. User union constructors named nil/cons are allowed, but
 are distinct from the internal list case names. Every constructor
@@ -234,12 +307,23 @@ State composition applies each table independently (symmetric rows/columns):
 
 Host JSON scalars/lists map exactly to types; booleans never count as I64. Records
 encode as `{"$type":"module::Record<T>","fields":{...}}`; unions as
-`{"$type":"module::Union<T>","tag":"Variant","values":[...]}`. Builtin names have
+`{"$type":"module::Union<T>","tag":"Variant","values":[...]}` with one `values`
+member per constructor field in declaration order
+(`{"$type":"example::Item","tag":"Product","values":["milk",199]}`; `"values":[]` for
+a field-less constructor; a wrong count is E_INPUT_TYPE). Builtin names have
 no module prefix. Extra fields, wrong tags/arity/types and invalid Unicode reject.
 Opaque handles cannot enter through program input JSON, even nested in containers.
 Only registered host operations create them; the host checks integrity on use.
 
 Lists are bounded to1000000 items and text values to16MiB UTF-8; nesting depth128.
+A host input file (`--input-file`, reference CLI and compiled binary alike) is bounded
+to 16 MiB (16 × 1048576 bytes): a file of exactly that size is read and one byte more
+is E_LIMIT ("Host input file exceeds 16 MiB") before any store is opened; source, IR,
+literal, provider and host configuration file limits are separate and unchanged.
+Host input JSON (`--inputs` and `--input-file`) is parsed identically by both engines:
+more than 2048 open containers (the outer object counts), a non-finite number (`NaN`,
+`Infinity`, `1e999`) or a lone surrogate escape is E_INPUT ("Inputs must be valid JSON")
+before the typed check, and a duplicate key keeps its last value.
 Concatenation/join/split reject oversized allocation before building an unbounded
 output (temporary Unicode encoding can still allocate at most4bytes/scalar). These
 are reference limits, not performance or memory-isolation guarantees. Language fuel
@@ -257,15 +341,19 @@ inventory, not a measured claim of equality with Go.
 | Failure | Repair |
 |---|---|
 | E_TYPE expected I64, received Text | Supply an integer or explicitly parse text and match its Outcome |
+| E_PARSE "Expected 'return', found 'if'" | `if` is an expression: write `return if c { return a; } else { return b; };` (or bind it with `let`); a block holds only `let` lines and one final `return` |
+| E_ARITY "Pattern payload arity mismatch" | Bind one name per declared constructor field (`Product(name, price)` for `Product(Text, I64)`) |
 | E_EXHAUSTIVE missing Err | Add an Err arm and choose explicit failure behavior |
 | E_FIELDS | Supply exactly the nominal record's fields with their declared types |
 | E_TYPE_ARITY | Supply the declared explicit generic type arguments |
 | E_EFFECT_MISSING | Move the call into an appropriately declared task; host grants remain independent |
-| E_IMPORT | Use the logical module path under the host root; fix the module declaration |
+| E_IMPORT "Missing or escaping module" | The diagnostic names no module (line 0): compare each `import a.b;` with the files under the root (`<root>/a/b.prm`; the root is `--root` or the entry's directory) and fix the import or the `--root` you passed; "Expected module X, found Y" names the file whose `module` declaration must change |
+| E_LOCK_REQUIRED | The run ID is new in this store and no lockfile was given: `primordial lock FILE` (once per program version) and pass `--lock primordial.lock`; nothing was created |
 | E_LOCK_MISMATCH / E_LOCK_MISSING / E_LOCK_ESCAPE | A locked module changed, vanished or escaped the root; review the change, then `primordial lock FILE --update` only if it is intended |
+| E_LOCK_EXISTS | `lock` found a differing lockfile at the output path: use `--output` for a second program in the same directory, or `--update` to replace it |
 | E_STORE_SCHEMA / E_STORE_SEMANTICS on `migrate` | The store's version or declared semantics is not one this implementation knows; nothing was changed. Inspect with `primordial store-info` |
 | E_INPUT_OPAQUE | Obtain the artifact/child through a granted host operation, not fabricated JSON |
-| E_HOST_REQUIRED | The task calls a host operation but the run has no host: pass `--store` and `--run-id` with grants, or keep the entry pure |
+| E_HOST_REQUIRED | The task calls a host operation but the run has no host: pass `--store`, `--run-id`, grants and (for a new run ID) `--lock`, or keep the entry pure |
 | E_PERMISSION "Host has not granted: ..." / "Host did not grant X on R" | Grant the named effect (`--allow`) or the named resource in the capabilities file; declared effects are requirements, not grants |
 | E_RUN_MISMATCH | The same run ID was invoked with different source, inputs, entry or adapter; use a new run ID for a new request |
 
@@ -275,6 +363,21 @@ E_INPUT_TYPE; restore I64 input and the same source runs again. Durable runs, gr
 and the native build (`primordial compile`, the compiled binary's options and exit
 statuses) are described in the README sections "Durable general programs" and
 "Compile a general program to a native executable". `primordial fmt FILE` prints the
-canonical formatting of a module (`--check` reports E_FORMAT when the file differs,
-`--write` rewrites it) and `primordial lsp` serves the editor protocol over framed
-stdin/stdout; see [design/editor.md](design/editor.md).
+formatter's canonical layout of a module (`--check` reports E_FORMAT "Source requires
+canonical formatting" when the file differs, `--write` rewrites it); the output is
+idempotent and the formatted program checks and runs as before, with a new closure
+hash since the bytes changed. The canonical layout is the one this document, the README
+and the shipped sources use: two-space indentation; every block multi-line, `{` ending
+the opening line and `}` starting its own (`} else {`); one match arm per line; record
+and union declarations and record literals on one line with spaces inside the braces;
+tight generic brackets (`List<I64>`, `Selected<I64>(...)`), calls, indexing and unary
+`-`/`!`; spaced binary operators, `->`, `=>` and `=`; one blank line between top-level
+declarations and none elsewhere; comments kept where they stood, on their own lines.
+Bracket roles come from the parser (`a < b` is a comparison, `f<T>(x)` a generic call).
+`fmt --check` passes on the syntax inventory above, on `examples/general/collections.prm`,
+on every `apps/*.prm` (`--root apps`) and on `examples/remembrance.prm`;
+`tests/test_editor.py` keeps it so. One spelling the formatter keeps as written: a
+generic close glued to `=` lexes as the single token `>=` and stays `List<I64>= []`;
+write `List<I64> = []`. `primordial lsp` serves the editor protocol over framed stdin/stdout; see
+[design/editor.md](design/editor.md) in a repository checkout (the `design/` notes are
+not in the package).

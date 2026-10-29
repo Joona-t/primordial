@@ -343,3 +343,237 @@ Transcribed from ten lane receipts and thirteen validator reports under `languag
   `contracts.py`, `lsp.py`) still loop-sensitive on 3.11/3.12 (`reports/fgates_repair_1.md`).
 **Environment:** Lean 4.35.0 vanished from `/private/tmp` after the ~02:14 reboot; re-provisioned,
 archive hash matched `c0c6f34f…77c2`; still not durable.
+
+## 2026-10-29: ITER — Night session round 2: owner decisions implemented, validated and repaired (Claude)
+
+Work done 2026-10-27 (03:00–13:00), integrated 2026-10-29. Transcribed from six lane receipts, nineteen
+repair receipts (one reconstructed by the integrator) and twenty-one validator reports under
+`language/reports/` and `language/validation/`; claims are the authors' own. Status words: **closed** =
+repaired and confirmed by a later independent revalidation; **unvalidated** = repaired in round 3, no
+revalidation ran (the round-3 revalidators died on the account's model limit); **open** = recorded, not
+fixed. Final validated state of every lane is its `*_revalidation_r2` report. Uncommitted at the time of
+writing.
+
+**Owner decisions implemented (all eleven, `ops/decisions/owner-decisions-2026-10-27.md`):**
+16 MiB host input bound in `cli.rs` and `capabilities.py` (`reports/boundary_r1.md`, reference half
+`boundary_r1_repair_1.md`); `E_STORE_SEMANTICS` in legacy, general and native engines
+(`durable_policy_r1.md`); `E_LOCK_REQUIRED` for new durable identities on the reference
+(`durable_policy_r1.md`) and the binary (`simplicity_repair_1.md`, new `lock.rs`); `CONTRIBUTING.md` with
+Apache-2.0 §5 inbound = outbound and DCO 1.1 (`licensing_closeout_r1.md`); copyright line confirmed
+unchanged; SPDX headers on 103 sources with `tools/spdx_headers.py` and a guard test
+(`spdx_headers_r1.md`); notice bundle beside each binary by default (`compile_hardening_r1.md`) with
+`--no-notices` wired (`licensing_closeout_r1_repair_1.md`); 1.25x kept, VAL-C-BENCH FAIL reported;
+VAL-E-LIVE/VAL-X-EVAL excluded; branch only; three repair rounds per lane honoured (round 3 cut short by
+the limit, not by policy).
+
+**Closed (repaired and independently confirmed):**
+- boundary D1 (high): reference `--input-file` still bounded at 1 MiB (owner's "both engines" landed in
+  one; `__main__.py` was another lane's file, left as a patch). Root cause: lane file ownership during
+  parallel work. Fixed `boundary_r1_repair_1.md` (the dead first attempt had applied the patch; verified
+  equal). Closed per `validation/boundary_revalidation_r1`.
+- boundary D3/D4 (low): non-UTF-8 input file `E_INPUT` (native) vs `E_ENCODING` (reference); config bound
+  message typo `"exceeds1MiB"`. Fixed `boundary_r1_repair_1.md`; closed per `boundary_revalidation_r1`.
+- boundary (revalidation 1, medium): `tests/test_input_boundary.py` red 1/6 because the native binary
+  started requiring `--lock` (08:24) and the test passed it to the reference only. Fixed
+  `boundary_r1_repair_2.md`; 6/6 per `boundary_revalidation_r2`.
+- benchmarks: native created the store before `E_BUDGET` for `--fuel 0`/`--depth-limit` (pre-existing,
+  found by `boundary_r1_repair_1.md`); closed by `durable_policy_r1_repair_1.md` (`cli.rs::budgets` before
+  `DurableHost::open`), confirmed `durable_policy_revalidation_r1` (O1).
+- compile D6 (medium, from round 1): `RUSTFLAGS` and relatives defeated `--remap-path-prefix` while the
+  receipt reported `path_remap`. Root cause: remap flags handed to Cargo through the lowest channel. Fixed
+  `compile_hardening_r1.md` (cleared + recorded, `CARGO_ENCODED_RUSTFLAGS`); closed per
+  `compile_hardening_scrutiny_r1`.
+- native F2 (low, from round 1): 15 Rust-emitted codes unregistered. Fixed `compile_hardening_r1.md`;
+  registry test now scans `native_src/src/*.rs`; VAL-F-DIAGNOSTICS PASS in all three validations.
+- compile (found by the lane): `compile` at IR depth 512 died with an uncaught RecursionError while
+  `check` accepted it; type annotations fell to the parser's RecursionError backstop at host-dependent
+  depth. Fixed with `MAX_NESTING=256` / `MAX_TYPE_NESTING=128` (`compile_hardening_r1.md`); confirmed
+  `compile_hardening_scrutiny_r1` and both revalidations.
+- compile D7 (medium-low): `CARGO_PROFILE_*` and config-file `[profile.release]` changed the binary with
+  nothing recorded. Fixed `compile_hardening_r1_repair_1.md` (cleared + recorded, Cargo cwd = staged
+  manifest, `RELEASE_PROFILE` pinned via `--config`); binary baseline moved once (`ff927d7d…` →
+  `e7a67edc…`, Cargo hashes explicit profile values). Closed per `compile_hardening_revalidation_r1`.
+- compile D8 (low): `compile` ran `rmtree` on a `<output>.notices/` it had not created. Fixed
+  `compile_hardening_r1_repair_1.md` (exclusive `mkdir` claims; staging child); TOCTOU reprobe refused per
+  `compile_hardening_revalidation_r2`.
+- compile D9 / licensing D2 / simplicity F4 (medium): `--no-notices` defined but not wired in `__main__.py`
+  (another lane's file). Fixed `licensing_closeout_r1_repair_1.md`; verified by `compile_hardening_r1_repair_1.md`
+  and all later validators.
+- compile D10 (medium): `CARGO_BUILD_TARGET` / config `[build] target` moved Cargo's output to
+  `<target>/<triple>/`, so the backend copied the previous program's `target/release` binary and reported it
+  as compiled with the new closure hash; fresh cache → raw `[Errno 2]`. Fixed `compile_hardening_r1_repair_2.md`
+  (artifact path from Cargo's JSON report, variable cleared); hash-neutral. Closed per
+  `compile_hardening_revalidation_r2`.
+- durable D5 (low, from round 1) → reopened as N1 (medium): `is_sidecar` compared bytes while APFS compares
+  case-folded, NFD-normalized names, so `S.SQLITE-journal` migrated the store and SQLite deleted the
+  "backup" inside the transaction. Fixed `durable_policy_r1_repair_1.md` (folded comparison, backup
+  re-verified before COMMIT); 24 spellings refused per `durable_policy_revalidation_r1`.
+- durable N2 (low): `store-info` traceback on a BLOB `store_meta` row. Fixed (`blob_hex`); closed r1.
+- durable N3 (medium): rejected typed `--inputs` created the store and minted an identity carrying the
+  rejected inputs on both engines; the corrected invocation was then `E_RUN_MISMATCH`. Root cause: the
+  evaluator was the only place that knew whether inputs fit the entry. Fixed `durable_policy_r1_repair_1.md`
+  (`validate_inputs` / `admit_inputs` before the store opens); 108/108 no-file per r1 and r2.
+- durable O1 native (low): `--fuel 0` / `--depth-limit 0,257,-1` created the store on the binary. Fixed
+  `durable_policy_r1_repair_1.md`; closed r1.
+- durable N4 (low): native read `--max-calls` after the lock policy. Fixed `durable_policy_r1_repair_2.md`
+  (one line moved); closed r2.
+- durable N5 (low): non-UTF-8 TEXT in `store_meta` was `E_HOST_IO` (sqlite3 text factory) on the reference
+  and a caught rusqlite panic on native. Fixed `durable_policy_r1_repair_2.md` (`tolerant_text`;
+  `ValueRef` read; `repr(bytes)` rendering shared), plus adjacent `require_migratable` TypeError; closed
+  r2 (16 byte strings × 5 surfaces × 3 engines).
+- licensing (round-1 low): `copy_supplied` did not confine `SOURCE.json` paths. Fixed
+  `licensing_closeout_r1.md` (`confined_path`, `E_PACKAGE_INPUT`); 43 cases clean per scrutiny.
+- licensing D1 (medium): `test_distribution` durable test `E_LOCK_REQUIRED`. Fixed
+  `licensing_closeout_r1_repair_1.md` (asserts the refusal, then locks); closed r1.
+- licensing D3 (low): malformed `SOURCE.json` (NUL, non-string path, bad shapes) tracebacked. Fixed
+  `licensing_closeout_r1_repair_1.md` (`validate_resource_record`); closed r1.
+- licensing D5 (low): CONTRIBUTING/LICENSE-PROPOSAL silent on SPDX. Fixed repair 1; closed r1.
+- licensing A (low): rust-std `limits` non-list → TypeError. Root cause: round 1 validated the fields the
+  copier reads, not the fields the writer reads. Fixed `licensing_closeout_r1_repair_2.md`; closed r2.
+- docs `docs_r2` (two high, two medium, four low): `E_LOCK_REQUIRED` undocumented and every public durable
+  walkthrough failing on its first command; binary and reference disagreeing on the lock rule; README
+  `--no-notices` left-undone note; `fmt` canonical form contradicting SPEC; `design/` links not in the
+  wheel; default module root undocumented; `--help` describing 9 of 18; nameless `E_IMPORT`; plus a ninth
+  found by the repair (SPEC inventory `Missing` shadowed a builtin constructor). Fixed `docs_repair_2.md`
+  (docs), `simplicity_repair_1.md` (binary lock rule, formatter, help texts); confirmed closed in
+  `docs_revalidation_r1`.
+- docs `docs_revalidation_r1` (seven low): stale `--help` "only nine", `fmt` "every shipped .prm",
+  `proofs/` "shipped", `if` and multi-field constructors absent from SPEC-v1, contract paragraph gaps,
+  apps/README "separate roadmap gate". Fixed `docs_repair_3.md`; VAL-F-DOCS PASS per `docs_revalidation_r2`.
+- simplicity F1–F8: F1/F2 closed by `docs_repair_2.md`; F3 (engines diverge on minting without `--lock`)
+  closed by `simplicity_repair_1.md` (`lock.rs`); F5/F6 (undocumented binary options, `reconcile`,
+  `contract`, 40 arguments without help) and F7 (every shipped `.prm` failed `fmt --check`; formatter
+  rewritten to the documented layout, sources rewritten layout-only) and F8 (trailing commas at 6 of 11
+  sites, leading zeros, undocumented block-bodied arms) closed by `simplicity_repair_1.md`; PASS per
+  `simplicity_revalidation_r1`.
+- simplicity N1–N4 (low): formatter `- (x + 1)` / `[ [1], [2]]` (one emission line ignored
+  `tight_left`); `lockfile.read_lock` OverflowError/MemoryError on a huge `bytes` (now bounded 0..=1 MiB,
+  `E_LOCK_INVALID`; out-of-range sizes that were `E_LOCK_MISMATCH` are now `E_LOCK_INVALID`, disclosed);
+  `runtime_hash` counted `native_src/target/**/*.rs` that staging dropped, so a stray `cargo check`
+  broke every `compile` with `E_NATIVE_RESOURCES`. Fixed `simplicity_repair_2.md`; PASS per
+  `simplicity_revalidation_r2`.
+- tooling D3 (medium, from round 1): Lean `unusedVariables` under `warningAsError` refused true
+  obligations. Fixed `tooling_hardening_r1.md` (lint option inside the hashed generated source; `sorry` and
+  every other warning still fatal). Consequence by design: all existing proof-bearing approvals
+  invalidated; inventory obligation `proof_sha256` `42964955…` → `98c6c71c…`. VAL-D-CONTRACTS PASS three
+  times.
+- tooling trace lows (round 1): non-dict identity rows, `reconciled` status, vendor key names. Fixed
+  `tooling_hardening_r1.md`; confirmed scrutiny.
+- tooling symlink loops in `contracts.py`, `providers.py`, `interop.py`, `lsp.py` (3.11/3.12). Fixed
+  `tooling_hardening_r1.md` via `general.checker.resolve_path` with a static test; confirmed scrutiny.
+- tooling T1/T2/L1 (low): SQL NULL in address columns tracebacked; `passphrase`/`jwt`/`assertion`/`otp`
+  and URL-shaped keys visible; loops at `inspect_general`, `inspect_store`, capabilities root. Fixed
+  `tooling_hardening_r1_repair_1.md` (loop root accepted like an absent root, as native does); closed r1.
+- tooling B1 (low): BLOB in NOT NULL text columns tracebacked (round 1's "refused by SQLite itself" was
+  false for BLOB). Fixed `tooling_hardening_r1_repair_2.md` (`require_text` over every read column); closed r2.
+- benchmark harness lows (round 1): duplicate `--timing` accepted; `parse_timing` accepted NaN/negative;
+  baseline `E_CAPABILITY` unregistered. Fixed `boundary_r1.md`; confirmed `boundary_scrutiny_r1`.
+
+**Repaired in round 3, unvalidated (no revalidation ran):**
+- boundary (low): reference host JSON lenient where native is strict (NaN/Infinity/lone surrogates
+  `E_INPUT_TYPE` vs `E_INPUT`; nesting bound at the interpreter's recursion limit, differing between 3.11
+  and 3.15). Repaired `boundary_r1_repair_3.md` (`capabilities.parse_inputs`, 2048 containers, decoder
+  under `host_stack`); 21/21 shapes agree per the receipt.
+- boundary (low): `report.py` lockfile sentence named the reference only. Repaired `boundary_r1_repair_3.md`.
+- boundary (medium, third occurrence): published benchmark identities stale after a `native_src` edit.
+  Republished 11:25–11:34 (`boundary_r1_repair_3.md`, 13.40x, 23/23 identity checks, no later `native_src`
+  edit per the receipt). Any further `native_src` edit before commit re-opens this.
+- compile D11 (medium-low): `CARGO_INCREMENTAL` / `CARGO_BUILD_INCREMENTAL` / `[build] incremental`
+  changed the binary while the result reported `incremental: false` and `cleared []`. Repaired
+  `compile_hardening_r1_repair_3.md` (cleared + recorded, `--config build.incremental=false`, hash-neutral).
+  VAL-F-REPRO stays FAIL until revalidated.
+- compile D12 (low): inferred type nesting unbounded by the frontend (`check`/`run` accept, `compile`
+  `E_IR_LIMIT`). Repaired `compile_hardening_r1_repair_3.md` (`Checker.expr` applies the 128 bound).
+- durable W1 (low): hand-made WAL store resumed on the reference, `E_HOST_IO` lockless on native (Apple
+  SQLite 3.54.0 refuses a plain read-only open without `-shm`); `runtime-inspect` left `-wal`/`-shm`.
+  Repaired `durable_policy_r1_repair_3.md` (`trace.no_live_wal_index`, `immutable=1`, one predicate three
+  callers).
+- durable M1 (low): valid-text declaration rendering differed between engines; Python's `repr` differs
+  between 3.11 and 3.15 (Unicode 14 vs 17) and is not the oracle. Repaired `durable_policy_r1_repair_3.md`
+  (`declaration_repr` / `text_repr`, one written rule, 15/15 identical). Subsumes repair 2's quote nit.
+- durable (low): `--timeout` rejection text differed. Repaired `durable_policy_r1_repair_3.md`.
+- licensing B (low): deeply nested `SOURCE.json` → RecursionError traceback at the CLI on 3.11. Repaired
+  `licensing_closeout_r1_repair_3.md` (`supplied_resource` catches it → `E_PACKAGE_INPUT`).
+- tooling B2 (low): legacy `steps.step` text/BLOB/REAL and `effects.state` BLOB past its CHECK tracebacked
+  in `trace`. Repaired per agent evidence (`require_step`, state check; `repro-after-*` logs
+  `TRACEBACKS 0 of 30`); receipt `tooling_hardening_r1_repair_3.md` written by the integrator from the
+  evidence directory, nothing rerun.
+
+**Open (recorded, not fixed):**
+- **Closed at integration (2026-10-29):** `test_general_core.test_depth_bound_reached_before_host_stack`
+  (nested=True) errored on 3.11 and 3.15: `native_repair_1`'s 400-deep parenthesis fixture vs
+  `compile_hardening_r1`'s `MAX_NESTING=256`. In lane logs since 05:19 per `compile_hardening_r1_repair_3.md`; five receipts and one validator report name it; none
+  owned both files. Root cause: two lanes' intents on one fixture. Fix: the fixture nests 100 (each `1+(` costs two
+  parser levels, about 200 of the 256), still far deeper than any shipped program; the bound stays 256
+  (`reports/integration_round2_2026-10-29.md`). Green on both interpreters.
+- VAL-C-BENCH FAIL by owner decision: compute geomean 13.4–13.6x (full process), 170–174x kernel, ~3x
+  durable against the unratified 1.25x; every run under load (1.5–18 recorded); no profiling or
+  optimization attempted. Durable intent identity still embeds full run inputs (round 1).
+- `benchmarks/workloads/*.prm` not in canonical `fmt` layout (goldens and run identities depend on their
+  closure hashes; `simplicity_repair_1.md`).
+- Reproducibility stated limits (`design/compile-hardening.md`, `design/reproducibility.md`): per-package
+  and build-override profile tables in config files Cargo reads; config-file `[build] target` changes the
+  hash silently (pinning `--target <host>` measured not hash-neutral, declined, owner option);
+  `RUSTC`, `RUSTC_WRAPPER`, `CARGO_BUILD_RUSTC*`, `CARGO_HOME` not cleared; extracted registry source a
+  trusted input; `general_ir.encode` still host-bound for foreign IR deeper than the host limit.
+- Cross-engine envelope differences, `product_defect: false`, awaiting an owner decision:
+  `diagnostic.source` (reference `.prm` path vs native null); `E_HOST_IO` OS strings; wrong-lock code
+  `E_LOCK_MISMATCH` (native) vs `E_LOCK_ENTRY` (reference); `--inputs` with `--input-file` argparse exit 2
+  vs native `E_ARGUMENT` JSON; argparse rc 2 for non-integer `--fuel` or leading-dash run id; NaN inputs;
+  run-id vs budget rejection order; 2**64 budgets accepted.
+- durable: `-wal`-named backup with the name check bypassed is adopted by SQLite and deleted at close
+  (unreachable through the CLI); Apple SQLite keeps `-wal`/`-shm` after the engines' read-write
+  connections; a legacy store forged on both axes gains general tables (observation); native `lock.rs`
+  accepts any `i64` for module `bytes` (simplicity P2; README and `design/lockfile.md` say "same checks",
+  now inexact); `tests/test_native_execution.py` carries two unused imports.
+- licensing: refused or interrupted `notices`/`compile` run leaves a partial, unmarked bundle directory
+  that blocks a rerun (owner policy since scrutiny defect 4); hard link or directory at a record's
+  destination written through at function level; 3.11 vs 3.15 ENAMETOOLONG/loop behaviour (`incomplete`
+  exit 0 on 3.15); unread `SOURCE.json` keys unchecked (inert); unsigned records rewritable (known).
+- docs: eight low gaps listed in `validation/docs_revalidation_r2` (see `language/VALIDATION.md`); product
+  items the docs now compensate for: nameless `E_IMPORT` (`general/checker.py`), `E_CONTRACT_SCHEMA`
+  message shared by malformed spec and wrong `--inputs` keys, init-authority raw `[Errno 17]`, wheel ships
+  no `design/` notes; `design/verification.md` silent on the lint exclusion; `reports/proofs_r2.md` and its
+  `.lean` record the pre-change `proof_sha256` (`42964955…`), existing approvals need re-approval.
+- simplicity: P1 formatter trailing whitespace when a comment follows a comma inside a bracket (and it is
+  the canonical fixed point); glued `List<I64>= []` lexes as `>=` and is kept (disclosed in SPEC-v1);
+  test-only hooks on public surfaces (`--fault-config`, `migrate --fault`, `notices --native-root`); four
+  read-only views of one store; `--json` with three meanings; dead surface `E_NATIVE_UNAVAILABLE`,
+  `Capabilities.admit_url`; registry category for `E_IR_*` ("runtime-or-host", "format" would fit).
+- tooling: redaction heuristic leaves `nonce`, `WWW-Authenticate`, `connection_string`, two-word
+  `passphrase` spellings, a zero-width-space key and the `[{name, value}]` header-list form visible (O3,
+  O5); `trace` does not consult `store_meta.semantics` (O6, owner decision); the host-chosen `--lean`
+  binary is trusted (O7, by design); SIGKILL during `approve` leaves a temp dir and an orphan `lean` (O2);
+  LSP loop-root behaviour differs by interpreter (pinned by tests, unifying would change 3.13+);
+  `runtime_cli.py:49` bare `resolve()` (reached only after a successful read).
+- boundary: `read_text` host operation stays 1 MiB in both engines (undecided); the 2048-container bound is
+  verified on 3.11.17 and 3.15.1 only; 16 MiB of brackets costs the reference ~1 s (accepted).
+- **Closed at integration (2026-10-29):** `test_native_transport_integration` (both tests) failed `E_LOCK_REQUIRED`
+  in the integrator's first full run, as `boundary_r1_repair_1.md` had named: the tests minted new durable
+  identities without a lock. Fix: a `lock()` helper writes `primordial.lock` through the real CLI and both runs
+  pass `--lock`; no assertion weakened (`reports/integration_round2_2026-10-29.md`). Green on both interpreters.
+- Stray untracked `language/primordial/__main__.py.orig` (05:39, a patch tool's residue) flagged by five
+  receipts; removed by the integrator on 2026-10-29, not committed.
+
+**Infrastructure and process:**
+- The first workflow attempt died at 06:30 when every repair agent hit the account's session limit; the
+  integrator patched the orchestration script to tolerate a missing agent result and resumed from cache.
+  Round 3 died the same way (seven agents). Root cause: account limit, not the work; prevention: the
+  script change, and receipts written before revalidation so evidence survives a dead agent (the tooling
+  repair-3 agent left evidence but no receipt; the integrator reconstructed it and says so).
+- Parallel lanes on one tree: five receipts report another lane's edit landing mid-run (`E_LOCK_REQUIRED`
+  breaking tests in four lanes; `cargo(cwd)` signature breaking the durable harness, fixed by
+  `simplicity_repair_1.md`; benchmark identities stale three times). Prevention adopted by the lanes:
+  prove a failure is not yours by stripping your change (`spdx_headers_r1.md`); take the benchmark report
+  last, after every edit (`boundary_r1_repair_3.md`); check the working tree before re-fixing a
+  neighbour's finding.
+- A repair agent's `sed -i` over logs still being written truncated two stdout copies
+  (`boundary_r1_repair_3.md`, kept and named; the harness's own log is complete).
+- Lane first-run test expectations wrong and corrected with logs kept: `compile_hardening_r1` (two),
+  `compile_hardening_r1_repair_3` (two), `tooling_hardening_r1` (two), `durable_policy_r1_repair_2` (one,
+  the product correctly refused to overwrite a differing backup), `durable_policy_r1_repair_3` (one),
+  `simplicity_repair_2` (one), `tooling_hardening_revalidation_r1` (one validator expectation).
+- **Environment:** the machine rebooted on 2026-10-28 and wiped `/private/tmp` (Lean, the shared Cargo
+  target, every lane's scratch). Lean 4.35.0 re-provisioned 2026-10-29 from the pinned URL, archive
+  hash `c0c6f34f…77c2` equal to `ops/lean-toolchain-receipt-second-machine.json`. Second loss of the same
+  toolchain; a durable location is an owner decision.

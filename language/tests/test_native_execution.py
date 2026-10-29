@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Actual compiled executable goldens, Python-free runs and reference comparison."""
 import itertools
 from contextlib import closing
@@ -128,11 +129,19 @@ class NativeExecutionTests(unittest.TestCase):
                 self.assertEqual(json.loads(process.stdout)['diagnostic']['code'],'E_INPUT');self.assertFalse(native.exists())
                 with self.assertRaises(Diagnostic) as got:execute_general(self.program,json.loads(raw),reference,'invalid',Capabilities({}),entry='nested')
                 self.assertEqual(got.exception.code,'E_INPUT_TYPE')
-                with closing(sqlite3.connect(reference)) as db:
-                    for table in ['g_events','g_intents','g_outbox','artifacts']:
-                        self.assertEqual(db.execute('SELECT count(*) FROM '+table).fetchone()[0],0)
+                # Typed inputs are admitted before the store is opened (durable_policy_scrutiny_r1 N3): the
+                # reference, like the native binary above, leaves no store file and mints no identity.
+                self.assertFalse(reference.exists(),'a rejected input must not create the store')
     def test_input_validation(self):
         for inputs in ({'x':True},{'x':'1'},{'x':2**63},{'x':1,'extra':2},{}):self.compare('nested',inputs)
         self.assertEqual(self.compare('opaque',{'x':[{'$opaque':'Artifact<Text>','id':'fake'}]})['diagnostic']['code'],'E_INPUT_OPAQUE')
+    def test_notice_bundle_written_beside_the_suite_binary(self):
+        # compile_program writes the third-party notice bundle next to every binary by default (owner decision 2026-10-27).
+        bundle=self.binary.with_name(self.binary.name+'.notices')
+        self.assertTrue((bundle/'THIRD-PARTY-NOTICES.md').is_file(),bundle)
+        record=json.loads((bundle/'third-party-notices.json').read_text())
+        self.assertEqual('.',record['output']);self.assertIn(record['status'],{'complete','incomplete'})
+        self.assertTrue(record['packages'],'the bundle inventories the resolved crate graph')
+        generated=(self.root/'generated.rs').read_text();self.assertIn('fn f_',generated,'emit_rust still lands beside the binary and the bundle')
 
 if __name__=='__main__':unittest.main()

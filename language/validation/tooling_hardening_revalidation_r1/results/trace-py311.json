@@ -1,0 +1,756 @@
+{
+ "interpreter": "Python 3.11.17",
+ "checks": [
+  {
+   "name": "S lock written",
+   "ok": true,
+   "detail": "None"
+  },
+  {
+   "name": "S add-1 complete",
+   "ok": true,
+   "detail": "('complete', None)"
+  },
+  {
+   "name": "S reserve-1 paused",
+   "ok": true,
+   "detail": "('paused', None)"
+  },
+  {
+   "name": "S perm-1 stopped on E_PERMISSION (identity row, NULL result)",
+   "ok": true,
+   "detail": "E_PERMISSION"
+  },
+  {
+   "name": "S mistyped-1 refused before the store opens (E_INPUT_TYPE)",
+   "ok": true,
+   "detail": "E_INPUT_TYPE"
+  },
+  {
+   "name": "S library store: lost -> E_EFFECT_UNCERTAIN, vend -> complete",
+   "ok": true,
+   "detail": "('E_EFFECT_UNCERTAIN\\ncomplete\\n', '')"
+  },
+  {
+   "name": "S baseline add-1 -> complete",
+   "ok": true,
+   "detail": "('complete', None)"
+  },
+  {
+   "name": "S baseline reserve-1 -> paused",
+   "ok": true,
+   "detail": "('paused', None)"
+  },
+  {
+   "name": "S baseline perm-1 -> error",
+   "ok": true,
+   "detail": "('error', None)"
+  },
+  {
+   "name": "S baseline lost -> uncertain",
+   "ok": true,
+   "detail": "('uncertain', None)"
+  },
+  {
+   "name": "S baseline vend -> complete",
+   "ok": true,
+   "detail": "('complete', None)"
+  },
+  {
+   "name": "S mistyped-1 has no row -> E_RUN_MISSING",
+   "ok": true,
+   "detail": "E_RUN_MISSING"
+  },
+  {
+   "name": "A1 g_runs.identity='\"s\"' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_intents.identity='\"s\"' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_runs.identity='[]' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_intents.identity='[]' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_runs.identity='7' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_intents.identity='7' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_runs.identity='null' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_intents.identity='null' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_runs.identity='true' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_intents.identity='true' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_runs.identity='3.5' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_intents.identity='3.5' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_runs.identity='\"{}\"' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_intents.identity='\"{}\"' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_runs.identity='[{\"inputs\":{}}]' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed run identity: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_intents.identity='[{\"inputs\":{}}]' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0: expected a JSON object', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0: expected a JSON object')"
+  },
+  {
+   "name": "A1 g_runs.identity='' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity', 'text:', 'E_JOURNAL at 0:0: Malformed run identity')"
+  },
+  {
+   "name": "A1 g_intents.identity='' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0')"
+  },
+  {
+   "name": "A1 g_runs.identity='{not json' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run identity', 'text:', 'E_JOURNAL at 0:0: Malformed run identity')"
+  },
+  {
+   "name": "A1 g_intents.identity='{not json' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent identity at entry:main::main/main:111:0', 'text:', 'E_JOURNAL at 0:0: Malformed intent identity at entry:main::main/main:111:0')"
+  },
+  {
+   "name": "A2 SQL NULL: general receipt: address is not text -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed general receipt: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed general receipt: address is not text')"
+  },
+  {
+   "name": "A2 SQL NULL: intent: address is not text -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed intent: address is not text')"
+  },
+  {
+   "name": "A2 SQL NULL: provider receipt: address is not text -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed provider receipt: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed provider receipt: address is not text')"
+  },
+  {
+   "name": "A2 SQL NULL: reconciliation: receipt_id is not text -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: receipt_id is not text', 'text:', 'E_JOURNAL at 0:0: Malformed reconciliation: receipt_id is not text')"
+  },
+  {
+   "name": "A2 SQL NULL: reconciliation: address is not text -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed reconciliation: address is not text')"
+  },
+  {
+   "name": "A2 SQL NULL: outbox entry: address is not text -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed outbox entry: address is not text', 'text:', 'E_JOURNAL at 0:0: Malformed outbox entry: address is not text')"
+  },
+  {
+   "name": "A2 SQL NULL: outbox entry: artifact is not text -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed outbox entry: artifact is not text', 'text:', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text')"
+  },
+  {
+   "name": "A3 g_events.address = BLOB: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed general receipt: address is not text')"
+  },
+  {
+   "name": "A3 g_events.op = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "ok": false,
+   "detail": "(1, None, 'TypeError: Object of type bytes is not JSON serializable', '| text:', 1, 'ok', 'TypeError: unsupported format string passed to bytes.__format__')"
+  },
+  {
+   "name": "A3 g_events.input_hash = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "ok": false,
+   "detail": "(1, None, 'TypeError: Object of type bytes is not JSON serializable', '| text:', 0, 'ok', '')"
+  },
+  {
+   "name": "A3 g_events.result = BLOB invalid UTF-8: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed general receipt at entry:inventory::main/inventory:1687:0')"
+  },
+  {
+   "name": "A3 g_runs.identity = BLOB invalid UTF-8: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed run identity')"
+  },
+  {
+   "name": "A3 g_runs.result = BLOB invalid UTF-8: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed run result')"
+  },
+  {
+   "name": "A3 g_intents.address = BLOB: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed intent: address is not text')"
+  },
+  {
+   "name": "A3 g_provider_receipts.address = BLOB: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed provider receipt: address is not text')"
+  },
+  {
+   "name": "A3 g_provider_receipts.body = BLOB invalid UTF-8: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed provider receipt at entry:main::main/main:111:0')"
+  },
+  {
+   "name": "A3 g_reconciliations.receipt_id = BLOB: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed reconciliation: receipt_id is not text')"
+  },
+  {
+   "name": "A3 g_outbox.text = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "ok": false,
+   "detail": "(1, None, \"AttributeError: 'bytes' object has no attribute 'encode'. Did you mean: 'decode'?\", '| text:', 1, 'ok', \"AttributeError: 'bytes' object has no attribute 'encode'. Did you mean: 'decode'?\")"
+  },
+  {
+   "name": "A3 g_outbox.artifact = BLOB: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(1, 'E_JOURNAL', '', '| text:', 1, 'E_JOURNAL', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text')"
+  },
+  {
+   "name": "A3 g_children.source = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "ok": false,
+   "detail": "(1, None, \"TypeError: '<' not supported between instances of 'str' and 'bytes'\", '| text:', 1, 'ok', \"TypeError: '<' not supported between instances of 'str' and 'bytes'\")"
+  },
+  {
+   "name": "A3 g_children.state = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "ok": false,
+   "detail": "(1, None, 'TypeError: Object of type bytes is not JSON serializable', '| text:', 0, 'ok', '')"
+  },
+  {
+   "name": "A3 g_children.id = BLOB: no traceback in either view (E_JOURNAL or traced)",
+   "ok": false,
+   "detail": "(1, None, 'TypeError: Object of type bytes is not JSON serializable', '| text:', 0, 'ok', '')"
+  },
+  {
+   "name": "A3 g_children.id = NULL: no traceback in either view (E_JOURNAL or traced)",
+   "ok": true,
+   "detail": "(0, 'complete', '', '| text:', 0, 'ok', '')"
+  },
+  {
+   "name": "A4 identity inputs a string: traces in both views, no traceback",
+   "ok": true,
+   "detail": "(0, 0, '')"
+  },
+  {
+   "name": "A4 identity inputs a list: traces in both views, no traceback",
+   "ok": true,
+   "detail": "(0, 0, '')"
+  },
+  {
+   "name": "A4 identity empty dict: traces in both views, no traceback",
+   "ok": true,
+   "detail": "(0, 0, '')"
+  },
+  {
+   "name": "A4 identity closure_hash int: traces in both views, no traceback",
+   "ok": true,
+   "detail": "(0, 0, '')"
+  },
+  {
+   "name": "B default JSON and text views exit 0",
+   "ok": true,
+   "detail": "(0, 0, '')"
+  },
+  {
+   "name": "B default JSON: none of 43 secret markers present",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B default text: none of 43 secret markers present",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B default views: input text marker hidden",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B idempotency_key visible by documented exception",
+   "ok": true,
+   "detail": "RV-IDEM-VISIBLE-1b246a"
+  },
+  {
+   "name": "B innocent keys verbatim (model, request_id, finish_reason, Content-Type, usage incl. tokens_used)",
+   "ok": true,
+   "detail": "({'prompt_tokens': 1, 'tokens': 3, 'tokens_used': 3}, 'reval-fixture')"
+  },
+  {
+   "name": "B all 18 header keys are {\"$redacted\": key}",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B T2 key 'passphrase' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'passphrase'}"
+  },
+  {
+   "name": "B T2 key 'Passphrase' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'Passphrase'}"
+  },
+  {
+   "name": "B T2 key 'PASSPHRASE' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'PASSPHRASE'}"
+  },
+  {
+   "name": "B T2 key 'x-passphrase' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'x-passphrase'}"
+  },
+  {
+   "name": "B T2 key 'jwt' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'jwt'}"
+  },
+  {
+   "name": "B T2 key 'JWT' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'JWT'}"
+  },
+  {
+   "name": "B T2 key 'id_jwt' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'id_jwt'}"
+  },
+  {
+   "name": "B T2 key 'x-jwt-assertion' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'x-jwt-assertion'}"
+  },
+  {
+   "name": "B T2 key 'assertion' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'assertion'}"
+  },
+  {
+   "name": "B T2 key 'client_assertion' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'client_assertion'}"
+  },
+  {
+   "name": "B T2 key 'clientAssertion' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'clientAssertion'}"
+  },
+  {
+   "name": "B T2 key 'otp' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'otp'}"
+  },
+  {
+   "name": "B T2 key 'otp_code' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'otp_code'}"
+  },
+  {
+   "name": "B T2 key 'OTP' redacted",
+   "ok": true,
+   "detail": "{'$redacted': 'OTP'}"
+  },
+  {
+   "name": "B url query stripped",
+   "ok": true,
+   "detail": "https://p.invalid/v1?$redacted"
+  },
+  {
+   "name": "B fragment inside free text stripped",
+   "ok": true,
+   "detail": "retry https://t.invalid/x?$redacted later"
+  },
+  {
+   "name": "B userinfo stripped",
+   "ok": true,
+   "detail": "https://$redacted@m.invalid/v1"
+  },
+  {
+   "name": "B list element stripped, plain kept",
+   "ok": true,
+   "detail": "['https://a.invalid/?$redacted', 'https://b.invalid/plain']"
+  },
+  {
+   "name": "B URL-shaped key with query stripped to ...?$redacted (no marker)",
+   "ok": false,
+   "detail": "['$redacted', 'https://$redacted@h.invalid/p', 'https://k.invalid/?$redacted#', 'https://k.invalid/?$redacted##', 'https://k.invalid/?$redacted###', 'https://k.invalid/?$redacted####', 'see https://k.invalid/x?$redacted now']"
+  },
+  {
+   "name": "B three query-bearing keys plus the literal \"...?$redacted\" key stay four distinct keys",
+   "ok": true,
+   "detail": "['https://k.invalid/?$redacted#', 'https://k.invalid/?$redacted##', 'https://k.invalid/?$redacted###', 'https://k.invalid/?$redacted####']"
+  },
+  {
+   "name": "B the four values under the collided keys are all present",
+   "ok": true,
+   "detail": "{'https://k.invalid/?$redacted#': 'legit-literal-key', 'https://k.invalid/?$redacted##': 'under-url-key-2', 'https://k.invalid/?$redacted###': 'under-url-key-1', 'https://k.invalid/?$redacted####': {'holder': 'RV-NESTEDVAL-0cd506', 'token': {'$redacted': 'token'}}}"
+  },
+  {
+   "name": "B nested value under a URL key: token redacted, holder visible (documented heuristic)",
+   "ok": true,
+   "detail": "{'https://k.invalid/?$redacted#': 'legit-literal-key', 'https://k.invalid/?$redacted##': 'under-url-key-2', 'https://k.invalid/?$redacted###': 'under-url-key-1', 'https://k.invalid/?$redacted####': {'holder': 'RV-NESTEDVAL-0cd506', 'token': {'$redacted': 'token'}}}"
+  },
+  {
+   "name": "B userinfo-bearing key stripped",
+   "ok": true,
+   "detail": "['https://$redacted@h.invalid/p']"
+  },
+  {
+   "name": "B URL embedded in a key text stripped",
+   "ok": true,
+   "detail": "['see https://k.invalid/x?$redacted now']"
+  },
+  {
+   "name": "B unparseable URL key becomes $redacted",
+   "ok": true,
+   "detail": "['$redacted']"
+  },
+  {
+   "name": "B redacted_fields names the stripped key forms (\":key\") and no raw marker",
+   "ok": true,
+   "detail": "['$redacted:key', 'https://$redacted@h.invalid/p:key', 'https://k.invalid/?$redacted####:key', 'https://k.invalid/?$redacted###:key', 'https://k.invalid/?$redacted##:key', 'https://k.invalid/?$redacted#:key', 'see https://k.invalid/x?$redacted now:key']"
+  },
+  {
+   "name": "B --show-receipts body equals the stored row and my RECEIPT dict",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B --show-receipts: every secret marker present, redacted_fields absent, sha256 equal to default view",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B --show-receipts does not reveal the input text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B --show-receipts text view shows the markers",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B --show-bodies reveals the input text and no receipt marker",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B lost intent default view: adapter + idempotency_key only, input text hidden",
+   "ok": true,
+   "detail": "{'adapter': 'reval-adapter-v1', 'idempotency_key': '80f6826ea2e44499027064b18e2720f2071ded6a50ba3c599f6681ddaf23e32f'}"
+  },
+  {
+   "name": "C reconcile --attest -> attested, provider_verified false",
+   "ok": true,
+   "detail": "('attested', None)"
+  },
+  {
+   "name": "C trace status reconciled, outcome null, reason names operator-attestation / provider_verified false / awaits resume",
+   "ok": true,
+   "detail": "('reconciled', 'no result recorded and the last journaled call was completed by an explicit reconciliation (operator-attestation, provider_verified false), not observed by the ')"
+  },
+  {
+   "name": "C the adjudicated call is complete/derive and carries reconciliation{receipt_id, authority_kind, provider_verified}",
+   "ok": true,
+   "detail": "[{'index': 1, 'state': 'complete', 'op': 'derive', 'address': 'entry:main::main/main:111:0', 'input_hash': 'ccd210fc44a15308685f587d91055e82c32d61ec41b584199ac501eb1eb04d45', 'result': {'kind': 'opaque', 'type': 'Artifact<Text>', 'id': 'sha256:fdaf67dfc6b9785af9931c70122a2a4ab56ca15fd84ed80f0f5e1ee1eb67dcec'}, 'reconciliation': {'receipt_id': 'reval-attest-1', 'authority_kind': 'operator-attestation', 'provider_verified': False}}]"
+  },
+  {
+   "name": "C no other call carries a reconciliation; uncertain empty",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C reconciliations[0]: receipt_id, address, authority_kind, provider_verified false, text summary with sha256 (text absent)",
+   "ok": true,
+   "detail": "{'receipt_id': 'reval-attest-1', 'address': 'entry:main::main/main:111:0', 'authority_kind': 'operator-attestation', 'authority': 'reval-operator https://ops.invalid/?ticket=RV-OPSQ-TICKET', 'provider_verified': False, 'text': {'kind': 'text', 'chars': 42, 'bytes': 42, 'sha256': '968136de9854b9c382ede68accf6c43867215a98038e807e632bedcdd7c7bd03'}, 'intent_source': 'sha256:9a5f85af4cf9caee9ca9256e56a6000b3f7f50700a7028631bb55b3e0c4141bb'}"
+  },
+  {
+   "name": "C text view: status: reconciled, reconciled=<id> on the call line, text hidden",
+   "ok": true,
+   "detail": "run lost  store /private/tmp/tooling_hardening_revalidation_r1/trace/trace-py311/recon.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 50083188c352fc70…)\nstatus: reconciled — no result record"
+  },
+  {
+   "name": "C --show-bodies reveals the attested text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C runtime-inspect agrees: address under provider_uncertain, not uncertain",
+   "ok": true,
+   "detail": "(0, None, ['run', 'events', 'intents', 'provider_receipts', 'reconciliations', 'outbox', 'children', 'uncertain', 'provider_uncertain'])"
+  },
+  {
+   "name": "C variant: an extra non-checkpoint event after the reconciled call -> error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C variant: an extra checkpoint event -> paused, derive still carries its reconciliation",
+   "ok": true,
+   "detail": "paused"
+  },
+  {
+   "name": "C variant: derive event deleted -> uncertain again, reconciliation still listed",
+   "ok": true,
+   "detail": "uncertain"
+  },
+  {
+   "name": "C real resume completes without calling the provider",
+   "ok": true,
+   "detail": "('{\"status\": \"complete\", \"run_id\": \"lost\", \"result\": \"RECON-TEXT-MARKER-4d2a the observed output\", \"semantics\": \"primordial-general-1\"}\\n', '')"
+  },
+  {
+   "name": "C after resume: complete/value, result sha256 = sha256(attested text), derive still marked reconciled",
+   "ok": true,
+   "detail": "complete"
+  },
+  {
+   "name": "C after resume text view: status: complete and reconciled= marker kept",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C CLI resume with a different adapter identity does not silently complete under a new identity",
+   "ok": true,
+   "detail": "('error', 'E_RUN_MISMATCH')"
+  },
+  {
+   "name": "D stores byte-identical after every trace",
+   "ok": true,
+   "detail": "{'/private/tmp/tooling_hardening_revalidation_r1/trace/trace-py311/stores/apps.sqlite': True, '/private/tmp/tooling_hardening_revalidation_r1/trace/trace-py311/stores/unc.sqlite': True}"
+  },
+  {
+   "name": "D store directory listing unchanged",
+   "ok": true,
+   "detail": "['apps.sqlite', 'caps-other.json', 'inventory.lock', 'unc.sqlite']"
+  },
+  {
+   "name": "D absent store -> E_HOST_IO, still absent",
+   "ok": true,
+   "detail": "E_HOST_IO"
+  }
+ ],
+ "observations": {
+  "A3_blob_tracebacks": [
+   {
+    "what": "g_events.op = BLOB (NOT NULL column)",
+    "json": [
+     1,
+     null,
+     "TypeError: Object of type bytes is not JSON serializable"
+    ],
+    "text": [
+     1,
+     null,
+     "TypeError: unsupported format string passed to bytes.__format__"
+    ]
+   },
+   {
+    "what": "g_events.input_hash = BLOB (NOT NULL column)",
+    "json": [
+     1,
+     null,
+     "TypeError: Object of type bytes is not JSON serializable"
+    ],
+    "text": [
+     0,
+     null,
+     ""
+    ]
+   },
+   {
+    "what": "g_outbox.text = BLOB (NOT NULL column)",
+    "json": [
+     1,
+     null,
+     "AttributeError: 'bytes' object has no attribute 'encode'. Did you mean: 'decode'?"
+    ],
+    "text": [
+     1,
+     null,
+     "AttributeError: 'bytes' object has no attribute 'encode'. Did you mean: 'decode'?"
+    ]
+   },
+   {
+    "what": "g_children.source = BLOB (NOT NULL column)",
+    "json": [
+     1,
+     null,
+     "TypeError: '<' not supported between instances of 'str' and 'bytes'"
+    ],
+    "text": [
+     1,
+     null,
+     "TypeError: '<' not supported between instances of 'str' and 'bytes'"
+    ]
+   },
+   {
+    "what": "g_children.state = BLOB (NOT NULL column)",
+    "json": [
+     1,
+     null,
+     "TypeError: Object of type bytes is not JSON serializable"
+    ],
+    "text": [
+     0,
+     null,
+     ""
+    ]
+   },
+   {
+    "what": "g_children.id = BLOB",
+    "json": [
+     1,
+     null,
+     "TypeError: Object of type bytes is not JSON serializable"
+    ],
+    "text": [
+     0,
+     null,
+     ""
+    ]
+   }
+  ],
+  "B URL-shaped keys as printed": [
+   "$redacted",
+   "https://$redacted@h.invalid/p",
+   "https://k.invalid/?$redacted#",
+   "https://k.invalid/?$redacted##",
+   "https://k.invalid/?$redacted###",
+   "https://k.invalid/?$redacted####",
+   "see https://k.invalid/x?$redacted now"
+  ],
+  "B probe keys outside the documented heuristic still visible by default": [
+   "PASS-PHRASE-SPACE",
+   "PASSPHRASE-CAMEL",
+   "OTPC",
+   "NONCE",
+   "DSN",
+   "WWWAUTH"
+  ],
+  "C O1 (earlier info): operator authority string with a URL query as printed": "reval-operator https://ops.invalid/?ticket=RV-OPSQ-TICKET",
+  "C CLI resume of the library-built reconciled run with the stub adapter (identity holds adapter reval-adapter-v1)": [
+   1,
+   "error",
+   "E_RUN_MISMATCH",
+   "Run source/modules/inputs/entry/semantics/adapter differ"
+  ]
+ },
+ "markers": {
+  "IDEM-VISIBLE": "RV-IDEM-VISIBLE-1b246a",
+  "GOOG": "RV-GOOG-74a093",
+  "OCP": "RV-OCP-b4b1c6",
+  "ANTH": "RV-ANTH-11db7c",
+  "OAI": "RV-OAI-5fd8d2",
+  "XAPI": "RV-XAPI-3bed53",
+  "BEARER": "RV-BEARER-af8551",
+  "COOKIE": "RV-COOKIE-9b9772",
+  "SETCOOKIE": "RV-SETCOOKIE-59bc61",
+  "PROXY": "RV-PROXY-b4bc21",
+  "AMZ": "RV-AMZ-e202e4",
+  "VAULT": "RV-VAULT-e1c20b",
+  "GOOGCAMEL": "RV-GOOGCAMEL-29e0cb",
+  "SPACED": "RV-SPACED-b19603",
+  "TABBED": "RV-TABBED-0121fa",
+  "DOTTED": "RV-DOTTED-063425",
+  "SESSTOK": "RV-SESSTOK-660bd6",
+  "HUBSIG": "RV-HUBSIG-8e916e",
+  "CSECRET": "RV-CSECRET-865042",
+  "PASSPHRASE": "RV-PASSPHRASE-de8355",
+  "PASSPHRASE2": "RV-PASSPHRASE2-564d5a",
+  "PASSPHRASE3": "RV-PASSPHRASE3-91a838",
+  "XPASSPHRASE": "RV-XPASSPHRASE-78c76d",
+  "JWT": "RV-JWT-1e089e",
+  "JWT2": "RV-JWT2-ee70e3",
+  "IDJWT": "RV-IDJWT-4549be",
+  "XJWT": "RV-XJWT-287d85",
+  "ASSERTION": "RV-ASSERTION-51a7ad",
+  "CASSERTION": "RV-CASSERTION-6819ac",
+  "CAMELASSERTION": "RV-CAMELASSERTION-1a8f9a",
+  "OTP": "RV-OTP-6c0e6a",
+  "OTPCODE": "RV-OTPCODE-71845f",
+  "OTP2": "RV-OTP2-37073e",
+  "URLQ": "RV-URLQ-65a170",
+  "FRAG": "RV-FRAG-4233ce",
+  "UINFO": "RV-UINFO-d97f4d",
+  "LIST1": "RV-LIST1-0bb71e",
+  "URLKEY1": "RV-URLKEY1-6a1748",
+  "URLKEY2": "RV-URLKEY2-82cfff",
+  "USERKEY": "RV-USERKEY-ae764a",
+  "EMBKEY": "RV-EMBKEY-8059a2",
+  "URLKEY3": "RV-URLKEY3-02deef",
+  "NESTEDVAL": "RV-NESTEDVAL-0cd506",
+  "NESTEDTOKEN": "RV-NESTEDTOKEN-fc965c",
+  "BADURL": "RV-BADURL-32af58",
+  "PASS-PHRASE-SPACE": "RV-PASS-PHRASE-SPACE-cb2199",
+  "PASSPHRASE-CAMEL": "RV-PASSPHRASE-CAMEL-1eed91",
+  "OTPC": "RV-OTPC-cc01b0",
+  "NONCE": "RV-NONCE-8688cd",
+  "DSN": "RV-DSN-fbc905",
+  "WWWAUTH": "RV-WWWAUTH-512450"
+ },
+ "summary": {
+  "checks": 116,
+  "failed": [
+   "A3 g_events.op = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "A3 g_events.input_hash = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "A3 g_outbox.text = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "A3 g_children.source = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "A3 g_children.state = BLOB (NOT NULL column): no traceback in either view (E_JOURNAL or traced)",
+   "A3 g_children.id = BLOB: no traceback in either view (E_JOURNAL or traced)",
+   "B URL-shaped key with query stripped to ...?$redacted (no marker)"
+  ]
+ }
+}
