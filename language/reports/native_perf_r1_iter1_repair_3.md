@@ -271,3 +271,13 @@ that fails when any file under `language/primordial/native_src` or `native_backe
 - 13:53 Protocol run finished (exit 0, 7.5 min), published; `cmp` byte-identical; `find -newer report.json` empty;
   numbers read from `report.json`. `repro.py published`: identity 24/24, parity 24/26. Receipt completed, home-path scan
   over the evidence and the edited documents.
+
+
+## Correction (integrator, 2026-10-29, after `validation/bench_scrutiny_r2_iter1_revalidation_r3`)
+
+"Not fixed and why" above says a wrong module `sha256` cannot be judged by a binary because "a binary carries no
+module sources". That is false: the embedded IR carries each module's exact source text (`general_ir.py` `'source'`),
+and its sha256 and length equal the lock's for every file the frontend accepts (N5 in the revalidation report). The
+statement, and the module-set statement of `locked_load` that `lock.rs` also lacked, were made by the N5 repair
+(`design/lockfile.md`, 2026-10-29 N5 section; `tests/test_native_perf.LockModuleStatements`). The text above is left as
+written as evidence of the repair's belief at the time.

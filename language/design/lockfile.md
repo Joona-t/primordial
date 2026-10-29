@@ -263,7 +263,9 @@ library without a source path (`compile_program(..., entry_path=None)`) skips th
 keeps answering with the closure hash, as before. `read_lock` now requires `entry_path` to be text
 (`E_LOCK_INVALID "Lockfile entry path must be text"`, both engines); previously a numeric
 `entry_path` with a recomputed `lock_hash` reached the reference's message concatenation as a
-`TypeError`. The native limit stands: a binary still cannot re-read module bytes (T3/T9).
+`TypeError`. (This section originally ended "The native limit stands: a binary still cannot re-read module bytes
+(T3/T9)"; corrected 2026-10-29: false, see the N5 section below. A binary carries every module's source text in
+its embedded IR.)
 Tests: `tests/test_native_perf.LockEntryParity`.
 
 ## 2026-10-29 — The binary makes every static module-entry statement (repair `native_perf_r1_iter1_repair_3`, N3, N4)
@@ -278,11 +280,39 @@ order (serde_json's `Map` is a `BTreeMap`, the reference's `sorted()`) making `E
 entry for … is not a safe relative path"` and `E_LOCK_INVALID "Lock entry for … points at … instead
 of …"` with the reference's words, stopping where the reference reads the file. The expected path of
 the entry module is the embedded entry path, so a library-built binary (no path) skips that one
-comparison. The remaining native limit is now exactly the documented one: a module's byte hash
-(`E_LOCK_MISMATCH "Locked module … has changed"`) needs bytes a binary does not carry (T3/T9); and a
-`bytes` value beyond u64 (2^70) is refused by both engines with `E_LOCK_INVALID` but different
-messages, because serde parses it as a float and the canonical hash statement fires first. The compile
+comparison. This section originally claimed that the module byte hash (`E_LOCK_MISMATCH "Locked
+module … has changed"`) "needs bytes a binary does not carry (T3/T9)"; `bench_scrutiny_r2_iter1_revalidation_r3`
+showed that false (N5) and the next section records the repair. True and still so: a `bytes` value
+beyond u64 (2^70) is refused by both engines with `E_LOCK_INVALID` but different messages, because
+serde parses it as a float and the canonical hash statement fires first. The compile
 receipt now records `entry_path` (N4): the embedded path is a binary-identity input, so two operators
 compiling one file under different roots get different binaries and receipts that say why.
 Tests: `tests/test_native_perf.LockEntryParity` (`test_module_entry_statements_are_made_by_both_engines`,
 `test_compile_receipt_records_the_entry_path`).
+
+## 2026-10-29 — The binary makes the module-hash and module-set statements (N5, after `bench_scrutiny_r2_iter1_revalidation_r3`)
+
+The validator of repair 3 found that a tampered lock (recomputed `lock_hash`) that listed a phantom
+module, dropped a module of the closure, or carried a wrong module `sha256` or a statically valid but
+wrong `bytes` ran to `complete` on a binary while the reference refused it, and that the "limit" this
+record and `lock.rs` gave for the hash case was false: the IR a binary embeds carries each module's
+exact source text (`general_ir.py` `'source': module.source`; the frontend decodes the file as strict
+UTF-8 with no normalization, so re-encoding gives the file's bytes back and `sha256`/`len` equal the
+lock's). `lock.rs` now finishes the reference's `verify_lock` module loop and makes `locked_load`'s
+statements, in the reference's order and words: after a module's path statements, `E_LOCK_MISMATCH
+"Locked module … has changed"` when the lock's `bytes` or `sha256` differs from the embedded source;
+after the loop, `E_LOCK_MISMATCH "Closure differs from lock; unlocked: [...], unused: [...]"` (Python
+`str(list)` spelling, module names are identifiers) when the locked module set is not the embedded
+closure; then the closure hash and entry module as before. A locked module outside the closure has no
+source in the binary, so the loop makes no byte statement about it and the set statement answers.
+
+The one statement that stays about the disk: for a phantom module whose file is absent the reference
+says `E_LOCK_MISSING "Locked module … is missing at …"` (it resolves the package root at run time),
+while a binary has no package root and says `E_LOCK_MISMATCH "Closure differs from lock; unlocked: [],
+unused: ['…']"`. When the phantom file exists with the locked bytes both engines make the set statement.
+Both are refusals before any store or run effect. A library-built binary (no entry path) given another
+program's lock now also answers with the set statement, which is the reference's first statement at
+that point, rather than the closure-hash words.
+Tests: `tests/test_native_perf.LockModuleStatements` (own lock completes with the same value; eight tampered
+shapes equal on both engines: wrong `sha256` on a dependency and on the entry, `bytes` 0 and 1048576,
+`data` dropped, `util` dropped, phantom present, sha-then-path order; the absent-phantom difference pinned).

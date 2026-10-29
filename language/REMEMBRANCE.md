@@ -416,7 +416,8 @@ said, because Homebrew moved under a symlink and nobody's receipt looked (`tooli
 O12); the ledger on the mini did not resolve and the repair agents queued their rows instead of pretending; one repair
 receipt was forced mid-sentence and the next repair finished it as dated addenda rather than rewriting history.
 
-What remains: N5 and the two design sentences; the lows above; repair round 3 for docs and simplicity, still
+What remains (N5 and the two design sentences were closed the same afternoon, after the commit, by the integrator
+alone, with the republish last and both suites green; see `VALIDATION.md`): the lows above; repair round 3 for docs and simplicity, still
 waiting from round 2; the owner's calls on the envelope differences, the process-start floor and the shared
 `committed_output` cost; the stale-identity guard; a benchmark on a quiet machine, which has not happened once.
 VAL-E-LIVE and VAL-X-EVAL stay excluded. Nothing is committed at the time of writing.

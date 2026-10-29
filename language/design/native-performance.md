@@ -330,10 +330,12 @@ fixed at its cause, nothing weakened:
   "Malformed lock entry" check (`read_lock`), then after the entry-path statement the sorted module
   loop of `verify_lock` up to the point where it reads the file (`E_LOCK_ESCAPE "Lock entry for … is
   not a safe relative path"`, `E_LOCK_INVALID "Lock entry for … points at … instead of …"`). A
-  library-built binary (no entry path) skips the entry module's expected-path comparison only. Left
-  as the documented native limit: a wrong module `sha256` (the binary carries no module bytes, T3/T9)
-  and `bytes` = 2^70 (serde parses it as a float, so the hash statement fires first with the same
-  code and another message). Pinned in `LockEntryParity` (four shapes, both engines).
+  library-built binary (no entry path) skips the entry module's expected-path comparison only. This
+  record originally left "a wrong module `sha256` (the binary carries no module bytes, T3/T9)" as a
+  native limit; revalidation 3 showed that false (N5: the embedded IR carries every module's source)
+  and the N5 repair below closes it. Still true: `bytes` = 2^70 (serde parses it as a float, so the
+  hash statement fires first with the same code and another message). Pinned in `LockEntryParity`
+  (four shapes, both engines).
 - **N4, the receipt says the identity input.** The embedded entry path changes the generated source
   and the binary, and the compile receipt did not record it. `compile_program`'s receipt now carries
   `entry_path` (`None` for a library build) and `benchmarks/run.py` records it in each published
@@ -347,3 +349,17 @@ isolated, no timed path changed), kernel 26.06x, durable 2.287x, 30/30 valid, id
 to `reports/native_perf_r1_iter1_repair_3/protocol-run/`. VAL-C-BENCH stays an honest FAIL against the
 unratified 1.25x. Any later edit under `primordial/native_src` or to the emitter re-stales the publish
 again: rerun `run.py --fresh-root-targets --publish` last.
+
+### N5 repair (2026-10-29, after `validation/bench_scrutiny_r2_iter1_revalidation_r3`; integrator, after the round-3 commit)
+
+- **N5, the module-hash and module-set statements.** `lock.rs` now compares each locked module's `bytes` and
+  `sha256` with the module's embedded source text (`ir.modules[].source`, the file's bytes as strict UTF-8) at
+  the reference's loop position and makes `locked_load`'s "Closure differs from lock; unlocked: […], unused:
+  […]" statement before the closure hash. The "no module bytes" limit sentence of repair 3 above was false
+  and is corrected in place. Remaining and pinned: an absent phantom module file is `E_LOCK_MISSING` on the
+  reference and the set statement on a binary (no package root at run time). `design/lockfile.md`, 2026-10-29
+  N5 section; `tests/test_native_perf.LockModuleStatements`.
+
+`lock.rs` is a runtime source, so the runtime hash moved (`c848ad1e…` → `8a6d503e…`) and the protocol was
+rerun with `--fresh-root-targets --publish` as the last step: compute geomean **4.197x [4.144, 4.246]** (repair 3: 4.149x [4.110, 4.193]; the intervals overlap and the only runtime change is one sha256 of each module's embedded source per `--lock` process start), kernel 26.12x [25.69, 26.54], durable 2.258x [2.223, 2.288]; 30/30 valid, 0 failed, 818 samples; identity agrees across the checkout and two fresh roots with fresh targets, runtime sources `8a6d503e…`; 17:04–17:12 local on 2026-10-29, load 2.95 → 3.13; `benchmarks/report.*` byte-identical to `reports/n5_lock_repair_2026-10-29/protocol-run/`; no `native_src`, backend, grammar or harness file newer than the publish. VAL-C-BENCH remains an honest
+FAIL against the unratified 1.25x. This repair was not independently validated.

@@ -205,11 +205,11 @@ after the third repair. Interpreters: Python 3.11.17 and Python 3.15.2 (`.venv`,
 | VAL-F-LICENSE (owner items 1–3) | PASS, final: B closed (`licensing_closeout_revalidation_r3`); low C (extra keys under `ref`, 3.15 disk-filling amplification); partial bundle dir open by owner policy |
 | VAL-F-TRACE | PASS, final: B2 closed, integrator-reconstructed receipt equals the committed diff (`tooling_hardening_revalidation_r3`); lows B3, B4, O3 |
 | VAL-D-CONTRACTS | PASS, final |
-| VAL-C-PARITY | **PASS** on the optimized tree (`bench_scrutiny_r2_iter1_revalidation_r3`) after FAIL at `bench_scrutiny_r2_iter1` (P1, P2, closed by repair 1); **N5 medium open**: `lock.rs` makes no module-set or module-hash statement though the embedded IR carries every module's source; the records' "binary carries no module sources" limit is false |
+| VAL-C-PARITY | **PASS** on the optimized tree (`bench_scrutiny_r2_iter1_revalidation_r3`) after FAIL at `bench_scrutiny_r2_iter1` (P1, P2, closed by repair 1); N5 (medium) found and **closed the same day** after the round's commit: `lock.rs` now makes the module-hash and module-set statements from the embedded sources; the records' "binary carries no module sources" limit was false and is corrected; republished last (compute geomean **4.197x [4.144, 4.246]** (repair 3: 4.149x [4.110, 4.193]; the intervals overlap and the only runtime change is one sha256 of each module's embedded source per `--lock` process start), kernel 26.12x [25.69, 26.54], durable 2.258x [2.223, 2.288]; 30/30 valid, 0 failed, 818 samples; identity agrees across the checkout and two fresh roots with fresh targets, runtime sources `8a6d503e…`; 17:04–17:12 local on 2026-10-29, load 2.95 → 3.13; `benchmarks/report.*` byte-identical to `reports/n5_lock_repair_2026-10-29/protocol-run/`; no `native_src`, backend, grammar or harness file newer than the publish), not independently validated |
 | VAL-F-DOCS, VAL-X-SIMPLICITY | PASS at round-2 revalidation 2; repair round 3 still pending |
 | VAL-E-LIVE, VAL-X-EVAL | excluded, "Not tonight" |
 
-Open product defects after round 3: one medium (N5, `native_src/src/lock.rs`) and nine itemised lows (boundary 2,
+Open product defects after round 3: no medium (N5 in `native_src/src/lock.rs` closed 2026-10-29 after the commit) and nine itemised lows (boundary 2,
 durable 2, compile 1, licensing 1, tooling 3) plus the perf lane's lows left undone by repair 3 (double faults,
 argparse's own refusals, `E_HOST_IO` OS text, text-mode format, `bytes = 2^70` message) and the carried
 owner-decision items (`diagnostic.source`, `E_HOST_IO` OS strings, partial notice bundle, process-start

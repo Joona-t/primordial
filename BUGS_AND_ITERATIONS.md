@@ -766,3 +766,27 @@ Homebrew python@3.15 upgraded from 3.15.1 since round 2). Uncommitted at the tim
   last" held only when the publisher was also the last editor and finished its last step.
 - Integration: full suite on 3.11.17 and 3.15.2 by the integrator after this record; results in
   `language/VALIDATION.md` and `language/reports/integration_round3_2026-10-29.md`.
+
+## 2026-10-29: FIX — N5: the binary makes the lock's module-hash and module-set statements (Claude)
+
+**Defect** (`validation/bench_scrutiny_r2_iter1_revalidation_r3`, medium): a compiled binary ran to `complete` under a
+tampered lock (recomputed `lock_hash`) that listed a phantom module, dropped a module of the closure, or carried a wrong
+module `sha256` or a statically valid wrong `bytes`; the reference refused every one. `native_src/src/lock.rs` ended its
+module loop "where the reference reads the file" and never compared the locked module set to the embedded closure.
+
+**Root cause**: a false belief, written into `lock.rs`'s module doc, `design/lockfile.md` and `design/native-performance.md`
+by the round-3 repairs, that "a binary carries no module sources". The embedded IR has carried each module's exact source
+text since 71c4c16 (`general_ir.py` `'source'`), and the frontend decodes files as strict UTF-8 with no normalization, so
+re-encoding gives the locked bytes back. Nobody checked the IR before writing the limit down; three repairs built on it.
+
+**Fix**: `lock.rs` makes `E_LOCK_MISMATCH "Locked module … has changed"` from `ir.modules[].source` (byte count and
+sha256) in the reference's loop position, then `locked_load`'s `"Closure differs from lock; unlocked: […], unused: […]"`
+(Python `str(list)` spelling) before the closure hash. A locked module outside the closure has no source in the binary and
+is left to the set statement. Remaining, pinned as a documented difference: an absent phantom file is `E_LOCK_MISSING` on
+the reference (it resolves the package root at run time) and the set statement on a binary (no package root). Design
+records corrected in place with a dated N5 section; the repair-3 receipt carries a correction note, its text unchanged.
+
+**Tests**: `tests/test_native_perf.LockModuleStatements` (3 tests, 8 tampered shapes equal on both engines plus the
+absent-phantom pin); `LockEntryParity.test_library_build_without_a_source_path_keeps_the_closure_statement` now expects
+the set statement. Protocol republished last (`reports/n5_lock_repair_2026-10-29/`): compute geomean **4.197x [4.144, 4.246]** (repair 3: 4.149x [4.110, 4.193]; the intervals overlap and the only runtime change is one sha256 of each module's embedded source per `--lock` process start), kernel 26.12x [25.69, 26.54], durable 2.258x [2.223, 2.288]; 30/30 valid, 0 failed, 818 samples; identity agrees across the checkout and two fresh roots with fresh targets, runtime sources `8a6d503e…`; 17:04–17:12 local on 2026-10-29, load 2.95 → 3.13; `benchmarks/report.*` byte-identical to `reports/n5_lock_repair_2026-10-29/protocol-run/`; no `native_src`, backend, grammar or harness file newer than the publish. Full suite: 385 tests on Python 3.11.17 (255 s) and 3.15.2 (263 s), 384 passed, 1 skipped (`test_provider_live`), 0 failures on both; the three new tests are `LockModuleStatements`; logs `reports/n5_lock_repair_2026-10-29/suite-py3.11.17.log`, `suite-py3.15.2.log`.
+Not independently validated. Ledger: Mac mini unreachable, rows queued in `~/.claude/data/ledger-pending.jsonl`.

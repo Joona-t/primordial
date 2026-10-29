@@ -200,11 +200,13 @@ statement though the embedded IR carries every module's source) stayed open afte
 Uncommitted at the time of writing.
 
 Next, in order:
-- [ ] Fix N5 in `lock.rs` (module-set and per-module `sha256`/`bytes` statements from `ir.modules` with the
+- [x] Fix N5 in `lock.rs` (module-set and per-module `sha256`/`bytes` statements from `ir.modules` with the
       reference's words; pin phantom, dropped and sha-wrong shapes on both engines) and correct the two design
       records (`design/lockfile.md:266,282`, `design/native-performance.md:334`) and the repair-3 receipt's limit
       sentence. Any `native_src` or emitter edit re-stales `benchmarks/report.*`: rerun
-      `benchmarks/run.py --fresh-root-targets --publish benchmarks` last.
+      `benchmarks/run.py --fresh-root-targets --publish benchmarks` last. Done 2026-10-29 by the integrator after
+      the round-3 commit (`VALIDATION.md` "N5 closed after the round"; republished last, compute geomean **4.197x [4.144, 4.246]** (repair 3: 4.149x [4.110, 4.193]; the intervals overlap and the only runtime change is one sha256 of each module's embedded source per `--lock` process start), kernel 26.12x [25.69, 26.54], durable 2.258x [2.223, 2.288]; 30/30 valid, 0 failed, 818 samples; identity agrees across the checkout and two fresh roots with fresh targets, runtime sources `8a6d503e…`; 17:04–17:12 local on 2026-10-29, load 2.95 → 3.13; `benchmarks/report.*` byte-identical to `reports/n5_lock_repair_2026-10-29/protocol-run/`; no `native_src`, backend, grammar or harness file newer than the publish). Not
+      independently validated.
 - [ ] The low parity, trace and licensing items from the final revalidations: 309–4300-digit integer and `-0`
       host-JSON parity (`capabilities.py` / `codec.rs`); durable H1 (hot journal vs lockless resume) and L1
       (numeric spellings; check whether `host_options.py` already closes it); 129-deep type argument `E_PARSE`

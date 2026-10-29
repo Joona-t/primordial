@@ -4,19 +4,28 @@
 //! (`primordial.lock`, schema `primordial-lock-1`; see lockfile.py `read_lock`): the same
 //! integrity checks with the same codes and messages, then the lock must have been written for
 //! the entry file this binary was compiled from (`E_LOCK_ENTRY`, the reference's `verify_lock`
-//! statement, when `compile` embedded that path), then it must name exactly the closure embedded
-//! in this binary. A binary carries no module sources, so the per-module byte hashes are not
-//! re-read here (a lock whose module `sha256` was altered with a recomputed `lock_hash` is the
-//! documented native limit, T3/T9); every static statement the reference makes about a module
-//! entry (`bytes` within the source limit, a safe relative `path`, the path the module name and
-//! entry path expect) is made here with the reference's words, in the reference's order.
+//! statement, when `compile` embedded that path), then every statement `verify_lock` makes about
+//! a module entry (`bytes` within the source limit, a safe relative `path`, the path the module
+//! name and entry path expect, and the module's byte count and sha256) and the module-set and
+//! closure-hash statements of `locked_load`, with the reference's words, in the reference's order.
+//! Where the reference reads a module file, this engine reads the module's source text out of the
+//! embedded IR (`ir.modules[].source`, the file's bytes decoded as strict UTF-8 with no
+//! normalization, general/checker.py), so the locked bytes are what the binary carries. The one
+//! statement a binary cannot make is about the disk: a locked module outside the embedded closure
+//! is `E_LOCK_MISSING` on the reference when its file is absent and `E_LOCK_MISMATCH` "Closure
+//! differs from lock" when present; a binary has no package root at run time and always makes
+//! the closure statement.
 use crate::{
     codec,
     diagnostic::{fail, Diagnostic, NResult},
     verify::VerifiedProgram,
 };
 use serde_json::{Map, Value};
-use std::{collections::BTreeSet, fs, io::Read};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    io::Read,
+};
 
 pub const SCHEMA: &str = "primordial-lock-1";
 const MAX_LOCK_BYTES: u64 = 4 * 1048576;
@@ -35,6 +44,18 @@ fn safe_relative(text: &str) -> bool {
 /// lockfile.py `module_relative_path`.
 fn module_relative_path(name: &str) -> String {
     format!("{}.prm", name.split('.').collect::<Vec<_>>().join("/"))
+}
+
+/// Python's `str(sorted_list_of_names)`: module names are identifiers (letters, digits, `_`,
+/// `.`), so repr quotes each with single quotes and nothing needs escaping.
+fn python_list<'a>(names: impl Iterator<Item = &'a &'a str>) -> String {
+    format!(
+        "[{}]",
+        names
+            .map(|name| format!("'{name}'"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
 }
 
 /// `entry_path` is the entry source path relative to the package root as the reference CLI
@@ -74,7 +95,10 @@ pub fn verify_lock(path: &str, program: &VerifiedProgram, entry_path: Option<&st
     .into_iter()
     .collect();
     if object.keys().map(String::as_str).collect::<BTreeSet<_>>() != required {
-        return fail("E_LOCK_INVALID", "Lockfile has unexpected or missing fields");
+        return fail(
+            "E_LOCK_INVALID",
+            "Lockfile has unexpected or missing fields",
+        );
     }
     let body: Map<String, Value> = object
         .iter()
@@ -92,7 +116,8 @@ pub fn verify_lock(path: &str, program: &VerifiedProgram, entry_path: Option<&st
         .ok_or_else(|| Diagnostic::new("E_LOCK_INVALID", "Lockfile lists no modules"))?;
     let fields: BTreeSet<&str> = ["path", "sha256", "bytes", "imports"].into_iter().collect();
     for (name, entry) in modules {
-        let malformed = || Diagnostic::new("E_LOCK_INVALID", format!("Malformed lock entry for {name}"));
+        let malformed =
+            || Diagnostic::new("E_LOCK_INVALID", format!("Malformed lock entry for {name}"));
         let entry = entry.as_object().ok_or_else(malformed)?;
         if entry.keys().map(String::as_str).collect::<BTreeSet<_>>() != fields
             || !entry["path"].is_string()
@@ -120,9 +145,16 @@ pub fn verify_lock(path: &str, program: &VerifiedProgram, entry_path: Option<&st
             );
         }
     }
-    // The reference's `verify_lock` module loop, sorted by name (serde_json's Map is a BTreeMap), up
-    // to the point where it reads the file: a binary has no module bytes to compare, so the loop
-    // stops before `E_LOCK_MISSING` / `E_LOCK_MISMATCH "Locked module … has changed"`.
+    // The reference's `verify_lock` module loop, sorted by name (serde_json's Map is a BTreeMap).
+    // Where it reads the module file and compares size and sha256, this engine compares the
+    // module's embedded source text (the same bytes, see the module doc). A locked module that is
+    // not in the embedded closure has no source here and is left to the module-set statement.
+    let sources: BTreeMap<&str, &str> = program
+        .ir
+        .modules
+        .iter()
+        .map(|module| (module.name.as_str(), module.source.as_str()))
+        .collect();
     for (name, module) in modules {
         let relative = module["path"].as_str().unwrap_or("");
         if !safe_relative(relative) {
@@ -131,20 +163,44 @@ pub fn verify_lock(path: &str, program: &VerifiedProgram, entry_path: Option<&st
                 format!("Lock entry for {name} is not a safe relative path"),
             );
         }
+        // A library-built binary (no entry path) skips the entry module's expected-path comparison.
         let expected = if name == entry {
-            match entry_path {
-                Some(compiled) => compiled.to_string(),
-                None => continue,
-            }
+            entry_path.map(str::to_string)
         } else {
-            module_relative_path(name)
+            Some(module_relative_path(name))
         };
-        if relative != expected {
-            return fail(
-                "E_LOCK_INVALID",
-                format!("Lock entry for {name} points at {relative} instead of {expected}"),
-            );
+        if let Some(expected) = expected {
+            if relative != expected {
+                return fail(
+                    "E_LOCK_INVALID",
+                    format!("Lock entry for {name} points at {relative} instead of {expected}"),
+                );
+            }
         }
+        if let Some(source) = sources.get(name.as_str()) {
+            if module["bytes"].as_i64() != Some(source.len() as i64)
+                || module["sha256"].as_str() != Some(codec::sha256(source.as_bytes()).as_str())
+            {
+                return fail(
+                    "E_LOCK_MISMATCH",
+                    format!("Locked module {name} has changed"),
+                );
+            }
+        }
+    }
+    // lockfile.py `locked_load`: the loaded closure is exactly the locked module set, then the
+    // closure hash and entry module.
+    let locked: BTreeSet<&str> = modules.keys().map(String::as_str).collect();
+    let closure: BTreeSet<&str> = sources.keys().copied().collect();
+    if locked != closure {
+        return fail(
+            "E_LOCK_MISMATCH",
+            format!(
+                "Closure differs from lock; unlocked: {}, unused: {}",
+                python_list(closure.difference(&locked)),
+                python_list(locked.difference(&closure))
+            ),
+        );
     }
     if object.get("closure_hash").and_then(Value::as_str) != Some(program.ir.closure_hash.as_str())
         || entry != program.ir.entry_module

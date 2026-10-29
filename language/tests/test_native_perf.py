@@ -427,13 +427,14 @@ class LockEntryParity(unittest.TestCase):
 
     def test_library_build_without_a_source_path_keeps_the_closure_statement(self):
         """A program compiled through the library has no entry path; the binary then skips the entry-path statement and
-        the closure comparison answers, as every binary did before this repair."""
+        the closure comparison answers. Since the N5 repair that comparison starts with `locked_load`'s module-set
+        statement, so another program's lock is refused with the reference's set words, not the hash words."""
         binary = self.root / "one-library"
         receipt = native_backend.compile_program(program_of(self.ONE, "one"), binary, emit_rust=self.root / "one-library.rs", notices=False)
         self.assertIsNone(receipt["entry_path"], receipt)
         self.assertIn(",None,dispatch)", (self.root / "one-library.rs").read_text(encoding="utf-8"))
         native = run_json([str(binary), "--json", "--inputs", "{}", "--lock", str(self.root / "two.lock")])
-        self.assertEqual(diagnostic_of(native), ("error", "E_LOCK_MISMATCH", "Closure hash differs from lock"), native)
+        self.assertEqual(diagnostic_of(native), ("error", "E_LOCK_MISMATCH", "Closure differs from lock; unlocked: ['one'], unused: ['two']"), native)
 
     def tampered(self, name, mutate):
         """A lock whose lock_hash is recomputed after `mutate(document)`, so only the mutated statement can refuse it."""
@@ -488,6 +489,116 @@ class LockEntryParity(unittest.TestCase):
         self.assertEqual(rc, 0, (body, err))
         self.assertEqual(body.get("entry_path"), f"{self.root.name}/one.prm", body)
         self.assertNotEqual(body["binary_sha256"], self.receipt["binary_sha256"], "another root is another binary, and the receipts say why")
+
+
+@unittest.skipUnless(shutil.which("cargo"), "Rust toolchain required")
+class LockModuleStatements(unittest.TestCase):
+    """N5 of `validation/bench_scrutiny_r2_iter1_revalidation_r3`: a binary ran to `complete` under a tampered lock
+    (recomputed `lock_hash`) that listed a phantom module, dropped a module of the closure, or carried a wrong module
+    `sha256` or `bytes`, because `lock.rs` made no module-set or module-hash statement; the records called the hash
+    statement a native limit ("a binary carries no module sources"), which was false: the embedded IR carries every
+    module's exact source text. `lock.rs` now makes the reference's `has changed` statement from `ir.modules[].source`
+    and `locked_load`'s module-set statement with the reference's words. One statement stays about the disk and is
+    pinned as such below."""
+
+    MAIN = 'module main; import util; task main(x: I64) -> I64 effects[] { return util::twice(x); }\n'
+    UTIL = 'module util; import data; fn twice(x: I64) -> I64 { return x + x + data::zero(); }\n'
+    DATA = 'module data; fn zero() -> I64 { return 0; }\n'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = Path(tempfile.mkdtemp(prefix="native-perf-lock3-"))
+        for name, text in (("main", cls.MAIN), ("util", cls.UTIL), ("data", cls.DATA)):
+            (cls.root / f"{name}.prm").write_text(text, encoding="utf-8")
+        rc, body, err = cli("lock", str(cls.root / "main.prm"), "--json", "--output", str(cls.root / "main.lock"))
+        assert rc == 0, (body, err)
+        rc, body, err = cli("compile", str(cls.root / "main.prm"), "--json", "--output", str(cls.root / "main"), "--no-notices")
+        assert rc == 0, (body, err)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.root, ignore_errors=True)
+
+    def both(self, lock):
+        reference = cli("run", str(self.root / "main.prm"), "--json", "--inputs", '{"x": 3}', "--lock", str(lock))
+        native = run_json([str(self.root / "main"), "--json", "--inputs", '{"x": 3}', "--lock", str(lock)])
+        return reference, native
+
+    def tampered(self, name, mutate):
+        from primordial.lockfile import canonical, sha256
+        document = json.loads((self.root / "main.lock").read_text(encoding="utf-8"))
+        mutate(document)
+        body = {k: v for k, v in document.items() if k != "lock_hash"}
+        document["lock_hash"] = sha256(canonical(body).encode("utf-8"))
+        path = self.root / f"{name}.lock"
+        path.write_text(canonical(document) + "\n", encoding="utf-8")
+        return path
+
+    def assert_both(self, lock, expected):
+        (rc, reference, err), native = self.both(lock)
+        self.assertEqual(diagnostic_of(reference), expected, (reference, err))
+        self.assertEqual(diagnostic_of(native), expected, native)
+        self.assertEqual(rc, 1)
+        self.assertNotIn("Traceback", err)
+
+    def test_own_lockfile_completes_on_both_engines(self):
+        (rc, reference, _), native = self.both(self.root / "main.lock")
+        self.assertEqual((rc, reference.get("status"), reference.get("value")), (0, "complete", 6), reference)
+        self.assertEqual((native.get("status"), native.get("value")), ("complete", 6), native)
+
+    def test_module_hash_and_set_statements_are_made_by_both_engines(self):
+        from primordial.lockfile import sha256
+
+        def module(name, field, value):
+            def mutate(document):
+                document["modules"][name][field] = value
+            return mutate
+
+        def drop(name):
+            def mutate(document):
+                del document["modules"][name]
+            return mutate
+
+        def phantom_present(document):
+            # The phantom file exists on disk with the locked bytes, so the reference's file statements pass and
+            # its module-set statement answers, as the binary's does.
+            text = "module zzz; fn none() -> I64 { return 0; }\n"
+            (self.root / "zzz.prm").write_text(text, encoding="utf-8")
+            raw = text.encode("utf-8")
+            document["modules"]["zzz"] = {"path": "zzz.prm", "sha256": sha256(raw), "bytes": len(raw), "imports": []}
+
+        def sha_then_path(document):
+            # Sorted order: `data` (wrong hash) is judged before `util` (wrong path) on both engines.
+            document["modules"]["data"]["sha256"] = "0" * 64
+            document["modules"]["util"]["path"] = "main.prm"
+
+        changed = lambda name: ("error", "E_LOCK_MISMATCH", f"Locked module {name} has changed")
+        cases = [
+            ("sha-wrong", module("util", "sha256", "0" * 64), changed("util")),
+            ("sha-wrong-entry", module("main", "sha256", "0" * 64), changed("main")),
+            ("bytes-zero", module("util", "bytes", 0), changed("util")),
+            ("bytes-limit", module("util", "bytes", 1048576), changed("util")),
+            ("module-dropped-data", drop("data"), ("error", "E_LOCK_MISMATCH", "Closure differs from lock; unlocked: ['data'], unused: []")),
+            ("module-dropped-util", drop("util"), ("error", "E_LOCK_MISMATCH", "Closure differs from lock; unlocked: ['util'], unused: []")),
+            ("phantom-module-present", phantom_present, ("error", "E_LOCK_MISMATCH", "Closure differs from lock; unlocked: [], unused: ['zzz']")),
+            ("sha-then-path", sha_then_path, changed("data")),
+        ]
+        for name, mutate, expected in cases:
+            with self.subTest(name=name):
+                self.assert_both(self.tampered(name, mutate), expected)
+
+    def test_phantom_module_absent_from_disk_is_the_remaining_native_limit(self):
+        """The reference reads the package root at run time and says the phantom file is missing; a binary has no
+        package root and says what it can: the locked module set is not the embedded closure. Both answers are
+        `E_LOCK_MISMATCH`-class refusals before any store or run effect; the messages differ, and this test pins the
+        difference so a change to either side is noticed."""
+        def phantom_absent(document):
+            document["modules"]["yyy"] = {"path": "yyy.prm", "sha256": "0" * 64, "bytes": 7, "imports": []}
+        lock = self.tampered("phantom-absent", phantom_absent)
+        (rc, reference, err), native = self.both(lock)
+        self.assertEqual(diagnostic_of(reference), ("error", "E_LOCK_MISSING", "Locked module yyy is missing at yyy.prm"), (reference, err))
+        self.assertEqual(diagnostic_of(native), ("error", "E_LOCK_MISMATCH", "Closure differs from lock; unlocked: [], unused: ['yyy']"), native)
+        self.assertEqual(rc, 1)
 
 
 @unittest.skipUnless(shutil.which("cargo"), "Rust toolchain required")

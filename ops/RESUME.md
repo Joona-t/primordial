@@ -293,7 +293,7 @@ which is now **Python 3.15.2** (Homebrew python@3.15 upgraded from 3.15.1 since 
 1.99.1; Lean; the shared Cargo target (rebuilds from the registry in about a minute). The full-suite command is
 `PRIMORDIAL_CARGO_TARGET_DIR=… PRIMORDIAL_LEAN=… PYTHONPATH=language python -m unittest discover -s language/tests -v`.
 
-Next, after the suite and commit: N5 and the two design sentences (`design/lockfile.md:266,282`,
-`design/native-performance.md:334`) with a republish last; the lows; docs and simplicity repair round 3; the owner
+N5 and the two design sentences were closed on 2026-10-29 after the round-3 commit, with the republish last (compute geomean **4.197x [4.144, 4.246]** (repair 3: 4.149x [4.110, 4.193]; the intervals overlap and the only runtime change is one sha256 of each module's embedded source per `--lock` process start), kernel 26.12x [25.69, 26.54], durable 2.258x [2.223, 2.288]; 30/30 valid, 0 failed, 818 samples; identity agrees across the checkout and two fresh roots with fresh targets, runtime sources `8a6d503e…`; 17:04–17:12 local on 2026-10-29, load 2.95 → 3.13; `benchmarks/report.*` byte-identical to `reports/n5_lock_repair_2026-10-29/protocol-run/`; no `native_src`, backend, grammar or harness file newer than the publish;
+`VALIDATION.md` "N5 closed after the round"). Next: the lows; docs and simplicity repair round 3; the owner
 decision inputs in `language/plan.md` (now including the process-start floor and `committed_output`); only then a
 performance iteration 2. No live provider trial, no paid API, no `main` merge, no PR, no public release.
