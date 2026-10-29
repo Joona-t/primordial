@@ -498,7 +498,7 @@ class Harness:
                         self.prim_bins[family] = output
                         entry.update({"closure_hash": receipt["closure_hash"], "binary_sha256": receipt["binary_sha256"],
                                       "ir_sha256": receipt.get("ir_sha256"), "generated_source_sha256": receipt.get("generated_source_sha256"),
-                                      "timed_root": root_name})
+                                      "entry_path": receipt.get("entry_path"), "timed_root": root_name})
                         prim["backend"] = receipt.get("backend")
                         prim["toolchain"] = receipt.get("toolchain")
                         prim["runtime_sources_sha256"] = receipt.get("runtime_sources_sha256")

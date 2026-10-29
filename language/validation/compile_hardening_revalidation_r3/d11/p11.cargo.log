@@ -1,0 +1,21 @@
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /private/tmp/compile_hardening_revalidation_r3/rootA/tgt/target/program-build/native_src/Cargo.toml
+workspace: /private/tmp/compile_hardening_revalidation_r3/rootA/tgt/target/program-build/Cargo.toml
+   Compiling primordial-native v0.1.0 (/private/tmp/compile_hardening_revalidation_r3/rootA/tgt/target/program-build/native_src)
+   Compiling primordial-program v0.0.0 (/private/tmp/compile_hardening_revalidation_r3/rootA/tgt/target/program-build)
+warning: unused imports: `Arc` and `BTreeMap`
+ --> src/main.rs:2:33
+  |
+2 | use std::{collections::{HashMap,BTreeMap},sync::{Arc,LazyLock}};
+  |                                 ^^^^^^^^         ^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Value`
+ --> src/main.rs:3:42
+  |
+3 | use primordial_native::{value::{self,Val,Value},execution::{self,Context},types::Type,ir::Span,diagnostic::NResult};
+  |                                          ^^^^^
+
+warning: `primordial-program` (bin "primordial-program") generated 2 warnings (run `cargo fix --bin "primordial-program" -p primordial-program` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.99s

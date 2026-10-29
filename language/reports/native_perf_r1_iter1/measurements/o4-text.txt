@@ -1,0 +1,16 @@
+# O4: Text as shared-buffer slices (text_split pieces without per-piece allocation), byte-order text comparison, single-pass split
+# bound, byte-total fast path for text_join/text_concat limits, Arc<str> record keys from a static NAMES table. Cumulative with O1-O3.
+# 2026-10-29 11:04, load 2.73 4.12 3.80.
+ints-n1000       n=10 golden=True rc=0 cpu_p50=0.0046 cpu_min=0.0040 kernel_p50=0.0001 kernel_min=0.0001 rss_p50=7.0MiB
+ints-n10000      n=10 golden=True rc=0 cpu_p50=0.0052 cpu_min=0.0048 kernel_p50=0.0009 kernel_min=0.0009 rss_p50=7.8MiB
+ints-n100000     n=10 golden=True rc=0 cpu_p50=0.0160 cpu_min=0.0157 kernel_p50=0.0096 kernel_min=0.0094 rss_p50=16.5MiB
+lists-n1000      n=10 golden=True rc=0 cpu_p50=0.0051 cpu_min=0.0038 kernel_p50=0.0004 kernel_min=0.0003 rss_p50=7.6MiB
+lists-n10000     n=10 golden=True rc=0 cpu_p50=0.0069 cpu_min=0.0066 kernel_p50=0.0028 kernel_min=0.0027 rss_p50=9.1MiB
+lists-n100000    n=10 golden=True rc=0 cpu_p50=0.0338 cpu_min=0.0334 kernel_p50=0.0274 kernel_min=0.0271 rss_p50=21.5MiB
+text-n1000       n=5 golden=True rc=0 cpu_p50=0.0107 cpu_min=0.0092 kernel_p50=0.0051 kernel_min=0.0047 rss_p50=8.7MiB
+text-n10000      n=5 golden=True rc=0 cpu_p50=0.0511 cpu_min=0.0503 kernel_p50=0.0435 kernel_min=0.0429 rss_p50=12.2MiB
+text-n100000     n=5 golden=True rc=0 cpu_p50=0.4811 cpu_min=0.4801 kernel_p50=0.4400 kernel_min=0.4382 rss_p50=46.8MiB
+# Journal check (durable-n100, base vs O4): stdout and all five tables identical. Thirteen edge cases incl. durable-unicode identical.
+# text-n1000 with --fuel 20000 -> E_BUDGET at text 15:32, identical bytes.
+# Text parity probe (probe.prm: <, ==, >, text_split, text_join, list_len, index, text_len, text_concat) reference vs native on
+# 8 inputs incl. é vs z, CJK, emoji separator, U+1F600 vs U+FFFF, Greek: all agree (textprobe/ in scratch; transcript in receipt).

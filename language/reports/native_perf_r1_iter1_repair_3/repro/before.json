@@ -1,0 +1,791 @@
+{
+ "summary": {
+  "phase": "before",
+  "cases": 26,
+  "equal": 8,
+  "unequal": [
+   "N1-fuel-\\x1c5",
+   "N1-fuel-\\x1d5",
+   "N1-fuel-\\x1e5",
+   "N1-fuel-\\x1f5",
+   "N1-fuel-5-trailing-x1f",
+   "N1-durable-max-calls-x1f7",
+   "N1-durable-max-output-bytes-x1f1",
+   "N2-max-calls-abc-and-timeout-abc",
+   "N2-timeout-abc-and-max-calls-abc",
+   "N2-timeout-minus1-and-max-calls-abc",
+   "N2-timeout-nan-and-max-output-bytes-x",
+   "N3-module-path-mismatch",
+   "N3-module-path-escape",
+   "N3-module-bytes-negative",
+   "N3-module-bytes-over-source-limit",
+   "N3-module-bytes-at-source-limit-plus-one",
+   "N3-module-bytes-huge-2e70",
+   "N3-module-sha-wrong"
+  ]
+ },
+ "notes": {
+  "compile_hg_exit": 0,
+  "compile_lk1_exit": 0,
+  "N4": {
+   "default_root_receipt_keys": [
+    "backend",
+    "binary_sha256",
+    "cleared_environment",
+    "closure_hash",
+    "format",
+    "generated_source_sha256",
+    "ir_sha256",
+    "notices",
+    "output",
+    "path_remap",
+    "release_profile",
+    "runtime_sources_sha256",
+    "rustflags_channel",
+    "semantics",
+    "status",
+    "toolchain"
+   ],
+   "lk1_entry_path": "<absent>",
+   "lk1_rooted_entry_path": "<absent>",
+   "lk1_binary": "785a6ec0a3bc9d60684ab8eb73841c8987781c0e876cecd888f571d115afca06",
+   "lk1_rooted_binary": "bbba5a71dc0b5e5f0f7272aeec41cb942fb3ce715d8d91b58caed7687557bc0a",
+   "binaries_differ": true
+  },
+  "N0": {
+   "report_json_mtime": "Oct 29 12:23:18 2026",
+   "checks": [
+    {
+     "check": "ints: binary_sha256",
+     "published": "b584bcd3e4a77aac5d586c5b1578773b2d3d1939e9ffcc2d61389aeb4126f2b0",
+     "now": "d01244735c13f49fb3047cee1b9edc60b6b3aa8d2f0863ccb981cf86dc601005",
+     "equal": false
+    },
+    {
+     "check": "ints: generated_source_sha256",
+     "published": "54c892d616d405bd74ea0e0b863b3e9c481f66367c5635774d5a397f93e6eaab",
+     "now": "b6283f1104053f50e5d390dd062c1a84df73fbe5c7bb0cce8a7824549146cffa",
+     "equal": false
+    },
+    {
+     "check": "ints: ir_sha256",
+     "published": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+     "now": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+     "equal": true
+    },
+    {
+     "check": "ints: closure_hash",
+     "published": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+     "now": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+     "equal": true
+    },
+    {
+     "check": "ints: runtime_sources_sha256",
+     "published": "89829b73e25fb68568abb023534f18673dc5df81c197a5dedf020687cd1f084b",
+     "now": "0d9e59bcab98f4edb82b87072488d7540f1e6e752b5e0b6e9e7f5e811754ed6b",
+     "equal": false
+    },
+    {
+     "check": "ints: entry_path recorded in published candidate",
+     "published": "<absent>",
+     "now": "<absent>",
+     "equal": true
+    },
+    {
+     "check": "lists: binary_sha256",
+     "published": "9f87269307c3fbe31c5b721672040aaff6afbc60c3ca276065154508194d55a1",
+     "now": "5b01d2fb7c22502e2581275b2a19c935a49673ba372a0be32c7d3088eb9a2f9f",
+     "equal": false
+    },
+    {
+     "check": "lists: generated_source_sha256",
+     "published": "6c4b50f75abbfabc8de6fd94e4527d66ea2aa54ff657f63acd88b8d5c6878906",
+     "now": "e4c9049e9a85335decedbb73af6f5c0caf585ad06e759f1ce5e27c3e9f2a3d47",
+     "equal": false
+    },
+    {
+     "check": "lists: ir_sha256",
+     "published": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+     "now": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+     "equal": true
+    },
+    {
+     "check": "lists: closure_hash",
+     "published": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+     "now": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+     "equal": true
+    },
+    {
+     "check": "lists: runtime_sources_sha256",
+     "published": "89829b73e25fb68568abb023534f18673dc5df81c197a5dedf020687cd1f084b",
+     "now": "0d9e59bcab98f4edb82b87072488d7540f1e6e752b5e0b6e9e7f5e811754ed6b",
+     "equal": false
+    },
+    {
+     "check": "lists: entry_path recorded in published candidate",
+     "published": "<absent>",
+     "now": "<absent>",
+     "equal": true
+    },
+    {
+     "check": "text: binary_sha256",
+     "published": "778cde6181acb2d3981e841e0db87c6ab03bfa6502020725183aede47bb06312",
+     "now": "0db928bb68b5400165a49e4e4ab68411f20c55f4b7187de5a82da17cb97c6b6c",
+     "equal": false
+    },
+    {
+     "check": "text: generated_source_sha256",
+     "published": "c6ccb7b0f22419e2f08aa749d1eb5282a3c9f73dec69e263382a412dad22a2b7",
+     "now": "1c63b76f4c95d5308bb2113d8379792e8895d6d04e26b59b470e563ea546084b",
+     "equal": false
+    },
+    {
+     "check": "text: ir_sha256",
+     "published": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+     "now": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+     "equal": true
+    },
+    {
+     "check": "text: closure_hash",
+     "published": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+     "now": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+     "equal": true
+    },
+    {
+     "check": "text: runtime_sources_sha256",
+     "published": "89829b73e25fb68568abb023534f18673dc5df81c197a5dedf020687cd1f084b",
+     "now": "0d9e59bcab98f4edb82b87072488d7540f1e6e752b5e0b6e9e7f5e811754ed6b",
+     "equal": false
+    },
+    {
+     "check": "text: entry_path recorded in published candidate",
+     "published": "<absent>",
+     "now": "<absent>",
+     "equal": true
+    },
+    {
+     "check": "durable: binary_sha256",
+     "published": "e5a6cbe7fe3345220c5a8d8557d89e13c5aac9db9b7830720502478138796a48",
+     "now": "d10b0db469d5d8f5693b45d1dd97e40f090eaac0cb909310d709ec7762c6061c",
+     "equal": false
+    },
+    {
+     "check": "durable: generated_source_sha256",
+     "published": "6d556723f64533b4652e63ba93012183a7bf040bcf0185d982e1d6d3ef306293",
+     "now": "ab2a12e56ce4464c99e466f7cf28d149656d2360a21df509b427d6d87b5486f3",
+     "equal": false
+    },
+    {
+     "check": "durable: ir_sha256",
+     "published": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+     "now": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+     "equal": true
+    },
+    {
+     "check": "durable: closure_hash",
+     "published": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+     "now": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+     "equal": true
+    },
+    {
+     "check": "durable: runtime_sources_sha256",
+     "published": "89829b73e25fb68568abb023534f18673dc5df81c197a5dedf020687cd1f084b",
+     "now": "0d9e59bcab98f4edb82b87072488d7540f1e6e752b5e0b6e9e7f5e811754ed6b",
+     "equal": false
+    },
+    {
+     "check": "durable: entry_path recorded in published candidate",
+     "published": "<absent>",
+     "now": "<absent>",
+     "equal": true
+    }
+   ],
+   "equal": 12,
+   "total": 24
+  }
+ },
+ "records": [
+  {
+   "id": "N1-fuel-\\x1c5",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\u001c5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N1-fuel-\\x1d5",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\u001d5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N1-fuel-\\x1e5",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\u001e5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N1-fuel-\\x1f5",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\u001f5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N1-fuel-5-trailing-x1f",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "5\u001f"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N1-durable-max-calls-x1f7",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/hg.lock",
+    "--run-id",
+    "r1",
+    "--max-calls",
+    "\u001f7"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "stderr_tail": "",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "N1-durable-max-output-bytes-x1f1",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/hg.lock",
+    "--run-id",
+    "r1",
+    "--max-output-bytes",
+    "\u001f1"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "stderr_tail": "",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "N1-control-fuel-nbsp5",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    " 5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "N1-control-fuel-u30005",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "　5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "N1-control-fuel-u00855",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "N1-control-fuel-tab5",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\t5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "stderr_tail": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "N2-max-calls-abc-and-timeout-abc",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/hg.lock",
+    "--run-id",
+    "r1",
+    "--max-calls",
+    "abc",
+    "--timeout",
+    "abc"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "N2-timeout-abc-and-max-calls-abc",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/hg.lock",
+    "--run-id",
+    "r1",
+    "--timeout",
+    "abc",
+    "--max-calls",
+    "abc"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "N2-max-calls-abc-and-max-output-bytes-x",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/hg.lock",
+    "--run-id",
+    "r1",
+    "--max-calls",
+    "abc",
+    "--max-output-bytes",
+    "x"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "N2-timeout-minus1-and-max-calls-abc",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/hg.lock",
+    "--run-id",
+    "r1",
+    "--timeout",
+    "-1",
+    "--max-calls",
+    "abc"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "N2-timeout-nan-and-max-output-bytes-x",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/hg.lock",
+    "--run-id",
+    "r1",
+    "--timeout",
+    "nan",
+    "--max-output-bytes",
+    "x"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": "",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "N2-control-all-good",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/hg.lock",
+    "--run-id",
+    "r1",
+    "--timeout",
+    "5",
+    "--max-calls",
+    "3",
+    "--max-output-bytes",
+    "100"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "stderr_tail": "",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "stderr_tail": "",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "N3-own-lock",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/lk1.lock"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "stderr_tail": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "N3-other-programs-lock",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/lk2.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry lk2.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry lk2.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "N3-module-path-mismatch",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/mp.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lock entry for lk1 points at lk2.prm instead of lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N3-module-path-escape",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/me.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ESCAPE\", \"column\": 0, \"line\": 0, \"message\": \"Lock entry for lk1 is not a safe relative path\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N3-module-bytes-negative",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/mb-neg.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Malformed lock entry for lk1\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N3-module-bytes-over-source-limit",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/mb-over.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Malformed lock entry for lk1\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N3-module-bytes-at-source-limit-plus-one",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/mb-edge.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Malformed lock entry for lk1\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N3-module-bytes-huge-2e70",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/mb-huge.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Malformed lock entry for lk1\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile hash does not match its content\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "N3-module-sha-wrong",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_3/before/locks/ms.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_MISMATCH\", \"column\": 0, \"line\": 0, \"message\": \"Locked module lk1 has changed\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr_tail": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "stderr_tail": ""
+   },
+   "equal": false
+  }
+ ]
+}

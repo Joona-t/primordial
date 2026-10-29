@@ -1,0 +1,234 @@
+test_bound_is_the_language_constant (language.tests.test_compile_hardening.NestingBoundTests.test_bound_is_the_language_constant) ... ok
+test_depth_at_the_bound_checks_compiles_runs_and_passes_the_native_checker (language.tests.test_compile_hardening.NestingBoundTests.test_depth_at_the_bound_checks_compiles_runs_and_passes_the_native_checker)
+Programs at the bound (tree depth 256) go through check, IR encoding, the native checker, Cargo and both engines. ... ERROR
+test_every_shape_rejects_explicitly_before_any_host_backstop (language.tests.test_compile_hardening.NestingBoundTests.test_every_shape_rejects_explicitly_before_any_host_backstop)
+For each shape the largest accepted depth lies in [MAX_NESTING/2 - 2, MAX_NESTING] and the next depth is the explicit E_LIMIT. ... ok
+test_inferred_type_nesting_is_bounded_like_annotations (language.tests.test_compile_hardening.NestingBoundTests.test_inferred_type_nesting_is_bounded_like_annotations)
+D12: a type the checker infers, with no annotation anywhere near it, obeys the same 128 bound as an annotation. ... FAIL
+test_native_checker_bound_is_512_and_documented_as_the_wider_one (language.tests.test_compile_hardening.NestingBoundTests.test_native_checker_bound_is_512_and_documented_as_the_wider_one)
+The native checker's depth bound (512) is wider than the frontend's; IR deepened past 512 by hand is E_IR_LIMIT. ... FAIL
+test_same_program_is_rejected_identically_by_every_interpreter (language.tests.test_compile_hardening.NestingBoundTests.test_same_program_is_rejected_identically_by_every_interpreter) ... ok
+test_tree_depth_spine_and_parser_recursion_each_fire_at_the_constant (language.tests.test_compile_hardening.NestingBoundTests.test_tree_depth_spine_and_parser_recursion_each_fire_at_the_constant)
+A left spine recurses almost nothing in the parser; parentheses build almost no tree. Each bound fires at 256. ... ok
+test_type_nesting_bound_matches_the_native_checker (language.tests.test_compile_hardening.NestingBoundTests.test_type_nesting_bound_matches_the_native_checker)
+Type annotations nest at most 128 levels, the native checker's own bound; the IR at 128 passes that checker. ... FAIL
+test_build_target_settings_never_yield_a_stale_binary (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_build_target_settings_never_yield_a_stale_binary)
+D10: a target triple from the environment or a config file no longer makes compile copy the previous program's binary. ... ERROR
+test_built_executable_is_the_one_cargo_reports_and_nothing_else (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_built_executable_is_the_one_cargo_reports_and_nothing_else)
+D10: the artifact path comes from Cargo's `compiler-artifact` report for the named binary, under the target directory. ... ok
+test_bundle_directory_appearing_during_the_build_is_refused_and_left_intact (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_bundle_directory_appearing_during_the_build_is_refused_and_left_intact)
+D8: the pre-build check passed, then the directory appeared before the bundle was written. ... FAIL
+test_cargo_environment_clears_every_rustc_flag_spelling_and_records_names_only (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cargo_environment_clears_every_rustc_flag_spelling_and_records_names_only) ... ok
+test_cargo_environment_clears_incremental_spellings_and_pins_build_incremental (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cargo_environment_clears_incremental_spellings_and_pins_build_incremental)
+D11: CARGO_INCREMENTAL and CARGO_BUILD_INCREMENTAL outrank `profile.release.incremental`; both are cleared and ... ok
+test_cargo_environment_clears_profile_overrides_and_records_names_only (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cargo_environment_clears_profile_overrides_and_records_names_only)
+D7: CARGO_PROFILE_<profile>_<key> variables are cleared and named like the rustc-flag spellings. ... ok
+test_cargo_environment_clears_the_build_target_variable_and_records_its_name_only (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cargo_environment_clears_the_build_target_variable_and_records_its_name_only)
+D10: CARGO_BUILD_TARGET selects the triple and with it the artifact's directory; it is cleared and named. ... ok
+test_cli_compile_writes_the_bundle_by_default (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cli_compile_writes_the_bundle_by_default) ... FAIL
+test_default_notice_bundle_is_written_beside_the_binary_and_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_default_notice_bundle_is_written_beside_the_binary_and_recorded) ... ERROR
+test_existing_bundle_directory_is_refused_before_any_build (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_existing_bundle_directory_is_refused_before_any_build) ... ok
+test_failed_bundle_write_removes_only_what_this_compile_created (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_failed_bundle_write_removes_only_what_this_compile_created)
+When the bundle builder fails after creating files, the claimed directory, the binary and emitted files go. ... FAIL
+test_no_notices_skips_the_bundle_and_records_null (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_no_notices_skips_the_bundle_and_records_null) ... ERROR
+test_operator_profile_overrides_do_not_change_the_binary_and_are_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_operator_profile_overrides_do_not_change_the_binary_and_are_recorded)
+D7: profile variables and [profile.release] tables in config files Cargo can see leave the binary unchanged. ... ERROR
+test_operator_rustflags_do_not_reach_the_binary_and_are_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_operator_rustflags_do_not_reach_the_binary_and_are_recorded)
+Two roots, four operator spellings between them: identical binaries and bundles, remap intact, names recorded. ... FAIL
+
+======================================================================
+ERROR: test_depth_at_the_bound_checks_compiles_runs_and_passes_the_native_checker (language.tests.test_compile_hardening.NestingBoundTests.test_depth_at_the_bound_checks_compiles_runs_and_passes_the_native_checker)
+Programs at the bound (tree depth 256) go through check, IR encoding, the native checker, Cargo and both engines.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 254, in test_depth_at_the_bound_checks_compiles_runs_and_passes_the_native_checker
+    result = compile_program(program, root / 'deep', emit_ir=root / 'deep.ir.json', notices=False)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 467, in compile_program
+    verdict = verify_bytes(raw)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 197, in verify_bytes
+    result = subprocess.run([str(checker_binary())], input=raw, capture_output=True, timeout=60)
+                                 ~~~~~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 190, in checker_binary
+    built = cargo(['build', '--offline', '--locked', '--manifest-path', str(root/'Cargo.toml'),
+                   '--target-dir', str(target), '--bin', 'primordial-native-checker', ARTIFACT_REPORT], cwd=root)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 132, in cargo
+    reserve()
+    ~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 120, in reserve
+    raise Diagnostic('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+primordial.frontend.Diagnostic: Native builds require at least 1 GiB free disk reserve
+
+======================================================================
+ERROR: test_build_target_settings_never_yield_a_stale_binary (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_build_target_settings_never_yield_a_stale_binary)
+D10: a target triple from the environment or a config file no longer makes compile copy the previous program's binary.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 634, in test_build_target_settings_never_yield_a_stale_binary
+    clean = compile_program(check_source(seven), self.root / 'seven-clean', notices=False)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 467, in compile_program
+    verdict = verify_bytes(raw)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 197, in verify_bytes
+    result = subprocess.run([str(checker_binary())], input=raw, capture_output=True, timeout=60)
+                                 ~~~~~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 190, in checker_binary
+    built = cargo(['build', '--offline', '--locked', '--manifest-path', str(root/'Cargo.toml'),
+                   '--target-dir', str(target), '--bin', 'primordial-native-checker', ARTIFACT_REPORT], cwd=root)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 132, in cargo
+    reserve()
+    ~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 120, in reserve
+    raise Diagnostic('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+primordial.frontend.Diagnostic: Native builds require at least 1 GiB free disk reserve
+
+======================================================================
+ERROR: test_default_notice_bundle_is_written_beside_the_binary_and_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_default_notice_bundle_is_written_beside_the_binary_and_recorded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 468, in test_default_notice_bundle_is_written_beside_the_binary_and_recorded
+    result = compile_program(self.program, output)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 467, in compile_program
+    verdict = verify_bytes(raw)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 197, in verify_bytes
+    result = subprocess.run([str(checker_binary())], input=raw, capture_output=True, timeout=60)
+                                 ~~~~~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 190, in checker_binary
+    built = cargo(['build', '--offline', '--locked', '--manifest-path', str(root/'Cargo.toml'),
+                   '--target-dir', str(target), '--bin', 'primordial-native-checker', ARTIFACT_REPORT], cwd=root)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 132, in cargo
+    reserve()
+    ~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 120, in reserve
+    raise Diagnostic('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+primordial.frontend.Diagnostic: Native builds require at least 1 GiB free disk reserve
+
+======================================================================
+ERROR: test_no_notices_skips_the_bundle_and_records_null (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_no_notices_skips_the_bundle_and_records_null)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 491, in test_no_notices_skips_the_bundle_and_records_null
+    result = compile_program(self.program, output, notices=False)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 467, in compile_program
+    verdict = verify_bytes(raw)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 197, in verify_bytes
+    result = subprocess.run([str(checker_binary())], input=raw, capture_output=True, timeout=60)
+                                 ~~~~~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 190, in checker_binary
+    built = cargo(['build', '--offline', '--locked', '--manifest-path', str(root/'Cargo.toml'),
+                   '--target-dir', str(target), '--bin', 'primordial-native-checker', ARTIFACT_REPORT], cwd=root)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 132, in cargo
+    reserve()
+    ~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 120, in reserve
+    raise Diagnostic('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+primordial.frontend.Diagnostic: Native builds require at least 1 GiB free disk reserve
+
+======================================================================
+ERROR: test_operator_profile_overrides_do_not_change_the_binary_and_are_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_operator_profile_overrides_do_not_change_the_binary_and_are_recorded)
+D7: profile variables and [profile.release] tables in config files Cargo can see leave the binary unchanged.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 394, in test_operator_profile_overrides_do_not_change_the_binary_and_are_recorded
+    clean = compile_program(self.program, self.root / 'tiny-profile-clean', notices=False)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 467, in compile_program
+    verdict = verify_bytes(raw)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 197, in verify_bytes
+    result = subprocess.run([str(checker_binary())], input=raw, capture_output=True, timeout=60)
+                                 ~~~~~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 190, in checker_binary
+    built = cargo(['build', '--offline', '--locked', '--manifest-path', str(root/'Cargo.toml'),
+                   '--target-dir', str(target), '--bin', 'primordial-native-checker', ARTIFACT_REPORT], cwd=root)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 132, in cargo
+    reserve()
+    ~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 120, in reserve
+    raise Diagnostic('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+primordial.frontend.Diagnostic: Native builds require at least 1 GiB free disk reserve
+
+======================================================================
+FAIL: test_inferred_type_nesting_is_bounded_like_annotations (language.tests.test_compile_hardening.NestingBoundTests.test_inferred_type_nesting_is_bounded_like_annotations)
+D12: a type the checker infers, with no annotation anywhere near it, obeys the same 128 bound as an annotation.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 220, in test_inferred_type_nesting_is_bounded_like_annotations
+    self.assertEqual(0, verdict.returncode, 'the native checker accepts the inferred type at the bound: ' + verdict.stdout + verdict.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : the native checker accepts the inferred type at the bound: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_SPACE", "message": "Native builds require at least 1 GiB free disk reserve", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-inferred-type-2oacs6wh/ir.json", "span": null}}
+
+
+======================================================================
+FAIL: test_native_checker_bound_is_512_and_documented_as_the_wider_one (language.tests.test_compile_hardening.NestingBoundTests.test_native_checker_bound_is_512_and_documented_as_the_wider_one)
+The native checker's depth bound (512) is wider than the frontend's; IR deepened past 512 by hand is E_IR_LIMIT.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 319, in test_native_checker_bound_is_512_and_documented_as_the_wider_one
+    self.assertEqual(0, code, verdict)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : {'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_NATIVE_SPACE', 'message': 'Native builds require at least 1 GiB free disk reserve', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': '/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-nesting-ir-mcy9e6_z/spliced.json', 'span': None}}
+
+======================================================================
+FAIL: test_type_nesting_bound_matches_the_native_checker (language.tests.test_compile_hardening.NestingBoundTests.test_type_nesting_bound_matches_the_native_checker)
+Type annotations nest at most 128 levels, the native checker's own bound; the IR at 128 passes that checker.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 171, in test_type_nesting_bound_matches_the_native_checker
+    self.assertEqual(0, verdict.returncode, verdict.stdout + verdict.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_SPACE", "message": "Native builds require at least 1 GiB free disk reserve", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-type-nesting-66nz8q9u/ir.json", "span": null}}
+
+
+======================================================================
+FAIL: test_bundle_directory_appearing_during_the_build_is_refused_and_left_intact (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_bundle_directory_appearing_during_the_build_is_refused_and_left_intact)
+D8: the pre-build check passed, then the directory appeared before the bundle was written.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 535, in test_bundle_directory_appearing_during_the_build_is_refused_and_left_intact
+    self.assertEqual(('E_HOST_IO', 'Notice bundle output already exists'), (caught.exception.code, caught.exception.message))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('E_HOST_IO', 'Notice bundle output already exists') != ('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+
+First differing element 0:
+'E_HOST_IO'
+'E_NATIVE_SPACE'
+
+- ('E_HOST_IO', 'Notice bundle output already exists')
++ ('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+
+======================================================================
+FAIL: test_cli_compile_writes_the_bundle_by_default (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_cli_compile_writes_the_bundle_by_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 565, in test_cli_compile_writes_the_bundle_by_default
+    self.assertEqual(0, process.returncode, process.stdout + process.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_SPACE", "message": "Native builds require at least 1 GiB free disk reserve", "severity": "error", "line": 0, "column": 0, "module": null, "source": "tiny.prm", "span": null}}
+
+
+======================================================================
+FAIL: test_failed_bundle_write_removes_only_what_this_compile_created (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_failed_bundle_write_removes_only_what_this_compile_created)
+When the bundle builder fails after creating files, the claimed directory, the binary and emitted files go.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 557, in test_failed_bundle_write_removes_only_what_this_compile_created
+    self.assertEqual('simulated bundle failure', caught.exception.message)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'simulated bundle failure' != 'Native builds require at least 1 GiB free disk reserve'
+- simulated bundle failure
++ Native builds require at least 1 GiB free disk reserve
+
+
+======================================================================
+FAIL: test_operator_rustflags_do_not_reach_the_binary_and_are_recorded (language.tests.test_compile_hardening.RustflagsAndNoticesTests.test_operator_rustflags_do_not_reach_the_binary_and_are_recorded)
+Two roots, four operator spellings between them: identical binaries and bundles, remap intact, names recorded.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_compile_hardening.py", line 444, in test_operator_rustflags_do_not_reach_the_binary_and_are_recorded
+    self.assertEqual(0, process.returncode, process.stdout + process.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_SPACE", "message": "Native builds require at least 1 GiB free disk reserve", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/indexer.prm", "span": null}}
+
+
+----------------------------------------------------------------------
+Ran 22 tests in 2.591s
+
+FAILED (failures=7, errors=5)
+$bin -m unittest language/tests/$t.py -v  1.56s user 0.32s system 63% cpu 2.956 total

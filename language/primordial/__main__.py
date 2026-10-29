@@ -13,6 +13,7 @@ from .runtime import execute, inspect_store
 from .general import lex, load, evaluate, SEMANTICS
 from .diagnostics import diagnostic_dict
 from .capabilities import parse_inputs, read_input_file
+from .host_options import Once, counter, integer
 from . import editor_cli
 
 
@@ -44,33 +45,34 @@ def main(argv=None):
                'lock':'Write primordial.lock for the module closure of a general program'}
     for name in ('check','run','inspect','compile','verify','lock'):
         command=commands.add_parser(name,help=described[name])
-        command.add_argument('--json',action='store_true',help='Emit machine-readable output')
+        command.add_argument('--json',action=Once,nargs=0,default=False,help='Emit machine-readable output')
         if name!='inspect': command.add_argument('file',type=Path,help='Source file (.prm), or the IR file for verify')
         if name in {'check','run','compile','lock'}:
-            command.add_argument('--root',type=Path,help='Host-selected package root')
-            command.add_argument('--foreign-registry',type=Path,help='Host-selected typed foreign registry')
+            command.add_argument('--root',type=Path,action=Once,help='Host-selected package root')
+            command.add_argument('--foreign-registry',type=Path,action=Once,help='Host-selected typed foreign registry')
         if name in {'check','run','compile'}:
-            command.add_argument('--lock',type=Path,help='Verify the module closure against this lockfile before any effect')
+            command.add_argument('--lock',type=Path,action=Once,help='Verify the module closure against this lockfile before any effect')
         if name=='lock':
-            command.add_argument('--output',type=Path,help='Lockfile path; defaults to <root>/primordial.lock')
-            command.add_argument('--update',action='store_true',help='Replace a lockfile that differs')
+            command.add_argument('--output',type=Path,action=Once,help='Lockfile path; defaults to <root>/primordial.lock')
+            command.add_argument('--update',action=Once,nargs=0,default=False,help='Replace a lockfile that differs')
         if name in {'run','inspect'}:
-            command.add_argument('--store',required=name=='inspect',type=Path,help='SQLite store of durable runs (with --run-id)')
-            command.add_argument('--run-id',required=name=='inspect',help='Durable run identity; a new general identity needs --lock')
+            command.add_argument('--store',required=name=='inspect',type=Path,action=Once,help='SQLite store of durable runs (with --run-id)')
+            command.add_argument('--run-id',required=name=='inspect',action=Once,help='Durable run identity; a new general identity needs --lock')
         if name=='run':
-            command.add_argument('--allow',default='',help='Comma-separated host grants; defaults to none')
-            command.add_argument('--stop-after',type=int,help='v0.1 workflows only: pause after this many steps')
-            command.add_argument('--entry',default='main',help='Entry task or function of a general program')
+            command.add_argument('--allow',default='',action=Once,help='Comma-separated host grants; defaults to none')
+            command.add_argument('--stop-after',type=int,action=Once,help='v0.1 workflows only: pause after this many steps')
+            command.add_argument('--entry',default='main',action=Once,help='Entry task or function of a general program')
             inputs=command.add_mutually_exclusive_group()
-            inputs.add_argument('--inputs',default='{}',help='JSON object of typed entry parameters')
-            inputs.add_argument('--input-file',type=Path,help='File holding the JSON object of typed entry parameters (at most 16 MiB)')
-            command.add_argument('--fuel',type=int,default=100000,help='Expression/call budget for one evaluation')
-            command.add_argument('--depth-limit',type=int,default=256,help='Function recursion bound 1..256, reached before any host stack limit')
+            inputs.add_argument('--inputs',default='{}',action=Once,help='JSON object of typed entry parameters')
+            inputs.add_argument('--input-file',type=Path,action=Once,help='File holding the JSON object of typed entry parameters (at most 16 MiB)')
+            # Budgets stay text here and are judged beside the sign checks with the native CLI's grammar (host_options).
+            command.add_argument('--fuel',default='100000',action=Once,help='Expression/call budget for one evaluation (nonnegative integer)')
+            command.add_argument('--depth-limit',default='256',action=Once,help='Function recursion bound 1..256, reached before any host stack limit')
             if runtime_cli: runtime_cli.configure_run(command)
         if name=='compile':
-            command.add_argument('--output',required=True,type=Path,help='New output path: .pir for a v0.1 workflow, the executable for a general program')
-            command.add_argument('--emit-ir',type=Path,help='Save independently checked general IR')
-            command.add_argument('--emit-rust',type=Path,help='Save direct generated native source')
+            command.add_argument('--output',required=True,type=Path,action=Once,help='New output path: .pir for a v0.1 workflow, the executable for a general program')
+            command.add_argument('--emit-ir',type=Path,action=Once,help='Save independently checked general IR')
+            command.add_argument('--emit-rust',type=Path,action=Once,help='Save direct generated native source')
             if distribution_cli: distribution_cli.configure_compile(command)
     if runtime_cli: runtime_cli.register_runtime(commands)
     editor_cli.register_editor(commands)
@@ -78,10 +80,14 @@ def main(argv=None):
     if distribution_cli: distribution_cli.register_distribution(commands)
     if migration_cli: migration_cli.register_migration(commands)
     if trace_cli: trace_cli.register_trace(commands)
-    args=parser.parse_args(argv)
+    # Parsing runs inside the diagnostic boundary: a repeated option is E_ARGUMENT "Duplicate option" on the
+    # reference as on a compiled binary (host_options.Once); argparse's own refusals keep its usage text.
+    argv=sys.argv[1:] if argv is None else list(argv)
+    args=None
     source=None
     program=None
     try:
+        args=parser.parse_args(argv)
         registry=None
         if getattr(args,'foreign_registry',None):
             interop_cli=optional_module('interop_cli')
@@ -127,7 +133,11 @@ def main(argv=None):
                     result={'status':'checked','module':program.entry_module,'semantics':SEMANTICS,'closure_hash':program.closure_hash,'functions':sorted(program.functions),'modules':sorted(program.modules)}
                 elif args.command=='compile':
                     from .native_backend import compile_program
-                    result=compile_program(program,args.output,emit_ir=args.emit_ir,emit_rust=args.emit_rust,notices=distribution_cli.notices_enabled(args) if distribution_cli else True)
+                    from .lockfile import resolve_root
+                    # The binary embeds the entry path relative to the package root, so its --lock check can make the
+                    # reference's E_LOCK_ENTRY statement (lockfile.verify_lock); load resolved the same pair already.
+                    _,_,entry_path=resolve_root(args.file,args.root)
+                    result=compile_program(program,args.output,entry_path=entry_path,emit_ir=args.emit_ir,emit_rust=args.emit_rust,notices=distribution_cli.notices_enabled(args) if distribution_cli else True)
                 else:
                     text=read_input_file(args.input_file) if args.input_file else args.inputs
                     inputs=parse_inputs(text)
@@ -136,10 +146,10 @@ def main(argv=None):
                         if not general_runtime or not runtime_cli: raise Diagnostic('E_HOST_REQUIRED','General durable runtime unavailable')
                         # Owner decision 2026-10-27: minting a new durable identity needs a verified lock; a lock that
                         # reached this point passed locked_load. Resuming an existing identity is unchanged.
-                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=args.fuel,depth_limit=args.depth_limit,allow_new_identity=bool(getattr(args,'lock',None)),**({"foreign_registry":registry} if registry is not None else {}))
+                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=counter(args.fuel),depth_limit=integer(args.depth_limit),allow_new_identity=bool(getattr(args,'lock',None)),**({"foreign_registry":registry} if registry is not None else {}))
                     else:
                         if args.stop_after is not None: raise Diagnostic('E_ARGUMENT','--stop-after is a legacy workflow option')
-                        value=evaluate(program,entry=args.entry,inputs=inputs,budget=args.fuel,depth_limit=args.depth_limit)
+                        value=evaluate(program,entry=args.entry,inputs=inputs,budget=counter(args.fuel),depth_limit=integer(args.depth_limit))
                         result={'status':'complete','value':value,'semantics':SEMANTICS,'closure_hash':program.closure_hash}
             elif args.command=='lock' or getattr(args,'lock',None):
                 raise Diagnostic('E_ARGUMENT','Lockfiles apply to general module programs, not v0.1 workflows')
@@ -165,7 +175,7 @@ def main(argv=None):
         if diagnostic_source is None:
             diagnostic_source=source
             source_id=str(args.file) if hasattr(args,'file') else None
-        if getattr(args,'json',False): print(json.dumps({'status':'error','diagnostic':diagnostic_dict(exc,diagnostic_source,source_id)}))
+        if getattr(args,'json',False) if args is not None else '--json' in argv: print(json.dumps({'status':'error','diagnostic':diagnostic_dict(exc,diagnostic_source,source_id)}))
         else: print(f'{exc.code} at {exc.line}:{exc.column}: {exc.message}',file=sys.stderr)
         return 1
 

@@ -1,0 +1,23 @@
+compiled arith {'status': 'error', 'binary_sha256': None, 'exit': 1}
+compiled bounds {'status': 'error', 'binary_sha256': None, 'exit': 1}
+compiled text {'status': 'error', 'binary_sha256': None, 'exit': 1}
+compiled limits {'status': 'error', 'binary_sha256': None, 'exit': 1}
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/core_parity.py", line 38, in <module>
+    rec = compare("arith-" + cid, A[0], A[1], inputs({"op": op, "a": a, "b": b}), note={"expect": expect}); records.append(rec)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/common.py", line 60, in compare
+    ref = run_ref(prm, args, timeout); nat = run_native(binary, args, timeout)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/common.py", line 56, in run_native
+    done = subprocess.run([str(binary), "--json", *args], cwd=cwd or LANG, env=ENV, capture_output=True, text=True, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/bin/arith'
+exit=1

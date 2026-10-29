@@ -391,7 +391,9 @@ class RustflagsAndNoticesTests(unittest.TestCase):
         `CARGO_BUILD_INCREMENTAL` in the environment (cleared and recorded) and `[build] incremental = true` in both config
         files (pinned off by `--config build.incremental=false`); before the repair each of them changed the binary.
         """
-        clean = compile_program(self.program, self.root / 'tiny-profile-clean', notices=False)
+        # The CLI builds below embed the entry path `tiny.prm` for the binary's lock check (native_perf repair 2), so the
+        # clean library build names the same path: like for like, the only variable is the operator environment.
+        clean = compile_program(self.program, self.root / 'tiny-profile-clean', entry_path='tiny.prm', notices=False)
         self.assertEqual(RELEASE_PROFILE, clean['release_profile'])
         override = '[profile.release]\nopt-level = 1\ndebug = 2\nlto = true\ncodegen-units = 1\npanic = "abort"\nstrip = "none"\nsplit-debuginfo = "packed"\n[build]\nrustflags = ["-Cdebuginfo=2"]\nincremental = true\n'
         work = self.root / 'profile-work'
@@ -631,7 +633,7 @@ class RustflagsAndNoticesTests(unittest.TestCase):
         must succeed from an empty cache (the checker is found too), produce the new program's binary and leave the decoy.
         """
         seven = 'module main;\ntask main()->I64 effects[]{return 7;}\n'
-        clean = compile_program(check_source(seven), self.root / 'seven-clean', notices=False)
+        clean = compile_program(check_source(seven), self.root / 'seven-clean', entry_path='seven.prm', notices=False)
         host = host_triple()
         work = self.root / 'build-target-variable'
         work.mkdir()

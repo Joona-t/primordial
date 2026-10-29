@@ -1,0 +1,4211 @@
+{
+ "summary": {
+  "cases": 161,
+  "equal": 161,
+  "unequal": [],
+  "notes": {
+   "compile_arith": {
+    "status": "compiled",
+    "binary_sha256": "269821192dfeca378c7b042093ab67b8933f9ecb48f719e50cb1b0a5d3d514a6",
+    "exit": 0
+   },
+   "compile_bounds": {
+    "status": "compiled",
+    "binary_sha256": "97e8458cdc6e8837fabfa1edc053426e006d56b2a5a37f8e429556cfcc59fc02",
+    "exit": 0
+   },
+   "compile_text": {
+    "status": "compiled",
+    "binary_sha256": "ac6640783da5b74c96e04fc8510293e03b7f7dd6a00a5732c132b01feb3bc01e",
+    "exit": 0
+   },
+   "compile_limits": {
+    "status": "compiled",
+    "binary_sha256": "5d6b8ed343e35d89fadd77cc135affa65c0b72b92e2bf94075436ddbc21f31db",
+    "exit": 0
+   },
+   "nest120_check": {
+    "exit": 0,
+    "status": "checked",
+    "code": null,
+    "message": null
+   },
+   "nest120_compile": {
+    "status": "compiled",
+    "code": null,
+    "exit": 0
+   },
+   "nest125_check": {
+    "exit": 0,
+    "status": "checked",
+    "code": null,
+    "message": null
+   },
+   "nest125_compile": {
+    "status": "compiled",
+    "code": null,
+    "exit": 0
+   },
+   "nest126_check": {
+    "exit": 0,
+    "status": "checked",
+    "code": null,
+    "message": null
+   },
+   "nest126_compile": {
+    "status": "compiled",
+    "code": null,
+    "exit": 0
+   },
+   "nest127_check": {
+    "exit": 0,
+    "status": "checked",
+    "code": null,
+    "message": null
+   },
+   "nest127_compile": {
+    "status": "compiled",
+    "code": null,
+    "exit": 0
+   },
+   "nest128_check": {
+    "exit": 0,
+    "status": "checked",
+    "code": null,
+    "message": null
+   },
+   "nest128_compile": {
+    "status": "compiled",
+    "code": null,
+    "exit": 0
+   },
+   "nest129_check": {
+    "exit": 1,
+    "status": "error",
+    "code": "E_LIMIT",
+    "message": "Type nesting exceeds 128"
+   }
+  }
+ },
+ "records": [
+  {
+   "id": "arith-add-max-plus-1",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 0, \"a\": 9223372036854775807, \"b\": 1}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 32, \"line\": 4, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 33, \"line\": 4, \"offset\": 90}, \"start\": {\"column\": 32, \"line\": 4, \"offset\": 89}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 32, \"line\": 4, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 33, \"line\": 4, \"offset\": 90}, \"start\": {\"column\": 32, \"line\": 4, \"offset\": 89}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.246,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_OVERFLOW"
+   }
+  },
+  {
+   "id": "arith-add-max-exact",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 0, \"a\": 9223372036854775806, \"b\": 1}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 9223372036854775807}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 9223372036854775807}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 9223372036854775807
+   }
+  },
+  {
+   "id": "arith-add-min-minus-1",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 0, \"a\": -9223372036854775808, \"b\": -1}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 32, \"line\": 4, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 33, \"line\": 4, \"offset\": 90}, \"start\": {\"column\": 32, \"line\": 4, \"offset\": 89}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 32, \"line\": 4, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 33, \"line\": 4, \"offset\": 90}, \"start\": {\"column\": 32, \"line\": 4, \"offset\": 89}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_OVERFLOW"
+   }
+  },
+  {
+   "id": "arith-sub-min-minus-1",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 1, \"a\": -9223372036854775808, \"b\": 1}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 34, \"line\": 5, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 35, \"line\": 5, \"offset\": 137}, \"start\": {\"column\": 34, \"line\": 5, \"offset\": 136}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 34, \"line\": 5, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 35, \"line\": 5, \"offset\": 137}, \"start\": {\"column\": 34, \"line\": 5, \"offset\": 136}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_OVERFLOW"
+   }
+  },
+  {
+   "id": "arith-sub-min-exact",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 1, \"a\": -9223372036854775807, \"b\": 1}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -9223372036854775808}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -9223372036854775808}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -9223372036854775808
+   }
+  },
+  {
+   "id": "arith-sub-max-plus",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 1, \"a\": 9223372036854775807, \"b\": -1}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 34, \"line\": 5, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 35, \"line\": 5, \"offset\": 137}, \"start\": {\"column\": 34, \"line\": 5, \"offset\": 136}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 34, \"line\": 5, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 35, \"line\": 5, \"offset\": 137}, \"start\": {\"column\": 34, \"line\": 5, \"offset\": 136}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_OVERFLOW"
+   }
+  },
+  {
+   "id": "arith-mul-overflow",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 2, \"a\": 9223372036854775807, \"b\": 2}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 36, \"line\": 6, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 37, \"line\": 6, \"offset\": 186}, \"start\": {\"column\": 36, \"line\": 6, \"offset\": 185}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 36, \"line\": 6, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 37, \"line\": 6, \"offset\": 186}, \"start\": {\"column\": 36, \"line\": 6, \"offset\": 185}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_OVERFLOW"
+   }
+  },
+  {
+   "id": "arith-mul-min-neg1",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 2, \"a\": -9223372036854775808, \"b\": -1}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 36, \"line\": 6, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 37, \"line\": 6, \"offset\": 186}, \"start\": {\"column\": 36, \"line\": 6, \"offset\": 185}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 36, \"line\": 6, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 37, \"line\": 6, \"offset\": 186}, \"start\": {\"column\": 36, \"line\": 6, \"offset\": 185}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_OVERFLOW"
+   }
+  },
+  {
+   "id": "arith-mul-exact",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 2, \"a\": 3037000499, \"b\": 3037000499}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 9223372030926249001}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 9223372030926249001}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 9223372030926249001
+   }
+  },
+  {
+   "id": "arith-mul-exact-neg",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 2, \"a\": -4611686018427387904, \"b\": 2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -9223372036854775808}",
+    "source": null,
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -9223372036854775808}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -9223372036854775808
+   }
+  },
+  {
+   "id": "arith-div-by-zero",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 3, \"a\": 1, \"b\": 0}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_DIV_ZERO\", \"column\": 38, \"line\": 7, \"message\": \"Division by zero\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 39, \"line\": 7, \"offset\": 237}, \"start\": {\"column\": 38, \"line\": 7, \"offset\": 236}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_DIV_ZERO\", \"column\": 38, \"line\": 7, \"message\": \"Division by zero\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 39, \"line\": 7, \"offset\": 237}, \"start\": {\"column\": 38, \"line\": 7, \"offset\": 236}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_DIV_ZERO"
+   }
+  },
+  {
+   "id": "arith-rem-by-zero",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 4, \"a\": 1, \"b\": 0}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_DIV_ZERO\", \"column\": 40, \"line\": 8, \"message\": \"Division by zero\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 41, \"line\": 8, \"offset\": 290}, \"start\": {\"column\": 40, \"line\": 8, \"offset\": 289}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_DIV_ZERO\", \"column\": 40, \"line\": 8, \"message\": \"Division by zero\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 41, \"line\": 8, \"offset\": 290}, \"start\": {\"column\": 40, \"line\": 8, \"offset\": 289}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_DIV_ZERO"
+   }
+  },
+  {
+   "id": "arith-div-min-neg1",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 3, \"a\": -9223372036854775808, \"b\": -1}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 38, \"line\": 7, \"message\": \"Checked I64 division overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 39, \"line\": 7, \"offset\": 237}, \"start\": {\"column\": 38, \"line\": 7, \"offset\": 236}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 38, \"line\": 7, \"message\": \"Checked I64 division overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 39, \"line\": 7, \"offset\": 237}, \"start\": {\"column\": 38, \"line\": 7, \"offset\": 236}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_OVERFLOW"
+   }
+  },
+  {
+   "id": "arith-rem-min-neg1",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 4, \"a\": -9223372036854775808, \"b\": -1}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 40, \"line\": 8, \"message\": \"Checked I64 division overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 41, \"line\": 8, \"offset\": 290}, \"start\": {\"column\": 40, \"line\": 8, \"offset\": 289}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 40, \"line\": 8, \"message\": \"Checked I64 division overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 41, \"line\": 8, \"offset\": 290}, \"start\": {\"column\": 40, \"line\": 8, \"offset\": 289}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_OVERFLOW"
+   }
+  },
+  {
+   "id": "arith-div-trunc-neg-pos",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 3, \"a\": -7, \"b\": 2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -3}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -3}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -3
+   }
+  },
+  {
+   "id": "arith-rem-trunc-neg-pos",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 4, \"a\": -7, \"b\": 2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -1}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -1
+   }
+  },
+  {
+   "id": "arith-div-trunc-pos-neg",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 3, \"a\": 7, \"b\": -2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -3}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -3}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -3
+   }
+  },
+  {
+   "id": "arith-rem-trunc-pos-neg",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 4, \"a\": 7, \"b\": -2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 1
+   }
+  },
+  {
+   "id": "arith-div-trunc-neg-neg",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 3, \"a\": -7, \"b\": -2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 3}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 3}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 3
+   }
+  },
+  {
+   "id": "arith-rem-trunc-neg-neg",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 4, \"a\": -7, \"b\": -2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -1}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -1
+   }
+  },
+  {
+   "id": "arith-div-min-by-2",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 3, \"a\": -9223372036854775808, \"b\": 2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -4611686018427387904}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -4611686018427387904}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -4611686018427387904
+   }
+  },
+  {
+   "id": "arith-rem-min-by-3",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 4, \"a\": -9223372036854775808, \"b\": 3}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -2}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -2}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -2
+   }
+  },
+  {
+   "id": "arith-div-max-by-neg1",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 3, \"a\": 9223372036854775807, \"b\": -1}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -9223372036854775807}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -9223372036854775807}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -9223372036854775807
+   }
+  },
+  {
+   "id": "arith-rem-zero-by-neg",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 4, \"a\": 0, \"b\": -5}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 0}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 0}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 0
+   }
+  },
+  {
+   "id": "arith-neg-min",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 5, \"a\": -9223372036854775808, \"b\": 0}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 61, \"line\": 8, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 62, \"line\": 8, \"offset\": 311}, \"start\": {\"column\": 61, \"line\": 8, \"offset\": 310}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_OVERFLOW\", \"column\": 61, \"line\": 8, \"message\": \"Checked I64 arithmetic overflow\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 62, \"line\": 8, \"offset\": 311}, \"start\": {\"column\": 61, \"line\": 8, \"offset\": 310}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_OVERFLOW"
+   }
+  },
+  {
+   "id": "arith-neg-max",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 5, \"a\": 9223372036854775807, \"b\": 0}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -9223372036854775807}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": -9223372036854775807}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": -9223372036854775807
+   }
+  },
+  {
+   "id": "arith-neg-zero",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"op\": 5, \"a\": 0, \"b\": 0}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 0}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 0}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 0
+   }
+  },
+  {
+   "id": "arith-cmp-eq",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": 5, \"b\": 5}",
+    "--entry",
+    "cmp"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [false, true, true, false, false, true, false]}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [false, true, true, false, false, true, false]}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-cmp-lt",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": -9223372036854775808, \"b\": 9223372036854775807}",
+    "--entry",
+    "cmp"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [true, true, false, true, false, false, true]}",
+    "source": null,
+    "seconds": 0.049,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [true, true, false, true, false, false, true]}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-cmp-gt",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": 9223372036854775807, \"b\": -9223372036854775808}",
+    "--entry",
+    "cmp"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [false, false, false, true, true, true, true]}",
+    "source": null,
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [false, false, false, true, true, true, true]}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-cmp-neg",
+   "program": "arith.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": -1, \"b\": 0}",
+    "--entry",
+    "cmp"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [true, true, false, true, false, false, true]}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [true, true, false, true, false, false, true]}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-i64-too-big",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-i64-too-big.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-i64-too-small",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-i64-too-small.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-float",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-float.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-nan",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-nan.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-bool-for-i64",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-bool-for-i64.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-missing-key",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-missing-key.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 1, \"line\": 15, \"message\": \"Input object must match entry parameter names exactly\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 1, \"line\": 15, \"message\": \"Input object must match entry parameter names exactly\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-extra-key",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-extra-key.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 1, \"line\": 15, \"message\": \"Input object must match entry parameter names exactly\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 1, \"line\": 15, \"message\": \"Input object must match entry parameter names exactly\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-duplicate-key",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-duplicate-key.json"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 4}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 4}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-exp-notation",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-exp-notation.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 15, \"message\": \"Runtime value does not match I64\", \"module\": \"arith\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 15, \"offset\": 356}, \"start\": {\"column\": 1, \"line\": 15, \"offset\": 352}}}, \"status\": \"error\"}",
+    "source": "primordial-source://35e0f574588366ec91e7e2470e6dfa519b790e55b6b896bcd5c1cd84c5b3d2a8/arith.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arith-input-leading-zero",
+   "program": "arith.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/input-leading-zero.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/arith.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-idx-neg1",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": -1}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/bounds.prm",
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "primordial-source://e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6/bounds.prm",
+    "seconds": 0.166,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-get-idx-neg1",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": -1}",
+    "--entry",
+    "get"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.044,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-idx-0",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 0}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 10}",
+    "source": null,
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 10}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-get-idx-0",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 0}",
+    "--entry",
+    "get"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [10]}}",
+    "source": null,
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [10]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-idx-last",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 30}",
+    "source": null,
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 30}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-get-idx-last",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 2}",
+    "--entry",
+    "get"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [30]}}",
+    "source": null,
+    "seconds": 0.044,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [30]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-idx-len",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 3}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/bounds.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "primordial-source://e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6/bounds.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-get-idx-len",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 3}",
+    "--entry",
+    "get"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-idx-huge",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 4611686018427387904}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/bounds.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "primordial-source://e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6/bounds.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-get-idx-huge",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 4611686018427387904}",
+    "--entry",
+    "get"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-idx-min",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": -9223372036854775808}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/bounds.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "primordial-source://e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6/bounds.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-get-idx-min",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": -9223372036854775808}",
+    "--entry",
+    "get"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-idx-max",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 9223372036854775807}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/bounds.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "primordial-source://e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6/bounds.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-get-idx-max",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [10, 20, 30], \"i\": 9223372036854775807}",
+    "--entry",
+    "get"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.004,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-empty-0",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [], \"i\": 0}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/bounds.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 61, \"line\": 3, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 63, \"line\": 3, \"offset\": 78}, \"start\": {\"column\": 61, \"line\": 3, \"offset\": 76}}}, \"status\": \"error\"}",
+    "source": "primordial-source://e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6/bounds.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-get-empty-0",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xs\": [], \"i\": 0}",
+    "--entry",
+    "get"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"List index out of bounds\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-nested-ok",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xss\": [[1, 2], [3, 4]], \"i\": 1, \"j\": 1}",
+    "--entry",
+    "nested"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 4}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 4}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-nested-inner-oob",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xss\": [[1, 2], [3, 4]], \"i\": 1, \"j\": 2}",
+    "--entry",
+    "nested"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 78, \"line\": 7, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 81, \"line\": 7, \"offset\": 259}, \"start\": {\"column\": 78, \"line\": 7, \"offset\": 256}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/bounds.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 78, \"line\": 7, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 81, \"line\": 7, \"offset\": 259}, \"start\": {\"column\": 78, \"line\": 7, \"offset\": 256}}}, \"status\": \"error\"}",
+    "source": "primordial-source://e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6/bounds.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-nested-outer-oob",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xss\": [[1, 2], [3, 4]], \"i\": 2, \"j\": 0}",
+    "--entry",
+    "nested"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 78, \"line\": 7, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 81, \"line\": 7, \"offset\": 259}, \"start\": {\"column\": 78, \"line\": 7, \"offset\": 256}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/bounds.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 78, \"line\": 7, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 81, \"line\": 7, \"offset\": 259}, \"start\": {\"column\": 78, \"line\": 7, \"offset\": 256}}}, \"status\": \"error\"}",
+    "source": "primordial-source://e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6/bounds.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "bounds-nested-inner-neg",
+   "program": "bounds.prm",
+   "args": [
+    "--inputs",
+    "{\"xss\": [[1, 2], [3, 4]], \"i\": 0, \"j\": -1}",
+    "--entry",
+    "nested"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 78, \"line\": 7, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 81, \"line\": 7, \"offset\": 259}, \"start\": {\"column\": 78, \"line\": 7, \"offset\": 256}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/bounds.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BOUNDS\", \"column\": 78, \"line\": 7, \"message\": \"List index out of bounds\", \"module\": \"bounds\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 81, \"line\": 7, \"offset\": 259}, \"start\": {\"column\": 78, \"line\": 7, \"offset\": 256}}}, \"status\": \"error\"}",
+    "source": "primordial-source://e969cb5403e0b6d90470f07d92b448c5b95329aa049bfab563061ea0411040c6/bounds.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-e-acute-vs-z",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"é\", \"b\": \"z\", \"sep\": \",\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"éz\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"é\", \"ge\": true, \"gt\": true, \"joined\": \"é\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"éz\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"é\", \"ge\": true, \"gt\": true, \"joined\": \"é\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.168,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-z-vs-e-acute",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"z\", \"b\": \"é\", \"sep\": \",\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"zé\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"z\", \"ge\": false, \"gt\": false, \"joined\": \"z\", \"le\": true, \"lens\": [1], \"lt\": true, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.041,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"zé\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"z\", \"ge\": false, \"gt\": false, \"joined\": \"z\", \"le\": true, \"lens\": [1], \"lt\": true, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.004,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-ffff-vs-10000",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"￿\", \"b\": \"𐀀\", \"sep\": \"x\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"￿𐀀\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"￿\", \"ge\": false, \"gt\": false, \"joined\": \"￿\", \"le\": true, \"lens\": [1], \"lt\": true, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"￿𐀀\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"￿\", \"ge\": false, \"gt\": false, \"joined\": \"￿\", \"le\": true, \"lens\": [1], \"lt\": true, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-10000-vs-ffff",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"𐀀\", \"b\": \"￿\", \"sep\": \"x\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"𐀀￿\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"𐀀\", \"ge\": true, \"gt\": true, \"joined\": \"𐀀\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"𐀀￿\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"𐀀\", \"ge\": true, \"gt\": true, \"joined\": \"𐀀\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-nfc-vs-nfd",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"é\", \"b\": \"é\", \"sep\": \"e\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"éé\", \"catlen\": 3, \"contains\": false, \"eq\": false, \"first\": \"é\", \"ge\": true, \"gt\": true, \"joined\": \"é\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"éé\", \"catlen\": 3, \"contains\": false, \"eq\": false, \"first\": \"é\", \"ge\": true, \"gt\": true, \"joined\": \"é\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-nul-suffix",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"a\", \"b\": \"a\\u0000\", \"sep\": \"a\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"aa\\u0000\", \"catlen\": 3, \"contains\": false, \"eq\": false, \"first\": \"\", \"ge\": false, \"gt\": false, \"joined\": \"a\\u0000\", \"le\": true, \"lens\": [0, 0], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"aa\\u0000\", \"catlen\": 3, \"contains\": false, \"eq\": false, \"first\": \"\", \"ge\": false, \"gt\": false, \"joined\": \"a\\u0000\", \"le\": true, \"lens\": [0, 0], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-prefix",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"ab\", \"b\": \"abc\", \"sep\": \"b\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"ababc\", \"catlen\": 5, \"contains\": false, \"eq\": false, \"first\": \"a\", \"ge\": false, \"gt\": false, \"joined\": \"aabc\", \"le\": true, \"lens\": [1, 0], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.041,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"ababc\", \"catlen\": 5, \"contains\": false, \"eq\": false, \"first\": \"a\", \"ge\": false, \"gt\": false, \"joined\": \"aabc\", \"le\": true, \"lens\": [1, 0], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-empty-both",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"\", \"b\": \"\", \"sep\": \"-\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"\", \"catlen\": 0, \"contains\": true, \"eq\": true, \"first\": \"\", \"ge\": true, \"gt\": false, \"joined\": \"\", \"le\": true, \"lens\": [0], \"lt\": false, \"ne\": false, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"\", \"catlen\": 0, \"contains\": true, \"eq\": true, \"first\": \"\", \"ge\": true, \"gt\": false, \"joined\": \"\", \"le\": true, \"lens\": [0], \"lt\": false, \"ne\": false, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-cjk-split",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"東京,京都,,日本語\", \"b\": \"東京\", \"sep\": \",\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"東京,京都,,日本語東京\", \"catlen\": 12, \"contains\": true, \"eq\": false, \"first\": \"東京\", \"ge\": true, \"gt\": true, \"joined\": \"東京東京京都東京東京日本語\", \"le\": false, \"lens\": [2, 2, 0, 3], \"lt\": false, \"ne\": true, \"parts\": 4}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"東京,京都,,日本語東京\", \"catlen\": 12, \"contains\": true, \"eq\": false, \"first\": \"東京\", \"ge\": true, \"gt\": true, \"joined\": \"東京東京京都東京東京日本語\", \"le\": false, \"lens\": [2, 2, 0, 3], \"lt\": false, \"ne\": true, \"parts\": 4}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-emoji-sep",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"a😀b😀\", \"b\": \"a😀b😀\", \"sep\": \"😀\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"a😀b😀a😀b😀\", \"catlen\": 8, \"contains\": true, \"eq\": true, \"first\": \"a\", \"ge\": true, \"gt\": false, \"joined\": \"aa😀b😀ba😀b😀\", \"le\": true, \"lens\": [1, 1, 0], \"lt\": false, \"ne\": false, \"parts\": 3}}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"a😀b😀a😀b😀\", \"catlen\": 8, \"contains\": true, \"eq\": true, \"first\": \"a\", \"ge\": true, \"gt\": false, \"joined\": \"aa😀b😀ba😀b😀\", \"le\": true, \"lens\": [1, 1, 0], \"lt\": false, \"ne\": false, \"parts\": 3}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-multiscalar-sep",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"xéyéz\", \"b\": \"é\", \"sep\": \"é\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"xéyézé\", \"catlen\": 6, \"contains\": true, \"eq\": false, \"first\": \"x\", \"ge\": false, \"gt\": false, \"joined\": \"xéyéz\", \"le\": true, \"lens\": [1, 1, 1], \"lt\": true, \"ne\": true, \"parts\": 3}}}",
+    "source": null,
+    "seconds": 0.044,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"xéyézé\", \"catlen\": 6, \"contains\": true, \"eq\": false, \"first\": \"x\", \"ge\": false, \"gt\": false, \"joined\": \"xéyéz\", \"le\": true, \"lens\": [1, 1, 1], \"lt\": true, \"ne\": true, \"parts\": 3}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-combining-sep",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"aéb\", \"b\": \"é\", \"sep\": \"é\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"aébé\", \"catlen\": 6, \"contains\": true, \"eq\": false, \"first\": \"a\", \"ge\": false, \"gt\": false, \"joined\": \"aéb\", \"le\": true, \"lens\": [1, 1], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"aébé\", \"catlen\": 6, \"contains\": true, \"eq\": false, \"first\": \"a\", \"ge\": false, \"gt\": false, \"joined\": \"aéb\", \"le\": true, \"lens\": [1, 1], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-sep-is-whole",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"abc\", \"b\": \"abc\", \"sep\": \"abc\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"abcabc\", \"catlen\": 6, \"contains\": true, \"eq\": true, \"first\": \"\", \"ge\": true, \"gt\": false, \"joined\": \"abc\", \"le\": true, \"lens\": [0, 0], \"lt\": false, \"ne\": false, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"abcabc\", \"catlen\": 6, \"contains\": true, \"eq\": true, \"first\": \"\", \"ge\": true, \"gt\": false, \"joined\": \"abc\", \"le\": true, \"lens\": [0, 0], \"lt\": false, \"ne\": false, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-sep-longer-than-text",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"ab\", \"b\": \"abcd\", \"sep\": \"abcd\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"ababcd\", \"catlen\": 6, \"contains\": false, \"eq\": false, \"first\": \"ab\", \"ge\": false, \"gt\": false, \"joined\": \"ab\", \"le\": true, \"lens\": [2], \"lt\": true, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"ababcd\", \"catlen\": 6, \"contains\": false, \"eq\": false, \"first\": \"ab\", \"ge\": false, \"gt\": false, \"joined\": \"ab\", \"le\": true, \"lens\": [2], \"lt\": true, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-greek",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"Ωμέγα λόγος\", \"b\": \"Ωμέγα\", \"sep\": \" \"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"Ωμέγα λόγοςΩμέγα\", \"catlen\": 16, \"contains\": true, \"eq\": false, \"first\": \"Ωμέγα\", \"ge\": true, \"gt\": true, \"joined\": \"ΩμέγαΩμέγαλόγος\", \"le\": false, \"lens\": [5, 5], \"lt\": false, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"Ωμέγα λόγοςΩμέγα\", \"catlen\": 16, \"contains\": true, \"eq\": false, \"first\": \"Ωμέγα\", \"ge\": true, \"gt\": true, \"joined\": \"ΩμέγαΩμέγαλόγος\", \"le\": false, \"lens\": [5, 5], \"lt\": false, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-bidi",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"אב ג\", \"b\": \"א\", \"sep\": \" \"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"אב גא\", \"catlen\": 5, \"contains\": true, \"eq\": false, \"first\": \"אב\", \"ge\": true, \"gt\": true, \"joined\": \"אבאג\", \"le\": false, \"lens\": [2, 1], \"lt\": false, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"אב גא\", \"catlen\": 5, \"contains\": true, \"eq\": false, \"first\": \"אב\", \"ge\": true, \"gt\": true, \"joined\": \"אבאג\", \"le\": false, \"lens\": [2, 1], \"lt\": false, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-surrogate-pair-sep",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"😀😁😀\", \"b\": \"😁\", \"sep\": \"😁\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"😀😁😀😁\", \"catlen\": 4, \"contains\": true, \"eq\": false, \"first\": \"😀\", \"ge\": false, \"gt\": false, \"joined\": \"😀😁😀\", \"le\": true, \"lens\": [1, 1], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"😀😁😀😁\", \"catlen\": 4, \"contains\": true, \"eq\": false, \"first\": \"😀\", \"ge\": false, \"gt\": false, \"joined\": \"😀😁😀\", \"le\": true, \"lens\": [1, 1], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-overlapping-sep",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"aaaa\", \"b\": \"aa\", \"sep\": \"aa\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"aaaaaa\", \"catlen\": 6, \"contains\": true, \"eq\": false, \"first\": \"\", \"ge\": true, \"gt\": true, \"joined\": \"aaaa\", \"le\": false, \"lens\": [0, 0, 0], \"lt\": false, \"ne\": true, \"parts\": 3}}}",
+    "source": null,
+    "seconds": 0.044,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"aaaaaa\", \"catlen\": 6, \"contains\": true, \"eq\": false, \"first\": \"\", \"ge\": true, \"gt\": true, \"joined\": \"aaaa\", \"le\": false, \"lens\": [0, 0, 0], \"lt\": false, \"ne\": true, \"parts\": 3}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-tab-newline",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"a\\tb\\nc\", \"b\": \"b\", \"sep\": \"\\n\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"a\\tb\\ncb\", \"catlen\": 6, \"contains\": true, \"eq\": false, \"first\": \"a\\tb\", \"ge\": false, \"gt\": false, \"joined\": \"a\\tbbc\", \"le\": true, \"lens\": [3, 1], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"a\\tb\\ncb\", \"catlen\": 6, \"contains\": true, \"eq\": false, \"first\": \"a\\tb\", \"ge\": false, \"gt\": false, \"joined\": \"a\\tbbc\", \"le\": true, \"lens\": [3, 1], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-control-chars",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"\\u0001\\u001f\", \"b\": \"\", \"sep\": \"\\u001f\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"\\u0001\\u001f\", \"catlen\": 4, \"contains\": false, \"eq\": false, \"first\": \"\\u0001\", \"ge\": false, \"gt\": false, \"joined\": \"\\u0001\", \"le\": true, \"lens\": [1, 1], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"\\u0001\\u001f\", \"catlen\": 4, \"contains\": false, \"eq\": false, \"first\": \"\\u0001\", \"ge\": false, \"gt\": false, \"joined\": \"\\u0001\", \"le\": true, \"lens\": [1, 1], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-case",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"A\", \"b\": \"a\", \"sep\": \"A\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"Aa\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"\", \"ge\": false, \"gt\": false, \"joined\": \"a\", \"le\": true, \"lens\": [0, 0], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"Aa\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"\", \"ge\": false, \"gt\": false, \"joined\": \"a\", \"le\": true, \"lens\": [0, 0], \"lt\": true, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-upper-plane",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"􏿿\", \"b\": \"􏿾\", \"sep\": \"􏿾\"}"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"􏿿􏿾\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"􏿿\", \"ge\": true, \"gt\": true, \"joined\": \"􏿿\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"􏿿􏿾\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"􏿿\", \"ge\": true, \"gt\": true, \"joined\": \"􏿿\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-empty-sep",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"a\": \"abc\", \"b\": \"x\", \"sep\": \"\"}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 15, \"line\": 8, \"message\": \"text_split separator cannot be empty\", \"module\": \"text\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 25, \"line\": 8, \"offset\": 400}, \"start\": {\"column\": 15, \"line\": 8, \"offset\": 390}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 15, \"line\": 8, \"message\": \"text_split separator cannot be empty\", \"module\": \"text\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 25, \"line\": 8, \"offset\": 400}, \"start\": {\"column\": 15, \"line\": 8, \"offset\": 390}}}, \"status\": \"error\"}",
+    "source": "primordial-source://24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917/text.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_ARGUMENT"
+   }
+  },
+  {
+   "id": "text-p-ok",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"123\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [123]}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [123]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-neg",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"-123\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [-123]}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [-123]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-zero",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"0\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-neg-zero",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"-0\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-leading-zero",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"007\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.004,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-plus",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"+1\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-max",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"9223372036854775807\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [9223372036854775807]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [9223372036854775807]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-min",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"-9223372036854775808\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [-9223372036854775808]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [-9223372036854775808]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-max-plus",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"9223372036854775808\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"I64 overflow\"]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"I64 overflow\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-min-minus",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"-9223372036854775809\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"I64 overflow\"]}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"I64 overflow\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-21-digits",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"111111111111111111111\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.044,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-20-digits",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"11111111111111111111\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"I64 overflow\"]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"I64 overflow\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-arabic-indic",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"١٢٣\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.004,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-fullwidth",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"１２\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-space",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \" 1\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-trailing-newline",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"1\\n\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-empty",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-minus-only",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"-\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-p-underscore",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"t\": \"1_000\"}",
+    "--entry",
+    "parse"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"Invalid I64 text\"]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-r-min",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": -9223372036854775808}",
+    "--entry",
+    "render"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": \"-9223372036854775808\"}",
+    "source": null,
+    "seconds": 0.044,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": \"-9223372036854775808\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-r-max",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 9223372036854775807}",
+    "--entry",
+    "render"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": \"9223372036854775807\"}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": \"9223372036854775807\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-r-zero",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 0}",
+    "--entry",
+    "render"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": \"0\"}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": \"0\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-r-neg",
+   "program": "text.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": -42}",
+    "--entry",
+    "render"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": \"-42\"}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": \"-42\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-invalid-utf8",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/invalid-utf8.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ENCODING\", \"column\": 0, \"line\": 0, \"message\": \"Input file must be valid UTF-8\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ENCODING\", \"column\": 0, \"line\": 0, \"message\": \"Input file must be valid UTF-8\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-overlong-utf8",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/overlong-utf8.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ENCODING\", \"column\": 0, \"line\": 0, \"message\": \"Input file must be valid UTF-8\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ENCODING\", \"column\": 0, \"line\": 0, \"message\": \"Input file must be valid UTF-8\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-lone-high-surrogate",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lone-high-surrogate.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.004,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-lone-low-surrogate",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lone-low-surrogate.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-valid-surrogate-pair-escape",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/valid-surrogate-pair-escape.json"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"😀x\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"😀\", \"ge\": true, \"gt\": true, \"joined\": \"😀\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"😀x\", \"catlen\": 2, \"contains\": false, \"eq\": false, \"first\": \"😀\", \"ge\": true, \"gt\": true, \"joined\": \"😀\", \"le\": false, \"lens\": [1], \"lt\": false, \"ne\": true, \"parts\": 1}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-bom-prefixed",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/bom-prefixed.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-raw-nul-in-string",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/raw-nul-in-string.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-escaped-nul",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/escaped-nul.json"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"a\\u0000b\\u0000\", \"catlen\": 4, \"contains\": true, \"eq\": false, \"first\": \"a\", \"ge\": true, \"gt\": true, \"joined\": \"a\\u0000b\", \"le\": false, \"lens\": [1, 1], \"lt\": false, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"text::Out\", \"fields\": {\"cat\": \"a\\u0000b\\u0000\", \"catlen\": 4, \"contains\": true, \"eq\": false, \"first\": \"a\", \"ge\": true, \"gt\": true, \"joined\": \"a\\u0000b\", \"le\": false, \"lens\": [1, 1], \"lt\": false, \"ne\": true, \"parts\": 2}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-utf16-file",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/utf16-file.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ENCODING\", \"column\": 0, \"line\": 0, \"message\": \"Input file must be valid UTF-8\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ENCODING\", \"column\": 0, \"line\": 0, \"message\": \"Input file must be valid UTF-8\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-truncated-json",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/truncated-json.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.042,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-empty-file",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/empty-file.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 0, \"line\": 0, \"message\": \"Inputs must be valid JSON\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.004,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-array-not-object",
+   "program": "text.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/array-not-object.json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 1, \"line\": 7, \"message\": \"Input object must match entry parameter names exactly\", \"module\": \"text\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 7, \"offset\": 321}, \"start\": {\"column\": 1, \"line\": 7, \"offset\": 317}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/text.prm",
+    "seconds": 0.043,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT\", \"column\": 1, \"line\": 7, \"message\": \"Input object must match entry parameter names exactly\", \"module\": \"text\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 7, \"offset\": 321}, \"start\": {\"column\": 1, \"line\": 7, \"offset\": 317}}}, \"status\": \"error\"}",
+    "source": "primordial-source://24fce092bf00ea32fecb628925e562a79ac8588bfac956d75b3de074aef83917/text.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "limits-concat-a24-plus-empty",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-a24-plus-empty.json",
+    "--entry",
+    "concat_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 16777216}",
+    "source": null,
+    "seconds": 0.049,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 16777216}",
+    "source": null,
+    "seconds": 0.21,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 16777216
+   }
+  },
+  {
+   "id": "limits-concat-a24-plus-x",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-a24-plus-x.json",
+    "--entry",
+    "concat_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 88, \"line\": 5, \"message\": \"Text allocation exceeds16Mi characters\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 99, \"line\": 5, \"offset\": 236}, \"start\": {\"column\": 88, \"line\": 5, \"offset\": 225}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.049,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 88, \"line\": 5, \"message\": \"Text allocation exceeds16Mi characters\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 99, \"line\": 5, \"offset\": 236}, \"start\": {\"column\": 88, \"line\": 5, \"offset\": 225}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.011,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT allocation"
+   }
+  },
+  {
+   "id": "limits-concat-eacute23-plus-empty",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-eacute23-plus-empty.json",
+    "--entry",
+    "concat_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 8388608}",
+    "source": null,
+    "seconds": 0.059,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 8388608}",
+    "source": null,
+    "seconds": 0.013,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 8388608
+   }
+  },
+  {
+   "id": "limits-concat-eacute24-plus-empty",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-eacute24-plus-empty.json",
+    "--entry",
+    "concat_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 90, \"line\": 3, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 101, \"line\": 3, \"offset\": 116}, \"start\": {\"column\": 90, \"line\": 3, \"offset\": 105}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.068,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 90, \"line\": 3, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 101, \"line\": 3, \"offset\": 116}, \"start\": {\"column\": 90, \"line\": 3, \"offset\": 105}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.017,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT Text exceeds16MiB (result)"
+   }
+  },
+  {
+   "id": "limits-concat-eacute23-a23",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-eacute23-a23.json",
+    "--entry",
+    "concat2",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 88, \"line\": 7, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 99, \"line\": 7, \"offset\": 364}, \"start\": {\"column\": 88, \"line\": 7, \"offset\": 353}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.071,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 88, \"line\": 7, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 99, \"line\": 7, \"offset\": 364}, \"start\": {\"column\": 88, \"line\": 7, \"offset\": 353}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.016,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT Text exceeds16MiB (result, 24 MiB bytes, 16Mi scalars)"
+   }
+  },
+  {
+   "id": "limits-concat-eacute23-a22",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-eacute23-a22.json",
+    "--entry",
+    "concat2",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 88, \"line\": 7, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 99, \"line\": 7, \"offset\": 364}, \"start\": {\"column\": 88, \"line\": 7, \"offset\": 353}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.068,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 88, \"line\": 7, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 99, \"line\": 7, \"offset\": 364}, \"start\": {\"column\": 88, \"line\": 7, \"offset\": 353}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.015,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT Text exceeds16MiB (20 MiB bytes)"
+   }
+  },
+  {
+   "id": "limits-concat-a23-a23",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-a23-a23.json",
+    "--entry",
+    "concat2",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 16777216}",
+    "source": null,
+    "seconds": 0.05,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 16777216}",
+    "source": null,
+    "seconds": 0.012,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 16777216
+   }
+  },
+  {
+   "id": "limits-concat-a23-a23-plus",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-a23-a23-plus.json",
+    "--entry",
+    "concat2",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 88, \"line\": 7, \"message\": \"Text allocation exceeds16Mi characters\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 99, \"line\": 7, \"offset\": 364}, \"start\": {\"column\": 88, \"line\": 7, \"offset\": 353}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.05,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 88, \"line\": 7, \"message\": \"Text allocation exceeds16Mi characters\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 99, \"line\": 7, \"offset\": 364}, \"start\": {\"column\": 88, \"line\": 7, \"offset\": 353}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.013,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT allocation"
+   }
+  },
+  {
+   "id": "limits-join-a23-empty-sep",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-join-a23-empty-sep.json",
+    "--entry",
+    "join_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 16777216}",
+    "source": null,
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 16777216}",
+    "source": null,
+    "seconds": 0.011,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 16777216
+   }
+  },
+  {
+   "id": "limits-join-a23-sep-x",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-join-a23-sep-x.json",
+    "--entry",
+    "join_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 109, \"line\": 9, \"message\": \"Joined text exceeds16Mi characters\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 118, \"line\": 9, \"offset\": 519}, \"start\": {\"column\": 109, \"line\": 9, \"offset\": 510}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 109, \"line\": 9, \"message\": \"Joined text exceeds16Mi characters\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 118, \"line\": 9, \"offset\": 519}, \"start\": {\"column\": 109, \"line\": 9, \"offset\": 510}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT Joined"
+   }
+  },
+  {
+   "id": "limits-join-eacute22-empty",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-join-eacute22-empty.json",
+    "--entry",
+    "join_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 8388608}",
+    "source": null,
+    "seconds": 0.058,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 8388608}",
+    "source": null,
+    "seconds": 0.011,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 8388608
+   }
+  },
+  {
+   "id": "limits-join-eacute23-empty",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-join-eacute23-empty.json",
+    "--entry",
+    "join_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 109, \"line\": 9, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 118, \"line\": 9, \"offset\": 519}, \"start\": {\"column\": 109, \"line\": 9, \"offset\": 510}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.068,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 109, \"line\": 9, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 118, \"line\": 9, \"offset\": 519}, \"start\": {\"column\": 109, \"line\": 9, \"offset\": 510}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.019,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT Text exceeds16MiB (result)"
+   }
+  },
+  {
+   "id": "limits-join-eacute22-sep-eacute",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-join-eacute22-sep-eacute.json",
+    "--entry",
+    "join_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 109, \"line\": 9, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 118, \"line\": 9, \"offset\": 519}, \"start\": {\"column\": 109, \"line\": 9, \"offset\": 510}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.056,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 109, \"line\": 9, \"message\": \"Text exceeds16MiB\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 118, \"line\": 9, \"offset\": 519}, \"start\": {\"column\": 109, \"line\": 9, \"offset\": 510}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.011,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 8388609
+   }
+  },
+  {
+   "id": "limits-split-999999-commas",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-split-999999-commas.json",
+    "--entry",
+    "split_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1000000}",
+    "source": null,
+    "seconds": 0.242,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1000000}",
+    "source": null,
+    "seconds": 0.015,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 1000000
+   }
+  },
+  {
+   "id": "limits-split-1000000-commas",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-split-1000000-commas.json",
+    "--entry",
+    "split_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 80, \"line\": 11, \"message\": \"Split exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 90, \"line\": 11, \"offset\": 627}, \"start\": {\"column\": 80, \"line\": 11, \"offset\": 617}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.052,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 80, \"line\": 11, \"message\": \"Split exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 90, \"line\": 11, \"offset\": 627}, \"start\": {\"column\": 80, \"line\": 11, \"offset\": 617}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.014,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT Split"
+   }
+  },
+  {
+   "id": "limits-split-multiscalar-999999",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-split-multiscalar-999999.json",
+    "--entry",
+    "split_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1000000}",
+    "source": null,
+    "seconds": 0.245,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1000000}",
+    "source": null,
+    "seconds": 0.018,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 1000000
+   }
+  },
+  {
+   "id": "limits-split-multiscalar-1000000",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-split-multiscalar-1000000.json",
+    "--entry",
+    "split_limit",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 80, \"line\": 11, \"message\": \"Split exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 90, \"line\": 11, \"offset\": 627}, \"start\": {\"column\": 80, \"line\": 11, \"offset\": 617}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.056,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 80, \"line\": 11, \"message\": \"Split exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 90, \"line\": 11, \"offset\": 627}, \"start\": {\"column\": 80, \"line\": 11, \"offset\": 617}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.017,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT Split"
+   }
+  },
+  {
+   "id": "limits-concat-lists-exact",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-lists-exact.json",
+    "--entry",
+    "concat_lists",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1000000}",
+    "source": null,
+    "seconds": 0.417,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1000000}",
+    "source": null,
+    "seconds": 0.034,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 1000000
+   }
+  },
+  {
+   "id": "limits-concat-lists-over",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-lists-over.json",
+    "--entry",
+    "concat_lists",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 90, \"line\": 13, \"message\": \"List exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 101, \"line\": 13, \"offset\": 741}, \"start\": {\"column\": 90, \"line\": 13, \"offset\": 730}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.25,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 90, \"line\": 13, \"message\": \"List exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 101, \"line\": 13, \"offset\": 741}, \"start\": {\"column\": 90, \"line\": 13, \"offset\": 730}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.03,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT List"
+   }
+  },
+  {
+   "id": "limits-concat-lists-over-input",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-concat-lists-over-input.json",
+    "--entry",
+    "concat_lists",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 13, \"message\": \"List exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 13, \"offset\": 645}, \"start\": {\"column\": 1, \"line\": 13, \"offset\": 641}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.08,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 13, \"message\": \"List exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 13, \"offset\": 645}, \"start\": {\"column\": 1, \"line\": 13, \"offset\": 641}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.018,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT at input"
+   }
+  },
+  {
+   "id": "limits-push-exact",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-push-exact.json",
+    "--entry",
+    "push",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1000000}",
+    "source": null,
+    "seconds": 0.414,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1000000}",
+    "source": null,
+    "seconds": 0.034,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": 1000000
+   }
+  },
+  {
+   "id": "limits-push-over",
+   "program": "limits.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/lim-push-over.json",
+    "--entry",
+    "push",
+    "--fuel",
+    "100000000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 75, \"line\": 15, \"message\": \"List exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 84, \"line\": 15, \"offset\": 843}, \"start\": {\"column\": 75, \"line\": 15, \"offset\": 834}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/limits.prm",
+    "seconds": 0.25,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 75, \"line\": 15, \"message\": \"List exceeds1000000 values\", \"module\": \"limits\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 84, \"line\": 15, \"offset\": 843}, \"start\": {\"column\": 75, \"line\": 15, \"offset\": 834}}}, \"status\": \"error\"}",
+    "source": "primordial-source://22a67d7e9f06901bc142255ae0a90f232a82c9f48af60972e06d80bbe0466dfd/limits.prm",
+    "seconds": 0.03,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "expect": "E_VALUE_LIMIT List"
+   }
+  },
+  {
+   "id": "nest120-plain",
+   "program": "nest120.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest120.json",
+    "--entry",
+    "plain"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"d57069bb737efca2375421ea12639535e47594d3e0f8cb6eb8d77340012ce853\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest120::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"d57069bb737efca2375421ea12639535e47594d3e0f8cb6eb8d77340012ce853\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest120::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.167,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 120, scalars at depth 121 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest120-inner",
+   "program": "nest120.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest120.json",
+    "--entry",
+    "inner"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"d57069bb737efca2375421ea12639535e47594d3e0f8cb6eb8d77340012ce853\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"d57069bb737efca2375421ea12639535e47594d3e0f8cb6eb8d77340012ce853\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 120, scalars at depth 121 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest120-main",
+   "program": "nest120.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest120.json",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"d57069bb737efca2375421ea12639535e47594d3e0f8cb6eb8d77340012ce853\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest120::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest120::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"d57069bb737efca2375421ea12639535e47594d3e0f8cb6eb8d77340012ce853\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest120::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest120::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 120, scalars at depth 121 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest120-cat",
+   "program": "nest120.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest120.json",
+    "--entry",
+    "cat"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"d57069bb737efca2375421ea12639535e47594d3e0f8cb6eb8d77340012ce853\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest120::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest120::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"d57069bb737efca2375421ea12639535e47594d3e0f8cb6eb8d77340012ce853\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest120::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest120::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 120, scalars at depth 121 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest125-plain",
+   "program": "nest125.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest125.json",
+    "--entry",
+    "plain"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"058c85dc875baf3b809cd7fffb2f37b14a8b33742e5db1bf6f19bedc057d0b88\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest125::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"058c85dc875baf3b809cd7fffb2f37b14a8b33742e5db1bf6f19bedc057d0b88\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest125::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.167,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 125, scalars at depth 126 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest125-inner",
+   "program": "nest125.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest125.json",
+    "--entry",
+    "inner"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"058c85dc875baf3b809cd7fffb2f37b14a8b33742e5db1bf6f19bedc057d0b88\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"058c85dc875baf3b809cd7fffb2f37b14a8b33742e5db1bf6f19bedc057d0b88\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 125, scalars at depth 126 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest125-main",
+   "program": "nest125.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest125.json",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"058c85dc875baf3b809cd7fffb2f37b14a8b33742e5db1bf6f19bedc057d0b88\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest125::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest125::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"058c85dc875baf3b809cd7fffb2f37b14a8b33742e5db1bf6f19bedc057d0b88\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest125::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest125::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 125, scalars at depth 126 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest125-cat",
+   "program": "nest125.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest125.json",
+    "--entry",
+    "cat"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"058c85dc875baf3b809cd7fffb2f37b14a8b33742e5db1bf6f19bedc057d0b88\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest125::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest125::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"058c85dc875baf3b809cd7fffb2f37b14a8b33742e5db1bf6f19bedc057d0b88\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest125::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest125::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 125, scalars at depth 126 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest126-plain",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest126.json",
+    "--entry",
+    "plain"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.168,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 126, scalars at depth 127 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest126-inner",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest126.json",
+    "--entry",
+    "inner"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 126, scalars at depth 127 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest126-main",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest126.json",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest126::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest126::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 126, scalars at depth 127 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest126-cat",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest126.json",
+    "--entry",
+    "cat"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 126, scalars at depth 127 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest127-plain",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest127.json",
+    "--entry",
+    "plain"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.168,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 127, scalars at depth 128 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest127-inner",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest127.json",
+    "--entry",
+    "inner"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 127, scalars at depth 128 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest127-main",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest127.json",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 51, \"line\": 3, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest127\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 59, \"line\": 3, \"offset\": 857}, \"start\": {\"column\": 51, \"line\": 3, \"offset\": 849}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/nest127.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 51, \"line\": 3, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest127\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 59, \"line\": 3, \"offset\": 857}, \"start\": {\"column\": 51, \"line\": 3, \"offset\": 849}}}, \"status\": \"error\"}",
+    "source": "primordial-source://59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed/nest127.prm",
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 127, scalars at depth 128 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest127-cat",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest127.json",
+    "--entry",
+    "cat"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 47, \"line\": 4, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest127\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 58, \"line\": 4, \"offset\": 929}, \"start\": {\"column\": 47, \"line\": 4, \"offset\": 918}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/nest127.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 47, \"line\": 4, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest127\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 58, \"line\": 4, \"offset\": 929}, \"start\": {\"column\": 47, \"line\": 4, \"offset\": 918}}}, \"status\": \"error\"}",
+    "source": "primordial-source://59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed/nest127.prm",
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 127, scalars at depth 128 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest128-plain",
+   "program": "nest128.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest128.json",
+    "--entry",
+    "plain"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 5, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest128\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 5, \"offset\": 956}, \"start\": {\"column\": 1, \"line\": 5, \"offset\": 952}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/nest128.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 5, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest128\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 5, \"offset\": 956}, \"start\": {\"column\": 1, \"line\": 5, \"offset\": 952}}}, \"status\": \"error\"}",
+    "source": "primordial-source://68a55e1df1f81305f27f7826e8670c6d4c74756ce647c7abaa135594f4242a04/nest128.prm",
+    "seconds": 0.166,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 128, scalars at depth 129 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest128-inner",
+   "program": "nest128.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest128.json",
+    "--entry",
+    "inner"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 6, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest128\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 6, \"offset\": 1003}, \"start\": {\"column\": 1, \"line\": 6, \"offset\": 999}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/nest128.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 6, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest128\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 6, \"offset\": 1003}, \"start\": {\"column\": 1, \"line\": 6, \"offset\": 999}}}, \"status\": \"error\"}",
+    "source": "primordial-source://68a55e1df1f81305f27f7826e8670c6d4c74756ce647c7abaa135594f4242a04/nest128.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 128, scalars at depth 129 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest128-main",
+   "program": "nest128.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest128.json",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 3, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest128\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 3, \"offset\": 809}, \"start\": {\"column\": 1, \"line\": 3, \"offset\": 805}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/nest128.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 3, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest128\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 3, \"offset\": 809}, \"start\": {\"column\": 1, \"line\": 3, \"offset\": 805}}}, \"status\": \"error\"}",
+    "source": "primordial-source://68a55e1df1f81305f27f7826e8670c6d4c74756ce647c7abaa135594f4242a04/nest128.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 128, scalars at depth 129 (+1 inside Outcome/List)"
+   }
+  },
+  {
+   "id": "nest128-cat",
+   "program": "nest128.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/inputs/nest128.json",
+    "--entry",
+    "cat"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 4, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest128\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 4, \"offset\": 882}, \"start\": {\"column\": 1, \"line\": 4, \"offset\": 878}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r1/probes/programs/nest128.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 1, \"line\": 4, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest128\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 4, \"offset\": 882}, \"start\": {\"column\": 1, \"line\": 4, \"offset\": 878}}}, \"status\": \"error\"}",
+    "source": "primordial-source://68a55e1df1f81305f27f7826e8670c6d4c74756ce647c7abaa135594f4242a04/nest128.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_nesting": "record at 0, innermost list at depth 128, scalars at depth 129 (+1 inside Outcome/List)"
+   }
+  }
+ ]
+}

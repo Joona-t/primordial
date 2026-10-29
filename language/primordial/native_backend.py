@@ -216,17 +216,57 @@ def rust_string(value):
     return '"'+''.join(chars)+'"'
 
 
+def rust_vec(items):
+    """A `Vec` of the rendered expressions without the `vec!` macro.
+
+    Every nested macro expansion counts against rustc's recursion limit (128 by default), so nested `vec!` capped
+    the compilable nesting of types and list literals below the checker's own bounds (D13; the static type tables
+    added one more level, P2 of `validation/bench_scrutiny_r2_iter1`). `Vec::from([...])` and `Vec::new()` are plain
+    expressions: the generated program's acceptance by rustc no longer depends on a macro budget, and the native
+    codegen bound is the checker's (type nesting 128, source nesting 256).
+    """
+    items = list(items)
+    return 'Vec::from(['+','.join(items)+'])' if items else 'Vec::new()'
+
+
 def rust_type(typ):
-    return 'Type::new('+rust_string(typ['name'])+',vec!['+','.join(rust_type(t) for t in typ['args'])+'])'
+    return 'Type::new('+rust_string(typ['name'])+','+rust_vec(rust_type(t) for t in typ['args'])+')'
+
+
+# The checked operators as the runtime's enums (execution::BinOp / UnOp): the generated code names
+# the operation, the runtime no longer compares operator strings at every evaluation.
+BINARY_OPS = {'+': 'Add', '-': 'Sub', '*': 'Mul', '/': 'Div', '%': 'Rem',
+              '==': 'Eq', '!=': 'Ne', '<': 'Lt', '<=': 'Le', '>': 'Gt', '>=': 'Ge'}
+UNARY_OPS = {'!': 'Not', '-': 'Neg'}
+
+
+def mentions(typ, params):
+    """Whether an IR type mentions any of the enclosing function's type parameters."""
+    return typ['name'] in params or any(mentions(t, params) for t in typ['args'])
 
 
 class Emitter:
-    def __init__(self, ir):
+    def __init__(self, ir, entry_path=None):
         self.ir = ir
+        # The entry source path relative to the package root, as `compile` resolved it; the binary's
+        # --lock check makes the reference's E_LOCK_ENTRY statement with it (lock.rs). None for a program
+        # compiled through the library without a source path.
+        self.entry_path = entry_path
         declarations = [d for d in ir['declarations'] if d['kind'] in {'fn', 'task'}]
         self.functions = {d['module']+'::'+d['name']: (i, d) for i, d in enumerate(sorted(declarations, key=lambda d: (d['module'], d['name'])))}
         self.spans = []
         self.counter = 0
+        # Closed (parameter-free) instantiated types and type-argument lists, in first-use order,
+        # emitted once as static tables; a non-generic function's types are all closed, so its calls
+        # take `&TYPES[k]` / `&TYPE_ARGS[k]` instead of building and substituting a Type each time.
+        self.types = []
+        self.type_lists = []
+        self.params = []
+        # Record field names, emitted once as a static table of shared strings.
+        self.names = []
+        # Call-occurrence counters of the function being emitted: one plain integer local per
+        # distinct call site (module, scalar offset), the key the reference's address() uses.
+        self.sites = {}
 
     def fresh(self):
         self.counter += 1
@@ -236,6 +276,29 @@ class Emitter:
         if span not in self.spans:
             self.spans.append(span)
         return '&SPANS['+str(self.spans.index(span))+']'
+
+    def typ(self, typ):
+        """An owned instantiated Type: a static clone when closed, substituted otherwise."""
+        if mentions(typ, self.params):
+            return rust_type(typ)+'.substitute(&sub)'
+        key = json.dumps(typ, sort_keys=True)
+        if key not in self.types:
+            self.types.append(key)
+        return 'TYPES['+str(self.types.index(key))+'].clone()'
+
+    def typ_ref(self, typ):
+        """A borrowed instantiated Type (no allocation when closed)."""
+        owned = self.typ(typ)
+        return '&'+owned[:-len('.clone()')] if owned.endswith('.clone()') and owned.startswith('TYPES[') else '&'+owned
+
+    def type_list(self, typs):
+        """A borrowed instantiated type-argument list (`&[Type]`), static when every type is closed."""
+        if any(mentions(t, self.params) for t in typs):
+            return '&'+rust_vec(rust_type(t)+'.substitute(&sub)' for t in typs)
+        key = json.dumps(typs, sort_keys=True)
+        if key not in self.type_lists:
+            self.type_lists.append(key)
+        return '&TYPE_ARGS['+str(self.type_lists.index(key))+']'
 
     def expr(self, node, env, effects):
         kind, data, children = node['kind'], node['data'], node['children']
@@ -258,19 +321,21 @@ class Emitter:
                 scope[binding['name']] = ev(child, scope)
             result = self.expr(children[-1], scope, effects)
         elif kind == 'list':
-            result = 'value::list(vec!['+','.join(ev(child) for child in children)+'])'
+            result = 'value::list('+rust_vec(ev(child) for child in children)+')'
         elif kind == 'record':
             fields = []
             for name, child in zip(data['fields'], children):
-                fields.append('('+rust_string(name)+'.into(),'+ev(child)+')')
-            result = 'Arc::new(Value::Record('+rust_type(node['type'])+'.substitute(&sub),BTreeMap::from(['+','.join(fields)+'])))'
+                if name not in self.names:
+                    self.names.append(name)
+                fields.append('(NAMES['+str(self.names.index(name))+'].clone(),'+ev(child)+')')
+            result = 'value::record('+self.typ(node['type'])+',BTreeMap::from(['+','.join(fields)+']))'
         elif kind == 'field':
             result = 'value::field(&'+ev(children[0])+','+rust_string(data)+')'
         elif kind == 'index':
             a, b = ev(children[0]), ev(children[1])
             result = 'execution::index(&'+a+',&'+b+','+at+')?'
         elif kind == 'unary':
-            result = 'execution::unary('+rust_string(data)+',&'+ev(children[0])+','+at+')?'
+            result = 'execution::unary(execution::UnOp::'+UNARY_OPS[data]+',&'+ev(children[0])+','+at+')?'
         elif kind == 'binary':
             a = ev(children[0])
             if data == '&&':
@@ -279,37 +344,41 @@ class Emitter:
                 result = 'if value::as_bool(&'+a+'){value::boolean(true)}else{'+self.expr(children[1],env,effects)+'}'
             else:
                 b = ev(children[1])
-                result = 'execution::binary('+rust_string(data)+',&'+a+',&'+b+','+at+')?'
+                result = 'execution::binary(execution::BinOp::'+BINARY_OPS[data]+',&'+a+',&'+b+','+at+')?'
         elif kind == 'if':
             cond = ev(children[0])
             result = 'if value::as_bool(&'+cond+'){'+self.expr(children[1],env,effects)+'}else{'+self.expr(children[2],env,effects)+'}'
         elif kind == 'match':
             val = ev(children[0])
-            tag, payload = self.fresh(), self.fresh()
-            lines.append('let ('+tag+','+payload+')=value::match_parts(&'+val+');')
             arms = []
             for pattern, body in zip(data, children[1:]):
                 scope = dict(env)
                 bindings = []
                 for index, name in enumerate(pattern['bindings']):
                     local = self.fresh()
-                    bindings.append('let '+local+'='+payload+'['+str(index)+'].clone();')
+                    bindings.append('let '+local+'=value::match_payload(&'+val+','+str(index)+');')
                     scope[name] = local
                 arms.append(rust_string(pattern['name'].split('::')[-1])+'=>{'+''.join(bindings)+self.expr(body,scope,effects)+'}')
             arms.append('_=>return primordial_native::diagnostic::fail_at("E_INTERNAL","Missing checked match arm",'+at+')')
-            result = 'match '+tag+'.as_str(){'+','.join(arms)+'}'
+            result = 'match value::match_tag(&'+val+'){'+','.join(arms)+'}'
         elif kind == 'call':
             args = [ev(child) for child in children]
-            tas = 'vec!['+','.join(rust_type(t)+'.substitute(&sub)' for t in data['type_args'])+']'
+            tas = self.type_list(data['type_args'])
+            # The occurrence number is taken after the arguments are evaluated, as the reference does,
+            # and the address itself stays a stack frame until a host needs the string.
+            site = (node['at']['module'], node['at']['offset'])
+            if site not in self.sites:
+                self.sites[site] = 'c'+str(len(self.sites))
+            count = self.sites[site]
             addr = self.fresh()
-            lines.append('let '+addr+'=execution::address(path,&mut counts,'+at+');')
+            lines.append('let '+addr+'=Frame::Call{parent:path,at:'+at+',n:'+count+'};'+count+'+=1;')
             callkind, name = data['resolved']
             if callkind == 'function':
-                result = 'f_'+str(self.functions[name][0])+'(ctx,&'+tas+',&['+','.join(args)+'],&'+addr+',depth+1)?'
+                result = 'f_'+str(self.functions[name][0])+'(ctx,'+tas+',&['+','.join(args)+'],&'+addr+',depth+1)?'
             elif callkind == 'constructor':
-                result = 'value::tagged('+rust_type(node['type'])+'.substitute(&sub),'+rust_string(name.split('::')[-1])+',vec!['+','.join(args)+'])'
+                result = 'value::tagged('+self.typ(node['type'])+','+rust_string(name.split('::')[-1])+','+rust_vec(args)+')'
             else:
-                result = 'ctx.intrinsic('+rust_string(name)+',&['+','.join(args)+'],&'+tas+',&'+rust_type(node['type'])+'.substitute(&sub),'+at+',&'+addr+',&['+','.join(rust_string(e)+'.into()' for e in effects)+'])?'
+                result = 'ctx.intrinsic('+rust_string(name)+',&['+','.join(args)+'],'+tas+','+self.typ_ref(node['type'])+','+at+',&'+addr+',&['+','.join(rust_string(e)+'.into()' for e in effects)+'])?'
         else:
             raise Diagnostic('E_IR_OPCODE', 'Unrecognized checked native node')
         return '{'+''.join(lines)+result+'}'
@@ -325,21 +394,32 @@ class Emitter:
                 var = self.fresh()
                 bindings.append('let '+var+'=args['+str(i)+'].clone();')
                 env[member['name']] = var
-            sub = ','.join('('+rust_string(param)+'.into(),types['+str(i)+'].clone())' for i, param in enumerate(decl['type_params']))
+            # The substitution map exists only in generic functions; a closed function's types come
+            # from the static tables and never substitute.
+            self.params = list(decl['type_params'])
+            sub = 'let sub:HashMap<String,Type>=HashMap::from(['+','.join('('+rust_string(param)+'.into(),types['+str(i)+'].clone())' for i, param in enumerate(decl['type_params']))+']);' if decl['type_params'] else ''
+            self.sites = {}
             body = self.expr(decl['body'], env, decl['effects'])
-            functions.append('fn f_'+str(index)+'(ctx:&mut Context,types:&[Type],args:&[Val],path:&str,depth:usize)->NResult<Val>{ctx.enter(depth,'+at+')?;let sub:HashMap<String,Type>=HashMap::from(['+sub+']);let mut counts:HashMap<String,usize>=HashMap::new();'+''.join(bindings)+'Ok('+body+')}')
+            counters = ''.join('let mut '+count+':usize=0;' for count in self.sites.values())
+            functions.append('fn f_'+str(index)+'(ctx:&mut Context,types:&[Type],args:&[Val],path:&Frame,depth:usize)->NResult<Val>{ctx.enter(depth,'+at+')?;'+sub+counters+''.join(bindings)+'Ok('+body+')}')
             if not decl['type_params']:
-                dispatch.append(rust_string(name)+'=>f_'+str(index)+'(ctx,&[],args,&format!("entry:{name}"),0)')
-        spans = ','.join('Span{module:'+rust_string(s['module'])+'.into(),line:'+str(s['line'])+',column:'+str(s['column'])+',offset:'+str(s['offset'])+'}' for s in self.spans)
+                dispatch.append(rust_string(name)+'=>f_'+str(index)+'(ctx,&[],args,&Frame::Root(name),0)')
+        spans = ','.join('Span{module:Cow::Borrowed('+rust_string(s['module'])+'),line:'+str(s['line'])+',column:'+str(s['column'])+',offset:'+str(s['offset'])+'}' for s in self.spans)
+        types = rust_vec(rust_type(json.loads(key)) for key in self.types)
+        type_lists = rust_vec(rust_vec(rust_type(t) for t in json.loads(key)) for key in self.type_lists)
+        names = rust_vec('Arc::from('+rust_string(name)+')' for name in self.names)
         metadata = json.dumps(self.ir, ensure_ascii=True, sort_keys=True, separators=(',', ':'))
         return '\n'.join([
             '#![allow(unused_variables,unused_mut)]',
-            'use std::{collections::{HashMap,BTreeMap},sync::{Arc,LazyLock}};',
-            'use primordial_native::{value::{self,Val,Value},execution::{self,Context},types::Type,ir::Span,diagnostic::NResult};',
-            'static SPANS:LazyLock<Vec<Span>>=LazyLock::new(||vec!['+spans+']);',
+            'use std::{borrow::Cow,collections::{HashMap,BTreeMap},sync::{Arc,LazyLock}};',
+            'use primordial_native::{value::{self,Val,Value},execution::{self,Context,Frame},types::Type,ir::Span,diagnostic::NResult};',
+            'static SPANS:[Span;'+str(len(self.spans))+']=['+spans+'];',
+            'static TYPES:LazyLock<Vec<Type>>=LazyLock::new(||'+types+');',
+            'static TYPE_ARGS:LazyLock<Vec<Vec<Type>>>=LazyLock::new(||'+type_lists+');',
+            'static NAMES:LazyLock<Vec<Arc<str>>>=LazyLock::new(||'+names+');',
             *functions,
             'fn dispatch(ctx:&mut Context,name:&str,args:&[Val])->NResult<Val>{match name{'+','.join(dispatch+['_=>primordial_native::diagnostic::fail("E_ENTRY","No compiled entry")'])+'}}',
-            'fn main(){std::process::exit(primordial_native::cli::main_entry('+rust_string(metadata)+',dispatch));}',
+            'fn main(){std::process::exit(primordial_native::cli::main_entry('+rust_string(metadata)+','+('Some('+rust_string(self.entry_path)+')' if self.entry_path is not None else 'None')+',dispatch));}',
         ])+'\n'
 
 
@@ -451,7 +531,7 @@ def write_notices(bundle):
             'packages': len(summary['packages']), 'unresolved': len(summary['unresolved'])}
 
 
-def compile_program(program, output, *, emit_ir=None, emit_rust=None, notices=True):
+def compile_program(program, output, *, entry_path=None, emit_ir=None, emit_rust=None, notices=True):
     output = Path(output)
     bundle = notices_path(output) if notices else None
     paths = [output, *[Path(p) for p in (emit_ir, emit_rust) if p is not None]]
@@ -466,7 +546,7 @@ def compile_program(program, output, *, emit_ir=None, emit_rust=None, notices=Tr
     raw = encode(program)
     verdict = verify_bytes(raw)
     ir = json.loads(raw)
-    source = Emitter(ir).emit()
+    source = Emitter(ir, entry_path).emit()
     root = resource_root()
     runtime_digest = runtime_hash(root)
     with build_lock() as target:
@@ -518,6 +598,9 @@ def compile_program(program, output, *, emit_ir=None, emit_rust=None, notices=Tr
             raise
     return {'status': 'compiled', 'output': str(output), 'format': verdict['format'],
             'closure_hash': ir['closure_hash'], 'semantics': ir['semantics'],
+            # The entry path is embedded in the generated main (lock.rs' E_LOCK_ENTRY statement), so it is a
+            # binary-identity input: the same file compiled under another --root is another binary.
+            'entry_path': entry_path,
             'backend': 'rust-aot-erased-1',
             'binary_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
             'ir_sha256': hashlib.sha256(raw).hexdigest(),

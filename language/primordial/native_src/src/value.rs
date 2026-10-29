@@ -3,7 +3,45 @@ use crate::types::Type;
 use serde_json::{json, Value as Json};
 use std::{collections::BTreeMap, sync::Arc};
 
-pub type Val = Arc<Value>;
+/// A runtime value. Scalars (`I64`, `Bool`, `Unit`) are stored inline, so producing or
+/// cloning one allocates nothing; everything that owns heap data sits behind an `Arc`, so
+/// cloning any value is O(1) and sharing is structural (design/native-performance.md,
+/// iteration 1). `Val` names the same type: generated code and the runtime ABI keep the
+/// name, only the representation changed.
+pub type Val = Value;
+/// A text value: a range of a shared UTF-8 buffer, so `text_split` yields pieces without
+/// copying or allocating per piece (as a `Vec<&str>` would in hand-written Rust). The range
+/// always lies on scalar boundaries; `as_str` is the value. Texts are bounded at 16 Mi
+/// scalars, so 32-bit offsets suffice.
+#[derive(Clone, Debug)]
+pub struct TextValue {
+    buf: Arc<str>,
+    start: u32,
+    len: u32,
+}
+impl TextValue {
+    pub fn new(s: &str) -> Self {
+        Self {
+            buf: Arc::from(s),
+            start: 0,
+            len: s.len() as u32,
+        }
+    }
+    /// A piece of `self`: `piece` must be a subslice of `self.as_str()` (same allocation).
+    pub fn piece(&self, piece: &str) -> Self {
+        let base = self.as_str().as_ptr() as usize;
+        let offset = piece.as_ptr() as usize - base;
+        Self {
+            buf: self.buf.clone(),
+            start: self.start + offset as u32,
+            len: piece.len() as u32,
+        }
+    }
+    #[inline]
+    pub fn as_str(&self) -> &str {
+        &self.buf[self.start as usize..(self.start + self.len) as usize]
+    }
+}
 #[derive(Clone, Debug)]
 pub struct ListValue {
     pub values: Arc<Vec<Val>>,
@@ -18,6 +56,7 @@ impl ListValue {
             start: 0,
         }
     }
+    #[inline]
     pub fn slice(&self) -> &[Val] {
         &self.values[self.start..self.start + self.len]
     }
@@ -29,49 +68,78 @@ impl ListValue {
         }
     }
 }
+#[derive(Debug)]
+pub struct RecordValue {
+    pub ty: Type,
+    pub fields: BTreeMap<Arc<str>, Val>,
+}
+#[derive(Debug)]
+pub struct UnionValue {
+    pub ty: Type,
+    pub tag: String,
+    pub values: Vec<Val>,
+}
+#[derive(Debug)]
+pub struct OpaqueValue {
+    pub ty: Type,
+    pub id: String,
+}
 #[derive(Clone, Debug)]
 pub enum Value {
     I64(i64),
     Bool(bool),
-    Text(Arc<str>),
+    Text(TextValue),
     Unit,
     List(ListValue),
-    Record(Type, BTreeMap<String, Val>),
-    Union(Type, String, Vec<Val>),
-    Opaque(Type, String),
+    Record(Arc<RecordValue>),
+    Union(Arc<UnionValue>),
+    Opaque(Arc<OpaqueValue>),
 }
+#[inline]
 pub fn integer(n: i64) -> Val {
-    Arc::new(Value::I64(n))
+    Value::I64(n)
 }
+#[inline]
 pub fn boolean(b: bool) -> Val {
-    Arc::new(Value::Bool(b))
+    Value::Bool(b)
 }
 pub fn text(s: impl AsRef<str>) -> Val {
-    Arc::new(Value::Text(Arc::from(s.as_ref())))
+    Value::Text(TextValue::new(s.as_ref()))
 }
+#[inline]
 pub fn unit() -> Val {
-    Arc::new(Value::Unit)
+    Value::Unit
 }
 pub fn list(xs: Vec<Val>) -> Val {
-    Arc::new(Value::List(ListValue::new(xs)))
+    Value::List(ListValue::new(xs))
 }
 pub fn tagged(ty: Type, tag: &str, values: Vec<Val>) -> Val {
-    Arc::new(Value::Union(ty, tag.into(), values))
+    Value::Union(Arc::new(UnionValue {
+        ty,
+        tag: tag.into(),
+        values,
+    }))
+}
+pub fn record(ty: Type, fields: BTreeMap<Arc<str>, Val>) -> Val {
+    Value::Record(Arc::new(RecordValue { ty, fields }))
+}
+pub fn opaque(ty: Type, id: &str) -> Val {
+    Value::Opaque(Arc::new(OpaqueValue { ty, id: id.into() }))
 }
 pub fn to_json(value: &Val) -> Json {
-    match value.as_ref() {
+    match value {
         Value::I64(n) => json!(n),
         Value::Bool(b) => json!(b),
-        Value::Text(s) => json!(s.as_ref()),
+        Value::Text(s) => json!(s.as_str()),
         Value::Unit => Json::Null,
         Value::List(xs) => Json::Array(xs.slice().iter().map(to_json).collect()),
-        Value::Record(ty, fields) => {
-            json!({"$type":ty.to_string(),"fields":fields.iter().map(|(k,v)|(k.clone(),to_json(v))).collect::<BTreeMap<_,_>>()})
+        Value::Record(r) => {
+            json!({"$type":r.ty.to_string(),"fields":r.fields.iter().map(|(k,v)|(k.to_string(),to_json(v))).collect::<BTreeMap<_,_>>()})
         }
-        Value::Union(ty, tag, values) => {
-            json!({"$type":ty.to_string(),"tag":tag,"values":values.iter().map(to_json).collect::<Vec<_>>()})
+        Value::Union(u) => {
+            json!({"$type":u.ty.to_string(),"tag":u.tag,"values":u.values.iter().map(to_json).collect::<Vec<_>>()})
         }
-        Value::Opaque(ty, id) => json!({"$opaque":ty.to_string(),"id":id}),
+        Value::Opaque(o) => json!({"$opaque":o.ty.to_string(),"id":o.id}),
     }
 }
 
@@ -142,9 +210,7 @@ pub fn from_json(
             if fields_equal(value, &["$opaque", "id"])
                 && value["$opaque"].as_str() == Some(&ty.to_string())
             {
-                value["id"]
-                    .as_str()
-                    .map(|s| Arc::new(Value::Opaque(ty.clone(), s.into())))
+                value["id"].as_str().map(|s| opaque(ty.clone(), s))
             } else {
                 None
             }
@@ -176,7 +242,7 @@ pub fn from_json(
                                 .iter()
                                 .map(|m| {
                                     Ok((
-                                        m.name.clone(),
+                                        Arc::<str>::from(m.name.as_str()),
                                         from_json(
                                             &value["fields"][&m.name],
                                             &m.ty.as_ref().unwrap().substitute(&sub),
@@ -188,7 +254,7 @@ pub fn from_json(
                                     ))
                                 })
                                 .collect::<NResult<_>>()?;
-                            Some(Arc::new(Value::Record(ty.clone(), fields)))
+                            Some(record(ty.clone(), fields))
                         }
                     } else if fields_equal(value, &["$type", "tag", "values"]) {
                         if let (Some(tag), Some(xs)) =
@@ -238,6 +304,29 @@ pub fn from_json(
             .into()
     })
 }
+/// Whether every element of a list of a scalar element type is valid, judged in one pass
+/// over the discriminants (and the 16 MiB text bound). `None` when the element type is not a
+/// scalar type or when some element is not valid; the caller then runs the general recursion,
+/// which reports the same diagnostic for the same first failing element. A fast path only
+/// for success, so no error text or order can differ from the reference's. The caller takes
+/// it only while the elements' depth is within the nesting bound: the elements sit at
+/// `depth + 1`, and at `depth == 128` the recursion refuses them with `E_VALUE_LIMIT` as the
+/// reference does (P1 of `validation/bench_scrutiny_r2_iter1`).
+fn scalar_list_valid(xs: &[Val], element: &Type) -> Option<bool> {
+    if !element.args.is_empty() {
+        return None;
+    }
+    let ok = match element.name.as_str() {
+        "I64" => xs.iter().all(|v| matches!(v, Value::I64(_))),
+        "Bool" => xs.iter().all(|v| matches!(v, Value::Bool(_))),
+        "Unit" => xs.iter().all(|v| matches!(v, Value::Unit)),
+        "Text" => xs
+            .iter()
+            .all(|v| matches!(v, Value::Text(s) if s.as_str().len() <= 16 * 1048576)),
+        _ => return None,
+    };
+    ok.then_some(true)
+}
 pub fn validate(
     value: &Val,
     ty: &Type,
@@ -248,10 +337,10 @@ pub fn validate(
     if depth > 128 {
         return fail_at("E_VALUE_LIMIT", "Runtime value nesting exceeds128", at);
     }
-    match (value.as_ref(), ty.name.as_str()) {
+    match (value, ty.name.as_str()) {
         (Value::I64(_), "I64") | (Value::Bool(_), "Bool") | (Value::Unit, "Unit") => Ok(()),
         (Value::Text(s), "Text") => {
-            if s.len() > 16 * 1048576 {
+            if s.as_str().len() > 16 * 1048576 {
                 fail_at("E_VALUE_LIMIT", "Text exceeds16MiB", at)
             } else {
                 Ok(())
@@ -261,18 +350,21 @@ pub fn validate(
             if xs.len > 1_000_000 {
                 return fail_at("E_VALUE_LIMIT", "List exceeds1000000 values", at);
             }
+            if depth < 128 && scalar_list_valid(xs.slice(), &ty.args[0]) == Some(true) {
+                return Ok(());
+            }
             for v in xs.slice() {
                 validate(v, &ty.args[0], program, at, depth + 1)?;
             }
             Ok(())
         }
-        (Value::Opaque(t, _), "Artifact" | "Recovery" | "Receipt" | "Child") if t == ty => Ok(()),
-        (Value::Record(t, fields), _) if t == ty => {
+        (Value::Opaque(o), "Artifact" | "Recovery" | "Receipt" | "Child") if o.ty == *ty => Ok(()),
+        (Value::Record(r), _) if r.ty == *ty => {
             let decl = program
                 .types
                 .get(&ty.name)
                 .ok_or_else(|| Diagnostic::new("E_INPUT_TYPE", "Unknown runtime record").at(at))?;
-            if decl.kind != "record" || fields.len() != decl.members.len() {
+            if decl.kind != "record" || r.fields.len() != decl.members.len() {
                 return input_error(ty, at);
             }
             let sub = decl
@@ -282,7 +374,7 @@ pub fn validate(
                 .zip(ty.args.iter().cloned())
                 .collect();
             for m in &decl.members {
-                let v = fields.get(&m.name).ok_or_else(|| {
+                let v = r.fields.get(m.name.as_str()).ok_or_else(|| {
                     Diagnostic::new("E_INPUT_TYPE", "Missing runtime field").at(at)
                 })?;
                 validate(
@@ -295,7 +387,7 @@ pub fn validate(
             }
             Ok(())
         }
-        (Value::Union(t, tag, values), _) if t == ty => {
+        (Value::Union(u), _) if u.ty == *ty => {
             let decl = program
                 .types
                 .get(&ty.name)
@@ -306,10 +398,10 @@ pub fn validate(
             let m = decl
                 .members
                 .iter()
-                .find(|m| &m.name == tag)
+                .find(|m| m.name == u.tag)
                 .ok_or_else(|| Diagnostic::new("E_INPUT_TYPE", "Unknown runtime tag").at(at))?;
             let ps = m.payload.as_ref().unwrap();
-            if ps.len() != values.len() {
+            if ps.len() != u.values.len() {
                 return input_error(ty, at);
             }
             let sub = decl
@@ -318,7 +410,7 @@ pub fn validate(
                 .cloned()
                 .zip(ty.args.iter().cloned())
                 .collect();
-            for (v, t) in values.iter().zip(ps) {
+            for (v, t) in u.values.iter().zip(ps) {
                 validate(v, &t.substitute(&sub), program, at, depth + 1)?;
             }
             Ok(())
@@ -326,55 +418,87 @@ pub fn validate(
         _ => input_error(ty, at),
     }
 }
+#[inline]
 pub fn as_i64(value: &Val) -> i64 {
-    if let Value::I64(n) = value.as_ref() {
+    if let Value::I64(n) = value {
         *n
     } else {
         unreachable!("verified I64")
     }
 }
+#[inline]
 pub fn as_bool(value: &Val) -> bool {
-    if let Value::Bool(b) = value.as_ref() {
+    if let Value::Bool(b) = value {
         *b
     } else {
         unreachable!("verified Bool")
     }
 }
+#[inline]
 pub fn as_text(value: &Val) -> &str {
-    if let Value::Text(s) = value.as_ref() {
+    if let Value::Text(s) = value {
+        s.as_str()
+    } else {
+        unreachable!("verified Text")
+    }
+}
+#[inline]
+pub fn as_text_value(value: &Val) -> &TextValue {
+    if let Value::Text(s) = value {
         s
     } else {
         unreachable!("verified Text")
     }
 }
+#[inline]
 pub fn as_list(value: &Val) -> &ListValue {
-    if let Value::List(xs) = value.as_ref() {
+    if let Value::List(xs) = value {
         xs
     } else {
         unreachable!("verified List")
     }
 }
 pub fn field(value: &Val, name: &str) -> Val {
-    if let Value::Record(_, fields) = value.as_ref() {
-        fields[name].clone()
+    if let Value::Record(r) = value {
+        r.fields[name].clone()
     } else {
         unreachable!("verified record")
     }
 }
-pub fn match_parts(value: &Val) -> (String, Vec<Val>) {
-    match value.as_ref() {
+/// The constructor tag a `match` scrutinee selects: `nil`/`cons` for lists, `true`/`false`
+/// for booleans, the union's own tag otherwise. Borrowed; nothing is allocated.
+pub fn match_tag(value: &Val) -> &str {
+    match value {
         Value::List(xs) => {
             if xs.len == 0 {
-                ("nil".into(), vec![])
+                "nil"
             } else {
-                (
-                    "cons".into(),
-                    vec![xs.slice()[0].clone(), Arc::new(Value::List(xs.tail()))],
-                )
+                "cons"
             }
         }
-        Value::Bool(b) => (b.to_string(), vec![]),
-        Value::Union(_, tag, values) => (tag.clone(), values.clone()),
+        Value::Bool(b) => {
+            if *b {
+                "true"
+            } else {
+                "false"
+            }
+        }
+        Value::Union(u) => &u.tag,
+        _ => unreachable!("verified match"),
+    }
+}
+/// The `index`th binding of a selected match arm: head and O(1) tail for `cons`, the
+/// payload values of a union constructor. Built only for the arm that runs.
+pub fn match_payload(value: &Val, index: usize) -> Val {
+    match value {
+        Value::List(xs) => {
+            if index == 0 {
+                xs.slice()[0].clone()
+            } else {
+                Value::List(xs.tail())
+            }
+        }
+        Value::Union(u) => u.values[index].clone(),
         _ => unreachable!("verified match"),
     }
 }

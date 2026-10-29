@@ -227,7 +227,7 @@ fn evaluate<'a>(
     }
     Ok(encoded)
 }
-pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> {
+pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[String]) -> NResult<Value> {
     let command = args
         .first()
         .filter(|s| ["run", "runtime-inspect", "inspect", "reconcile"].contains(&s.as_str()))
@@ -311,7 +311,7 @@ pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> 
     // `--lock` is verified first, as the reference verifies it before loading: the lock must
     // be intact and must name exactly the closure this binary embeds (lock.rs).
     if let Some(lock) = options.get("--lock") {
-        crate::lock::verify_lock(lock, &program)?;
+        crate::lock::verify_lock(lock, &program, entry_path)?;
     }
     let registry_raw = options
         .get("--foreign-registry")
@@ -443,14 +443,17 @@ pub fn execute(ir: &str, dispatch: Dispatch, args: &[String]) -> NResult<Value> 
         )
     }
 }
-pub fn main_entry(ir: &'static str, dispatch: Dispatch) -> i32 {
+/// `entry_path`: the entry source path relative to the package root that `compile` resolved,
+/// embedded by the emitter for the lock check only (lock.rs); `None` when the program was built
+/// through the library without a source path.
+pub fn main_entry(ir: &'static str, entry_path: Option<&'static str>, dispatch: Dispatch) -> i32 {
     if let Some(code) = crate::http::dispatch_worker() {
         return code;
     }
     let args = env::args().skip(1).collect::<Vec<_>>();
     let result = std::thread::Builder::new()
         .stack_size(64 * 1024 * 1024)
-        .spawn(move || execute(ir, dispatch, &args))
+        .spawn(move || execute(ir, entry_path, dispatch, &args))
         .expect("native execution thread")
         .join();
     match result {

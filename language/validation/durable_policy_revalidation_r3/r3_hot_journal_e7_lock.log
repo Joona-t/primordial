@@ -1,0 +1,9 @@
+# E7 follow-up: a -journal with the rollback-journal magic and a zero-filled header (what the E7 probe used; both engines answered E_HOST_IO 'attempt to write a readonly database' to the LOCKLESS resume and to runtime-inspect). Does a resume WITH --lock recover?
+== ref lockless resume with the journal present: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "attempt to write a readonly database", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+== ref resume WITH --lock: {"status": "complete", "run_id": "r1", "result": {"$opaque": "Artifact<Text>", "id": "sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"}, "semantics": "primordial-general-1"}
+   main sha before=dae6a87b77b73846 after=dae6a87b77b73846; files after: s.sqlite 
+== ref lockless resume afterwards: {"status": "complete", "run_id": "r1", "result": {"$opaque": "Artifact<Text>", "id": "sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"},
+== nat lockless resume with the journal present: {"diagnostic":{"code":"E_HOST_IO","column":0,"line":0,"message":"attempt to write a readonly database","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+== nat resume WITH --lock: {"result":{"$opaque":"Artifact<Text>","id":"sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"},"run_id":"r1","semantics":"primordial-general-1","status":"complete"}
+   main sha before=dae6a87b77b73846 after=dae6a87b77b73846; files after: s.sqlite 
+== nat lockless resume afterwards: {"result":{"$opaque":"Artifact<Text>","id":"sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"},"run_id":"r1","semantics":"primordial-gene

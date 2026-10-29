@@ -223,3 +223,77 @@ Next, after the suite: commit and push to the branch only (no `main` merge, no P
 revalidate the five round-3 repairs when the account limit allows; repair round 3 for docs and simplicity;
 put the owner decision inputs listed in `language/plan.md` to the owner. No live provider trial, no paid
 API, no public release.
+
+## 2026-10-29 — Night session round 3 (Claude): what a resuming agent must know
+
+Branch `claude/primordial-language-continue`; the working tree holds round 3 of the night session on top of HEAD
+`510e7db`, uncommitted at the time of writing (the integrator commits after the full suite; receipt
+`language/reports/integration_round3_2026-10-29.md`). Read, in order: `language/VALIDATION.md` round-3 section
+(final verdicts, verdict history, the perf lane's receipts, open defects, contradictions), `BUGS_AND_ITERATIONS.md`
+round-3 section (each item closed / open with its file), `language/plan.md` round-3 "Next".
+
+Which documents are the truth: for the five round-2 lanes the final independent verdict is now
+`language/validation/<lane>_revalidation_r3/report.md` (boundary, durable_policy, compile_hardening,
+licensing_closeout, tooling_hardening), all on committed HEAD `510e7db`. For the native optimization the chain is
+`language/reports/native_perf_r1_iter1.md`, `_repair_1.md`, `_repair_2.md` (completed as repair-3 addenda; its
+own text announced a republish that did not happen), `_repair_3.md`, judged by
+`language/validation/bench_scrutiny_r2_iter1/` and `bench_scrutiny_r2_iter1_revalidation_r1..r3/`; the last word
+is `_revalidation_r3`. Every performance claim in the receipts is validated by those reports except where a report
+says otherwise (N5). Three repair rounds are spent for the five round-2 lanes and for `native_perf_r1` iteration 1:
+no further repair round for any of them under the owner's rule; N5 and the lows are open on the branch.
+
+State of the gates: PASS and final for the 16 MiB boundary, VAL-F-REPRO (D11 closed at last),
+VAL-F-DIAGNOSTICS, VAL-C-IR-VALIDATION, COMPILE-NOTICES-DEFAULT, VAL-F-MIGRATION, VAL-F-LOCK, VAL-E-REPLAY,
+VAL-F-LICENSE, VAL-F-TRACE, VAL-D-CONTRACTS; VAL-C-PARITY PASS on the optimized tree with N5 (medium) open;
+VAL-F-DOCS and VAL-X-SIMPLICITY PASS from round 2, their repair round 3 still pending; VAL-C-BENCH FAIL by owner
+decision at 4.149x [4.110, 4.193] compute geomean (13.396x at HEAD) with identities current; VAL-E-LIVE and
+VAL-X-EVAL excluded (`PRIMORDIAL_LIVE_TRIAL` unset; never set it).
+
+What the perf lane changed and what it means for you: the native runtime and emitter were optimized without
+touching a language rule. Addresses are rendered only for hosts (`execution::Frame`); `Val` is the `Value` enum
+with inline scalars and `Arc` heap data; `Span.module` is a `Cow`; operators are `BinOp`/`UnOp` enums;
+`Control::Error` is boxed; `codec::canonical` writes one buffer; journal statements are cached. The "Shared Rust
+ABI" sentences in `design/native.md` (`Val = Arc<Value>`, `path: &str`, `execution::address`) are superseded by
+`design/native-performance.md`. `compile` now embeds the entry path relative to the package root into the
+generated main and records `entry_path` in its receipt: a binary built through the library differs from the CLI
+build of the same program unless `compile_program` receives `entry_path`, and `--root <parent>` gives another
+binary (by design, the receipt says why). `lock.rs` makes the reference's `E_LOCK_ENTRY` statement and the static
+module-entry statements, but still no module-set or module-hash statement (N5). One host-option grammar lives in
+`language/primordial/host_options.py` (strips exactly Rust's `White_Space`); `budget_from_args` judges
+`--timeout` → `--max-output-bytes` → `--max-calls`.
+
+The rule that bit five times: **any edit under `language/primordial/native_src/` or to `native_backend.py` (the
+emitter) re-stales `language/benchmarks/report.*`**, because the published report pins the binaries, generated
+sources and `runtime_sources_sha256` the tree builds. Rerun
+`PYTHONPATH=. python3.11 benchmarks/run.py --out <evidence>/protocol-run --scratch /private/tmp/<lane>/protocol-scratch
+--fresh-root-targets --publish benchmarks` from `language/` as the **last** step before commit, after the last
+native edit, and check `find language/primordial/native_src language/primordial/native_backend.py -newer
+language/benchmarks/report.json` is empty. A proposed guard that fails on that condition is in
+`language/plan.md`, not built. The lock rule (`E_LOCK_REQUIRED` for a new durable identity on both engines) and
+the nesting bounds (source 256, type 128, runtime value 128; the native codegen bound now equals the checker's)
+still hold; every new test that mints a durable identity through a CLI creates a lock first.
+
+Where things live: evidence under `language/reports/native_perf_r1_iter1*/` (profiles, measurements, protocol
+runs, repro before/after) and `language/validation/<lane>/` (probes, results, logs); scratch under
+`/private/tmp/<lane>/` (compile about 2.4 GB, each bench validator 1.5–2.3 GiB, licensing 489 MB, boundary 326 MB,
+durable 150 MB, tooling 15 MB, perf lane under `/private/tmp/native_perf_r1*/`) vanishes at the next reboot. The
+shared Cargo target is `PRIMORDIAL_CARGO_TARGET_DIR=/private/tmp/primordial-native-readiness/target`; Lean 4.35.0
+at the path in `ops/lean-toolchain-receipt-second-machine.json` (it can vanish again; re-provision from the
+receipt, never mock it).
+
+Hazards: validators share one disk. The licensing validator's 16 GiB probe left 0.86–1.3 GiB free for about ten
+minutes and two other lanes' runs (compile, durable) failed on the product's 1 GiB reserve (`E_NATIVE_SPACE`); if you run
+validators concurrently, budget scratch or serialize the disk-heavy ones. The ledger on the Mac mini did not
+resolve from this machine; rows are queued in `~/.claude/data/ledger-pending.jsonl` and must be flushed on next
+contact ("queued, not recorded"). The machine was never quiet during a benchmark run (loads 2.1–7.3 this round).
+
+Environment to re-check at the start of every session: Python 3.11.17 (`~/.local/bin/python3.11`) and the `.venv`,
+which is now **Python 3.15.2** (Homebrew python@3.15 upgraded from 3.15.1 since round 2: `pyvenv.cfg` still says
+3.15.1, `.venv/bin/python` resolves through `/opt/homebrew/opt/python@3.15` to the current Cellar); Homebrew rustc
+1.99.1; Lean; the shared Cargo target (rebuilds from the registry in about a minute). The full-suite command is
+`PRIMORDIAL_CARGO_TARGET_DIR=… PRIMORDIAL_LEAN=… PYTHONPATH=language python -m unittest discover -s language/tests -v`.
+
+Next, after the suite and commit: N5 and the two design sentences (`design/lockfile.md:266,282`,
+`design/native-performance.md:334`) with a republish last; the lows; docs and simplicity repair round 3; the owner
+decision inputs in `language/plan.md` (now including the process-start floor and `committed_output`); only then a
+performance iteration 2. No live provider trial, no paid API, no `main` merge, no PR, no public release.

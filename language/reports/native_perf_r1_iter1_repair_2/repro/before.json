@@ -1,0 +1,1680 @@
+{
+ "label": "before",
+ "python": "3.11.17",
+ "cases": 37,
+ "equal": 14,
+ "unequal_ids": [
+  "lock-other-programs-lock",
+  "lock-mirror-pause-with-durable-lock",
+  "arg-depth-text",
+  "arg-fuel-neg",
+  "arg-fuel-nan",
+  "arg-fuel-float",
+  "arg-depth-dup",
+  "arg-json-dup",
+  "arg-inputs-dup",
+  "arg-fuel-underscore",
+  "arg-fuel-fullwidth",
+  "arg-fuel-empty",
+  "arg-depth-underscore",
+  "arg-depth-space",
+  "arg-depth-huge",
+  "arg-fuel-nan-and-bad-input",
+  "arg-fuel-nan-and-unknown-entry",
+  "budget-max-calls-text",
+  "budget-max-calls-float",
+  "budget-max-output-text",
+  "budget-timeout-text",
+  "budget-timeout-underscore",
+  "budget-max-calls-text-and-bad-caps"
+ ],
+ "results": [
+  {
+   "id": "lock-other-programs-lock",
+   "args": [
+    "--inputs",
+    "{\"events\": []}",
+    "--fuel",
+    "1000000000000",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "bench-run",
+    "--capabilities",
+    "~/Documents/primordial/language/benchmarks/workloads/capabilities.json",
+    "--max-calls",
+    "11"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_LOCK_ENTRY",
+      "message": "Lockfile was created for entry pause.prm, not durable.prm",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_LOCK_MISMATCH",
+      "column": 0,
+      "line": 0,
+      "message": "Closure hash differs from lock",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": false
+  },
+  {
+   "id": "lock-own-pure",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/deep.lock"
+   ],
+   "reference": {
+    "exit": 0,
+    "json": {
+     "status": "complete",
+     "value": 4,
+     "semantics": "primordial-general-1",
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18"
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "json": {
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18",
+     "semantics": "primordial-general-1",
+     "status": "complete",
+     "value": 4
+    },
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-mirror-pause-with-durable-lock",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/durable.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_LOCK_ENTRY",
+      "message": "Lockfile was created for entry durable.prm, not pause.prm",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_LOCK_MISMATCH",
+      "column": 0,
+      "line": 0,
+      "message": "Closure hash differs from lock",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-depth-0",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "0"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Positive fuel and depth1..256 required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Positive fuel and depth1..256 required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arg-depth-257",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "257"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Positive fuel and depth1..256 required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Positive fuel and depth1..256 required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arg-depth-neg",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "-1"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Positive fuel and depth1..256 required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Positive fuel and depth1..256 required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arg-depth-text",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "ten"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "[--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --depth-limit: invalid int value: 'ten'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Integer budget required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-fuel-0",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "0"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Positive fuel and depth1..256 required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Positive fuel and depth1..256 required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arg-fuel-neg",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "-5"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Positive fuel and depth1..256 required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-fuel-nan",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "NaN"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "n [-h] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --fuel: invalid int value: 'NaN'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-fuel-float",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "1.5"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "n [-h] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --fuel: invalid int value: '1.5'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-fuel-huge",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "99999999999999999999999"
+   ],
+   "reference": {
+    "exit": 0,
+    "json": {
+     "status": "complete",
+     "value": 4,
+     "semantics": "primordial-general-1",
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18"
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "json": {
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18",
+     "semantics": "primordial-general-1",
+     "status": "complete",
+     "value": 4
+    },
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arg-depth-dup",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "5",
+    "--depth-limit",
+    "6"
+   ],
+   "reference": {
+    "exit": 0,
+    "json": {
+     "status": "complete",
+     "value": 4,
+     "semantics": "primordial-general-1",
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18"
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_ARGUMENT",
+      "column": 0,
+      "line": 0,
+      "message": "Duplicate option",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-json-dup",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--json"
+   ],
+   "reference": {
+    "exit": 0,
+    "json": {
+     "status": "complete",
+     "value": 4,
+     "semantics": "primordial-general-1",
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18"
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_ARGUMENT",
+      "column": 0,
+      "line": 0,
+      "message": "Duplicate option",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-inputs-dup",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--inputs",
+    "{\"n\": 2}"
+   ],
+   "reference": {
+    "exit": 0,
+    "json": {
+     "status": "complete",
+     "value": 8,
+     "semantics": "primordial-general-1",
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18"
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_ARGUMENT",
+      "column": 0,
+      "line": 0,
+      "message": "Duplicate option",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-fuel-plus",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "+5"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Evaluation fuel exhausted",
+      "severity": "error",
+      "line": 7,
+      "column": 24,
+      "module": "deep",
+      "span": {
+       "start": {
+        "line": 7,
+        "column": 24,
+        "offset": 182
+       },
+       "end": {
+        "line": 7,
+        "column": 25,
+        "offset": 183
+       }
+      }
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 24,
+      "line": 7,
+      "message": "Evaluation fuel exhausted",
+      "module": "deep",
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": {
+       "end": {
+        "column": 25,
+        "line": 7,
+        "offset": 183
+       },
+       "start": {
+        "column": 24,
+        "line": 7,
+        "offset": 182
+       }
+      }
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arg-fuel-space",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    " 5"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Evaluation fuel exhausted",
+      "severity": "error",
+      "line": 7,
+      "column": 24,
+      "module": "deep",
+      "span": {
+       "start": {
+        "line": 7,
+        "column": 24,
+        "offset": 182
+       },
+       "end": {
+        "line": 7,
+        "column": 25,
+        "offset": 183
+       }
+      }
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 24,
+      "line": 7,
+      "message": "Evaluation fuel exhausted",
+      "module": "deep",
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": {
+       "end": {
+        "column": 25,
+        "line": 7,
+        "offset": 183
+       },
+       "start": {
+        "column": 24,
+        "line": 7,
+        "offset": 182
+       }
+      }
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arg-fuel-underscore",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "1_0"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Evaluation fuel exhausted",
+      "severity": "error",
+      "line": 7,
+      "column": 69,
+      "module": "deep",
+      "span": {
+       "start": {
+        "line": 7,
+        "column": 69,
+        "offset": 227
+       },
+       "end": {
+        "line": 7,
+        "column": 70,
+        "offset": 228
+       }
+      }
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-fuel-fullwidth",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "５"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Evaluation fuel exhausted",
+      "severity": "error",
+      "line": 7,
+      "column": 24,
+      "module": "deep",
+      "span": {
+       "start": {
+        "line": 7,
+        "column": 24,
+        "offset": 182
+       },
+       "end": {
+        "line": 7,
+        "column": 25,
+        "offset": 183
+       }
+      }
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-fuel-empty",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    ""
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": " run [-h] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --fuel: invalid int value: ''\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-depth-plus",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "+5"
+   ],
+   "reference": {
+    "exit": 0,
+    "json": {
+     "status": "complete",
+     "value": 4,
+     "semantics": "primordial-general-1",
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18"
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "json": {
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18",
+     "semantics": "primordial-general-1",
+     "status": "complete",
+     "value": 4
+    },
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "arg-depth-underscore",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "1_0"
+   ],
+   "reference": {
+    "exit": 0,
+    "json": {
+     "status": "complete",
+     "value": 4,
+     "semantics": "primordial-general-1",
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18"
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Integer budget required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-depth-space",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    " 5"
+   ],
+   "reference": {
+    "exit": 0,
+    "json": {
+     "status": "complete",
+     "value": 4,
+     "semantics": "primordial-general-1",
+     "closure_hash": "70c94ef61e6a803fbd010b52b476936e829ddfa81db755d588b4876a0d753c18"
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Integer budget required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-depth-huge",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "99999999999999999999999"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Positive fuel and depth1..256 required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Integer budget required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-fuel-nan-and-bad-input",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--inputs",
+    "{\"n\": \"x\"}",
+    "--fuel",
+    "NaN"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "n [-h] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --fuel: invalid int value: 'NaN'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_ARGUMENT",
+      "column": 0,
+      "line": 0,
+      "message": "Duplicate option",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "arg-fuel-nan-and-unknown-entry",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--entry",
+    "nope",
+    "--fuel",
+    "NaN"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "n [-h] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --fuel: invalid int value: 'NaN'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_ENTRY",
+      "column": 0,
+      "line": 0,
+      "message": "Unknown general entry",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "budget-max-calls-text",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--max-calls",
+    "abc"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --max-calls: invalid int value: 'abc'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": false
+  },
+  {
+   "id": "budget-max-calls-neg",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--max-calls",
+    "-1"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Nonnegative integer budgets required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": true
+  },
+  {
+   "id": "budget-max-calls-float",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--max-calls",
+    "1.5"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --max-calls: invalid int value: '1.5'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": false
+  },
+  {
+   "id": "budget-max-output-text",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--max-output-bytes",
+    "x"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --max-output-bytes: invalid int value: 'x'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Nonnegative integer budgets required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": false
+  },
+  {
+   "id": "budget-timeout-text",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--timeout",
+    "abc"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --timeout: invalid float value: 'abc'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Positive deadline required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": false
+  },
+  {
+   "id": "budget-timeout-0",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--timeout",
+    "0"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Positive deadline required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Positive deadline required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": true
+  },
+  {
+   "id": "budget-timeout-nan",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--timeout",
+    "nan"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Positive deadline required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Positive deadline required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": true
+  },
+  {
+   "id": "budget-timeout-inf",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--timeout",
+    "inf"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_BUDGET",
+      "message": "Positive deadline required",
+      "severity": "error",
+      "line": 0,
+      "column": 0,
+      "module": null,
+      "span": null
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Positive deadline required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": true
+  },
+  {
+   "id": "budget-timeout-underscore",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--timeout",
+    "1_0"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_INPUT",
+      "message": "Input object must match entry parameter names exactly",
+      "severity": "error",
+      "line": 3,
+      "column": 1,
+      "module": "pause",
+      "span": {
+       "start": {
+        "line": 3,
+        "column": 1,
+        "offset": 15
+       },
+       "end": {
+        "line": 3,
+        "column": 5,
+        "offset": 19
+       }
+      }
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_BUDGET",
+      "column": 0,
+      "line": 0,
+      "message": "Positive deadline required",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": false
+  },
+  {
+   "id": "budget-timeout-dot5",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--timeout",
+    ".5"
+   ],
+   "reference": {
+    "exit": 1,
+    "json": {
+     "status": "error",
+     "diagnostic": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_INPUT",
+      "message": "Input object must match entry parameter names exactly",
+      "severity": "error",
+      "line": 3,
+      "column": 1,
+      "module": "pause",
+      "span": {
+       "start": {
+        "line": 3,
+        "column": 1,
+        "offset": 15
+       },
+       "end": {
+        "line": 3,
+        "column": 5,
+        "offset": 19
+       }
+      }
+     }
+    },
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_INPUT",
+      "column": 1,
+      "line": 3,
+      "message": "Input object must match entry parameter names exactly",
+      "module": "pause",
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": {
+       "end": {
+        "column": 5,
+        "line": 3,
+        "offset": 19
+       },
+       "start": {
+        "column": 1,
+        "line": 3,
+        "offset": 15
+       }
+      }
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": true
+  },
+  {
+   "id": "budget-max-calls-text-and-bad-caps",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/native_perf_r1_repair_2/before/pause.lock",
+    "--run-id",
+    "pause-run",
+    "--allow",
+    "store.read,store.write,model.call,outbox.write",
+    "--max-calls",
+    "abc",
+    "--capabilities",
+    "/nonexistent/caps.json"
+   ],
+   "reference": {
+    "exit": 2,
+    "json": null,
+    "stderr": "] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --max-calls: invalid int value: 'abc'\n"
+   },
+   "native": {
+    "exit": 1,
+    "json": {
+     "diagnostic": {
+      "code": "E_CONFIG",
+      "column": 0,
+      "line": 0,
+      "message": "Use either scoped capabilities or --allow, not both",
+      "module": null,
+      "schema": "primordial-diagnostic-1",
+      "severity": "error",
+      "span": null
+     },
+     "status": "error"
+    },
+    "stderr": ""
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   },
+   "equal": false
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+durable-n10-fresh equal {'dur10-ref': '42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a', 'dur10-nat': '42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a'} []
+durable-n10-replay-complete equal
+durable-n100-fresh equal {'dur100-ref': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda', 'dur100-nat': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda'} []
+durable-n100-replay-complete equal
+pause nat-nat {"result": null, "run_id": "pause-run", "semantics": "primordial-general-1", "status": "paused"} | {"result": [{"$opaque": "Artifact<Text>", "id": "sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690
+pause ref-ref {"result": null, "run_id": "pause-run", "semantics": "primordial-general-1", "status": "paused"} | {"result": [{"$opaque": "Artifact<Text>", "id": "sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690
+pause nat-ref {"result": null, "run_id": "pause-run", "semantics": "primordial-general-1", "status": "paused"} | {"result": [{"$opaque": "Artifact<Text>", "id": "sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690
+pause ref-nat {"result": null, "run_id": "pause-run", "semantics": "primordial-general-1", "status": "paused"} | {"result": [{"$opaque": "Artifact<Text>", "id": "sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690
+pause-four-orders-agree True
+kill native 0.05 -9 err: attempt to write a readonly database
+kill native 0.08 -9 err: attempt to write a readonly database
+kill native 0.12 -9 err: attempt to write a readonly database
+kill native 0.03 -9 err: attempt to write a readonly database
+kill native 0.2 -9 err: attempt to write a readonly database
+kill reference 0.12 -9 err: attempt to write a readonly database
+kill reference 0.18 -9 err: attempt to write a readonly database
+kill reference 0.08 -9 77
+kill-reference-then-resume-native equal {'dur100-ref': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda', 'dur100-nat': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda', 'kill-reference-resume-native': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda'}
+kill-reference-then-resume-reference equal {'dur100-ref': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda', 'dur100-nat': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda', 'kill-reference-resume-reference': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda'}
+budget-max-calls-3 equal {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Durable run model-call budget exhausted", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null {'budget3-ref': '48392ff24b6b2779f443f588b2d07378093afad64ce16fe6796f8d4ce3095d17', 'budget3-nat': '48392ff24b6b2779f443f588b2d07378093afad64ce16fe6796f8d4ce3095d17'}
+budget-max-calls-1 equal {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Durable run model-call budget exhausted", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null {'budget1-ref': '2c67b3690641a6a7134d9450e6f8993c9572bbe5f1e3fec369a152ef918e19af', 'budget1-nat': '2c67b3690641a6a7134d9450e6f8993c9572bbe5f1e3fec369a152ef918e19af'}
+budget-max-calls-0 equal {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Durable run model-call budget exhausted", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null {'budget0-ref': 'fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272', 'budget0-nat': 'fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272'}
+grant-no-outbox-write equal {"diagnostic": {"code": "E_PERMISSION", "column": 0, "line": 0, "message": "Host has not granted: outbox.write", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null} {'grant-no-outbox-write-ref': None, 'grant-no-outbox-write-nat': None}
+grant-other-scope-model-call equal {"diagnostic": {"code": "E_PERMISSION", "column": 0, "line": 0, "message": "Host did not grant model.call on default", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": {'grant-other-scope-model-call-ref': 'fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272', 'grant-other-scope-model-call-nat': 'fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272'}
+grant-empty-grants equal {"diagnostic": {"code": "E_PERMISSION", "column": 0, "line": 0, "message": "Host has not granted: model.call, outbox.write, store.read, store.write", "module": null, "schema": "primordial-diagnostic-1 {'grant-empty-grants-ref': None, 'grant-empty-grants-nat': None}
+grant-malformed-grants equal {"diagnostic": {"code": "E_SCOPE", "column": 0, "line": 0, "message": "Grant scopes must be nonempty names", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "s {'grant-malformed-grants-ref': None, 'grant-malformed-grants-nat': None}
+grant-allow-no-model-call equal {"diagnostic": {"code": "E_PERMISSION", "column": 0, "line": 0, "message": "Host has not granted: model.call", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null},  {'allow-allow-no-model-call-ref': None, 'allow-allow-no-model-call-nat': None}
+grant-allow-none equal {"diagnostic": {"code": "E_PERMISSION", "column": 0, "line": 0, "message": "Host has not granted: model.call, outbox.write, store.read, store.write", "module": null, "schema": "primordial-diagnostic-1 {'allow-allow-none-ref': None, 'allow-allow-none-nat': None}
+grant-allow-unknown equal {"diagnostic": {"code": "E_GRANT_UNKNOWN", "column": 0, "line": 0, "message": "Unknown effect: net.fly", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "statu {'allow-allow-unknown-ref': None, 'allow-allow-unknown-nat': None}
+lock-no-lock equal {"diagnostic": {"code": "E_LOCK_REQUIRED", "column": 0, "line": 0, "message": "A new durable run identity requires --lock with a verified lockfile; run bench-run does not exist in this store and nothi {'ref': False, 'nat': False}
+lock-tampered-lock equal {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile has unexpected or missing fields", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "spa {'ref': False, 'nat': False}
+lock-other-programs-lock UNEQUAL {"diagnostic": {"code": "E_LOCK_MISMATCH", "column": 0, "line": 0, "message": "Closure hash differs from lock", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, {'ref': False, 'nat': False}
+{
+ "cases": 24,
+ "equal": 23,
+ "unequal": [
+  "lock-other-programs-lock"
+ ]
+}
+exit=0

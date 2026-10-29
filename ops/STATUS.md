@@ -17,6 +17,9 @@ plan and numbered patches preserve its task topology in this repository.
 
 ## Current work
 
+Latest state on the second machine (branch `claude/primordial-language-continue`): see the 2026-10-29 round 3
+section at the end of this file; the text below is the 2026-10-26 Zenith checkpoint and is kept as history.
+
 The reference implementation gates above are accepted after independent repairs and
 revalidation. Latest native-worker shared suite:205 offline language tests and122 original
 regressions; one separate live opt-in test is skipped by default and was executed
@@ -177,3 +180,59 @@ scratch). Lean 4.35.0 re-provisioned 2026-10-29 from the pinned URL; archive has
 `ops/lean-toolchain-receipt-second-machine.json`. Still a temporary location. Zenith runtime bookkeeping and
 the attention items above remain on the other machine. Details: `language/VALIDATION.md`,
 `BUGS_AND_ITERATIONS.md`, `language/plan.md` (next steps), `ops/RESUME.md` (how to pick up).
+
+## 2026-10-29 — Night session round 3 (Claude)
+
+Integration record for work done 2026-10-29, about 07:00–14:16 (workflow `wf_56175e4b-7be`: five read-only
+revalidators on committed HEAD `510e7db`, then one implementation lane `native_perf_r1` iteration 1 with one
+validator and three revalidated repairs; 13 agents, all completed). Not a completion claim; nothing is committed at
+the time of writing. The five round-2 lanes had spent their three repair rounds, so their round-3 verdicts are
+final for this branch. The optimization loop stopped after iteration 1 because a product defect (N5) remained open
+after the third repair. Interpreters: Python 3.11.17 and Python 3.15.2 (`.venv`, Homebrew python@3.15 upgraded from
+3.15.1 since round 2).
+
+| Gate | State now (source) |
+|---|---|
+| Owner 16 MiB host input boundary | **PASS**, both engines, final (`boundary_revalidation_r3`); two new host-JSON lows (309–4300-digit integers, `-0`) |
+| VAL-C-BENCH | **FAIL**, honest by owner decision: compute geomean **4.149x [4.110, 4.193]** vs the unratified 1.25x (13.396x at HEAD `510e7db`; kernel 173.7x → 26.06x; durable 2.93x → 2.287x); identities current 39/39, two fresh roots equal the pins (`bench_scrutiny_r2_iter1_revalidation_r3`); the HEAD report's stale identities (fourth occurrence, `boundary_revalidation_r3`) closed by the perf lane's republish |
+| VAL-F-REPRO | **PASS**, final: D11 closed (`compile_hardening_revalidation_r3`); re-confirmed on the optimized tree (four binaries, wheel `40baaec9…`, sdist `543e949f…` identical across roots) |
+| VAL-F-DIAGNOSTICS | PASS, final: 154 codes, 0 unregistered |
+| VAL-C-IR-VALIDATION | PASS, final: D12 closed; D13 found and closed by `native_perf_r1` repair 1 (`bench_scrutiny_r2_iter1_revalidation_r1`); low: 129-deep type argument reports `E_PARSE` |
+| COMPILE-NOTICES-DEFAULT (owner item 4) | PASS, final |
+| VAL-F-MIGRATION (owner semantics decision) | PASS, final: M1 closed (`durable_policy_revalidation_r3`) |
+| VAL-F-LOCK (owner `--lock` decision) | PASS, final; lows H1, L1 |
+| VAL-E-REPLAY | PASS, final: W1 and `--timeout` text closed |
+| VAL-F-LICENSE (owner items 1–3) | PASS, final: B closed (`licensing_closeout_revalidation_r3`); low C (extra keys under `ref`, 3.15 disk-filling amplification); partial bundle dir open by owner policy |
+| VAL-F-TRACE | PASS, final: B2 closed, integrator-reconstructed receipt equals the committed diff (`tooling_hardening_revalidation_r3`); lows B3, B4, O3 |
+| VAL-D-CONTRACTS | PASS, final |
+| VAL-C-PARITY | **PASS** on the optimized tree (`bench_scrutiny_r2_iter1_revalidation_r3`) after FAIL at `bench_scrutiny_r2_iter1` (P1, P2, closed by repair 1); **N5 medium open**: `lock.rs` makes no module-set or module-hash statement though the embedded IR carries every module's source; the records' "binary carries no module sources" limit is false |
+| VAL-F-DOCS, VAL-X-SIMPLICITY | PASS at round-2 revalidation 2; repair round 3 still pending |
+| VAL-E-LIVE, VAL-X-EVAL | excluded, "Not tonight" |
+
+Open product defects after round 3: one medium (N5, `native_src/src/lock.rs`) and nine itemised lows (boundary 2,
+durable 2, compile 1, licensing 1, tooling 3) plus the perf lane's lows left undone by repair 3 (double faults,
+argparse's own refusals, `E_HOST_IO` OS text, text-mode format, `bytes = 2^70` message) and the carried
+owner-decision items (`diagnostic.source`, `E_HOST_IO` OS strings, partial notice bundle, process-start
+floor of about 1.1 ms from linked TLS frameworks, durable `committed_output` O(n²) shared with the reference).
+Itemised with files and fixes in `language/VALIDATION.md` (round-3 "Open defects") and `BUGS_AND_ITERATIONS.md`.
+Proposal, not built: a check failing when any native source is newer than `benchmarks/report.json` (stale
+identities five times across rounds 2–3).
+
+Environment incidents: the licensing validator's 16 GiB probe filled the disk (free 0.86–1.3 GiB around
+10:16–10:25); the compile and durable validators lost test and probe runs to `E_NATIVE_SPACE`, kept them as failed
+attempts and reran. The `.venv` interpreter is 3.15.2 where the round-2 records say 3.15.1 (`suite-py3.15.1.log`).
+The Mac mini ledger was unreachable; rows queued in `~/.claude/data/ledger-pending.jsonl`. Every benchmark run was
+on a shared, loaded machine (2.1–7.3).
+
+Full suite (integrator, 2026-10-29, round 3, Python 3.11.17 and 3.15.2, Rust and Lean present):
+
+| Interpreter | Command | Result | Log |
+|---|---|---|---|
+| Python 3.11.17 | `PRIMORDIAL_CARGO_TARGET_DIR=… PRIMORDIAL_LEAN=… PYTHONPATH=language python3.11 -m unittest discover -s language/tests -v` | 382 tests, 381 passed, 1 skipped (`test_provider_live`, needs `PRIMORDIAL_LIVE_TRIAL`), 0 failures, 262 s | `reports/integration_round3_2026-10-29/suite-py3.11.17.log` |
+| Python 3.15.2 (`.venv`) | same command | 382 tests, 381 passed, 1 skipped (same live test), 0 failures, 268 s | `reports/integration_round3_2026-10-29/suite-py3.15.2.log` |
+
+Serial runs on 2026-10-29 after the round's agents finished, Rust (Homebrew cargo 1.99.1) and the pinned Lean 4.35.0 present; the first run on each interpreter was green (no cross-lane leftovers this round). The 20 new tests are `tests/test_native_perf.py`. Receipt: `reports/integration_round3_2026-10-29.md`.
+
+Integration receipt: `language/reports/integration_round3_2026-10-29.md`. Details: `language/VALIDATION.md`,
+`BUGS_AND_ITERATIONS.md`, `language/plan.md` (next steps), `ops/RESUME.md` (how to pick up). Zenith runtime
+bookkeeping and the attention items above remain on the other machine.

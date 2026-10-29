@@ -478,12 +478,14 @@ impl SharedRuntime {
         op: &str,
         args: &[Value],
     ) -> NResult<Option<Value>> {
+        // Prepared statements are cached on the connection (rusqlite `prepare_cached`): the
+        // SQL text, the rows and the transaction shape are unchanged, only the per-call parse
+        // of the statement is saved (design/native-performance.md).
         let old: Option<(String, String, String)> = db
-            .query_row(
-                "SELECT op,input_hash,result FROM g_events WHERE run=? AND address=?",
-                params![self.run_id, address],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-            )
+            .prepare_cached("SELECT op,input_hash,result FROM g_events WHERE run=? AND address=?")?
+            .query_row(params![self.run_id, address], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+            })
             .optional()?;
         let Some((old_op, input_hash, encoded)) = old else {
             return Ok(None);
@@ -507,23 +509,21 @@ impl SharedRuntime {
         result: &Value,
     ) -> NResult<()> {
         self.validate_result(db, op, result)?;
-        db.execute(
-            "INSERT INTO g_events VALUES (?,?,?,?,?)",
-            params![
+        db.prepare_cached("INSERT INTO g_events VALUES (?,?,?,?,?)")?
+            .execute(params![
                 self.run_id,
                 address,
                 op,
                 digest(&json!(args)),
                 canonical(result)
-            ],
-        )?;
+            ])?;
         self.fault.hit("before_commit", address);
         Ok(())
     }
     fn committed_output(&self, db: &Connection) -> NResult<u64> {
         let mut total = 0u64;
         let mut statement =
-            db.prepare("SELECT result FROM g_events WHERE run=? AND op='derive'")?;
+            db.prepare_cached("SELECT result FROM g_events WHERE run=? AND op='derive'")?;
         let values = statement
             .query_map([&self.run_id], |r| r.get::<_, String>(0))?
             .collect::<Result<Vec<_>, _>>()?;
@@ -535,8 +535,8 @@ impl SharedRuntime {
                 .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
         }
         if self.registry.is_some() {
-            let mut statement =
-                db.prepare("SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%'")?;
+            let mut statement = db
+                .prepare_cached("SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%'")?;
             let values = statement
                 .query_map([&self.run_id], |r| {
                     Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
@@ -556,37 +556,35 @@ impl SharedRuntime {
         }
         Ok(total)
     }
+    /// Reserves one intent row inside the caller's transaction. `exhausted` is the caller's
+    /// `E_BUDGET` text: the reference words the derive and foreign budgets differently
+    /// (`general_runtime.py` `_derive` / `_foreign`), and the binary must say the same.
     fn reserve(
         &self,
         db: &Connection,
         address: &str,
         intent: &Value,
         token: &Cancellation,
+        exhausted: &'static str,
     ) -> NResult<()> {
-        let old: bool = db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM g_intents WHERE run=? AND address=?)",
-            params![self.run_id, address],
-            |r| r.get(0),
-        )?;
+        let old: bool = db
+            .prepare_cached("SELECT EXISTS(SELECT 1 FROM g_intents WHERE run=? AND address=?)")?
+            .query_row(params![self.run_id, address], |r| r.get(0))?;
         if old {
             return fail(
                 "E_EFFECT_UNCERTAIN",
                 "External intent has no receipt; no automatic retry",
             );
         }
-        let reserved: u64 = db.query_row(
-            "SELECT count(*) FROM g_intents WHERE run=?",
-            [&self.run_id],
-            |r| r.get(0),
-        )?;
+        let reserved: u64 = db
+            .prepare_cached("SELECT count(*) FROM g_intents WHERE run=?")?
+            .query_row([&self.run_id], |r| r.get(0))?;
         if reserved >= self.budget.max_calls {
-            return fail("E_BUDGET", "Durable run external-call budget exhausted");
+            return fail("E_BUDGET", exhausted);
         }
         self.budget.charge_call(token)?;
-        db.execute(
-            "INSERT INTO g_intents VALUES (?,?,?)",
-            params![self.run_id, address, canonical(intent)],
-        )?;
+        db.prepare_cached("INSERT INTO g_intents VALUES (?,?,?)")?
+            .execute(params![self.run_id, address, canonical(intent)])?;
         Ok(())
     }
     fn output_admission(&self, db: &Connection, size: usize, token: &Cancellation) -> NResult<()> {
@@ -617,11 +615,11 @@ impl SharedRuntime {
         let source=self.journal.transaction(|db|{
             if let Some(result)=self.saved(db,address,"derive",&[artifact.clone()])?{saved=Some(result);return Ok(Value::Null);}
             // Preserve reference uncertainty ordering before source resolution.
-            let old:bool=db.query_row("SELECT EXISTS(SELECT 1 FROM g_intents WHERE run=? AND address=?)",params![self.run_id,address],|r|r.get(0))?;
+            let old:bool=db.prepare_cached("SELECT EXISTS(SELECT 1 FROM g_intents WHERE run=? AND address=?)")?.query_row(params![self.run_id,address],|r|r.get(0))?;
             if old{return fail("E_EFFECT_UNCERTAIN","External intent has no receipt; no automatic retry");}
             let source=artifacts::load(db,handle(artifact,"Artifact<Text>")?)?;
             let intent=json!({"run_id":self.run_id,"program":self.identity,"address":address,"adapter":self.provider.identity(),"input_hash":digest(&json!([artifact])),"source":artifact["id"],"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
-            self.reserve(db,address,&intent,token)?;Ok(source)
+            self.reserve(db,address,&intent,token,"Durable run model-call budget exhausted")?;Ok(source)
         })?;
         if let Some(saved) = saved {
             return Ok(saved);
@@ -685,7 +683,7 @@ impl SharedRuntime {
         let saved=self.journal.transaction(|db|{
             if let Some(result)=self.saved(db,address,op,args)?{return Ok(Some(result));}
             let intent=json!({"kind":"foreign","operation":op,"run_id":self.run_id,"program":self.identity,"address":address,"endpoint":endpoint.descriptor,"input_hash":digest(&json!(args)),"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
-            self.reserve(db,address,&intent,&self.cancellation)?;Ok(None)
+            self.reserve(db,address,&intent,&self.cancellation,"Durable external-call budget exhausted")?;Ok(None)
         })?;
         if let Some(result) = saved {
             return Ok(result);
@@ -1022,15 +1020,13 @@ impl DurableHost {
             "publish" => {
                 let id = handle(&args[0], "Artifact<Text>")?;
                 let body = artifacts::load(db, id)?;
-                db.execute(
-                    "INSERT INTO g_outbox VALUES (?,?,?,?)",
-                    params![
+                db.prepare_cached("INSERT INTO g_outbox VALUES (?,?,?,?)")?
+                    .execute(params![
                         self.shared.run_id,
                         address,
                         id,
                         body["text"].as_str().unwrap()
-                    ],
-                )?;
+                    ])?;
                 Ok(opaque(
                     "Receipt",
                     &digest(&json!([self.shared.run_id, address, id])),

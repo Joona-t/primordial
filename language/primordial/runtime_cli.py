@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 from .frontend import Diagnostic
+from .host_options import Once, counter, deadline
 from .capabilities import Capabilities, HOST_CONFIG_FILE_LIMIT
 from .concurrency import Budget
 from .providers import OfflineProvider, LocalCLIProvider
@@ -10,11 +11,12 @@ from .general_runtime import inspect_general, reconcile, verify_operator_attesta
 
 
 def configure_run(parser):
-    parser.add_argument("--capabilities", type=Path, help="Host JSON capability map (grants/files/root/mailboxes)")
-    parser.add_argument("--provider", choices=("stub", "claude"), default="stub", help="Model adapter for derive: the offline extractive stub, or the claude CLI found on PATH")
-    parser.add_argument("--max-calls", type=int, default=100, help="Host budget: provider calls per run")
-    parser.add_argument("--max-output-bytes", type=int, default=1048576, help="Host budget: provider output bytes per run")
-    parser.add_argument("--timeout", type=float, default=60, help="Host budget: seconds per provider call")
+    parser.add_argument("--capabilities", type=Path, action=Once, help="Host JSON capability map (grants/files/root/mailboxes)")
+    parser.add_argument("--provider", choices=("stub", "claude"), default="stub", action=Once, help="Model adapter for derive: the offline extractive stub, or the claude CLI found on PATH")
+    # Host budgets stay text until budget_from_args judges them with the native CLI's grammar (host_options).
+    parser.add_argument("--max-calls", default="100", action=Once, help="Host budget: provider calls per run (nonnegative integer)")
+    parser.add_argument("--max-output-bytes", default="1048576", action=Once, help="Host budget: provider output bytes per run (nonnegative integer)")
+    parser.add_argument("--timeout", default="60", action=Once, help="Host budget: seconds per provider call (positive, finite)")
 
 
 def read_json(path):
@@ -51,11 +53,16 @@ def capabilities_from_args(args):
 
 
 def adapter_from_args(args):
-    return LocalCLIProvider.claude(timeout=args.timeout, max_output=args.max_output_bytes) if args.provider == "claude" else OfflineProvider()
+    return LocalCLIProvider.claude(timeout=deadline(args.timeout), max_output=counter(args.max_output_bytes)) if args.provider == "claude" else OfflineProvider()
 
 
 def budget_from_args(args):
-    return Budget(calls=args.max_calls, output_bytes=args.max_output_bytes, seconds=args.timeout)
+    # Judged in the native CLI's order (cli.rs `execute`: --timeout, --max-output-bytes, --max-calls), so two bad
+    # budgets name the same one on both engines (bench_scrutiny_r2_iter1_revalidation_r2 N2).
+    seconds = deadline(args.timeout)
+    output_bytes = counter(args.max_output_bytes)
+    calls = counter(args.max_calls)
+    return Budget(calls=calls, output_bytes=output_bytes, seconds=seconds)
 
 
 def register_runtime(subparsers):
@@ -63,13 +70,13 @@ def register_runtime(subparsers):
                  "reconcile": "Record the receipt of an intent whose outcome is uncertain; nothing is retried"}
     for name in ("runtime-inspect", "reconcile"):
         p = subparsers.add_parser(name, help=described[name])
-        p.add_argument("--store", required=True, type=Path, help="SQLite store holding the run")
-        p.add_argument("--run-id", required=True, help="Durable run identity")
-        p.add_argument("--json", action="store_true", help="Emit machine-readable output")
+        p.add_argument("--store", required=True, type=Path, action=Once, help="SQLite store holding the run")
+        p.add_argument("--run-id", required=True, action=Once, help="Durable run identity")
+        p.add_argument("--json", action=Once, nargs=0, default=False, help="Emit machine-readable output")
         if name == "reconcile":
-            p.add_argument("--address", required=True, help="Dynamic address of the uncertain intent, as runtime-inspect or trace prints it")
-            p.add_argument("--receipt", required=True, type=Path, help="JSON receipt file with receipt_id, intent, text and evidence")
-            p.add_argument("--attest", action="store_true", help="Explicit host attestation of receipt evidence; never inferred by language code")
+            p.add_argument("--address", required=True, action=Once, help="Dynamic address of the uncertain intent, as runtime-inspect or trace prints it")
+            p.add_argument("--receipt", required=True, type=Path, action=Once, help="JSON receipt file with receipt_id, intent, text and evidence")
+            p.add_argument("--attest", action=Once, nargs=0, default=False, help="Explicit host attestation of receipt evidence; never inferred by language code")
 
 
 def dispatch_runtime(args):

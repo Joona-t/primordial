@@ -11,27 +11,57 @@ pub fn digest(value: &Value) -> String {
     sha256(canonical(value).as_bytes())
 }
 pub fn quote(value: &str) -> String {
-    let mut out = String::from("\"");
-    for c in value.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            '\x08' => out.push_str("\\b"),
-            '\x0c' => out.push_str("\\f"),
-            c if (' '..='~').contains(&c) => out.push(c),
-            c => {
-                let mut units = [0u16; 2];
-                for unit in c.encode_utf16(&mut units) {
-                    write!(&mut out, "\\u{unit:04x}").unwrap();
-                }
-            }
-        }
-    }
-    out.push('"');
+    let mut out = String::with_capacity(value.len() + 2);
+    write_quoted(&mut out, value);
     out
+}
+const HEX: &[u8; 16] = b"0123456789abcdef";
+/// The canonical (Python `json.dumps(ensure_ascii=True)`-compatible) quoting of `value`,
+/// appended to `out`. Runs of plain printable ASCII are copied at once; every other scalar is
+/// escaped as before (`\uXXXX` per UTF-16 unit, lowercase hex). Same bytes as the former
+/// per-character `write!` loop, without the formatting machinery (design/native-performance.md).
+fn write_quoted(out: &mut String, value: &str) {
+    out.push('"');
+    let bytes = value.as_bytes();
+    let mut run = 0;
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if (b' '..=b'~').contains(&b) && b != b'"' && b != b'\\' {
+            i += 1;
+            continue;
+        }
+        out.push_str(&value[run..i]);
+        if b < 0x80 {
+            match b {
+                b'"' => out.push_str("\\\""),
+                b'\\' => out.push_str("\\\\"),
+                b'\n' => out.push_str("\\n"),
+                b'\r' => out.push_str("\\r"),
+                b'\t' => out.push_str("\\t"),
+                0x08 => out.push_str("\\b"),
+                0x0c => out.push_str("\\f"),
+                _ => push_unit(out, b as u16),
+            }
+            i += 1;
+        } else {
+            let c = value[i..].chars().next().unwrap();
+            let mut units = [0u16; 2];
+            for unit in c.encode_utf16(&mut units) {
+                push_unit(out, *unit);
+            }
+            i += c.len_utf8();
+        }
+        run = i;
+    }
+    out.push_str(&value[run..]);
+    out.push('"');
+}
+fn push_unit(out: &mut String, unit: u16) {
+    out.push_str("\\u");
+    for shift in [12, 8, 4, 0] {
+        out.push(HEX[((unit >> shift) & 0xf) as usize] as char);
+    }
 }
 fn float(value: f64) -> String {
     if value == 0.0 {
@@ -90,31 +120,47 @@ fn float(value: f64) -> String {
     out
 }
 pub fn canonical(value: &Value) -> String {
+    let mut out = String::new();
+    write_canonical(&mut out, value);
+    out
+}
+/// `canonical` into one growing buffer: the same text the former recursive `format!`/`join`
+/// version produced, without an intermediate `String` per element and per key.
+fn write_canonical(out: &mut String, value: &Value) {
     match value {
-        Value::Null => "null".into(),
-        Value::Bool(v) => v.to_string(),
-        Value::String(v) => quote(v),
+        Value::Null => out.push_str("null"),
+        Value::Bool(v) => out.push_str(if *v { "true" } else { "false" }),
+        Value::String(v) => write_quoted(out, v),
         Value::Number(n) => {
             if n.is_f64() {
-                float(n.as_f64().unwrap())
+                out.push_str(&float(n.as_f64().unwrap()));
             } else {
-                n.to_string()
+                out.push_str(&n.to_string());
             }
         }
-        Value::Array(xs) => format!(
-            "[{}]",
-            xs.iter().map(canonical).collect::<Vec<_>>().join(",")
-        ),
+        Value::Array(xs) => {
+            out.push('[');
+            for (i, x) in xs.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                write_canonical(out, x);
+            }
+            out.push(']');
+        }
         Value::Object(xs) => {
             let mut keys = xs.keys().collect::<Vec<_>>();
             keys.sort();
-            format!(
-                "{{{}}}",
-                keys.iter()
-                    .map(|k| format!("{}:{}", quote(k), canonical(&xs[*k])))
-                    .collect::<Vec<_>>()
-                    .join(",")
-            )
+            out.push('{');
+            for (i, k) in keys.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                write_quoted(out, k);
+                out.push(':');
+                write_canonical(out, &xs[*k]);
+            }
+            out.push('}');
         }
     }
 }

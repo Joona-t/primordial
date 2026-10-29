@@ -1,0 +1,26 @@
+# O5: Control::Error(Box<Diagnostic>) (every NResult return shrinks from ~104 to 40 bytes); codec::canonical written into one buffer
+# with a byte-level quote (same bytes); rusqlite prepare_cached for the journal's hot statements (saved/save/reserve/derive-intent
+# check/committed_output/outbox/artifact load+put). Cumulative with O1-O4. 2026-10-29 11:07, load 8.03 5.07 4.18 (noisy: the
+# machine was busier than during O4).
+ints-n1000       n=10 golden=True rc=0 cpu_p50=0.0041 cpu_min=0.0035 kernel_p50=0.0001 kernel_min=0.0001 rss_p50=7.1MiB
+ints-n10000      n=10 golden=True rc=0 cpu_p50=0.0047 cpu_min=0.0043 kernel_p50=0.0008 kernel_min=0.0008 rss_p50=7.8MiB
+ints-n100000     n=10 golden=True rc=0 cpu_p50=0.0152 cpu_min=0.0149 kernel_p50=0.0083 kernel_min=0.0081 rss_p50=16.5MiB
+lists-n1000      n=10 golden=True rc=0 cpu_p50=0.0039 cpu_min=0.0036 kernel_p50=0.0003 kernel_min=0.0003 rss_p50=7.6MiB
+lists-n10000     n=10 golden=True rc=0 cpu_p50=0.0067 cpu_min=0.0063 kernel_p50=0.0026 kernel_min=0.0025 rss_p50=9.1MiB
+lists-n100000    n=10 golden=True rc=0 cpu_p50=0.0327 cpu_min=0.0324 kernel_p50=0.0253 kernel_min=0.0250 rss_p50=21.5MiB
+text-n1000       n=5 golden=True rc=0 cpu_p50=0.0090 cpu_min=0.0089 kernel_p50=0.0045 kernel_min=0.0043 rss_p50=8.7MiB
+text-n10000      n=5 golden=True rc=0 cpu_p50=0.0527 cpu_min=0.0523 kernel_p50=0.0440 kernel_min=0.0438 rss_p50=12.2MiB
+text-n100000     n=5 golden=True rc=0 cpu_p50=0.4881 cpu_min=0.4843 kernel_p50=0.4423 kernel_min=0.4384 rss_p50=46.8MiB
+# durable, O5 binary:
+durable-n10      n=5 golden=True rc=0 cpu_p50=0.0193 cpu_min=0.0186 kernel_p50=0.0136 kernel_min=0.0129 rss_p50=9.2MiB
+durable-n100     n=5 golden=True rc=0 cpu_p50=0.2238 cpu_min=0.2215 kernel_p50=0.2165 kernel_min=0.2138 rss_p50=15.7MiB
+durable-n1000    n=2 golden=True rc=0 cpu_p50=10.6141 cpu_min=10.5010 kernel_p50=10.5915 kernel_min=10.4785 rss_p50=25.8MiB
+# durable, base binary (same session, for the n1000 comparison):
+durable-n1000    n=2 golden=True rc=0 cpu_p50=15.8024 cpu_min=15.7891 kernel_p50=15.7729 kernel_min=15.7599 rss_p50=29.0MiB
+# Rust baseline bench-durable (same session):
+durable-n100     n=2 golden=True rc=0 cpu_p50=0.1462 cpu_min=0.1441 kernel_p50=0.1418 kernel_min=0.1392 rss_p50=4.3MiB
+durable-n1000    n=2 golden=True rc=0 cpu_p50=1.4662 cpu_min=1.4655 kernel_p50=1.4566 kernel_min=1.4563 rss_p50=9.3MiB
+# Journal check base vs O5: durable-n100 and durable-n10 stdout identical; g_events, g_intents (100 rows, each embedding the canonical
+# run identity with \u escapes), g_outbox, artifacts, g_runs, g_provider_receipts identical. Edge cases identical: ints-overflow-max,
+# lists-overflow-reduce, text-unicode, text-whitespace, durable-unicode, ints-empty, text-empty; E_BUDGET (--fuel 5000) identical;
+# E_HOST_IO for an unopenable store path identical.

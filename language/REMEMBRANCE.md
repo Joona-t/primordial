@@ -364,3 +364,59 @@ agent's work survive (the tooling repair-3 evidence did, its receipt did not, an
 from the files and said so). `/private/tmp` was wiped again by the 2026-10-28 reboot; Lean was
 re-provisioned on 2026-10-29 from the receipted hash. A toolchain under `/private/tmp` has now vanished
 twice.
+
+### 2026-10-29 — Night session round 3 (Claude)
+
+Written at integration on 2026-10-29 about work done the same day between about 07:00 and 14:16. Five validators
+reread the repairs round 2 had left unjudged, on the committed tree and nothing else; one lane was then allowed to
+make the native runtime faster under a frozen protocol, and a validator and three repair rounds followed it. The
+five old lanes have no repair rounds left, so what their validators said this morning is the last word on them for
+this branch. What the records say was learned, with sources:
+
+The owner's decisions held. Everything round 2 had repaired and nobody had checked turned out to be true when
+checked: the 16 MiB boundary on both engines, D11 and D12, W1 and M1, the deep `SOURCE.json`, B2
+(`validation/*_revalidation_r3`). The validators still found something each, and each thing was small: a
+309-digit integer that one engine calls malformed and the other calls the wrong type; `-0`; a hot journal; the
+spelling of a number; a parser that swallows a diagnostic and reports a different one; an unread key that can
+fill a disk; two more tracebacks in `trace`. Lows, every one, and every one found with an input the lane had not
+imagined. That is the shape of a lane that has done its work: the validator stops finding rules and starts finding
+edges.
+
+Profile first. The 13.4x gap was not in the language; it was in `malloc` and `free` for every integer, in
+addresses rendered for events no pure program reads, in operators dispatched by string and spans behind a lock
+(`reports/native_perf_r1_iter1/profiles/`). Five changes to representation and emission, each checked for
+byte-identical journal rows and diagnostics against the previous binary, took the compute geomean to 4.05x
+without touching a rule, a code or a workload (`reports/native_perf_r1_iter1.md`). And the one place the lane
+touched meaning by accident, a fast path that said yes to a list of scalars without visiting them, the validator
+found through a program no shipped `compile` could even build yet (`validation/bench_scrutiny_r2_iter1` P1). A
+mechanism-only change is a claim; the test is a validator with a hand-built binary.
+
+Stale identities happened twice more tonight, which makes five across two rounds. Once because a sibling lane
+edited `cli.rs` fifteen minutes after a publish that said it was last (`validation/boundary_revalidation_r3`),
+once because a repair agent's receipt announced a rerun it never ran (`validation/bench_scrutiny_r2_iter1_revalidation_r2`
+N0). The rule "publish last" is right and is not enough when the publisher cannot see the next edit or forgets
+its own. The perf lane proposed the check that makes the class impossible: fail when any native source is newer
+than `benchmarks/report.json` (`reports/native_perf_r1_iter1_repair_3.md`). It is written down; it is not built.
+
+A validator can hurt its neighbours. The licensing validator's probe wrote a 16 GiB file to prove an amplification
+and left the disk at under a gigabyte for ten minutes (`validation/licensing_closeout_revalidation_r3`). Two other
+lanes hit the product's own `E_NATIVE_SPACE` reserve, kept the failed runs as failed runs, and reran
+(`compile_hardening_revalidation_r3`, `durable_policy_revalidation_r3`). The product behaved; the process did not
+know that validators share a disk. The receipts record it as a hazard, not a defect, and that is the right word.
+
+The lane stopped when a defect remained. Repair 3 closed what it was given and the validator found N5 underneath:
+`lock.rs` never says which modules a program has or what their bytes hash to, while the IR it embeds carries every
+module's source text, so the "binary carries no module sources" limit that three records repeat is false
+(`validation/bench_scrutiny_r2_iter1_revalidation_r3`). The owner allows three repairs; they were spent; the
+optimization loop did not start iteration 2 on top of an open correctness defect. That is the rule working as
+written, and it leaves a medium defect and a false sentence in two design records for the next session.
+
+Small things that were true and are now written: the `.venv` interpreter is 3.15.2, not the 3.15.1 the records
+said, because Homebrew moved under a symlink and nobody's receipt looked (`tooling_hardening_revalidation_r3`
+O12); the ledger on the mini did not resolve and the repair agents queued their rows instead of pretending; one repair
+receipt was forced mid-sentence and the next repair finished it as dated addenda rather than rewriting history.
+
+What remains: N5 and the two design sentences; the lows above; repair round 3 for docs and simplicity, still
+waiting from round 2; the owner's calls on the envelope differences, the process-start floor and the shared
+`committed_output` cost; the stale-identity guard; a benchmark on a quiet machine, which has not happened once.
+VAL-E-LIVE and VAL-X-EVAL stay excluded. Nothing is committed at the time of writing.

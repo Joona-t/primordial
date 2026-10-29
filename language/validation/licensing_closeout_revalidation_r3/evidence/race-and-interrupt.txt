@@ -1,0 +1,13 @@
+== concurrency: two simultaneous runs to one output
+B exit 1
+A exit 0
+A stdout: {"status": "complete", "output": "/private/tmp/licensing_closeout_revalidation_r3/race-out", "target": "aarch64-apple-darwin", "packages": 116, "unresolved": [] stderr bytes        0
+B stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Notice bundle output already exists", "severity": "erro stderr bytes        0
+race-out entries:      121, summaries: 2
+== interruption: kill -9 at 0.12 s / 0.2 s / 0.26 s
+t=0.12 killed; output dir: absent; stdout bytes        0
+  rerun to same path: exit 0 {"status": "complete", "output": "/private/tmp/licensing_closeout_revalidation_r3/kill-out-0.12", "target": "aarch64-app
+t=0.2 killed; output dir: absent; stdout bytes        0
+  rerun to same path: exit 0 {"status": "complete", "output": "/private/tmp/licensing_closeout_revalidation_r3/kill-out-0.2", "target": "aarch64-appl
+t=0.26 killed; output dir: exists (58 entries, summary: 0); stdout bytes        0
+  rerun to same path: exit 1 {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Notice bundle o

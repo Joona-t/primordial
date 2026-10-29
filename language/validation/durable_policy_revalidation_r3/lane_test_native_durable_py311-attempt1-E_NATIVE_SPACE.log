@@ -1,0 +1,18 @@
+setUpClass (primordial_native_durable_tests.NativeDurableTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (primordial_native_durable_tests.NativeDurableTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/native_durable/run.py", line 51, in setUpClass
+    cargo(['build', '--offline', '--locked', '--manifest-path', str(Path(__file__).parent / 'Cargo.toml'),
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 132, in cargo
+    reserve()
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 120, in reserve
+    raise Diagnostic('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+primordial.frontend.Diagnostic: Native builds require at least 1 GiB free disk reserve
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.005s
+
+FAILED (errors=1)

@@ -246,3 +246,43 @@ are not re-read at run time; they were checked when `lock` wrote them and, with 
 --lock`, at build time. `--lock` on `runtime-inspect`/`reconcile` is `E_ARGUMENT`, as the
 reference parser refuses it there. `tests/test_durable_policy.py` asserts the shared
 behaviour on both engines, including tampered, corrupt, wrong-schema and absent locks.
+
+## 2026-10-29 — The binary makes the entry statement too (repair `native_perf_r1_iter1_repair_2`, O2)
+
+`verify_lock` makes three statements in order: the lock is intact (`read_lock`), it was written for
+this entry file (`E_LOCK_ENTRY`), the closure is the locked one (`E_LOCK_MISMATCH`). The binary made
+the first and the third because it had no entry path, so another program's lockfile was
+`E_LOCK_ENTRY` on the reference and `E_LOCK_MISMATCH` on the binary (the T7 code-name difference the
+durable_policy validators recorded three times). `compile` now embeds the entry path relative to the
+package root, resolved by the same `resolve_root(file, root)` that `lock` uses, into the generated
+`main` (`cli::main_entry(IR, Some("<entry_path>"), dispatch)`), and `lock.rs` compares it at the
+reference's position with the reference's words. The statement is about the compile-time pair
+(file, root): a lock written under another root names another `entry_path` and is refused by the
+binary as the reference refuses it when run under the compile-time root. A binary built through the
+library without a source path (`compile_program(..., entry_path=None)`) skips the statement and
+keeps answering with the closure hash, as before. `read_lock` now requires `entry_path` to be text
+(`E_LOCK_INVALID "Lockfile entry path must be text"`, both engines); previously a numeric
+`entry_path` with a recomputed `lock_hash` reached the reference's message concatenation as a
+`TypeError`. The native limit stands: a binary still cannot re-read module bytes (T3/T9).
+Tests: `tests/test_native_perf.LockEntryParity`.
+
+## 2026-10-29 — The binary makes every static module-entry statement (repair `native_perf_r1_iter1_repair_3`, N3, N4)
+
+Of the statements `read_lock` and `verify_lock` make about a module entry, a binary can make every
+one that needs no module bytes, and until this repair it made none of them beyond the field set and
+types: a tampered lock (recomputed `lock_hash`) whose module `path` named another file or escaped the
+root, or whose `bytes` was negative or above `MAX_SOURCE_BYTES`, ran to `complete` on a binary and
+was refused by the reference. `lock.rs` now checks `bytes` within `0..=MAX_SOURCE_BYTES` inside the
+"Malformed lock entry for …" check, and after the entry-path statement walks the modules in sorted
+order (serde_json's `Map` is a `BTreeMap`, the reference's `sorted()`) making `E_LOCK_ESCAPE "Lock
+entry for … is not a safe relative path"` and `E_LOCK_INVALID "Lock entry for … points at … instead
+of …"` with the reference's words, stopping where the reference reads the file. The expected path of
+the entry module is the embedded entry path, so a library-built binary (no path) skips that one
+comparison. The remaining native limit is now exactly the documented one: a module's byte hash
+(`E_LOCK_MISMATCH "Locked module … has changed"`) needs bytes a binary does not carry (T3/T9); and a
+`bytes` value beyond u64 (2^70) is refused by both engines with `E_LOCK_INVALID` but different
+messages, because serde parses it as a float and the canonical hash statement fires first. The compile
+receipt now records `entry_path` (N4): the embedded path is a binary-identity input, so two operators
+compiling one file under different roots get different binaries and receipts that say why.
+Tests: `tests/test_native_perf.LockEntryParity` (`test_module_entry_statements_are_made_by_both_engines`,
+`test_compile_receipt_records_the_entry_path`).

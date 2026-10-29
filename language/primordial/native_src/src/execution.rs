@@ -10,10 +10,7 @@ use crate::{
     verify::VerifiedProgram,
 };
 use serde_json::Value as Json;
-use std::{
-    collections::{BTreeMap, HashMap},
-    sync::Arc,
-};
+use std::collections::BTreeMap;
 
 pub trait Host: Send {
     fn invoke(
@@ -49,6 +46,10 @@ impl<'a> Context<'a> {
             host,
         })
     }
+    /// One unit of fuel per evaluated node and per function entry, exactly as the reference
+    /// spends it; `#[inline]` because the runtime crate is linked without LTO and this is
+    /// called at every node of generated code.
+    #[inline]
     pub fn spend(&mut self, at: &Span) -> NResult<()> {
         if self.fuel == 0 {
             return fail_at("E_BUDGET", "Evaluation fuel exhausted", at);
@@ -56,6 +57,7 @@ impl<'a> Context<'a> {
         self.fuel -= 1;
         Ok(())
     }
+    #[inline]
     pub fn enter(&mut self, depth: usize, at: &Span) -> NResult<()> {
         if depth > self.max_depth {
             return fail_at("E_RECURSION", "Function recursion limit exceeded", at);
@@ -69,7 +71,7 @@ impl<'a> Context<'a> {
         _tas: &[Type],
         result: &Type,
         at: &Span,
-        address: &str,
+        address: &Frame,
         effects: &[String],
     ) -> NResult<Val> {
         let val = match name {
@@ -77,38 +79,69 @@ impl<'a> Context<'a> {
             "text_concat" => {
                 let a = as_text(&args[0]);
                 let b = as_text(&args[1]);
-                if a.chars().count() + b.chars().count() > 16 * 1048576 {
+                // Scalars never outnumber bytes, so a byte total within the bound proves the
+                // scalar total is; the exact count runs only when bytes exceed it.
+                if a.len() + b.len() > 16 * 1048576
+                    && a.chars().count() + b.chars().count() > 16 * 1048576
+                {
                     return fail_at(
                         "E_VALUE_LIMIT",
                         "Text allocation exceeds16Mi characters",
                         at,
                     );
                 }
-                text(format!("{a}{b}"))
+                let mut out = String::with_capacity(a.len() + b.len());
+                out.push_str(a);
+                out.push_str(b);
+                text(out)
             }
             "text_contains" => boolean(as_text(&args[0]).contains(as_text(&args[1]))),
             "text_split" => {
-                let a = as_text(&args[0]);
+                let source = value::as_text_value(&args[0]);
+                let a = source.as_str();
                 let sep = as_text(&args[1]);
                 if sep.is_empty() {
                     return fail_at("E_ARGUMENT", "text_split separator cannot be empty", at);
                 }
-                if a.matches(sep).count() + 1 > 1_000_000 {
-                    return fail_at("E_VALUE_LIMIT", "Split exceeds1000000 values", at);
+                // One pass: the pieces share the source buffer (no copy per piece) and the
+                // 1 000 000-value bound is judged as the same count the reference judges.
+                let mut pieces = Vec::new();
+                for piece in a.split(sep) {
+                    if pieces.len() >= 1_000_000 {
+                        return fail_at("E_VALUE_LIMIT", "Split exceeds1000000 values", at);
+                    }
+                    pieces.push(Value::Text(source.piece(piece)));
                 }
-                list(a.split(sep).map(text).collect())
+                list(pieces)
             }
             "text_join" => {
                 let xs = as_list(&args[0]).slice();
                 let sep = as_text(&args[1]);
-                let mut size = xs.len().saturating_sub(1) * sep.chars().count();
-                for x in xs {
-                    size += as_text(x).chars().count();
-                    if size > 16 * 1048576 {
-                        return fail_at("E_VALUE_LIMIT", "Joined text exceeds16Mi characters", at);
+                // Byte total first (scalars never outnumber bytes); the exact scalar count,
+                // with the reference's running check, only when the bytes exceed the bound.
+                let bytes = xs.len().saturating_sub(1) * sep.len()
+                    + xs.iter().map(|x| as_text(x).len()).sum::<usize>();
+                if bytes > 16 * 1048576 {
+                    let mut size = xs.len().saturating_sub(1) * sep.chars().count();
+                    for x in xs {
+                        size += as_text(x).chars().count();
+                        if size > 16 * 1048576 {
+                            return fail_at(
+                                "E_VALUE_LIMIT",
+                                "Joined text exceeds16Mi characters",
+                                at,
+                            );
+                        }
                     }
                 }
-                text(xs.iter().map(as_text).collect::<Vec<_>>().join(sep))
+                let mut out = String::with_capacity(bytes);
+                for (i, x) in xs.iter().enumerate() {
+                    if i > 0 {
+                        out.push_str(sep);
+                    }
+                    out.push_str(as_text(x));
+                }
+                text(out)
             }
             "i64_text" => text(as_i64(&args[0]).to_string()),
             "parse_i64" => {
@@ -167,7 +200,7 @@ impl<'a> Context<'a> {
                     ("storage", "Resident"),
                     ("access", "Allowed"),
                 ];
-                boolean(wanted.iter().all(|(key,tag)|matches!(value::field(&args[0],key).as_ref(),Value::Union(_,actual,_) if actual==tag)))
+                boolean(wanted.iter().all(|(key,tag)|matches!(&value::field(&args[0],key),Value::Union(u) if u.tag==*tag)))
             }
             "state_join" => {
                 let mut fields = BTreeMap::new();
@@ -188,8 +221,8 @@ impl<'a> Context<'a> {
                         .iter()
                         .map(|arg| {
                             let val = value::field(arg, key);
-                            if let Value::Union(_, tag, _) = val.as_ref() {
-                                order.iter().position(|x| x == tag).unwrap()
+                            if let Value::Union(u) = &val {
+                                order.iter().position(|x| *x == u.tag).unwrap()
                             } else {
                                 unreachable!()
                             }
@@ -197,11 +230,11 @@ impl<'a> Context<'a> {
                         .max()
                         .unwrap();
                     fields.insert(
-                        key.to_string(),
+                        std::sync::Arc::<str>::from(key),
                         tagged(Type::simple(ty), order[rank], vec![]),
                     );
                 }
-                Arc::new(Value::Record(Type::simple("State"), fields))
+                value::record(Type::simple("State"), fields)
             }
             _ => {
                 let host = self.host.as_deref_mut().ok_or_else(|| {
@@ -211,10 +244,12 @@ impl<'a> Context<'a> {
                     )
                     .at(at)
                 })?;
+                // The event address is rendered only here, where a host reads it; a pure
+                // program never pays for the string (design/native-performance.md).
                 let result_json = host.invoke(
                     name,
                     &args.iter().map(value::to_json).collect::<Vec<_>>(),
-                    address,
+                    &address.render(),
                     effects,
                 )?;
                 value::from_json(&result_json, result, self.program, at, 0, true)?
@@ -224,42 +259,100 @@ impl<'a> Context<'a> {
         Ok(val)
     }
 }
-pub fn address(path: &str, counts: &mut HashMap<String, usize>, at: &Span) -> String {
-    let site = format!("{}:{}", at.module, at.offset);
-    let n = counts.entry(site.clone()).or_insert(0);
-    let result = format!("{path}/{site}:{n}");
-    *n += 1;
-    result
+/// The dynamic event address of a call occurrence, kept as a chain of stack frames and
+/// rendered to the reference's string only when a host invocation needs it.
+///
+/// The reference (`general/evaluator.py`, `address`) names every call occurrence
+/// `<path>/<module>:<offset>:<n>` under its caller's path, with `n` the number of earlier
+/// occurrences of the same call site (`module:offset`) in the same function activation,
+/// and the entry activation `entry:<qualified name>`. Generated code used to build that
+/// string at every call; it now keeps one occurrence counter per call site as a plain
+/// integer and links the frames, so `render` writes exactly the same text. A frame lives
+/// on the Rust stack of the activation that made the call, as deep as the depth limit.
+pub enum Frame<'a> {
+    Root(&'a str),
+    Call {
+        parent: &'a Frame<'a>,
+        at: &'a Span,
+        n: usize,
+    },
 }
-pub fn unary(op: &str, a: &Val, at: &Span) -> NResult<Val> {
-    if op == "!" {
-        Ok(boolean(!as_bool(a)))
-    } else {
-        as_i64(a).checked_neg().map(integer).ok_or_else(|| {
+impl Frame<'_> {
+    pub fn render(&self) -> String {
+        let mut out = String::new();
+        self.write(&mut out);
+        out
+    }
+    fn write(&self, out: &mut String) {
+        match self {
+            Frame::Root(name) => {
+                out.push_str("entry:");
+                out.push_str(name);
+            }
+            Frame::Call { parent, at, n } => {
+                parent.write(out);
+                use std::fmt::Write;
+                write!(out, "/{}:{}:{}", at.module, at.offset, n).unwrap();
+            }
+        }
+    }
+}
+/// The checked unary operators of the language, as an enum so generated code names the
+/// operation itself instead of handing the runtime a string to compare at run time.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UnOp {
+    Not,
+    Neg,
+}
+/// The checked binary operators (`&&`/`||` are branches in generated code, not calls).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BinOp {
+    Add,
+    Sub,
+    Mul,
+    Div,
+    Rem,
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+}
+#[inline]
+pub fn unary(op: UnOp, a: &Val, at: &Span) -> NResult<Val> {
+    match op {
+        UnOp::Not => Ok(boolean(!as_bool(a))),
+        UnOp::Neg => as_i64(a).checked_neg().map(integer).ok_or_else(|| {
             Diagnostic::new("E_OVERFLOW", "Checked I64 arithmetic overflow")
                 .at(at)
                 .into()
-        })
+        }),
     }
 }
-pub fn binary(op: &str, a: &Val, b: &Val, at: &Span) -> NResult<Val> {
-    if ["+", "-", "*", "/", "%"].contains(&op) {
+#[inline]
+pub fn binary(op: BinOp, a: &Val, b: &Val, at: &Span) -> NResult<Val> {
+    if matches!(
+        op,
+        BinOp::Add | BinOp::Sub | BinOp::Mul | BinOp::Div | BinOp::Rem
+    ) {
         let (x, y) = (as_i64(a), as_i64(b));
-        if (op == "/" || op == "%") && y == 0 {
+        let division = matches!(op, BinOp::Div | BinOp::Rem);
+        if division && y == 0 {
             return fail_at("E_DIV_ZERO", "Division by zero", at);
         }
         let result = match op {
-            "+" => x.checked_add(y),
-            "-" => x.checked_sub(y),
-            "*" => x.checked_mul(y),
-            "/" => x.checked_div(y),
-            "%" => x.checked_rem(y),
+            BinOp::Add => x.checked_add(y),
+            BinOp::Sub => x.checked_sub(y),
+            BinOp::Mul => x.checked_mul(y),
+            BinOp::Div => x.checked_div(y),
+            BinOp::Rem => x.checked_rem(y),
             _ => unreachable!(),
         };
         return result.map(integer).ok_or_else(|| {
             Diagnostic::new(
                 "E_OVERFLOW",
-                if op == "/" || op == "%" {
+                if division {
                     "Checked I64 division overflow"
                 } else {
                     "Checked I64 arithmetic overflow"
@@ -269,22 +362,24 @@ pub fn binary(op: &str, a: &Val, b: &Val, at: &Span) -> NResult<Val> {
             .into()
         });
     }
-    let order = match (a.as_ref(), b.as_ref()) {
+    let order = match (a, b) {
         (Value::I64(a), Value::I64(b)) => a.cmp(b),
         (Value::Bool(a), Value::Bool(b)) => a.cmp(b),
-        (Value::Text(a), Value::Text(b)) => a.chars().cmp(b.chars()),
+        // Byte order of UTF-8 is scalar order and byte equality is scalar equality.
+        (Value::Text(a), Value::Text(b)) => a.as_str().as_bytes().cmp(b.as_str().as_bytes()),
         _ => unreachable!("verified comparable scalar"),
     };
     Ok(boolean(match op {
-        "==" => order.is_eq(),
-        "!=" => !order.is_eq(),
-        "<" => order.is_lt(),
-        "<=" => !order.is_gt(),
-        ">" => order.is_gt(),
-        ">=" => !order.is_lt(),
+        BinOp::Eq => order.is_eq(),
+        BinOp::Ne => !order.is_eq(),
+        BinOp::Lt => order.is_lt(),
+        BinOp::Le => !order.is_gt(),
+        BinOp::Gt => order.is_gt(),
+        BinOp::Ge => !order.is_lt(),
         _ => unreachable!("verified comparison"),
     }))
 }
+#[inline]
 pub fn index(xs: &Val, n: &Val, at: &Span) -> NResult<Val> {
     let n = as_i64(n);
     let xs = as_list(xs).slice();

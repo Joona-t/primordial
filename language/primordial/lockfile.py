@@ -118,6 +118,9 @@ def read_lock(lock_path):
             raise Diagnostic('E_LOCK_INVALID', 'Malformed lock entry for ' + str(name))
     if document['entry'] not in modules:
         raise Diagnostic('E_LOCK_INVALID', 'Lockfile entry module is not listed')
+    if not isinstance(document['entry_path'], str):
+        # verify_lock compares and prints this field; a compiled binary makes the same statement (native lock.rs).
+        raise Diagnostic('E_LOCK_INVALID', 'Lockfile entry path must be text')
     return document
 
 

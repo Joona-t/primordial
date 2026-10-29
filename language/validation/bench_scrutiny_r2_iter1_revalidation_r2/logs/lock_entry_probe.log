@@ -1,0 +1,86 @@
+{
+ "cases": 20,
+ "equal": 14,
+ "unequal": [
+  "lock-module-path-mismatch",
+  "lock-module-bytes-negative",
+  "lock-module-bytes-huge-2e70",
+  "lock-module-bytes-over-source-limit",
+  "lock-module-sha-wrong",
+  "root-lock-parent-vs-compile-default"
+ ],
+ "compile": {
+  "lk1": 0,
+  "lk2": 0,
+  "lk1_binary": "785a6ec0a3bc9d60684ab8eb73841c8987781c0e876cecd888f571d115afca06",
+  "receipt_keys": [
+   "backend",
+   "binary_sha256",
+   "cleared_environment",
+   "closure_hash",
+   "format",
+   "generated_source_sha256",
+   "ir_sha256",
+   "notices",
+   "output",
+   "path_remap",
+   "release_profile",
+   "runtime_sources_sha256",
+   "rustflags_channel",
+   "semantics",
+   "status",
+   "toolchain"
+  ],
+  "receipt_mentions_entry_path": false
+ },
+ "rooted_lock": {
+  "status": "created",
+  "lockfile": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/locks/lk1-rooted.lock",
+  "lock_hash": "7ef128b1ed7cd9d41c0cfb41b06d234e525c17f20269e93218794237bd0d3167",
+  "closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf",
+  "modules": [
+   "lk1"
+  ],
+  "added": [
+   "lk1"
+  ],
+  "removed": [],
+  "changed": []
+ },
+ "repro": {
+  "default_root_from_language_cwd": "785a6ec0a3bc9d60684ab8eb73841c8987781c0e876cecd888f571d115afca06",
+  "default_root_from_slash_cwd": "785a6ec0a3bc9d60684ab8eb73841c8987781c0e876cecd888f571d115afca06",
+  "same_default_root_identical": true,
+  "with_root_parent": "bbba5a71dc0b5e5f0f7272aeec41cb942fb3ce715d8d91b58caed7687557bc0a",
+  "root_changes_binary": true,
+  "rooted_receipt_generated_source_differs": true,
+  "receipt_records_entry_path": false
+ },
+ "generated_main": {
+  "has_some_entry": true,
+  "main_line": [
+   "fn main(){std::process::exit(primordial_native::cli::main_entry(\"{\\\"closure_hash\\\":\\\"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\\\",\\\"declarations\\\":[{\\\"at\\\":{\\\"column\\\":1,\\\"line\\\":3,\\\"module\\\":\\\"lk1\\\",\\\"offset\\\":13},\\\"body\\\":{\\\"at\\\":{\\\"column\\\":31,\\\"line\\\":3,\\\"module\\\":\\\"lk1\\\",\\\"offset\\\":43},\\\"children\\\":[{\\\"at\\\":{\\\"column\\\":40,\\\"line\\\":3,\\\"module\\\":\\\"lk1\\\",\\\"offset\\\":52},\\\"children\\\":[],\\\"data\\\":1,\\\"kind\\\":\\\"literal\\\",\\\"type\\\":{\\\"args\\\":[],\\\"name\\\":\\\"I64\\\"}}],\\\"data\\\":[],\\\"kind\\\":\\\"block\\\",\\\"type\\\":{\\\"args\\\":[],\\\"name\\\":\\\"I64\\\"}},\\\"effects\\\":[],\\\"kind\\\":\\\"task\\\",\\\"members\\\":[],\\\"module\\\":\\\"lk1\\\",\\\"name\\\":\\\"main\\\",\\\"result\\\":{\\\"args\\\":[],\\\"name\\\":\\\"I64\\\"},\\\"type_params\\\":[]}],\\\"entry_module\\\":\\\"lk1\\\",\\\"externs\\\":[],\\\"format\\\":\\\"primordial-ir-1\\\",\\\"modules\\\":[{\\\"imports\\\":[],\\\"name\\\":\\\"lk1\\\",\\\"source\\\":\\\"module lk1;\\\\n\\\\ntask main() -> I64 effects [] { return 1; }\\\\n\\\"}],\\\"semantics\\\":\\\"primordial-general-1\\\"}\",Some(\"lk1.prm\"),dispatch));}"
+  ]
+ }
+}
+lock-own-lock EQUAL | ref 0 {"closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf", "semantics": "primordial-general-1", "status": "complete", "value": 1} | nat 0 {"closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf", "semantics": "primordial-general-1", "status": "complete", "value": 1}
+lock-other-programs-lock EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry lk2.prm, not lk1.prm", "module": null, "schema": "pri | nat 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry lk2.prm, not lk1.prm", "module": null, "schema": "pri
+lock-entry-path-int EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry path must be text", "module": null, "schema": "primordial-diagnosti | nat 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry path must be text", "module": null, "schema": "primordial-diagnosti
+lock-entry-path-null EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry path must be text", "module": null, "schema": "primordial-diagnosti | nat 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry path must be text", "module": null, "schema": "primordial-diagnosti
+lock-entry-path-list EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry path must be text", "module": null, "schema": "primordial-diagnosti | nat 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry path must be text", "module": null, "schema": "primordial-diagnosti
+lock-entry-path-bool EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry path must be text", "module": null, "schema": "primordial-diagnosti | nat 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry path must be text", "module": null, "schema": "primordial-diagnosti
+lock-entry-path-other-text EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry elsewhere/lk1.prm, not lk1.prm", "module": null, "sch | nat 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry elsewhere/lk1.prm, not lk1.prm", "module": null, "sch
+lock-entry-path-empty-text EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry , not lk1.prm", "module": null, "schema": "primordial | nat 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry , not lk1.prm", "module": null, "schema": "primordial
+lock-entry-path-nonascii EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry lk1é.prm, not lk1.prm", "module": null, "schema": "pr | nat 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry lk1é.prm, not lk1.prm", "module": null, "schema": "pr
+lock-module-path-mismatch UNEQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lock entry for lk1 points at lk2.prm instead of lk1.prm", "module": null, "schema" | nat 0 {"closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf", "semantics": "primordial-general-1", "status": "complete", "value": 1}
+lock-module-bytes-negative UNEQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Malformed lock entry for lk1", "module": null, "schema": "primordial-diagnostic-1" | nat 0 {"closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf", "semantics": "primordial-general-1", "status": "complete", "value": 1}
+lock-module-bytes-huge-2e70 UNEQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Malformed lock entry for lk1", "module": null, "schema": "primordial-diagnostic-1" | nat 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile hash does not match its content", "module": null, "schema": "primordial-d
+lock-module-bytes-over-source-limit UNEQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Malformed lock entry for lk1", "module": null, "schema": "primordial-diagnostic-1" | nat 0 {"closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf", "semantics": "primordial-general-1", "status": "complete", "value": 1}
+lock-module-sha-wrong UNEQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_MISMATCH", "column": 0, "line": 0, "message": "Locked module lk1 has changed", "module": null, "schema": "primordial-diagnostic- | nat 0 {"closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf", "semantics": "primordial-general-1", "status": "complete", "value": 1}
+lock-entry-module-missing EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry module is not listed", "module": null, "schema": "primordial-diagno | nat 1 {"diagnostic": {"code": "E_LOCK_INVALID", "column": 0, "line": 0, "message": "Lockfile entry module is not listed", "module": null, "schema": "primordial-diagno
+lock-closure-wrong EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_MISMATCH", "column": 0, "line": 0, "message": "Closure hash differs from lock", "module": null, "schema": "primordial-diagnostic | nat 1 {"diagnostic": {"code": "E_LOCK_MISMATCH", "column": 0, "line": 0, "message": "Closure hash differs from lock", "module": null, "schema": "primordial-diagnostic
+root-lock-parent-vs-compile-default UNEQUAL | ref 0 {"closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf", "semantics": "primordial-general-1", "status": "complete", "value": 1} | nat 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry programs/lk1.prm, not lk1.prm", "module": null, "sche
+root-lock-parent-vs-run-default EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry programs/lk1.prm, not lk1.prm", "module": null, "sche | nat 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry programs/lk1.prm, not lk1.prm", "module": null, "sche
+root-all-three-parent EQUAL | ref 0 {"closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf", "semantics": "primordial-general-1", "status": "complete", "value": 1} | nat 0 {"closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf", "semantics": "primordial-general-1", "status": "complete", "value": 1}
+root-rooted-binary-vs-default-lock EQUAL | ref 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry lk1.prm, not programs/lk1.prm", "module": null, "sche | nat 1 {"diagnostic": {"code": "E_LOCK_ENTRY", "column": 0, "line": 0, "message": "Lockfile was created for entry lk1.prm, not programs/lk1.prm", "module": null, "sche
+exit=0

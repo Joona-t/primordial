@@ -483,3 +483,164 @@ to five lanes have no independent verdict; VAL-F-REPRO's standing depends on one
 `/private/tmp` and has now vanished twice. Every lane's scratch under `/private/tmp` is gone with the
 2026-10-28 reboot; the receipts' evidence directories under `reports/` are what remains. Nothing is
 committed at the time of writing; the integrator commits after the suite.
+
+## 2026-10-29 — Night session round 3: revalidations final, native optimization (Claude)
+
+Round 3 of the night session ran on 2026-10-29 from about 07:00 to 14:16 local (workflow `wf_56175e4b-7be`, 13
+agents, all completed). This section was written at integration on 2026-10-29 and transcribes validator reports and
+receipts with their sources; it re-verifies none of them. Phase 1: five independent read-only revalidators on
+committed HEAD `510e7db` of the round-3 repairs that round 2 left unvalidated (`boundary_r1`, `durable_policy_r1`,
+`compile_hardening_r1`, `licensing_closeout_r1`) and of the integrator-reconstructed `tooling_hardening_r1` repair.
+Those lanes had spent their three repair rounds, so these verdicts are **final for the branch**. Phases 2 and 3: one
+implementation lane, `native_perf_r1` (iteration 1), optimized the native runtime under the frozen protocol
+`ops/evaluation-protocol.md` revision 1; validator `bench_scrutiny_r2_iter1` judged it; three repairs followed, each
+revalidated (`bench_scrutiny_r2_iter1_revalidation_r1`, `_r2`, `_r3`). The loop stopped after iteration 1 because a
+product defect (N5) remained open after the third repair; no iteration 2 ran. VAL-E-LIVE and VAL-X-EVAL stay
+excluded. Branch only, no PR. Nothing is committed at the time of writing; the integrator commits after the suite.
+
+Environment: Python 3.11.17 and Python 3.15.2 (`.venv`, Homebrew python@3.15 upgraded from 3.15.1 since round 2);
+Homebrew rustc 1.99.1, macOS arm64; Lean 4.35.0 at the pinned path. The round-2 records and the perf lane's
+iteration-1 receipt say 3.15.1; every round-3 validator and the three repair receipts observed 3.15.2
+(`validation/tooling_hardening_revalidation_r3` O12). The licensing validator's 16 GiB probe filled the disk between
+about 10:16 and 10:25 (free fell from 17–19 GiB to 0.86–1.3 GiB); the compile and durable validators lost test and
+probe runs to `E_NATIVE_SPACE`, kept them as failed attempts and reran once the reserve returned. The Mac mini ledger
+was unreachable from this machine; entries are queued in `~/.claude/data/ledger-pending.jsonl`, not recorded. The
+machine was shared by concurrent lanes during every benchmark run (loads 2.1–7.3 recorded in the reports).
+
+### Final verdicts (revalidation round 3)
+
+| Target | Verdict | Report | Evidence (one line, as the validator states it) |
+|---|---|---|---|
+| Owner 16 MiB host input boundary | **PASS**, both engines | `validation/boundary_revalidation_r3/report.md` | 16 777 216 B complete with byte-identical stdout on native, 3.11.17 and 3.15.2; 16 777 217 B `E_LIMIT "Host input file exceeds 16 MiB"` with no store, with or without `--lock`; `/dev/zero`, symlink loops (`E_HOST_IO`, no traceback), invalid UTF-8 at exactly 16 MiB, FIFO at 16 MiB+1, SIGTERM during a stalled read, 8 concurrent runs; `test_input_boundary` 8/8 on both interpreters; 252 CLI runs, 0 tracebacks; host-JSON 61/63 shapes agree on three engines (two new lows below) |
+| VAL-C-BENCH | **FAIL** (honest, owner decision 2026-10-27) | `validation/boundary_revalidation_r3/report.md` (HEAD), then `validation/bench_scrutiny_r2_iter1_revalidation_r3/report.md` (optimized tree) | at HEAD `510e7db`: compute geomean **13.396x [13.289, 13.510]**, kernel 173.7x, durable 2.93x, 183/183 recomputation checks, but published identities stale a fourth time (8/39 unequal; `native_src/src/cli.rs` and `durable.rs` mtime 11:49:58 after the 11:34:44 publish; medium). After the perf lane: **4.149x [4.110, 4.193]** vs the unratified 1.25x, eight compute cases above 2x; identities current 39/39 incl. `entry_path`, two fresh roots equal the pins, `find -newer report.json` over every emitter and runtime source empty; the stale-identity defect is closed (N0) |
+| VAL-F-REPRO | **PASS** | `validation/compile_hardening_revalidation_r3/report.md`; re-confirmed on the optimized tree by `bench_scrutiny_r2_iter1_revalidation_r3` | D11 closed: two cold roots with rival remap, incremental, target and profile spellings give wheel `6f270f1f…`, normalized sdist `0e91f51a…`, indexer `20f9f8d9…`, tiny `21ccf5be…`, 213-file bundle `52f19d9e…` byte-identical; `cleared_environment` exactly the 10/11 names; twelve incremental spellings give the control hash and a by-hand build without the pin differs (`13ca6b90…`); `test_reproducibility` 6/6, `test_compile_hardening` 22/22 on both interpreters. Optimized tree: ints `0a16758d…`, lists `f4d02cd1…`, text `23f59d0d…`, durable `3815ca6c…` identical across roots and equal to the pins; wheel `40baaec9…`, sdist `543e949f…`; 57/57 |
+| VAL-F-DIAGNOSTICS | **PASS** | `validation/compile_hardening_revalidation_r3/report.md` | independent rescan: registry 154 codes, sorted, no duplicate keys; 91 quoted Rust codes (288 constructor sites, 74 distinct), 138 Python codes, 0 unregistered; `E_NATIVE_UNAVAILABLE` registered, never emitted; `test_editor` 15/15 on both interpreters |
+| VAL-C-IR-VALIDATION | **PASS** | `validation/compile_hardening_revalidation_r3/report.md` | D12 closed: five inferred shapes check/run at 128 on 3.11.17 and 3.15.2 with identical JSON and compile natively; at 129 `E_LIMIT "Type nesting exceeds 128"` with a span, nothing written; native checker refuses hand-deepened IR (129 and 600 `E_IR_LIMIT`, 2028 `E_IR_SCHEMA`). New D13 (low-medium): explicit type argument depth 127–128 fails `compile` on rustc's `vec!` recursion limit; closed by `native_perf_r1` repair 1 per `bench_scrutiny_r2_iter1_revalidation_r1` (`rustvec_probe` 34/34, nest127 and nest128 compile). `test_compile_hardening` 22/22, `test_native_general_ir` 7/7, `test_native_build` 5/5, `test_general_core` 34/34 on both |
+| COMPILE-NOTICES-DEFAULT (owner item 4) | **PASS** | `validation/compile_hardening_revalidation_r3/report.md` | `<output>.notices/` by default (213 files, output `.`, hash `52f19d9e…`) for relative and absolute outputs; `--no-notices` before or after the file argument gives `notices null`, no directory, binary hash unchanged; `--no-notices=0` refused; pre-existing dir/file/dangling symlink refused before any build; D9 stays closed |
+| VAL-F-MIGRATION (owner semantics decision) | **PASS** | `validation/durable_policy_revalidation_r3/report.md` | M1 closed: 34 valid-text declarations render one message on reference 3.11, reference 3.15 and native, byte-equal to a message computed from the design rule; N5, N1/D5, N2 still closed; fresh APFS sidecar pass (ligature and Kelvin-sign casefolds exact, verified backups, foreign file/dir/db, hard link, symlink refused without mutation); fixture seed and Codex SQL dump byte-identical between `510e7db^` and HEAD; `test_durable_policy` + `test_migration` 22/22 on 3.11 and 3.15, `test_native_durable` 16/16 (second attempt; the first hit `E_NATIVE_SPACE` during the disk incident) |
+| VAL-F-LOCK (owner `--lock` decision) | **PASS** | `validation/durable_policy_revalidation_r3/report.md` | round-1 lock matrix unchanged on fresh binary `467a6498…` (114/125, the 5 documented marks); `E_LOCK_REQUIRED` ordering: 13 single and double pre-open faults × both engines × lock/no lock name one code and create no file; a zeroed lock beats a missing grant; half-specified `--store`/`--run-id` `E_ARGUMENT` on both; odd store targets leave bytes and listings unchanged. Lows L1 and H1 recorded, not failing the target |
+| VAL-E-REPLAY | **PASS** | `validation/durable_policy_revalidation_r3/report.md` | W1 closed: WAL store with no live index, `runtime-inspect` on 3.11, native and 3.15 creates no file, native lockless resume completes with the identical artifact, 8 concurrent lockless resumes intact; `--timeout` text closed: `0, -1, nan, inf, -0, 0.0, 1e400, 1e-400, infinity, NaN` give `E_BUDGET "Positive deadline required"` on both engines, no file; N3/N4/O1 still closed (249/259, one more row agrees than r2). Low H1: a hot rollback journal makes the lockless resume `E_HOST_IO` on both engines while `--lock` recovers the same identity |
+| VAL-F-LICENSE (owner items 1–3) | **PASS** | `validation/licensing_closeout_revalidation_r3/report.md` | B closed: every deeply nested `SOURCE.json` shape (arrays and object chains 1000/100000 deep, under schema, `ref`, files item, notes/limits/repository) is one `E_PACKAGE_INPUT "not valid JSON"` line, stderr 0 bytes, 128/128 CLI runs and 54 function-level cases on 3.11.17, 0 tracebacks; negative control with the pre-repair handler still tracebacks, so the repair is the difference; 3.15.2: 128 CLI runs and 54 cases, 0 tracebacks, planted victims unchanged; LICENSE `cfc7749b…3d30`, NOTICE `a4e85088…ba04` equal HEAD; 106/106 sources headed; `test_distribution` 10/10, `test_editor` 15/15 on both. New low C (3.15 only); partial bundle dir after a refusal open by owner policy |
+| VAL-F-TRACE | **PASS** | `validation/tooling_hardening_revalidation_r3/report.md` | the integrator-reconstructed repair-3 receipt matches the committed diff of `trace.py`/`test_trace.py` exactly; B2 closed on the validator's own tampers on 3.11.17 and 3.15.2: 22 legacy step-column values and 13 `effects.state` values are `E_JOURNAL` with the receipt's two messages in all four views; B1/T1 re-confirmed incl. NULL in every NOT NULL text column; 56/57 secret markers hidden by default; `test_trace` 20/20, `test_tooling_hardening` 5/5 on both; the round-3 test fails 10/10 against a mutant with the checks removed. Lows B3, B4 new, O3 carried |
+| VAL-D-CONTRACTS | **PASS** | `validation/tooling_hardening_revalidation_r3/report.md` | `contracts.py` and `test_contracts.py` byte-identical to rounds 1 and 2; new eleven-function program: 10 true obligations (73 cases) prove with Lean 4.35.0 and approve under a host authority outside the root, 16 false obligations refused by `decide` with no output and no approval; wrong implementation, other closure, changed contract, rewritten payload, zeroed signature, cross-authority copy, self-approval, ancestor authority and six bad names refused; `proof_sha256` `98c6c71c…e331` identical on both interpreters and equal to round 2; `E_PROOF_TOOL` for a 4.34.0 impostor; SIGINT during approve 6/6 clean, SIGKILL leaves a temp dir and a running `lean` (O2, info); `test_contracts` 21/21 on both |
+| VAL-C-PARITY | **PASS** (optimized tree) | `validation/bench_scrutiny_r2_iter1_revalidation_r3/report.md` | FAIL at `bench_scrutiny_r2_iter1` (P1 high, introduced by optimization O2; P2 medium), PASS at revalidations 1, 2 and 3. Final: `WHITE_SPACE` equals Rust's `White_Space` set (computed over all code points), 25 whitespace + 8 C0 + 4 non-whitespace spellings, 12/12 budget permutations, every scoped tampered-lock shape one code, message and exit status on both engines; corpus `core_parity` 161/161, sweeps 1188/1188, nesting 72/72, rustvec 34/34, foreign budget 3/3, durable 26/26; tests 70 + 34 OK on 3.11.17, lane list 152 OK on 3.15.2. New N5 (medium) open |
+| VAL-F-DOCS, VAL-X-SIMPLICITY | **PASS** at round-2 revalidation 2, not revisited | `validation/docs_revalidation_r2`, `validation/simplicity_revalidation_r2` | repair round 3 for docs (eight lows) and simplicity (P1, P2) still pending from round 2 |
+| VAL-E-LIVE, VAL-X-EVAL | **excluded**, open | owner decision | not run |
+
+### Verdict history per lane
+
+Round-2 lanes (the round-3 column is their final verdict on this branch):
+
+| Lane | Scrutiny (round 1) | Revalidation 1 | Revalidation 2 | Revalidation 3 (final) |
+|---|---|---|---|---|
+| boundary_r1 | 16 MiB **FAIL**, BENCH FAIL | 16 MiB PASS, BENCH FAIL (stale, 2nd) | 16 MiB PASS, BENCH FAIL (stale, 3rd) | 16 MiB **PASS**; BENCH FAIL (13.396x; stale, 4th; two new host-JSON lows). The stale pins were closed afterwards by the perf lane's republish |
+| compile_hardening_r1 | REPRO PASS (D7, D8, D9), DIAG PASS, IR PASS | REPRO **FAIL** (D10), DIAG PASS, IR PASS | REPRO **FAIL** (D11), DIAG PASS, IR PASS (D12), NOTICES PASS | REPRO **PASS** (D11 closed), DIAG PASS, IR PASS (D12 closed; D13 new, closed later by `native_perf_r1` repair 1), NOTICES PASS; one new low (129-deep type argument `E_PARSE`) |
+| durable_policy_r1 | MIGRATION **FAIL** (N1), LOCK PASS, REPLAY **FAIL** (O1, N3) | all three PASS (N4, N5) | all three PASS (W1, M1, `--timeout`) | all three **PASS** (W1, M1, `--timeout` closed; lows H1, L1 new) |
+| licensing_closeout_r1 | LICENSE PASS (5 defects) | PASS (A) | PASS (B) | **PASS** (B closed; low C new, 3.15 only) |
+| docs | `docs_r2` **FAIL** | **FAIL** (narrow) | **PASS** (8 lows) | not revisited; repair 3 still pending |
+| simplicity | `simplicity_r1` **FAIL** | PASS (N1–N4) | PASS (P1, P2) | not revisited; repair 3 still pending |
+| tooling_hardening_r1 | CONTRACTS PASS, TRACE PASS (T1, T2, L1) | both PASS (B1) | both PASS (B2) | both **PASS** (B2 closed; lows B3, B4 new; O3 carried) |
+
+Performance lane (`native_perf_r1`, iteration 1; three repair rounds spent):
+
+| Round | VAL-C-BENCH | VAL-C-PARITY | VAL-F-REPRO | Report |
+|---|---|---|---|---|
+| Scrutiny of iteration 1 | **FAIL** (honest): 4.047x [4.016, 4.080] from 13.396x; identities current for the first time in four rounds (39/39, two fresh roots 4/4) | **FAIL**: P1 (high, O2 `scalar_list_valid` fast path skips the depth-129 check), P2 (medium, codegen bound one level lower, widens D13); lows O1–O3 | PASS (four binaries, wheel `73af35b6…`, sdist `211a23f0…` identical across roots) | `validation/bench_scrutiny_r2_iter1` |
+| Revalidation 1 (after repair 1) | **FAIL** (honest): 4.121x [4.080, 4.157]; identities current 39/39; 183/183 | PASS: P1, P2, O1 closed (nesting 72/72, rustvec 34/34, D13 closed); O2, O3 open, O4 unverified | PASS (wheel `767feeee…`, sdist `34309b50…`) | `validation/bench_scrutiny_r2_iter1_revalidation_r1` |
+| Revalidation 2 (after repair 2) | **FAIL** on two counts: owner decision (4.121x unmoved) and N0 (high): `report.*` stale, 27/39 identities, receipt sections "(in progress)", design record claims a republish that did not happen | PASS: O2, O3 closed (lock shapes 10/10, sweeps 1188/1188); N1–N4 new lows | PASS (wheel `e757c003…`, sdist `4f924230…`; hashes rightly differ from the stale pins) | `validation/bench_scrutiny_r2_iter1_revalidation_r2` |
+| Revalidation 3 (after repair 3; final for iteration 1) | **FAIL** by owner decision only: 4.149x [4.110, 4.193]; N0 closed (39/39 incl. `entry_path`, `find -newer` empty) | PASS: N1–N4 closed; **N5 new (medium)**: `lock.rs` makes no module-set or module-hash statement though the embedded IR carries every module's source | PASS (wheel `40baaec9…`, sdist `543e949f…`) | `validation/bench_scrutiny_r2_iter1_revalidation_r3` |
+
+### Implementation receipts (performance lane; claims per receipt, corrected where a later validator disagreed)
+
+| Lane | Receipt | Observed result as claimed |
+|---|---|---|
+| native_perf_r1 (iteration 1) | `reports/native_perf_r1_iter1.md` | profiles taken before optimizing (`sample`, debuginfo scratch builds; malloc/free over 50% of kernel time, address `format!` + SipHash 10–16%, out-of-line helpers 8–14%; `reports/native_perf_r1_iter1/profiles/`); five mechanism-only optimizations one at a time (O1 lazy event addresses via `execution::Frame`; O2 inline scalars in `Value` with `Arc` heap data; O3 `BinOp`/`UnOp` enums, static span and type tables; O4 zero-copy text slices and byte-order comparison; O5 boxed `Control::Error`, one-buffer canonical JSON, `prepare_cached`), each checked for byte-identical stdout, journal rows and diagnostics against the pre-change binary; listed test files 137/137 on 3.11.17 and on the `.venv` interpreter (the receipt writes 3.15.1; the interpreter was 3.15.2) incl. new `test_native_perf` (5); protocol rerun and republished last: compute geomean **4.047x [4.016, 4.080]** (was 13.396 [13.289, 13.510]), kernel 25.42x [24.89, 25.90] (was 173.7x), durable 2.293x [2.268, 2.321] (was 2.934x); per case ints 2.07/2.38/3.61x, lists 2.25/3.22/7.27x, text 3.88/7.93/10.10x, durable 1.10/1.54/7.11x; kernel CPU at 100k ints 62.8 → 8.3 ms, lists 168 → 25 ms, text 2174 → 442 ms; 30/30 valid, identity 3/3. Validator: numbers reproduced to the sample and identities current, but **VAL-C-PARITY FAIL** on P1 (introduced by O2) and P2 (`validation/bench_scrutiny_r2_iter1`) |
+| native_perf_r1 repair 1 | `reports/native_perf_r1_iter1_repair_1.md` | P1 (high): `value::validate` scalar-list fast path guarded by `depth < 128`; validator's 16 nesting edge cases 14/16 → 16/16 equal on shipped-compile binaries. P2 (medium): emitter renders every `Vec` as `Vec::from([…])`/`Vec::new()` (`rust_vec`), no `vec!` in generated programs; type nesting 127 and 128 compile (D13 closed, codegen bound = checker bound). O1 (low): `durable.rs::reserve` takes the caller's `E_BUDGET` text, derive path says `model-call` like the reference. Four new pins in `test_native_perf` (`NestingBounds` 3, `BudgetDiagnostics` 1); lane list + new file 141/141 on 3.11.17 and 3.15.2. Protocol rerun and republished last: compute geomean **4.121x [4.080, 4.157]** (movement vs 4.047 not isolated, loads differed), kernel 25.87x [25.42, 26.31], durable 2.318x [2.305, 2.330], 30/30 valid, identity 3/3, runtime `89829b73…`. Validated closed by `bench_scrutiny_r2_iter1_revalidation_r1` |
+| native_perf_r1 repair 2 | `reports/native_perf_r1_iter1_repair_2.md` | O2 (T7 lock code name): `compile` embeds the entry path relative to the package root into the generated main; `lock.rs` makes the reference's `E_LOCK_ENTRY` statement word for word at the reference's position; non-text `entry_path` refused `E_LOCK_INVALID` on both engines (was a reference TypeError). O3 (CLI argument shapes): one host-option grammar (`primordial/host_options.py` after `cli.rs`); duplicate options `E_ARGUMENT "Duplicate option"`; `parse_args` inside the diagnostic boundary; repro 36/39 equal after. Binary identity now includes the compile-time entry path. The receipt was forced with Summary, Verification and Shared-record sections "(in progress)" and **no protocol rerun**: its "Files Changed" and `design/native-performance.md` announced a republish that did not happen (N0, high, `bench_scrutiny_r2_iter1_revalidation_r2`). The sections were completed as dated addenda by the repair-3 agent. O2 and O3 validated closed by revalidation 2 |
+| native_perf_r1 repair 3 | `reports/native_perf_r1_iter1_repair_3.md` | N1: `host_options.counter` strips Rust's `White_Space` set only (the sets differ in exactly U+001C..U+001F). N2: `budget_from_args` judges `--timeout` → `--max-output-bytes` → `--max-calls` like `cli.rs`; `deadline` carries the finite/positive statement. N3: `lock.rs` makes the static module-entry statements (`bytes` range, `E_LOCK_ESCAPE`, "points at … instead of …") with the reference's words. N4: compile receipt and published candidates record `entry_path`. Repro 26 cases 8 → 24 equal; 2 new tests + 4 shapes in `test_native_perf` (20/20); related files 187/187 on 3.11.17 and 3.15.2. Repair-2 receipt completed, design record's false republish sentence corrected in place. Protocol rerun and republished last (13:45–13:53): compute geomean **4.149x [4.110, 4.193]** (kernel 26.06x [25.62, 26.48], durable 2.287x [2.271, 2.304]), per case ints 1.96/2.41/3.68x, lists 2.39/3.35/7.54x, text 4.05/8.28/10.32x, durable 1.10/1.53/7.09x; 30/30 valid, 818 samples, identity 3/3 per workload and 24/24 against a fresh compile, runtime `c848ad1e…`; `benchmarks/report.*` byte-identical to the evidence run. Validated by `bench_scrutiny_r2_iter1_revalidation_r3` (N0–N4 closed) **except** its limit sentence "a wrong module `sha256` stays the documented native limit (the binary carries no module bytes)", which N5 shows false |
+
+### Open defects after round 3
+
+| Defect | Severity | File | Lane, report | What closes it |
+|---|---|---|---|---|
+| N5: a binary accepts a tampered lock with a phantom or dropped module and a wrong module `sha256`/`bytes`; `lock.rs` makes no module-set or module-hash statement although the embedded IR carries every module's exact source text (sha256 and length equal the lock's) | **medium** (closure hash intact in every case; high if "any divergence" is read literally) | `language/primordial/native_src/src/lock.rs` | native_perf_r1, `bench_scrutiny_r2_iter1_revalidation_r3` | make the module-set and per-module `sha256`/`bytes` statements in `lock.rs` from `ir.modules` with the reference's words; correct `design/lockfile.md:266,282`, `design/native-performance.md:334` and the repair-3 receipt's limit sentence; pin phantom, dropped and sha-wrong shapes on both engines |
+| 309–4300-digit integer literal in host JSON: `E_INPUT` on native (serde_json infinite f64) vs `E_INPUT_TYPE` on the reference (Python int) | low | `language/primordial/capabilities.py`, `native_src/src/codec.rs` | boundary, `boundary_revalidation_r3` | either `parse_inputs` refuses integer literals beyond f64 range as `E_INPUT`, or `codec.rs` stops treating them as non-finite |
+| `{"n":-0}` for an `I64` parameter completes (0) on the reference, `E_INPUT_TYPE` on native (serde_json keeps `-0` as the float `-0.0`) | low | `native_src/src/codec.rs` | boundary, `boundary_revalidation_r3` | fold `-0` to the integer 0 in `codec.rs`, or refuse it in `parse_inputs` |
+| H1: a hot rollback journal beside the store makes the lockless resume `E_HOST_IO "attempt to write a readonly database"` on both engines; `--lock` recovers the identity and removes the journal | low | `general_runtime.py` (`run_exists`/`read_only_uri`), `native_src/src/durable.rs` (`open_read_only`/`run_exists`), `design/lockfile.md` | durable_policy, `durable_policy_revalidation_r3` | decide whether the read-only `run_exists` open may roll a hot journal back, or document the `--lock` path as the recovery; both engines already agree |
+| L1: the reference accepts numeric option spellings (`' 5'`, `'5 '`, `'5_0'`, `'٥'`, `'-0'`) that native refuses `E_BUDGET` | low | `__main__.py` (argparse `type=int/float`), `native_src/src/cli.rs` | durable_policy, `durable_policy_revalidation_r3` | observed on HEAD `510e7db` before the perf lane's `host_options.py` grammar landed; whether that grammar closes these spellings is not validated [unverified] |
+| 129-deep explicit type argument reports `E_PARSE "Expected expression"` instead of the type bound's `E_LIMIT` (speculative generic-call parse swallows the Diagnostic and rewinds) | low | `language/primordial/general/parser.py:219-226` | compile_hardening, `compile_hardening_revalidation_r3` | let the type-argument Diagnostic propagate instead of rewinding; precision only, honest refusal today |
+| Defect C: unvalidated extra keys under `ref` are copied verbatim into `third-party-notices.json`; on 3.15 a 100000-deep value there writes about 2·D² bytes (16 GiB observed until the disk was full), then `E_HOST_IO` ENOSPC honestly | low | `language/primordial/notices.py` | licensing_closeout, `licensing_closeout_revalidation_r3` | validate or drop keys `validate_resource_record` does not read |
+| B3: `trace --source` on a legacy run with more step receipts than declared steps is an `IndexError` traceback | low | `language/primordial/trace.py:624` | tooling_hardening, `tooling_hardening_revalidation_r3` | bound the step index, refuse as `E_JOURNAL` |
+| B4: `artifacts.body` NULL (NOT NULL bypassed by a schema rewrite) is a `TypeError` traceback in `describe_artifact`, both schemas | low | `language/primordial/trace.py:308` | tooling_hardening, `tooling_hardening_revalidation_r3` | `require_text` on the body before `len` |
+| O3 (carried): split passphrase spellings (`pass_phrase`, `pass-phrase`, `passPhrase`, `PassPhrase`, `pass phrase`) not redacted by default | low | `language/primordial/trace.py` (`COMPOUND_WORDS` lacks `passphrase`) | tooling_hardening, `tooling_hardening_revalidation_r3` | add `passphrase` to `COMPOUND_WORDS`, or the owner rules split spellings out of scope |
+| Perf-lane lows left undone by repair 3: double faults with a malformed budget spelling judged in different order; argparse's own refusals (unknown option, missing value, leading-dash value, abbreviation) exit 2 with usage text; `E_HOST_IO` OS text; reference text-mode format without `--json`; `bytes = 2^70` same code, different message | low | `runtime_cli.py`, `__main__.py`, `native_src/src/cli.rs`, `lock.rs` | native_perf_r1, `reports/native_perf_r1_iter1_repair_3.md`; itemised in `bench_scrutiny_r2_iter1_revalidation_r3` (`host_grammar_probe` 124/134) | owner decision on argparse surfaces; otherwise one grammar and one order on both engines |
+| D13 | closed | `native_backend.py` | found by `compile_hardening_revalidation_r3`, closed by `native_perf_r1` repair 1 per `bench_scrutiny_r2_iter1_revalidation_r1` | none |
+
+Carried owner-decision items (validators mark them `product_defect: false` or "owner decision pending"):
+`diagnostic.source` differs on every error envelope (reference `.prm` path, native null or
+`primordial-source://<closure>/<file>`); `E_HOST_IO` messages carry engine-specific OS strings; the wrong-program
+lockfile `E_LOCK_MISMATCH` (native) vs `E_LOCK_ENTRY` (reference), observed on HEAD by `boundary_revalidation_r3`
+and closed on the optimized tree by `native_perf_r1` repair 2 per `bench_scrutiny_r2_iter1_revalidation_r2`
+(`lock_entry_probe` 10/10 word for word), the boundary validator's over-limit-input shape itself not re-run
+[unverified]; partial notice bundle directory after a refused or interrupted run; the process-start floor (about
+1.1 ms of the 3.0 ms per-process cost is the Security/CoreFoundation/SystemConfiguration/libsqlite3 frameworks
+linked via reqwest/hyper-tls; now the floor of every n = 1000 ratio; removing it needs a per-program dependency
+graph or a split runtime crate); durable `committed_output` O(n²) in derive count on both engines (the reference
+`_committed_output_bytes` does the same; a memo would differ only under concurrent external modification of
+already-read rows). Proposal from the perf lane, not implemented: a check that fails when any file under
+`language/primordial/native_src` or `native_backend.py` is newer than `benchmarks/report.json` (stale identities
+happened five times across rounds 2 and 3: `boundary_scrutiny_r1`, `boundary_revalidation_r1`,
+`boundary_revalidation_r2`, `boundary_revalidation_r3`, `bench_scrutiny_r2_iter1_revalidation_r2`).
+
+### Contradictions between receipts and validator reports
+
+1. `reports/native_perf_r1_iter1_repair_2.md` ("Files Changed") and `design/native-performance.md` ("Repair 2")
+   said the protocol was rerun with `--publish` last. `validation/bench_scrutiny_r2_iter1_revalidation_r2` (N0)
+   found `report.json` at 12:23 and `lock.rs`/`cli.rs`/`native_backend.py` at 12:56, no `protocol-run/` in the
+   evidence, 27/39 identities. Validator's side held; repair 3 completed the receipt as dated addenda, corrected the
+   design sentence in place and republished last; revalidation 3 confirms 39/39.
+2. `reports/native_perf_r1_iter1_repair_3.md`, `design/native-performance.md:334` and `design/lockfile.md:266,282`
+   say a binary carries no module sources or bytes (T3/T9), so a wrong module `sha256` cannot be checked natively.
+   `validation/bench_scrutiny_r2_iter1_revalidation_r3` (N5) shows `compile --emit-ir` carries each module's exact
+   source text and its sha256 and length equal the lock's. Validator's side holds; the three records are not yet
+   corrected (open, N5).
+3. The round-2 records, the round-2 suite log name `suite-py3.15.1.log` and `reports/native_perf_r1_iter1.md` say
+   Python 3.15.1; every round-3 validator and the repair receipts observed 3.15.2. Integrator's reading: the
+   project `.venv` was created from Homebrew python@3.15 3.15.1 (`.venv/pyvenv.cfg` says `version = 3.15.1` and
+   names the 3.15.1 Cellar executable) but `.venv/bin/python` is a symlink that resolves through
+   `/opt/homebrew/opt/python@3.15` to the Cellar's current 3.15.2, so a Homebrew upgrade between round 2 and round 3
+   moved the interpreter without any change to the venv. Every 3.15 claim in round 3 is for 3.15.2.
+4. `reports/boundary_r1_repair_3.md` (round 2) said its 11:25–11:34 publish was taken after the last `native_src`
+   edit. `validation/boundary_revalidation_r3` found `cli.rs` and `durable.rs` with mtime 11:49:58
+   (`durable_policy_r1` repair 3) and 8/39 identities stale. True when written, overtaken by a sibling lane within
+   the quarter hour; fourth occurrence; closed only by the perf lane's republish.
+5. `reports/compile_hardening_r1_repair_3.md` reported a pre-existing `test_general_core` error;
+   `validation/compile_hardening_revalidation_r3` finds it gone after the integration fixture fix of
+   `reports/integration_round2_2026-10-29.md`. Sequencing, not error.
+6. The computed task text for `bench_scrutiny_r2_iter1` said the working tree was clean at the start of the round;
+   the validator found the perf lane's uncommitted work, which is the expected state for validating it. Noted by
+   the validator, not an error in the product.
+7. Compute geomean movement across the perf lane's publishes (4.047 → 4.121 → 4.149) is called "not isolated from
+   host load" by every receipt and every revalidation alike; no source claims it as an improvement. Recorded so the
+   numbers are not read as one.
+
+### Full suite (integrator, 2026-10-29, round 3)
+
+| Interpreter | Command | Result | Log |
+|---|---|---|---|
+| Python 3.11.17 | `PRIMORDIAL_CARGO_TARGET_DIR=… PRIMORDIAL_LEAN=… PYTHONPATH=language python3.11 -m unittest discover -s language/tests -v` | 382 tests, 381 passed, 1 skipped (`test_provider_live`, needs `PRIMORDIAL_LIVE_TRIAL`), 0 failures, 262 s | `reports/integration_round3_2026-10-29/suite-py3.11.17.log` |
+| Python 3.15.2 (`.venv`) | same command | 382 tests, 381 passed, 1 skipped (same live test), 0 failures, 268 s | `reports/integration_round3_2026-10-29/suite-py3.15.2.log` |
+
+Serial runs on 2026-10-29 after the round's agents finished, Rust (Homebrew cargo 1.99.1) and the pinned Lean 4.35.0 present; the first run on each interpreter was green (no cross-lane leftovers this round). The 20 new tests are `tests/test_native_perf.py`. Receipt: `reports/integration_round3_2026-10-29.md`.
+
+The integration receipt for this round is `reports/integration_round3_2026-10-29.md`.
+
+Limits: every row above is a lane's or validator's claim as written; this section re-verifies none of them.
+Identity and parity evidence is one machine, one toolchain (Homebrew rustc 1.99.1, macOS arm64, Apple system
+SQLite for the native binary). No benchmark run was on a quiet machine; no revalidation re-timed a case (samples
+were recomputed, not re-measured). The five round-2 lanes and `native_perf_r1` iteration 1 have spent their three
+repair rounds; N5 and the lows above are open on the branch with no further repair round allowed under the owner's
+rule. Scratch for this round is under `/private/tmp/<lane>/` (about 2.4 GB compile, 1.5–2.3 GiB per bench
+validator, 489 MB licensing, 326 MB boundary, 150 MB durable, 15 MB tooling) and will vanish at the next reboot;
+the receipts' evidence directories under `reports/` and `validation/` are what remains. Nothing is committed at
+the time of writing.

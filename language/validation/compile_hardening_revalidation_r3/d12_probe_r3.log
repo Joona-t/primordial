@@ -1,0 +1,97 @@
+== lit depth 128
+   check_py311              checked value=- exit=0 stderr=0
+   check_py315              checked value=- exit=0 stderr=0
+   run_py311                complete value=1 exit=0 stderr=0
+   run_py315                complete value=1 exit=0 stderr=0
+   compile_py311            compiled value=- exit=0 stderr=0
+   verify_native            verified value=- exit=0 stderr=0
+   verify_native_deepened   E_IR_LIMIT 'Type nesting exceeds128' L0:C0 span=None exit=1 stderr=0
+   binary_written           True
+   ir_written               True
+   native_run               {'exit': 0, 'out': '{"closure_hash":"e4b4d4caa697b153f7ef149453d26ba9479635e95975f4c5b66c52d5557777a1","semantics":"primordial-general-1","status":"complete","value":1}'}
+   hand_deepened_types      1
+== lit depth 129
+   check_py311              E_LIMIT 'Type nesting exceeds 128' L2:C36 span={'start': {'line': 2, 'column': 36, 'offset': 48}, 'end': {'line': 2, 'column': 37, 'offset': 49}} exit=1 stderr=0
+   check_py315              E_LIMIT 'Type nesting exceeds 128' L2:C36 span={'start': {'line': 2, 'column': 36, 'offset': 48}, 'end': {'line': 2, 'column': 37, 'offset': 49}} exit=1 stderr=0
+   run_py311                E_LIMIT 'Type nesting exceeds 128' L2:C36 span={'start': {'line': 2, 'column': 36, 'offset': 48}, 'end': {'line': 2, 'column': 37, 'offset': 49}} exit=1 stderr=0
+   run_py315                E_LIMIT 'Type nesting exceeds 128' L2:C36 span={'start': {'line': 2, 'column': 36, 'offset': 48}, 'end': {'line': 2, 'column': 37, 'offset': 49}} exit=1 stderr=0
+   compile_py311            E_LIMIT 'Type nesting exceeds 128' L2:C36 span={'start': {'line': 2, 'column': 36, 'offset': 48}, 'end': {'line': 2, 'column': 37, 'offset': 49}} exit=1 stderr=0
+   binary_written           False
+   ir_written               False
+== gen depth 128
+   check_py311              checked value=- exit=0 stderr=0
+   check_py315              checked value=- exit=0 stderr=0
+   run_py311                complete value=1 exit=0 stderr=0
+   run_py315                complete value=1 exit=0 stderr=0
+   compile_py311            E_NATIVE_BUILD 'warning: profiles for the non root package will be ignored, specify profiles at the workspace root:\npackage:   /private/tmp/primordial-native-readiness/target/program-build/native_src/Cargo.toml\nworkspace: /private/tmp/primordial-native-readiness/target/program-build/Cargo.toml\n   Compiling primordial-program v0.0.0 (/private/tmp/primordial-native-readiness/target/program-build)\nerror: recursion limit reached while expanding `vec!`\n --> src/main.rs:5:10386\n  |\n5 | ...![Type::new("List",vec![Type::new("List",vec![Type::new("I64",vec![])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])]...\n  |                                                                  ^^^^^^\n  |\n  = help: consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`primordial_program`)\n\nerror: could not compile `primordial-program` (bin "primordial-program") due to 1 previous error\n' L0:C0 span=None exit=1 stderr=0
+   binary_written           False
+   ir_written               False
+== gen depth 129
+   check_py311              E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   check_py315              E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   run_py311                E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   run_py315                E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   compile_py311            E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   binary_written           False
+   ir_written               False
+== wrap depth 128
+   check_py311              checked value=- exit=0 stderr=0
+   check_py315              checked value=- exit=0 stderr=0
+   run_py311                complete value=1 exit=0 stderr=0
+   run_py315                complete value=1 exit=0 stderr=0
+   compile_py311            compiled value=- exit=0 stderr=0
+   verify_native            verified value=- exit=0 stderr=0
+   verify_native_deepened   E_IR_LIMIT 'Type nesting exceeds128' L0:C0 span=None exit=1 stderr=0
+   binary_written           True
+   ir_written               True
+   native_run               {'exit': 0, 'out': '{"closure_hash":"66bc71ccecb944ff9b7c99678b13b074abd79c9fec156ce9e82167176380cda5","semantics":"primordial-general-1","status":"complete","value":1}'}
+   hand_deepened_types      1
+== wrap depth 129
+   check_py311              E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 1613}, 'end': {'line': 3, 'column': 37, 'offset': 1614}} exit=1 stderr=0
+   check_py315              E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 1613}, 'end': {'line': 3, 'column': 37, 'offset': 1614}} exit=1 stderr=0
+   run_py311                E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 1613}, 'end': {'line': 3, 'column': 37, 'offset': 1614}} exit=1 stderr=0
+   run_py315                E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 1613}, 'end': {'line': 3, 'column': 37, 'offset': 1614}} exit=1 stderr=0
+   compile_py311            E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 1613}, 'end': {'line': 3, 'column': 37, 'offset': 1614}} exit=1 stderr=0
+   binary_written           False
+   ir_written               False
+== ifx depth 128
+   check_py311              checked value=- exit=0 stderr=0
+   check_py315              checked value=- exit=0 stderr=0
+   run_py311                complete value=1 exit=0 stderr=0
+   run_py315                complete value=1 exit=0 stderr=0
+   compile_py311            compiled value=- exit=0 stderr=0
+   verify_native            verified value=- exit=0 stderr=0
+   verify_native_deepened   E_IR_LIMIT 'Type nesting exceeds128' L0:C0 span=None exit=1 stderr=0
+   binary_written           True
+   ir_written               True
+   native_run               {'exit': 0, 'out': '{"closure_hash":"dece8e9534ec690e0c7c65e8081c3f064d569a09c8d6ae6fac2939c74e4dc2a4","semantics":"primordial-general-1","status":"complete","value":1}'}
+   hand_deepened_types      5
+== ifx depth 129
+   check_py311              E_LIMIT 'Type nesting exceeds 128' L2:C53 span={'start': {'line': 2, 'column': 53, 'offset': 65}, 'end': {'line': 2, 'column': 54, 'offset': 66}} exit=1 stderr=0
+   check_py315              E_LIMIT 'Type nesting exceeds 128' L2:C53 span={'start': {'line': 2, 'column': 53, 'offset': 65}, 'end': {'line': 2, 'column': 54, 'offset': 66}} exit=1 stderr=0
+   run_py311                E_LIMIT 'Type nesting exceeds 128' L2:C53 span={'start': {'line': 2, 'column': 53, 'offset': 65}, 'end': {'line': 2, 'column': 54, 'offset': 66}} exit=1 stderr=0
+   run_py315                E_LIMIT 'Type nesting exceeds 128' L2:C53 span={'start': {'line': 2, 'column': 53, 'offset': 65}, 'end': {'line': 2, 'column': 54, 'offset': 66}} exit=1 stderr=0
+   compile_py311            E_LIMIT 'Type nesting exceeds 128' L2:C53 span={'start': {'line': 2, 'column': 53, 'offset': 65}, 'end': {'line': 2, 'column': 54, 'offset': 66}} exit=1 stderr=0
+   binary_written           False
+   ir_written               False
+== letw depth 128
+   check_py311              checked value=- exit=0 stderr=0
+   check_py315              checked value=- exit=0 stderr=0
+   run_py311                complete value=1 exit=0 stderr=0
+   run_py315                complete value=1 exit=0 stderr=0
+   compile_py311            compiled value=- exit=0 stderr=0
+   verify_native            verified value=- exit=0 stderr=0
+   verify_native_deepened   E_IR_LIMIT 'Type nesting exceeds128' L0:C0 span=None exit=1 stderr=0
+   binary_written           True
+   ir_written               True
+   native_run               {'exit': 0, 'out': '{"closure_hash":"ca9fcd42dfd94ac7f23ab996a006b65cc6e7db55be7b1f203c5e994d3ecaa8fe","semantics":"primordial-general-1","status":"complete","value":1}'}
+   hand_deepened_types      1
+== letw depth 129
+   check_py311              E_LIMIT 'Type nesting exceeds 128' L2:C1076 span={'start': {'line': 2, 'column': 1076, 'offset': 1088}, 'end': {'line': 2, 'column': 1077, 'offset': 1089}} exit=1 stderr=0
+   check_py315              E_LIMIT 'Type nesting exceeds 128' L2:C1076 span={'start': {'line': 2, 'column': 1076, 'offset': 1088}, 'end': {'line': 2, 'column': 1077, 'offset': 1089}} exit=1 stderr=0
+   run_py311                E_LIMIT 'Type nesting exceeds 128' L2:C1076 span={'start': {'line': 2, 'column': 1076, 'offset': 1088}, 'end': {'line': 2, 'column': 1077, 'offset': 1089}} exit=1 stderr=0
+   run_py315                E_LIMIT 'Type nesting exceeds 128' L2:C1076 span={'start': {'line': 2, 'column': 1076, 'offset': 1088}, 'end': {'line': 2, 'column': 1077, 'offset': 1089}} exit=1 stderr=0
+   compile_py311            E_LIMIT 'Type nesting exceeds 128' L2:C1076 span={'start': {'line': 2, 'column': 1076, 'offset': 1088}, 'end': {'line': 2, 'column': 1077, 'offset': 1089}} exit=1 stderr=0
+   binary_written           False
+   ir_written               False
+work dir /private/tmp/compile_hardening_revalidation_r3/d12-ixnleozw

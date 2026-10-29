@@ -1,0 +1,477 @@
+{
+ "summary": {
+  "cases": 16,
+  "equal": 14,
+  "unequal": [
+   "edge-nest127-scalars-main",
+   "edge-nest127-scalars-cat"
+  ],
+  "notes": {
+   "native_src_runtime_hash": "f2824fec8525d7323ddd119925a84efdab238d7c5b828747e4d3f6ecd0bb89f9",
+   "build_nest127": {
+    "exit": 0,
+    "stderr_tail": "S[2],&...\n   |                                                                  ^^^^^\n   |\n   = help: maybe it is overwritten before being read?\n\nwarning: static `NAMES` is never used\n --> src/main.rs:8:8\n  |\n8 | static NAMES:LazyLock<Vec<Arc<str>>>=LazyLock::new(||vec![]);\n  |        ^^^^^\n  |\n  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `primordial-program` (bin \"primordial-program\") generated 6 warnings (run `cargo fix --bin \"primordial-program\" -p primordial-program` to apply 2 suggestions)\n    Finished `release` profile [optimized] target(s) in 0.35s\n",
+    "binary_sha256": "ad705cd2f7469c3951e85af0f3b98ff9f0773198ddb2548c755b72cfe8747df0",
+    "only_change": "prepended #![recursion_limit = \"1024\"]",
+    "generated_source_sha256": "8e1e9865e81c25248a1c221c94d29657058049c45f77d1e1f9d9794b6b06a233"
+   },
+   "build_nest126": {
+    "exit": 0,
+    "stderr_tail": "S[2],&...\n   |                                                                  ^^^^^\n   |\n   = help: maybe it is overwritten before being read?\n\nwarning: static `NAMES` is never used\n --> src/main.rs:8:8\n  |\n8 | static NAMES:LazyLock<Vec<Arc<str>>>=LazyLock::new(||vec![]);\n  |        ^^^^^\n  |\n  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `primordial-program` (bin \"primordial-program\") generated 6 warnings (run `cargo fix --bin \"primordial-program\" -p primordial-program` to apply 2 suggestions)\n    Finished `release` profile [optimized] target(s) in 0.40s\n",
+    "binary_sha256": "674f3604c87aa96dcaf679cd551d1934d3b739286c4797a017da842914242641",
+    "only_change": "prepended #![recursion_limit = \"1024\"]",
+    "generated_source_sha256": "7e24611336533bbb92a0e88b59a261abfad4c80f56c917119b895df43a48b4e9"
+   }
+  }
+ },
+ "records": [
+  {
+   "id": "edge-nest127-scalars-plain",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest127-scalars.json",
+    "--entry",
+    "plain"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.05,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.119,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 127, scalars 128; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest127-scalars-inner",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest127-scalars.json",
+    "--entry",
+    "inner"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 127, scalars 128; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest127-scalars-main",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest127-scalars.json",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 51, \"line\": 3, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest127\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 59, \"line\": 3, \"offset\": 857}, \"start\": {\"column\": 51, \"line\": 3, \"offset\": 849}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1/probes/programs/nest127.prm",
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest127::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": false,
+   "note": {
+    "value_depths": "record 0, innermost list 127, scalars 128; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest127-scalars-cat",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest127-scalars.json",
+    "--entry",
+    "cat"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_VALUE_LIMIT\", \"column\": 47, \"line\": 4, \"message\": \"Runtime value nesting exceeds128\", \"module\": \"nest127\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 58, \"line\": 4, \"offset\": 929}, \"start\": {\"column\": 47, \"line\": 4, \"offset\": 918}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1/probes/programs/nest127.prm",
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": false,
+   "note": {
+    "value_depths": "record 0, innermost list 127, scalars 128; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest127-empty-innermost-plain",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest127-empty-innermost.json",
+    "--entry",
+    "plain"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 127, scalars 128; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest127-empty-innermost-inner",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest127-empty-innermost.json",
+    "--entry",
+    "inner"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 127, scalars 128; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest127-empty-innermost-main",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest127-empty-innermost.json",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest127::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.047,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest127::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 127, scalars 128; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest127-empty-innermost-cat",
+   "program": "nest127.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest127-empty-innermost.json",
+    "--entry",
+    "cat"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"59a90434971b52f7f17e2227f069db67186ed4e09c007d0be006116f2573b3ed\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest127::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 127, scalars 128; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest126-scalars-plain",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest126-scalars.json",
+    "--entry",
+    "plain"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.049,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.23,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 126, scalars 127; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest126-scalars-inner",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest126-scalars.json",
+    "--entry",
+    "inner"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.064,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 126, scalars 127; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest126-scalars-main",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest126-scalars.json",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest126::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.049,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest126::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 126, scalars 127; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest126-scalars-cat",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest126-scalars.json",
+    "--entry",
+    "cat"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1, 2]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 126, scalars 127; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest126-empty-innermost-plain",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest126-empty-innermost.json",
+    "--entry",
+    "plain"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.049,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 126, scalars 127; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest126-empty-innermost-inner",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest126-empty-innermost.json",
+    "--entry",
+    "inner"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 126, scalars 127; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest126-empty-innermost-main",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest126-empty-innermost.json",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest126::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.048,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": {\"$type\": \"Outcome<nest126::R>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 126, scalars 127; +1 inside Outcome (main) / List (cat)"
+   }
+  },
+  {
+   "id": "edge-nest126-empty-innermost-cat",
+   "program": "nest126.prm",
+   "args": [
+    "--input-file",
+    "/private/tmp/bench_scrutiny_r2_iter1/parity/inputs/nest126-empty-innermost.json",
+    "--entry",
+    "cat"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.056,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"20d59e311ae80d56ed3cedaa7a17288fcde7a9c93a893b05e1718bd8f84c7376\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": [{\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}, {\"$type\": \"nest126::R\", \"fields\": {\"xs\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}]}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": {
+    "value_depths": "record 0, innermost list 126, scalars 127; +1 inside Outcome (main) / List (cat)"
+   }
+  }
+ ]
+}

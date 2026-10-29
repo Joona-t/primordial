@@ -1,0 +1,12 @@
+# O2: inline scalars in Value (Val = Value; I64/Bool/Unit inline, heap data behind Arc). Cumulative with O1. 2026-10-29 10:53, load 3.41 2.86 3.22.
+ints-n1000       n=10 golden=True rc=0 cpu_p50=0.0049 cpu_min=0.0039 kernel_p50=0.0003 kernel_min=0.0002 rss_p50=7.0MiB
+ints-n10000      n=10 golden=True rc=0 cpu_p50=0.0059 cpu_min=0.0049 kernel_p50=0.0016 kernel_min=0.0015 rss_p50=7.8MiB
+ints-n100000     n=10 golden=True rc=0 cpu_p50=0.0222 cpu_min=0.0218 kernel_p50=0.0154 kernel_min=0.0151 rss_p50=16.5MiB
+lists-n1000      n=10 golden=True rc=0 cpu_p50=0.0049 cpu_min=0.0039 kernel_p50=0.0007 kernel_min=0.0006 rss_p50=7.7MiB
+lists-n10000     n=10 golden=True rc=0 cpu_p50=0.0093 cpu_min=0.0092 kernel_p50=0.0055 kernel_min=0.0054 rss_p50=9.2MiB
+lists-n100000    n=10 golden=True rc=0 cpu_p50=0.0623 cpu_min=0.0614 kernel_p50=0.0554 kernel_min=0.0548 rss_p50=21.5MiB
+text-n1000       n=5 golden=True rc=0 cpu_p50=0.0149 cpu_min=0.0138 kernel_p50=0.0097 kernel_min=0.0088 rss_p50=8.9MiB
+text-n10000      n=5 golden=True rc=0 cpu_p50=0.0973 cpu_min=0.0969 kernel_p50=0.0895 kernel_min=0.0889 rss_p50=12.5MiB
+text-n100000     n=5 golden=True rc=0 cpu_p50=0.9363 cpu_min=0.9325 kernel_p50=0.8934 kernel_min=0.8894 rss_p50=47.0MiB
+# Journal check (durable-n100, base vs O2 binaries): stdout identical; g_events, g_intents, g_outbox, artifacts, g_runs identical.
+# Edge cases (base vs O2 stdout, cmp): ints-overflow-max, lists-overflow-reduce, text-unicode, ints-negative, lists-negative identical.

@@ -1,0 +1,34 @@
+{
+ "cases": 134,
+ "equal": 124,
+ "unequal": [
+  "inputs-and-input-file",
+  "text-mode-dup-fuel",
+  "text-mode-fuel-nan",
+  "text-mode-depth-ten",
+  "double-fuel-nan-unknown-entry",
+  "double-fuel-nan-bad-input",
+  "double-depth-ten-unknown-entry",
+  "durable-timeout:'-nan'",
+  "durable-timeout:'-inf'",
+  "durable-bad-caps-file-and-max-calls-abc"
+ ],
+ "compile_exit": 0
+}
+UNEQUAL inputs-and-input-file | ref 2 usage: __main__.py run [-h] [--json] [--root ROOT]
+                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]
+                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]
+  | nat 1 {"diagnostic": {"code": "E_ARGUMENT", "column": 0, "line": 0, "message": "Use only one input option", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "status":
+UNEQUAL text-mode-dup-fuel | ref 1 E_ARGUMENT at 0:0: Duplicate option
+ | nat 1 {"diagnostic": {"code": "E_ARGUMENT", "column": 0, "line": 0, "message": "Duplicate option", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "status": "error"}
+UNEQUAL text-mode-fuel-nan | ref 1 E_BUDGET at 0:0: Nonnegative integer budgets required
+ | nat 1 {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Nonnegative integer budgets required", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, 
+UNEQUAL text-mode-depth-ten | ref 1 E_BUDGET at 0:0: Integer budget required
+ | nat 1 {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Integer budget required", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "status": "er
+UNEQUAL double-fuel-nan-unknown-entry | ref 1 {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Nonnegative integer budgets required", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null},  | nat 1 {"diagnostic": {"code": "E_ENTRY", "column": 0, "line": 0, "message": "Unknown general entry", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "status": "error
+UNEQUAL double-fuel-nan-bad-input | ref 1 {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Nonnegative integer budgets required", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null},  | nat 1 {"diagnostic": {"code": "E_INPUT_TYPE", "column": 1, "line": 3, "message": "Runtime value does not match I64", "module": "hg", "schema": "primordial-diagnostic-1", "severity": "error", "span": {"end":
+UNEQUAL double-depth-ten-unknown-entry | ref 1 {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Integer budget required", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "status": "er | nat 1 {"diagnostic": {"code": "E_ENTRY", "column": 0, "line": 0, "message": "Unknown general entry", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "status": "error
+UNEQUAL durable-timeout:'-nan' | ref 2  | nat 1 {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Positive deadline required", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "status": 
+UNEQUAL durable-timeout:'-inf' | ref 2  | nat 1 {"diagnostic": {"code": "E_BUDGET", "column": 0, "line": 0, "message": "Positive deadline required", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null}, "status": 
+UNEQUAL durable-bad-caps-file-and-max-calls-abc | ref 1 {"diagnostic": {"code": "E_HOST_IO", "column": 0, "line": 0, "message": "[Errno 2] No such file or directory: '/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/no-such-caps.json'", "module" | nat 1 {"diagnostic": {"code": "E_HOST_IO", "column": 0, "line": 0, "message": "No such file or directory (os error 2)", "module": null, "schema": "primordial-diagnostic-1", "severity": "error", "span": null
+exit=0

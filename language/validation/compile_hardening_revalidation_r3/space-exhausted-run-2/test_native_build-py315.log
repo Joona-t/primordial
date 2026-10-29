@@ -1,0 +1,52 @@
+test_concurrent_actual_artifact_identity (language.tests.test_native_build.NativeBuildTests.test_concurrent_actual_artifact_identity) ... ERROR
+test_output_collision_rejected_before_build (language.tests.test_native_build.NativeBuildTests.test_output_collision_rejected_before_build) ... ok
+test_portable_target_default_and_override (language.tests.test_native_build.NativeBuildTests.test_portable_target_default_and_override) ... ok
+test_reported_remap_hides_the_home_directory_but_rustc_keeps_exact_prefixes (language.tests.test_native_build.NativeBuildTests.test_reported_remap_hides_the_home_directory_but_rustc_keeps_exact_prefixes) ... ok
+test_runtime_hash_matches_what_staging_copies (language.tests.test_native_build.NativeBuildTests.test_runtime_hash_matches_what_staging_copies)
+`cargo check` run inside native_src leaves target/**/out/*.rs; staging omits target/, so the two hashes must ... ok
+
+======================================================================
+ERROR: test_concurrent_actual_artifact_identity (language.tests.test_native_build.NativeBuildTests.test_concurrent_actual_artifact_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_native_build.py", line 44, in test_concurrent_actual_artifact_identity
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as workers:results=list(workers.map(build,range(2)))
+                                                                                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/concurrent/futures/_base.py", line 672, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/concurrent/futures/_base.py", line 312, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "~/Documents/primordial/language/tests/test_native_build.py", line 43, in build
+    def build(index):return compile_program(programs[index],root/str(index))
+                            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 467, in compile_program
+    verdict = verify_bytes(raw)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 197, in verify_bytes
+    result = subprocess.run([str(checker_binary())], input=raw, capture_output=True, timeout=60)
+                                 ~~~~~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 190, in checker_binary
+    built = cargo(['build', '--offline', '--locked', '--manifest-path', str(root/'Cargo.toml'),
+                   '--target-dir', str(target), '--bin', 'primordial-native-checker', ARTIFACT_REPORT], cwd=root)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 132, in cargo
+    reserve()
+    ~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 120, in reserve
+    raise Diagnostic('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+primordial.frontend.Diagnostic: Native builds require at least 1 GiB free disk reserve
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.033s
+
+FAILED (errors=1)
+$bin -m unittest language/tests/$t.py -v  0.14s user 0.02s system 88% cpu 0.179 total

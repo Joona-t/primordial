@@ -1,0 +1,15 @@
+# O3: BinOp/UnOp enums, #[inline] on spend/enter/binary/unary/index/as_*, static SPANS array (Span.module: Cow), static TYPES/TYPE_ARGS
+# tables for closed types, no substitution map in non-generic functions. Cumulative with O1+O2. 2026-10-29 10:56, load 2.97 2.77 3.10.
+ints-n1000       n=10 golden=True rc=0 cpu_p50=0.0051 cpu_min=0.0039 kernel_p50=0.0001 kernel_min=0.0001 rss_p50=7.0MiB
+ints-n10000      n=10 golden=True rc=0 cpu_p50=0.0050 cpu_min=0.0049 kernel_p50=0.0010 kernel_min=0.0009 rss_p50=7.8MiB
+ints-n100000     n=10 golden=True rc=0 cpu_p50=0.0158 cpu_min=0.0155 kernel_p50=0.0093 kernel_min=0.0091 rss_p50=16.5MiB
+lists-n1000      n=10 golden=True rc=0 cpu_p50=0.0055 cpu_min=0.0042 kernel_p50=0.0004 kernel_min=0.0003 rss_p50=7.6MiB
+lists-n10000     n=10 golden=True rc=0 cpu_p50=0.0069 cpu_min=0.0066 kernel_p50=0.0028 kernel_min=0.0026 rss_p50=9.1MiB
+lists-n100000    n=10 golden=True rc=0 cpu_p50=0.0340 cpu_min=0.0338 kernel_p50=0.0273 kernel_min=0.0269 rss_p50=21.4MiB
+text-n1000       n=5 golden=True rc=0 cpu_p50=0.0115 cpu_min=0.0106 kernel_p50=0.0059 kernel_min=0.0054 rss_p50=8.9MiB
+text-n10000      n=5 golden=True rc=0 cpu_p50=0.0590 cpu_min=0.0582 kernel_p50=0.0509 kernel_min=0.0502 rss_p50=12.3MiB
+text-n100000     n=5 golden=True rc=0 cpu_p50=0.5524 cpu_min=0.5495 kernel_p50=0.5102 kernel_min=0.5065 rss_p50=46.9MiB
+# Journal check (durable-n100, base vs O3): stdout and g_events/g_intents/g_outbox/artifacts/g_runs identical.
+# Edge cases identical (cmp of stdout, base vs O3): ints-overflow-max, ints-overflow-min, lists-overflow-map, lists-overflow-reduce,
+# text-unicode, text-whitespace, ints-negative, lists-negative, ints-boundary-exact, ints-empty, lists-empty, text-empty.
+# Fuel: ints-n1000 with --fuel 5000 -> E_BUDGET at ints 9:15, identical bytes; depth: ints-n100000 with --depth-limit 12 -> E_RECURSION at 7:1, identical.

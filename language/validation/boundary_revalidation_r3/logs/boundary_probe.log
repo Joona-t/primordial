@@ -1,0 +1,28 @@
+{
+ "totals": {
+  "runs": 252,
+  "judged": 231,
+  "pass": 215,
+  "fail": 16,
+  "tracebacks": 0
+ },
+ "files": 84,
+ "agree": 81,
+ "disagree": [
+  "m-bigint-400.json",
+  "n-bigint-400.json",
+  "n-neg-zero.json"
+ ]
+}
+durable ('native', 'over16.json', True, ('error', 'E_LIMIT', 'Host input file exceeds 16 MiB', None, 1), False)
+durable ('3.11.17', 'over16.json', True, ('error', 'E_LIMIT', 'Host input file exceeds 16 MiB', None, 1), False)
+durable ('3.15.2', 'over16.json', True, ('error', 'E_LIMIT', 'Host input file exceeds 16 MiB', None, 1), False)
+durable ('native', 'over16.json', False, ('error', 'E_LIMIT', 'Host input file exceeds 16 MiB', None, 1), False)
+durable ('3.11.17', 'over16.json', False, ('error', 'E_LIMIT', 'Host input file exceeds 16 MiB', None, 1), False)
+durable ('3.15.2', 'over16.json', False, ('error', 'E_LIMIT', 'Host input file exceeds 16 MiB', None, 1), False)
+durable ('native', 'exact16.json', True, ('complete', None, None, None, 0), True)
+durable ('3.11.17', 'exact16.json', True, ('complete', None, None, None, 0), True)
+durable ('3.15.2', 'exact16.json', True, ('complete', None, None, None, 0), True)
+durable ('native', 'exact16.json', False, ('error', 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run r1 does not exist in this store and nothing was created', None, 1), False)
+durable ('3.11.17', 'exact16.json', False, ('error', 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run r1 does not exist in this store and nothing was created', None, 1), False)
+durable ('3.15.2', 'exact16.json', False, ('error', 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run r1 does not exist in this store and nothing was created', None, 1), False)

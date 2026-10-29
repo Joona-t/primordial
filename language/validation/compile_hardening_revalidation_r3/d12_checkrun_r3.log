@@ -1,0 +1,64 @@
+== lit depth 128
+   check_py311    checked value=- exit=0 stderr=0
+   run_py311      complete value=1 exit=0 stderr=0
+   check_py315    checked value=- exit=0 stderr=0
+   run_py315      complete value=1 exit=0 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== lit depth 129
+   check_py311    E_LIMIT 'Type nesting exceeds 128' L2:C36 span={'start': {'line': 2, 'column': 36, 'offset': 48}, 'end': {'line': 2, 'column': 37, 'offset': 49}} exit=1 stderr=0
+   run_py311      E_LIMIT 'Type nesting exceeds 128' L2:C36 span={'start': {'line': 2, 'column': 36, 'offset': 48}, 'end': {'line': 2, 'column': 37, 'offset': 49}} exit=1 stderr=0
+   check_py315    E_LIMIT 'Type nesting exceeds 128' L2:C36 span={'start': {'line': 2, 'column': 36, 'offset': 48}, 'end': {'line': 2, 'column': 37, 'offset': 49}} exit=1 stderr=0
+   run_py315      E_LIMIT 'Type nesting exceeds 128' L2:C36 span={'start': {'line': 2, 'column': 36, 'offset': 48}, 'end': {'line': 2, 'column': 37, 'offset': 49}} exit=1 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== gen depth 128
+   check_py311    E_TYPE_ARITY 'w expects 1 explicit type arguments' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   run_py311      E_TYPE_ARITY 'w expects 1 explicit type arguments' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   check_py315    E_TYPE_ARITY 'w expects 1 explicit type arguments' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   run_py315      E_TYPE_ARITY 'w expects 1 explicit type arguments' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== gen depth 129
+   check_py311    E_TYPE_ARITY 'w expects 1 explicit type arguments' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   run_py311      E_TYPE_ARITY 'w expects 1 explicit type arguments' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   check_py315    E_TYPE_ARITY 'w expects 1 explicit type arguments' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   run_py315      E_TYPE_ARITY 'w expects 1 explicit type arguments' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 83}, 'end': {'line': 3, 'column': 37, 'offset': 84}} exit=1 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== wrap depth 128
+   check_py311    checked value=- exit=0 stderr=0
+   run_py311      complete value=1 exit=0 stderr=0
+   check_py315    checked value=- exit=0 stderr=0
+   run_py315      complete value=1 exit=0 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== wrap depth 129
+   check_py311    E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 1613}, 'end': {'line': 3, 'column': 37, 'offset': 1614}} exit=1 stderr=0
+   run_py311      E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 1613}, 'end': {'line': 3, 'column': 37, 'offset': 1614}} exit=1 stderr=0
+   check_py315    E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 1613}, 'end': {'line': 3, 'column': 37, 'offset': 1614}} exit=1 stderr=0
+   run_py315      E_LIMIT 'Type nesting exceeds 128' L3:C36 span={'start': {'line': 3, 'column': 36, 'offset': 1613}, 'end': {'line': 3, 'column': 37, 'offset': 1614}} exit=1 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== ifx depth 128
+   check_py311    E_PARSE "Expected 'return', found '['" L2:C46 span={'start': {'line': 2, 'column': 46, 'offset': 58}, 'end': {'line': 2, 'column': 47, 'offset': 59}} exit=1 stderr=0
+   run_py311      E_PARSE "Expected 'return', found '['" L2:C46 span={'start': {'line': 2, 'column': 46, 'offset': 58}, 'end': {'line': 2, 'column': 47, 'offset': 59}} exit=1 stderr=0
+   check_py315    E_PARSE "Expected 'return', found '['" L2:C46 span={'start': {'line': 2, 'column': 46, 'offset': 58}, 'end': {'line': 2, 'column': 47, 'offset': 59}} exit=1 stderr=0
+   run_py315      E_PARSE "Expected 'return', found '['" L2:C46 span={'start': {'line': 2, 'column': 46, 'offset': 58}, 'end': {'line': 2, 'column': 47, 'offset': 59}} exit=1 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== ifx depth 129
+   check_py311    E_PARSE "Expected 'return', found '['" L2:C46 span={'start': {'line': 2, 'column': 46, 'offset': 58}, 'end': {'line': 2, 'column': 47, 'offset': 59}} exit=1 stderr=0
+   run_py311      E_PARSE "Expected 'return', found '['" L2:C46 span={'start': {'line': 2, 'column': 46, 'offset': 58}, 'end': {'line': 2, 'column': 47, 'offset': 59}} exit=1 stderr=0
+   check_py315    E_PARSE "Expected 'return', found '['" L2:C46 span={'start': {'line': 2, 'column': 46, 'offset': 58}, 'end': {'line': 2, 'column': 47, 'offset': 59}} exit=1 stderr=0
+   run_py315      E_PARSE "Expected 'return', found '['" L2:C46 span={'start': {'line': 2, 'column': 46, 'offset': 58}, 'end': {'line': 2, 'column': 47, 'offset': 59}} exit=1 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== letw depth 128
+   check_py311    checked value=- exit=0 stderr=0
+   run_py311      complete value=1 exit=0 stderr=0
+   check_py315    checked value=- exit=0 stderr=0
+   run_py315      complete value=1 exit=0 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== letw depth 129
+   check_py311    E_LIMIT 'Type nesting exceeds 128' L2:C1076 span={'start': {'line': 2, 'column': 1076, 'offset': 1088}, 'end': {'line': 2, 'column': 1077, 'offset': 1089}} exit=1 stderr=0
+   run_py311      E_LIMIT 'Type nesting exceeds 128' L2:C1076 span={'start': {'line': 2, 'column': 1076, 'offset': 1088}, 'end': {'line': 2, 'column': 1077, 'offset': 1089}} exit=1 stderr=0
+   check_py315    E_LIMIT 'Type nesting exceeds 128' L2:C1076 span={'start': {'line': 2, 'column': 1076, 'offset': 1088}, 'end': {'line': 2, 'column': 1077, 'offset': 1089}} exit=1 stderr=0
+   run_py315      E_LIMIT 'Type nesting exceeds 128' L2:C1076 span={'start': {'line': 2, 'column': 1076, 'offset': 1088}, 'end': {'line': 2, 'column': 1077, 'offset': 1089}} exit=1 stderr=0
+   check 3.11 == 3.15 (whole JSON): True | run 3.11 == 3.15: True
+== lit depth 254: 3.11 E_LIMIT 'Type nesting exceeds 128' L2:C161 span={'start': {'line': 2, 'column': 161, 'offset': 173}, 'end': {'line': 2, 'column': 162, 'offset': 174}} exit=1 stderr=0 | 3.15 E_LIMIT 'Type nesting exceeds 128' L2:C161 span={'start': {'line': 2, 'column': 161, 'offset': 173}, 'end': {'line': 2, 'column': 162, 'offset': 174}} exit=1 stderr=0 | equal True
+== lit depth 255: 3.11 E_LIMIT 'Source nesting exceeds 256' L2:C291 span={'start': {'line': 2, 'column': 291, 'offset': 303}, 'end': {'line': 2, 'column': 292, 'offset': 304}} exit=1 stderr=0 | 3.15 E_LIMIT 'Source nesting exceeds 256' L2:C291 span={'start': {'line': 2, 'column': 291, 'offset': 303}, 'end': {'line': 2, 'column': 292, 'offset': 304}} exit=1 stderr=0 | equal True
+== lit depth 256: 3.11 E_LIMIT 'Source nesting exceeds 256' L2:C292 span={'start': {'line': 2, 'column': 292, 'offset': 304}, 'end': {'line': 2, 'column': 293, 'offset': 305}} exit=1 stderr=0 | 3.15 E_LIMIT 'Source nesting exceeds 256' L2:C292 span={'start': {'line': 2, 'column': 292, 'offset': 304}, 'end': {'line': 2, 'column': 293, 'offset': 305}} exit=1 stderr=0 | equal True
+== lit depth 2000: 3.11 E_LIMIT 'Source nesting exceeds 256' L2:C292 span={'start': {'line': 2, 'column': 292, 'offset': 304}, 'end': {'line': 2, 'column': 293, 'offset': 305}} exit=1 stderr=0 | 3.15 E_LIMIT 'Source nesting exceeds 256' L2:C292 span={'start': {'line': 2, 'column': 292, 'offset': 304}, 'end': {'line': 2, 'column': 293, 'offset': 305}} exit=1 stderr=0 | equal True

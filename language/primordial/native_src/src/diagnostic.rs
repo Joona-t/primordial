@@ -25,7 +25,7 @@ impl Diagnostic {
         self.line = s.line;
         self.column = s.column;
         self.offset = s.offset;
-        self.module = Some(s.module.clone());
+        self.module = Some(s.module.to_string());
         self
     }
     pub fn json_with_ir(&self, ir: &str) -> Value {
@@ -96,15 +96,18 @@ impl Diagnostic {
         json!({"schema":"primordial-diagnostic-1","code":self.code,"message":self.message,"severity":"error","line":self.line,"column":self.column,"module":self.module,"source":null,"span":null})
     }
 }
+/// Control flow out of generated code. The diagnostic is boxed so `NResult<Val>` is a
+/// small value (the `Ok` case is what every expression returns; a `Diagnostic` is six words
+/// of strings and positions that only the failing path ever builds).
 #[derive(Clone, Debug)]
 pub enum Control {
-    Error(Diagnostic),
+    Error(Box<Diagnostic>),
     Pause,
 }
 pub type NResult<T> = Result<T, Control>;
 impl From<Diagnostic> for Control {
     fn from(d: Diagnostic) -> Self {
-        Self::Error(d)
+        Self::Error(Box::new(d))
     }
 }
 impl std::fmt::Display for Control {

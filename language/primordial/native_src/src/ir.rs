@@ -2,14 +2,18 @@
 use crate::types::Type;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::borrow::Cow;
 
 pub const FORMAT: &str = "primordial-ir-1";
 pub const SEMANTICS: &str = "primordial-general-1";
 pub const MAX_IR: usize = 64 * 1024 * 1024;
+/// A source position. `module` is a `Cow` so generated code can place its span table in a
+/// plain `static` (a `String` cannot be built in a constant); IR decoding owns the text as
+/// before. Equality, hashing and JSON are those of the string.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Span {
-    pub module: String,
+    pub module: Cow<'static, str>,
     pub line: usize,
     pub column: usize,
     pub offset: usize,

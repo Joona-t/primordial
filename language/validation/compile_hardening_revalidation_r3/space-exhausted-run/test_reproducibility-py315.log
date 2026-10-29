@@ -1,0 +1,38 @@
+test_edited_input_changes_artifacts_and_is_named (language.tests.test_reproducibility.ReproducibilityTests.test_edited_input_changes_artifacts_and_is_named) ... ok
+test_normalization_rejects_unsafe_members (language.tests.test_reproducibility.ReproducibilityTests.test_normalization_rejects_unsafe_members) ... ok
+test_symlinked_inputs_are_rejected_before_any_build (language.tests.test_reproducibility.ReproducibilityTests.test_symlinked_inputs_are_rejected_before_any_build)
+A symbolic link anywhere among the staged inputs is refused by name; nothing is built or written. ... ok
+test_tampered_lock_and_missing_registry_reject_without_output (language.tests.test_reproducibility.ReproducibilityTests.test_tampered_lock_and_missing_registry_reject_without_output) ... FAIL
+test_two_clean_roots_build_identical_package_artifacts (language.tests.test_reproducibility.ReproducibilityTests.test_two_clean_roots_build_identical_package_artifacts) ... ok
+test_two_clean_roots_compile_identical_native_binaries (language.tests.test_reproducibility.ReproducibilityTests.test_two_clean_roots_compile_identical_native_binaries) ... FAIL
+
+======================================================================
+FAIL: test_tampered_lock_and_missing_registry_reject_without_output (language.tests.test_reproducibility.ReproducibilityTests.test_tampered_lock_and_missing_registry_reject_without_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_reproducibility.py", line 150, in test_tampered_lock_and_missing_registry_reject_without_output
+    self.assertEqual('E_NATIVE_BUILD', error['diagnostic']['code'], error)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'E_NATIVE_BUILD' != 'E_NATIVE_SPACE'
+- E_NATIVE_BUILD
++ E_NATIVE_SPACE
+ : {'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_NATIVE_SPACE', 'message': 'Native builds require at least 1 GiB free disk reserve', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': 'language/apps/indexer.prm', 'span': None}}
+
+======================================================================
+FAIL: test_two_clean_roots_compile_identical_native_binaries (language.tests.test_reproducibility.ReproducibilityTests.test_two_clean_roots_compile_identical_native_binaries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_reproducibility.py", line 105, in test_two_clean_roots_compile_identical_native_binaries
+    result = self.cli(root, 'compile', 'language/apps/indexer.prm', '--output', 'indexer', '--json',
+                      env={'PRIMORDIAL_CARGO_TARGET_DIR': str(target), **operator[name]})
+  File "~/Documents/primordial/language/tests/test_reproducibility.py", line 48, in cli
+    self.assertEqual(expect, process.returncode, process.stdout + process.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_SPACE", "message": "Native builds require at least 1 GiB free disk reserve", "severity": "error", "line": 0, "column": 0, "module": null, "source": "language/apps/indexer.prm", "span": null}}
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 7.626s
+
+FAILED (failures=2)
+$bin -m unittest language/tests/$t.py -v  4.21s user 1.81s system 77% cpu 7.816 total

@@ -66,9 +66,8 @@ pub fn load(db: &Connection, reference_id: &str) -> NResult<Value> {
             return fail("E_LIMIT", "Source closure exceeds 10,000 artifacts");
         }
         let encoded: Option<String> = db
-            .query_row("SELECT body FROM artifacts WHERE id=?", [&current], |row| {
-                row.get(0)
-            })
+            .prepare_cached("SELECT body FROM artifacts WHERE id=?")?
+            .query_row([&current], |row| row.get(0))
             .optional()?;
         let encoded = encoded.ok_or_else(|| {
             Diagnostic::new(
@@ -112,10 +111,8 @@ pub fn put(db: &Connection, content: &str, sources: &[String]) -> NResult<String
     }
     let body = json!({"text":content,"sources":sources});
     let reference = format!("sha256:{}", digest(&body));
-    db.execute(
-        "INSERT OR IGNORE INTO artifacts VALUES (?,?)",
-        params![reference, canonical(&body)],
-    )?;
+    db.prepare_cached("INSERT OR IGNORE INTO artifacts VALUES (?,?)")?
+        .execute(params![reference, canonical(&body)])?;
     load(db, &reference)?;
     Ok(reference)
 }

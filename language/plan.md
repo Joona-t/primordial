@@ -164,9 +164,10 @@ Next, in order:
       (`reports/integration_round2_2026-10-29.md`).
 - [x] Stray `language/primordial/__main__.py.orig` removed; public-path grep; commit to
       `claude/primordial-language-continue` and push (no `main` merge, no PR).
-- [ ] Revalidate the five round-3 repairs (boundary, compile_hardening, durable_policy,
+- [x] Revalidate the five round-3 repairs (boundary, compile_hardening, durable_policy,
       licensing_closeout, tooling_hardening) when the account limit allows; VAL-F-REPRO's verdict waits on it.
       Any `native_src` edit before then re-stales the published benchmark identities: rerun last.
+      (Done 2026-10-29 round 3: all five PASS on their targets, VAL-F-REPRO PASS; see below.)
 - [ ] Repair round 3 for docs (eight lows in `validation/docs_revalidation_r2`) and simplicity (P1 formatter
       trailing space, P2 `lock.rs` bytes bound), then a fresh-context first-use rerun.
 - [ ] Owner decision inputs the lanes collected: cross-engine envelope differences (`diagnostic.source`,
@@ -178,4 +179,54 @@ Next, in order:
       Lean outside `/private/tmp`.
 - [ ] Quiet-machine benchmark run (every run so far under load 1.5–18); native optimization pointed at by
       the measurements is permitted, no re-scoping.
+- [ ] VAL-E-LIVE and VAL-X-EVAL stay excluded until the owner says otherwise.
+
+### Night session round 3 (Claude, 2026-10-29)
+
+Work and integration 2026-10-29, about 07:00–14:16 (workflow `wf_56175e4b-7be`, 13 agents, all completed). Five
+read-only revalidators judged the round-3 repairs on committed HEAD `510e7db`; those lanes had spent their three
+repair rounds, so the verdicts are final for this branch: 16 MiB boundary PASS; VAL-F-REPRO **PASS** (D11 closed);
+VAL-F-DIAGNOSTICS, VAL-C-IR-VALIDATION (D12 closed), COMPILE-NOTICES-DEFAULT PASS; VAL-F-MIGRATION, VAL-F-LOCK,
+VAL-E-REPLAY PASS; VAL-F-LICENSE PASS; VAL-F-TRACE, VAL-D-CONTRACTS PASS; VAL-C-BENCH **FAIL** honestly at
+13.396x with identities stale a fourth time. Then one implementation lane, `native_perf_r1` iteration 1, profiled
+and optimized the native runtime under `ops/evaluation-protocol.md` revision 1 with mechanism-only changes and
+byte-identical journals, followed by one validator and three repairs each revalidated: compute geomean 13.396x →
+4.047x → 4.121x → 4.149x [4.110, 4.193] (kernel 173.7x → 26.06x, durable 2.93x → 2.287x), identities current
+39/39, VAL-C-PARITY and VAL-F-REPRO PASS on the optimized tree, VAL-C-BENCH still FAIL against the unratified 1.25x
+by owner decision. The loop stopped after iteration 1: N5 (medium, `lock.rs` makes no module-set or module-hash
+statement though the embedded IR carries every module's source) stayed open after the third repair. Interpreters:
+3.11.17 and 3.15.2 (`.venv`, Homebrew python@3.15 upgraded from 3.15.1 since round 2). Full record:
+`language/VALIDATION.md` round-3 section; integration receipt `reports/integration_round3_2026-10-29.md`.
+Uncommitted at the time of writing.
+
+Next, in order:
+- [ ] Fix N5 in `lock.rs` (module-set and per-module `sha256`/`bytes` statements from `ir.modules` with the
+      reference's words; pin phantom, dropped and sha-wrong shapes on both engines) and correct the two design
+      records (`design/lockfile.md:266,282`, `design/native-performance.md:334`) and the repair-3 receipt's limit
+      sentence. Any `native_src` or emitter edit re-stales `benchmarks/report.*`: rerun
+      `benchmarks/run.py --fresh-root-targets --publish benchmarks` last.
+- [ ] The low parity, trace and licensing items from the final revalidations: 309–4300-digit integer and `-0`
+      host-JSON parity (`capabilities.py` / `codec.rs`); durable H1 (hot journal vs lockless resume) and L1
+      (numeric spellings; check whether `host_options.py` already closes it); 129-deep type argument `E_PARSE`
+      vs `E_LIMIT` (`parser.py`); licensing C (extra keys under `ref`); trace B3 (`trace.py:624`), B4
+      (`trace.py:308`), O3 (`passphrase` in `COMPOUND_WORDS`); perf-lane lows (double faults, `E_HOST_IO` text,
+      text-mode format, `bytes = 2^70` message).
+- [ ] Repair round 3 for docs (eight lows in `validation/docs_revalidation_r2`) and simplicity (P1 formatter
+      trailing space, P2 `lock.rs` bytes bound), then a fresh-context first-use rerun. Still pending from round 2.
+- [ ] Owner decision inputs the lanes collected: cross-engine envelope differences (`diagnostic.source`,
+      `E_HOST_IO` OS strings, argparse exit 2 vs `E_ARGUMENT`, run-id/budget order, NaN); partial notice bundle
+      after a refused run; pin `--target <host>` (baseline move) or keep the stated limit; `read_text` 1 MiB;
+      `trace` consulting `store_meta.semantics`; a distinct `E_CONTRACT_SCHEMA` message for wrong `--inputs`
+      keys; re-approval of proof-bearing approvals after the generator change; a durable home for Lean outside
+      `/private/tmp`; **new:** the process-start floor (about 1.1 ms per process from the TLS frameworks linked via
+      reqwest/hyper-tls: a per-program dependency graph or a split runtime crate); durable `committed_output`
+      O(n²) shared with the reference (change both engines together or accept).
+- [ ] Performance iteration 2 candidates by measured size (`reports/native_perf_r1_iter1.md` Left Undone,
+      `design/native-performance.md`): process start (1.1 ms of linked Security/CoreFoundation/SystemConfiguration
+      per run; owner decision above), arena/pool allocation for list vectors (text still about 19x measured
+      kernel), durable `committed_output` on both engines, hardware SHA-256 (a dependency change). Only after N5
+      is closed; the owner's three repair rounds per lane apply again.
+- [ ] The stale-identity guard: a check that fails when any file under `language/primordial/native_src` or
+      `native_backend.py` is newer than `benchmarks/report.json` (five occurrences across rounds 2–3).
+- [ ] Quiet-machine benchmark run (every run so far under load 1.5–18 in round 2, 2.1–7.3 in round 3).
 - [ ] VAL-E-LIVE and VAL-X-EVAL stay excluded until the owner says otherwise.

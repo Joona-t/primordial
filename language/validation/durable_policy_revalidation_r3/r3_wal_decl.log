@@ -1,0 +1,562 @@
+
+##### A. W1: WAL-mode store (switched by hand after migrate), both engines, HEAD 510e7db
+[PASS] A0 native mints r1 (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] A0 migrate --to meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] A0 journal_mode is wal, header bytes 18/19 == 2, no side files after Python closed ('wal', [])
+[NOTE] A0 Apple /usr/bin/sqlite3 -readonly plain open of the WAL store without -shm (library behaviour, not the product) (1, '', 'Parse error in 3rd command line argument: unable to open database file (14)', [])
+[NOTE] A0 Apple sqlite3 -readonly immutable=1 (0, '1', '', [])
+[PASS] A1 ref runtime-inspect on the WAL store: rc 0, no file created, bytes unchanged: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=[] dir_unchanged=True
+[PASS] A1 nat runtime-inspect on the WAL store: rc 0, no file created, bytes unchanged: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=[] dir_unchanged=True
+[PASS] A1 ref 3.15 runtime-inspect on the WAL store: rc 0, no file created, bytes unchanged: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=[] dir_unchanged=True
+[PASS] A2 ref: lockless new identity on the WAL store -> E_LOCK_REQUIRED, no file created: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[] dir_unchanged=True
+[PASS] A2 nat: lockless new identity on the WAL store -> E_LOCK_REQUIRED, no file created: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[] dir_unchanged=True
+[PASS] A3 ref: lockless resume of r1 on the WAL store: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] A3 ref: identical artifact to the minting run None
+[NOTE] A3 ref: side files after the read-write resume (library behaviour: Apple SQLite keeps -wal/-shm, Python removes them) []
+[PASS] A3 nat: lockless resume of r1 on the WAL store: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-wal', '/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-shm']
+[PASS] A3 nat: identical artifact to the minting run None
+[NOTE] A3 nat: side files after the read-write resume (library behaviour: Apple SQLite keeps -wal/-shm, Python removes them) ['w.sqlite-shm', 'w.sqlite-wal']
+[NOTE] cleared side files ['w.sqlite-wal', 'w.sqlite-shm'] after nat read-write resume; documented in design/lockfile.md Repair 3
+[PASS] A3 ref 3.15: lockless resume of r1 on the WAL store: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] A3 ref 3.15: identical artifact to the minting run None
+[NOTE] A3 ref 3.15: side files after the read-write resume (library behaviour: Apple SQLite keeps -wal/-shm, Python removes them) []
+[PASS] A4 ref new id r2 (lock) on the WAL store: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] A4 nat new id r3 (lock) on the WAL store: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-wal', '/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-shm']
+[NOTE] cleared side files ['w.sqlite-wal', 'w.sqlite-shm'] after nat r3
+[PASS] A4 ref resumes native r3 lockless: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] A4 ref/r3 identical 
+[PASS] A4 nat resumes ref r2 lockless: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-wal', '/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-shm']
+[PASS] A4 nat/r2 identical 
+[NOTE] cleared side files ['w.sqlite-wal', 'w.sqlite-shm'] after
+[PASS] A4 g_runs == [r1, r2, r3], journal_mode still wal, integrity ok (['r1', 'r2', 'r3'], 'wal', 'ok')
+[PASS] A5 8 concurrent lockless resumes (4 ref + 4 nat) on the WAL store all complete with the identical artifact 8/8
+[PASS] A5 store intact after the race ('ok', ['r1', 'r2', 'r3'])
+[PASS] A6 empty -shm present (not the immutable path) | ref runtime-inspect: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-wal', '/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-shm']
+[NOTE] A6 ref runtime-inspect: rc/code/status and side files (0, None, None, ['w.sqlite-shm', 'w.sqlite-wal'])
+[PASS] A6 ref runtime-inspect: no traceback or panic 
+[PASS] A6 empty -shm present (not the immutable path) | nat runtime-inspect: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-wal', '/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-shm']
+[NOTE] A6 nat runtime-inspect: rc/code/status and side files (0, None, None, ['w.sqlite-shm', 'w.sqlite-wal'])
+[PASS] A6 nat runtime-inspect: no traceback or panic 
+[PASS] A6 empty -shm present (not the immutable path) | ref lockless resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[NOTE] A6 ref lockless resume: rc/code/status and side files (0, None, 'complete', [])
+[PASS] A6 ref lockless resume: no traceback or panic 
+[PASS] A6 empty -shm present (not the immutable path) | nat lockless resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-wal', '/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-shm']
+[NOTE] A6 nat lockless resume: rc/code/status and side files (0, None, 'complete', ['w.sqlite-shm', 'w.sqlite-wal'])
+[PASS] A6 nat lockless resume: no traceback or panic 
+[NOTE] cleared side files ['w.sqlite-wal', 'w.sqlite-shm'] A6 done
+[NOTE] A7 copy with frames: -wal size and no -shm (0, ['w.sqlite-wal'])
+[PASS] A7 -wal with frames, no -shm | ref runtime-inspect: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal_frames/w.sqlite-wal']
+[NOTE] A7 ref runtime-inspect: rc/code/status/message and side files (0, None, None, '', ['w.sqlite-wal'])
+[PASS] A7 ref runtime-inspect: a decision or success, no traceback/panic 
+[PASS] A7 -wal with frames, no -shm | nat runtime-inspect: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal_frames/w.sqlite-wal']
+[NOTE] A7 nat runtime-inspect: rc/code/status/message and side files (0, None, None, '', ['w.sqlite-wal'])
+[PASS] A7 nat runtime-inspect: a decision or success, no traceback/panic 
+[----] A7 -wal with frames, no -shm | ref lockless resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[NOTE] A7 ref lockless resume: rc/code/status/message and side files (0, None, 'complete', '', [])
+[PASS] A7 ref lockless resume: a decision or success, no traceback/panic 
+[----] A7 -wal with frames, no -shm | nat lockless resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal_frames/w.sqlite-wal', '/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal_frames/w.sqlite-shm']
+[NOTE] A7 nat lockless resume: rc/code/status/message and side files (0, None, 'complete', '', ['w.sqlite-shm', 'w.sqlite-wal'])
+[PASS] A7 nat lockless resume: a decision or success, no traceback/panic 
+[NOTE] A7 removed w.sqlite-shm created by nat lockless resume 
+[PASS] A8 undecodable declaration, WAL store | ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[] dir_unchanged=True
+[PASS] A8 undecodable declaration, WAL store | nat runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[] dir_unchanged=True
+[PASS] A8 undecodable declaration, WAL store | ref lockless resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[NOTE] A8 ref lockless resume side files after the refused read-write open []
+[PASS] A8 undecodable declaration, WAL store | nat lockless resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-wal', '/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-shm']
+[NOTE] A8 nat lockless resume side files after the refused read-write open ['w.sqlite-shm', 'w.sqlite-wal']
+[NOTE] cleared side files ['w.sqlite-wal', 'w.sqlite-shm'] after refused read-write open (documented)
+[PASS] A8 one message on all four surfaces, equal to the validator-computed repr(bytes) text {'ref runtime-inspect': "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed", 'nat runtime-inspect': "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed", 'ref lockless resume': "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed", 'nat lockless resume': "Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed"}
+[PASS] A8 restored: nat lockless resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-wal', '/private/tmp/durable_policy_revalidation_r3/r3_wal_decl/wal/w.sqlite-shm']
+[PASS] A8 restored identical 
+[NOTE] cleared side files ['w.sqlite-wal', 'w.sqlite-shm'] end of A
+
+##### B. M1: valid-text declaration rendering; expected message computed by the validator from the design rule
+[PASS] B0 ref mints r1 (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] B0 migrate: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] B1 [0] newline | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [0] newline | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [0] newline | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [0] newline | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [0] newline | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [0] newline | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [0] newline | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [0] newline | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [0] newline | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [0] newline: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [1] backslash | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [1] backslash | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [1] backslash | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [1] backslash | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [1] backslash | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [1] backslash | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [1] backslash | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [1] backslash | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [1] backslash | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [1] backslash: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [2] DEL | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [2] DEL | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [2] DEL | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [2] DEL | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [2] DEL | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [2] DEL | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [2] DEL | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [2] DEL | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [2] DEL | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [2] DEL: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [3] NUL | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [3] NUL | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [3] NUL | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [3] NUL | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [3] NUL | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [3] NUL | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [3] NUL | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [3] NUL | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [3] NUL | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [3] NUL: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [4] NEL U+0085 | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [4] NEL U+0085 | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [4] NEL U+0085 | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [4] NEL U+0085 | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [4] NEL U+0085 | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [4] NEL U+0085 | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [4] NEL U+0085 | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [4] NEL U+0085 | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [4] NEL U+0085 | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [4] NEL U+0085: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [5] two quotes '' | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [5] two quotes '' | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [5] two quotes '' | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [5] two quotes '' | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [5] two quotes '' | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [5] two quotes '' | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [5] two quotes '' | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [5] two quotes '' | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [5] two quotes '' | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [5] two quotes '': every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [6] right value + NUL | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [6] right value + NUL | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [6] right value + NUL | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [6] right value + NUL | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [6] right value + NUL | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [6] right value + NUL | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [6] right value + NUL | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [6] right value + NUL | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [6] right value + NUL | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [6] right value + NUL: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [7] backslashes and both quotes | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [7] backslashes and both quotes | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [7] backslashes and both quotes | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [7] backslashes and both quotes | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [7] backslashes and both quotes | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [7] backslashes and both quotes | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [7] backslashes and both quotes | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [7] backslashes and both quotes | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [7] backslashes and both quotes | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [7] backslashes and both quotes: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [8] tab CR | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [8] tab CR | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [8] tab CR | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [8] tab CR: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [9] NBSP | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [9] NBSP | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [9] NBSP | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [9] NBSP: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [10] ZWSP U+200B | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [10] ZWSP U+200B | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [10] ZWSP U+200B | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [10] ZWSP U+200B: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [11] LINE SEP U+2028 | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [11] LINE SEP U+2028 | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [11] LINE SEP U+2028 | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [11] LINE SEP U+2028: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [12] U+1FA89 (Unicode 15+) | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [12] U+1FA89 (Unicode 15+) | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [12] U+1FA89 (Unicode 15+) | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [12] U+1FA89 (Unicode 15+): every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [13] emoji | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [13] emoji | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [13] emoji | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [13] emoji: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [14] plain other-engine | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [14] plain other-engine | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [14] plain other-engine | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [14] plain other-engine: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [15] double quote only | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [15] double quote only | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [15] double quote only | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [15] double quote only | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [15] double quote only | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [15] double quote only | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [15] double quote only | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [15] double quote only | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [15] double quote only | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [15] double quote only: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [16] single quote only | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [16] single quote only | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [16] single quote only | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [16] single quote only | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [16] single quote only | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [16] single quote only | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [16] single quote only | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [16] single quote only | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [16] single quote only | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [16] single quote only: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [17] ANSI escape | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [17] ANSI escape | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [17] ANSI escape | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [17] ANSI escape: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [18] all C1 controls | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [18] all C1 controls | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [18] all C1 controls | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [18] all C1 controls | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [18] all C1 controls | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [18] all C1 controls | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [18] all C1 controls | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [18] all C1 controls | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [18] all C1 controls | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [18] all C1 controls: every surface says the validator-computed message (9 surfaces) 
+[PASS] B1 [19] C1/NBSP boundary | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [19] C1/NBSP boundary | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [19] C1/NBSP boundary | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [19] C1/NBSP boundary: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [20] RLO U+202E | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [20] RLO U+202E | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [20] RLO U+202E | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [20] RLO U+202E: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [21] BOM U+FEFF | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [21] BOM U+FEFF | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [21] BOM U+FEFF | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [21] BOM U+FEFF: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [22] U+FFFD | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [22] U+FFFD | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [22] U+FFFD | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [22] U+FFFD: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [23] private use U+E000 | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [23] private use U+E000 | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [23] private use U+E000 | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [23] private use U+E000: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [24] U+10FFFF | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [24] U+10FFFF | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [24] U+10FFFF | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [24] U+10FFFF: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [25] NFD e-acute | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [25] NFD e-acute | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [25] NFD e-acute | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [25] NFD e-acute: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [26] 5000 x + newline | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [26] 5000 x + newline | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [26] 5000 x + newline | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [26] 5000 x + newline: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [27] VT FF | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [27] VT FF | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [27] VT FF | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [27] VT FF: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [28] trailing space | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [28] trailing space | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [28] trailing space | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [28] trailing space: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [29] case variant | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [29] case variant | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [29] case variant | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [29] case variant: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [30] all C0 controls | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [30] all C0 controls | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [30] all C0 controls | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [30] all C0 controls: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [31] sharp s | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [31] sharp s | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [31] sharp s | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [31] sharp s: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [32] empty | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [32] empty | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [32] empty | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [32] empty: every surface says the validator-computed message (3 surfaces) 
+[PASS] B1 [33] mixed everything | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [33] mixed everything | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [33] mixed everything | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [33] mixed everything | ref resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [33] mixed everything | nat resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [33] mixed everything | ref new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [33] mixed everything | nat new id (lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [33] mixed everything | ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [33] mixed everything | nat reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B1 [33] mixed everything: every surface says the validator-computed message (9 surfaces) 
+B1 summary: 34/34 texts with one message equal to the validator oracle on every surface
+[PASS] B2 format cell newline | ref 3.11 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B2 format cell newline | nat inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B2 format cell newline | ref 3.15 inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B2 format cell: one message equal to the oracle (format named first on every engine) {'ref 3.11 inspect': "Store declares format '\\n'; this engine is primordial-general-2. Nothing was changed", 'nat inspect': "Store declares format '\\n'; this engine is primordial-general-2. Nothing was changed", 'ref 3.15 inspect': "Store declares format '\\n'; this engine is primordial-general-2. Nothing was changed"}
+[PASS] B3 restored | ref lockless resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] B3 ref identical 
+[PASS] B3 restored | nat lockless resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] B3 nat identical 
+[NOTE] B4 texts where Python 3.11 repr(str) differs from the documented rule (so repr is not the oracle) ['NBSP', 'ZWSP U+200B', 'LINE SEP U+2028', 'U+1FA89 (Unicode 15+)', 'C1/NBSP boundary', 'RLO U+202E', 'BOM U+FEFF', 'private use U+E000', 'U+10FFFF', 'mixed everything']
+[PASS] B5 migrate the seed copy: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] B5 legacy 3.11 run resume | it's newline: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy 3.11 inspect | it's newline: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy 3.15 run resume | it's newline: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy 3.15 inspect | it's newline: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy engine renders "it's newline" per the rule on 3.11 and 3.15 {'expected': 'Store declares semantics "it\'s\\n"; this engine is 0.1.0. Nothing was changed', 'got': {'3.11 run resume': 'Store declares semantics "it\'s\\n"; this engine is 0.1.0. Nothing was changed', '3.11 inspect': 'Store declares semantics "it\'s\\n"; this engine is 0.1.0. Nothing was changed', '3.15 run resume': 'Store declares semantics "it\'s\\n"; this engine is 0.1.0. Nothing was changed', '3.15 inspect': 'Store declares semantics "it\'s\\n"; this engine is 0.1.0. Nothing was changed'}}
+[PASS] B5 legacy 3.11 run resume | C1 and quote mix: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy 3.11 inspect | C1 and quote mix: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy 3.15 run resume | C1 and quote mix: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy 3.15 inspect | C1 and quote mix: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy engine renders 'C1 and quote mix' per the rule on 3.11 and 3.15 {'expected': 'Store declares semantics \'\\x85\\\'"\\\\\'; this engine is 0.1.0. Nothing was changed', 'got': {'3.11 run resume': 'Store declares semantics \'\\x85\\\'"\\\\\'; this engine is 0.1.0. Nothing was changed', '3.11 inspect': 'Store declares semantics \'\\x85\\\'"\\\\\'; this engine is 0.1.0. Nothing was changed', '3.15 run resume': 'Store declares semantics \'\\x85\\\'"\\\\\'; this engine is 0.1.0. Nothing was changed', '3.15 inspect': 'Store declares semantics \'\\x85\\\'"\\\\\'; this engine is 0.1.0. Nothing was changed'}}
+[PASS] B5 legacy 3.11 run resume | U+1FA89: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy 3.11 inspect | U+1FA89: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy 3.15 run resume | U+1FA89: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy 3.15 inspect | U+1FA89: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] B5 legacy engine renders 'U+1FA89' per the rule on 3.11 and 3.15 {'expected': "Store declares semantics '\U0001fa89'; this engine is 0.1.0. Nothing was changed", 'got': {'3.11 run resume': "Store declares semantics '\U0001fa89'; this engine is 0.1.0. Nothing was changed", '3.11 inspect': "Store declares semantics '\U0001fa89'; this engine is 0.1.0. Nothing was changed", '3.15 run resume': "Store declares semantics '\U0001fa89'; this engine is 0.1.0. Nothing was changed", '3.15 inspect': "Store declares semantics '\U0001fa89'; this engine is 0.1.0. Nothing was changed"}}
+[PASS] B5 restored legacy inspect: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=[]
+
+##### C. --timeout text and numeric option parsing on both engines (fresh path per case, lock and no lock)
+[----] C1 --timeout '0' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-1' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-1' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-1' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-1' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'nan' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'nan' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'nan' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'nan' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'inf' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'inf' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'inf' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'inf' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-inf' | ref lock=True: rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: -capabilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --timeout: expected one argument
+[----] C1 --timeout '-inf' | ref lock=False: rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: -capabilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --timeout: expected one argument
+[----] C1 --timeout '-inf' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-inf' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'abc' | ref lock=True: rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: bilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --timeout: invalid float value: 'abc'
+[----] C1 --timeout 'abc' | ref lock=False: rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: bilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --timeout: invalid float value: 'abc'
+[----] C1 --timeout 'abc' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'abc' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1e400' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1e400' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1e400' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1e400' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-0' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-0' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-0' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '-0' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0.0' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0.0' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0.0' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0.0' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout ' 5' | ref lock=True: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C1 --timeout ' 5' | ref lock=False: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout ' 5' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout ' 5' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '5 ' | ref lock=True: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C1 --timeout '5 ' | ref lock=False: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '5 ' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '5 ' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '5_0' | ref lock=True: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C1 --timeout '5_0' | ref lock=False: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '5_0' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '5_0' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '+5' | ref lock=True: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C1 --timeout '+5' | ref lock=False: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '+5' | nat lock=True: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C1 --timeout '+5' | nat lock=False: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1E1' | ref lock=True: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C1 --timeout '1E1' | ref lock=False: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1E1' | nat lock=True: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C1 --timeout '1E1' | nat lock=False: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'infinity' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'infinity' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'infinity' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'infinity' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'NaN' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'NaN' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'NaN' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout 'NaN' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0x10' | ref lock=True: rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: ilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --timeout: invalid float value: '0x10'
+[----] C1 --timeout '0x10' | ref lock=False: rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: ilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --timeout: invalid float value: '0x10'
+[----] C1 --timeout '0x10' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0x10' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '' | ref lock=True: rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: apabilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --timeout: invalid float value: ''
+[----] C1 --timeout '' | ref lock=False: rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: apabilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --timeout: invalid float value: ''
+[----] C1 --timeout '' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1e-400' | ref lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1e-400' | ref lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1e-400' | nat lock=True: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '1e-400' | nat lock=False: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0.5' | ref lock=True: rc=1 code=E_DEADLINE status=error bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C1 --timeout '0.5' | ref lock=False: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C1 --timeout '0.5' | nat lock=True: rc=1 code=E_DEADLINE status=error bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C1 --timeout '0.5' | nat lock=False: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] C1 --timeout '0': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '0' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[PASS] C1 --timeout '-1': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '-1' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[PASS] C1 --timeout 'nan': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout 'nan' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[PASS] C1 --timeout 'inf': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout 'inf' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[FAIL] C1 --timeout '-inf': both engines agree on acceptance (lock) [accepted on: ref=True nat=False] {'ref/lock': (2, None, None, False, 0), 'ref/nolock': (2, None, None, False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '-inf' table {'ref/lock': (2, None, None, False, 0), 'ref/nolock': (2, None, None, False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[FAIL] C1 --timeout 'abc': both engines agree on acceptance (lock) [accepted on: ref=True nat=False] {'ref/lock': (2, None, None, False, 0), 'ref/nolock': (2, None, None, False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout 'abc' table {'ref/lock': (2, None, None, False, 0), 'ref/nolock': (2, None, None, False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[PASS] C1 --timeout '1e400': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '1e400' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[PASS] C1 --timeout '-0': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '-0' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[PASS] C1 --timeout '0.0': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '0.0' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[FAIL] C1 --timeout ' 5': both engines agree on acceptance (lock) [accepted on: ref=True nat=False] {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout ' 5' table {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[FAIL] C1 --timeout '5 ': both engines agree on acceptance (lock) [accepted on: ref=True nat=False] {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '5 ' table {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[FAIL] C1 --timeout '5_0': both engines agree on acceptance (lock) [accepted on: ref=True nat=False] {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '5_0' table {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[PASS] C1 --timeout '+5': both engines agree on acceptance (lock) [accepted on: ref=True nat=True] {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (0, None, 'complete', True, 1), 'nat/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0)}
+[NOTE] C1 --timeout '+5' table {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (0, None, 'complete', True, 1), 'nat/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0)}
+[PASS] C1 --timeout '1E1': both engines agree on acceptance (lock) [accepted on: ref=True nat=True] {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (0, None, 'complete', True, 1), 'nat/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0)}
+[NOTE] C1 --timeout '1E1' table {'ref/lock': (0, None, 'complete', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (0, None, 'complete', True, 1), 'nat/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0)}
+[PASS] C1 --timeout 'infinity': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout 'infinity' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[PASS] C1 --timeout 'NaN': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout 'NaN' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[FAIL] C1 --timeout '0x10': both engines agree on acceptance (lock) [accepted on: ref=True nat=False] {'ref/lock': (2, None, None, False, 0), 'ref/nolock': (2, None, None, False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '0x10' table {'ref/lock': (2, None, None, False, 0), 'ref/nolock': (2, None, None, False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[FAIL] C1 --timeout '': both engines agree on acceptance (lock) [accepted on: ref=True nat=False] {'ref/lock': (2, None, None, False, 0), 'ref/nolock': (2, None, None, False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '' table {'ref/lock': (2, None, None, False, 0), 'ref/nolock': (2, None, None, False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[PASS] C1 --timeout '1e-400': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[NOTE] C1 --timeout '1e-400' table {'ref/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'ref/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/lock': (1, 'E_BUDGET', 'Positive deadline required', False, 0), 'nat/nolock': (1, 'E_BUDGET', 'Positive deadline required', False, 0)}
+[FAIL] C1 --timeout '0.5': both engines reject with one code and one message (lock) {'ref/lock': (1, 'E_DEADLINE', 'Task deadline exceeded', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (1, 'E_DEADLINE', 'Task deadline exceeded', True, 1), 'nat/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0)}
+[NOTE] C1 --timeout '0.5' table {'ref/lock': (1, 'E_DEADLINE', 'Task deadline exceeded', True, 1), 'ref/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0), 'nat/lock': (1, 'E_DEADLINE', 'Task deadline exceeded', True, 1), 'nat/nolock': (1, 'E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', False, 0)}
+[----] C2 --max-calls '-1' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C2 --max-calls '-1' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] C2 --max-calls '-1': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --max-calls '0' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-calls '0' | nat (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --max-calls '0': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (0, None, 'complete', True)}
+[----] C2 --max-calls '1.5' | ref (lock): rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: bilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --max-calls: invalid int value: '1.5'
+[----] C2 --max-calls '1.5' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --max-calls '1.5': engines agree on acceptance/rejection {'ref': (2, None, None, False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --max-calls '1.5' {'ref': (2, None, None, False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --max-calls 'abc' | ref (lock): rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: bilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --max-calls: invalid int value: 'abc'
+[----] C2 --max-calls 'abc' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --max-calls 'abc': engines agree on acceptance/rejection {'ref': (2, None, None, False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --max-calls 'abc' {'ref': (2, None, None, False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --max-calls ' 5' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-calls ' 5' | nat (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --max-calls ' 5': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (0, None, 'complete', True)}
+[----] C2 --max-calls '+5' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-calls '+5' | nat (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --max-calls '+5': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (0, None, 'complete', True)}
+[----] C2 --max-calls '5_0' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-calls '5_0' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --max-calls '5_0': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --max-calls '5_0' {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --max-calls '٥' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-calls '٥' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --max-calls '٥': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --max-calls '٥' {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --max-calls '18446744073709551616' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-calls '18446744073709551616' | nat (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --max-calls '18446744073709551616': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (0, None, 'complete', True)}
+[----] C2 --max-calls '18446744073709551615' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-calls '18446744073709551615' | nat (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --max-calls '18446744073709551615': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (0, None, 'complete', True)}
+[----] C2 --max-calls '-0' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-calls '-0' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --max-calls '-0': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --max-calls '-0' {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --max-output-bytes '-1' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C2 --max-output-bytes '-1' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] C2 --max-output-bytes '-1': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --max-output-bytes ' 5' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-output-bytes ' 5' | nat (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --max-output-bytes ' 5': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (0, None, 'complete', True)}
+[----] C2 --max-output-bytes '+5' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-output-bytes '+5' | nat (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --max-output-bytes '+5': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (0, None, 'complete', True)}
+[----] C2 --max-output-bytes '5_0' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-output-bytes '5_0' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --max-output-bytes '5_0': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --max-output-bytes '5_0' {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --max-output-bytes '٥' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --max-output-bytes '٥' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --max-output-bytes '٥': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --max-output-bytes '٥' {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --fuel '0' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C2 --fuel '0' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] C2 --fuel '0': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --fuel '-3' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C2 --fuel '-3' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] C2 --fuel '-3': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --fuel 'abc' | ref (lock): rc=2 code=None status=None bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+   stderr: -capabilities CAPABILITIES] |                        [--provider {stub,claude}] [--max-calls MAX_CALLS] |                        [--max-output-bytes MAX_OUTPUT_BYTES] |                        [--timeout TIMEOUT] |                        file | __main__.py run: error: argument --fuel: invalid int value: 'abc'
+[----] C2 --fuel 'abc' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --fuel 'abc': engines agree on acceptance/rejection {'ref': (2, None, None, False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --fuel 'abc' {'ref': (2, None, None, False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --fuel ' 7' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --fuel ' 7' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --fuel ' 7': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', True), 'nat': (1, 'E_BUDGET', 'error', True)}
+[----] C2 --fuel '+7' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --fuel '+7' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --fuel '+7': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', True), 'nat': (1, 'E_BUDGET', 'error', True)}
+[----] C2 --fuel '7_0' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --fuel '7_0' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --fuel '7_0': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --fuel '7_0' {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --fuel '٧' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --fuel '٧' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] C2 --fuel '٧': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --depth-limit '0' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C2 --depth-limit '0' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] C2 --depth-limit '0': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --depth-limit '257' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C2 --depth-limit '257' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] C2 --depth-limit '257': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --depth-limit '-1' | ref (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[----] C2 --depth-limit '-1' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] C2 --depth-limit '-1': engines agree on acceptance/rejection {'ref': (1, 'E_BUDGET', 'error', False), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --depth-limit ' 5' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --depth-limit ' 5' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --depth-limit ' 5': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --depth-limit ' 5' {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[----] C2 --depth-limit '+5' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --depth-limit '+5' | nat (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[PASS] C2 --depth-limit '+5': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (0, None, 'complete', True)}
+[----] C2 --depth-limit '٥' | ref (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[----] C2 --depth-limit '٥' | nat (lock): rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] C2 --depth-limit '٥': engines agree on acceptance/rejection {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+[NOTE] C2 DIVERGENCE --depth-limit '٥' {'ref': (0, None, 'complete', True), 'nat': (1, 'E_BUDGET', 'error', False)}
+
+523 records, 309 PASS, 19 FAIL -> ~/Documents/primordial/language/validation/durable_policy_revalidation_r3/r3_wal_decl_results.json
+  FAIL: C1 --timeout '-inf': both engines agree on acceptance (lock) [accepted on: ref=True nat=False]
+  FAIL: C1 --timeout 'abc': both engines agree on acceptance (lock) [accepted on: ref=True nat=False]
+  FAIL: C1 --timeout ' 5': both engines agree on acceptance (lock) [accepted on: ref=True nat=False]
+  FAIL: C1 --timeout '5 ': both engines agree on acceptance (lock) [accepted on: ref=True nat=False]
+  FAIL: C1 --timeout '5_0': both engines agree on acceptance (lock) [accepted on: ref=True nat=False]
+  FAIL: C1 --timeout '0x10': both engines agree on acceptance (lock) [accepted on: ref=True nat=False]
+  FAIL: C1 --timeout '': both engines agree on acceptance (lock) [accepted on: ref=True nat=False]
+  FAIL: C1 --timeout '0.5': both engines reject with one code and one message (lock)
+  FAIL: C2 --max-calls '1.5': engines agree on acceptance/rejection
+  FAIL: C2 --max-calls 'abc': engines agree on acceptance/rejection
+  FAIL: C2 --max-calls '5_0': engines agree on acceptance/rejection
+  FAIL: C2 --max-calls '٥': engines agree on acceptance/rejection
+  FAIL: C2 --max-calls '-0': engines agree on acceptance/rejection
+  FAIL: C2 --max-output-bytes '5_0': engines agree on acceptance/rejection
+  FAIL: C2 --max-output-bytes '٥': engines agree on acceptance/rejection
+  FAIL: C2 --fuel 'abc': engines agree on acceptance/rejection
+  FAIL: C2 --fuel '7_0': engines agree on acceptance/rejection
+  FAIL: C2 --depth-limit ' 5': engines agree on acceptance/rejection
+  FAIL: C2 --depth-limit '٥': engines agree on acceptance/rejection
