@@ -180,6 +180,18 @@ class FormatterTests(unittest.TestCase):
             with self.assertRaises(Diagnostic):
                 format_source(source)
 
+    def test_comment_after_a_comma_inside_a_bracket_leaves_no_trailing_space(self):
+        """simplicity_revalidation_r2 P1: the `,` branch appends its separating space before the next token is seen, so a
+        comment following the comma inside a list (or call) bracket ended the line with a trailing space, and that text
+        was the fixed point `fmt --check` demanded. `flush` now strips it; the layout is otherwise unchanged."""
+        source = 'module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1], # one\n  [2]];\n  return list_len<List<I64>>(xs) + f(1, # two\n  2);\n}\n\nfn f(a: I64, b: I64) -> I64 {\n  return a + b;\n}\n'
+        formatted = format_source(source)
+        self.assertEqual(formatted.split('\n')[3:6], ['  let xs: List<List<I64>> = [[1],', '  # one', '  [2]];'])
+        self.assertIn('  return list_len<List<I64>>(xs) + f(1,\n  # two\n  2);', formatted)
+        self.assertFalse([line for line in formatted.split('\n') if line != line.rstrip()], 'no line ends with whitespace')
+        self.assertEqual(format_source(formatted), formatted)
+        self.assertNotEqual(format_source(source), source, 'the comment moves to its own line, so the source is not canonical')
+
     def test_cli_write_check_stdout_and_error(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'main.prm'

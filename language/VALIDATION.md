@@ -431,6 +431,8 @@ does not say a scoped `E_PERMISSION` fires after the store and run row exist; ap
 names the Lean archive but gives no install step; README `fmt` sentence vs repository-only
 `proofs/examples/pure_scope.prm`; SPEC-v1 `E_TYPE` row points at the wrong operand for a Text right
 operand; `primordial package` recorded setuptools 79.0.1 while README and pyproject say 80.9+.
+All eight closed 2026-10-29 in repair round 3 (`reports/docs_simplicity_repair_3_2026-10-29.md`; round-3 section
+"Docs and simplicity repair round 3" below); not independently validated.
 
 ### Contradictions between receipts and validator reports
 
@@ -524,7 +526,7 @@ machine was shared by concurrent lanes during every benchmark run (loads 2.1–7
 | VAL-F-TRACE | **PASS** | `validation/tooling_hardening_revalidation_r3/report.md` | the integrator-reconstructed repair-3 receipt matches the committed diff of `trace.py`/`test_trace.py` exactly; B2 closed on the validator's own tampers on 3.11.17 and 3.15.2: 22 legacy step-column values and 13 `effects.state` values are `E_JOURNAL` with the receipt's two messages in all four views; B1/T1 re-confirmed incl. NULL in every NOT NULL text column; 56/57 secret markers hidden by default; `test_trace` 20/20, `test_tooling_hardening` 5/5 on both; the round-3 test fails 10/10 against a mutant with the checks removed. Lows B3, B4 new, O3 carried |
 | VAL-D-CONTRACTS | **PASS** | `validation/tooling_hardening_revalidation_r3/report.md` | `contracts.py` and `test_contracts.py` byte-identical to rounds 1 and 2; new eleven-function program: 10 true obligations (73 cases) prove with Lean 4.35.0 and approve under a host authority outside the root, 16 false obligations refused by `decide` with no output and no approval; wrong implementation, other closure, changed contract, rewritten payload, zeroed signature, cross-authority copy, self-approval, ancestor authority and six bad names refused; `proof_sha256` `98c6c71c…e331` identical on both interpreters and equal to round 2; `E_PROOF_TOOL` for a 4.34.0 impostor; SIGINT during approve 6/6 clean, SIGKILL leaves a temp dir and a running `lean` (O2, info); `test_contracts` 21/21 on both |
 | VAL-C-PARITY | **PASS** (optimized tree) | `validation/bench_scrutiny_r2_iter1_revalidation_r3/report.md` | FAIL at `bench_scrutiny_r2_iter1` (P1 high, introduced by optimization O2; P2 medium), PASS at revalidations 1, 2 and 3. Final: `WHITE_SPACE` equals Rust's `White_Space` set (computed over all code points), 25 whitespace + 8 C0 + 4 non-whitespace spellings, 12/12 budget permutations, every scoped tampered-lock shape one code, message and exit status on both engines; corpus `core_parity` 161/161, sweeps 1188/1188, nesting 72/72, rustvec 34/34, foreign budget 3/3, durable 26/26; tests 70 + 34 OK on 3.11.17, lane list 152 OK on 3.15.2. New N5 (medium) open |
-| VAL-F-DOCS, VAL-X-SIMPLICITY | **PASS** at round-2 revalidation 2, not revisited | `validation/docs_revalidation_r2`, `validation/simplicity_revalidation_r2` | repair round 3 for docs (eight lows) and simplicity (P1, P2) still pending from round 2 |
+| VAL-F-DOCS, VAL-X-SIMPLICITY | **PASS** at round-2 revalidation 2, not revisited | `validation/docs_revalidation_r2`, `validation/simplicity_revalidation_r2` | repair round 3 done 2026-10-29 after the commit (eight docs lows, P1 closed, P2 found already closed; `reports/docs_simplicity_repair_3_2026-10-29.md`, not independently validated; see "Docs and simplicity repair round 3" below) |
 | VAL-E-LIVE, VAL-X-EVAL | **excluded**, open | owner decision | not run |
 
 ### Verdict history per lane
@@ -537,8 +539,8 @@ Round-2 lanes (the round-3 column is their final verdict on this branch):
 | compile_hardening_r1 | REPRO PASS (D7, D8, D9), DIAG PASS, IR PASS | REPRO **FAIL** (D10), DIAG PASS, IR PASS | REPRO **FAIL** (D11), DIAG PASS, IR PASS (D12), NOTICES PASS | REPRO **PASS** (D11 closed), DIAG PASS, IR PASS (D12 closed; D13 new, closed later by `native_perf_r1` repair 1), NOTICES PASS; one new low (129-deep type argument `E_PARSE`) |
 | durable_policy_r1 | MIGRATION **FAIL** (N1), LOCK PASS, REPLAY **FAIL** (O1, N3) | all three PASS (N4, N5) | all three PASS (W1, M1, `--timeout`) | all three **PASS** (W1, M1, `--timeout` closed; lows H1, L1 new) |
 | licensing_closeout_r1 | LICENSE PASS (5 defects) | PASS (A) | PASS (B) | **PASS** (B closed; low C new, 3.15 only) |
-| docs | `docs_r2` **FAIL** | **FAIL** (narrow) | **PASS** (8 lows) | not revisited; repair 3 still pending |
-| simplicity | `simplicity_r1` **FAIL** | PASS (N1–N4) | PASS (P1, P2) | not revisited; repair 3 still pending |
+| docs | `docs_r2` **FAIL** | **FAIL** (narrow) | **PASS** (8 lows) | not revisited; repair 3 done 2026-10-29 (eight lows closed, not independently validated) |
+| simplicity | `simplicity_r1` **FAIL** | PASS (N1–N4) | PASS (P1, P2) | not revisited; repair 3 done 2026-10-29 (P1 closed, P2 already closed by the native lane's `lock.rs`; not independently validated) |
 | tooling_hardening_r1 | CONTRACTS PASS, TRACE PASS (T1, T2, L1) | both PASS (B1) | both PASS (B2) | both **PASS** (B2 closed; lows B3, B4 new; O3 carried) |
 
 Performance lane (`native_perf_r1`, iteration 1; three repair rounds spent):
@@ -622,7 +624,31 @@ file changed, so the published benchmark identities (`8a6d503e…`) are still cu
 | O3 | `passphrase` added to `COMPOUND_WORDS` | `test_trace` (seven split spellings hidden, four non-secrets visible) |
 
 Full suite after these changes: 390 tests on Python 3.11.17 (264 s) and 3.15.2 (277 s), 389 passed, 1 skipped (`test_provider_live`), 0 failures on both; the five new tests are in `test_input_boundary`, `test_compile_hardening`, `test_trace` (3); logs `reports/lows_repair_2026-10-29/suite-py3.11.17.log`, `suite-py3.15.2.log`. Still open: the perf-lane lows (owner decision on argparse surfaces),
-docs and simplicity repair round 3, the owner-decision inputs in `plan.md`.
+docs and simplicity repair round 3 (done below), the owner-decision inputs in `plan.md`.
+
+#### Docs and simplicity repair round 3 (integrator, 2026-10-29)
+
+The third and last repair round these two lanes may have (owner decision: three per lane), done solo after the
+nine lows; receipt `reports/docs_simplicity_repair_3_2026-10-29.md`. **Not independently validated**: no
+fresh-context first-use rerun and no simplicity revalidation followed. No `native_src` or emitter change, so the
+published identities (`8a6d503e…`) are still current. Every sentence written was first re-derived from the
+reference CLI in the session; the new `tests/test_docs.py` (`FirstUseClaims`, 8 tests) pins each behaviour and
+the sentence that states it.
+
+| Low | What changed | Pinned by |
+|---|---|---|
+| Docs 1 "same messages" | README compile section and SPEC-v1 lock paragraph: codes and messages shared except each engine's own OS text after `Lockfile cannot be read: `; the same sentences still claimed the binary "has no module sources", false since N5, and now describe the module and module-set statements; `design/lockfile.md` rule paragraph likewise | `test_docs` (reference prefix and `[Errno 2]`); native half `test_durable_policy:443` |
+| Docs 2 `undetermined` | README trace paragraph names `undetermined` for a finished schema-1 run without `--source`, `paused` stays `paused`, `--source` distinguishes `complete` | `test_docs` (remembrance run to `complete`, both traces) |
+| Docs 3 scoped refusal timing | README grants paragraph: effect names judged before the store opens (creates nothing); resource scope at the first host operation after the store and run row exist; `trace` shows `error` with no calls; the identity resumes later without `--lock` | `test_docs` (README `notes.prm`, both refusals, trace, resume to `complete`) |
+| Docs 4 worker version 2 | apps/README quotes `{"queue":"jobs","expected":2}` and names `E_VERSION_CONFLICT` for the shipped `worker.json` | `test_docs` (enqueue, three worker runs, `version` = 2, both requests) |
+| Docs 5 Lean install | README: download, check SHA-256, extract the `.tar.zst`, pass `<dir>/bin/lean`; pointer to `proofs/README.md` | `test_docs` (text) |
+| Docs 6 `fmt` sentence | "every program in the four shipped locations that checks"; the repository-only `proofs/examples/pure_scope.prm` is named as a fixture kept at its recorded bytes, `E_FORMAT` | `test_docs` (six programs `changed: false`, fixture `E_FORMAT`) |
+| Docs 7 `E_TYPE` row | SPEC-v1 repair guide: at an operator the message names the right operand's type as expected and the left's as received, points at the operator | `test_docs` (`copies - who` 4:17 and the mirror 4:14) |
+| Docs 8 setuptools | README: `pyproject.toml` declares `setuptools>=80.9` (receipts record 84.0.0); only a PEP 517 front end enforces it; the direct call and `package` use the interpreter's setuptools and record it | `test_docs` (pyproject line, README text, `packaging.py` enforces no minimum) |
+| Simplicity P1 | `formatter.py` `flush()` strips the line: a comment after a comma inside a bracket no longer leaves a trailing space; the eight documented sources unchanged | `test_editor.FormatterTests.test_comment_after_a_comma_inside_a_bracket_leaves_no_trailing_space` |
+| Simplicity P2 | Already closed by the native lane's repair 3 and N5: `lock.rs:34,125-127` bound `bytes` to `0..=MAX_SOURCE_BYTES`, `:181-182` compare `bytes`/`sha256` with the embedded source. Recorded in `design/lockfile.md`; nothing edited in `native_src` | `test_native_perf.LockEntryParity.test_module_entry_statements_are_made_by_both_engines` (`bytes` −1 and 1 MiB+1 on both engines), `LockModuleStatements` (3); run this session: 4 OK |
+
+Full suite after these changes: 399 tests on Python 3.11.17 (273 s) and 3.15.2 (278 s), 398 passed, 1 skipped (`test_provider_live`), 0 failures on both; the nine new tests are `test_docs` (8) and `test_editor` (1); logs `reports/docs_simplicity_repair_3_2026-10-29/suite-py3.11.17.log`, `suite-py3.15.2.log`.
 
 ### Contradictions between receipts and validator reports
 

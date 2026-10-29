@@ -35,7 +35,12 @@ No full-language completion, Rust-performance or formal-soundness claim is made.
 ## Install as a package (optional)
 
 The `language/` tree is a self-contained Python project (`pyproject.toml`). Building
-needs setuptools 80.9+ and Python 3.11+; nothing else. The wheel carries the
+needs Python 3.11+ and setuptools; `pyproject.toml` declares `setuptools>=80.9` (the
+shipped build receipts record 84.0.0), and only a PEP 517 front end (`pip wheel`,
+`python -m build`) enforces that line. The direct `build_meta` call below
+and `primordial package` use whatever setuptools the interpreter has (`package` refuses
+only its absence, `E_PACKAGE_TOOLCHAIN`, and records the version in its receipt); a
+build with 79.0.1 has been observed to succeed. The wheel carries the
 reference implementation, the native runtime's Rust sources, the Lean contract
 model and the bundled notice texts as package data. It does not carry the examples,
 applications, specifications or design notes: the first three are in this repository
@@ -113,10 +118,12 @@ executable"). See [design/lockfile.md](design/lockfile.md) (repository only).
 `primordial fmt FILE [--root R] [--check | --write]` prints, checks or rewrites a
 module in the canonical layout described in SPEC-v1 (two-space indentation, multi-line
 blocks, one match arm per line, tight generics). `fmt` formats a program that
-checks, so every shipped program that checks passes `fmt --check`
+checks, and every program in the four shipped locations that checks passes `fmt --check`
 (`examples/general/collections.prm`, `examples/remembrance.prm` and `apps/*.prm` with
 `--root apps`); on the three `examples/rejected/*.prm` it returns their intended
 diagnostics (`E_TYPE`, `E_EFFECT_MISSING`, `E_CONSUMED`) instead of a layout verdict.
+The repository-only `proofs/examples/pure_scope.prm` is a proof-mapping fixture kept at
+its recorded bytes and is not in canonical layout (`fmt --check` reports `E_FORMAT`).
 
 `primordial contract` binds a program to a separately approved specification
 ([design/verification.md](design/verification.md); the fuller walkthrough is
@@ -148,7 +155,11 @@ depends on (`--output` saves the generated Lean source). The package installs no
 official release archive `lean-4.35.0-darwin_aarch64.tar.zst` from
 `https://github.com/leanprover/lean4/releases/download/v4.35.0/`, whose SHA-256 and
 verification are recorded in `ops/lean-toolchain-receipt.json` (repository only, outside
-`language/`). A proof-bearing specification needs `--lean` on `approve` and `check` as
+`language/`). To install it, download that archive, check its SHA-256 against the
+receipt, extract the `.tar.zst` with a zstd-aware `tar` (`bsdtar -xf …` on macOS; GNU tar
+with `--use-compress-program=unzstd`) and pass `<extracted directory>/bin/lean` as `--lean`;
+[proofs/README.md](proofs/README.md) runs the Lean model the same way. A proof-bearing
+specification needs `--lean` on `approve` and `check` as
 well (`E_PROOF_TOOL` "Proof-bearing approval requires explicit pinned Lean path"
 otherwise). The specification schema is `primordial-contract-1`;
 `proofs/examples/inventory-reserve.json` in the repository (not in the wheel or sdist)
@@ -188,8 +199,12 @@ unreceipted intents are redacted (URL queries stripped) unless `--show-receipts`
 `--source FILE [--root R]` the program is loaded (never evaluated) and, when its
 closure hash equals the run identity, each call is mapped to `module:line:column`;
 otherwise the output says `source does not match this run`. Legacy schema-1 stores
-trace by step. The journal records no diagnostic, so an error run's code comes only
-from the CLI that ran it; see [design/trace.md](design/trace.md).
+trace by step; their journals record no run result, so without `--source` a finished
+schema-1 run reports `status: undetermined` (a paused one still reports `paused`), and
+`--source FILE` with the matching v0.1 program distinguishes `complete` ("every
+declared step has a receipt and the last is return") from interrupted. The journal
+records no diagnostic, so an error run's code comes only from the CLI that ran it; see
+[design/trace.md](design/trace.md).
 
 ## Run a general program
 
@@ -281,7 +296,13 @@ other name is `E_GRANT_UNKNOWN`. Each grant lists resource names. For `state.*`,
 `mailbox.*` and `file.read` the resource is the operation's first argument (the state
 key, mailbox name or file resource name); every other effect is admitted on the single
 resource `default`, so `{"store.read": ["other"]}` does not admit `remember`
-(`E_PERMISSION` "Host did not grant store.write on default"). `mailboxes` fixes each
+(`E_PERMISSION` "Host did not grant store.write on default"). The two refusals happen
+at different times: `--allow` and the effect names of a capabilities file are checked
+before the store is opened ("Host has not granted: ..." creates nothing), while a
+resource-scoped refusal is decided at the first host operation that needs the resource,
+after the store and the run row exist; `trace` then shows that run as `status: error`
+with no calls, and a later invocation of the same run ID with sufficient grants resumes
+it (it pauses and completes as a fresh run would). `mailboxes` fixes each
 mailbox's capacity and is required for any `mailbox.*` operation on that name;
 `files` maps file resource names to paths under `root`, which is resolved relative to
 the capabilities file. `--allow` and `--capabilities` together are `E_CONFIG`.
@@ -359,12 +380,16 @@ when the binary was built, and `--stop-after` is a v0.1 option) and missing inpu
 identity needs `--lock` with a lockfile that verifies, `E_LOCK_REQUIRED` otherwise with
 nothing created (`./notes-native --entry persist ... --store out/native.sqlite --run-id
 native-1 --allow ...` is refused; with `--lock primordial.lock` it prints
-`"status":"paused"`), and resuming an existing identity needs no lock. The binary has
-no module sources to hash, so it verifies the lockfile's integrity (the reference's
-`E_LOCK_MISSING`, `E_LOCK_INVALID` and `E_LOCK_SCHEMA` checks, same messages) and
-requires the lock's closure hash to be the closure it embeds (`E_LOCK_MISMATCH`
-"Closure hash differs from lock" otherwise); the module bytes were checked when `lock`
-wrote the file and, with `compile --lock`, when the binary was built. Output is always
+`"status":"paused"`), and resuming an existing identity needs no lock. The binary
+verifies the lockfile's integrity (the reference's `E_LOCK_MISSING`, `E_LOCK_INVALID`
+and `E_LOCK_SCHEMA` checks with the same codes and messages; an unreadable lockfile path
+is `E_LOCK_MISSING` on both engines, but after `Lockfile cannot be read: ` each engine
+prints its own OS error text), compares each locked module's `bytes` and `sha256` with
+the module source text it embeds (`E_LOCK_MISMATCH` "Locked module notes has changed"
+otherwise) and requires the lock's module set and closure hash to be the closure it
+embeds (`E_LOCK_MISMATCH` "Closure hash differs from lock" otherwise); it reads no module
+files, which were checked when `lock` wrote the file and, with `compile --lock`, when the
+binary was built. Output is always
 one JSON line; exit status is 0 for `complete` and `paused` and 1 for `error`. A run
 paused by the binary resumes under the reference CLI and the reverse, and `trace`
 reads either store; both engines refuse an ungranted run with the same

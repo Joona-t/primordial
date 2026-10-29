@@ -74,8 +74,11 @@ def render(stream, hints):
     previous = {'kind': None, 'text': None, 'generic': False, 'unary': False, 'close': None}
 
     def flush():
+        # `rstrip`: the `,` branch appends its separating space before the next token is seen, so a comment
+        # that follows a comma inside a bracket would otherwise end the line with a trailing space (P1 of
+        # `validation/simplicity_revalidation_r2`); no other branch leaves one.
         if state['current']:
-            lines.append('  ' * state['depth'] + state['current'])
+            lines.append('  ' * state['depth'] + state['current'].rstrip())
             state['current'] = ''
 
     def blank_before_top_level():

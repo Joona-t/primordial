@@ -168,8 +168,10 @@ Next, in order:
       licensing_closeout, tooling_hardening) when the account limit allows; VAL-F-REPRO's verdict waits on it.
       Any `native_src` edit before then re-stales the published benchmark identities: rerun last.
       (Done 2026-10-29 round 3: all five PASS on their targets, VAL-F-REPRO PASS; see below.)
-- [ ] Repair round 3 for docs (eight lows in `validation/docs_revalidation_r2`) and simplicity (P1 formatter
-      trailing space, P2 `lock.rs` bytes bound), then a fresh-context first-use rerun.
+- [x] Repair round 3 for docs (eight lows in `validation/docs_revalidation_r2`) and simplicity (P1 formatter
+      trailing space, P2 `lock.rs` bytes bound), then a fresh-context first-use rerun. (Repairs done 2026-10-29
+      after round 3, `reports/docs_simplicity_repair_3_2026-10-29.md`; the rerun did not happen: the lane's
+      three repair rounds are spent, a fourth validation is the owner's call.)
 - [ ] Owner decision inputs the lanes collected: cross-engine envelope differences (`diagnostic.source`,
       `E_HOST_IO` OS strings, `E_LOCK_MISMATCH` vs `E_LOCK_ENTRY`, argparse exit 2 vs `E_ARGUMENT`,
       run-id/budget order, NaN); partial notice bundle after a refused run; pin `--target <host>` (baseline
@@ -216,8 +218,12 @@ Next, in order:
       already closed by `host_options.py` and is now pinned). Not independently validated.
 - [ ] Perf-lane lows (double faults, argparse's own refusals, `E_HOST_IO` text, text-mode format, `bytes = 2^70`
       message): owner decision on the argparse surfaces first.
-- [ ] Repair round 3 for docs (eight lows in `validation/docs_revalidation_r2`) and simplicity (P1 formatter
-      trailing space, P2 `lock.rs` bytes bound), then a fresh-context first-use rerun. Still pending from round 2.
+- [x] Repair round 3 for docs (eight lows in `validation/docs_revalidation_r2`) and simplicity (P1 formatter
+      trailing space, P2 `lock.rs` bytes bound), then a fresh-context first-use rerun. Done 2026-10-29 solo
+      (`reports/docs_simplicity_repair_3_2026-10-29.md`: eight docs lows closed in README, SPEC-v1, apps/README
+      and `design/lockfile.md` and pinned by the new `tests/test_docs.py`; P1 closed in `formatter.py`; P2 was
+      already closed by the native lane's `lock.rs` and is recorded with its evidence; no `native_src` change).
+      Not independently validated; the fresh-context rerun is the owner's call (round budget spent).
 - [ ] Owner decision inputs the lanes collected: cross-engine envelope differences (`diagnostic.source`,
       `E_HOST_IO` OS strings, argparse exit 2 vs `E_ARGUMENT`, run-id/budget order, NaN); partial notice bundle
       after a refused run; pin `--target <host>` (baseline move) or keep the stated limit; `read_text` 1 MiB;

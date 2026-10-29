@@ -241,9 +241,15 @@ was given. The binary's `--lock PATH` runs the integrity checks of `lockfile.rea
 with the same codes and messages (size, JSON, object, schema, semantics, field set,
 `lock_hash` over `codec::canonical`, module entries, entry listed) and then requires the
 lock's `closure_hash` and `entry` to equal the embedded IR's (`E_LOCK_MISMATCH` "Closure
-hash differs from lock"). A binary has no module sources, so the per-module byte hashes
-are not re-read at run time; they were checked when `lock` wrote them and, with `compile
---lock`, at build time. `--lock` on `runtime-inspect`/`reconcile` is `E_ARGUMENT`, as the
+hash differs from lock"). Since N5 (2026-10-29, below) the binary also compares each
+locked module's `bytes` and `sha256` with the source text embedded in its IR (the same
+bytes `lock` hashed) and requires the locked module set to equal the embedded closure;
+it reads no module files, which were checked when `lock` wrote them and, with `compile
+--lock`, at build time. The module-entry `bytes` bound (`0..=1 MiB`, item 2 above) is
+made by both engines since repair 3 of the native lane (`simplicity_revalidation_r2` P2
+recorded it as reference-only on the tree of 2026-10-27; `lock.rs` `MAX_SOURCE_BYTES` and
+`tests/test_native_perf.py` `test_module_entry_statements_are_made_by_both_engines`
+pin it on both). `--lock` on `runtime-inspect`/`reconcile` is `E_ARGUMENT`, as the
 reference parser refuses it there. `tests/test_durable_policy.py` asserts the shared
 behaviour on both engines, including tampered, corrupt, wrong-schema and absent locks.
 

@@ -154,8 +154,11 @@ First: consume and checkpoint. Second: calculate 9, publish `sum-1:9` into the l
 outbox and checkpoint. Third: return WorkReceipt with job/status/source/output/local
 publication handles. Later identical runs replay one receipt and one publication.
 Mailbox version is 2 after consumption. The `version` entry accepts `{"queue":"jobs"}`
-for a separately journaled observation; a new worker request at version 2 receives
-Outcome Err E_MAILBOX_EMPTY until another job is sent.
+for a separately journaled observation; a new worker request at version 2 under a new
+run ID, with `expected` set to the observed version (`{"queue":"jobs","expected":2}`),
+receives Outcome Err E_MAILBOX_EMPTY until another job is sent. Reusing the shipped
+`worker.json` (`expected: 1`) for that request is the runtime diagnostic
+E_VERSION_CONFLICT "Mailbox version differs from expected version", not an Outcome.
 
 The enqueue entry accepts queue/id/operation/payload/expected. Jobs support `sum`
 (comma-separated signed decimal I64, checked left-to-right sum; empty payload=0)

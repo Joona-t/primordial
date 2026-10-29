@@ -152,8 +152,8 @@ evidence (`language/reports/tooling_hardening_r1_repair_3.md`).
 | VAL-F-LOCK (owner `--lock` decision) | PASS, both engines | — |
 | VAL-E-REPLAY | PASS, 108/108 rejections leave no file | `--timeout` text; unvalidated |
 | VAL-F-LICENSE (owner items 1–3) | PASS (`licensing_closeout_revalidation_r2`); partial bundle dir open by owner policy | defect B claimed closed; unvalidated |
-| VAL-F-DOCS | PASS at revalidation 2 after FAIL at `docs_r2` and revalidation 1; eight lows open | never ran |
-| VAL-X-SIMPLICITY | PASS at revalidations 1 and 2 after FAIL at `simplicity_r1`; P1, P2 open | never ran |
+| VAL-F-DOCS | PASS at revalidation 2 after FAIL at `docs_r2` and revalidation 1; eight lows open | never ran in the round; done 2026-10-29 after round 3 (see below) |
+| VAL-X-SIMPLICITY | PASS at revalidations 1 and 2 after FAIL at `simplicity_r1`; P1, P2 open | never ran in the round; done 2026-10-29 after round 3 (see below) |
 | VAL-D-CONTRACTS | PASS, D3 closed (`tooling_hardening_revalidation_r2`) | — |
 | VAL-F-TRACE | PASS, B1 closed; B2 low | B2 per evidence; receipt by integrator; unvalidated |
 | VAL-C-PARITY | round-1 record stands (`native_revalidation_r1`); no round-2 claim | — |
@@ -206,12 +206,13 @@ after the third repair. Interpreters: Python 3.11.17 and Python 3.15.2 (`.venv`,
 | VAL-F-TRACE | PASS, final: B2 closed, integrator-reconstructed receipt equals the committed diff (`tooling_hardening_revalidation_r3`); lows B3, B4, O3 |
 | VAL-D-CONTRACTS | PASS, final |
 | VAL-C-PARITY | **PASS** on the optimized tree (`bench_scrutiny_r2_iter1_revalidation_r3`) after FAIL at `bench_scrutiny_r2_iter1` (P1, P2, closed by repair 1); N5 (medium) found and **closed the same day** after the round's commit: `lock.rs` now makes the module-hash and module-set statements from the embedded sources; the records' "binary carries no module sources" limit was false and is corrected; republished last (compute geomean **4.197x [4.144, 4.246]** (repair 3: 4.149x [4.110, 4.193]; the intervals overlap and the only runtime change is one sha256 of each module's embedded source per `--lock` process start), kernel 26.12x [25.69, 26.54], durable 2.258x [2.223, 2.288]; 30/30 valid, 0 failed, 818 samples; identity agrees across the checkout and two fresh roots with fresh targets, runtime sources `8a6d503e…`; 17:04–17:12 local on 2026-10-29, load 2.95 → 3.13; `benchmarks/report.*` byte-identical to `reports/n5_lock_repair_2026-10-29/protocol-run/`; no `native_src`, backend, grammar or harness file newer than the publish), not independently validated |
-| VAL-F-DOCS, VAL-X-SIMPLICITY | PASS at round-2 revalidation 2; repair round 3 still pending |
+| VAL-F-DOCS, VAL-X-SIMPLICITY | PASS at round-2 revalidation 2; repair round 3 done 2026-10-29 after the round-3 commit (eight docs lows closed and pinned by the new `tests/test_docs.py`; P1 closed in `formatter.py`; P2 found already closed by the native lane's `lock.rs`, recorded with evidence; `language/reports/docs_simplicity_repair_3_2026-10-29.md`), not independently validated; the lanes' three repair rounds are spent, a fresh-context rerun is the owner's call |
 | VAL-E-LIVE, VAL-X-EVAL | excluded, "Not tonight" |
 
 Open product defects after round 3: no medium (N5 in `native_src/src/lock.rs` closed 2026-10-29 after the commit) and no itemised lows (the nine — boundary 2,
 durable 2, compile 1, licensing 1, tooling 3 — closed 2026-10-29 the same evening, `VALIDATION.md` "The nine lows closed after the
-round", not independently validated); still open: the perf lane's lows left undone by repair 3 (double faults,
+round", not independently validated; the docs lane's eight lows and the simplicity lane's P1/P2 closed the same evening in repair
+round 3, `VALIDATION.md` "Docs and simplicity repair round 3", not independently validated); still open: the perf lane's lows left undone by repair 3 (double faults,
 argparse's own refusals, `E_HOST_IO` OS text, text-mode format, `bytes = 2^70` message) and the carried
 owner-decision items (`diagnostic.source`, `E_HOST_IO` OS strings, partial notice bundle, process-start
 floor of about 1.1 ms from linked TLS frameworks, durable `committed_output` O(n²) shared with the reference).

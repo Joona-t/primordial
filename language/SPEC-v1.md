@@ -100,11 +100,15 @@ store and nothing was created"), judged after grants and inputs and before the s
 opened or created. Resuming or replaying an existing R, `check`, `run` without a store
 and `compile` keep the lock optional. v0.1 workflows take no lock (`--lock` is
 E_ARGUMENT). A compiled native binary applies the same rule with the same codes and
-messages: its `--lock PATH` verifies the lockfile's integrity (E_LOCK_MISSING,
-E_LOCK_INVALID, E_LOCK_SCHEMA as above) and requires the lock's `closure_hash` and entry
-to be the closure the binary embeds (E_LOCK_MISMATCH "Closure hash differs from lock"
-otherwise); it carries no module sources, so the per-module bytes are those `lock`
-hashed when it wrote the file and, with `compile --lock`, those verified at build time.
+messages (one exception: an unreadable lockfile path is E_LOCK_MISSING on both engines,
+but after "Lockfile cannot be read: " each engine prints its own OS error text): its
+`--lock PATH` verifies the lockfile's integrity (E_LOCK_MISSING, E_LOCK_INVALID,
+E_LOCK_SCHEMA as above), compares each locked module's `bytes` and `sha256` with the
+module source text embedded in the binary (E_LOCK_MISMATCH "Locked module X has
+changed" otherwise), and requires the locked module set, `closure_hash` and entry to be
+the closure the binary embeds (E_LOCK_MISMATCH "Closure hash differs from lock"
+otherwise). The binary reads no module files: the files on disk were checked when `lock`
+wrote the file and, with `compile --lock`, when the binary was built.
 The lock holds no absolute paths, so two copies of a package produce identical locks.
 
 Durable stores carry SQLite `user_version` 1 (v0.1 workflows) or 2 (general programs);
@@ -340,7 +344,7 @@ inventory, not a measured claim of equality with Go.
 
 | Failure | Repair |
 |---|---|
-| E_TYPE expected I64, received Text | Supply an integer or explicitly parse text and match its Outcome |
+| E_TYPE expected I64, received Text | Supply an integer or explicitly parse text and match its Outcome. At a binary operator the message names the right operand's type as expected and the left operand's as received, and points at the operator: `copies - who` with `copies: I64` and `who: Text` is "Expected Text, received I64" at the `-`, which reads as blaming `copies` although `who` is the odd operand; check both operands |
 | E_PARSE "Expected 'return', found 'if'" | `if` is an expression: write `return if c { return a; } else { return b; };` (or bind it with `let`); a block holds only `let` lines and one final `return` |
 | E_ARITY "Pattern payload arity mismatch" | Bind one name per declared constructor field (`Product(name, price)` for `Product(Text, I64)`) |
 | E_EXHAUSTIVE missing Err | Add an Err arm and choose explicit failure behavior |

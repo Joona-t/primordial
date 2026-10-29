@@ -823,3 +823,31 @@ the round".
 - **Trace O3**: `passphrase` added to `COMPOUND_WORDS`; the five split spellings are hidden by default.
 
 Full suite: 390 tests on Python 3.11.17 (264 s) and 3.15.2 (277 s), 389 passed, 1 skipped (`test_provider_live`), 0 failures on both; the five new tests are in `test_input_boundary`, `test_compile_hardening`, `test_trace` (3); logs `reports/lows_repair_2026-10-29/suite-py3.11.17.log`, `suite-py3.15.2.log`. Ledger: Mac mini unreachable, rows queued in `~/.claude/data/ledger-pending.jsonl`.
+
+## 2026-10-29: FIX — Docs and simplicity repair round 3 (Claude)
+
+The last repair round for VAL-F-DOCS and VAL-X-SIMPLICITY (three per lane, owner decision), done solo after the
+nine lows; receipt `language/reports/docs_simplicity_repair_3_2026-10-29.md`; not independently validated; no
+`native_src` change, so the published benchmark identities stay current. Detail per item in `language/VALIDATION.md`
+"Docs and simplicity repair round 3".
+
+- **Docs, eight lows of `docs_revalidation_r2`**: all documentation, each re-derived from the reference CLI before it
+  was written and pinned with its sentence in the new `tests/test_docs.py` (8 tests). README: the binary's lock
+  checks share codes and messages except the OS text after `Lockfile cannot be read: ` (and the same sentence's
+  "no module sources to hash", false since N5, replaced by the module statements; SPEC-v1 and `design/lockfile.md`
+  likewise); `trace` of a finished schema-1 store without `--source` is `undetermined`; a resource-scoped
+  `E_PERMISSION` fires after the store and run row exist, an effect-name refusal before the store opens; the Lean
+  archive's install step; the `fmt` sentence scoped to the four shipped locations with `proofs/examples/pure_scope.prm`
+  named as a non-canonical fixture; the setuptools minimum stated as declared (pyproject) and not enforced by the
+  direct build or `package`. apps/README: the worker request at version 2 needs `expected: 2`; the shipped
+  `worker.json` gives `E_VERSION_CONFLICT`. SPEC-v1: the `E_TYPE` row says the operator message names the right
+  operand's type as expected.
+- **Simplicity P1** (`formatter.py`): `flush()` emitted the line with the separating space the `,` branch had
+  already appended, so a comment after a comma inside a bracket left a trailing space in the canonical rendering.
+  Root cause: the space is appended before the next token is known. Fix: `rstrip()` in `flush()`; documented
+  sources unchanged; pinned in `test_editor`.
+- **Simplicity P2** (`lock.rs` `bytes` bound): found already closed by the native lane's repair 3 and N5
+  (`lock.rs:34,125-127,181-182`; `test_native_perf` parity tests, 4 OK this session); recorded in
+  `design/lockfile.md`, nothing in `native_src` edited.
+
+Full suite after these changes: 399 tests on Python 3.11.17 (273 s) and 3.15.2 (278 s), 398 passed, 1 skipped (`test_provider_live`), 0 failures on both; the nine new tests are `test_docs` (8) and `test_editor` (1); logs `reports/docs_simplicity_repair_3_2026-10-29/suite-py3.11.17.log`, `suite-py3.15.2.log`.
