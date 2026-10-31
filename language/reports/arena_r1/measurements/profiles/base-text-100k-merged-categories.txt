@@ -1,0 +1,17 @@
+### merged 3 files: 2267 samples total, 916 on the execution thread outside process start/attach
+  malloc/free/realloc (xzone)                             246   26.9%
+  Value drop_glue / Arc drop_slow                         141   15.4%
+  Value::clone (Arc increments)                            36    3.9%
+  list copy (Vec::extend / Cloned slice iter / fold)       13    1.4%
+  memmove/memcpy/memcmp                                    60    6.6%
+  split search / UTF-8 (StrSearcher, from_utf8, chars)     72    7.9%
+  execution::binary/unary/index                            83    9.1%
+  Context::intrinsic (dispatch body)                       54    5.9%
+  value::validate / scalar_list_valid                      24    2.6%
+  Context::spend/enter                                      0    0.0%
+  generated f_N bodies                                    119   13.0%
+  codec parse/encode (inputs, output)                       5    0.5%
+  mach_absolute_time                                       36    3.9%
+  other (unmatched, below the 5-sample collapse)           27    2.9%
+--- unmatched symbols with >= 5 samples:
+     27 <deduplicated_symbol>

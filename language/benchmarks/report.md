@@ -1,6 +1,6 @@
 # VAL-C-BENCH report: Primordial native vs equivalent-work Rust
 
-Generated 2026-10-29T15:12:10+00:00 under `ops/evaluation-protocol.md` revision 1 (frozen). Mode `protocol`, seed 26026, 20 measured pairs after 3 warm-up pairs per case, 60 s timeout per run.
+Generated 2026-10-31T06:30:19+00:00 under `ops/evaluation-protocol.md` revision 1 (frozen). Mode `protocol`, seed 26026, 20 measured pairs after 3 warm-up pairs per case, 60 s timeout per run.
 
 **No parity claim is made.** Ratios below are candidate/baseline CPU seconds with 95% paired bootstrap intervals (1000 resamples, seed 26026). The roadmap figure of a geometric-mean CPU ratio at most 1.25x and no unexplained per-case ratio above 2x is **provisional and unratified**; this report neither ratifies it nor tests acceptance against it. Every case is listed, including failed ones; failed cases are never aggregated.
 
@@ -24,15 +24,15 @@ Generated 2026-10-29T15:12:10+00:00 under `ops/evaluation-protocol.md` revision 
 ### Primordial native (`primordial compile`, backend `rust-aot-erased-1`)
 
 - toolchain: `rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)`; flags at run time: `--json --input-file <file> --fuel 1000000000000 --lock locks/<family>.lock --timing`
-- runtime sources SHA-256: `8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135`; path remap: `{"/private/tmp/n5_lock_repair/protocol-scratch/root-targets/root-a/program-build": "/primordial-build/program", "/private/tmp/n5_lock_repair/protocol-scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src", "~/.cargo/registry/src": "/primordial-build/registry"}`
+- runtime sources SHA-256: `5f69e2e484406403f31a09b01c412e7d9c92d7ff726e730f3f9da1fd8e325159`; path remap: `{"/private/tmp/arena_r1/protocol-scratch/root-targets/root-a/program-build": "/primordial-build/program", "/private/tmp/arena_r1/protocol-scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src", "~/.cargo/registry/src": "/primordial-build/registry"}`
 - two-root identity check: **agree** (binary SHA-256 compared across checkout, root-a, root-b (fresh Cargo target per clean root); timed binaries from root-a)
 
 | workload | closure hash | binary SHA-256 (timed root) | roots agreeing |
 |---|---|---|---|
-| durable | `23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e` | `b7fbf1d381fd810ef41541492ad335b109f8f962de0980647afe02a368b366d1` | 3/3 |
-| ints | `9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59` | `37e29ac6b953ed2c69c3a49d7012f61263d3df547f54ea8693b12dd0cf4fbc28` | 3/3 |
-| lists | `fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5` | `314d7f311bb01c80aef58ded29efd122cfcf798a89e0c166b0bc3223fba575a7` | 3/3 |
-| text | `2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25` | `a9db1d355f48fe5e952be7fc7c7a829acb5984b23085d4b34cac353f98c3766c` | 3/3 |
+| durable | `23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e` | `e221e483bdab75f08ac5b27434fcc5093b1bb89e5dda890f934229af1a9796d4` | 3/3 |
+| ints | `9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59` | `15c7c8ddabdd10e87bdfff34fd889f1bdb01a77b49e981a9917ee4f9cea66d0c` | 3/3 |
+| lists | `fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5` | `9a9fd2e389d865d4387196f885ae72cbee1b8449d18ac65b806ee682c26f6b02` | 3/3 |
+| text | `2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25` | `be37006d94d4b956ee68cbd2b8f876879db65858aa4a22c60f5ca2e5ac1203f1` | 3/3 |
 
 ### Rust baselines (`cargo build --release --offline --locked`)
 
@@ -42,10 +42,10 @@ Generated 2026-10-29T15:12:10+00:00 under `ops/evaluation-protocol.md` revision 
 
 | binary | SHA-256 | rustc flags (from `cargo build -v`) |
 |---|---|---|
-| bench-durable | `31653022aae156b819c631aca34aa41475ef494edbce59c2a9e89a3ac6078bed` | `rustc --crate-name bench_durable --edition=2021 src/bin/durable.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=c9990c21f79d69e8 -C extra-filename=-a985f19671013340 --out-dir /private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps --extern libc=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib` |
-| bench-ints | `62b804cf4f79cfe3452ae26452b4e0e1f1de24a91ca45ff01cd307d8ced566e5` | `rustc --crate-name bench_ints --edition=2021 src/bin/ints.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=87bed1da77ba6fd5 -C extra-filename=-8dac4ea10e3be917 --out-dir /private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps --extern libc=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib` |
-| bench-lists | `e4f7a78892fd4bcbab7495e0522e2cc2e135470b3b9be4ff90853f77e37c6619` | `rustc --crate-name bench_lists --edition=2021 src/bin/lists.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=ca26bc7daeb95109 -C extra-filename=-194a1612c9fd367c --out-dir /private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps --extern libc=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib` |
-| bench-text | `c9794a406e928b93ce13ffad0ba5289df5b13a8350c95f908d1bdf19bd095915` | `rustc --crate-name bench_text --edition=2021 src/bin/text.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=b9463d1198f5b9d7 -C extra-filename=-828685d41efc5b51 --out-dir /private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps --extern libc=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/n5_lock_repair/protocol-scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib` |
+| bench-durable | `31653022aae156b819c631aca34aa41475ef494edbce59c2a9e89a3ac6078bed` | `rustc --crate-name bench_durable --edition=2021 src/bin/durable.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=c9990c21f79d69e8 -C extra-filename=-a985f19671013340 --out-dir /private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps --extern libc=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib` |
+| bench-ints | `62b804cf4f79cfe3452ae26452b4e0e1f1de24a91ca45ff01cd307d8ced566e5` | `rustc --crate-name bench_ints --edition=2021 src/bin/ints.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=87bed1da77ba6fd5 -C extra-filename=-8dac4ea10e3be917 --out-dir /private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps --extern libc=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib` |
+| bench-lists | `e4f7a78892fd4bcbab7495e0522e2cc2e135470b3b9be4ff90853f77e37c6619` | `rustc --crate-name bench_lists --edition=2021 src/bin/lists.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=ca26bc7daeb95109 -C extra-filename=-194a1612c9fd367c --out-dir /private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps --extern libc=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib` |
+| bench-text | `c9794a406e928b93ce13ffad0ba5289df5b13a8350c95f908d1bdf19bd095915` | `rustc --crate-name bench_text --edition=2021 src/bin/text.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=b9463d1198f5b9d7 -C extra-filename=-828685d41efc5b51 --out-dir /private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps --extern libc=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/arena_r1/protocol-scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib` |
 
 ## Correctness (before timing)
 
@@ -92,14 +92,14 @@ Goldens were computed independently in `goldens.py` from the generated inputs be
 
 | case | candidate | n | CPU p50 s | CPU p95 s | wall p50 s | peak RSS p50 MiB |
 |---|---|---|---|---|---|---|
-| ints-startup | primordial | 20 | 0.0032 | 0.0033 | 0.0042 | 7.0 |
-| ints-startup | rust | 20 | 0.0016 | 0.0017 | 0.0026 | 1.8 |
-| lists-startup | primordial | 20 | 0.0034 | 0.0036 | 0.0046 | 7.3 |
-| lists-startup | rust | 20 | 0.0015 | 0.0018 | 0.0026 | 1.9 |
-| text-startup | primordial | 20 | 0.0037 | 0.0039 | 0.0048 | 8.1 |
-| text-startup | rust | 20 | 0.0016 | 0.0017 | 0.0027 | 1.9 |
-| durable-startup | primordial | 20 | 0.0048 | 0.0051 | 0.0069 | 8.6 |
-| durable-startup | rust | 20 | 0.0035 | 0.0040 | 0.0056 | 2.7 |
+| ints-startup | primordial | 20 | 0.0030 | 0.0031 | 0.0042 | 7.0 |
+| ints-startup | rust | 20 | 0.0015 | 0.0016 | 0.0026 | 1.8 |
+| lists-startup | primordial | 20 | 0.0031 | 0.0033 | 0.0043 | 7.2 |
+| lists-startup | rust | 20 | 0.0014 | 0.0015 | 0.0026 | 1.9 |
+| text-startup | primordial | 20 | 0.0036 | 0.0038 | 0.0049 | 8.1 |
+| text-startup | rust | 20 | 0.0015 | 0.0017 | 0.0027 | 1.9 |
+| durable-startup | primordial | 20 | 0.0045 | 0.0046 | 0.0066 | 8.5 |
+| durable-startup | rust | 20 | 0.0032 | 0.0035 | 0.0057 | 2.7 |
 
 ## Timed cases
 
@@ -107,64 +107,64 @@ Full-process CPU is user+system seconds of the child process (`wait4`); wall is 
 
 | case | candidate | n | CPU mean s | CPU var | CPU p50 | CPU p95 | k | kernel CPU p50 (measured) | kernel CPU p95 | kernel wall p50 (measured) | derived kernel CPU p50 | wall p50 | wall p95 | RSS p50 MiB | RSS max MiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ints-n1000 | primordial | 20 | 0.0032 | 0.0000000 | 0.0032 | 0.0035 | 20 | 0.0001 | 0.0001 | 0.0001 | 0.0000 | 0.0043 | 0.0047 | 7.1 | 7.2 |
-| ints-n1000 | rust | 20 | 0.0015 | 0.0000000 | 0.0016 | 0.0018 | 20 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0025 | 0.0030 | 2.0 | 2.0 |
-| ints-n10000 | primordial | 20 | 0.0043 | 0.0000000 | 0.0043 | 0.0045 | 20 | 0.0008 | 0.0009 | 0.0008 | 0.0011 | 0.0054 | 0.0056 | 7.9 | 8.0 |
-| ints-n10000 | rust | 20 | 0.0018 | 0.0000000 | 0.0017 | 0.0021 | 20 | 0.0000 | 0.0000 | 0.0000 | 0.0002 | 0.0027 | 0.0033 | 2.4 | 2.4 |
-| ints-n100000 | primordial | 20 | 0.0145 | 0.0000000 | 0.0145 | 0.0148 | 20 | 0.0080 | 0.0082 | 0.0081 | 0.0114 | 0.0159 | 0.0164 | 16.6 | 16.6 |
-| ints-n100000 | rust | 20 | 0.0039 | 0.0000000 | 0.0039 | 0.0042 | 20 | 0.0003 | 0.0003 | 0.0003 | 0.0023 | 0.0051 | 0.0054 | 8.3 | 8.3 |
-| lists-n1000 | primordial | 20 | 0.0036 | 0.0000000 | 0.0037 | 0.0039 | 20 | 0.0003 | 0.0003 | 0.0003 | 0.0003 | 0.0047 | 0.0051 | 7.7 | 7.8 |
-| lists-n1000 | rust | 20 | 0.0016 | 0.0000000 | 0.0016 | 0.0019 | 20 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0026 | 0.0029 | 2.0 | 2.0 |
-| lists-n10000 | primordial | 20 | 0.0062 | 0.0000000 | 0.0062 | 0.0064 | 20 | 0.0025 | 0.0026 | 0.0025 | 0.0027 | 0.0074 | 0.0077 | 9.2 | 9.2 |
-| lists-n10000 | rust | 20 | 0.0018 | 0.0000000 | 0.0018 | 0.0020 | 20 | 0.0001 | 0.0001 | 0.0001 | 0.0003 | 0.0029 | 0.0032 | 2.5 | 2.5 |
-| lists-n100000 | primordial | 20 | 0.0319 | 0.0000001 | 0.0318 | 0.0323 | 20 | 0.0252 | 0.0254 | 0.0253 | 0.0284 | 0.0333 | 0.0340 | 21.5 | 21.6 |
-| lists-n100000 | rust | 20 | 0.0042 | 0.0000000 | 0.0042 | 0.0043 | 20 | 0.0005 | 0.0006 | 0.0005 | 0.0026 | 0.0054 | 0.0057 | 8.4 | 8.9 |
-| text-n1000 | primordial | 20 | 0.0086 | 0.0000001 | 0.0086 | 0.0091 | 20 | 0.0044 | 0.0045 | 0.0044 | 0.0049 | 0.0099 | 0.0104 | 8.9 | 9.0 |
-| text-n1000 | rust | 20 | 0.0021 | 0.0000000 | 0.0021 | 0.0023 | 20 | 0.0002 | 0.0003 | 0.0002 | 0.0005 | 0.0033 | 0.0036 | 2.4 | 2.4 |
-| text-n10000 | primordial | 20 | 0.0513 | 0.0000001 | 0.0513 | 0.0517 | 20 | 0.0434 | 0.0438 | 0.0436 | 0.0476 | 0.0530 | 0.0534 | 12.3 | 12.5 |
-| text-n10000 | rust | 20 | 0.0061 | 0.0000000 | 0.0060 | 0.0064 | 20 | 0.0022 | 0.0023 | 0.0022 | 0.0045 | 0.0072 | 0.0075 | 5.0 | 5.0 |
-| text-n100000 | primordial | 20 | 0.4715 | 0.0000112 | 0.4714 | 0.4751 | 20 | 0.4287 | 0.4323 | 0.4305 | 0.4677 | 0.4748 | 0.4782 | 47.0 | 47.1 |
-| text-n100000 | rust | 20 | 0.0443 | 0.0000002 | 0.0443 | 0.0451 | 20 | 0.0210 | 0.0213 | 0.0211 | 0.0427 | 0.0459 | 0.0467 | 36.0 | 36.0 |
-| durable-n10 | primordial | 20 | 0.0186 | 0.0000013 | 0.0182 | 0.0199 | 20 | 0.0128 | 0.0144 | 0.0153 | 0.0134 | 0.0231 | 0.0248 | 9.2 | 9.4 |
-| durable-n10 | rust | 20 | 0.0171 | 0.0000023 | 0.0166 | 0.0191 | 20 | 0.0128 | 0.0144 | 0.0148 | 0.0131 | 0.0209 | 0.0234 | 3.4 | 3.4 |
-| durable-n100 | primordial | 20 | 0.2151 | 0.0000262 | 0.2137 | 0.2238 | 20 | 0.2068 | 0.2170 | 0.2431 | 0.2088 | 0.2523 | 0.2641 | 15.7 | 15.8 |
-| durable-n100 | rust | 20 | 0.1417 | 0.0000398 | 0.1397 | 0.1563 | 20 | 0.1352 | 0.1516 | 0.1632 | 0.1362 | 0.1700 | 0.1853 | 4.3 | 4.4 |
-| durable-n1000 | primordial | 20 | 10.2221 | 0.0078032 | 10.2185 | 10.3594 | 20 | 10.1970 | 10.3380 | 13.6023 | 10.2137 | 13.6257 | 14.9285 | 24.4 | 25.8 |
-| durable-n1000 | rust | 20 | 1.4681 | 0.0008982 | 1.4570 | 1.5181 | 20 | 1.4478 | 1.5082 | 2.5790 | 1.4535 | 2.5897 | 4.0550 | 9.2 | 9.3 |
+| ints-n1000 | primordial | 20 | 0.0032 | 0.0000000 | 0.0032 | 0.0034 | 20 | 0.0001 | 0.0001 | 0.0001 | 0.0002 | 0.0044 | 0.0046 | 7.1 | 7.1 |
+| ints-n1000 | rust | 20 | 0.0015 | 0.0000000 | 0.0015 | 0.0016 | 20 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0026 | 0.0028 | 2.0 | 2.0 |
+| ints-n10000 | primordial | 20 | 0.0041 | 0.0000000 | 0.0041 | 0.0042 | 20 | 0.0008 | 0.0008 | 0.0008 | 0.0011 | 0.0054 | 0.0056 | 7.8 | 7.9 |
+| ints-n10000 | rust | 20 | 0.0017 | 0.0000000 | 0.0017 | 0.0018 | 20 | 0.0000 | 0.0000 | 0.0000 | 0.0002 | 0.0029 | 0.0031 | 2.4 | 2.4 |
+| ints-n100000 | primordial | 20 | 0.0144 | 0.0000000 | 0.0144 | 0.0147 | 20 | 0.0081 | 0.0084 | 0.0081 | 0.0114 | 0.0159 | 0.0163 | 16.5 | 16.6 |
+| ints-n100000 | rust | 20 | 0.0038 | 0.0000000 | 0.0038 | 0.0039 | 20 | 0.0003 | 0.0003 | 0.0003 | 0.0023 | 0.0051 | 0.0054 | 8.3 | 8.3 |
+| lists-n1000 | primordial | 20 | 0.0035 | 0.0000000 | 0.0035 | 0.0036 | 20 | 0.0002 | 0.0003 | 0.0002 | 0.0004 | 0.0047 | 0.0049 | 7.6 | 7.7 |
+| lists-n1000 | rust | 20 | 0.0015 | 0.0000000 | 0.0015 | 0.0016 | 20 | 0.0000 | 0.0000 | 0.0000 | 0.0001 | 0.0026 | 0.0029 | 2.0 | 2.0 |
+| lists-n10000 | primordial | 20 | 0.0058 | 0.0000000 | 0.0058 | 0.0060 | 20 | 0.0022 | 0.0023 | 0.0022 | 0.0027 | 0.0072 | 0.0074 | 9.2 | 9.3 |
+| lists-n10000 | rust | 20 | 0.0017 | 0.0000000 | 0.0017 | 0.0019 | 20 | 0.0001 | 0.0001 | 0.0001 | 0.0003 | 0.0030 | 0.0032 | 2.5 | 2.5 |
+| lists-n100000 | primordial | 20 | 0.0291 | 0.0000000 | 0.0291 | 0.0294 | 20 | 0.0225 | 0.0228 | 0.0226 | 0.0260 | 0.0306 | 0.0310 | 21.7 | 21.8 |
+| lists-n100000 | rust | 20 | 0.0041 | 0.0000000 | 0.0040 | 0.0042 | 20 | 0.0005 | 0.0005 | 0.0005 | 0.0026 | 0.0054 | 0.0056 | 8.4 | 8.4 |
+| text-n1000 | primordial | 20 | 0.0079 | 0.0000000 | 0.0079 | 0.0080 | 20 | 0.0038 | 0.0039 | 0.0038 | 0.0043 | 0.0092 | 0.0094 | 8.7 | 8.8 |
+| text-n1000 | rust | 20 | 0.0020 | 0.0000000 | 0.0020 | 0.0022 | 20 | 0.0002 | 0.0003 | 0.0002 | 0.0005 | 0.0033 | 0.0035 | 2.4 | 2.4 |
+| text-n10000 | primordial | 20 | 0.0461 | 0.0000001 | 0.0460 | 0.0465 | 20 | 0.0383 | 0.0387 | 0.0383 | 0.0424 | 0.0476 | 0.0483 | 12.2 | 12.3 |
+| text-n10000 | rust | 20 | 0.0062 | 0.0000000 | 0.0062 | 0.0063 | 20 | 0.0022 | 0.0023 | 0.0022 | 0.0047 | 0.0075 | 0.0078 | 5.0 | 5.0 |
+| text-n100000 | primordial | 20 | 0.4169 | 0.0000036 | 0.4165 | 0.4198 | 20 | 0.3727 | 0.3759 | 0.3728 | 0.4129 | 0.4184 | 0.4221 | 46.8 | 46.9 |
+| text-n100000 | rust | 20 | 0.0457 | 0.0000002 | 0.0456 | 0.0460 | 20 | 0.0216 | 0.0219 | 0.0216 | 0.0441 | 0.0473 | 0.0478 | 36.0 | 36.0 |
+| durable-n10 | primordial | 20 | 0.0173 | 0.0000001 | 0.0174 | 0.0176 | 20 | 0.0123 | 0.0126 | 0.0152 | 0.0128 | 0.0224 | 0.0229 | 9.3 | 9.4 |
+| durable-n10 | rust | 20 | 0.0159 | 0.0000002 | 0.0159 | 0.0163 | 20 | 0.0124 | 0.0128 | 0.0145 | 0.0127 | 0.0204 | 0.0209 | 3.3 | 3.4 |
+| durable-n100 | primordial | 20 | 0.2118 | 0.0000446 | 0.2120 | 0.2219 | 20 | 0.2054 | 0.2151 | 0.2409 | 0.2075 | 0.2498 | 0.2645 | 15.6 | 15.7 |
+| durable-n100 | rust | 20 | 0.1391 | 0.0000191 | 0.1381 | 0.1462 | 20 | 0.1338 | 0.1420 | 0.1616 | 0.1348 | 0.1685 | 0.1819 | 4.3 | 4.4 |
+| durable-n1000 | primordial | 20 | 10.0457 | 0.0035378 | 10.0362 | 10.1592 | 20 | 10.0150 | 10.1376 | 13.7594 | 10.0316 | 13.7831 | 15.5080 | 24.3 | 24.9 |
+| durable-n1000 | rust | 20 | 1.4060 | 0.0009782 | 1.3983 | 1.4462 | 20 | 1.3896 | 1.4374 | 3.3323 | 1.3951 | 3.3435 | 3.9541 | 9.2 | 9.3 |
 
 ### Ratios (primordial / rust, 95% paired bootstrap)
 
 | case | CPU ratio [95% interval] | classification | kernel CPU ratio [95%] (measured) | kernel wall ratio | wall ratio | RSS ratio | per-case > 2x |
 |---|---|---|---|---|---|---|---|
-| ints-n1000 | 2.082 [1.963, 2.194] | provisional meaningful difference | 20.738 [18.681, 22.934] | 21.744 [20.595, 23.053] | 1.706 [1.605, 1.808] | 3.655 [3.650, 3.660] | yes |
-| ints-n10000 | 2.398 [2.264, 2.515] | provisional meaningful difference | 24.635 [23.878, 25.537] | 24.747 [24.048, 25.571] | 1.931 [1.848, 2.008] | 3.278 [3.272, 3.284] | yes |
-| ints-n100000 | 3.715 [3.646, 3.777] | provisional meaningful difference | 26.638 [26.125, 27.192] | 26.603 [26.011, 27.207] | 3.121 [3.044, 3.193] | 1.991 [1.990, 1.992] | yes |
-| lists-n1000 | 2.279 [2.160, 2.406] | provisional meaningful difference | 27.110 [25.009, 29.225] | 28.093 [24.426, 30.860] | 1.824 [1.750, 1.897] | 3.894 [3.885, 3.904] | yes |
-| lists-n10000 | 3.439 [3.295, 3.595] | provisional meaningful difference | 42.190 [41.092, 43.286] | 42.800 [41.677, 43.909] | 2.630 [2.507, 2.769] | 3.760 [3.754, 3.767] | yes |
-| lists-n100000 | 7.561 [7.397, 7.688] | provisional meaningful difference | 46.772 [44.685, 48.395] | 46.690 [44.357, 48.523] | 6.217 [6.134, 6.301] | 2.559 [2.540, 2.569] | yes |
-| text-n1000 | 4.116 [3.960, 4.281] | provisional meaningful difference | 19.123 [18.367, 19.834] | 18.980 [18.001, 19.874] | 3.094 [2.972, 3.222] | 3.749 [3.737, 3.762] | yes |
-| text-n10000 | 8.405 [8.306, 8.490] | provisional meaningful difference | 19.924 [19.640, 20.183] | 19.899 [19.555, 20.217] | 7.255 [7.181, 7.322] | 2.483 [2.478, 2.488] | yes |
-| text-n100000 | 10.637 [10.591, 10.682] | provisional meaningful difference | 20.384 [20.271, 20.494] | 20.392 [20.274, 20.505] | 10.329 [10.282, 10.376] | 1.305 [1.304, 1.306] | yes |
-| durable-n10 | 1.090 [1.048, 1.127] | provisional meaningful difference | 1.002 [0.972, 1.031] | 1.036 [0.998, 1.073] | 1.094 [1.047, 1.137] | 2.738 [2.721, 2.757] | no |
-| durable-n100 | 1.518 [1.486, 1.546] | provisional meaningful difference | 1.518 [1.486, 1.547] | 1.477 [1.442, 1.509] | 1.471 [1.438, 1.502] | 3.675 [3.654, 3.695] | no |
-| durable-n1000 | 6.963 [6.908, 7.018] | provisional meaningful difference | 6.992 [6.936, 7.048] | 4.764 [4.224, 5.416] | 4.746 [4.215, 5.391] | 2.663 [2.652, 2.678] | yes |
+| ints-n1000 | 2.103 [2.050, 2.150] | provisional meaningful difference | 21.756 [19.141, 24.583] | 21.381 [20.711, 22.135] | 1.668 [1.632, 1.698] | 3.622 [3.618, 3.626] | yes |
+| ints-n10000 | 2.452 [2.388, 2.517] | provisional meaningful difference | 24.652 [23.934, 25.479] | 24.909 [24.409, 25.520] | 1.881 [1.831, 1.930] | 3.236 [3.231, 3.241] | yes |
+| ints-n100000 | 3.804 [3.767, 3.840] | provisional meaningful difference | 26.906 [26.608, 27.192] | 26.836 [26.525, 27.125] | 3.096 [3.043, 3.145] | 1.981 [1.979, 1.982] | yes |
+| lists-n1000 | 2.297 [2.242, 2.352] | provisional meaningful difference | 25.462 [23.484, 27.495] | 27.221 [26.196, 28.216] | 1.784 [1.734, 1.836] | 3.830 [3.820, 3.839] | yes |
+| lists-n10000 | 3.358 [3.271, 3.448] | provisional meaningful difference | 37.118 [36.296, 38.061] | 37.145 [36.438, 37.947] | 2.452 [2.396, 2.521] | 3.757 [3.746, 3.768] | yes |
+| lists-n100000 | 7.149 [7.078, 7.212] | provisional meaningful difference | 42.333 [42.071, 42.596] | 42.303 [41.989, 42.590] | 5.678 [5.619, 5.734] | 2.594 [2.591, 2.596] | yes |
+| text-n1000 | 3.881 [3.796, 3.966] | provisional meaningful difference | 16.438 [16.127, 16.747] | 16.452 [16.137, 16.767] | 2.828 [2.773, 2.892] | 3.679 [3.672, 3.686] | yes |
+| text-n10000 | 7.457 [7.395, 7.521] | provisional meaningful difference | 17.164 [17.064, 17.257] | 17.161 [17.058, 17.258] | 6.341 [6.268, 6.411] | 2.450 [2.444, 2.457] | yes |
+| text-n100000 | 9.122 [9.084, 9.157] | provisional meaningful difference | 17.241 [17.149, 17.328] | 17.242 [17.149, 17.330] | 8.842 [8.809, 8.874] | 1.300 [1.299, 1.301] | yes |
+| durable-n10 | 1.093 [1.080, 1.105] | provisional meaningful difference | 0.997 [0.984, 1.010] | 1.043 [1.028, 1.057] | 1.102 [1.089, 1.114] | 2.785 [2.764, 2.804] | no |
+| durable-n100 | 1.523 [1.500, 1.544] | provisional meaningful difference | 1.521 [1.499, 1.544] | 1.498 [1.451, 1.565] | 1.492 [1.447, 1.556] | 3.639 [3.625, 3.653] | no |
+| durable-n1000 | 7.145 [7.074, 7.210] | provisional meaningful difference | 7.175 [7.104, 7.240] | 4.429 [3.934, 5.029] | 4.418 [3.928, 5.012] | 2.648 [2.637, 2.660] | yes |
 
 ## Aggregates
 
-- Geometric mean CPU ratio over valid compute cases (`ints-n1000`, `ints-n10000`, `ints-n100000`, `lists-n1000`, `lists-n10000`, `lists-n100000`, `text-n1000`, `text-n10000`, `text-n100000`): **4.197 [4.144, 4.246]** (95% joint paired bootstrap). Roadmap figure 1.25x is provisional and unratified; this number is reported beside it, not judged against it.
-- Geometric mean CPU ratio over valid durable cases (`durable-n10`, `durable-n100`, `durable-n1000`), reported separately: **2.258 [2.223, 2.288]**.
-- Geometric mean **measured-kernel** CPU ratio over valid compute cases (`ints-n1000`, `ints-n10000`, `ints-n100000`, `lists-n1000`, `lists-n10000`, `lists-n100000`, `text-n1000`, `text-n10000`, `text-n100000`): **26.117 [25.692, 26.540]** (same runs, in-process timing).
-- Geometric mean measured-kernel CPU ratio over valid durable cases (`durable-n10`, `durable-n100`, `durable-n1000`): **2.199 [2.171, 2.226]**.
+- Geometric mean CPU ratio over valid compute cases (`ints-n1000`, `ints-n10000`, `ints-n100000`, `lists-n1000`, `lists-n10000`, `lists-n100000`, `text-n1000`, `text-n10000`, `text-n100000`): **4.038 [4.012, 4.064]** (95% joint paired bootstrap). Roadmap figure 1.25x is provisional and unratified; this number is reported beside it, not judged against it.
+- Geometric mean CPU ratio over valid durable cases (`durable-n10`, `durable-n100`, `durable-n1000`), reported separately: **2.282 [2.267, 2.298]**.
+- Geometric mean **measured-kernel** CPU ratio over valid compute cases (`ints-n1000`, `ints-n10000`, `ints-n100000`, `lists-n1000`, `lists-n10000`, `lists-n100000`, `text-n1000`, `text-n10000`, `text-n100000`): **24.164 [23.761, 24.592]** (same runs, in-process timing).
+- Geometric mean measured-kernel CPU ratio over valid durable cases (`durable-n10`, `durable-n100`, `durable-n1000`): **2.216 [2.201, 2.233]**.
 - Geometric means cover valid timed compute cases (ints, lists, text) only; durable cases are aggregated separately because they are dominated by SQLite durability work, not language execution. Failed cases are listed, never aggregated. The kernel geometric means use the in-process measured kernel CPU of the same runs (pairs where both processes reported a timing line).
 
 ## Gate verdict
 
-**VAL-C-BENCH: FAIL.** Measured compute geometric-mean CPU ratio 4.197 [4.144, 4.246] and measured-kernel ratio 26.117 [25.692, 26.540] stand beside the roadmap figure of 1.25x, which is provisional and unratified; the owner kept 1.25x on 2026-10-27 and asked for the gate to report FAIL honestly while the gap stands. Durable geometric mean 2.258 [2.223, 2.288], reported separately. **No parity claim is made.** A PASS from this section would mean only that the measurements sit inside an unratified figure; it is not an acceptance.
+**VAL-C-BENCH: FAIL.** Measured compute geometric-mean CPU ratio 4.038 [4.012, 4.064] and measured-kernel ratio 24.164 [23.761, 24.592] stand beside the roadmap figure of 1.25x, which is provisional and unratified; the owner kept 1.25x on 2026-10-27 and asked for the gate to report FAIL honestly while the gap stands. Durable geometric mean 2.282 [2.267, 2.298], reported separately. **No parity claim is made.** A PASS from this section would mean only that the measurements sit inside an unratified figure; it is not an acceptance.
 
 Reasons:
 
-- compute geometric-mean CPU ratio 4.197 is above the provisional 1.25x
-- valid compute case(s) above the 2x per-case bound: ints-n1000 2.08x, ints-n10000 2.40x, ints-n100000 3.72x, lists-n1000 2.28x, lists-n10000 3.44x, lists-n100000 7.56x, text-n1000 4.12x, text-n10000 8.41x, text-n100000 10.64x
+- compute geometric-mean CPU ratio 4.038 is above the provisional 1.25x
+- valid compute case(s) above the 2x per-case bound: ints-n1000 2.10x, ints-n10000 2.45x, ints-n100000 3.80x, lists-n1000 2.30x, lists-n10000 3.36x, lists-n100000 7.15x, text-n1000 3.88x, text-n10000 7.46x, text-n100000 9.12x
 
 ## Limitations and disclosures
 

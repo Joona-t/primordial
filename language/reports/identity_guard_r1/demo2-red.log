@@ -1,0 +1,22 @@
+s.....F
+======================================================================
+FAIL: test_workload_ir_and_generated_rust_match_published_identity (language.tests.test_benchmark_identity.PublishedIdentityTests.test_workload_ir_and_generated_rust_match_published_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/identity_guard/tree/language/tests/test_benchmark_identity.py", line 104, in test_workload_ir_and_generated_rust_match_published_identity
+    self.check('language/benchmarks/workloads/*.prm, language/primordial/native_backend.py (Emitter), '
+  File "/private/tmp/identity_guard/tree/language/tests/test_benchmark_identity.py", line 86, in check
+    self.fail(stale_message(file_set, stale))
+AssertionError: benchmarks/report.json is stale: it describes binaries not buildable from this tree.
+Stale file set: language/benchmarks/workloads/*.prm, language/primordial/native_backend.py (Emitter), language/primordial/general*.py (frontend and IR)
+  candidates.primordial.workloads.durable.generated_source_sha256: published ab2a12e56ce4464c99e466f7cf28d149656d2360a21df509b427d6d87b5486f3, tree 4023f716eb8594babd9a3847c843dafefbda9ce10a7b5a55e0d527c3fc3a299f
+  candidates.primordial.workloads.ints.generated_source_sha256: published b6283f1104053f50e5d390dd062c1a84df73fbe5c7bb0cce8a7824549146cffa, tree 69304d6cd806c2930889a7839c337e6c2b00176b719d02da4ea5f1ea9efc392f
+  candidates.primordial.workloads.lists.generated_source_sha256: published e4c9049e9a85335decedbb73af6f5c0caf585ad06e759f1ce5e27c3e9f2a3d47, tree 6ec93a916b411ec7141b98a563c9b7f2a0a3565f73997f04324698d2d19dfb5a
+  candidates.primordial.workloads.text.generated_source_sha256: published 1c63b76f4c95d5308bb2113d8379792e8895d6d04e26b59b470e563ea546084b, tree a1b2b7b3f842905be39f51ca57a3122d7e0016114a7669075a3d472d77ae8417
+Republish from a fresh protocol run, last, after every native/backend edit:
+  PRIMORDIAL_CARGO_TARGET_DIR=<shared target> PYTHONPATH=. python3.11 benchmarks/run.py --out reports/<lane>/protocol-run --scratch /private/tmp/<lane>/protocol-scratch --fresh-root-targets --publish benchmarks   (from language/)
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.099s
+
+FAILED (failures=1, skipped=1)

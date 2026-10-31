@@ -238,3 +238,17 @@ Serial runs on 2026-10-29 after the round's agents finished, Rust (Homebrew carg
 Integration receipt: `language/reports/integration_round3_2026-10-29.md`. Details: `language/VALIDATION.md`,
 `BUGS_AND_ITERATIONS.md`, `language/plan.md` (next steps), `ops/RESUME.md` (how to pick up). Zenith runtime
 bookkeeping and the attention items above remain on the other machine.
+
+
+## 2026-10-31 — Round 4, phase A (owner launch; one workflow, six agents)
+
+VAL-F-DOCS and VAL-X-SIMPLICITY revalidation r3: **PASS** (`language/validation/docs_revalidation_r3`,
+`simplicity_revalidation_r3`); four docs lows and Q1 recorded as open, not repaired (repair rounds spent). The
+stale-identity guard is built and enforced in the suite (`tests/test_benchmark_identity.py`; `run.py` records the emitter's
+sha256). S13 lock corpus built (22 checks, 82 document runs on both engines); F1 (reference traceback on a non-string lock
+`entry`) closed by the integrator; F2, F3 open and held by `expectedFailure` rows. Performance iteration 2 item 1 (pooled
+list buffers) applied and republished last: compute geomean **4.038x [4.012, 4.064]** (from 4.197x), kernel 24.16x, durable
+2.282x; identities agree; `benchmarks/report.*` byte-identical to `reports/arena_r1/protocol-run/`. The machine was not
+quiet (loads 2.6–6.9); the quiet-machine item stays open. Receipt: `language/reports/round4_phase_a_2026-10-31.md`.
+Not independently validated except the two validator lanes. Phase B (owner decisions in `language/plan.md`) not started.
+Full suites: 430 tests on 3.11.17 and 3.15.2, 427 passed, 1 skipped, 2 expected failures, 0 failures. Ledger still queued (`~/.claude/data/ledger-pending.jsonl`).

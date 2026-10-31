@@ -5,7 +5,8 @@ use crate::{
     ir::Span,
     types::Type,
     value::{
-        self, as_bool, as_i64, as_list, as_text, boolean, integer, list, tagged, text, Val, Value,
+        self, as_bool, as_i64, as_list, as_text, boolean, integer, tagged, text, ListBuilder, Val,
+        Value,
     },
     verify::VerifiedProgram,
 };
@@ -105,14 +106,14 @@ impl<'a> Context<'a> {
                 }
                 // One pass: the pieces share the source buffer (no copy per piece) and the
                 // 1 000 000-value bound is judged as the same count the reference judges.
-                let mut pieces = Vec::new();
+                let mut pieces = ListBuilder::with_capacity(0);
                 for piece in a.split(sep) {
                     if pieces.len() >= 1_000_000 {
                         return fail_at("E_VALUE_LIMIT", "Split exceeds1000000 values", at);
                     }
                     pieces.push(Value::Text(source.piece(piece)));
                 }
-                list(pieces)
+                pieces.finish()
             }
             "text_join" => {
                 let xs = as_list(&args[0]).slice();
@@ -166,9 +167,10 @@ impl<'a> Context<'a> {
                 if xs.len() >= 1_000_000 {
                     return fail_at("E_VALUE_LIMIT", "List exceeds1000000 values", at);
                 }
-                let mut out = xs.to_vec();
+                let mut out = ListBuilder::with_capacity(xs.len() + 1);
+                out.extend_from_slice(xs);
                 out.push(args[1].clone());
-                list(out)
+                out.finish()
             }
             "list_concat" => {
                 let a = as_list(&args[0]).slice();
@@ -176,10 +178,10 @@ impl<'a> Context<'a> {
                 if a.len() + b.len() > 1_000_000 {
                     return fail_at("E_VALUE_LIMIT", "List exceeds1000000 values", at);
                 }
-                let mut out = Vec::with_capacity(a.len() + b.len());
+                let mut out = ListBuilder::with_capacity(a.len() + b.len());
                 out.extend_from_slice(a);
                 out.extend_from_slice(b);
-                list(out)
+                out.finish()
             }
             "list_get" => {
                 let xs = as_list(&args[0]).slice();

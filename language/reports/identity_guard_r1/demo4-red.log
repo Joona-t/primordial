@@ -1,0 +1,19 @@
+s....F.
+======================================================================
+FAIL: test_rust_baselines_match_published_identity (language.tests.test_benchmark_identity.PublishedIdentityTests.test_rust_baselines_match_published_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/identity_guard/tree/language/tests/test_benchmark_identity.py", line 137, in test_rust_baselines_match_published_identity
+    self.check('language/benchmarks/baseline/{Cargo.toml,Cargo.lock,src/**/*.rs}', rows)
+  File "/private/tmp/identity_guard/tree/language/tests/test_benchmark_identity.py", line 86, in check
+    self.fail(stale_message(file_set, stale))
+AssertionError: benchmarks/report.json is stale: it describes binaries not buildable from this tree.
+Stale file set: language/benchmarks/baseline/{Cargo.toml,Cargo.lock,src/**/*.rs}
+  candidates.rust.source_sha256[src/common.rs]: published 1698201a5b72cac465b3dd9b902916e308c2e28be6a938ae0169085bf5f65d1c, tree 9aa6396ed73dfc01e6eccfc660f6bf6f0271376b289977400c155e6cd538c9c1
+Republish from a fresh protocol run, last, after every native/backend edit:
+  PRIMORDIAL_CARGO_TARGET_DIR=<shared target> PYTHONPATH=. python3.11 benchmarks/run.py --out reports/<lane>/protocol-run --scratch /private/tmp/<lane>/protocol-scratch --fresh-root-targets --publish benchmarks   (from language/)
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.183s
+
+FAILED (failures=1, skipped=1)

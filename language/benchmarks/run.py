@@ -455,7 +455,10 @@ class Harness:
                      "durable_run_flags": ["--store", "<fresh sqlite>", "--run-id", RUN_ID, "--capabilities",
                                            "workloads/capabilities.json", "--max-calls", "<events+1>"],
                      "compile_command": "python -m primordial compile benchmarks/workloads/<family>.prm --json --output <bin>",
-                     "cargo_target_dir": tilde(self.target_dir), "workloads": {}})
+                     "cargo_target_dir": tilde(self.target_dir), "workloads": {},
+                     # Content identity of the emitter and build-settings module, beside the runtime crate hash the
+                     # compile receipt reports; tests/test_benchmark_identity.py compares both against the tree.
+                     "native_backend_sha256": sha256_file(LANGUAGE / "primordial" / "native_backend.py")})
         timed_root = "root-a" if self.args.roots else "checkout"
         # With --fresh-root-targets every clean root builds into its own empty Cargo
         # target directory; the checkout keeps the shared cache. Otherwise all roots

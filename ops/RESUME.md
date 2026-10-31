@@ -297,6 +297,10 @@ N5 and the two design sentences were closed on 2026-10-29 after the round-3 comm
 `VALIDATION.md` "N5 closed after the round"). The nine itemised lows were closed the same evening (390 tests on Python 3.11.17 (264 s) and 3.15.2 (277 s), 389 passed, 1 skipped (`test_provider_live`), 0 failures on both; the five new tests are in `test_input_boundary`, `test_compile_hardening`, `test_trace` (3); logs `reports/lows_repair_2026-10-29/suite-py3.11.17.log`, `suite-py3.15.2.log`; `VALIDATION.md`). Docs and simplicity repair round 3 followed the same evening (eight docs lows in README, SPEC-v1,
 apps/README, `design/lockfile.md`, pinned by the new `tests/test_docs.py`; P1 in `formatter.py`; P2 already closed by
 `lock.rs`, recorded; `reports/docs_simplicity_repair_3_2026-10-29.md`; 399 tests on 3.11.17 and 3.15.2, 398 passed, 1 skipped, 0 failures; not independently validated; no
-`native_src` change). Next: the owner decision inputs in `language/plan.md` (now including the process-start floor
-and `committed_output`, plus whether the docs lane gets a fresh-context rerun beyond its three repair rounds); only
-then a performance iteration 2. No live provider trial, no paid API, no `main` merge, no PR, no public release.
+`native_src` change). Round 4 phase A (2026-10-31, owner launch, one workflow): docs and simplicity revalidation r3 both PASS; the
+stale-identity guard is in the suite (`tests/test_benchmark_identity.py`, content-based, `run.py` records the emitter
+hash); the S13 lock corpus exists (`tests/test_lock_corpus.py`, 22-check list in `design/lockfile.md`; F1 closed, F2/F3
+held as expected failures); pooled list buffers landed and were republished last (compute geomean 4.038x [4.012,
+4.064] from 4.197x, runtime sources `5f69e2e4…`); `reports/round4_phase_a_2026-10-31.md`. Next: phase B, the owner
+decision inputs in `language/plan.md` (argparse surfaces, `committed_output`, process-start floor, the round-4 lows
+listed there), then performance iteration 2 item 2 (the emitter's per-literal allocation) and a quiet-machine run. No live provider trial, no paid API, no `main` merge, no PR, no public release.

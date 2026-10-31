@@ -1,0 +1,1396 @@
+[
+ {
+  "test": "test_00_own_lockfile_completes_on_both_engines",
+  "document": "control",
+  "reference": [
+   "complete",
+   null,
+   null,
+   0,
+   false
+  ],
+  "native": [
+   "complete",
+   null,
+   null,
+   0
+  ]
+ },
+ {
+  "test": "test_01_unreadable_lockfile_is_E_LOCK_MISSING_with_each_engines_os_text",
+  "document": "absent",
+  "reference": [
+   "error",
+   "E_LOCK_MISSING",
+   "Lockfile cannot be read: [Errno 2] No such file or directory: '/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/lock-corpus-8tow17pz/absent.lock'",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_MISSING",
+   "Lockfile cannot be read: No such file or directory (os error 2)",
+   1
+  ]
+ },
+ {
+  "test": "test_01_unreadable_lockfile_is_E_LOCK_MISSING_with_each_engines_os_text",
+  "document": "directory",
+  "reference": [
+   "error",
+   "E_LOCK_MISSING",
+   "Lockfile cannot be read: [Errno 21] Is a directory: '/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/lock-corpus-8tow17pz'",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_MISSING",
+   "Lockfile cannot be read: Is a directory (os error 21)",
+   1
+  ]
+ },
+ {
+  "test": "test_02_size_limit",
+  "document": "four-mib-plus-one",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile exceeds 4 MiB",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile exceeds 4 MiB",
+   1
+  ]
+ },
+ {
+  "test": "test_02_size_limit",
+  "document": "four-mib-exactly",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_03_not_json",
+  "document": "empty",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_03_not_json",
+  "document": "unterminated",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_03_not_json",
+  "document": "invalid-utf8",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_03_not_json",
+  "document": "bom",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_03_not_json",
+  "document": "trailing-bytes",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_04_not_an_object",
+  "document": "array",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile must be a JSON object",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile must be a JSON object",
+   1
+  ]
+ },
+ {
+  "test": "test_04_not_an_object",
+  "document": "string",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile must be a JSON object",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile must be a JSON object",
+   1
+  ]
+ },
+ {
+  "test": "test_04_not_an_object",
+  "document": "null",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile must be a JSON object",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile must be a JSON object",
+   1
+  ]
+ },
+ {
+  "test": "test_05_schema",
+  "document": "schema-other",
+  "reference": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Unsupported lockfile schema",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Unsupported lockfile schema",
+   1
+  ]
+ },
+ {
+  "test": "test_05_schema",
+  "document": "schema-absent",
+  "reference": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Unsupported lockfile schema",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Unsupported lockfile schema",
+   1
+  ]
+ },
+ {
+  "test": "test_05_schema",
+  "document": "schema-number",
+  "reference": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Unsupported lockfile schema",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Unsupported lockfile schema",
+   1
+  ]
+ },
+ {
+  "test": "test_05_schema",
+  "document": "schema-before-semantics",
+  "reference": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Unsupported lockfile schema",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Unsupported lockfile schema",
+   1
+  ]
+ },
+ {
+  "test": "test_06_semantics",
+  "document": "semantics-other",
+  "reference": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Lockfile semantics do not match this implementation",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Lockfile semantics do not match this implementation",
+   1
+  ]
+ },
+ {
+  "test": "test_06_semantics",
+  "document": "semantics-absent",
+  "reference": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Lockfile semantics do not match this implementation",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Lockfile semantics do not match this implementation",
+   1
+  ]
+ },
+ {
+  "test": "test_06_semantics",
+  "document": "semantics-before-fields",
+  "reference": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Lockfile semantics do not match this implementation",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_SCHEMA",
+   "Lockfile semantics do not match this implementation",
+   1
+  ]
+ },
+ {
+  "test": "test_07_field_set",
+  "document": "extra-field",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile has unexpected or missing fields",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile has unexpected or missing fields",
+   1
+  ]
+ },
+ {
+  "test": "test_07_field_set",
+  "document": "modules-absent",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile has unexpected or missing fields",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile has unexpected or missing fields",
+   1
+  ]
+ },
+ {
+  "test": "test_07_field_set",
+  "document": "lock-hash-absent",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile has unexpected or missing fields",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile has unexpected or missing fields",
+   1
+  ]
+ },
+ {
+  "test": "test_07_field_set",
+  "document": "fields-before-hash",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile has unexpected or missing fields",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile has unexpected or missing fields",
+   1
+  ]
+ },
+ {
+  "test": "test_08_lock_hash",
+  "document": "hash-stale",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1
+  ]
+ },
+ {
+  "test": "test_08_lock_hash",
+  "document": "hash-number",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1
+  ]
+ },
+ {
+  "test": "test_08_lock_hash",
+  "document": "hash-upper-case",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1
+  ]
+ },
+ {
+  "test": "test_08_lock_hash",
+  "document": "duplicate-key-last-wins",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1
+  ]
+ },
+ {
+  "test": "test_08_lock_hash",
+  "document": "hash-before-modules",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1
+  ]
+ },
+ {
+  "test": "test_09_no_modules",
+  "document": "modules-empty",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile lists no modules",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile lists no modules",
+   1
+  ]
+ },
+ {
+  "test": "test_09_no_modules",
+  "document": "modules-array",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile lists no modules",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile lists no modules",
+   1
+  ]
+ },
+ {
+  "test": "test_09_no_modules",
+  "document": "modules-null",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile lists no modules",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile lists no modules",
+   1
+  ]
+ },
+ {
+  "test": "test_09_no_modules",
+  "document": "modules-before-entry",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile lists no modules",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile lists no modules",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "entry-not-object",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "entry-extra-field",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "entry-missing-imports",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "path-number",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "sha256-number",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "bytes-bool",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "bytes-text",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "bytes-null",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "bytes-float",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "bytes-exponent",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "bytes-i64-max-plus-one",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "first-key-judged-first",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_10_malformed_entry",
+  "document": "malformed-before-entry-listed",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1
+  ]
+ },
+ {
+  "test": "test_11_entry_not_listed",
+  "document": "entry-unlisted",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1
+  ]
+ },
+ {
+  "test": "test_11_entry_not_listed",
+  "document": "entry-null",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1
+  ]
+ },
+ {
+  "test": "test_11_entry_not_listed",
+  "document": "entry-number",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1
+  ]
+ },
+ {
+  "test": "test_11_entry_not_listed",
+  "document": "entry-listed-before-entry-path-text",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1
+  ]
+ },
+ {
+  "test": "test_11_entry_not_listed",
+  "document": "entry-listed-before-module-loop",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1
+  ]
+ },
+ {
+  "test": "test_12_entry_path_text",
+  "document": "entry-path-null",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry path must be text",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry path must be text",
+   1
+  ]
+ },
+ {
+  "test": "test_12_entry_path_text",
+  "document": "entry-path-text-before-entry-statement",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry path must be text",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry path must be text",
+   1
+  ]
+ },
+ {
+  "test": "test_13_entry_path_precedes_the_module_loop",
+  "document": "entry-path-escapes",
+  "reference": [
+   "error",
+   "E_LOCK_ENTRY",
+   "Lockfile was created for entry ../main.prm, not main.prm",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ENTRY",
+   "Lockfile was created for entry ../main.prm, not main.prm",
+   1
+  ]
+ },
+ {
+  "test": "test_13_entry_path_precedes_the_module_loop",
+  "document": "entry-before-escape",
+  "reference": [
+   "error",
+   "E_LOCK_ENTRY",
+   "Lockfile was created for entry other.prm, not main.prm",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ENTRY",
+   "Lockfile was created for entry other.prm, not main.prm",
+   1
+  ]
+ },
+ {
+  "test": "test_14_unsafe_relative_path",
+  "document": "path-absolute",
+  "reference": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1
+  ]
+ },
+ {
+  "test": "test_14_unsafe_relative_path",
+  "document": "path-backslash",
+  "reference": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1
+  ]
+ },
+ {
+  "test": "test_14_unsafe_relative_path",
+  "document": "path-empty",
+  "reference": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1
+  ]
+ },
+ {
+  "test": "test_14_unsafe_relative_path",
+  "document": "path-dot-segment",
+  "reference": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1
+  ]
+ },
+ {
+  "test": "test_14_unsafe_relative_path",
+  "document": "path-empty-segment",
+  "reference": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1
+  ]
+ },
+ {
+  "test": "test_14_unsafe_relative_path",
+  "document": "path-trailing-slash",
+  "reference": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1
+  ]
+ },
+ {
+  "test": "test_14_unsafe_relative_path",
+  "document": "path-parent-segment",
+  "reference": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1
+  ]
+ },
+ {
+  "test": "test_14_unsafe_relative_path",
+  "document": "escape-before-points-at",
+  "reference": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1
+  ]
+ },
+ {
+  "test": "test_14_unsafe_relative_path",
+  "document": "sorted-data-before-util",
+  "reference": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_ESCAPE",
+   "Lock entry for data is not a safe relative path",
+   1
+  ]
+ },
+ {
+  "test": "test_15_path_derived_from_the_name",
+  "document": "entry-is-a-listed-dependency",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lock entry for util points at util.prm instead of main.prm",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lock entry for util points at util.prm instead of main.prm",
+   1
+  ]
+ },
+ {
+  "test": "test_15_path_derived_from_the_name",
+  "document": "nested-path",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lock entry for data points at sub/data.prm instead of data.prm",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lock entry for data points at sub/data.prm instead of data.prm",
+   1
+  ]
+ },
+ {
+  "test": "test_15_path_derived_from_the_name",
+  "document": "points-at-before-changed",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lock entry for data points at util.prm instead of data.prm",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lock entry for data points at util.prm instead of data.prm",
+   1
+  ]
+ },
+ {
+  "test": "test_15_path_derived_from_the_name",
+  "document": "empty-name",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lock entry for  points at x.prm instead of .prm",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lock entry for  points at x.prm instead of .prm",
+   1
+  ]
+ },
+ {
+  "test": "test_19_collision_is_a_disk_statement_the_binary_answers_with_the_set",
+  "document": "collision",
+  "reference": [
+   "error",
+   "E_LOCK_COLLISION",
+   "Locked modules data and other resolve to one file",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Closure differs from lock; unlocked: [], unused: ['other']",
+   1
+  ]
+ },
+ {
+  "test": "test_20_21_module_hash_before_a_later_escape_and_the_set_before_the_closure_hash",
+  "document": "sorted-main-hash-before-util-escape",
+  "reference": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Locked module main has changed",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Locked module main has changed",
+   1
+  ]
+ },
+ {
+  "test": "test_20_21_module_hash_before_a_later_escape_and_the_set_before_the_closure_hash",
+  "document": "set-before-closure-hash",
+  "reference": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Closure differs from lock; unlocked: ['data'], unused: []",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Closure differs from lock; unlocked: ['data'], unused: []",
+   1
+  ]
+ },
+ {
+  "test": "test_22_closure_hash",
+  "document": "closure-hash-other",
+  "reference": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Closure hash differs from lock",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Closure hash differs from lock",
+   1
+  ]
+ },
+ {
+  "test": "test_22_closure_hash",
+  "document": "closure-hash-number",
+  "reference": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Closure hash differs from lock",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Closure hash differs from lock",
+   1
+  ]
+ },
+ {
+  "test": "test_documented_difference_bytes_beyond_u64",
+  "document": "bytes-beyond-u64",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile hash does not match its content",
+   1
+  ]
+ },
+ {
+  "test": "test_finding_f1_unhashable_entry_is_check_11_on_both_engines",
+  "document": "entry-array",
+  "reference": [
+   null,
+   null,
+   null,
+   1,
+   true
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1
+  ]
+ },
+ {
+  "test": "test_finding_f1_unhashable_entry_is_check_11_on_both_engines",
+  "document": "entry-object",
+  "reference": [
+   null,
+   null,
+   null,
+   1,
+   true
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile entry module is not listed",
+   1
+  ]
+ },
+ {
+  "test": "test_finding_f2_both_parsers_accept_the_same_documents",
+  "document": "infinity-in-imports",
+  "reference": [
+   "complete",
+   null,
+   null,
+   0,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_finding_f2_both_parsers_accept_the_same_documents",
+  "document": "lone-surrogate-in-imports",
+  "reference": [
+   "complete",
+   null,
+   null,
+   0,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_finding_f2_both_parsers_accept_the_same_documents",
+  "document": "nesting-200-in-imports",
+  "reference": [
+   "complete",
+   null,
+   null,
+   0,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_finding_f2_both_parsers_accept_the_same_documents",
+  "document": "nan-as-bytes",
+  "reference": [
+   "error",
+   "E_LOCK_INVALID",
+   "Malformed lock entry for data",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_INVALID",
+   "Lockfile is not valid JSON",
+   1
+  ]
+ },
+ {
+  "test": "test_finding_f3_set_statement_spells_a_quoted_name_alike",
+  "document": "quoted-name",
+  "reference": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Closure differs from lock; unlocked: [], unused: [\"a'b\"]",
+   1,
+   false
+  ],
+  "native": [
+   "error",
+   "E_LOCK_MISMATCH",
+   "Closure differs from lock; unlocked: [], unused: ['a'b']",
+   1
+  ]
+ },
+ {
+  "test": "test_imports_is_unexamined_by_both_engines",
+  "document": "imports-anything",
+  "reference": [
+   "complete",
+   null,
+   null,
+   0,
+   false
+  ],
+  "native": [
+   "complete",
+   null,
+   null,
+   0
+  ]
+ }
+]

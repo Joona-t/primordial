@@ -702,3 +702,25 @@ rule. Scratch for this round is under `/private/tmp/<lane>/` (about 2.4 GB compi
 validator, 489 MB licensing, 326 MB boundary, 150 MB durable, 15 MB tooling) and will vanish at the next reboot;
 the receipts' evidence directories under `reports/` and `validation/` are what remains. Nothing is committed at
 the time of writing.
+
+## 2026-10-31 — Night round 4, phase A (Claude; owner launch "Launch phase A")
+
+One workflow, six agents, 40 minutes, from `de4712b`; integration receipt `reports/round4_phase_a_2026-10-31.md`.
+Phase B (the owner-decision items in `plan.md`) has not started.
+
+### Verdicts
+
+| Lane | Verdict | Evidence | Open after |
+|---|---|---|---|
+| VAL-F-DOCS revalidation r3 | **PASS** (fresh-context first-use from an installed wheel; eight r2 lows closed and re-verified) | `validation/docs_revalidation_r3` | four lows: DOCS-R3-1/2/4 (doc) and DOCS-R3-3 (product: zero-field constructor spelt `Read` or `Read()`); the lane's three repair rounds are spent, so they are recorded, not repaired |
+| VAL-X-SIMPLICITY revalidation r3 | **PASS** (P1 25/25 fresh placements; P2 32 documents equal on both engines; surface unchanged vs r2) | `validation/simplicity_revalidation_r3` | Q1 (three reference-only disk lock statements documented as "the one"), O4 |
+| Stale-identity guard | delivered, green at the republish | `reports/identity_guard_r1.md`, `tests/test_benchmark_identity.py` (7), `design/benchmarks.md` | the guard cannot see a change that leaves every hash equal |
+| S13 lock corpus | delivered | `reports/lock_corpus_r1.md`, `design/lockfile.md` "Integrity checks, one list" (22 checks), `tests/test_lock_corpus.py` (24, 82 document runs) | F2, F3, L18 open and held by `expectedFailure` rows; **F1 closed** by the integrator (`lockfile.py` `entry` type guard) |
+| Performance iteration 2, item 1 (pooled list buffers) | applied and republished last: compute geomean **4.038x [4.012, 4.064]** (from 4.197x, intervals disjoint), kernel 24.16x [23.76, 24.59] (from 26.12x), durable 2.282x [2.267, 2.298] (overlap); 30/30 valid; identities agree; runtime sources `5f69e2e4…`; `native_backend_sha256` now in the report | `reports/arena_r1.md`, `reports/arena_r1/apply.md`, `protocol-run/` | not independently validated (next bench scrutiny); the gate still fails against 1.25x; not a quiet machine (loads 2.6–6.9) |
+
+### Open defects after round 4 phase A
+
+DOCS-R3-1..4, Q1, O4, F2, F3, L18 as in the receipt's table; the perf-lane lows and every owner-decision item of
+round 3 carry. Closed this round by the integrator after the lanes: F1 (medium) and the test loader path.
+
+Full suite after the round: 430 tests on Python 3.11.17 (258 s) and 3.15.2 (450 s), 427 passed, 1 skipped (`test_provider_live`), 2 expected failures (`test_lock_corpus` F2, F3), 0 failures on both; the 31 new tests are `test_benchmark_identity` (7) and `test_lock_corpus` (24); logs `reports/round4_phase_a_2026-10-31/suite-py3.11.17.log`, `suite-py3.15.2.log`.

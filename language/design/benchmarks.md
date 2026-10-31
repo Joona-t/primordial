@@ -387,3 +387,25 @@ Recorded before the harness was edited. Inputs: the revalidation report's open f
   "Host has not granted: model.call", exit 1, no store file, for the baseline and the native
   workload alike; a grant with the wrong resource → `E_PERMISSION "Host did not grant … on
   default"` on both.
+
+## Stale-identity guard (2026-10-31, lane `identity_guard`)
+
+Rule: `benchmarks/report.json` and `report.md` are published only by a complete protocol run with
+`--publish` as the **last** step, and every edit to `primordial/native_src/`, `primordial/native_backend.py`,
+the frontend that produces the IR, `benchmarks/workloads/*.prm` or `benchmarks/baseline/` after that run
+re-stales them (five occurrences across rounds 2 and 3, `VALIDATION.md` "Open defects after round 3").
+The guard is `tests/test_benchmark_identity.py`, run with the suite on both interpreters and needing no
+Cargo: it recomputes from the tree the identities the report records and fails naming the stale file set,
+each published/tree pair and the republish command. Content, never mtimes (they do not survive a clone):
+`candidates.primordial.runtime_sources_sha256` against `native_backend.runtime_hash(native_src)`;
+`candidates.primordial.workloads.<family>.{source_sha256, entry_path, closure_hash, ir_sha256,
+generated_source_sha256}` against the frontend and `Emitter` rerun on each workload;
+`…receipts.<timed_root>.{release_profile, rustflags_channel}` against `RELEASE_PROFILE` and
+`RUSTFLAGS_CHANNEL`; `candidates.rust.{cargo_toml_sha256, cargo_lock_sha256, source_sha256}` against
+`benchmarks/baseline/`; `candidates.primordial.native_backend_sha256` (recorded by `run.py` from this date,
+the whole module's bytes, so the staging manifest, Cargo arguments and remap table are covered too; skipped
+with a message on a report that predates the key) against `native_backend.py`; `identity_agrees` across roots;
+and `report.md` carrying the same runtime and binary hashes as `report.json`. Limits: a change that leaves
+every hash equal (the Rust toolchain or Cargo registry contents, `goldens.py` and the generated inputs,
+`capabilities.json`, the harness itself) is not seen; the test says the report is consistent with the tree,
+not that the timings are current.

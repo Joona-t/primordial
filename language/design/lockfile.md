@@ -337,3 +337,119 @@ identity and artifact are kept (main-file bytes unchanged throughout), and lockl
 A snapshot of an uncommitted transaction (journal header not finalised) is not hot and resumes lockless.
 Both engines agree on every step, so no engine changed; the sentence "resuming an existing identity needs
 no lock" above is to be read with this one exception, which the SQLite message names but does not explain.
+
+## 2026-10-31 — Integrity checks, one list (lane `lock_corpus`, S13 of `validation/simplicity_revalidation_r2`)
+
+The lock entry schema was stated twice (`lockfile.py` `read_lock`/`verify_lock`/`locked_load` and `native_src/src/lock.rs`
+`verify_lock`) and drifted once within a day (P2). This list is the one written statement of every check either engine makes
+about a lock document, in the order the reference makes them, each with its code, its exact message, which engine makes it,
+and where it is pinned on both engines. The corpus is `tests/test_lock_corpus.py` (`LockCorpus`); rows that already existed
+in `tests/test_native_perf.py` (`LockEntryParity`, `LockModuleStatements`) or `tests/test_lockfile.py` are referenced, not
+repeated. A check added to one engine, a message changed on one side, or a reordering, fails a row here before a validator
+finds it. Line numbers are those of the tree of 2026-10-31 (`de4712b`).
+
+1. `E_LOCK_MISSING` `Lockfile cannot be read: <OS text>` — both; the text after the prefix is each engine's own OS error
+   (Python `[Errno 2] No such file or directory: '…'`, Rust `No such file or directory (os error 2)`). **Documented
+   difference 1: prefix only.** `lockfile.py:83-87`, `lock.rs:66-68`. Pinned: `LockCorpus.test_01…` (absent path, a
+   directory as the path; prefix asserted, suffix not).
+2. `E_LOCK_INVALID` `Lockfile exceeds 4 MiB` — both; the read stops at 4 MiB + 1. `lockfile.py:85-89`, `lock.rs:67-71`.
+   Pinned: `test_02…` (4 MiB + 1 bytes refused here; exactly 4 MiB of spaces reaches check 3).
+3. `E_LOCK_INVALID` `Lockfile is not valid JSON` — both; invalid UTF-8, a BOM, an empty file, trailing bytes after the
+   value, and nesting beyond the parser's depth all land here. `lockfile.py:90-93`, `lock.rs:72-73`. Pinned: `test_03…`.
+   The parsers' tolerances differ beyond this statement: see F2 below.
+4. `E_LOCK_INVALID` `Lockfile must be a JSON object` — both. `lockfile.py:94-95`, `lock.rs:74-76`. Pinned: `test_04…`
+   (array, string, `null`).
+5. `E_LOCK_SCHEMA` `Unsupported lockfile schema` — both; a missing or non-text `schema` is this, not check 7.
+   `lockfile.py:96-97`, `lock.rs:77-79`. Pinned: `test_05…`; `test_lockfile.test_tampered_hash_schema_and_entry_reject`
+   (reference).
+6. `E_LOCK_SCHEMA` `Lockfile semantics do not match this implementation` — both; missing or other `semantics`.
+   `lockfile.py:98-99`, `lock.rs:80-85`. Pinned: `test_06…`.
+7. `E_LOCK_INVALID` `Lockfile has unexpected or missing fields` — both; the key set must be exactly `schema`, `semantics`,
+   `entry`, `entry_path`, `modules`, `closure_hash`, `lock_hash`. `lockfile.py:100-102`, `lock.rs:86-102`. Pinned:
+   `test_07…` (extra key, `modules` absent, `lock_hash` absent; precedes check 8).
+8. `E_LOCK_INVALID` `Lockfile hash does not match its content` — both; `lock_hash` must be text equal to the SHA-256 of
+   the canonical JSON of the other six fields (both canonical encoders agree on the floats, non-ASCII text and duplicate
+   keys tried; duplicates are last-wins on both). `lockfile.py:103-106`, `lock.rs:103-111`. Pinned: `test_08…` (stale
+   hash, numeric hash, upper-case hex, duplicate key); `test_durable_policy` `corrupt.lock` (code, both engines).
+9. `E_LOCK_INVALID` `Lockfile lists no modules` — both; `modules` must be a non-empty object. `lockfile.py:107-109`,
+   `lock.rs:112-116`. Pinned: `test_09…` (`{}`, `[]`, `null`; precedes check 10 and 11).
+10. `E_LOCK_INVALID` `Malformed lock entry for <name>` — both, in key order (`sorted()` on the reference, `BTreeMap` on the
+    binary): an entry must be an object with exactly `path`, `sha256`, `bytes`, `imports`; `path` and `sha256` text;
+    `bytes` an integer (not a bool, not a float, not text) within `0..=1048576` (`MAX_SOURCE_BYTES`). `imports` is not
+    examined by either engine (pinned: `test_imports_is_unexamined_by_both_engines`). `lockfile.py:110-118`,
+    `lock.rs:117-131`. Pinned: `test_10…` (non-object entry, extra and missing field, non-text `path`/`sha256`, `bytes`
+    `true`/`"12"`/`null`/`12.0`/`1e30`/`2^63`, first key judged first); `LockEntryParity` (`-1`, `1048577`);
+    `test_lockfile.test_bytes_outside_the_source_limit_reject_without_traceback` (reference). **Documented difference 3**:
+    `bytes` = 2^70 is this statement on the reference (Python parses the integer) and check 8 on the binary (serde parses
+    it as a float, so the canonical text differs); pinned as such in `test_documented_difference_bytes_beyond_u64`.
+11. `E_LOCK_INVALID` `Lockfile entry module is not listed` — both; `entry` must be a key of `modules` (`null` and a number
+    are "not listed"). `lockfile.py:119-120`, `lock.rs:132-135`. Pinned: `test_11…`. A list or object `entry` is F1 below.
+12. `E_LOCK_INVALID` `Lockfile entry path must be text` — both. `lockfile.py:121-123`, `lock.rs:136-139`. Pinned:
+    `test_12…` (`null`); `LockEntryParity.test_non_text_entry_path…` (`7`).
+    — Between 12 and 13 the reference resolves the invocation's entry file and root (`resolve_root`, `lockfile.py:36-46`:
+    `E_LOCK_ENTRY` `Entry source or package root cannot be resolved` / `Entry source escapes package root`). Those are
+    statements about the command line, not the document; the binary resolved the same pair at `compile` time.
+13. `E_LOCK_ENTRY` `Lockfile was created for entry <locked>, not <this>` — both when the binary embeds an entry path
+    (`compile` from the CLI); a library-built binary (`compile_program(..., entry_path=None)`) skips it.
+    `lockfile.py:137-138`, `lock.rs:140-147`. Pinned: `test_13…` (precedes the module loop);
+    `LockEntryParity.test_another_programs_lockfile…`, `test_library_build_without_a_source_path…`.
+    The module loop, checks 14–20, runs in sorted key order; the first failing module's first failing statement answers.
+14. `E_LOCK_ESCAPE` `Lock entry for <name> is not a safe relative path` — both; `safe_relative`: non-empty, no leading `/`,
+    no `\`, no empty, `.` or `..` segment. `lockfile.py:127-130,143-144`, `lock.rs:36-42,158-165`. Pinned: `test_14…`
+    (`/x`, `a\x`, empty, `./x`, `a//x`, `x/`, `a/../x`); `LockEntryParity` (`../one.prm`).
+15. `E_LOCK_INVALID` `Lock entry for <name> points at <path> instead of <expected>` — both; `expected` is the lock's
+    `entry_path` for the entry module and `name.split('.')` joined by `/` plus `.prm` otherwise; a library-built binary
+    skips the entry module's comparison. `lockfile.py:145-147`, `lock.rs:166-179`. Pinned: `test_15…` (`entry` naming a
+    listed non-entry module, a nested path, path-then-hash order); `LockEntryParity` (`two.prm`);
+    `test_lockfile.test_tampered_lock_paths_reject` (reference).
+16. `E_LOCK_MISSING` `Locked module <name> is missing at <path>` — **reference only**: the binary reads no module file
+    (it carries each module's source in its IR) and has no package root at run time; for a module absent from the
+    embedded closure it makes check 21 instead. **Documented difference 2: the set statement.** `lockfile.py:148-152`.
+    Pinned: `LockModuleStatements.test_phantom_module_absent_from_disk_is_the_remaining_native_limit` (both answers);
+    `test_lockfile.test_missing_dependency_rejects_before_any_effect`, `test_symlink_loop_rejects_as_missing…`.
+17. `E_LOCK_ESCAPE` `Locked module <name> escapes the package root` — reference only (a resolved symlink leaving the root;
+    the document is well formed, the disk is not). `lockfile.py:153-156`. Pinned: `test_lockfile.test_symlink_escape_rejects_even_with_identical_bytes`.
+18. `E_LOCK_MISSING` `Locked module <name> is not a file` — reference only (the path resolves to something other than a
+    regular file). `lockfile.py:157-158`. Not pinned by a test [unverified in this round: no row exercises a directory at a
+    module path].
+19. `E_LOCK_COLLISION` `Locked modules <a> and <b> resolve to one file` — reference only (`st_dev`, `st_ino`); the binary
+    answers a phantom hard link with check 21. `lockfile.py:159-163`. Pinned: `test_19…` (both answers, as a difference of
+    class 16); `test_lockfile.test_tampered_lock_paths_reject` (reference).
+20. `E_LOCK_MISMATCH` `Locked module <name> has changed` — both; the reference reads `bytes + 1` bytes of the file and
+    compares length and SHA-256, the binary compares the embedded source text's length and SHA-256; a module outside the
+    embedded closure gets no byte statement from the binary (check 21 answers). `lockfile.py:164-167`, `lock.rs:180-189`.
+    Pinned: `LockModuleStatements` (wrong `sha256` on a dependency and the entry, in-range wrong `bytes`, sha-then-path
+    order); `test_20_21…` (hash on an earlier key before escape on a later one).
+21. `E_LOCK_MISMATCH` `Closure differs from lock; unlocked: [...], unused: [...]` — both, after the loop (after `load` on
+    the reference, so loader diagnostics precede it there); the lists are Python `str(sorted(list))`. `lockfile.py:176-179`,
+    `lock.rs:191-204`. Pinned: `LockModuleStatements` (dropped `data`, dropped `util`, phantom present); `test_20_21…`
+    (precedes check 22). The spelling of a name containing `'` differs (F3).
+22. `E_LOCK_MISMATCH` `Closure hash differs from lock` — both; `closure_hash` must equal the closure's and `entry` the entry
+    module's. `lockfile.py:180-181`, `lock.rs:205-209`. Pinned: `test_22…` (wrong text, a number);
+    `test_durable_policy` `other-closure.lock` (code, both engines).
+
+Every refusal above is exit status 1 with one JSON diagnostic on stdout, nothing on stderr, no store and no binary written,
+on `run --store`, `check --lock` and `compile --lock` of the reference and `--lock` of the binary (`LockCorpus.assert_refused`
+asserts all of it per row). Statements the reference makes about the disk (16–19) have no document that provokes them on a
+binary: a binary given the same document and the same package runs, because it reads no module file; `lock` checked the
+files when it wrote the lock and `compile --lock` checks them at build time.
+
+**Findings of this round, recorded, not fixed** (`lockfile.py`'s words are pinned by many tests and `lock.rs` belongs to the
+arena lane this round; the diffs are in `reports/lock_corpus_r1.md`; each is held by an `expectedFailure` test in
+`test_lock_corpus.py` that asserts the rule and flips to a failure when either side changes):
+
+- **F1 (reference defect).** `entry` set to a list or an object, with `lock_hash` recomputed, is `TypeError: unhashable type`
+  at `lockfile.py:119` (`document['entry'] not in modules`): a traceback on stderr, exit 1, no JSON diagnostic. The binary
+  says check 11. No store or binary is written on either engine.
+- **F2 (parser tolerance).** The reference's `json.loads` accepts `NaN`/`Infinity` literals, lone surrogate escapes
+  (`"\ud800"`) and nesting to about 985 levels on Python 3.11 (unbounded on 3.15); `serde_json::from_slice` accepts none of
+  them and nests to 128 levels including the document's own four. A lock carrying one of these in an unexamined place
+  (`imports`) is run by the reference and `E_LOCK_INVALID` `Lockfile is not valid JSON` on the binary; `NaN` as `bytes` is
+  check 10 on the reference and check 3 on the binary. On 3.11 there is one depth (985 under `check` in this session) where
+  `json.loads` succeeds and the canonical re-encoding in check 8 raises `RecursionError`, uncaught: a traceback. The
+  `lock` command never writes any of these; a hand-edited lock can.
+- **F3 (spelling).** Check 21 prints module names with Python `repr`, which switches to double quotes for a name containing
+  `'`; `lock.rs::python_list` always uses single quotes. Reachable only with a module name no source can declare.
+
+Not changed by this round: no engine, no message, no order. The next drift between the two implementations is a failing
+row in `test_lock_corpus.py`, `LockEntryParity` or `LockModuleStatements`, each of which names the check number above.

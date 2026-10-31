@@ -1,0 +1,19 @@
+F......
+======================================================================
+FAIL: test_native_backend_module_matches_published_identity (language.tests.test_benchmark_identity.PublishedIdentityTests.test_native_backend_module_matches_published_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/identity_guard/tree/language/tests/test_benchmark_identity.py", line 126, in test_native_backend_module_matches_published_identity
+    self.check('language/primordial/native_backend.py',
+  File "/private/tmp/identity_guard/tree/language/tests/test_benchmark_identity.py", line 86, in check
+    self.fail(stale_message(file_set, stale))
+AssertionError: benchmarks/report.json is stale: it describes binaries not buildable from this tree.
+Stale file set: language/primordial/native_backend.py
+  candidates.primordial.native_backend_sha256: published 66dd3b130716a8fb89e901b94032401c61a5a4c43ade1ad7ea8d56be96f427b4, tree b0f754b9ed7b571d9a460f5c91a8a32aae34a157acd2e6cac4373bb263cb3064
+Republish from a fresh protocol run, last, after every native/backend edit:
+  PRIMORDIAL_CARGO_TARGET_DIR=<shared target> PYTHONPATH=. python3.11 benchmarks/run.py --out reports/<lane>/protocol-run --scratch /private/tmp/<lane>/protocol-scratch --fresh-root-targets --publish benchmarks   (from language/)
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.164s
+
+FAILED (failures=1)

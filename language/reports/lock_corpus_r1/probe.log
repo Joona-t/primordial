@@ -1,0 +1,270 @@
+SAME control
+   ref (0, 'complete', None, None, '')
+   nat (0, 'complete', None, None, '')
+   stores ['st-control-nat.sqlite', 'st-control-ref.sqlite']
+missing_file
+   ref (1, 'error', 'E_LOCK_MISSING', "Lockfile cannot be read: [Errno 2] No such file or directory: 'absent.lock'", '')
+   nat (1, 'error', 'E_LOCK_MISSING', 'Lockfile cannot be read: No such file or directory (os error 2)', '')
+dir_as_lock
+   ref (1, 'error', 'E_LOCK_MISSING', "Lockfile cannot be read: [Errno 21] Is a directory: '.'", '')
+   nat (1, 'error', 'E_LOCK_MISSING', 'Lockfile cannot be read: Is a directory (os error 21)', '')
+SAME empty
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores []
+SAME not_json
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores []
+SAME bad_utf8
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores []
+SAME bom
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores []
+SAME array
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile must be a JSON object', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile must be a JSON object', '')
+   stores []
+SAME string
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile must be a JSON object', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile must be a JSON object', '')
+   stores []
+SAME null
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile must be a JSON object', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile must be a JSON object', '')
+   stores []
+SAME schema_wrong
+   ref (1, 'error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema', '')
+   nat (1, 'error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema', '')
+   stores []
+SAME schema_missing
+   ref (1, 'error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema', '')
+   nat (1, 'error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema', '')
+   stores []
+SAME schema_int
+   ref (1, 'error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema', '')
+   nat (1, 'error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema', '')
+   stores []
+SAME semantics_wrong
+   ref (1, 'error', 'E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation', '')
+   nat (1, 'error', 'E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation', '')
+   stores []
+SAME semantics_missing
+   ref (1, 'error', 'E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation', '')
+   nat (1, 'error', 'E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation', '')
+   stores []
+SAME extra_field
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields', '')
+   stores []
+SAME missing_modules_field
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields', '')
+   stores []
+SAME missing_lock_hash
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields', '')
+   stores []
+SAME hash_stale
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   stores []
+SAME hash_int
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   stores []
+SAME hash_upper
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   stores []
+SAME modules_empty
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile lists no modules', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile lists no modules', '')
+   stores []
+SAME modules_list
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile lists no modules', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile lists no modules', '')
+   stores []
+SAME modules_null
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile lists no modules', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile lists no modules', '')
+   stores []
+SAME entry_not_dict
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME entry_extra_field
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME entry_missing_imports
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME entry_path_int
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry path must be text', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry path must be text', '')
+   stores []
+SAME entry_sha_int
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME bytes_bool
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME bytes_str
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME bytes_null
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME bytes_float
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME bytes_1e30
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+DIFF bytes_2pow70
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   stores []
+SAME bytes_2pow63
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME bytes_neg
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   stores []
+SAME bytes_zero
+   ref (1, 'error', 'E_LOCK_MISMATCH', 'Locked module one has changed', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', 'Locked module one has changed', '')
+   stores []
+SAME imports_anything
+   ref (0, 'complete', None, None, '')
+   nat (0, 'complete', None, None, '')
+   stores ['st-imports_anything-nat.sqlite', 'st-imports_anything-ref.sqlite']
+SAME entry_unlisted
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   stores []
+SAME entry_null
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   stores []
+SAME entry_int
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   stores []
+DIFF entry_list
+   ref (1, None, None, None, 'mordial/lockfile.py", line 119, in read_lock\n    if document[\'entry\'] not in modules:\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unhashable type: \'list\'')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   stores []
+DIFF entry_dict
+   ref (1, None, None, None, 'mordial/lockfile.py", line 119, in read_lock\n    if document[\'entry\'] not in modules:\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unhashable type: \'dict\'')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   stores []
+SAME entry_path_null
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry path must be text', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry path must be text', '')
+   stores []
+SAME entry_path_other
+   ref (1, 'error', 'E_LOCK_ENTRY', 'Lockfile was created for entry two.prm, not one.prm', '')
+   nat (1, 'error', 'E_LOCK_ENTRY', 'Lockfile was created for entry two.prm, not one.prm', '')
+   stores []
+SAME path_escape
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   stores []
+SAME path_abs
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   stores []
+SAME path_backslash
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   stores []
+SAME path_empty
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   stores []
+SAME path_dot
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for one is not a safe relative path', '')
+   stores []
+SAME path_elsewhere
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lock entry for one points at two.prm instead of one.prm', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lock entry for one points at two.prm instead of one.prm', '')
+   stores []
+SAME sha_wrong
+   ref (1, 'error', 'E_LOCK_MISMATCH', 'Locked module one has changed', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', 'Locked module one has changed', '')
+   stores []
+SAME closure_hash_wrong
+   ref (1, 'error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock', '')
+   stores []
+SAME closure_hash_int
+   ref (1, 'error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock', '')
+   stores []
+DIFF nan
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for one', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores []
+DIFF inf_imports
+   ref (0, 'complete', None, None, '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores ['st-inf_imports-ref.sqlite']
+DIFF deep_imports_200
+   ref (0, 'complete', None, None, '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores ['st-deep_imports_200-ref.sqlite']
+SAME deep_imports_120
+   ref (0, 'complete', None, None, '')
+   nat (0, 'complete', None, None, '')
+   stores ['st-deep_imports_120-nat.sqlite', 'st-deep_imports_120-ref.sqlite']
+DIFF surrogate_imports
+   ref (0, 'complete', None, None, '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores ['st-surrogate_imports-ref.sqlite']
+SAME nonascii_imports
+   ref (0, 'complete', None, None, '')
+   nat (0, 'complete', None, None, '')
+   stores ['st-nonascii_imports-nat.sqlite', 'st-nonascii_imports-ref.sqlite']
+SAME float_imports
+   ref (0, 'complete', None, None, '')
+   nat (0, 'complete', None, None, '')
+   stores ['st-float_imports-nat.sqlite', 'st-float_imports-ref.sqlite']
+SAME dup_key
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   stores []
+SAME dup_key_last_wins_relock
+   ref (1, 'error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock', '')
+   stores []
+SAME ws_json
+   ref (0, 'complete', None, None, '')
+   nat (0, 'complete', None, None, '')
+   stores ['st-ws_json-nat.sqlite', 'st-ws_json-ref.sqlite']
+SAME four_mib_plus_1
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile exceeds 4 MiB', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile exceeds 4 MiB', '')
+   stores []
+SAME four_mib
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores []
+SAME trailing_garbage
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+   stores []

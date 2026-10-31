@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::types::Type;
 use serde_json::{json, Value as Json};
-use std::{collections::BTreeMap, sync::Arc};
+use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop, sync::Arc};
 
 /// A runtime value. Scalars (`I64`, `Bool`, `Unit`) are stored inline, so producing or
 /// cloning one allocates nothing; everything that owns heap data sits behind an `Arc`, so
@@ -42,17 +42,87 @@ impl TextValue {
         &self.buf[self.start as usize..(self.start + self.len) as usize]
     }
 }
+/// A list value: a range of a shared element buffer. The buffer (`Arc<Vec<Val>>`, one heap
+/// block for the counts and the `Vec` header, one for the elements) is taken from a per-thread
+/// pool and returned to it when the last `ListValue` sharing it drops, so the lists a program
+/// builds and discards (split pieces, `list_concat` results, literals) reuse the same few blocks
+/// instead of paying the allocator twice per list (design/native-performance.md, iteration 2).
+/// Nothing observable changes: elements are dropped at the same moment as before (the buffer is
+/// cleared before it is kept), limits and diagnostics are untouched, and a buffer whose capacity
+/// exceeds `POOL_CAPACITY` or a pool already holding `POOL_LIMIT` buffers frees it as before.
 #[derive(Clone, Debug)]
 pub struct ListValue {
-    pub values: Arc<Vec<Val>>,
+    values: ManuallyDrop<Arc<Vec<Val>>>,
     pub start: usize,
     pub len: usize,
 }
+/// Buffers kept per thread, and the largest element capacity kept: at most 256 x 1024 x 32 B =
+/// 8 MiB held by the pool per thread beyond the live values (measured peak RSS moved by 0.2 MiB).
+const POOL_LIMIT: usize = 256;
+const POOL_CAPACITY: usize = 1024;
+thread_local! {
+    static POOL: RefCell<Vec<Arc<Vec<Val>>>> = const { RefCell::new(Vec::new()) };
+}
+/// An empty, exclusively owned buffer with room for `cap` elements: a pooled one if there is
+/// one, else freshly allocated.
+fn take_buffer(cap: usize) -> Arc<Vec<Val>> {
+    let pooled = POOL.try_with(|p| p.borrow_mut().pop()).ok().flatten();
+    match pooled {
+        Some(mut arc) => {
+            Arc::get_mut(&mut arc)
+                .expect("pooled list buffers are unshared")
+                .reserve(cap);
+            arc
+        }
+        None => Arc::new(Vec::with_capacity(cap)),
+    }
+}
+/// Keep the buffer of a list that has just lost its last owner, if it is worth keeping;
+/// otherwise it is freed as before. The elements are dropped first, before the pool is
+/// borrowed, so a nested list recycling its own buffer never re-enters an open borrow.
+fn recycle(mut arc: Arc<Vec<Val>>) {
+    let Some(values) = Arc::get_mut(&mut arc) else {
+        return;
+    };
+    if values.capacity() > POOL_CAPACITY {
+        return;
+    }
+    values.clear();
+    let _ = POOL.try_with(|p| {
+        let mut p = p.borrow_mut();
+        if p.len() < POOL_LIMIT {
+            p.push(arc);
+        }
+    });
+}
+impl Drop for ListValue {
+    #[inline]
+    fn drop(&mut self) {
+        // SAFETY: `drop` runs once and nothing reads `values` after it is taken.
+        let arc = unsafe { ManuallyDrop::take(&mut self.values) };
+        // A shared list losing one owner (every cloned argument) costs one load more than a
+        // plain `Arc` drop; only the last owner pays for `get_mut` and the pool.
+        if Arc::strong_count(&arc) == 1 {
+            recycle(arc);
+        }
+    }
+}
 impl ListValue {
+    /// A list owning `values`; moves them into a pooled buffer when one is available.
     pub fn new(values: Vec<Val>) -> Self {
+        let pooled = POOL.try_with(|p| p.borrow_mut().pop()).ok().flatten();
+        let values = match pooled {
+            Some(mut arc) => {
+                Arc::get_mut(&mut arc)
+                    .expect("pooled list buffers are unshared")
+                    .extend(values);
+                arc
+            }
+            None => Arc::new(values),
+        };
         Self {
             len: values.len(),
-            values: Arc::new(values),
+            values: ManuallyDrop::new(values),
             start: 0,
         }
     }
@@ -66,6 +136,35 @@ impl ListValue {
             start: self.start + 1,
             len: self.len - 1,
         }
+    }
+}
+/// A list under construction in a pooled buffer; `finish` makes it a value without copying.
+pub struct ListBuilder(Arc<Vec<Val>>);
+impl ListBuilder {
+    pub fn with_capacity(cap: usize) -> Self {
+        Self(take_buffer(cap))
+    }
+    #[inline]
+    fn values(&mut self) -> &mut Vec<Val> {
+        Arc::get_mut(&mut self.0).expect("a list under construction is unshared")
+    }
+    #[inline]
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+    #[inline]
+    pub fn push(&mut self, value: Val) {
+        self.values().push(value);
+    }
+    pub fn extend_from_slice(&mut self, values: &[Val]) {
+        self.values().extend_from_slice(values);
+    }
+    pub fn finish(self) -> Val {
+        Value::List(ListValue {
+            len: self.0.len(),
+            values: ManuallyDrop::new(self.0),
+            start: 0,
+        })
     }
 }
 #[derive(Debug)]

@@ -1,0 +1,125 @@
+SAME control
+   ref (0, 'complete', None, None, '')
+   nat (0, 'complete', None, None, '')
+   compile ('compiled', None, None) check ('checked', None, None) stores ['st-control-nat.sqlite', 'st-control-ref.sqlite'] bins ['bin-control']
+SAME entry_swap_util
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lock entry for util points at util.prm instead of main.prm', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lock entry for util points at util.prm instead of main.prm', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lock entry for util points at util.prm instead of main.prm') check ('error', 'E_LOCK_INVALID', 'Lock entry for util points at util.prm instead of main.prm') stores [] bins []
+SAME entry_swap_data
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lock entry for data points at data.prm instead of main.prm', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lock entry for data points at data.prm instead of main.prm', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lock entry for data points at data.prm instead of main.prm') check ('error', 'E_LOCK_INVALID', 'Lock entry for data points at data.prm instead of main.prm') stores [] bins []
+SAME order_schema_before_semantics
+   ref (1, 'error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema', '')
+   nat (1, 'error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema', '')
+   compile ('error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema') check ('error', 'E_LOCK_SCHEMA', 'Unsupported lockfile schema') stores [] bins []
+SAME order_semantics_before_fields
+   ref (1, 'error', 'E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation', '')
+   nat (1, 'error', 'E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation', '')
+   compile ('error', 'E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation') check ('error', 'E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation') stores [] bins []
+SAME order_fields_before_hash
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields') check ('error', 'E_LOCK_INVALID', 'Lockfile has unexpected or missing fields') stores [] bins []
+SAME order_hash_before_modules
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content') check ('error', 'E_LOCK_INVALID', 'Lockfile hash does not match its content') stores [] bins []
+SAME order_modules_before_entry
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile lists no modules', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile lists no modules', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lockfile lists no modules') check ('error', 'E_LOCK_INVALID', 'Lockfile lists no modules') stores [] bins []
+SAME order_malformed_before_entry_listed
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for data', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for data', '')
+   compile ('error', 'E_LOCK_INVALID', 'Malformed lock entry for data') check ('error', 'E_LOCK_INVALID', 'Malformed lock entry for data') stores [] bins []
+SAME order_malformed_sorted_first
+   ref (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for data', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Malformed lock entry for data', '')
+   compile ('error', 'E_LOCK_INVALID', 'Malformed lock entry for data') check ('error', 'E_LOCK_INVALID', 'Malformed lock entry for data') stores [] bins []
+SAME order_entry_listed_before_entry_path_text
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed') check ('error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed') stores [] bins []
+SAME order_entry_path_text_before_entry
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry path must be text', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry path must be text', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lockfile entry path must be text') check ('error', 'E_LOCK_INVALID', 'Lockfile entry path must be text') stores [] bins []
+SAME order_entry_before_escape
+   ref (1, 'error', 'E_LOCK_ENTRY', 'Lockfile was created for entry other.prm, not main.prm', '')
+   nat (1, 'error', 'E_LOCK_ENTRY', 'Lockfile was created for entry other.prm, not main.prm', '')
+   compile ('error', 'E_LOCK_ENTRY', 'Lockfile was created for entry other.prm, not main.prm') check ('error', 'E_LOCK_ENTRY', 'Lockfile was created for entry other.prm, not main.prm') stores [] bins []
+SAME order_escape_before_points
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   compile ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') check ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') stores [] bins []
+SAME order_sorted_escape_data_before_util_sha
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   compile ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') check ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') stores [] bins []
+SAME order_sorted_main_sha_before_util_escape
+   ref (1, 'error', 'E_LOCK_MISMATCH', 'Locked module main has changed', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', 'Locked module main has changed', '')
+   compile ('error', 'E_LOCK_MISMATCH', 'Locked module main has changed') check ('error', 'E_LOCK_MISMATCH', 'Locked module main has changed') stores [] bins []
+SAME order_points_before_changed
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lock entry for data points at util.prm instead of data.prm', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lock entry for data points at util.prm instead of data.prm', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lock entry for data points at util.prm instead of data.prm') check ('error', 'E_LOCK_INVALID', 'Lock entry for data points at util.prm instead of data.prm') stores [] bins []
+SAME order_changed_before_set
+   ref (1, 'error', 'E_LOCK_MISMATCH', 'Locked module main has changed', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', 'Locked module main has changed', '')
+   compile ('error', 'E_LOCK_MISMATCH', 'Locked module main has changed') check ('error', 'E_LOCK_MISMATCH', 'Locked module main has changed') stores [] bins []
+SAME order_set_before_closure_hash
+   ref (1, 'error', 'E_LOCK_MISMATCH', "Closure differs from lock; unlocked: ['data'], unused: []", '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', "Closure differs from lock; unlocked: ['data'], unused: []", '')
+   compile ('error', 'E_LOCK_MISMATCH', "Closure differs from lock; unlocked: ['data'], unused: []") check ('error', 'E_LOCK_MISMATCH', "Closure differs from lock; unlocked: ['data'], unused: []") stores [] bins []
+SAME closure_hash_only
+   ref (1, 'error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock', '')
+   compile ('error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock') check ('error', 'E_LOCK_MISMATCH', 'Closure hash differs from lock') stores [] bins []
+SAME path_nested_ok_but_wrong
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lock entry for data points at sub/data.prm instead of data.prm', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lock entry for data points at sub/data.prm instead of data.prm', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lock entry for data points at sub/data.prm instead of data.prm') check ('error', 'E_LOCK_INVALID', 'Lock entry for data points at sub/data.prm instead of data.prm') stores [] bins []
+SAME path_double_slash
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   compile ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') check ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') stores [] bins []
+SAME path_trailing_slash
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   compile ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') check ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') stores [] bins []
+SAME path_dotdot_middle
+   ref (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   nat (1, 'error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path', '')
+   compile ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') check ('error', 'E_LOCK_ESCAPE', 'Lock entry for data is not a safe relative path') stores [] bins []
+SAME entry_path_escape
+   ref (1, 'error', 'E_LOCK_ENTRY', 'Lockfile was created for entry ../main.prm, not main.prm', '')
+   nat (1, 'error', 'E_LOCK_ENTRY', 'Lockfile was created for entry ../main.prm, not main.prm', '')
+   compile ('error', 'E_LOCK_ENTRY', 'Lockfile was created for entry ../main.prm, not main.prm') check ('error', 'E_LOCK_ENTRY', 'Lockfile was created for entry ../main.prm, not main.prm') stores [] bins []
+SAME entry_unlisted_and_path_bad
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed') check ('error', 'E_LOCK_INVALID', 'Lockfile entry module is not listed') stores [] bins []
+DIFF modules_key_nonidentifier
+   ref (1, 'error', 'E_LOCK_MISSING', 'Locked module a b is missing at a b.prm', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', "Closure differs from lock; unlocked: [], unused: ['a b']", '')
+   compile ('error', 'E_LOCK_MISSING', 'Locked module a b is missing at a b.prm') check ('error', 'E_LOCK_MISSING', 'Locked module a b is missing at a b.prm') stores [] bins []
+SAME modules_key_empty
+   ref (1, 'error', 'E_LOCK_INVALID', 'Lock entry for  points at x.prm instead of .prm', '')
+   nat (1, 'error', 'E_LOCK_INVALID', 'Lock entry for  points at x.prm instead of .prm', '')
+   compile ('error', 'E_LOCK_INVALID', 'Lock entry for  points at x.prm instead of .prm') check ('error', 'E_LOCK_INVALID', 'Lock entry for  points at x.prm instead of .prm') stores [] bins []
+DIFF modules_key_dotted_absent
+   ref (1, 'error', 'E_LOCK_MISSING', 'Locked module sub.mod is missing at sub/mod.prm', '')
+   nat (1, 'error', 'E_LOCK_MISMATCH', "Closure differs from lock; unlocked: [], unused: ['sub.mod']", '')
+   compile ('error', 'E_LOCK_MISSING', 'Locked module sub.mod is missing at sub/mod.prm') check ('error', 'E_LOCK_MISSING', 'Locked module sub.mod is missing at sub/mod.prm') stores [] bins []
+ref check depth 981 (0, 'checked', None, None, '')
+ref check depth 982 (0, 'checked', None, None, '')
+ref check depth 983 (0, 'checked', None, None, '')
+ref check depth 984 (0, 'checked', None, None, '')
+ref check depth 985 (1, None, None, None, 'rencode(o, 0)\n           ^^^^^^^^^^^^^^^^^\nRecursionError: maximum recursion depth exceeded while encoding a JSON object')
+ref check depth 986 (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+ref check depth 987 (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+ref check depth 988 (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')
+ref check depth 989 (1, 'error', 'E_LOCK_INVALID', 'Lockfile is not valid JSON', '')

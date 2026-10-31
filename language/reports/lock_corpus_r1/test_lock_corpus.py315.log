@@ -1,0 +1,37 @@
+test_00_own_lockfile_completes_on_both_engines (language.tests.test_lock_corpus.LockCorpus.test_00_own_lockfile_completes_on_both_engines) ... ok
+test_01_unreadable_lockfile_is_E_LOCK_MISSING_with_each_engines_os_text (language.tests.test_lock_corpus.LockCorpus.test_01_unreadable_lockfile_is_E_LOCK_MISSING_with_each_engines_os_text)
+Documented difference 1: the prefix is shared, the text after it is Python's or Rust's OS error. ... ok
+test_02_size_limit (language.tests.test_lock_corpus.LockCorpus.test_02_size_limit) ... ok
+test_03_not_json (language.tests.test_lock_corpus.LockCorpus.test_03_not_json) ... ok
+test_04_not_an_object (language.tests.test_lock_corpus.LockCorpus.test_04_not_an_object) ... ok
+test_05_schema (language.tests.test_lock_corpus.LockCorpus.test_05_schema) ... ok
+test_06_semantics (language.tests.test_lock_corpus.LockCorpus.test_06_semantics) ... ok
+test_07_field_set (language.tests.test_lock_corpus.LockCorpus.test_07_field_set) ... ok
+test_08_lock_hash (language.tests.test_lock_corpus.LockCorpus.test_08_lock_hash) ... ok
+test_09_no_modules (language.tests.test_lock_corpus.LockCorpus.test_09_no_modules) ... ok
+test_10_malformed_entry (language.tests.test_lock_corpus.LockCorpus.test_10_malformed_entry) ... ok
+test_11_entry_not_listed (language.tests.test_lock_corpus.LockCorpus.test_11_entry_not_listed) ... ok
+test_12_entry_path_text (language.tests.test_lock_corpus.LockCorpus.test_12_entry_path_text) ... ok
+test_13_entry_path_precedes_the_module_loop (language.tests.test_lock_corpus.LockCorpus.test_13_entry_path_precedes_the_module_loop) ... ok
+test_14_unsafe_relative_path (language.tests.test_lock_corpus.LockCorpus.test_14_unsafe_relative_path) ... ok
+test_15_path_derived_from_the_name (language.tests.test_lock_corpus.LockCorpus.test_15_path_derived_from_the_name) ... ok
+test_19_collision_is_a_disk_statement_the_binary_answers_with_the_set (language.tests.test_lock_corpus.LockCorpus.test_19_collision_is_a_disk_statement_the_binary_answers_with_the_set)
+A phantom entry whose path is a hard link of `data.prm`: the reference reads the disk and sees one file under two ... ok
+test_20_21_module_hash_before_a_later_escape_and_the_set_before_the_closure_hash (language.tests.test_lock_corpus.LockCorpus.test_20_21_module_hash_before_a_later_escape_and_the_set_before_the_closure_hash) ... ok
+test_22_closure_hash (language.tests.test_lock_corpus.LockCorpus.test_22_closure_hash) ... ok
+test_documented_difference_bytes_beyond_u64 (language.tests.test_lock_corpus.LockCorpus.test_documented_difference_bytes_beyond_u64)
+Documented difference 3 (`design/lockfile.md`, N3/N4 section): Python parses 2^70 as an integer and makes check ... ok
+test_finding_f1_unhashable_entry_is_check_11_on_both_engines (language.tests.test_lock_corpus.LockCorpus.test_finding_f1_unhashable_entry_is_check_11_on_both_engines)
+F1: `entry` as a list or object reaches `document['entry'] not in modules` (lockfile.py:119) as a TypeError on ... expected failure
+test_finding_f2_both_parsers_accept_the_same_documents (language.tests.test_lock_corpus.LockCorpus.test_finding_f2_both_parsers_accept_the_same_documents)
+F2: Python's json accepts NaN/Infinity literals, lone surrogate escapes and nesting past 128 levels; serde_json ... expected failure
+test_finding_f3_set_statement_spells_a_quoted_name_alike (language.tests.test_lock_corpus.LockCorpus.test_finding_f3_set_statement_spells_a_quoted_name_alike)
+F3: check 21 prints names with Python `repr` on the reference (double quotes around a name containing `'`) and ... expected failure
+test_imports_is_unexamined_by_both_engines (language.tests.test_lock_corpus.LockCorpus.test_imports_is_unexamined_by_both_engines)
+No check reads `imports` beyond its presence; a lock saying anything there runs on both. Pinned so that a check ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 38.734s
+
+OK (expected failures=3)
+./.venv/bin/python -m unittest language.tests.test_lock_corpus -v  100.59s user 10.91s system 286% cpu 38.894 total

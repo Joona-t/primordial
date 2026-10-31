@@ -1,0 +1,65 @@
+[08:22:19] wrote 30 cases (16 timed) to ~/Documents/primordial/language/reports/arena_r1/protocol-run
+[08:22:19] lockfiles written for the reference interpreter: durable, ints, lists, text
+[08:22:19] building Rust baselines: cargo build --release --offline --locked -v (after cargo clean --release --offline -p primordial-bench-baseline)
+[08:22:23] Rust baselines built: bench-ints=62b804cf4f79, bench-lists=e4f7a78892fd, bench-text=c9794a406e92, bench-durable=31653022aae1
+[08:22:23] compiling ints from checkout (target /private/tmp/primordial-native-readiness/target)
+[08:22:24] compiling ints from root-a (target /private/tmp/arena_r1/protocol-scratch/root-targets/root-a)
+[08:22:45] compiling ints from root-b (target /private/tmp/arena_r1/protocol-scratch/root-targets/root-b)
+[08:23:05] compiling lists from checkout (target /private/tmp/primordial-native-readiness/target)
+[08:23:07] compiling lists from root-a (target /private/tmp/arena_r1/protocol-scratch/root-targets/root-a)
+[08:23:08] compiling lists from root-b (target /private/tmp/arena_r1/protocol-scratch/root-targets/root-b)
+[08:23:09] compiling text from checkout (target /private/tmp/primordial-native-readiness/target)
+[08:23:10] compiling text from root-a (target /private/tmp/arena_r1/protocol-scratch/root-targets/root-a)
+[08:23:12] compiling text from root-b (target /private/tmp/arena_r1/protocol-scratch/root-targets/root-b)
+[08:23:13] compiling durable from checkout (target /private/tmp/primordial-native-readiness/target)
+[08:23:14] compiling durable from root-a (target /private/tmp/arena_r1/protocol-scratch/root-targets/root-a)
+[08:23:15] compiling durable from root-b (target /private/tmp/arena_r1/protocol-scratch/root-targets/root-b)
+[08:23:16] Primordial identity across roots: agree
+[08:23:17] verified ints-n1000             valid=True 
+[08:23:17] verified ints-n10000            valid=True 
+[08:23:17] verified ints-n100000           valid=True 
+[08:23:17] verified ints-startup           valid=True 
+[08:23:17] verified lists-n1000            valid=True 
+[08:23:17] verified lists-n10000           valid=True 
+[08:23:17] verified lists-n100000          valid=True 
+[08:23:17] verified lists-startup          valid=True 
+[08:23:18] verified text-n1000             valid=True 
+[08:23:18] verified text-n10000            valid=True 
+[08:23:19] verified text-n100000           valid=True 
+[08:23:19] verified text-startup           valid=True 
+[08:23:19] verified durable-n10            valid=True 
+[08:23:20] verified durable-n100           valid=True 
+[08:23:33] verified durable-n1000          valid=True 
+[08:23:33] verified durable-startup        valid=True 
+[08:23:33] verified ints-empty             valid=True 
+[08:23:33] verified ints-negative          valid=True 
+[08:23:33] verified ints-overflow-max      valid=True 
+[08:23:33] verified ints-overflow-min      valid=True 
+[08:23:33] verified ints-boundary-exact    valid=True 
+[08:23:33] verified lists-empty            valid=True 
+[08:23:33] verified lists-negative         valid=True 
+[08:23:33] verified lists-overflow-map     valid=True 
+[08:23:33] verified lists-overflow-reduce  valid=True 
+[08:23:33] verified text-empty             valid=True 
+[08:23:33] verified text-whitespace        valid=True 
+[08:23:33] verified text-unicode           valid=True 
+[08:23:33] verified durable-empty          valid=True 
+[08:23:33] verified durable-unicode        valid=True 
+[08:23:34] timed ints-n1000             pairs=20 primordial cpu p50=0.0032 rust cpu p50=0.0015 valid=True
+[08:23:34] timed ints-n10000            pairs=20 primordial cpu p50=0.0041 rust cpu p50=0.0017 valid=True
+[08:23:34] timed ints-n100000           pairs=20 primordial cpu p50=0.0144 rust cpu p50=0.0038 valid=True
+[08:23:34] timed ints-startup           pairs=20 primordial cpu p50=0.0030 rust cpu p50=0.0015 valid=True
+[08:23:35] timed lists-n1000            pairs=20 primordial cpu p50=0.0035 rust cpu p50=0.0015 valid=True
+[08:23:35] timed lists-n10000           pairs=20 primordial cpu p50=0.0058 rust cpu p50=0.0017 valid=True
+[08:23:36] timed lists-n100000          pairs=20 primordial cpu p50=0.0291 rust cpu p50=0.0041 valid=True
+[08:23:36] timed lists-startup          pairs=20 primordial cpu p50=0.0031 rust cpu p50=0.0015 valid=True
+[08:23:36] timed text-n1000             pairs=20 primordial cpu p50=0.0079 rust cpu p50=0.0020 valid=True
+[08:23:38] timed text-n10000            pairs=20 primordial cpu p50=0.0460 rust cpu p50=0.0062 valid=True
+[08:23:48] timed text-n100000           pairs=20 primordial cpu p50=0.4165 rust cpu p50=0.0456 valid=True
+[08:23:49] timed text-startup           pairs=20 primordial cpu p50=0.0036 rust cpu p50=0.0015 valid=True
+[08:23:50] timed durable-n10            pairs=20 primordial cpu p50=0.0174 rust cpu p50=0.0159 valid=True
+[08:23:59] timed durable-n100           pairs=20 primordial cpu p50=0.2124 rust cpu p50=0.1382 valid=True
+[08:30:19] timed durable-n1000          pairs=20 primordial cpu p50=10.0465 rust cpu p50=1.3985 valid=True
+[08:30:19] timed durable-startup        pairs=20 primordial cpu p50=0.0045 rust cpu p50=0.0033 valid=True
+[08:30:20] report written: ~/Documents/primordial/language/reports/arena_r1/protocol-run/report.md
+[08:30:20] published to ~/Documents/primordial/language/benchmarks

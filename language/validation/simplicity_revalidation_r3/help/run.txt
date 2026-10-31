@@ -1,0 +1,52 @@
+usage: __main__.py run [-h] [--json] [--root ROOT]
+                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]
+                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]
+                       [--stop-after STOP_AFTER] [--entry ENTRY]
+                       [--inputs INPUTS | --input-file INPUT_FILE]
+                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]
+                       [--capabilities CAPABILITIES]
+                       [--provider {stub,claude}] [--max-calls MAX_CALLS]
+                       [--max-output-bytes MAX_OUTPUT_BYTES]
+                       [--timeout TIMEOUT]
+                       file
+
+positional arguments:
+  file                  Source file (.prm), or the IR file for verify
+
+options:
+  -h, --help            show this help message and exit
+  --json                Emit machine-readable output
+  --root ROOT           Host-selected package root
+  --foreign-registry FOREIGN_REGISTRY
+                        Host-selected typed foreign registry
+  --lock LOCK           Verify the module closure against this lockfile before
+                        any effect
+  --store STORE         SQLite store of durable runs (with --run-id)
+  --run-id RUN_ID       Durable run identity; a new general identity needs
+                        --lock
+  --allow ALLOW         Comma-separated host grants; defaults to none
+  --stop-after STOP_AFTER
+                        v0.1 workflows only: pause after this many steps
+  --entry ENTRY         Entry task or function of a general program
+  --inputs INPUTS       JSON object of typed entry parameters
+  --input-file INPUT_FILE
+                        File holding the JSON object of typed entry parameters
+                        (at most 16 MiB)
+  --fuel FUEL           Expression/call budget for one evaluation (nonnegative
+                        integer)
+  --depth-limit DEPTH_LIMIT
+                        Function recursion bound 1..256, reached before any
+                        host stack limit
+  --capabilities CAPABILITIES
+                        Host JSON capability map (grants/files/root/mailboxes)
+  --provider {stub,claude}
+                        Model adapter for derive: the offline extractive stub,
+                        or the claude CLI found on PATH
+  --max-calls MAX_CALLS
+                        Host budget: provider calls per run (nonnegative
+                        integer)
+  --max-output-bytes MAX_OUTPUT_BYTES
+                        Host budget: provider output bytes per run
+                        (nonnegative integer)
+  --timeout TIMEOUT     Host budget: seconds per provider call (positive,
+                        finite)

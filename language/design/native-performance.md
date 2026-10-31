@@ -363,3 +363,28 @@ again: rerun `run.py --fresh-root-targets --publish` last.
 `lock.rs` is a runtime source, so the runtime hash moved (`c848ad1e…` → `8a6d503e…`) and the protocol was
 rerun with `--fresh-root-targets --publish` as the last step: compute geomean **4.197x [4.144, 4.246]** (repair 3: 4.149x [4.110, 4.193]; the intervals overlap and the only runtime change is one sha256 of each module's embedded source per `--lock` process start), kernel 26.12x [25.69, 26.54], durable 2.258x [2.223, 2.288]; 30/30 valid, 0 failed, 818 samples; identity agrees across the checkout and two fresh roots with fresh targets, runtime sources `8a6d503e…`; 17:04–17:12 local on 2026-10-29, load 2.95 → 3.13; `benchmarks/report.*` byte-identical to `reports/n5_lock_repair_2026-10-29/protocol-run/`; no `native_src`, backend, grammar or harness file newer than the publish. VAL-C-BENCH remains an honest
 FAIL against the unratified 1.25x. This repair was not independently validated.
+
+
+## Iteration 2, item 1: pooled list buffers (lane `arena_r1`, 2026-10-31)
+
+Receipt `reports/arena_r1.md`, patch `reports/arena_r1/arena.patch`, measurements `reports/arena_r1/measurements/`,
+apply and publish `reports/arena_r1/apply.md`. Not independently validated.
+
+Hypothesis (two instruments: a counting global allocator and `/usr/bin/sample`): list containers, the 40-byte
+`Arc<Vec<Val>>` block plus the element buffer, were about 58 % of 8.2 M allocations per text-100k run and about 95 %
+of 369 k per lists-100k run; allocator and `Value` drop paths were about 40 % of kernel samples. Change: `value.rs`
+`ListValue` holds `ManuallyDrop<Arc<Vec<Val>>>`; when the last owner drops it (strong count 1) the buffer is cleared
+(elements dropped at the same moment as before) and kept in a bounded per-thread pool (256 buffers, capacity ≤ 1024,
+≤ 8 MiB); `ListValue::new` and a `ListBuilder` (used by `text_split`, `list_push`, `list_concat` in `execution.rs`)
+reuse pooled buffers. An arena was rejected: unbounded retention against the 512 MiB budget. No emitter, Cargo,
+profile, IR, limit or diagnostic change; 66/66 byte-identical outputs, diagnostics and journal rows; 125 native tests
+in the scratch copy and again in the product tree.
+
+Measured (micro-harness, n = 15, p50 full-process CPU, median of three alternating sessions, noise band = p50 spread
+over six base sessions): text-100k 476.6 → 429.2 ms (−9.9 %, band 7.3), text-10k 51.5 → 45.8 (−11.1 %, band 1.4),
+lists-100k 31.8 → 29.3 (−7.9 %, band 1.0); ints and the small sizes inside their bands; allocations text −45 %,
+lists −80 %; peak RSS within 0.2 MiB. Published (protocol, 08:22–08:30 local, loads 2.6–6.9): compute geomean
+4.197x [4.144, 4.246] → **4.038x [4.012, 4.064]**, measured-kernel 26.12x → 24.16x [23.76, 24.59], durable 2.258x →
+2.282x [2.267, 2.298] (overlap); 30/30 valid; runtime sources `8a6d503e…` → `5f69e2e4…`. Left for item 2: the
+emitter's per-literal `Vec::from([x])` (66 900 allocations in lists-100k), then the owner-decision items (process
+start, `committed_output`).

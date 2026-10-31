@@ -116,7 +116,9 @@ def read_lock(lock_path):
         # it here rather than letting verify_lock size a read by it (2**70 overflowed, 2**62 exhausted memory).
         if not 0 <= entry['bytes'] <= MAX_SOURCE_BYTES:
             raise Diagnostic('E_LOCK_INVALID', 'Malformed lock entry for ' + str(name))
-    if document['entry'] not in modules:
+    # `entry` must be a module name: a list or object here was a TypeError traceback (lock_corpus_r1 F1); the
+    # binary already answers this statement for any non-string.
+    if not isinstance(document['entry'], str) or document['entry'] not in modules:
         raise Diagnostic('E_LOCK_INVALID', 'Lockfile entry module is not listed')
     if not isinstance(document['entry_path'], str):
         # verify_lock compares and prints this field; a compiled binary makes the same statement (native lock.rs).

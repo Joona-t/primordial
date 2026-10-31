@@ -851,3 +851,33 @@ nine lows; receipt `language/reports/docs_simplicity_repair_3_2026-10-29.md`; no
   `design/lockfile.md`, nothing in `native_src` edited.
 
 Full suite after these changes: 399 tests on Python 3.11.17 (273 s) and 3.15.2 (278 s), 398 passed, 1 skipped (`test_provider_live`), 0 failures on both; the nine new tests are `test_docs` (8) and `test_editor` (1); logs `reports/docs_simplicity_repair_3_2026-10-29/suite-py3.11.17.log`, `suite-py3.15.2.log`.
+
+## 2026-10-31: ITER — Night round 4, phase A: revalidations r3, stale-identity guard, lock corpus, pooled list buffers (Claude)
+
+Owner launch; one workflow of six agents from `de4712b`; receipt `language/reports/round4_phase_a_2026-10-31.md`;
+not independently validated except the two validator lanes. Phase B (owner decisions) not started.
+
+- **VAL-F-DOCS revalidation r3 PASS**, **VAL-X-SIMPLICITY revalidation r3 PASS** (`language/validation/*_revalidation_r3`):
+  the round-3 repairs hold with the validators' own inputs. New lows recorded, not repaired (repair rounds spent): README
+  and SPEC-v1 quote one `E_LOCK_MISMATCH` message where the module-set statement prints another; SPEC-v1's "one
+  exception" misses the phantom-entry difference; a zero-field constructor has two accepted declaration spellings
+  (`Read`, `Read()`, product); "only a PEP 517 front end enforces" needs "with build isolation"; Q1 three reference-only
+  disk lock statements documented as "the one".
+- **Stale-identity guard** (`tests/test_benchmark_identity.py`, `benchmarks/run.py`, `design/benchmarks.md`): root cause
+  of five stale publishes across rounds 2–3 was that nothing compared the tree's native identity with the published
+  report. The test recomputes runtime, workload, Cargo and emitter hashes from the tree and fails naming the stale set
+  and the republish command; `run.py` now records the emitter's own sha256. Status: enforced in the suite.
+- **S13 lock corpus** (`design/lockfile.md`, `tests/test_lock_corpus.py`): the two lock verifiers now have one written
+  list of 22 checks and one corpus asserted on both engines. Found **F1 (medium)**: `lockfile.py` raised a TypeError
+  traceback for a list or object `entry` (the `in modules` test on an unhashable value). Root cause: the field's type was
+  never checked before membership. Fix (integrator): `isinstance(…, str)` guard, the binary's message. F2 (Python json
+  laxer than serde: NaN, lone surrogates, depth) and F3 (`lock.rs` quoting of a name containing `'`) are open and held by
+  `expectedFailure` rows.
+- **Pooled list buffers** (`native_src/src/value.rs`, `execution.rs`; `reports/arena_r1.md`): list containers were about
+  58 % of 8.2 M allocations per text-100k run; a bounded per-thread pool (256 buffers × ≤ 1024 elements) reuses them.
+  Published last: compute geomean 4.197x → **4.038x [4.012, 4.064]**, kernel 26.12x → 24.16x, durable unchanged within
+  intervals; 66/66 byte-identical outputs; the gate still fails against 1.25x. Loads 2.6–6.9 during the run: not quiet.
+- **Test loader** (`tests/test_native_transport_integration.py`): the sibling helper import failed under
+  `-m unittest language.tests.<module>`; the test directory is now put on `sys.path` by the module itself.
+
+Full suite after the round: 430 tests on Python 3.11.17 (258 s) and 3.15.2 (450 s), 427 passed, 1 skipped (`test_provider_live`), 2 expected failures (`test_lock_corpus` F2, F3), 0 failures on both; the 31 new tests are `test_benchmark_identity` (7) and `test_lock_corpus` (24); logs `reports/round4_phase_a_2026-10-31/suite-py3.11.17.log`, `suite-py3.15.2.log`.

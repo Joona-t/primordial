@@ -10,7 +10,11 @@ import sys
 import tempfile
 import threading
 import unittest
-import test_native_transport as support
+
+# `unittest discover -s language/tests` puts this directory on sys.path; `-m unittest language.tests.<module>` does not
+# (round-4 apply lane: one loader error under the second form), so the sibling helper module is found either way.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_native_transport as support  # noqa: E402
 
 LANGUAGE = Path(__file__).resolve().parents[1]
 

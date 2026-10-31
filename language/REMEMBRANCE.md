@@ -421,3 +421,15 @@ alone, with the republish last and both suites green; see `VALIDATION.md`): the 
 waiting from round 2; the owner's calls on the envelope differences, the process-start floor and the shared
 `committed_output` cost; the stale-identity guard; a benchmark on a quiet machine, which has not happened once.
 VAL-E-LIVE and VAL-X-EVAL stay excluded. Nothing is committed at the time of writing.
+
+
+## 2026-10-31 — Round 4, phase A
+
+The owner launched the round with two words. Six agents: the two lanes whose repairs had never been revalidated were
+revalidated (both pass; the docs tester found four more lows the pinned tests could not see, because tests pin what
+the writer thought of), the check that would have caught five stale publishes now exists and failed four times on
+purpose before it passed once for real, the two lock verifiers have one list and one corpus between them (and the
+corpus found a traceback in the reference on its first day, closed the same morning), and the native runtime got a
+bounded pool for list buffers: 4.197x became 4.038x against a 1.25x gate that still fails honestly. The machine was
+never quiet. Phase B is the owner's: the decisions the lanes collected are listed in `plan.md`, with the round-4 lows
+added. Everything above is the implementers' word until the next scrutiny, except the two validator verdicts.

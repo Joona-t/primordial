@@ -1,0 +1,425 @@
+[
+ {
+  "section": "setup",
+  "name": "control_lock_created",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "main.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee\", \"closure_hash\": \"509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8\", \"modules\": [\"data\", \"main\", \"util\"], \"added\": [\"data\", \"main\", \"util\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "primordial.lock",
+    "lock_hash": "edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee",
+    "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8",
+    "modules": [
+     "data",
+     "main",
+     "util"
+    ],
+    "added": [
+     "data",
+     "main",
+     "util"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.038
+  }
+ },
+ {
+  "section": "setup",
+  "name": "control_compiled",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "main.prm",
+    "--output",
+    "main-native",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"main-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8\", \"semantics\": \"primordial-general-1\", \"entry_path\": \"main.prm\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"df5d7df40d8cd67c3c742a81f1419ecca51a09f4caa1cf4f97d0ee08ee6412ea\", \"ir_sha256\": \"5c38b147ee8eb03c79fb3ebcf7b2d8a586eced5c91608e97bf8c2a2a2ad80469\", \"generated_source_sha256\": \"1a181702abf45952a18e0f1fc03e70162ea1730e1e87c324574891bd50c50b29\", \"runtime_sources_sha256\": \"8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "main-native",
+    "format": "primordial-ir-1",
+    "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8",
+    "semantics": "primordial-general-1",
+    "entry_path": "main.prm",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "df5d7df40d8cd67c3c742a81f1419ecca51a09f4caa1cf4f97d0ee08ee6412ea",
+    "ir_sha256": "5c38b147ee8eb03c79fb3ebcf7b2d8a586eced5c91608e97bf8c2a2a2ad80469",
+    "generated_source_sha256": "1a181702abf45952a18e0f1fc03e70162ea1730e1e87c324574891bd50c50b29",
+    "runtime_sources_sha256": "8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 0.59
+  }
+ },
+ {
+  "section": "S13",
+  "name": "control_ordinary_files",
+  "expected": {
+   "reference": [
+    "complete",
+    null
+   ],
+   "native": [
+    "complete",
+    null
+   ]
+  },
+  "observed": {
+   "ref": [
+    null,
+    null,
+    "complete",
+    0
+   ],
+   "native": [
+    null,
+    null,
+    "complete",
+    0
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "S13",
+  "name": "control_ordinary_files_engines_agree",
+  "expected": "observation: do the engines agree?",
+  "observed": true,
+  "verdict": "INFO"
+ },
+ {
+  "section": "setup",
+  "name": "symlink_lock_created",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "main.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee\", \"closure_hash\": \"509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8\", \"modules\": [\"data\", \"main\", \"util\"], \"added\": [\"data\", \"main\", \"util\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "primordial.lock",
+    "lock_hash": "edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee",
+    "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8",
+    "modules": [
+     "data",
+     "main",
+     "util"
+    ],
+    "added": [
+     "data",
+     "main",
+     "util"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "setup",
+  "name": "symlink_compiled",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "main.prm",
+    "--output",
+    "main-native",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"main-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8\", \"semantics\": \"primordial-general-1\", \"entry_path\": \"main.prm\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"df5d7df40d8cd67c3c742a81f1419ecca51a09f4caa1cf4f97d0ee08ee6412ea\", \"ir_sha256\": \"5c38b147ee8eb03c79fb3ebcf7b2d8a586eced5c91608e97bf8c2a2a2ad80469\", \"generated_source_sha256\": \"1a181702abf45952a18e0f1fc03e70162ea1730e1e87c324574891bd50c50b29\", \"runtime_sources_sha256\": \"8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "main-native",
+    "format": "primordial-ir-1",
+    "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8",
+    "semantics": "primordial-general-1",
+    "entry_path": "main.prm",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "df5d7df40d8cd67c3c742a81f1419ecca51a09f4caa1cf4f97d0ee08ee6412ea",
+    "ir_sha256": "5c38b147ee8eb03c79fb3ebcf7b2d8a586eced5c91608e97bf8c2a2a2ad80469",
+    "generated_source_sha256": "1a181702abf45952a18e0f1fc03e70162ea1730e1e87c324574891bd50c50b29",
+    "runtime_sources_sha256": "8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 0.735
+  }
+ },
+ {
+  "section": "S13",
+  "name": "symlink_escape",
+  "expected": {
+   "reference": [
+    "E_LOCK_ESCAPE",
+    "Locked module util escapes the package root"
+   ],
+   "native": [
+    "complete",
+    null
+   ]
+  },
+  "observed": {
+   "ref": [
+    "E_LOCK_ESCAPE",
+    "Locked module util escapes the package root",
+    "error",
+    1
+   ],
+   "native": [
+    null,
+    null,
+    "complete",
+    0
+   ]
+  },
+  "verdict": "PASS",
+  "note": "lockfile.py verify_lock: real.relative_to(root) fails; the binary has no root and the bytes match its embedded source"
+ },
+ {
+  "section": "S13",
+  "name": "symlink_escape_engines_agree",
+  "expected": "observation: do the engines agree?",
+  "observed": false,
+  "verdict": "INFO"
+ },
+ {
+  "section": "setup",
+  "name": "collision_lock_created",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "main.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee\", \"closure_hash\": \"509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8\", \"modules\": [\"data\", \"main\", \"util\"], \"added\": [\"data\", \"main\", \"util\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "primordial.lock",
+    "lock_hash": "edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee",
+    "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8",
+    "modules": [
+     "data",
+     "main",
+     "util"
+    ],
+    "added": [
+     "data",
+     "main",
+     "util"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "setup",
+  "name": "collision_compiled",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "main.prm",
+    "--output",
+    "main-native",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"main-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8\", \"semantics\": \"primordial-general-1\", \"entry_path\": \"main.prm\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"df5d7df40d8cd67c3c742a81f1419ecca51a09f4caa1cf4f97d0ee08ee6412ea\", \"ir_sha256\": \"5c38b147ee8eb03c79fb3ebcf7b2d8a586eced5c91608e97bf8c2a2a2ad80469\", \"generated_source_sha256\": \"1a181702abf45952a18e0f1fc03e70162ea1730e1e87c324574891bd50c50b29\", \"runtime_sources_sha256\": \"8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "main-native",
+    "format": "primordial-ir-1",
+    "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8",
+    "semantics": "primordial-general-1",
+    "entry_path": "main.prm",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "df5d7df40d8cd67c3c742a81f1419ecca51a09f4caa1cf4f97d0ee08ee6412ea",
+    "ir_sha256": "5c38b147ee8eb03c79fb3ebcf7b2d8a586eced5c91608e97bf8c2a2a2ad80469",
+    "generated_source_sha256": "1a181702abf45952a18e0f1fc03e70162ea1730e1e87c324574891bd50c50b29",
+    "runtime_sources_sha256": "8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 0.588
+  }
+ },
+ {
+  "section": "S13",
+  "name": "inode_collision",
+  "expected": {
+   "reference": [
+    "E_LOCK_COLLISION",
+    "Locked modules data and util resolve to one file"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module util has changed"
+   ]
+  },
+  "observed": {
+   "ref": [
+    "E_LOCK_COLLISION",
+    "Locked modules data and util resolve to one file",
+    "error",
+    1
+   ],
+   "native": [
+    null,
+    null,
+    "complete",
+    0
+   ]
+  },
+  "verdict": "FAIL",
+  "note": "reference: sorted walk reaches util whose (st_dev, st_ino) is data's, before the hash; binary: util's locked sha256 is the real util's, which the embedded source still is, so the native answer is predicted complete or mismatch? [expectation computed: lock sha of util = real UTIL = embedded util -> binary complete]"
+ },
+ {
+  "section": "S13",
+  "name": "inode_collision_engines_agree",
+  "expected": "observation: do the engines agree?",
+  "observed": false,
+  "verdict": "INFO"
+ }
+]

@@ -223,7 +223,8 @@ Next, in order:
       (`reports/docs_simplicity_repair_3_2026-10-29.md`: eight docs lows closed in README, SPEC-v1, apps/README
       and `design/lockfile.md` and pinned by the new `tests/test_docs.py`; P1 closed in `formatter.py`; P2 was
       already closed by the native lane's `lock.rs` and is recorded with its evidence; no `native_src` change).
-      Not independently validated; the fresh-context rerun is the owner's call (round budget spent).
+      Not independently validated at the time; revalidation r3 ran 2026-10-31 (round 4 phase A): **PASS** for both
+      lanes, four docs lows and Q1 recorded as open (`reports/round4_phase_a_2026-10-31.md`).
 - [ ] Owner decision inputs the lanes collected: cross-engine envelope differences (`diagnostic.source`,
       `E_HOST_IO` OS strings, argparse exit 2 vs `E_ARGUMENT`, run-id/budget order, NaN); partial notice bundle
       after a refused run; pin `--target <host>` (baseline move) or keep the stated limit; `read_text` 1 MiB;
@@ -237,7 +238,22 @@ Next, in order:
       per run; owner decision above), arena/pool allocation for list vectors (text still about 19x measured
       kernel), durable `committed_output` on both engines, hardware SHA-256 (a dependency change). Only after N5
       is closed; the owner's three repair rounds per lane apply again.
-- [ ] The stale-identity guard: a check that fails when any file under `language/primordial/native_src` or
-      `native_backend.py` is newer than `benchmarks/report.json` (five occurrences across rounds 2–3).
-- [ ] Quiet-machine benchmark run (every run so far under load 1.5–18 in round 2, 2.1–7.3 in round 3).
+- [x] The stale-identity guard: a check that fails when any file under `language/primordial/native_src` or
+      `native_backend.py` is newer than `benchmarks/report.json` (five occurrences across rounds 2–3). Done
+      2026-10-31, content-based: `tests/test_benchmark_identity.py` (7) compares the tree's runtime, workload, Cargo
+      and emitter identities with the published report; `run.py` records `native_backend_sha256`
+      (`reports/identity_guard_r1.md`).
+- [x] Performance iteration 2, item 1: pooled list buffers landed and republished last 2026-10-31 (compute geomean
+      4.197x → 4.038x [4.012, 4.064], kernel 26.12x → 24.16x; `reports/arena_r1.md`, `apply.md`); not independently
+      validated. Next candidates unchanged: the emitter's per-literal `Vec::from([x])` (66 900 in lists-100k), process
+      start (owner decision), `committed_output` (owner decision), hardware SHA-256.
+- [x] S13: one written list of lock integrity checks (`design/lockfile.md`, 22) and one corpus on both engines
+      (`tests/test_lock_corpus.py`); F1 closed, F2/F3/L18 open (`reports/lock_corpus_r1.md`).
+- [ ] Quiet-machine benchmark run (every run so far under load 1.5–18 in round 2, 2.1–7.3 in round 3, 2.6–6.9 in
+      round 4's publish): needs an idle window or the mini.
+- [ ] Round-4 lows for the owner: zero-field constructor spelling `Read` vs `Read()` (DOCS-R3-3: pick one and have
+      `fmt` normalise, or document both); Q1 (three reference-only disk lock statements: document or make the binary
+      refuse them); F2 (reference json laxer than serde: adopt serde's rules in `read_lock`, depth bound to decide);
+      F3 (`lock.rs` quoting, two lines, waits for the next native republish); the three doc lows DOCS-R3-1/2/4 (one
+      clause each, docs lane's repair rounds are spent so they need an owner go).
 - [ ] VAL-E-LIVE and VAL-X-EVAL stay excluded until the owner says otherwise.
