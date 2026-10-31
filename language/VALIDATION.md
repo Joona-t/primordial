@@ -724,3 +724,13 @@ DOCS-R3-1..4, Q1, O4, F2, F3, L18 as in the receipt's table; the perf-lane lows 
 round 3 carry. Closed this round by the integrator after the lanes: F1 (medium) and the test loader path.
 
 Full suite after the round: 430 tests on Python 3.11.17 (258 s) and 3.15.2 (450 s), 427 passed, 1 skipped (`test_provider_live`), 2 expected failures (`test_lock_corpus` F2, F3), 0 failures on both; the 31 new tests are `test_benchmark_identity` (7) and `test_lock_corpus` (24); logs `reports/round4_phase_a_2026-10-31/suite-py3.11.17.log`, `suite-py3.15.2.log`.
+
+Phase B decision sheet: `ops/decisions/owner-decisions-2026-10-31.md` (2026-10-31), 24 owner items gathered from rounds 2–4
+with evidence pointers and defaults; no code change, no validation claim, build waits for annotations.
+
+Environment note, 2026-10-31 11:22–11:41: before the decision-sheet commit both full suites were red (3.11: 9 failures, 22 errors;
+3.15: 31) with no source change since `03fbe35`: every natively compiling test failed in `setUpClass` with `E_NATIVE_BUILD`, libsqlite3-sys's
+`bindgen.rs` missing from the shared Cargo target under `/private/tmp` (its build-script `out/` was emptied at 11:23 while the suite ran; other
+build dirs in that target were touched at 08:45 and 10:38 by processes outside this session). Repaired with `cargo clean -p libsqlite3-sys`
+in both profiles; the 14 affected modules rerun green on 3.11.17 and 3.15.2 (161 tests each, OK, 2 expected failures). Logged as an open
+failure (prevention: owner decision E6, a target outside `/private/tmp`, and a lock on the target root before a suite builds).

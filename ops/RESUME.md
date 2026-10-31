@@ -304,3 +304,8 @@ held as expected failures); pooled list buffers landed and were republished last
 4.064] from 4.197x, runtime sources `5f69e2e4…`); `reports/round4_phase_a_2026-10-31.md`. Next: phase B, the owner
 decision inputs in `language/plan.md` (argparse surfaces, `committed_output`, process-start floor, the round-4 lows
 listed there), then performance iteration 2 item 2 (the emitter's per-literal allocation) and a quiet-machine run. No live provider trial, no paid API, no `main` merge, no PR, no public release.
+
+Phase B decision sheet written 2026-10-31: `ops/decisions/owner-decisions-2026-10-31.md`, with the owner's goal reset of the same
+day recorded in it (order of work: live gate, quiet benchmark, VAL-X-EVAL comparison, preprint; lows recorded not fixed until
+step 1 has a verdict; 1.25x parked). VAL-E-LIVE and VAL-X-EVAL are no longer excluded; `PRIMORDIAL_LIVE_TRIAL=1` is set only
+for the owner-authorised live gate runs, local `claude` subprocess only, no paid API.

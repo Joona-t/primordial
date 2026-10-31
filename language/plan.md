@@ -256,4 +256,7 @@ Next, in order:
       refuse them); F2 (reference json laxer than serde: adopt serde's rules in `read_lock`, depth bound to decide);
       F3 (`lock.rs` quoting, two lines, waits for the next native republish); the three doc lows DOCS-R3-1/2/4 (one
       clause each, docs lane's repair rounds are spent so they need an owner go).
+- [ ] Phase B decision sheet written 2026-10-31: `ops/decisions/owner-decisions-2026-10-31.md` (24 items in five
+      groups: envelope A1–A4, performance B1–B4, lock C1–C4, docs D1–D4, small items E1–E8; each with evidence, options,
+      cost and a default). Nothing implemented; the build waits for the owner's annotations.
 - [ ] VAL-E-LIVE and VAL-X-EVAL stay excluded until the owner says otherwise.

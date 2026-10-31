@@ -252,3 +252,6 @@ list buffers) applied and republished last: compute geomean **4.038x [4.012, 4.0
 quiet (loads 2.6–6.9); the quiet-machine item stays open. Receipt: `language/reports/round4_phase_a_2026-10-31.md`.
 Not independently validated except the two validator lanes. Phase B (owner decisions in `language/plan.md`) not started.
 Full suites: 430 tests on 3.11.17 and 3.15.2, 427 passed, 1 skipped, 2 expected failures, 0 failures. Ledger still queued (`~/.claude/data/ledger-pending.jsonl`).
+
+Phase B decision sheet written 2026-10-31 (`ops/decisions/owner-decisions-2026-10-31.md`): 24 items with evidence,
+options, cost and a default each; nothing implemented, awaiting the owner's annotations.
