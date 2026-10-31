@@ -324,5 +324,7 @@ for the owner-authorised live gate runs, local `claude` subprocess only, no paid
 
 Step 2 done (2026-10-31, `language/reports/quiet_bench_r1.md`): the published benchmark is now the quiet-start run (4.152x compute,
 23.67x kernel, 2.271x durable); any later `native_src` or emitter edit re-stales it (`tests/test_benchmark_identity.py` says so).
-Next is step 3: write `language/design/eval-protocol.md` (five real tasks, three implementations each, one crash and one provider
-fault per run, the measures), freeze it in a commit, then run. The durable framework choice (Temporal or DBOS) is stated in that note.
+Step 3 draft written 2026-10-31: `language/design/eval-protocol.md` (DBOS over Temporal, reasons in §2; five tasks in §3 marked
+`[owner]` for swapping; one PATH shim injects the crash at call k and the fault at call j in every arm, §4; measures §5; pins §9).
+It is a draft for owner annotation: not frozen, nothing run, no harness code. Next: apply annotations, fill §9, commit the freeze,
+then build `language/eval/` and dry-run offline before any live call (live calls need the owner's authorisation as in step 1).

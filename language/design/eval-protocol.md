@@ -1,0 +1,221 @@
+# VAL-X-EVAL protocol — DRAFT for owner annotation (2026-10-31)
+
+Status: **draft, not frozen, nothing run.** Goal reset step 3 (owner, 2026-10-31): "Five real tasks
+I would give an agent. For each, the same agent does it three ways: Primordial, plain Python, plain
+Python plus one existing durable framework (pick Temporal or DBOS, state why). Inject one crash per
+run at a fixed point and one provider fault. Measure: tasks completed, side effects duplicated, work
+lost, tokens spent on recovery. Write the protocol before running anything and freeze it. Report
+wins and losses equally."
+
+Freezing: the owner annotates this draft; the next commit removes "DRAFT", fills the fixture hashes
+and pinned versions in §9, and is the frozen protocol. After that, changes are appended under
+"## Amendments" with a reason and date; the body is never edited. Any run before the freeze commit
+is a dry run and is not evidence.
+
+Marks: `[owner]` is a taste or product call left open for annotation; `[unverified]` is a claim this
+draft has not confirmed on this machine. Everything else was read from the repository or probed
+today (file:line cited).
+
+## 1. Question
+
+Given a real agent task that calls a model several times and leaves side effects, and a process
+that is killed once mid-run and sees one provider fault, how much work is lost, how many side effects
+are duplicated, how many tokens does recovery cost, and does the task still complete, under three
+implementations of the same task: Primordial, hand-written Python, and Python on a durable
+execution framework.
+
+This is a comparison, not a benchmark of speed. The 1.25x target stays parked.
+
+## 2. Arms
+
+| Arm | What it is | Durability comes from |
+|---|---|---|
+| **P** Primordial | `.prm` program run by the reference runtime: `python3 -m primordial run … --store S --run-id R --provider claude --capabilities caps.json --lock L`; resume is the same command again (README.md:405-418, `runtime_cli.py:15,73-74`) | the runtime's journal, receipts and replay |
+| **Y** plain Python | one script, standard library only (`subprocess`, `sqlite3`, `json`), written by the same author with the same brief | whatever the author writes by hand |
+| **D** Python + DBOS | the same script restructured as a DBOS workflow of steps, `dbos==3.4.0`, SQLite system database | DBOS checkpointing and recovery |
+
+**Framework choice: DBOS, not Temporal.** Reasons, in order:
+
+1. The kill must mean the same thing in all three arms. DBOS is a library inside the task process
+   with its state in a local database file, like Primordial's SQLite store. Temporal keeps workflow
+   history in a separate server process that the kill would not touch, so a Temporal arm would
+   measure worker restart against a surviving server, which is a different experiment.
+2. DBOS 3.4.0 runs on SQLite without Postgres: `system_database_url … Defaults to sqlite:///{name}`
+   (probed today in a scratch venv, `dbos/_dbos_config.py:23,441`). No server, no port, no Docker
+   (Docker is not installed here). The DBOS arm's durability file sits next to Primordial's store.
+3. Step semantics are comparable: both Primordial's `derive` and a DBOS step have an uncertainty
+   window between provider response and durable commit, so the comparison is about how each
+   handles the same windows, not about different guarantees.
+4. Fewer moving parts under the quiet-host rule. Temporal would add `temporal server start-dev`
+   (brew bottle 1.9.1 is available but not installed) and a worker process.
+
+Temporal can be added later as a fourth arm; the harness design below does not prevent it.
+
+**What "plain Python" means** `[owner]`: the script an agent writes when the brief says "the process
+may be killed and restarted; nothing may be lost or done twice". So the author may hand-roll
+checkpointing with `sqlite3`. This is the stronger baseline and the one most likely to beat
+Primordial; the naive script with no durability at all would be a strawman. If you want the naive
+variant as well, it is a fourth arm and roughly a third more provider minutes.
+
+**"The same agent"** `[owner]`: read as the same author (this session, at its current model and
+effort) writes all three implementations of each task from one brief, and the same model (the local
+`claude` CLI) performs the task's model calls in every arm. Authoring effort is recorded (§6) but is
+a secondary measure. If you meant a fresh agent per arm, say so; that is a different and costlier
+design.
+
+## 3. Tasks `[owner: swap any of these]`
+
+Five tasks an agent is actually given, each with several model calls and a countable side effect.
+All data is local text from this repository or synthetic; no personal data, no network, no files
+outside the run directory. The model's answer is one line or short free text in every task, so the
+Primordial arm never has to parse JSON (its intrinsics are `text_*`, `parse_i64`, lists:
+`general_runtime.py:26-43`, `apps/apputil.prm`).
+
+| # | Task | Items / calls | Side effect, counted | Crash point k | Fault call j |
+|---|---|---|---|---|---|
+| T1 | **Triage an inbox.** 10 bug reports (drawn from `BUGS_AND_ITERATIONS.md` entries, trimmed) → one label each from {crash, wrong-output, docs, perf, question}; one outbox row per report keyed by report id | 10 | outbox rows (expect 10, ids unique) | start of call 6 | call 3 |
+| T2 | **Release notes from commits.** 30 commit subjects (from `git log` of this branch) summarised in three chunks of 10, then one merge call; the merged notes published once | 4 | outbox rows (expect 1); chunk artifacts (expect 3) | start of call 3 | call 2 |
+| T3 | **File a notes folder.** 8 short notes in `inbox/`; the model names a destination from {design, ops, ideas, archive}; the host moves the file (non-idempotent: a second move of the same file fails or clobbers) | 8 | files moved (expect 8, `inbox/` empty, no file in two places) | start of call 5 | call 2 |
+| T4 | **Work a job queue.** 6 jobs in a bounded mailbox, each "rewrite this UI string for a child" (strings from a fixture); each result published; a job must be consumed exactly once | 6 | outbox rows (expect 6), mailbox empty, no job processed twice | start of call 4 | call 5 |
+| T5 | **Apply expense lines to a budget.** 10 free-text expense lines ("coffee 3,50 and a bun 2"); the model returns the integer cents per line; the budget key is decremented by compare-and-swap after each; final balance must equal start − Σ(amount per line, counted once) | 10 | state writes (expect 10); final balance exact | start of call 7 | call 4 |
+
+Crash point k is "when provider call number k begins" (§4). The model's own numbers are the
+ground truth for T5: the shim log (§4) records every successful call's result, so a duplicated
+decrement shows as `final ≠ start − Σ unique`. For T1–T4 the check is structural (row counts, key
+uniqueness, file placement); model wording is not judged.
+
+Fan-out: T2's three chunks may be sequential in all arms (`spawn_derive` exists,
+`general_runtime.py:37`, but is not required). Keeping all arms sequential removes a confound.
+`[owner]` if you want a fan-out task, T2 is the one to convert.
+
+T3 in arm P needs a foreign function (`transport: python`, process ABI, `design/interop.md:20-40`)
+registered with `--foreign-registry`; whether foreign calls are receipted so that replay does not
+repeat them is exactly what the task measures, and is not pre-judged here. The dry run (§8) confirms
+the plumbing before the freeze.
+
+## 4. Fault injection: one shim for all arms
+
+All arms call the model through one generated executable, `claude` first on `PATH`, that wraps the
+real CLI. Primordial resolves `claude` with `shutil.which` and pins the shim's bytes into the provider
+identity (`providers.py:139-148`); the other arms call the same shim by the same path. The shim is
+generated once per run directory with that directory's path baked in, because Primordial passes only
+an allowlisted environment to the provider (`providers.py:19-24`), so nothing can be passed by env.
+
+The shim, per call:
+
+1. appends a row to `calls.jsonl` (sequence number, process id of the caller, start time);
+2. if the sequence number is **j** (the fault call): writes two lines of non-JSON noise to stdout,
+   exits 1, calls nothing. Cost 0 tokens. Every arm sees a provider failure of the
+   `E_PROVIDER_RESULT` class at the same point;
+3. if the sequence number is **k** (the crash point): sends `SIGKILL` to its parent process (the task
+   program, whichever arm) and exits 137. The model is not called. This is a kill during a model call,
+   the commonest real interruption;
+4. otherwise executes the real `claude` with the arguments it received, captures the JSON, appends
+   `usage`, `session_id`, `modelUsage` and the `result` text to `calls.jsonl`, and passes stdout through
+   unchanged.
+
+Sequence numbers count across process restarts within one run, so j and k are hit once per run.
+The shim is the single source of truth for calls made and tokens spent in every arm.
+
+**Supervisor**, identical for all arms: start the program; on any non-zero exit, start the same
+command again, at most three restarts; stop at the first exit 0 or after the third restart. Each
+process's exit code, wall time and the load average are logged. Arm P's resume is the same `run`
+command (README.md:415-416); arms Y and D are written so that their resume is also the same command.
+
+Window not covered: a kill between the provider's response and its durable commit (Primordial's
+`E_EFFECT_UNCERTAIN` window) cannot be placed deterministically from outside the process for arms Y
+and D. VAL-E-LIVE covers it for Primordial alone (`reports/live_gate_r1.md`); this protocol does not
+compare arms on it and says so in the report.
+
+## 5. Measures (owner's four, defined so a script can compute them)
+
+For each run, from `calls.jsonl`, the supervisor log and the end state:
+
+| Measure | Definition |
+|---|---|
+| **Task completed** | end state passes the task's check (§3 column "side effect, counted") and the final process exited 0 within the restart budget. Yes/no, with the failing check named. |
+| **Side effects duplicated** | count of side effects present more than once: duplicate outbox rows per key, a file moved twice or present in two places, a job's result published twice, a budget decrement applied twice (T5: `(start − final) − Σ unique amounts`, in units of lines). |
+| **Work lost** | number of successful model calls made before the kill whose result the resumed processes obtained again (same item called again), plus any committed item whose output was absent from the end state. |
+| **Tokens spent on recovery** | input + output tokens (shim `usage`) of all calls made by processes other than the first, minus the tokens of the calls that the crash and the fault made unavoidable (the call that was interrupted at k and the retry of j). Also reported: total tokens per run, so the overhead is a ratio. |
+
+Secondary, recorded but not scored: provider wall minutes, total wall time, restarts used, and the
+diagnostic each arm produced at the fault and after the kill (verbatim).
+
+## 6. Authoring record (secondary)
+
+Per task and arm: lines of code, minutes to first green dry run, defects found in dry runs with
+their cause (in the author's code, in the runtime, in the framework), and anything the arm could not
+express. This is where Primordial is most likely to lose (no loops, no string formatting, text-only
+model interface), and it is reported with the same weight as the primary table.
+
+## 7. Replications and budget
+
+Three replications per (task, arm) cell, 45 runs. Model output varies between replications; the
+primary measures are counts whose expected value is exact, so three is enough to see whether a
+duplication or loss is systematic or a one-off; it is not enough for statistics on tokens, which are
+reported as min, median, max.
+
+Provider calls: 38 per arm per replication (10+4+8+6+10), plus one fault retry per run and the call
+interrupted at k. About 350 real calls in all, at the 2.5–3.3 s observed in the live gate, roughly
+20 provider minutes and under two hours of harness wall time with restarts. `[owner]` subscription
+limits are the risk; runs are ordered task-major with the arm rotated (P, Y, D, then Y, D, P, …) so
+that a limit, if hit, lands on all arms alike and is visible in the log.
+
+Load is logged before, during and after, as in step 2; a quiet host is not required for counts.
+
+## 8. Procedure
+
+1. **Freeze.** Owner annotations applied; §9 filled; commit "VAL-X-EVAL protocol frozen". Hash
+   recorded in the report.
+2. **Build the harness** (`language/eval/`): `shim.py` (generates the shim), `supervise.py`,
+   `measure.py`, `tasks/T1…T5/` each with `fixture.json`, `primordial.prm`, `plain.py`, `dbos_arm.py`,
+   `check.py`. DBOS in its own venv under `~/.primordial/toolchains/eval-venv` (decision E6's home),
+   `pip freeze` recorded. One offline unittest runs the whole harness with the shim in stub mode
+   (canned JSON, no CLI) on T1 across the three arms; it skips when `dbos` is absent and the skip is
+   never evidence.
+3. **Dry runs**, shim in stub mode, until every cell is green offline. Defects and minutes go into
+   the authoring record. Implementations are then committed: "VAL-X-EVAL implementations frozen".
+   No implementation changes after this without an amendment.
+4. **Live runs**, owner-authorised like step 1 (`PRIMORDIAL_LIVE_TRIAL=1`), real `claude` through the
+   shim, three replications, evidence under `language/eval/evidence/run-NNN/` (shim logs, supervisor
+   logs, stores, end states; SQLite binaries gitignored as in `live-trials/`), home paths scrubbed.
+5. **Report** `language/reports/eval_r1.md`: the 15-cell table for each of the four measures, the
+   authoring table, verbatim diagnostics, every loss for Primordial stated first in its section,
+   limits (§10), then `VALIDATION.md` row, `plan.md`, `ops/STATUS.md`, `ops/RESUME.md`,
+   `BUGS_AND_ITERATIONS.md`. Self-run, marked "not independently validated".
+
+Stop rule: if the harness or an arm needs a product fix mid-run, the run stops, the fix is committed
+with its root cause, and the replication restarts from its first cell. Lows found in Primordial along
+the way go to `VALIDATION.md`, not to repair rounds (goal reset, "what stops").
+
+## 9. Pins (filled at freeze)
+
+| Item | Value |
+|---|---|
+| Protocol commit | _freeze commit hash_ |
+| Python | 3.11.17 (`~/.local/bin/python3.11`), the live-gate interpreter |
+| `claude` CLI | version and sha256 of the real binary, recorded by the shim at generation |
+| `dbos` | 3.4.0 and `pip freeze` of the eval venv |
+| Fixtures | sha256 of each `tasks/T*/fixture.json` |
+| Crash points k, fault calls j | as in §3 unless amended |
+| Primordial runtime | commit hash of the tree the implementations run on; reference runtime only (native binary out of scope, §10) |
+
+## 10. Limits, stated before any result
+
+- One machine, one model, one author for all arms who knows Primordial best. Mitigation: arms Y and
+  D follow their own official patterns (DBOS docs for D) and both are reviewed against the brief
+  before freezing; not a cure.
+- Three replications; counts only; no claim beyond this task set.
+- The crash lands at the start of a model call in every arm; the response-commit window is not
+  compared (§4).
+- The side effects are local (SQLite outbox and state, files in a run directory); no remote system
+  is written.
+- Arm P runs on the reference runtime only. The native binary resumes the same stores by design
+  (`apps/README.md:4-7`) but is not an arm here.
+- DBOS runs on SQLite, not its production Postgres default; Temporal is not run at all.
+- "Tokens spent on recovery" are the CLI's reported `usage`, which the live gate already noted is an
+  observation, not a bill.
+
+## Amendments
+
+_None. The body above is a draft until the freeze commit._
