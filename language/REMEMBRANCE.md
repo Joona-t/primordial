@@ -433,3 +433,8 @@ corpus found a traceback in the reference on its first day, closed the same morn
 bounded pool for list buffers: 4.197x became 4.038x against a 1.25x gate that still fails honestly. The machine was
 never quiet. Phase B is the owner's: the decisions the lanes collected are listed in `plan.md`, with the round-4 lows
 added. Everything above is the implementers' word until the next scrutiny, except the two validator verdicts.
+
+2026-10-31, later: the owner reset the goal to the agent's real task (write, run on a real model, be killed, resume with nothing lost
+or duplicated) and authorised the live gate. VAL-E-LIVE passed at once: two real calls, both crash windows behaved, 7.9 seconds
+(`reports/live_gate_r1.md`). The suite had gone red an hour earlier for no reason in the code: a shared build directory under
+`/private/tmp` had been changed by another process. Toolchains move home (`~/.primordial/toolchains`) at the next step.

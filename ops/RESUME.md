@@ -309,3 +309,15 @@ Phase B decision sheet written 2026-10-31: `ops/decisions/owner-decisions-2026-1
 day recorded in it (order of work: live gate, quiet benchmark, VAL-X-EVAL comparison, preprint; lows recorded not fixed until
 step 1 has a verdict; 1.25x parked). VAL-E-LIVE and VAL-X-EVAL are no longer excluded; `PRIMORDIAL_LIVE_TRIAL=1` is set only
 for the owner-authorised live gate runs, local `claude` subprocess only, no paid API.
+
+## 2026-10-31 — Goal reset, step 1 done: what a resuming agent must know
+
+1. The owner's goal and order of work are in `ops/decisions/owner-decisions-2026-10-31.md` (goal reset paragraph and quoted
+   answers). Follow that order: (2) quiet benchmark (load < 1.5 for the whole run, logged before and after, published last;
+   F3 and the `lock.rs` Q1 comment ride on that republish), (3) VAL-X-EVAL with a protocol written and frozen first, (4) preprint.
+2. VAL-E-LIVE passed on 2026-10-31 (`language/reports/live_gate_r1.md`, evidence `live-trials/evidence/run-003/`). It is
+   self-run; independent validation is open. `PRIMORDIAL_LIVE_TRIAL=1` is set only for owner-authorised live runs.
+3. Lows are recorded in VALIDATION.md, not repaired, unless they block steps 2–3. The owner's decided defaults (sheet items
+   A1, C1–C3, D1–D4, E6 and the rest) are implemented in the order the reset gives, not before step 2 needs them.
+4. The shared Cargo target under `/private/tmp` was damaged by another process on 2026-10-31 (VALIDATION.md environment note);
+   E6 moves toolchains to `~/.primordial/toolchains`. Until then, check `cargo build` of the checker before trusting a red suite.

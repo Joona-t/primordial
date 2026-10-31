@@ -734,3 +734,13 @@ Environment note, 2026-10-31 11:22–11:41: before the decision-sheet commit bot
 build dirs in that target were touched at 08:45 and 10:38 by processes outside this session). Repaired with `cargo clean -p libsqlite3-sys`
 in both profiles; the 14 affected modules rerun green on 3.11.17 and 3.15.2 (161 tests each, OK, 2 expected failures). Logged as an open
 failure (prevention: owner decision E6, a target outside `/private/tmp`, and a lock on the target root before a suite builds).
+
+## 2026-10-31 — VAL-E-LIVE live gate r1 (owner-authorised, goal reset step 1)
+
+Owner goal reset (chat, 2026-10-31): the goal is a real-task agent program that survives a kill mid-run with nothing lost
+and nothing duplicated, shown by VAL-E-LIVE and VAL-X-EVAL; order of work: live gate, quiet benchmark, VAL-X-EVAL comparison,
+preprint; no repair rounds on lows until step 1 has a verdict; 1.25x parked. VAL-E-LIVE and VAL-X-EVAL are no longer excluded.
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| VAL-E-LIVE | **PASS** (attempt 1 of 3; self-run, **not independently validated**) | `reports/live_gate_r1.md`, evidence `live-trials/evidence/run-003/` | 23/23 assertions; two real calls to the installed Claude CLI 2.1.308 (first-party `claude.ai`, `max`), both `PRIMORDIAL_LIVE_OK: 7`, model `claude-opus-5-5`; provider wall 3.3 s + 2.5 s, gate 7.9 s; restarts and replays made no further call; no paid API, no Codex adapter exists; Python 3.11.17; load about 4 |

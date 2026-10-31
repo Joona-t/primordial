@@ -259,4 +259,10 @@ Next, in order:
 - [ ] Phase B decision sheet written 2026-10-31: `ops/decisions/owner-decisions-2026-10-31.md` (24 items in five
       groups: envelope A1–A4, performance B1–B4, lock C1–C4, docs D1–D4, small items E1–E8; each with evidence, options,
       cost and a default). Nothing implemented; the build waits for the owner's annotations.
-- [ ] VAL-E-LIVE and VAL-X-EVAL stay excluded until the owner says otherwise.
+- [x] VAL-E-LIVE: owner authorised 2026-10-31 (goal reset step 1); **PASS** attempt 1, `reports/live_gate_r1.md`; self-run,
+      independent validation open. VAL-X-EVAL is step 3 of the reset (protocol written and frozen before any run).
+- [ ] Goal reset step 2: one quiet protocol run (load < 1.5 throughout, logged before and after), published last, with F3 and
+      the Q1 `lock.rs` comment on the same republish.
+- [ ] Goal reset step 3: VAL-X-EVAL, five real tasks × {Primordial, plain Python, Python + Temporal or DBOS}, one crash and
+      one provider fault per run; protocol frozen first; wins and losses reported equally.
+- [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix).

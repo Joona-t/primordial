@@ -255,3 +255,11 @@ Full suites: 430 tests on 3.11.17 and 3.15.2, 427 passed, 1 skipped, 2 expected 
 
 Phase B decision sheet written 2026-10-31 (`ops/decisions/owner-decisions-2026-10-31.md`): 24 items with evidence,
 options, cost and a default each; nothing implemented, awaiting the owner's annotations.
+
+## 2026-10-31 — Goal reset and VAL-E-LIVE (owner authorisation)
+
+Owner goal reset recorded in `ops/decisions/owner-decisions-2026-10-31.md` (order: live gate, quiet benchmark, VAL-X-EVAL,
+preprint; lows recorded not fixed until step 1 has a verdict; 1.25x parked). Step 1 done: **VAL-E-LIVE PASS** on attempt 1
+(`language/reports/live_gate_r1.md`): 23/23 assertions, two real Claude CLI calls (2.1.308, first-party subscription), 7.9 s,
+no further calls on restart or replay; self-run, not independently validated. Next: step 2, one protocol benchmark run with
+load under 1.5 throughout (the machine is at 4–12 with Blender running), published last; then step 3's frozen protocol.
