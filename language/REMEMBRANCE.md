@@ -438,3 +438,7 @@ added. Everything above is the implementers' word until the next scrutiny, excep
 or duplicated) and authorised the live gate. VAL-E-LIVE passed at once: two real calls, both crash windows behaved, 7.9 seconds
 (`reports/live_gate_r1.md`). The suite had gone red an hour earlier for no reason in the code: a shared build directory under
 `/private/tmp` had been changed by another process. Toolchains move home (`~/.primordial/toolchains`) at the next step.
+
+2026-10-31, afternoon: the quiet run. The watcher waited forty minutes for the host to settle, then the protocol ran with nothing
+else on the machine and published 4.152x compute, higher than the loaded run's 4.038x: load had been flattering the number. The gate
+still fails, honestly, and the 1.25x is parked by the owner. F3 went out on the same publish.

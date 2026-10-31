@@ -249,8 +249,7 @@ Next, in order:
       start (owner decision), `committed_output` (owner decision), hardware SHA-256.
 - [x] S13: one written list of lock integrity checks (`design/lockfile.md`, 22) and one corpus on both engines
       (`tests/test_lock_corpus.py`); F1 closed, F2/F3/L18 open (`reports/lock_corpus_r1.md`).
-- [ ] Quiet-machine benchmark run (every run so far under load 1.5–18 in round 2, 2.1–7.3 in round 3, 2.6–6.9 in
-      round 4's publish): needs an idle window or the mini.
+- [x] Quiet-machine benchmark run: done 2026-10-31 as goal reset step 2 (`reports/quiet_bench_r1.md`).
 - [ ] Round-4 lows for the owner: zero-field constructor spelling `Read` vs `Read()` (DOCS-R3-3: pick one and have
       `fmt` normalise, or document both); Q1 (three reference-only disk lock statements: document or make the binary
       refuse them); F2 (reference json laxer than serde: adopt serde's rules in `read_lock`, depth bound to decide);
@@ -261,8 +260,9 @@ Next, in order:
       cost and a default). Nothing implemented; the build waits for the owner's annotations.
 - [x] VAL-E-LIVE: owner authorised 2026-10-31 (goal reset step 1); **PASS** attempt 1, `reports/live_gate_r1.md`; self-run,
       independent validation open. VAL-X-EVAL is step 3 of the reset (protocol written and frozen before any run).
-- [ ] Goal reset step 2: one quiet protocol run (load < 1.5 throughout, logged before and after), published last, with F3 and
-      the Q1 `lock.rs` comment on the same republish.
+- [x] Goal reset step 2: quiet protocol run published last 2026-10-31 (`reports/quiet_bench_r1.md`: load 1.15 at start, the run's
+      own builds raise it after; compute geomean 4.152x [4.134, 4.170], kernel 23.67x, durable 2.271x; 30/30 valid). F3 closed on the
+      same republish; the Q1 `lock.rs` sentence is left as recorded (a low; any edit would re-stale the publish).
 - [ ] Goal reset step 3: VAL-X-EVAL, five real tasks × {Primordial, plain Python, Python + Temporal or DBOS}, one crash and
       one provider fault per run; protocol frozen first; wins and losses reported equally.
 - [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix).

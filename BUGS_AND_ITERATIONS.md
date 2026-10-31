@@ -881,3 +881,19 @@ not independently validated except the two validator lanes. Phase B (owner decis
   `-m unittest language.tests.<module>`; the test directory is now put on `sys.path` by the module itself.
 
 Full suite after the round: 430 tests on Python 3.11.17 (258 s) and 3.15.2 (450 s), 427 passed, 1 skipped (`test_provider_live`), 2 expected failures (`test_lock_corpus` F2, F3), 0 failures on both; the 31 new tests are `test_benchmark_identity` (7) and `test_lock_corpus` (24); logs `reports/round4_phase_a_2026-10-31/suite-py3.11.17.log`, `suite-py3.15.2.log`.
+
+## 2026-10-31: FIX — F3: `lock.rs` spells a quoted module name as the reference does (Claude)
+
+`lock.rs::python_list` always wrote single quotes; Python's `repr` writes double quotes around a name containing `'` and no `"`, so
+the set statement (check 21) differed between engines for a hand-written lock naming such a module (`reports/lock_corpus_r1.md` F3).
+Root cause: the Rust helper was written for identifier names only. Fix: the one branch `repr` takes. Owner decision 2026-10-31:
+"fix at the next native republish"; shipped on `quiet_bench_r1`'s publish. `tests/test_lock_corpus.py` F3 row now passes on both
+interpreters.
+
+## 2026-10-31: ITER — Goal reset steps 1 and 2: VAL-E-LIVE PASS, quiet benchmark published (Claude)
+
+Owner goal reset (`ops/decisions/owner-decisions-2026-10-31.md`). Step 1: VAL-E-LIVE PASS on attempt 1 (`language/reports/live_gate_r1.md`,
+two real Claude CLI calls, 23/23). Step 2: one protocol run started on a quiet host and published last (`language/reports/quiet_bench_r1.md`,
+compute geomean 4.152x [4.134, 4.170] vs 4.038x [4.012, 4.064] on the loaded host, kernel 23.67x, durable 2.271x; VAL-C-BENCH FAIL,
+1.25x parked). Environment: the shared Cargo target under `/private/tmp` was damaged by an outside process (VALIDATION.md note).
+Both self-run, not independently validated.

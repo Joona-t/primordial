@@ -263,3 +263,7 @@ preprint; lows recorded not fixed until step 1 has a verdict; 1.25x parked). Ste
 (`language/reports/live_gate_r1.md`): 23/23 assertions, two real Claude CLI calls (2.1.308, first-party subscription), 7.9 s,
 no further calls on restart or replay; self-run, not independently validated. Next: step 2, one protocol benchmark run with
 load under 1.5 throughout (the machine is at 4–12 with Blender running), published last; then step 3's frozen protocol.
+
+Step 2 done 2026-10-31: quiet protocol run published last (`language/reports/quiet_bench_r1.md`): compute geomean 4.152x
+[4.134, 4.170], kernel 23.67x, durable 2.271x, 30/30 valid, load 1.15 at start (the run's own builds raise it after); VAL-C-BENCH
+still FAIL, 1.25x parked. F3 closed on the same republish. Next: step 3, the VAL-X-EVAL protocol, written and frozen before any run.

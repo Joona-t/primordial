@@ -47,12 +47,20 @@ fn module_relative_path(name: &str) -> String {
 }
 
 /// Python's `str(sorted_list_of_names)`: module names are identifiers (letters, digits, `_`,
-/// `.`), so repr quotes each with single quotes and nothing needs escaping.
+/// `.`), so repr quotes each with single quotes. A hand-written lock can name a module containing
+/// `'`, which repr prints in double quotes when the name holds no `"` (lock_corpus_r1 F3); the
+/// reference's `str(list)` at `lockfile.py` makes that statement, so the binary spells it the same.
 fn python_list<'a>(names: impl Iterator<Item = &'a &'a str>) -> String {
     format!(
         "[{}]",
         names
-            .map(|name| format!("'{name}'"))
+            .map(|name| {
+                if name.contains('\'') && !name.contains('"') {
+                    format!("\"{name}\"")
+                } else {
+                    format!("'{name}'")
+                }
+            })
             .collect::<Vec<_>>()
             .join(", ")
     )

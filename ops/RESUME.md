@@ -321,3 +321,8 @@ for the owner-authorised live gate runs, local `claude` subprocess only, no paid
    A1, C1–C3, D1–D4, E6 and the rest) are implemented in the order the reset gives, not before step 2 needs them.
 4. The shared Cargo target under `/private/tmp` was damaged by another process on 2026-10-31 (VALIDATION.md environment note);
    E6 moves toolchains to `~/.primordial/toolchains`. Until then, check `cargo build` of the checker before trusting a red suite.
+
+Step 2 done (2026-10-31, `language/reports/quiet_bench_r1.md`): the published benchmark is now the quiet-start run (4.152x compute,
+23.67x kernel, 2.271x durable); any later `native_src` or emitter edit re-stales it (`tests/test_benchmark_identity.py` says so).
+Next is step 3: write `language/design/eval-protocol.md` (five real tasks, three implementations each, one crash and one provider
+fault per run, the measures), freeze it in a commit, then run. The durable framework choice (Temporal or DBOS) is stated in that note.

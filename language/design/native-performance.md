@@ -207,7 +207,9 @@ lists 45x, text 19x measured-kernel).
   `hyper-tls` bring `Security`, `CoreFoundation` and `SystemConfiguration` into the load set of every
   compiled program, HTTP foreign calls or not. Removing them for programs without foreign externs
   would mean a per-program dependency graph (two build shapes, a different notice bundle), which is
-  a design decision, not an optimization; not done. The work inside `main` before the kernel is
+  a design decision, not an optimization; not done. Owner, 2026-10-31 (decision sheet B2): "Accept it for
+  now; record the 1.1 ms in the perf design doc and move on. Revisit only if step 3 shows start time
+  matters." So the 1.1 ms floor stands as recorded here. The work inside `main` before the kernel is
   about 0.4 ms (parse 0.09, typed decode 0.04, verify 0.17, lock 0.05, inputs 0.02).
 - **Durable `committed_output`** re-reads every prior `derive` row and loads its artifact closure on
   each `derive` (O(n²), about 1M statement executions at 1000 events); the reference does the same in
@@ -388,3 +390,14 @@ lists −80 %; peak RSS within 0.2 MiB. Published (protocol, 08:22–08:30 local
 2.282x [2.267, 2.298] (overlap); 30/30 valid; runtime sources `8a6d503e…` → `5f69e2e4…`. Left for item 2: the
 emitter's per-literal `Vec::from([x])` (66 900 allocations in lists-100k), then the owner-decision items (process
 start, `committed_output`).
+
+## Quiet-host publish (goal reset step 2, `quiet_bench_r1`, 2026-10-31)
+
+One protocol run started with the one-minute load at 1.15 after a 40-minute wait (the run's own fresh-root builds then raise it;
+series in `reports/quiet_bench_r1/`), published last with F3 (`lock.rs::python_list`, not on a timed path): compute geomean
+**4.152x [4.134, 4.170]** against the loaded publish's 4.038x [4.012, 4.064] the same morning (disjoint: load had flattered the
+full-process ratio by about 3%), measured-kernel 23.67x [23.37, 24.01] against 24.16x (lower), durable 2.271x [2.243, 2.299]
+(overlap); 30/30 valid; runtime sources `5f69e2e4…` → `fc2f76bb…`. This is the reference point for later comparisons; publishes
+meant to be compared across rounds start from a quiet host. Performance work is parked by the owner (1.25x parked, not cancelled;
+work only when it blocks a goal-reset step); item 2 (the emitter's per-literal `Vec::from([x])`), `committed_output` (after step 3,
+both engines together) and hardware SHA-256 remain the measured candidates.

@@ -423,7 +423,7 @@ finds it. Line numbers are those of the tree of 2026-10-31 (`de4712b`).
 21. `E_LOCK_MISMATCH` `Closure differs from lock; unlocked: [...], unused: [...]` — both, after the loop (after `load` on
     the reference, so loader diagnostics precede it there); the lists are Python `str(sorted(list))`. `lockfile.py:176-179`,
     `lock.rs:191-204`. Pinned: `LockModuleStatements` (dropped `data`, dropped `util`, phantom present); `test_20_21…`
-    (precedes check 22). The spelling of a name containing `'` differs (F3).
+    (precedes check 22). The spelling of a name containing `'` agreed since 2026-10-31 (F3 closed; `test_finding_f3…`).
 22. `E_LOCK_MISMATCH` `Closure hash differs from lock` — both; `closure_hash` must equal the closure's and `entry` the entry
     module's. `lockfile.py:180-181`, `lock.rs:205-209`. Pinned: `test_22…` (wrong text, a number);
     `test_durable_policy` `other-closure.lock` (code, both engines).
@@ -448,8 +448,10 @@ arena lane this round; the diffs are in `reports/lock_corpus_r1.md`; each is hel
   check 10 on the reference and check 3 on the binary. On 3.11 there is one depth (985 under `check` in this session) where
   `json.loads` succeeds and the canonical re-encoding in check 8 raises `RecursionError`, uncaught: a traceback. The
   `lock` command never writes any of these; a hand-edited lock can.
-- **F3 (spelling).** Check 21 prints module names with Python `repr`, which switches to double quotes for a name containing
-  `'`; `lock.rs::python_list` always uses single quotes. Reachable only with a module name no source can declare.
+- **F3 (spelling), closed 2026-10-31.** Check 21 prints module names with Python `repr`, which switches to double quotes for a
+  name containing `'` and no `"`; `lock.rs::python_list` wrote single quotes always. Owner decision (sheet C3): fixed on the next
+  native republish (`reports/quiet_bench_r1.md`); the corpus row passes on both engines. Reachable only with a module name no
+  source can declare.
 
 Not changed by this round: no engine, no message, no order. The next drift between the two implementations is a failing
 row in `test_lock_corpus.py`, `LockEntryParity` or `LockModuleStatements`, each of which names the check number above.

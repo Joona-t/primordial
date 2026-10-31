@@ -6,8 +6,9 @@ the order the reference makes them. Every numbered check has at least one docume
 `test_native_perf.LockEntryParity` / `LockModuleStatements` where a row already existed, that provokes exactly it; both
 engines must answer with the same code and message, exit status 1, no traceback, no store and no binary written. The
 documented differences (the OS text after `Lockfile cannot be read: `; the set statement where the reference reads the
-disk; `bytes` beyond u64) are pinned as differences. The findings of the round (F1–F3 in the list) are held by
-`expectedFailure` tests that assert the rule, so a change on either side is a test result, not a validator finding.
+disk; `bytes` beyond u64) are pinned as differences. The findings of the round (F1–F3 in the list) were held by
+`expectedFailure` tests that assert the rule, so a change on either side is a test result, not a validator finding;
+F1 (2026-10-31) and F3 (2026-10-31) are closed and their rows pass, F2 still expects failure.
 One binary is compiled per class, with `compile --lock`, so the valid lock passes that surface too.
 """
 import json
@@ -400,10 +401,10 @@ class LockCorpus(unittest.TestCase):
         with self.subTest(check="nan-as-bytes"):
             self.assert_refused("nan-as-bytes", nan_bytes, not_json)
 
-    @unittest.expectedFailure
     def test_finding_f3_set_statement_spells_a_quoted_name_alike(self):
         """F3: check 21 prints names with Python `repr` on the reference (double quotes around a name containing `'`) and
-        with single quotes in `lock.rs::python_list`. Only a hand-written lock can name such a module."""
+        the same way in `lock.rs::python_list` since 2026-10-31 (closed by the owner's F3 decision; before that the binary always
+        wrote single quotes). Only a hand-written lock can name such a module."""
         text = "module quote; fn none() -> I64 { return 0; }\n"
         (self.root / "a'b.prm").write_text(text, encoding="utf-8")
         raw = text.encode("utf-8")

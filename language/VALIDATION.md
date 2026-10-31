@@ -744,3 +744,14 @@ preprint; no repair rounds on lows until step 1 has a verdict; 1.25x parked. VAL
 | Target | Verdict | Source | Notes |
 |---|---|---|---|
 | VAL-E-LIVE | **PASS** (attempt 1 of 3; self-run, **not independently validated**) | `reports/live_gate_r1.md`, evidence `live-trials/evidence/run-003/` | 23/23 assertions; two real calls to the installed Claude CLI 2.1.308 (first-party `claude.ai`, `max`), both `PRIMORDIAL_LIVE_OK: 7`, model `claude-opus-5-5`; provider wall 3.3 s + 2.5 s, gate 7.9 s; restarts and replays made no further call; no paid API, no Codex adapter exists; Python 3.11.17; load about 4 |
+
+## 2026-10-31 — Goal reset step 2: quiet benchmark (`quiet_bench_r1`)
+
+One protocol run started with nothing else on the machine (1-minute load 1.15 at start after a 40-minute wait for four
+consecutive samples under 1.5; the run's own fresh-root builds then took the load to 5.23 for two minutes and the timed phase ran at
+1.69–1.94; logged before, during and after in `reports/quiet_bench_r1/`). Published last with the owner's F3 fix on it.
+**VAL-C-BENCH: FAIL** against the parked 1.25x: compute geomean **4.152x [4.134, 4.170]** (loaded publish earlier that day: 4.038x
+[4.012, 4.064], disjoint), measured kernel 23.67x [23.37, 24.01], durable 2.271x [2.243, 2.299]; 30/30 valid; identities agree on
+checkout and two fresh roots (runtime sources `fc2f76bb…`). Load moves the published ratios by a few percent in both directions; this
+run is the reference point. Receipt `reports/quiet_bench_r1.md`. Self-run, not independently validated. F3 closed (corpus row passes on
+both interpreters; F2 remains the one expected failure).
