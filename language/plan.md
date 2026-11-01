@@ -264,7 +264,8 @@ Next, in order:
       own builds raise it after; compute geomean 4.152x [4.134, 4.170], kernel 23.67x, durable 2.271x; 30/30 valid). F3 closed on the
       same republish; the Q1 `lock.rs` sentence is left as recorded (a low; any edit would re-stale the publish).
 - [ ] Goal reset step 3: VAL-X-EVAL, five real tasks × {Primordial, plain Python, Python + Temporal or DBOS}, one crash and
-      one provider fault per run; protocol frozen first; wins and losses reported equally. **Draft protocol written 2026-10-31**
-      (`design/eval-protocol.md`: DBOS chosen over Temporal with reasons, five tasks, one shim injects the crash and the fault in
-      every arm, the four measures defined, pins and limits); awaiting owner annotation, not frozen, nothing run.
+      one provider fault per run; protocol frozen first; wins and losses reported equally. **Protocol frozen 2026-11-01**
+      (`design/eval-protocol.md`: DBOS over Temporal with reasons, five tasks, one shim injects the crash and the fault in
+      every arm, the four measures defined, pins, limits, pre-registered expectations; §0 lists the decisions taken at the
+      owner's delegation). Next: harness and fifteen implementations, offline dry runs, "implementations frozen" commit, then live.
 - [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix).

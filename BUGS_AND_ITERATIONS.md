@@ -896,5 +896,6 @@ Owner goal reset (`ops/decisions/owner-decisions-2026-10-31.md`). Step 1: VAL-E-
 two real Claude CLI calls, 23/23). Step 2: one protocol run started on a quiet host and published last (`language/reports/quiet_bench_r1.md`,
 compute geomean 4.152x [4.134, 4.170] vs 4.038x [4.012, 4.064] on the loaded host, kernel 23.67x, durable 2.271x; VAL-C-BENCH FAIL,
 1.25x parked). Environment: the shared Cargo target under `/private/tmp` was damaged by an outside process (VALIDATION.md note).
-Both self-run, not independently validated. Step 3 draft: `language/design/eval-protocol.md` (DBOS over Temporal; five tasks; one
-shim injects crash and fault in all arms; measures, pins, limits), for owner annotation; not frozen, nothing run.
+Both self-run, not independently validated. Step 3 protocol: `language/design/eval-protocol.md` drafted 2026-10-31 and frozen
+2026-11-01 at the owner's delegation (DBOS over Temporal; five tasks; one shim injects crash and fault in all arms; measures,
+pins, limits, pre-registered expectations); nothing run at the freeze.

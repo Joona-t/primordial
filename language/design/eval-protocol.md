@@ -1,20 +1,39 @@
-# VAL-X-EVAL protocol — DRAFT for owner annotation (2026-10-31)
+# VAL-X-EVAL protocol — frozen 2026-11-01
 
-Status: **draft, not frozen, nothing run.** Goal reset step 3 (owner, 2026-10-31): "Five real tasks
+Status: **frozen; nothing run yet.** Drafted 2026-10-31 (commit 9da0286), annotated and frozen 2026-11-01 by the
+agent at the owner's delegation ("you annotate", 2026-11-01); the decisions taken are listed in §0. Goal reset step 3 (owner, 2026-10-31): "Five real tasks
 I would give an agent. For each, the same agent does it three ways: Primordial, plain Python, plain
 Python plus one existing durable framework (pick Temporal or DBOS, state why). Inject one crash per
 run at a fixed point and one provider fault. Measure: tasks completed, side effects duplicated, work
 lost, tokens spent on recovery. Write the protocol before running anything and freeze it. Report
 wins and losses equally."
 
-Freezing: the owner annotates this draft; the next commit removes "DRAFT", fills the fixture hashes
-and pinned versions in §9, and is the frozen protocol. After that, changes are appended under
-"## Amendments" with a reason and date; the body is never edited. Any run before the freeze commit
-is a dry run and is not evidence.
+Freezing: from this commit on, changes are appended under "## Amendments" with a reason and date;
+the body is never edited. Dry runs with the shim in stub mode are not evidence; only live runs after
+the "implementations frozen" commit (§8.3) count.
 
-Marks: `[owner]` is a taste or product call left open for annotation; `[unverified]` is a claim this
-draft has not confirmed on this machine. Everything else was read from the repository or probed
-today (file:line cited).
+Marks: `[decided]` is a call the draft left to the owner and §0 resolves; `[unverified]` is a claim
+not confirmed on this machine. Everything else was read from the repository or probed (file:line cited).
+
+## 0. Decisions taken at the freeze
+
+1. **Tasks T1–T5 stand as drafted.** They cover the five side-effect shapes an agent actually leaves
+   (append rows, publish one result, move files, consume a queue, update a balance), and every one has
+   an exact expected end state. No swap.
+2. **Plain Python is the hand-rolled-checkpoint script**, not the naive one. A baseline that cannot win
+   proves nothing. The naive variant is not run.
+3. **"The same agent" is the same author and the same model.** This session writes all fifteen
+   implementations from one brief per task (§6 records the brief verbatim); the local `claude` CLI
+   performs every model call in every arm.
+4. **All arms sequential.** T2 stays three chunks in order. Fan-out is a later round, recorded as a
+   limit (§10), because a second variable in the first comparison would make losses unattributable.
+5. **Run order** task-major with the arm rotated, as §7 says. A subscription limit, if it lands, is
+   reported as such and that replication is repeated after the window; it is never silently dropped.
+6. **Pins** that exist today are filled in §9; the fixture hashes and the runtime commit are recorded
+   at the "implementations frozen" commit, which §9 names as their source. The protocol does not wait
+   on files that the protocol itself orders to be written.
+7. **Pre-registered expectations** are written down in §11 before any code, so that the report can
+   be checked against what the author believed going in.
 
 ## 1. Question
 
@@ -51,19 +70,17 @@ This is a comparison, not a benchmark of speed. The 1.25x target stays parked.
 
 Temporal can be added later as a fourth arm; the harness design below does not prevent it.
 
-**What "plain Python" means** `[owner]`: the script an agent writes when the brief says "the process
-may be killed and restarted; nothing may be lost or done twice". So the author may hand-roll
+**What "plain Python" means** `[decided]`: the script an agent writes when the brief says "the process
+may be killed and restarted; nothing may be lost or done twice". So the author hand-rolls
 checkpointing with `sqlite3`. This is the stronger baseline and the one most likely to beat
-Primordial; the naive script with no durability at all would be a strawman. If you want the naive
-variant as well, it is a fourth arm and roughly a third more provider minutes.
+Primordial; the naive script with no durability at all would be a strawman and is not run.
 
-**"The same agent"** `[owner]`: read as the same author (this session, at its current model and
-effort) writes all three implementations of each task from one brief, and the same model (the local
-`claude` CLI) performs the task's model calls in every arm. Authoring effort is recorded (§6) but is
-a secondary measure. If you meant a fresh agent per arm, say so; that is a different and costlier
-design.
+**"The same agent"** `[decided]`: the same author (this session, at its current model and effort)
+writes all three implementations of each task from one brief, and the same model (the local `claude`
+CLI) performs the task's model calls in every arm. Authoring effort is recorded (§6) as a secondary
+measure.
 
-## 3. Tasks `[owner: swap any of these]`
+## 3. Tasks `[decided: as drafted]`
 
 Five tasks an agent is actually given, each with several model calls and a countable side effect.
 All data is local text from this repository or synthetic; no personal data, no network, no files
@@ -86,7 +103,7 @@ uniqueness, file placement); model wording is not judged.
 
 Fan-out: T2's three chunks may be sequential in all arms (`spawn_derive` exists,
 `general_runtime.py:37`, but is not required). Keeping all arms sequential removes a confound.
-`[owner]` if you want a fan-out task, T2 is the one to convert.
+`[decided]` sequential in all arms; fan-out is a later round (§10).
 
 T3 in arm P needs a foreign function (`transport: python`, process ABI, `design/interop.md:20-40`)
 registered with `--foreign-registry`; whether foreign calls are receipted so that replay does not
@@ -143,7 +160,9 @@ diagnostic each arm produced at the fault and after the kill (verbatim).
 
 ## 6. Authoring record (secondary)
 
-Per task and arm: lines of code, minutes to first green dry run, defects found in dry runs with
+Per task: the brief, verbatim, as given to the author once and reused for all three arms (it names the
+task, the fixture, the end state and the sentence "the process may be killed and restarted; nothing may
+be lost or done twice"). Per task and arm: lines of code, minutes to first green dry run, defects found in dry runs with
 their cause (in the author's code, in the runtime, in the framework), and anything the arm could not
 express. This is where Primordial is most likely to lose (no loops, no string formatting, text-only
 model interface), and it is reported with the same weight as the primary table.
@@ -157,8 +176,8 @@ reported as min, median, max.
 
 Provider calls: 38 per arm per replication (10+4+8+6+10), plus one fault retry per run and the call
 interrupted at k. About 350 real calls in all, at the 2.5–3.3 s observed in the live gate, roughly
-20 provider minutes and under two hours of harness wall time with restarts. `[owner]` subscription
-limits are the risk; runs are ordered task-major with the arm rotated (P, Y, D, then Y, D, P, …) so
+20 provider minutes and under two hours of harness wall time with restarts. Subscription limits are
+the risk `[decided: §0.5]`; runs are ordered task-major with the arm rotated (P, Y, D, then Y, D, P, …) so
 that a limit, if hit, lands on all arms alike and is visible in the log.
 
 Load is logged before, during and after, as in step 2; a quiet host is not required for counts.
@@ -192,13 +211,13 @@ the way go to `VALIDATION.md`, not to repair rounds (goal reset, "what stops").
 
 | Item | Value |
 |---|---|
-| Protocol commit | _freeze commit hash_ |
+| Protocol commit | the commit titled "VAL-X-EVAL protocol frozen" (its hash is recorded in the report and in `ops/RESUME.md`; a document cannot contain its own hash) |
 | Python | 3.11.17 (`~/.local/bin/python3.11`), the live-gate interpreter |
-| `claude` CLI | version and sha256 of the real binary, recorded by the shim at generation |
-| `dbos` | 3.4.0 and `pip freeze` of the eval venv |
-| Fixtures | sha256 of each `tasks/T*/fixture.json` |
-| Crash points k, fault calls j | as in §3 unless amended |
-| Primordial runtime | commit hash of the tree the implementations run on; reference runtime only (native binary out of scope, §10) |
+| `claude` CLI | 2.1.308 at `/opt/homebrew/Caskroom/claude-code/2.1.308/claude`, sha256 `ca923c86ac84b30574a82331a05b6e066c27477a926ceaffe46a845a33e4dd37`; the shim re-records both at generation and the run is invalid if they differ |
+| `dbos` | 3.4.0; `pip freeze` of the eval venv goes into the "implementations frozen" commit as `language/eval/requirements.lock` |
+| Fixtures | sha256 of each `tasks/T*/fixture.json`, listed in `language/eval/FROZEN.md` at the "implementations frozen" commit |
+| Crash points k, fault calls j | as in §3 |
+| Primordial runtime | the tree at the "implementations frozen" commit; reference runtime only (native binary out of scope, §10) |
 
 ## 10. Limits, stated before any result
 
@@ -216,6 +235,22 @@ the way go to `VALIDATION.md`, not to repair rounds (goal reset, "what stops").
 - "Tokens spent on recovery" are the CLI's reported `usage`, which the live gate already noted is an
   observation, not a bill.
 
+## 11. Pre-registered expectations (written before any code)
+
+- **P** should show zero duplicated side effects and zero lost work on T1, T2, T4 and T5, because
+  receipts and replay are the runtime's contract. T3 is the open one: a foreign call's replay
+  behaviour is what the task tests. P is expected to **lose on authoring**: more lines, more dry-run
+  defects, and at least one thing it cannot express cleanly (text assembly without formatting).
+- **Y** is expected to match P on T1 and T2, where "skip what is already in the table" is easy, and
+  to be where the duplicates appear on T3 and T5, where the side effect and its record are two
+  operations that a kill can separate unless the author gets the ordering right. Fewest lines.
+- **D** is expected to match P on recovery with comparable tokens, at the cost of a framework
+  dependency; the interesting number is tokens on recovery when the fault at j lands inside a step.
+- On **tokens spent on recovery**, all three arms should be near zero beyond the unavoidable calls;
+  any arm above that has re-done work, and the report says which items.
+
+If the results contradict these, the contradiction is the headline of the report, not a footnote.
+
 ## Amendments
 
-_None. The body above is a draft until the freeze commit._
+_None since the freeze._

@@ -326,5 +326,8 @@ Step 2 done (2026-10-31, `language/reports/quiet_bench_r1.md`): the published be
 23.67x kernel, 2.271x durable); any later `native_src` or emitter edit re-stales it (`tests/test_benchmark_identity.py` says so).
 Step 3 draft written 2026-10-31: `language/design/eval-protocol.md` (DBOS over Temporal, reasons in §2; five tasks in §3 marked
 `[owner]` for swapping; one PATH shim injects the crash at call k and the fault at call j in every arm, §4; measures §5; pins §9).
-It is a draft for owner annotation: not frozen, nothing run, no harness code. Next: apply annotations, fill §9, commit the freeze,
-then build `language/eval/` and dry-run offline before any live call (live calls need the owner's authorisation as in step 1).
+Frozen 2026-11-01 at the owner's delegation ("you annotate"): §0 lists the seven decisions (tasks as drafted; plain Python =
+hand-rolled checkpoints; same author and same model; all arms sequential; pins filled; expectations pre-registered in §11).
+The freeze commit's hash is the one titled "VAL-X-EVAL protocol frozen". Changes from here are amendments only. Next: build
+`language/eval/` (shim, supervisor, measure, five tasks × three arms), dry-run offline with the shim in stub mode, commit
+"implementations frozen" with `FROZEN.md` (fixture hashes, runtime commit) and `requirements.lock`, then live runs.
