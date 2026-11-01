@@ -267,5 +267,9 @@ Next, in order:
       one provider fault per run; protocol frozen first; wins and losses reported equally. **Protocol frozen 2026-11-01**
       (`design/eval-protocol.md`: DBOS over Temporal with reasons, five tasks, one shim injects the crash and the fault in
       every arm, the four measures defined, pins, limits, pre-registered expectations; §0 lists the decisions taken at the
-      owner's delegation). Next: harness and fifteen implementations, offline dry runs, "implementations frozen" commit, then live.
+      owner's delegation). Harness and fifteen implementations
+      built and dry-run offline the same day (`eval/`, `eval/AUTHORING.md`): Y 5/5 and D 5/5 complete through fault and kill
+      with nothing lost or duplicated; **P 0/5, stuck at `E_EFFECT_UNCERTAIN` after the fault or the kill** (protocol amendment 1,
+      `general_runtime.py:331-332, 350-351`); P 5/5 when neither is injected. Owner decision pending before live runs: does
+      `derive` become retry-at-restart (foreign calls and publish keep at-most-once), or does the comparison run as the runtime stands.
 - [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix).

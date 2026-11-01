@@ -898,4 +898,7 @@ compute geomean 4.152x [4.134, 4.170] vs 4.038x [4.012, 4.064] on the loaded hos
 1.25x parked). Environment: the shared Cargo target under `/private/tmp` was damaged by an outside process (VALIDATION.md note).
 Both self-run, not independently validated. Step 3 protocol: `language/design/eval-protocol.md` drafted 2026-10-31 and frozen
 2026-11-01 at the owner's delegation (DBOS over Temporal; five tasks; one shim injects crash and fault in all arms; measures,
-pins, limits, pre-registered expectations); nothing run at the freeze.
+pins, limits, pre-registered expectations); nothing run at the freeze. Implementations frozen the same day (`language/eval/`, fifteen
+arms, offline dry runs green for Y and D, P 5/5 clean) with amendment 1: under the protocol's kill-during-call and provider fault, a
+Primordial run is stuck at `E_EFFECT_UNCERTAIN` on every restart (`general_runtime.py:331-332, 350-351`), so P is 0/5 offline. Not a
+program defect; the runtime's no-retry rule. Owner decision pending before live runs.

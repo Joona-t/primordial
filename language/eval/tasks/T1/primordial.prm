@@ -1,0 +1,46 @@
+module t1;
+
+fn label_of(answer: Text) -> Text {
+  return if text_contains(answer, "wrong-output") {
+    return "wrong-output";
+  } else {
+    return if text_contains(answer, "crash") {
+      return "crash";
+    } else {
+      return if text_contains(answer, "docs") {
+        return "docs";
+      } else {
+        return if text_contains(answer, "perf") {
+          return "perf";
+        } else {
+          return if text_contains(answer, "question") {
+            return "question";
+          } else {
+            return "unlabelled";
+          };
+        };
+      };
+    };
+  };
+}
+
+task triage_one(id: Text, body: Text) -> Receipt effects [store.read, store.write, model.call, outbox.write] {
+  let header = text_concat(text_concat("#item: ", id), "\nYou triage bug reports. Reply with exactly one word, the best label for the report below: crash, wrong-output, docs, perf or question. No other text.\n\n");
+  let prompt = remember(text_concat(header, body));
+  let answer = derive(prompt);
+  let row = remember(text_concat(text_concat(id, "\t"), label_of(artifact_text(answer))));
+  return publish(row);
+}
+
+task triage_from(ids: List<Text>, bodies: List<Text>, i: I64) -> I64 effects [store.read, store.write, model.call, outbox.write] {
+  return if i == list_len<Text>(ids) {
+    return i;
+  } else {
+    let receipt = triage_one(ids[i], bodies[i]);
+    return triage_from(ids, bodies, i + 1);
+  };
+}
+
+task main(ids: List<Text>, bodies: List<Text>) -> I64 effects [store.read, store.write, model.call, outbox.write] {
+  return triage_from(ids, bodies, 0);
+}

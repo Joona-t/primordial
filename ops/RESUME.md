@@ -328,6 +328,11 @@ Step 3 draft written 2026-10-31: `language/design/eval-protocol.md` (DBOS over T
 `[owner]` for swapping; one PATH shim injects the crash at call k and the fault at call j in every arm, §4; measures §5; pins §9).
 Frozen 2026-11-01 at the owner's delegation ("you annotate"): §0 lists the seven decisions (tasks as drafted; plain Python =
 hand-rolled checkpoints; same author and same model; all arms sequential; pins filled; expectations pre-registered in §11).
-The freeze commit's hash is the one titled "VAL-X-EVAL protocol frozen". Changes from here are amendments only. Next: build
-`language/eval/` (shim, supervisor, measure, five tasks × three arms), dry-run offline with the shim in stub mode, commit
-"implementations frozen" with `FROZEN.md` (fixture hashes, runtime commit) and `requirements.lock`, then live runs.
+The freeze commit's hash is the one titled "VAL-X-EVAL protocol frozen". Changes from here are amendments only. Built the same day:
+`language/eval/` (shim, supervisor, measure, endstate, tasks, runner, five tasks × three arms, `FROZEN.md`, `requirements.lock`,
+`AUTHORING.md`, offline test `tests/test_eval_harness.py`). Finding before any live run (protocol amendment 1): a Primordial run
+killed during a model call, or whose provider call fails, is permanently `E_EFFECT_UNCERTAIN` on restart (`general_runtime.py:331-332,
+350-351`), so the P arm is 0/5 offline under §4 while Y and D are 5/5; P is 5/5 with neither event. **Blocked on the owner:** make
+`derive` retry-at-restart (one duplicated model call possible in the response-to-commit window; foreign calls and publish keep
+at-most-once) and then run live, or run live as the runtime stands and report P as not completed. Live runs need
+`PRIMORDIAL_LIVE_TRIAL=1` and the owner's authorisation as in step 1.

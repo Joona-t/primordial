@@ -755,3 +755,24 @@ consecutive samples under 1.5; the run's own fresh-root builds then took the loa
 checkout and two fresh roots (runtime sources `fc2f76bb…`). Load moves the published ratios by a few percent in both directions; this
 run is the reference point. Receipt `reports/quiet_bench_r1.md`. Self-run, not independently validated. F3 closed (corpus row passes on
 both interpreters; F2 remains the one expected failure).
+
+## 2026-11-01 — Goal reset step 3: VAL-X-EVAL protocol frozen, implementations frozen, finding before any live run
+
+Protocol `design/eval-protocol.md` drafted 2026-10-31 (9da0286) and frozen 2026-11-01 (103f7bd) at the owner's delegation; DBOS 3.4.0
+on SQLite over Temporal (in-process durability, so the kill means the same thing in every arm); five tasks; one generated `claude` shim
+first on PATH injects the kill at the start of call k and a provider exit at call j identically in every arm and logs every call's usage;
+one supervisor (restart the same command, at most three times). Harness and fifteen implementations in `eval/` (`FROZEN.md` hashes,
+`requirements.lock`, `AUTHORING.md`, offline test `tests/test_eval_harness.py`).
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| VAL-X-EVAL | **not run live**; offline dry runs only (stub shim, never evidence) | `eval/AUTHORING.md` | Y 5/5, D 5/5 complete through fault and kill, zero duplicates, zero work lost, zero recovery tokens; **P 0/5**, every cell stuck at `E_EFFECT_UNCERTAIN` after the fault; P 5/5 with neither event injected; kill-only T1: stuck the same way |
+
+Finding (protocol amendment 1): a restart that finds a `derive` intent without a receipt returns `E_EFFECT_UNCERTAIN` and never retries
+(`general_runtime.py:331-332`); every provider failure, a non-zero exit included, becomes that retained intent (`general_runtime.py:350-351`);
+`reconcile --attest` records an observed response and never permits a retry (`runtime_cli.py:76-80`). A kill that lands during a model
+call, the common case for an agent whose run time is mostly model time, therefore leaves the run stuck. This is the runtime's uncertainty
+rule, not a program defect, and it stands against the goal statement ("be killed mid-run, and resume with nothing lost and nothing
+duplicated"). Owner decision pending before live runs: `derive` retry-at-restart (one duplicated model call possible in the
+response-to-commit window; foreign calls and publish keep at-most-once), or run as the runtime stands and report P as not completed.
+Self-run, not independently validated.

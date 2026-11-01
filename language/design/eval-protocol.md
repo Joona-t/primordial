@@ -253,4 +253,34 @@ If the results contradict these, the contradiction is the headline of the report
 
 ## Amendments
 
-_None since the freeze._
+### Amendment 1 (2026-11-01, before any live run): the Primordial arm cannot pass §4 as the runtime stands
+
+Found by reading the code while building the harness, then confirmed offline with the stub shim
+(`language/tests/test_eval_harness.py`, and five clean cells plus one kill-only cell in the authoring
+record): a restart that finds a `derive` intent without a receipt returns `E_EFFECT_UNCERTAIN` and
+never retries (`general_runtime.py:331-332`), and every provider failure, including a non-zero exit
+with no output, becomes that same retained intent (`general_runtime.py:350-351`). The only host path
+is `reconcile --attest` with a receipt holding the response text (`runtime_cli.py:76-80`); it records
+an observed response, it never permits a retry. So under §4, where the kill lands at the start of a
+model call and the fault is a provider exit, a Primordial run is stuck after either event: the
+supervisor's three restarts all return `E_EFFECT_UNCERTAIN`. The five Primordial programs complete
+every task when neither event is injected (5/5, zero duplicates, authoring record), so this is the
+runtime's uncertainty rule, not the programs.
+
+What changes: nothing in §3–§5; the supervisor stays identical for all arms. The report will show
+P as not completed in every faulted or killed cell with the diagnostic verbatim, and that is the
+headline unless the owner changes the rule first. The pre-registered expectation in §11 for P on
+T1, T2, T4 and T5 is therefore expected to be contradicted; §11's last sentence applies.
+
+Decision for the owner before live runs (not taken here, because it changes the language's
+semantics): whether `derive` becomes retry-at-restart, as a DBOS step or a Temporal activity is
+(an intent without a receipt is re-issued on the next run, counted against `--max-calls`; a kill in
+the response-to-commit window then costs one duplicated model call and nothing else, because a
+model call's only side effect is spend), while foreign calls and publications keep at-most-once
+with `E_EFFECT_UNCERTAIN`. Until then, live runs of the P arm would spend about a hundred real calls
+to show what two offline runs already show.
+
+Also amended in §5: "tokens spent on recovery" is computed as total tokens minus one successful
+call per item (the minimum any arm must spend). The frozen phrasing, tokens of later processes
+minus unavoidable calls, counted the work remaining after a restart as recovery, which it is not.
+`measure.py` carries the definition.

@@ -267,4 +267,7 @@ load under 1.5 throughout (the machine is at 4–12 with Blender running), publi
 Step 2 done 2026-10-31: quiet protocol run published last (`language/reports/quiet_bench_r1.md`): compute geomean 4.152x
 [4.134, 4.170], kernel 23.67x, durable 2.271x, 30/30 valid, load 1.15 at start (the run's own builds raise it after); VAL-C-BENCH
 still FAIL, 1.25x parked. F3 closed on the same republish. Step 3 protocol frozen 2026-11-01 (`language/design/eval-protocol.md`,
-DBOS chosen, five tasks, shim-injected crash and fault, four measures, decisions in §0 at the owner's delegation); nothing run yet.
+DBOS chosen, five tasks, shim-injected crash and fault, four measures, decisions in §0 at the owner's delegation). Harness and fifteen implementations frozen the same day (`language/eval/`); offline:
+Y 5/5, D 5/5, P 0/5 under the protocol's fault and kill, P 5/5 without them. Amendment 1: a `derive` intent without a receipt is
+never retried, so P is stuck after a kill during a call or a provider fault. Owner decision pending (retry-at-restart for `derive`,
+or run as is) before live runs.

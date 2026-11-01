@@ -1,0 +1,45 @@
+# Authoring record (design/eval-protocol.md §6)
+
+One author (this session, Claude Fable 5.1 at its session effort), fifteen implementations
+from the five briefs in `tasks/*/brief.md`, written 2026-11-01 between the protocol freeze
+(103f7bd) and the "implementations frozen" commit. Minutes per arm were not timed; the wall
+clock between those two commits is the only honest duration and it covers the harness too.
+
+| Task | P lines | Y lines | D lines |
+|---|---|---|---|
+| T1 | 46 | 61 | 81 |
+| T2 | 30 | 60 | 74 |
+| T3 | 36 | 76 | 79 |
+| T4 | 35 | 59 | 92 |
+| T5 | 43 | 69 | 88 |
+
+Primordial is shortest everywhere, not because it does more with less but because the
+runtime owns the journal that the Python arms write by hand (Y) or declare (D).
+
+## Defects found in dry runs, by cause
+
+Harness (author's code): the generated shim embedded JSON `null` into Python source
+(`NameError`); the first "tokens on recovery" definition counted remaining work as recovery
+(amendment 1); the T3 registry entry had a mangled `argv` expression; `lock` needs
+`--foreign-registry` too; evidence paths carried the home directory until `scrub()`.
+
+Framework (DBOS 3.4.0): app names must be at least three characters (`t1` refused); the
+SQLite datasource is built with `SQLAlchemyDatasource.create(url)` and used through
+`ds.sql_session()`, which the package exports but the docs for Postgres do not show.
+
+Runtime (Primordial): foreign registrations must be named `foreign_*` (`E_FOREIGN_CONFIG`);
+the `foreign.call` grant resource is the registration name, not `default`; both are
+documented in `design/interop.md` and were missed on first reading. No program defect
+survived the first `check`.
+
+Could not express in Primordial: nothing the briefs required. Costs: every loop is a
+recursive task; every string is built with nested `text_concat`; a model answer is matched
+with `text_contains` because there is no trim or lowercase; a program cannot catch a
+provider failure (that is the runtime's rule, amendment 1).
+
+## Offline results at the freeze (stub shim, never evidence)
+
+Fault at j and kill at k as in §3: Y 5/5 completed, D 5/5 completed, both with zero
+duplicated side effects, zero work lost and zero recovery tokens; P 0/5, each cell stuck at
+`E_EFFECT_UNCERTAIN` after the fault (amendment 1). Neither event injected: P 5/5 completed
+with zero duplicates. Kill only, T1: P stuck at the kill the same way.

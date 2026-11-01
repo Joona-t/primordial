@@ -1,0 +1,46 @@
+# VAL-X-EVAL implementations frozen (design/eval-protocol.md §8.3, §9)
+
+Protocol freeze commit: 103f7bd. Tree at writing: 103f7bd; the runtime the live runs use is the tree of the commit
+titled "VAL-X-EVAL implementations frozen", recorded in the report. Python 3.11.17; `claude` 2.1.308,
+sha256 ca923c86ac84b30574a82331a05b6e066c27477a926ceaffe46a845a33e4dd37 (re-checked by the shim on every call);
+DBOS 3.4.0 with `requirements.lock` from the eval venv at `~/.primordial/toolchains/eval-venv`.
+
+| File | sha256 |
+|---|---|
+| `tasks/T1/fixture.json` | `cd21e9d31c633cb984284ade02ab556f1c1c96b782b10096efaa8c017b543132` |
+| `tasks/T1/brief.md` | `9a4bafd40fcf662edff40dbb099264bbb98ae2b81cdbbaf76136bdf18954b7bb` |
+| `tasks/T1/caps.json` | `b3a0baccb01f3031639099e42dfe4bd4958213d0a69085a278b261bf5062d8e0` |
+| `tasks/T1/primordial.prm` | `b7b7076d58ba9cc4d9e804793353d978b4044b20cdc7dd5fcab69a8de8de619c` |
+| `tasks/T1/plain.py` | `973cc9c57e699160c3441b59b2511ca1ae65b1bc29cd2de5924325971da4ef80` |
+| `tasks/T1/dbos_arm.py` | `874d2a417eeb9fb36718067f81406fb67ae068e2c5e37eb916beb6adfc1d49cb` |
+| `tasks/T2/fixture.json` | `a604e33729bc44719bf5a3376bc0ceb8c1217f63bf7a9fa1ccf2be863c985a0e` |
+| `tasks/T2/brief.md` | `839dccba45ffa73eed7968fe0a6c1954e7befb8e5a4b1c79d7903eb99cc1fb1a` |
+| `tasks/T2/caps.json` | `b3a0baccb01f3031639099e42dfe4bd4958213d0a69085a278b261bf5062d8e0` |
+| `tasks/T2/primordial.prm` | `ed6402d65452efb9c22b812f4c95a0cc532d966aede35c3b724724845b02e802` |
+| `tasks/T2/plain.py` | `8990dd435d61487c1211379135c2f649590451ab750b1407aae367e2d0435ecf` |
+| `tasks/T2/dbos_arm.py` | `5790f5be4cfb78bfff2b3e07a3f703e4b468b5a226b31f31161c29e97d779141` |
+| `tasks/T3/fixture.json` | `8461c3ba7ac71d763cbf8391ba0844a0443a0cd6246b1048cf3e27b369cef55d` |
+| `tasks/T3/brief.md` | `391a43b99bfba426f05e384844b59fa44a71cbf6c98bcf8525a341697d8ecf27` |
+| `tasks/T3/caps.json` | `321fb31b34f428cca45b94aeaa03787c44bb0aa4afea0974c923c90733432dad` |
+| `tasks/T3/primordial.prm` | `2dbb4ab99c568e1f55a7fc8002a8e291e8db8d96212e924fca3e29b40df55f7f` |
+| `tasks/T3/plain.py` | `f1c1976eb5caef562f6e0820891ba3ba8bc18fd99670e1188f82cd526da4eb79` |
+| `tasks/T3/dbos_arm.py` | `2e4adeb0b00d77c88c981896bd9cc1e238f76268b3695139ed5ffc52fedac1db` |
+| `tasks/T4/fixture.json` | `cecef8dffd49dfeaaa1f1793dda57f4d671733b43997f828b034ddb9730adaa7` |
+| `tasks/T4/brief.md` | `b60ff6a0f7bd4ee169051d024f201830b19a8b4261d1722617808cf0f54ad8f2` |
+| `tasks/T4/caps.json` | `93139bbcc90ffe1e282adf8000c21ba4e298f092f5202304440045a5c0446534` |
+| `tasks/T4/primordial.prm` | `8bf2d48ba0d14e6d5ac9925cc4682209bb0d7c88fb77d57bd408c8b43e0022c4` |
+| `tasks/T4/plain.py` | `9115eea42794c516a83271ee9f279fd251d68b73f6a9a0cfccb6fd69511c2fc2` |
+| `tasks/T4/dbos_arm.py` | `7a14d4df50a2980cf25bde09f66979eafd374f133132ff78a7da2826e98bcd1b` |
+| `tasks/T5/fixture.json` | `83d8991720d8eb3cdd61ff73172eefefc88b4eb0791a37e480dda5f8fb3ffe50` |
+| `tasks/T5/brief.md` | `00996ef6d50ed3885ea1db6ed3f526bc3e49acc5c72c754aa737d8ce60311491` |
+| `tasks/T5/caps.json` | `cda0183659bb803d201d3991f5d665e7c8efcc0dd195245563782a95aa2c2872` |
+| `tasks/T5/primordial.prm` | `89dad6b770bc692fa4916e7d9f5afcefc1db6dd20043587aca1c34268e94ebaf` |
+| `tasks/T5/plain.py` | `5795bd869dbeebe60c17bdfb134a1d33cf0d7e4bbdf0bb0ad8d4e234f629300a` |
+| `tasks/T5/dbos_arm.py` | `03ffd42835e3ca55519a1393fd6f35ee143fd229a14cd61c34f67939e6a48a81` |
+| `shim.py` | `f858b8d2e65a929b5853f4e07e2358ff4705ece006906693b117a012c76a3b3d` |
+| `supervise.py` | `0fb7379e3b7b4f05e7eeccddfabfb5fb83ee36f286b8c903d5ebd92cb2401249` |
+| `measure.py` | `4f00be2599a3a87b2549a5629d1d20ba49513d402ed201a679bd9ac24763ed64` |
+| `endstate.py` | `b833fd5e59e14de5a657e73b779a61bdbbec331e7619f0a3bf855948e78ec568` |
+| `tasks.py` | `9b9c925e3fa69e6f3575d64d7f87f59ca310fe5430dea365e3aaf63249feee28` |
+| `run_eval.py` | `3d7db8af59bf84cb31e875c22c928f6ec5b2cde6b178609accd32508f445312f` |
+| `move_note.py` | `76bc82269964fc83a644c2470af485af70308821b96ae4d4f0c1a5d9d7fe5128` |
