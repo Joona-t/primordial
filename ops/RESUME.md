@@ -351,7 +351,7 @@ fault is terminal (B2). B1 **implemented on the reference engine** the second ev
 (`benchmarks/PENDING_REPUBLISH.json`; the desktop app alone keeps the mini's load above 1.5, so no quiet host while a session is
 open): run the republish command in the declaration when the mini is idle, then commit the publish.
 B2 step 1 landed the same night on both engines (in-process provider-fault re-issue; P takes one restart per run offline;
-amendment 6). A live run of arm T is new spend and waits for the owner. B1 note: `language/design/typed-derive-research.md`; B2:
+amendment 6). T6 fan-out task added offline (amendment 7). A live run of arm T or T6 is new spend and waits for the owner. B1 note: `language/design/typed-derive-research.md`; B2:
 `design/retry-policy-research.md`. C5 done the same evening: the binary retries at restart, matrix 37/37 on both engines, republished
 last from a quiet host (`reports/quiet_bench_r2.md`, 30/30 valid on attempt 2; attempt 1 caught a quadratic budget check). **Step 4 draft 1 written** (`language/paper/preprint-draft-2026-11-04.md`): abstract, question, system, method, the three
 measurements, five findings, limits, related systems (marked where unverified), future work, appendices. Next is the owner's read

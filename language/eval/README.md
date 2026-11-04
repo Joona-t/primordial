@@ -7,7 +7,7 @@ provider fault identically in every arm (`shim.py`), one supervisor (`supervise.
 set of end-state readers and checks (`endstate.py`, `tasks.py`) and one measurement
 (`measure.py`). `move_note.py` is the shared host tool of T3. Arm `T` (protocol amendment 4) is Primordial with
 typed model calls (`primordial_typed.prm` in T1, T3, T5; reference engine only); it has run offline
-only.
+only. T6 (amendment 7) is the fan-out task, offline only.
 
 Dry run, never evidence (the shim answers deterministically, no CLI is called):
 

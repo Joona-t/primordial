@@ -984,3 +984,10 @@ journaling `provider-fault` marker rows (same rows as retries and invalid answer
 any response the uncertain rule stands. Matrix `provider_fault` rows now complete in the first run on both engines; eval harness
 asserts P restarts 1. Protocol amendment 6 records that the runtime under the frozen P arm changed. Pending republish re-declared.
 Suites: counts in the commit.
+
+## 2026-11-04: ITER — T6 fan-out task in the eval (offline); work lost counted by process (Claude)
+
+Six concurrent model calls then a merge, in all three arms; kill at the start of the fourth call with five in flight. Offline: all
+arms complete, zero duplicates, four in-flight calls lost in every arm (about 400 recovery tokens), the same for Primordial, plain
+Python and DBOS: in-flight loss is a cost of fan-out width, not of the runtime. Found and fixed in the measure: "work lost" used log
+order, but a shim in flight when its parent dies logs after the kill row; it now counts by the calling process (amendment 7).

@@ -345,3 +345,15 @@ under this runtime the protocol's fault at call j no longer ends the process, so
 restart per run like Y and D (offline: `test_eval_harness` asserts it). The live result in
 `reports/eval_r1.md` (P two restarts per run) describes the runtime of 5ec98d5 and stands as
 recorded; a rerun would be a new receipt.
+
+### Amendment 7 (2026-11-04, night): a fan-out task, offline; work lost counted by process
+
+T6 "summarise six notes in parallel, then merge" (six concurrent model calls, then one; fault at
+call 2, kill at the start of call 4 while the other five children are in flight; seven outbox
+rows; P uses `spawn_derive`/`await_derive`, Y a thread pool with per-note checkpoints, D six
+child workflows). Offline, all three arms complete with zero duplicates and the same loss: the
+calls in flight at the kill are lost in every arm (four of six, about 400 recovery tokens), which
+no durability design can avoid and which scales with the fan-out width. The measure "work lost"
+now counts a successful call by whether its process completed, not by log order: a call in flight
+when its parent is killed logs after the kill row and is lost all the same, so the frozen phrasing
+undercounted fan-out losses by half. T6 has not run live.

@@ -210,12 +210,29 @@ def t5_check(arm, run_dir, fixture, calls):
             "duplicates": duplicates, "final": final, "version": version, "writes_expected": len(ids)}
 
 
+# T6 — summarise six notes in parallel, then merge (fan-out; added 2026-11-04, amendment 7) ------
+
+def t6_inputs(fixture):
+    return {"ids": [d["id"] for d in fixture["docs"]], "texts": [d["text"] for d in fixture["docs"]]}
+
+
+def t6_check(arm, run_dir, fixture, calls):
+    rows = endstate.outbox(arm, run_dir)
+    ids = [d["id"] for d in fixture["docs"]] + ["merged"]
+    result = _rows_check(rows, ids, lambda v: len(v.strip()) > 0 and not v.startswith("error:"))
+    result["items_present"] = ["#item: " + k for k in result["items_present"]]
+    result["items_expected"] = ["#item: " + k for k in ids]
+    return result
+
+
 TASKS = {
     "T1": {"stub_kind": "label:" + ",".join(LABELS), "crash_call": 6, "fault_call": 3, "inputs": t1_inputs, "setup": None, "check": t1_check, "registry": False},
     "T2": {"stub_kind": "text", "crash_call": 3, "fault_call": 2, "inputs": t2_inputs, "setup": None, "check": t2_check, "registry": False},
     "T3": {"stub_kind": "dest:" + ",".join(DESTS), "crash_call": 5, "fault_call": 2, "inputs": t3_inputs, "setup": t3_setup, "check": t3_check, "registry": True},
     "T4": {"stub_kind": "text", "crash_call": 4, "fault_call": 5, "inputs": t4_inputs, "setup": None, "check": t4_check, "registry": False},
     "T5": {"stub_kind": "int", "crash_call": 7, "fault_call": 4, "inputs": t5_inputs, "setup": None, "check": t5_check, "registry": False},
+    # The kill lands while the other five children are in flight; the fault hits one child.
+    "T6": {"stub_kind": "text", "crash_call": 4, "fault_call": 2, "inputs": t6_inputs, "setup": None, "check": t6_check, "registry": False},
 }
 
 

@@ -49,10 +49,13 @@ def measures(calls, processes, check, *, fault_call, crash_call):
     recovery_tokens = total_tokens - minimum
     unavoidable = set()
 
-    # Work lost: successes before the crash whose item was called again successfully later,
-    # plus committed items absent from the end state.
-    before = [c for c in successes if crash is not None and c["seq"] < crash["seq"]]
-    after_items = {c.get("item") for c in successes if crash is not None and c["seq"] > crash["seq"]}
+    # Work lost: successful calls made by a process that did not complete (killed or failed) whose
+    # item had to be called again successfully by a later process, plus committed items absent
+    # from the end state. By process, not by log order (amendment 7): a call in flight when its
+    # parent is killed logs after the kill row and is lost all the same, which fan-out shows.
+    lost_processes = {p["n"] for p in processes if p.get("outcome") != "complete"}
+    before = [c for c in successes if c.get("_proc") in lost_processes]
+    after_items = {c.get("item") for c in successes if c.get("_proc") not in lost_processes}
     redone = [c for c in before if c.get("item") in after_items]
     present = set(check.get("items_present", []))
     absent = [c for c in before if c.get("item") and c["item"] not in present and check.get("items_expected")]

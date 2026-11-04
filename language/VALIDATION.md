@@ -888,3 +888,11 @@ Y and D (`test_eval_harness`; protocol amendment 6: the live `eval_r1` result st
 program-declared bound of `design/retry-policy-research.md` remains the plan. Reference: `test_fault_windows`, `test_runtime_v1`
 (the provider fault matrix still ends uncertain after three failures), `test_typed_derive`; binary: native suites (the zero-output test
 now expects two provider-fault markers). Pending republish re-declared for the new tree. Self-run, not independently validated.
+
+## 2026-11-04 (night) — T6 fan-out task, offline; work lost counted by process
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| Eval T6 (six concurrent model calls, then merge), offline | P, Y, D all complete; duplicates 0; work lost 4 of 6 in every arm | `eval/AUTHORING.md`, protocol amendment 7 | the calls in flight at the kill are lost in every arm, a cost of fan-out width that no arm avoids; `measure.py` now counts lost work by the calling process, not log order (the frozen phrasing undercounted it by half) |
+
+Not run live. Self-run.

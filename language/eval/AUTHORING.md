@@ -65,3 +65,14 @@ operations had no admission rule for a `List<Text>` argument (`E_HOST_VALUE` "Ma
 List<Text>"); the committed-output budget did not count a typed call's raw answer until the receipt
 named it. Offline: T 5/5 completed with the protocol's fault and kill, zero duplicates, zero work
 lost, zero recovery tokens. Not run live.
+
+## T6, fan-out (amendment 7, 2026-11-04 night)
+
+| Arm | Lines | Note |
+|---|---|---|
+| P | 35 | children collected into a `List<Child<Artifact<Text>>>` by recursion; the merge is a plain `derive` |
+| Y | 63 | `ThreadPoolExecutor(6)` with a lock around the sqlite checkpoint |
+| D | 79 | six child workflows started from the parent with fixed ids, joined by handle |
+
+No defect in any arm on the first dry run. Offline under the protocol's fault and kill: all three complete, zero duplicates, four
+of six in-flight calls lost in every arm (the kill lands with five children running), about 400 recovery tokens each.

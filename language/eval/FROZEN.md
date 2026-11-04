@@ -73,3 +73,16 @@ hashes are recorded here; the frozen table above stands.
 | File | sha256 |
 |---|---|
 | `shim.py` | `f9174e3f040902c4796119711479f50fb3a6609768e6f0c9d64d1aea54155fb0` |
+
+## Appended for T6 (amendment 7)
+
+| File | sha256 |
+|---|---|
+| `tasks/T6/fixture.json` | `d0453ca518bc1aecd1003e27c16500f91ac13d2c00c90aec3d6c86e089351b20` |
+| `tasks/T6/brief.md` | `42806367e119e661342d7fb89dd12ba8e6acd2fda6959435efc97d76f8a16686` |
+| `tasks/T6/caps.json` | `ca40cadf4cccf966284004d2bb0fbe35009197de2ae6af2198133b3c90e702cd` |
+| `tasks/T6/primordial.prm` | `7874caf85708a46603c0c640e4174e49ae691fcdc422f3b1a5efa16ad7f32cc0` |
+| `tasks/T6/plain.py` | `d7e5b6d74a7caecf0b8f3ecb7fdffc40efbf1fb141e9627d990c9c0e7fdba13b` |
+| `tasks/T6/dbos_arm.py` | `82a6d5bb6a272601e32e374a902e27b6bd35b5655b43d6316c44c5b481f25a52` |
+| `tasks.py` | `115331badf842bfa70dcc440a0d061687b5b8eb0ad2d238a102a91614979e94e` |
+| `measure.py` | `369d5e16f7569098a1c27e5e29e7951c487498fa645fd28f1c6a43aca9d7de63` |

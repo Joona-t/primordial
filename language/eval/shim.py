@@ -22,13 +22,18 @@ CONFIG = json.loads(__CONFIG__)
 RUN = CONFIG["run_dir"]
 
 def next_sequence():
+    # Allocated from a counter file under the lock (amendment 7): counting log lines raced under
+    # fan-out, two concurrent shims took the same number, and the kill or the fault keyed on a
+    # sequence number could miss or double.
     with open(os.path.join(RUN, "calls.lock"), "a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        path = os.path.join(RUN, "calls.jsonl")
+        path = os.path.join(RUN, "calls.seq")
         n = 0
         if os.path.exists(path):
             with open(path) as f:
-                n = sum(1 for line in f if '"event": "start"' not in line)
+                n = int(f.read().strip() or 0)
+        with open(path, "w") as f:
+            f.write(str(n + 1))
         return n + 1
 
 def log(row):
