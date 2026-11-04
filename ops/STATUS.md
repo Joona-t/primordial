@@ -271,4 +271,5 @@ DBOS chosen, five tasks, shim-injected crash and fault, four measures, decisions
 Y 5/5, D 5/5, P 0/5 under the protocol's fault and kill, P 5/5 without them. Amendment 1: a `derive` intent without a receipt is
 never retried, so P is stuck after a kill during a call or a provider fault. Owner chose retry-at-restart 2026-11-04; implemented in the reference
 runtime with holder liveness and budgeted attempts; VAL-E-LIVE r2 PASS; offline P 5/5, Y 5/5, D 5/5; native binary keeps the old rule
-until its next republish (C5). Next: owner authorisation for the live VAL-X-EVAL runs.
+until its next republish (C5). Live VAL-X-EVAL run done 2026-11-04 (`reports/eval_r1.md`): 45/45, all four primary measures zero on
+every arm; P fewer tokens and lines, two restarts per run. Step 3 done; step 4 (preprint draft) next.

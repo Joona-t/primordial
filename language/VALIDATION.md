@@ -800,3 +800,13 @@ likewise. A store with a pending model-call intent is retried by the reference a
 (`test_native_transport_integration`, `tests/native_durable/run.py`) still assert the old rule for the binary on purpose. The v0.1 runtime
 (`runtime.py`, schema-1 workflows) is unchanged and keeps reconciliation-only. Owner decision sheet item C5 queues the native change for the
 next republish (identity guard: any `native_src` edit re-stales the quiet publish).
+
+## 2026-11-04 — VAL-X-EVAL r1 live (goal reset step 3, owner-authorised "Run live now")
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| VAL-X-EVAL | **run; tie at zero** (self-run, **not independently validated**) | `reports/eval_r1.md`, evidence `eval/evidence/run-001/` | 45 cells (5 tasks × P/Y/D × 3 replications), all completed; duplicated side effects 0, work lost 0, recovery tokens 0 in every cell; 342 real calls plus 45 faults and 45 kills; 33 minutes; P two restarts per run, Y and D one; P about 22 % fewer tokens, attributed to the adapter's isolated working directory, not durability; one answer-format event (T5 D rep2, amendment 3) and one call unlogged after the arm's own timeout (T2 D rep2, tokens unknown) |
+
+Wins and losses as the protocol requires: P wins on zero duplicates without author-ordered effects, fewest lines, and tokens (adapter
+isolation); P loses on two restarts per run instead of one, on authoring cost, and on having needed the retry at all (amendment 1);
+the primary measures separate nothing at n = 3. Limits in the report §6. Next is goal reset step 4, the preprint draft.

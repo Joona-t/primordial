@@ -1,0 +1,1 @@
+Round 1 validator reports from 2026-10-27 are complete and superseded by rounds 2 and 3. Nothing open in them; keep for provenance only.

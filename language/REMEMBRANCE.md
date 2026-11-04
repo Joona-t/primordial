@@ -442,3 +442,11 @@ or duplicated) and authorised the live gate. VAL-E-LIVE passed at once: two real
 2026-10-31, afternoon: the quiet run. The watcher waited forty minutes for the host to settle, then the protocol ran with nothing
 else on the machine and published 4.152x compute, higher than the loaded run's 4.038x: load had been flattering the number. The gate
 still fails, honestly, and the 1.25x is parked by the owner. F3 went out on the same publish.
+
+## 2026-11-04 — Step 3 ran live, and the thing it found first was ours
+
+The comparison was built to be able to say Primordial loses. Before any model was called it did: a kill during a model call left a run
+stuck forever, because the runtime refused to retry what it could not prove had not happened. The owner chose the retry, with a holder
+so a live runner is never doubled, and the live run then came back a tie at zero on all four measures across 45 cells, with Primordial
+shorter, cheaper in tokens for a reason that belongs to the adapter, and dearer in restarts for a reason that belongs to the design.
+Receipts: `reports/eval_r1.md`, `design/eval-protocol.md` amendments 1 to 3.

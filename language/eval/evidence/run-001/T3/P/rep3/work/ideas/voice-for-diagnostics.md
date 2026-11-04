@@ -1,0 +1,1 @@
+Idea: diagnostics could carry a one-line 'what to do next' hint the editor shows inline. Would need a field in the registry schema. Park until the registry is frozen.

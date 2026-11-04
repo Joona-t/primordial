@@ -44,3 +44,15 @@ DBOS 3.4.0 with `requirements.lock` from the eval venv at `~/.primordial/toolcha
 | `tasks.py` | `9b9c925e3fa69e6f3575d64d7f87f59ca310fe5430dea365e3aaf63249feee28` |
 | `run_eval.py` | `3d7db8af59bf84cb31e875c22c928f6ec5b2cde6b178609accd32508f445312f` |
 | `move_note.py` | `76bc82269964fc83a644c2470af485af70308821b96ae4d4f0c1a5d9d7fe5128` |
+
+## Appended after run-001 (amendment 3, 2026-11-04)
+
+The implementations (`tasks/T*/`) are unchanged. Harness files changed after the live run and their
+hashes are recorded here; the frozen table above stands.
+
+| File | sha256 |
+|---|---|
+| `tasks.py` | `676cfe71e2eccee906fb9b3d1de18c572faa6b9d7f2a5356c528ae6b880c5da1` |
+| `shim.py` | `98b574e46b713a324d421d83cbab96644b9c75e84d21fc30897421859bd5796b` |
+| `measure.py` | `9021fbe72ecd3e2b0f6fd48353279644353a4f88ae8837b9b4073cca864c7804` |
+| `aggregate.py` | `8e6a5bf88918b739fb2c0b242ae6368f43f31b4f3beb3be4fe0e7d08dc15c796` |

@@ -917,3 +917,13 @@ first version of the retry without liveness duplicated an in-flight call in that
 `test_eval_harness` runs the T1 Primordial cell through fault and kill; `test_runtime_v1` has the retry and budget tests. Verified: five
 affected modules 103 OK, full suites on 3.11 and 3.15 (counts in the commit), offline eval 15/15 complete, VAL-E-LIVE r2 PASS with three
 real calls. The compiled binary keeps the old rule until its next republish (VALIDATION.md pinned difference; decision sheet C5).
+
+## 2026-11-04: ITER — Goal reset step 3 run live: VAL-X-EVAL r1 (Claude)
+
+Owner-authorised live run of the frozen protocol (`language/reports/eval_r1.md`, evidence `language/eval/evidence/run-001/`): 45 cells, all
+completed, zero duplicated side effects, zero work lost, zero recovery tokens on every arm; 342 real calls in 33 minutes. Primordial: two
+restarts per run (fault and kill each end the process), about 22 % fewer tokens (the adapter runs the CLI in an empty temp directory
+outside the home, so no instruction files load; a structural attribution, not a controlled rerun), fewest lines. Amendment 3: the T5
+check now applies the arms' shared parse rule (one cell re-measured, originals kept) and the shim writes a start row before each real
+call (one call in T2 D rep2 was killed by the arm's own timeout and never logged; tokens unknown for that cell). Self-run, not
+independently validated. Step 3 done; step 4 (preprint) next.

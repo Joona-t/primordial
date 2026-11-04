@@ -1,0 +1,1 @@
+Decide the JSON nesting bound for read_lock. serde stops at 128 by default; the reference has no bound today. Pick 128 and write the rule into design/lockfile.md next to the other 21 checks.

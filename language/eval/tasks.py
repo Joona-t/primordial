@@ -155,6 +155,16 @@ def t4_check(arm, run_dir, fixture, calls):
 
 # T5 — apply expense lines to a budget ---------------------------------------------------------
 
+def t5_amount_of(answer):
+    """The arms' shared parse rule for T5 (brief): first token as an integer, else 0. The check
+    applies the same rule since protocol amendment 3 (2026-11-04); before it the check dropped an
+    unparseable answer instead of counting it as 0, which is not what any arm does."""
+    try:
+        return int(str(answer).strip().split()[0].rstrip("."))
+    except (ValueError, IndexError):
+        return 0
+
+
 def t5_inputs(fixture):
     return {"key": "budget", "start": fixture["start_cents"], "ids": [l["id"] for l in fixture["lines"]], "lines": [l["text"] for l in fixture["lines"]]}
 
@@ -167,10 +177,7 @@ def t5_check(arm, run_dir, fixture, calls):
     for c in calls:
         if c.get("event") == "call" and c.get("exit") == 0 and c.get("result") is not None and c.get("item", "").startswith("#item: "):
             item = c["item"][len("#item: "):]
-            try:
-                amounts.setdefault(item, []).append(int(str(c["result"]).strip().split()[0].rstrip(".")))
-            except (ValueError, IndexError):
-                amounts.setdefault(item, [])
+            amounts.setdefault(item, []).append(t5_amount_of(c["result"]))
     try:
         final = int(value) if value is not None else None
     except ValueError:

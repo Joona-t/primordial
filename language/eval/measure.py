@@ -23,6 +23,12 @@ def _process_of(call, processes):
 
 
 def measures(calls, processes, check, *, fault_call, crash_call):
+    # Start rows (amendment 3) mark calls that reached the CLI; one without a matching final row
+    # was killed by its caller and its tokens are unknown.
+    starts = {c["seq"] for c in calls if c.get("event") == "start"}
+    finished = {c["seq"] for c in calls if c.get("event") != "start"}
+    abandoned = sorted(starts - finished)
+    calls = [c for c in calls if c.get("event") != "start"]
     successes = [c for c in calls if c.get("event") == "call" and c.get("exit") == 0 and c.get("result") is not None]
     crash = next((c for c in calls if c.get("event") == "crash"), None)
     fault = next((c for c in calls if c.get("event") == "fault"), None)
@@ -63,6 +69,8 @@ def measures(calls, processes, check, *, fault_call, crash_call):
         "tokens_minimum": minimum,
         "calls_later_processes": len(later),
         "calls_total": len(calls),
+        "calls_abandoned": abandoned,
+        "tokens_unknown": bool(abandoned),
         "calls_successful": len(successes),
         "calls_model": sum(1 for c in calls if c.get("called_model")),
         "processes": len(processes),

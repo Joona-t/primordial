@@ -1,0 +1,1 @@
+What if Sparky had a sticker pack for the chat UI: eight expressions, drawn in the same cutout style as the thumbnails. Not planned, just an idea for a quiet weekend.

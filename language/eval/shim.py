@@ -28,7 +28,7 @@ def next_sequence():
         n = 0
         if os.path.exists(path):
             with open(path) as f:
-                n = sum(1 for _ in f)
+                n = sum(1 for line in f if '"event": "start"' not in line)
         return n + 1
 
 def log(row):
@@ -81,6 +81,9 @@ def main():
         log(row)
         sys.stderr.write("real claude binary changed since the shim was generated\n")
         sys.exit(3)
+    # A start row first (amendment 3): a shim killed by its caller's own timeout never reaches
+    # the final log line, and run-001 lost one such call (T2 D rep2) from its accounting.
+    log(dict(row, event="start", called_model=True))
     t0 = time.time()
     proc = subprocess.run([real] + sys.argv[1:], input=prompt.encode("utf-8"), capture_output=True)
     wall = time.time() - t0

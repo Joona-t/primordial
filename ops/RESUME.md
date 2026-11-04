@@ -336,6 +336,9 @@ killed during a model call, or whose provider call fails, is permanently `E_EFFE
 `_derive` re-issues a receipt-less intent once its holder (pid + host token in the intent) is gone, attempts count against `--max-calls`,
 a live holder's call is never duplicated, foreign stays at-most-once. VAL-E-LIVE r2 PASS on attempt 2 (`reports/live_gate_r2.md`; attempt
 1 was the harness's one-call budget). Offline eval: P 5/5, Y 5/5, D 5/5. The compiled binary keeps the old rule until its next republish
-(VALIDATION.md pinned difference; decision sheet C5). **Next: the live VAL-X-EVAL runs**, which need `PRIMORDIAL_LIVE_TRIAL=1` and the
-owner's authorisation (about 350 real calls over three replications, roughly 20 provider minutes):
-`PRIMORDIAL_LIVE_TRIAL=1 PYTHONPATH=language python3 -m eval.run_eval --mode live --reps 3 --evidence language/eval/evidence/run-001`.
+(VALIDATION.md pinned difference; decision sheet C5). Live VAL-X-EVAL run 2026-11-04 (owner: "Run live now"): `reports/eval_r1.md`,
+evidence `language/eval/evidence/run-001/`; 45/45 completed, zero duplicates, zero work lost, zero recovery tokens on every arm;
+P two restarts per run, 22 % fewer tokens (adapter's isolated cwd, not durability), fewest lines; amendment 3 aligned the T5 check and
+added shim start rows. **Step 3 is done. Next is step 4: the preprint draft** (a systems paper: question, system, measurements, limits;
+validator reports as the appendix), `language/reports/` or `language/paper/` [owner's call on location]; sources: VALIDATION.md,
+live_gate_r1/r2, quiet_bench_r1, eval_r1, the protocol and its amendments, native-performance.md.

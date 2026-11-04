@@ -1,0 +1,15 @@
+{
+ "labels": ["crash", "wrong-output", "docs", "perf", "question"],
+ "reports": [
+  {"id": "r01", "text": "Running `primordial run` on a 20 MB input file prints a Python traceback ending in MemoryError instead of a diagnostic. The same file with the native binary is refused cleanly with E_INPUT."},
+  {"id": "r02", "text": "The README says `lock` writes primordial.lock beside the program, but the section on apps says to pass --output. Which one is right? The second lock in apps/ fails with E_LOCK_EXISTS and the text never explains why."},
+  {"id": "r03", "text": "text_split on a document with Windows line endings returns tokens that still carry \\r, so the indexer counts 'red\\r' and 'red' as two terms. Expected one posting."},
+  {"id": "r04", "text": "Compiling the worker app takes 48 seconds on my laptop and 9 seconds on the Mac mini. Is the shared Cargo target supposed to be reused between programs? Nothing in the docs says how to point it at a warm target."},
+  {"id": "r05", "text": "After killing the reference CLI during a checkpoint, the next run exits 0 with status paused forever; every invocation prints the same paused line and the step count never advances."},
+  {"id": "r06", "text": "The lockfile section of the spec lists 22 checks but the table in design/lockfile.md numbers them 1 to 21. One check is either missing from the table or counted twice."},
+  {"id": "r07", "text": "A durable run of inventory with --max-calls 0 reports E_BUDGET before it reports E_LOCK_REQUIRED, but the reference reports them the other way round. Which order is the contract?"},
+  {"id": "r08", "text": "parse_i64(\"-0\") returns Ok(0) in the reference and Ok(-0) rendered as '-0' in the native binary's trace output. The values compare equal but the trace rows differ, so the trace diff tool flags every run."},
+  {"id": "r09", "text": "Replaying a completed run of the indexer on 256 documents takes 11 seconds, longer than the original run. Replay is supposed to skip the work, so why is it slower?"},
+  {"id": "r10", "text": "The native binary segfaults when the store file is on an exFAT volume and the run is resumed from a second process while the first is still holding the journal."}
+ ]
+}

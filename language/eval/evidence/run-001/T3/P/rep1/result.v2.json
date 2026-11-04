@@ -1,0 +1,121 @@
+{
+ "amendment": "3",
+ "argv": [
+  "~/.local/bin/python3.11",
+  "-m",
+  "primordial",
+  "run",
+  "language/eval/tasks/T3/primordial.prm",
+  "--root",
+  "language/eval/tasks/T3",
+  "--store",
+  "language/eval/evidence/run-001/T3/P/rep1/store.sqlite",
+  "--run-id",
+  "r",
+  "--provider",
+  "claude",
+  "--capabilities",
+  "language/eval/tasks/T3/caps.json",
+  "--lock",
+  "language/eval/evidence/run-001/T3/P/rep1/program.lock",
+  "--inputs",
+  "{\"files\": [\"lock-depth.md\", \"mini-ledger-flush.md\", \"mascot-sticker-pack.md\", \"benchmark-rev0.md\", \"state-cas-wording.md\", \"weekly-publish-checklist.md\", \"voice-for-diagnostics.md\", \"round-1-validators.md\"], \"texts\": [\"Decide the JSON nesting bound for read_lock. serde stops at 128 by default; the reference has no bound today. Pick 128 and write the rule into design/lockfile.md next to the other 21 checks.\", \"The Mac mini has been unreachable for two days. Forty-nine ledger rows are queued in ledger-pending.jsonl. When it comes back: flush, then confirm the row count matches, then delete the queue file.\", \"What if Sparky had a sticker pack for the chat UI: eight expressions, drawn in the same cutout style as the thumbnails. Not planned, just an idea for a quiet weekend.\", \"The first benchmark protocol (rev 0, seed 1) was superseded by rev 1 with seed 26026 on 2026-10-28. Keep the old numbers for the record; nothing cites them any more.\", \"The E_VERSION_CONFLICT message says 'state changed while reading' in one place and 'version conflict' in another. Pick one phrasing for the contract and the diagnostics registry.\", \"Before any native republish: cargo clean the sqlite build script, run both suites, check the identity guard, then publish last. Put this on the Tuesday review list.\", \"Idea: diagnostics could carry a one-line 'what to do next' hint the editor shows inline. Would need a field in the registry schema. Park until the registry is frozen.\", \"Round 1 validator reports from 2026-10-27 are complete and superseded by rounds 2 and 3. Nothing open in them; keep for provenance only.\"]}",
+  "--fuel",
+  "5000000",
+  "--max-calls",
+  "100",
+  "--timeout",
+  "120",
+  "--json",
+  "--foreign-registry",
+  "language/eval/evidence/run-001/T3/P/rep1/registry.json"
+ ],
+ "arm": "P",
+ "calls_later_processes": 7,
+ "calls_model": 8,
+ "calls_successful": 8,
+ "calls_total": 10,
+ "check": {
+  "complete": true,
+  "duplicates": 0,
+  "failing": null,
+  "items_expected": [
+   "#item: lock-depth.md",
+   "#item: mini-ledger-flush.md",
+   "#item: mascot-sticker-pack.md",
+   "#item: benchmark-rev0.md",
+   "#item: state-cas-wording.md",
+   "#item: weekly-publish-checklist.md",
+   "#item: voice-for-diagnostics.md",
+   "#item: round-1-validators.md"
+  ],
+  "items_present": [
+   "#item: benchmark-rev0.md",
+   "#item: lock-depth.md",
+   "#item: mascot-sticker-pack.md",
+   "#item: mini-ledger-flush.md",
+   "#item: round-1-validators.md",
+   "#item: state-cas-wording.md",
+   "#item: voice-for-diagnostics.md",
+   "#item: weekly-publish-checklist.md"
+  ],
+  "move_attempts": 8,
+  "placement": {
+   "benchmark-rev0.md": [
+    "archive"
+   ],
+   "lock-depth.md": [
+    "design"
+   ],
+   "mascot-sticker-pack.md": [
+    "ideas"
+   ],
+   "mini-ledger-flush.md": [
+    "ops"
+   ],
+   "round-1-validators.md": [
+    "archive"
+   ],
+   "state-cas-wording.md": [
+    "design"
+   ],
+   "voice-for-diagnostics.md": [
+    "ideas"
+   ],
+   "weekly-publish-checklist.md": [
+    "ops"
+   ]
+  }
+ },
+ "completed": true,
+ "continuations": 0,
+ "crash_seen": true,
+ "diagnostics": [
+  "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EFFECT_UNCERTAIN\", \"message\": \"External call lacks a committed valid receipt; intent retained, retried on the next run\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"language/eval/tasks/T3/primordial.prm\", \"span\": null}}\n",
+  ""
+ ],
+ "expected_crash_call": 5,
+ "expected_fault_call": 2,
+ "failing_check": null,
+ "fault_seen": true,
+ "final_exit": 0,
+ "final_outcome": "complete",
+ "harness_wall_seconds": 29.356,
+ "mode": "live",
+ "processes": 3,
+ "provider_wall_seconds": 27.208,
+ "remeasured_from": "result.json",
+ "rep": 1,
+ "restarts": 2,
+ "side_effects_duplicated": 0,
+ "task": "T3",
+ "tokens_minimum": 17066,
+ "tokens_recovery": 0,
+ "tokens_total": 17066,
+ "wall": 29.35846710205078,
+ "work_lost": 0,
+ "work_lost_detail": {
+  "absent_items": [],
+  "redone_items": []
+ }
+}

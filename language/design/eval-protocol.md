@@ -296,3 +296,21 @@ work lost, zero recovery tokens; P uses two restarts per run (the fault and the 
 the process), Y and D one (they retry the fault in-process). The compiled binary keeps the old
 rule until its next republish and is out of scope (§10). Nothing else in the protocol changes;
 live runs still wait for the owner's authorisation.
+
+### Amendment 3 (2026-11-04, after the live run `evidence/run-001`): two harness corrections
+
+1. **The T5 check applies the arms' parse rule.** The brief fixes one rule for a model answer
+   (first token as an integer, else 0); every arm implements it; the frozen check instead dropped
+   an unparseable answer, so T5 D rep 2 (item e01 answered with a worked sum) was reported as not
+   completed although the arm had applied 0 exactly as the rule says. `tasks.t5_amount_of` is
+   now the one rule; every cell was re-measured from its recorded calls into `result.v2.json`,
+   the original `result.json` files stand unedited. Only that cell changes.
+2. **The shim writes a start row before each real call.** It logged a call only when the CLI
+   returned, so a call killed by its caller's own timeout left no trace: T2 D rep 2 lost one such
+   call from its accounting (DBOS stderr records the 120 s timeout). `measure.py` reports calls
+   with a start row and no final row as abandoned, with tokens unknown. Run-001 predates the
+   change and is reported with that one cell marked unknown (`reports/eval_r1.md` §4.4).
+
+Result: `reports/eval_r1.md`. The comparison's primary measures are a tie at zero across all
+45 cells; the protocol's job was to be able to show otherwise, and amendment 1 shows that it
+could.

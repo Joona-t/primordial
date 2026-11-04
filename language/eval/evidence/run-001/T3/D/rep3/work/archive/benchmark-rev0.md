@@ -1,0 +1,1 @@
+The first benchmark protocol (rev 0, seed 1) was superseded by rev 1 with seed 26026 on 2026-10-28. Keep the old numbers for the record; nothing cites them any more.

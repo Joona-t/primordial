@@ -263,7 +263,7 @@ Next, in order:
 - [x] Goal reset step 2: quiet protocol run published last 2026-10-31 (`reports/quiet_bench_r1.md`: load 1.15 at start, the run's
       own builds raise it after; compute geomean 4.152x [4.134, 4.170], kernel 23.67x, durable 2.271x; 30/30 valid). F3 closed on the
       same republish; the Q1 `lock.rs` sentence is left as recorded (a low; any edit would re-stale the publish).
-- [ ] Goal reset step 3: VAL-X-EVAL, five real tasks × {Primordial, plain Python, Python + Temporal or DBOS}, one crash and
+- [x] Goal reset step 3: VAL-X-EVAL, five real tasks × {Primordial, plain Python, Python + Temporal or DBOS}, one crash and
       one provider fault per run; protocol frozen first; wins and losses reported equally. **Protocol frozen 2026-11-01**
       (`design/eval-protocol.md`: DBOS over Temporal with reasons, five tasks, one shim injects the crash and the fault in
       every arm, the four measures defined, pins, limits, pre-registered expectations; §0 lists the decisions taken at the
@@ -272,6 +272,7 @@ Next, in order:
       with nothing lost or duplicated; **P 0/5, stuck at `E_EFFECT_UNCERTAIN` after the fault or the kill** (protocol amendment 1,
       `general_runtime.py:331-332, 350-351`); P 5/5 when neither is injected. Owner decided 2026-11-04: **retry at restart** implemented in the
       reference runtime (holder liveness, attempts against the budget; foreign at-most-once); VAL-E-LIVE r2 PASS (`reports/live_gate_r2.md`);
-      offline P 5/5, Y 5/5, D 5/5. Native binary keeps the old rule until its next republish (C5). Next: owner authorisation for the live
-      VAL-X-EVAL runs (about 350 real calls, three replications).
+      offline P 5/5, Y 5/5, D 5/5. Native binary keeps the old rule until its next republish (C5). Live run 2026-11-04 (`reports/eval_r1.md`): 45/45
+      completed, zero duplicates, zero work lost, zero recovery tokens on every arm; P two restarts per run, fewer tokens (adapter
+      isolation), fewest lines; amendment 3 (T5 check rule, shim start rows). Step 3 done; step 4 next.
 - [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix).
