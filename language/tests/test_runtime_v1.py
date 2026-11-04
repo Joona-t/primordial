@@ -196,13 +196,14 @@ class RuntimeTests(unittest.TestCase):
         state=inspect_general(self.db,'run')
         self.assertEqual([json.loads(r['identity'])['kind'] for r in state['retries']],['provider-fault'])
         self.assertEqual(state['uncertain'],[])
-        # A third attempt would exceed the budget: two faults under a budget of two end uncertain.
+        # Two faults under a budget of two: the second fault's marker is refused by the budget, and
+        # that refusal is E_BUDGET on both engines (review 2, F1), with the intent left uncertain.
         class Dead(Counting):
             def derive(self,text,**kw):
                 self.calls+=1;raise Diagnostic('E_PROVIDER_EXIT','Provider exited with code 1')
         self.db=self.root/'dead.sqlite';dead=Dead()
-        self.assert_code('E_EFFECT_UNCERTAIN',lambda:self.run_program(src,effects=effects,adapter=dead,budget=Budget(calls=2)))
-        self.assertEqual(dead.calls,2)
+        self.assert_code('E_BUDGET',lambda:self.run_program(src,effects=effects,adapter=dead,budget=Budget(calls=2)))
+        self.assertEqual(dead.calls,2);self.assertEqual(len(inspect_general(self.db,'run')['uncertain']),1)
 
     def test_provider_fault_bound_zero_ends_uncertain_at_once(self):
         # B2 step 2: the bound is a host budget; zero means no in-process re-issue.

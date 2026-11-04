@@ -964,3 +964,19 @@ holder judged before budget on both, 4 KiB cut on a character boundary on both, 
 alive. Tests added for every finding on both engines (mixed fault and invalid answer, trimming, charged markers, a live holder in the
 same process, marker kinds asserted per row in both matrices). The reviewer's remaining notes are recorded: pid reuse delays a retry
 (documented), `--json-schema` splicing assumes the constructor's trailing `-p` (true of both constructors). Self-run after review.
+
+## 2026-11-05 (early) — second independent read, of the fix diff: four divergences and one design flaw, fixed on both engines
+
+A second fresh-context reviewer ran 50 scripted cases through one shim on both engines (journals compared row by row) and found: a
+provider-fault marker refused by an exhausted budget surfaced as `E_EFFECT_UNCERTAIN` on the reference and `E_BUDGET` on the binary
+(the reference journaled the marker inside its uncertainty wrapper); `derive_choice` option validation still trimmed with each
+engine's own whitespace; the binary's reconcile guard for marker addresses sat before the receipt checks where the reference's sits
+after them; pids above 2^31−1 (hand-edited journals) read as alive on the reference and were truncated on the binary. And a design flaw
+both engines shared since the first pass: charging the final rejected answer could strand a typed call at the budget edge with the
+answer already received (`E_BUDGET`, intent uncertain, every restart `E_BUDGET` again). Fixed on both: the fault marker is journaled
+outside the wrapper so the budget refusal is `E_BUDGET`; option validation uses the language's whitespace set; the reconcile guard is
+in the reference's position; inexpressible pids read as alive on both; and the last rejected answer is no longer a marker: it is
+recorded by the receipt (`shape`, `reason`, `answer_artifact`) and costs nothing, so every marker is a charged re-issue. SPEC-v1 pins
+it. The reviewer's clean categories: loop bounds and marker order over 14 mixed sequences, in-memory versus durable budget pairing,
+trimming on every branch, the 4 KiB cut, no regression on the untyped, child and replay paths. Tests for each finding on both engines.
+Not re-verified live: the `--json-schema` path (gate r4 and the binary addendum cover it). Self-run after review.

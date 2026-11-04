@@ -46,7 +46,10 @@ fn holder_alive(holder: &Value) -> bool {
     if pid == std::process::id() as i64 {
         return live_hosts().lock().unwrap().contains(token);
     }
-    if unsafe { libc::kill(pid as libc::pid_t, 0) } == 0 {
+    let Ok(pid) = libc::pid_t::try_from(pid) else {
+        return true; // not a pid this platform can express: alive, never retried (both engines)
+    };
+    if unsafe { libc::kill(pid, 0) } == 0 {
         return true;
     }
     std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
@@ -885,6 +888,7 @@ impl SharedRuntime {
         let mut response = None;
         let mut faults = 0usize;
         let mut attempt = 0usize;
+        let mut last_reason: Option<String> = None;
         let max_invalid = self.budget.max_invalid_answers as usize;
         while attempt <= max_invalid {
             let schema = if op == "derive" { None } else { Some(shape_schema(op, args)) };
@@ -924,9 +928,16 @@ impl SharedRuntime {
                 }
                 Err(reason) => {
                     shaped = Some((false, json!("E_MODEL_SHAPE")));
-                    // The rejected answer is journaled, counted and, within the bound, re-issued.
-                    // Every marker is charged, the last one too (review finding d).
+                    last_reason = Some(reason.clone());
+                    attempt += 1;
+                    if attempt > max_invalid {
+                        // The last rejected answer is not re-issued, so it is no marker: the
+                        // receipt records it (review 2, F5).
+                        break;
+                    }
+                    // A rejected answer that will be re-issued is journaled, charged and re-issued.
                     self.journal_marker(address, "invalid-answer", &reason, Some(kept_text(&text)), true, token)?;
+                    continue;
                 }
             }
             attempt += 1;
@@ -961,7 +972,11 @@ impl SharedRuntime {
                         receipt = json!({"observation": receipt});
                     }
                     receipt["answer_artifact"] = json!(id);
-                    receipt["shape"] = json!(if shaped.as_ref().unwrap().0 { "Ok" } else { "Err" });
+                    let ok = shaped.as_ref().unwrap().0;
+                    receipt["shape"] = json!(if ok { "Ok" } else { "Err" });
+                    if !ok {
+                        receipt["reason"] = json!(last_reason.clone().unwrap_or_default());
+                    }
                 }
                 db.execute(
                     "INSERT INTO g_provider_receipts VALUES (?,?,?)",
@@ -1517,7 +1532,7 @@ impl Host for DurableHost {
                     let options = args[1].as_array();
                     let valid = options.is_some_and(|xs| {
                         !xs.is_empty()
-                            && xs.iter().all(|o| o.as_str().is_some_and(|t| !t.trim().is_empty() && t == t.trim()))
+                            && xs.iter().all(|o| o.as_str().is_some_and(|t| !t.trim_matches(answer_space).is_empty() && t == t.trim_matches(answer_space)))
                             && xs.iter().map(|o| o.as_str().unwrap()).collect::<HashSet<_>>().len() == xs.len()
                     });
                     if !valid {
@@ -1712,9 +1727,6 @@ pub fn reconcile(
     receipt: &Value,
     verify_receipt: Option<&dyn Fn(&Value) -> NResult<ReceiptAuthority>>,
 ) -> NResult<Value> {
-    if is_retry_marker(address) {
-        return fail("E_RECEIPT_IDENTITY", "A retry marker is not an intent");
-    }
     let verify_receipt = verify_receipt.ok_or_else(|| {
         Diagnostic::new(
             "E_RECONCILE_UNSUPPORTED",
@@ -1735,6 +1747,9 @@ pub fn reconcile(
     let text = artifacts::text(&receipt["text"])?;
     let journal = Journal::open(path)?;
     journal.transaction(|db| {
+        if is_retry_marker(address) {
+            return fail("E_RECEIPT_IDENTITY", "A retry marker is not an intent");
+        }
         let intent: Option<String> = db.query_row("SELECT identity FROM g_intents WHERE run=? AND address=?", params![run_id, address], |r| r.get(0)).optional()?;
         if intent.as_ref().map(|s| json_decode(s,"E_JOURNAL","Malformed intent")).transpose()?.as_ref() != Some(&receipt["intent"]) { return fail("E_RECEIPT_IDENTITY", "Receipt does not bind this original intent"); }
         let completed: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM g_events WHERE run=? AND address=?)", params![run_id,address], |r| r.get(0))?;

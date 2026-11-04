@@ -79,10 +79,17 @@ class NativeTypedDeriveTests(unittest.TestCase):
         code, body, calls = self.run_native("i64", where, ["one", "two", "three"])
         self.assertEqual(code, 0, body)
         self.assertEqual(body["result"], {"$type": "Outcome<I64>", "tag": "Err", "values": ["E_MODEL_SHAPE"]})
+        state = inspect_general(where / "store.sqlite", "run")
+        self.assertEqual(len(state["retries"]), 2, "two re-issue markers; the last rejected answer is in the receipt")
+        self.assertEqual(json.loads(state["provider_receipts"][0]["body"])["reason"], "not a single integer")
         where2 = self.root / "c"
         code, body, calls = self.run_native("i64", where2, ["x", "y", "z"], budget=2)
         self.assertEqual(code, 1, body)
         self.assertEqual((body.get("error") or body.get("diagnostic"))["code"], "E_BUDGET")
+        where3 = self.root / "c3"
+        code, body, calls = self.run_native("i64", where3, ["x", "y", "z"], budget=3)
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"]["tag"], "Err", "a budget of three completes with Err: the final answer costs nothing")
 
     def test_one_provider_fault_is_reissued_within_a_budget_of_two(self):
         # VAL-E-LIVE r3 attempt 1's case on the binary: one injected exit, budget two, completes.
@@ -143,6 +150,18 @@ class NativeTypedDeriveTests(unittest.TestCase):
         self.assertEqual(body["result"]["values"], [7])
         kinds = [json.loads(r["identity"])["kind"] for r in inspect_general(where / "store.sqlite", "run")["retries"]]
         self.assertEqual(kinds, ["invalid-answer"], "the control character is not whitespace on either engine")
+
+    def test_a_provider_fault_under_an_exhausted_budget_is_e_budget_on_the_binary(self):
+        where = self.root / "j"
+        where.mkdir(exist_ok=True)
+        bin_ = shim.generate(where / "shim-b1", mode="stub", fault_call=1, crash_call=0, answers=["7", "7"])
+        argv = [str(self.binaries["i64"]), "--lock", str(self.locks["i64"]), "--store", str(where / "store.sqlite"), "--run-id", "run",
+                "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
+                "--provider", "claude", "--provider-executable", str(bin_), "--max-calls", "1", "--json"]
+        proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
+        body = json.loads(proc.stdout)
+        self.assertEqual(proc.returncode, 1, body)
+        self.assertEqual((body.get("error") or body.get("diagnostic"))["code"], "E_BUDGET")
 
     def test_choice_matches_case_insensitively(self):
         where = self.root / "d"

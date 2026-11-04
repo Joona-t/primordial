@@ -16,7 +16,7 @@ from primordial.capabilities import Capabilities  # noqa: E402
 from primordial.concurrency import Budget  # noqa: E402
 from primordial.frontend import Diagnostic  # noqa: E402
 from primordial.general import check_source  # noqa: E402
-from primordial.general_runtime import MAX_INVALID, execute_general, inspect_general, runtime_intrinsics  # noqa: E402
+from primordial.general_runtime import MAX_INVALID, execute_general, holder_alive, inspect_general, runtime_intrinsics  # noqa: E402
 from primordial.providers import OfflineProvider, ProviderResult  # noqa: E402
 
 EFFECTS = ["store.write", "store.read", "model.call"]
@@ -83,12 +83,18 @@ class TypedDeriveTests(unittest.TestCase):
         self.assertEqual([json.loads(r["identity"])["attempt"] for r in state["retries"]], [2, 3])
         self.assertIn("550 cents", json.loads(state["retries"][1]["identity"])["text"])
         self.assertEqual(state["uncertain"], [])
+        self.assertEqual(json.loads(state["provider_receipts"][0]["body"])["shape"], "Ok")
 
     def test_exhausted_bound_is_err_model_shape_and_replays(self):
         answers = ["one", "two", "three"]
         result, adapter = self.run_program(I64, answers)
         self.assertEqual(result["result"], {"$type": "Outcome<I64>", "tag": "Err", "values": ["E_MODEL_SHAPE"]})
         self.assertEqual(len(adapter.prompts), MAX_INVALID + 1)
+        state = inspect_general(self.db, "run")
+        # Two markers for the two re-issues; the last rejected answer lives in the receipt (review 2, F5).
+        self.assertEqual(len(state["retries"]), 2)
+        receipt = json.loads(state["provider_receipts"][0]["body"])
+        self.assertEqual((receipt["shape"], receipt["reason"]), ("Err", "not a single integer"))
         again, adapter2 = self.run_program(I64, ["99"])
         self.assertEqual(again["result"]["tag"], "Err")
         self.assertEqual(adapter2.prompts, [], "replay makes no call and keeps the recorded Err")
@@ -102,7 +108,9 @@ class TypedDeriveTests(unittest.TestCase):
         result, adapter = self.run_program(I64, ["nope", "7"], budget=Budget(calls=5, invalid_answers=0))
         self.assertEqual(result["result"]["tag"], "Err")
         self.assertEqual(len(adapter.prompts), 1)
-        self.assertEqual([json.loads(r["identity"])["kind"] for r in inspect_general(self.db, "run")["retries"]], ["invalid-answer"])
+        state = inspect_general(self.db, "run")
+        self.assertEqual(state["retries"], [], "the only rejected answer is not re-issued, so it is in the receipt, not a marker")
+        self.assertEqual(json.loads(state["provider_receipts"][0]["body"])["reason"], "not a single integer")
 
     def test_bool_and_choice_accept_case_insensitively_and_reject_otherwise(self):
         result, _ = self.run_program(BOOL, ["TRUE"])
@@ -146,18 +154,34 @@ class TypedDeriveTests(unittest.TestCase):
         self.assertEqual(result["result"]["values"], [7], "control and non-breaking spaces are not trimmed")
         kinds = [json.loads(r["identity"])["kind"] for r in inspect_general(self.db, "c")["retries"]]
         self.assertEqual(kinds, ["invalid-answer", "invalid-answer"])
-        result, _ = self.run_program(I64, ['{"answer": NaN}', "{\"answer\": 7}"], run_id="n")
+        self.assertTrue(all(holder_alive({"pid": p, "token": "t"}) for p in (2**31, 2**32 + 1, 2**63 - 1)), "pids the platform cannot express are alive (review 2, F4)")
+        result, _ = self.run_program(I64, ['{"answer": NaN}', "{\"answer\": 7}"], run_id="n")  # noqa
         self.assertEqual(result["result"]["values"], [7])
         self.assertEqual(json.loads(inspect_general(self.db, "n")["retries"][0]["identity"])["reason"], "not a JSON object")
 
-    def test_every_invalid_answer_marker_is_charged(self):
-        # The last rejected answer counts too: three answers under a budget of three is E_BUDGET at the third marker.
-        with self.assertRaises(Diagnostic) as caught:
-            self.run_program(I64, ["a", "b", "c"], budget=Budget(calls=3))
-        self.assertEqual(caught.exception.code, "E_BUDGET")
-        result, adapter = self.run_program(I64, ["a", "b", "c"], budget=Budget(calls=4), run_id="four")
+    def test_every_marker_is_charged_and_the_final_answer_costs_nothing(self):
+        # Three rejected answers need the intent plus two re-issue markers: a budget of three
+        # completes with Err; a budget of two refuses the second re-issue with E_BUDGET.
+        result, adapter = self.run_program(I64, ["a", "b", "c"], budget=Budget(calls=3))
         self.assertEqual(result["result"]["tag"], "Err")
-        self.assertEqual(len(inspect_general(self.db, "four")["retries"]), 3)
+        self.assertEqual(len(inspect_general(self.db, "run")["retries"]), 2)
+        with self.assertRaises(Diagnostic) as caught:
+            self.run_program(I64, ["a", "b", "c"], budget=Budget(calls=2), run_id="two")
+        self.assertEqual(caught.exception.code, "E_BUDGET")
+
+    def test_a_provider_fault_under_an_exhausted_budget_is_e_budget(self):
+        # Review 2, F1: the marker's budget refusal must not be rewrapped as uncertain.
+        with self.assertRaises(Diagnostic) as caught:
+            self.run_program(I64, [FAULT, "7"], budget=Budget(calls=1))
+        self.assertEqual(caught.exception.code, "E_BUDGET")
+        state = inspect_general(self.db, "run")
+        self.assertEqual((len(state["intents"]), state["retries"], len(state["uncertain"])), (1, [], 1))
+
+    def test_option_validation_uses_the_language_whitespace_set(self):
+        # Review 2, F2: an option wrapped in a control character is a valid, distinct option on both engines.
+        src = 'module main; task main(q: Text) -> Outcome<Text> effects [store.write, store.read, model.call] { return derive_choice(remember(q), ["\\u001cdocs", "perf"]); }'
+        result, _ = self.run_program(src, ["perf"])
+        self.assertEqual(result["result"]["values"], ["perf"])
 
     def test_a_live_holder_in_this_process_is_never_duplicated(self):
         # Review finding f: the "runner may be alive" rule had no test. Host A blocks inside its

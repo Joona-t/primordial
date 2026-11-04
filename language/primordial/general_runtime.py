@@ -193,6 +193,8 @@ def holder_alive(holder):
     caller may not signal counts as alive; a malformed holder is never retried."""
     if not isinstance(holder, dict) or type(holder.get("pid")) is not int or holder["pid"] <= 0 or not isinstance(holder.get("token"), str):
         return True
+    if holder["pid"] > 2**31 - 1:
+        return True  # not a pid this platform can express: alive, never retried (both engines)
     if holder["pid"] == os.getpid():
         with _LIVE_HOSTS_LOCK:
             return holder["token"] in _LIVE_HOSTS
@@ -445,7 +447,7 @@ class DurableHost:
             return self._derive(args[0], address, declared_effects, self.cancellation)
         if op in TYPED_DERIVE:
             if op == "derive_choice" and (not isinstance(args[1], list) or not args[1] or len(set(args[1])) != len(args[1])
-                                          or any(not isinstance(o, str) or not o.strip() or o != o.strip() for o in args[1])):
+                                          or any(not isinstance(o, str) or not o.strip(ANSWER_WHITESPACE) or o != o.strip(ANSWER_WHITESPACE) for o in args[1])):
                 raise Diagnostic("E_ARGUMENT", "derive_choice needs a nonempty list of distinct, trimmed, nonempty options")
             return self._derive(args[0], address, declared_effects, self.cancellation, op=op, args=list(args))
         if op == "spawn_derive":
@@ -561,41 +563,53 @@ class DurableHost:
         # finding 1: a `for` loop advanced it on a fault, so faults ate invalid-answer slots on
         # this engine only and an untyped call with no slots left could reach the commit with no
         # response at all).
+        reason = None
         while attempt <= self.budget.max_invalid_answers:
+            fault_code = None
             try:
                 try:
                     response = self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget,
                                                    **({} if op == "derive" else {"schema": shape_schema(op, args)}))
                 except Diagnostic as exc:
                     # B2 step 1 (2026-11-04): a provider failure before any response (exit, timeout,
-                    # malformed output) is re-issued in this process up to MAX_PROVIDER_FAULT times,
-                    # each attempt journaled as a `provider-fault` marker and counted against the call
+                    # malformed output) is re-issued in this process up to the budget's bound, each
+                    # attempt journaled as a `provider-fault` marker and counted against the call
                     # budget, so a transient fault costs no restart and no child is made terminal by
                     # it. Anything after a response stays uncertain and is handled at restart.
                     if not exc.code.startswith("E_PROVIDER_") or faults >= self.budget.max_provider_faults:
                         raise
-                    faults += 1
-                    self._journal_marker(address, "provider-fault", reason=exc.code, cancellation=cancellation)
-                    continue
-                if not isinstance(response, ProviderResult):
-                    raise Diagnostic("E_PROVIDER_RESULT", "Adapter must return ProviderResult")
-                validate_text(response.text)
-                self.fault("after_response", address)
+                    fault_code = exc.code
+                else:
+                    if not isinstance(response, ProviderResult):
+                        raise Diagnostic("E_PROVIDER_RESULT", "Adapter must return ProviderResult")
+                    validate_text(response.text)
+                    self.fault("after_response", address)
             except Exception as exc:
                 raise Diagnostic("E_EFFECT_UNCERTAIN", "External call lacks a committed valid receipt; intent retained, retried on the next run") from exc
+            if fault_code is not None:
+                # Journaled outside the uncertainty wrapper so a refused budget is E_BUDGET on both
+                # engines (review 2, F1).
+                faults += 1
+                self._journal_marker(address, "provider-fault", reason=fault_code, cancellation=cancellation)
+                continue
             if op == "derive":
                 break
             try:
                 shaped = ("Ok", shape_value(op, args, response.text))
                 break
-            except ShapeError as reason:
+            except ShapeError as rejected:
                 shaped = ("Err", "E_MODEL_SHAPE")
-                # The rejected answer is journaled, counted and, within the bound, re-issued. Every
-                # marker is charged, the last one too, so the durable row count and the in-memory
-                # budget agree (review finding d).
-                self._journal_marker(address, "invalid-answer", reason=str(reason), cancellation=cancellation,
+                reason = str(rejected)
+                attempt += 1
+                if attempt > self.budget.max_invalid_answers:
+                    # The last rejected answer is not re-issued, so it is no marker: the receipt
+                    # records it (`shape`, `reason`, `answer_artifact`) and the call ends Err
+                    # without touching the budget (review 2, F5: a charged final marker could
+                    # strand a run at the budget edge with the answer already received).
+                    break
+                # A rejected answer that will be re-issued is journaled, charged and re-issued.
+                self._journal_marker(address, "invalid-answer", reason=reason, cancellation=cancellation,
                                      text=kept_text(response.text))
-            attempt += 1
         try:
             with self.store.transaction():
                 # A concurrent explicit reconciliation must not overwrite the observation.
@@ -616,6 +630,8 @@ class DurableHost:
                 if op != "derive":
                     receipt["answer_artifact"] = ref
                     receipt["shape"] = shaped[0]
+                    if shaped[0] == "Err":
+                        receipt["reason"] = reason
                 self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(receipt)))
         except Exception as exc:
             if isinstance(exc, Diagnostic) and exc.code == "E_RECONCILE_CONFLICT":

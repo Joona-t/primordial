@@ -268,6 +268,25 @@ with a new live run; the live tables of §4 stand as the record of the runtime t
   fault inside a child is no longer terminal; what remains terminal is an in-process failure after
   a child's response.
 
+## 7c. What an independent read found in the night's work
+
+Because everything after validation round 3 is self-run, one fresh-context reviewer was given the
+night's runtime diff with the instruction to find where the two engines could disagree. It found
+eight issues, two of them confirmed by running one program through one shim on both engines: the
+reference consumed an invalid-answer slot on every provider fault (a loop that advanced on the
+fault path) while the binary did not, so the same sequence of provider outcomes could end in
+`Err` on one engine and `Ok` on the other; and the two engines trimmed different whitespace, so a
+control-character-wrapped answer validated on one and not the other. The rest were a diagnostic
+order under an exhausted budget, a bytes-versus-characters bound, a `NaN` reason, a missing guard,
+an uncharged marker and an overflow path. All eight were fixed on both engines with a test for
+each, and the specification now pins the rules the engines had been choosing separately
+(`VALIDATION.md`, 2026-11-05). The lesson for §6 is concrete: tests written by the author of both
+engines mirror the author's cases; a second reader with the diff and a shim found the gaps in
+under ten minutes. A second pass over the fix diff, with fifty scripted cases compared row by row
+between the engines, found four more divergences and one flaw the first fix had introduced (a
+charged final marker that could strand a call at the budget edge); all were fixed the same night,
+and the final rejected answer now lives in the receipt rather than in a charged marker.
+
 ## 8. Future work
 
 B3, the matrix as a conformance corpus both engines must pass before any publish (the generator

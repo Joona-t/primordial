@@ -1035,3 +1035,11 @@ was added and the fault path reused its `continue`; the other items are engine-l
 missed:** no test mixed a fault with an invalid answer, and the matrices compared events, not marker rows. **Fix:** see VALIDATION.md,
 same date; tests for each on both engines; SPEC-v1 pins the whitespace set, the strict JSON and the charged markers. Suites: counts in the
 commit.
+
+## 2026-11-05: FIX — second review pass: four more divergences and a budget-edge flaw, fixed on both engines (Claude)
+
+Reference journaled the provider-fault marker inside its uncertainty wrapper (budget refusal became `E_EFFECT_UNCERTAIN`; binary said
+`E_BUDGET`); `derive_choice` option trimming differed; binary's reconcile marker guard was ordered before the receipt checks; pids above
+2^31−1 diverged; and charging the final rejected answer (the first pass's fix) could strand a run at the budget edge. Fixed: marker
+journaled outside the wrapper, shared whitespace set for options, guard order aligned, inexpressible pids alive on both, final rejected
+answer recorded by the receipt instead of a marker. Tests on both engines; SPEC pinned. Suites: counts in the commit.
