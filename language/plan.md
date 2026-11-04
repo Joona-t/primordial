@@ -278,6 +278,8 @@ Next, in order:
 - [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix). **Draft 1 written
       2026-11-04** (`paper/preprint-draft-2026-11-04.md`, every number cites its receipt; related-work claims marked unverified);
       awaiting the owner's read; not submitted anywhere.
+- [x] 2026-11-05: B3's conformance corpus (`tests/test_typed_conformance.py`, 1,035 cases, both engines) and detached calls
+      (`design/detached-calls.md`, both engines; eval arm W, T6 lost 4 → 0) landed; the fault-window rows with the option on remain.
 - [ ] RSI pass 2026-11-04 (`design/rsi-2026-11-04.md`): B3 conformance corpus + fault-window matrix for both engines; B1 `derive<T>`
       typed, validated, receipted model results; B2 retry as a declared effect property. B3's instrument built the same evening (owner: "you decide everything"): fault-window
       matrix on both engines; C5 ported the same evening (binary retries at restart, 37/37 rows match, republished last from a

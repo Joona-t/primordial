@@ -276,3 +276,9 @@ every arm; P fewer tokens and lines, two restarts per run. Step 3 done; step 4 d
 both engines, C5 native retry ported and republished last from a quiet host (`reports/quiet_bench_r2.md`, 4.111x compute, 30/30
 valid), B1 implemented on both engines (typed model calls; eval arm T offline 5/5; live run of T waits for the owner); benchmark
 republish declared pending (no quiet host while the desktop app is open); B2 step 1 built on both engines (in-process provider-fault re-issue; VAL-E-LIVE r3 PASS live); typed calls with a per-call JSON schema on both engines (VAL-E-LIVE r4 PASS live); the bounds are host budgets on both CLIs (B2 step 2); the program-declared form is not planned.
+Night of 2026-11-04 → 05 (`design/rsi-2026-11-04.md` passes 4–5): three fresh-context review passes over the retry and typed-call
+code found nine engine divergences and one design flaw by one method (scripted sequences through one shim, journals compared row
+by row), all fixed on both engines; that method is now `tests/test_typed_conformance.py` (1,035 generated cases, one oracle, both
+engines, with and without detached calls). Detached model calls (`--detached-calls`, `design/detached-calls.md`) landed on both
+engines: a worker that outlives the program commits the call's response row, so a kill with calls in flight loses nothing; offline
+eval arm W: T6 work lost 4 → 0 (amendment 8). Open for the owner: quiet republish, live runs of T/T6/W, matrix rows with the option on.
