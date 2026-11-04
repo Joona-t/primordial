@@ -374,3 +374,10 @@ live_gate_r1/r2, quiet_bench_r1, eval_r1, the protocol and its amendments, nativ
    §6, first question). Not started.
 4. **Independent validation** of everything since round 3 (steps 1–3, the retry, typed calls, B2) needs validator lanes, which need
    the multi-agent ask in the owner's own message.
+
+## Added 2026-11-05 (early): detached calls
+
+- Reference-only feature `--detached-calls` (`language/design/detached-calls.md`): port to the binary (worker as a
+  `primordial-native` subcommand or the same Python worker; the results database is a side file, so the store format is untouched), then matrix rows with the
+  option on.
+- Live run of arm W (T6 live has never run; new spend, owner's call): `python -m eval.run_eval --mode live --tasks T6 --arms P,W`.

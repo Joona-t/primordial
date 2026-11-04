@@ -70,13 +70,15 @@ def program_for(arm, task):
 
 def arm_argv(arm, task, run_dir, inputs, dbos_python):
     task_dir = HERE / "tasks" / task
-    if arm in ("P", "T"):
+    if arm in ("P", "T", "W"):
         argv = [sys.executable, "-m", "primordial", "run", rel(program_for(arm, task)), "--root", rel(task_dir),
                 "--store", rel(run_dir / "store.sqlite"), "--run-id", "r", "--provider", "claude",
                 "--capabilities", rel(task_dir / "caps.json"), "--lock", rel(run_dir / "program.lock"),
                 "--inputs", json.dumps(inputs), "--fuel", "5000000", "--max-calls", "100", "--timeout", "120", "--json"]
         if (run_dir / "registry.json").exists():
             argv += ["--foreign-registry", rel(run_dir / "registry.json")]
+        if arm == "W":
+            argv.append("--detached-calls")
         return argv
     if arm == "Y":
         return [sys.executable, rel(task_dir / "plain.py"), "--run-dir", rel(run_dir)]
@@ -105,7 +107,7 @@ def run_cell(task, arm, rep, *, mode, evidence, real, dbos_python, no_fault, no_
     env["PYTHONPATH"] = str(LANGUAGE)
     env.pop("PRIMORDIAL_LIVE_TRIAL", None)
     inputs = spec["inputs"](fixture)
-    if arm in ("P", "T"):
+    if arm in ("P", "T", "W"):
         lock_argv = [sys.executable, "-m", "primordial", "lock", rel(program_for(arm, task)),
                      "--root", rel(HERE / "tasks" / task), "--output", rel(run_dir / "program.lock"), "--json"]
         if (run_dir / "registry.json").exists():
@@ -117,7 +119,7 @@ def run_cell(task, arm, rep, *, mode, evidence, real, dbos_python, no_fault, no_
     timings["lock_done"] = time.time()
     t0 = time.time()
     processes = supervise.supervise(argv, cwd=str(LANGUAGE.parent), env=env, run_dir=run_dir, max_restarts=max_restarts,
-                                    paused=supervise.paused_primordial if arm == "P" else None)
+                                    paused=supervise.paused_primordial if arm in ("P", "W") else None)
     timings["supervise_done"] = time.time()
     calls = shim.read_calls(run_dir)
     check = spec["check"](arm, run_dir, fixture, calls)

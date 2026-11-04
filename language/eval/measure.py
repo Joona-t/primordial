@@ -14,7 +14,7 @@ def tokens(usage):
 def _process_of(call, processes):
     """Index (1-based) of the supervised process a shim call belongs to, by pid then by time."""
     for p in processes:
-        if call.get("ppid") == p["pid"]:
+        if call.get("program_pid") == p["pid"] or call.get("ppid") == p["pid"]:
             return p["n"]
     for p in processes:
         if p["start"] - 0.5 <= call.get("start", 0) <= p["end"] + 0.5:

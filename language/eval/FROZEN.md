@@ -86,3 +86,9 @@ hashes are recorded here; the frozen table above stands.
 | `tasks/T6/dbos_arm.py` | `82a6d5bb6a272601e32e374a902e27b6bd35b5655b43d6316c44c5b481f25a52` |
 | `tasks.py` | `115331badf842bfa70dcc440a0d061687b5b8eb0ad2d238a102a91614979e94e` |
 | `measure.py` | `369d5e16f7569098a1c27e5e29e7951c487498fa645fd28f1c6a43aca9d7de63` |
+
+## Appended for arm W (amendment 8, 2026-11-05 early)
+
+No frozen file changed. Added: arm `W` in `run_eval.py` (P's argv plus `--detached-calls`), `endstate.py`, `aggregate.py`; the
+shim's kill target and `program_pid` row field; `measure.py`'s attribution by `program_pid`. P's behaviour under the harness is
+unchanged (its shim rows carry `program_pid: null`, so the old attribution applies).

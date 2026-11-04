@@ -90,7 +90,19 @@ duplicated by it. A pid above 2^31−1 in a journal (only by hand-editing) reads
 engines. A provider fault never consumes an invalid-answer slot: the two bounds are
 separate counters on both engines. A budget refusal inside a child (`spawn_derive`) is recorded
 by `await_derive` as the child's terminal `Err("E_BUDGET")` and stays so on replay at any later
-budget, on both engines; the parent sees it as an `Outcome` error. A foreign intent without a completed event is never retried. A call
+budget, on both engines; the parent sees it as an `Outcome` error.
+
+Detached calls (`--detached-calls`, reference engine, 2026-11-05; `design/detached-calls.md`): each
+model call runs in a worker process started in its own session, which claims the call by an
+exclusive row in the results database beside the store (`<store>.calls/results.sqlite`) (keyed by the intent's address, or the marker's for a re-issue),
+runs the provider and writes the response or fault into that row; the runtime commits the receipt
+from the row exactly as it would from an in-process response. A program killed while calls are in
+flight loses none of them: the restart finds the row and commits it with no call and no marker; a
+pending row whose worker is alive is waited for; a worker that dies without a row is a provider
+fault under the existing bound. The option is refused with the stub provider and by the compiled
+engine (not ported); the store's declared schema is untouched: the rows live beside it.
+
+A foreign intent without a completed event is never retried. A call
 with an intent and no completed event is uncertain for the run that made it. The key
 identifies intent; it does not imply provider idempotency support. `g_provider_receipts`
 records successful observations. Replay rechecks grants, argument artifact lineage,

@@ -61,16 +61,19 @@ def main():
     item = prompt.split("\n", 1)[0] if prompt.startswith("#item:") else ""
     row = {"seq": seq, "pid": os.getpid(), "ppid": os.getppid(), "start": time.time(), "item": item,
            "argv": sys.argv[1:], "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
-           "prompt_chars": len(prompt), "mode": CONFIG["mode"]}
+           "prompt_chars": len(prompt), "mode": CONFIG["mode"],
+           "program_pid": int(os.environ["PRIMORDIAL_PROGRAM_PID"]) if os.environ.get("PRIMORDIAL_PROGRAM_PID") else None}
     if seq == CONFIG["fault_call"] or seq in CONFIG.get("fault_calls", []):
         row.update(event="fault", called_model=False, exit=1)
         log(row)
         sys.stdout.write("Error: something went wrong\nnot json\n"); sys.stdout.flush()
         sys.exit(1)
     if seq == CONFIG["crash_call"]:
-        row.update(event="crash", called_model=False, exit=137, killed_pid=os.getppid())
+        # The program is the parent, or the process a detached call worker names (amendment 8).
+        target = int(os.environ.get("PRIMORDIAL_PROGRAM_PID") or os.getppid())
+        row.update(event="crash", called_model=False, exit=137, killed_pid=target)
         log(row)
-        os.kill(os.getppid(), signal.SIGKILL)
+        os.kill(target, signal.SIGKILL)
         sys.exit(137)
     if CONFIG["mode"] == "stub":
         scripted = CONFIG.get("answers") or []

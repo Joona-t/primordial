@@ -7,7 +7,10 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import subprocess
+import sys
 import threading
+import time
 import uuid
 from .frontend import Diagnostic
 from .runtime import Store, canonical, digest, validate_text, REF, RUN_ID, check_declared_meta
@@ -211,6 +214,7 @@ def holder_alive(holder):
 class GeneralStore(Store):
     def __init__(self, path):
         path = Path(path)
+        self.path = path  # the detached call worker opens the store by path
         fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
         os.close(fd)
         self.lock = threading.RLock()
@@ -257,8 +261,13 @@ class Pause(Exception):
 
 class DurableHost:
     def __init__(self, store, run_id, identity, capabilities, adapter=None, budget=None,
-                 cancellation=None, *, fault=None, child_grants=None, foreign_registry=None):
+                 cancellation=None, *, fault=None, child_grants=None, foreign_registry=None, detached_calls=False):
         self.holder = {"pid": os.getpid(), "token": uuid.uuid4().hex}
+        # Detached calls (2026-11-05): each model call runs in a worker that outlives this process
+        # and commits its response row itself (`callworker.py`); needs an adapter with `config()`.
+        self.detached = bool(detached_calls)
+        if self.detached and not hasattr(adapter, "config"):
+            raise Diagnostic("E_ARGUMENT", "--detached-calls needs the claude provider")
         with _LIVE_HOSTS_LOCK:
             _LIVE_HOSTS.add(self.holder["token"])
         self.store, self.run_id, self.identity = store, run_id, identity
@@ -285,6 +294,64 @@ class DurableHost:
             previous = self._calls_reserved(store, run_id)
             self.budget.calls = max(self.budget.calls, previous)
             self.budget.output = max(self.budget.output, self._committed_output_bytes())
+
+    def _call_key(self, address, number):
+        """Row key of a call: the intent's address for the first, the marker's for a re-issue."""
+        return address if number == 1 else retry_address(address, number)
+
+    def _calls_dir(self):
+        """Side directory of detached calls next to the store: the results database (claims and
+        responses; the store's declared schema is untouched), one config and log per worker."""
+        calls = Path(self.store.path).with_name(Path(self.store.path).name + ".calls")
+        calls.mkdir(exist_ok=True)
+        return calls
+
+    def _call_row(self, key):
+        if getattr(self, "_results", None) is None:
+            from .callworker import open_results
+            self._results = open_results(self._calls_dir() / "results.sqlite")
+        row = self._results.execute("SELECT body FROM call_results WHERE run=? AND address=?", (self.run_id, key)).fetchone()
+        return None if row is None else json.loads(row[0])
+
+    def _call(self, prompt, address, schema, cancellation):
+        """One provider call: in this process, or (`--detached-calls`) in a worker that outlives it.
+        The call's number is one more than the markers journaled for the address, so a re-issue
+        after a marker gets a fresh row and a restart finds the row of the call in flight."""
+        if not self.detached:
+            return self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget,
+                                       **({} if schema is None else {"schema": schema}))
+        number = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
+                                           (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 1
+        key = self._call_key(address, number)
+        worker = None
+        if self._call_row(key) is None:
+            calls = self._calls_dir()
+            config = calls / (digest(canonical([self.run_id, key])) + ".json")
+            config.write_text(json.dumps({"results": str(calls / "results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
+                                          "schema": schema, "provider": self.adapter.config(), "program_pid": os.getpid()}), encoding="utf-8")
+            # The worker imports this package by absolute location, whatever the caller's path.
+            package_parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            env = dict(os.environ)
+            env["PYTHONPATH"] = package_parent + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+            with (calls / (config.stem + ".log")).open("ab") as log:
+                worker = subprocess.Popen([sys.executable, "-m", "primordial.callworker", str(config)], stdin=subprocess.DEVNULL,
+                                          stdout=subprocess.DEVNULL, stderr=log, start_new_session=True, cwd=str(calls), env=env)
+        deadline = time.monotonic() + self.adapter.timeout + 5
+        while True:
+            row = self._call_row(key)
+            if row is not None and "text" in row:
+                return ProviderResult(row["text"], row.get("receipt"))
+            if row is not None and "fault" in row:
+                raise Diagnostic(row["fault"], row.get("message") or "Provider failed in the detached worker")
+            # A worker this process started is reaped here (a killed child is a zombie, which a
+            # signal probe counts as alive); an orphan from an earlier run is probed by its pid.
+            gone = worker.poll() is not None if worker is not None else row is not None and not holder_alive(row.get("holder"))
+            if gone and self._call_row(key) == row:
+                raise Diagnostic("E_PROVIDER_EXIT", "Detached call worker exited without a response")
+            if time.monotonic() > deadline:
+                raise Diagnostic("E_PROVIDER_TIMEOUT", "Detached call worker did not answer within the provider timeout")
+            self.budget.check(cancellation)
+            time.sleep(0.02)
 
     def _journal_marker(self, address, kind, *, reason, cancellation, text=None, charge=True):
         """One marker row `<address>/retry/<n>` for a re-issue in this process (`invalid-answer` or
@@ -536,13 +603,19 @@ class DurableHost:
                     raise Diagnostic("E_JOURNAL", "Malformed intent") from exc
                 if holder_alive(holder):
                     raise Diagnostic("E_EFFECT_UNCERTAIN", "External intent has no receipt and its runner may be alive; no retry")
-                # The holder is judged before the budget, as the binary does (review finding 3).
-                if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
-                    raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
-                self.budget.charge_call(cancellation)
-                attempt = len(markers) + 2
-                marker = {"kind": "retry", "of": address, "attempt": attempt, "holder": self.holder}
-                self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, attempt), canonical(marker)))
+                # A detached call that answered, or is still running in its worker, is not
+                # re-issued: the loop below commits its row (or waits for it). Nothing is lost
+                # to the kill and nothing is duplicated; the budget was charged with the intent.
+                if self.detached and self._call_row(self._call_key(address, len(markers) + 1)) is not None:
+                    pass
+                else:
+                    # The holder is judged before the budget, as the binary does (review finding 3).
+                    if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
+                        raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+                    self.budget.charge_call(cancellation)
+                    attempt = len(markers) + 2
+                    marker = {"kind": "retry", "of": address, "attempt": attempt, "holder": self.holder}
+                    self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, attempt), canonical(marker)))
             else:
                 if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
                     raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
@@ -570,8 +643,7 @@ class DurableHost:
             fault_code = None
             try:
                 try:
-                    response = self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget,
-                                                   **({} if op == "derive" else {"schema": shape_schema(op, args)}))
+                    response = self._call(prompt, address, None if op == "derive" else shape_schema(op, args), cancellation)
                 except Diagnostic as exc:
                     # B2 step 1 (2026-11-04): a provider failure before any response (exit, timeout,
                     # malformed output) is re-issued in this process up to the budget's bound, each
@@ -817,7 +889,7 @@ def run_exists(path, run_id):
 
 def execute_general(program, inputs, path, run_id, capabilities, *, entry="main", adapter=None,
                     budget=None, cancellation=None, fault=None, child_grants=None, fuel=100000, depth_limit=256,
-                    foreign_registry=None, allow_new_identity=True):
+                    foreign_registry=None, allow_new_identity=True, detached_calls=False):
     from .general import evaluate
     from .general.evaluator import validate_inputs
     adapter = adapter or OfflineProvider()
@@ -853,7 +925,7 @@ def execute_general(program, inputs, path, run_id, capabilities, *, entry="main"
     host = None
     try:
         host = DurableHost(store, run_id, identity, capabilities, adapter, budget, cancellation,
-                           fault=fault, child_grants=child_grants, foreign_registry=foreign_registry)
+                           fault=fault, child_grants=child_grants, foreign_registry=foreign_registry, detached_calls=detached_calls)
         try:
             result = evaluate(program, entry=entry, inputs=inputs, host=host, budget=fuel, depth_limit=depth_limit)
             host.finish(result)

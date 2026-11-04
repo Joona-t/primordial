@@ -1007,3 +1007,15 @@ the fixed code it is green. The shim gained `fault_calls` (a set of failing sequ
 
 Extended the same night to `derive_bool` and `derive_choice` (same oracle, each call's own valid answer and rejection reason):
 1,035 cases, 2,070 engine runs, all equal, 127 s; the one-in-eight sample is 130 cases. Self-run.
+
+## 2026-11-05 (early) — detached calls: T6's in-flight loss goes to zero on the reference engine
+
+`--detached-calls` (`design/detached-calls.md`, `primordial/callworker.py`): each model call runs in a worker process that
+outlives the program, claims the call by an exclusive row in a results database beside the store (`<store>.calls/results.sqlite`) and writes the response into it; the
+runtime, or its restart, commits the receipt from the row. Offline eval, stub shim, arms P and W (frozen P programs with the
+option), T1–T6: every cell complete, duplicates 0 everywhere; work lost 0 on T1–T5 in both arms; **T6: P 4 lost and 395 recovery
+tokens in 13 calls, W 0 lost and 0 recovery tokens in 9 calls**. The shim killed the program process (supervisor process 1) in
+both arms. Unit tests (`tests/test_detached_calls.py`, 4): a call through a worker and its replay; the program killed while the
+call is in flight, then a restart that commits the worker's row with no call and no marker; a worker killed mid-call re-issued as a
+provider fault; the option refused with the stub provider. The compiled engine refuses the option (`E_ARGUMENT`, not ported). Amendment 7's "no durability design can avoid" is withdrawn by amendment 8. Not run live.
+Self-run.

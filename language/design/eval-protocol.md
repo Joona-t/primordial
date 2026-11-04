@@ -357,3 +357,23 @@ no durability design can avoid and which scales with the fan-out width. The meas
 now counts a successful call by whether its process completed, not by log order: a call in flight
 when its parent is killed logs after the kill row and is lost all the same, so the frozen phrasing
 undercounted fan-out losses by half. T6 has not run live.
+
+### Amendment 8 (2026-11-05, early): a Primordial arm with detached calls; T6's loss is avoidable
+
+Amendment 7 said the calls in flight at the kill are a loss "no durability design can avoid". That
+was wrong: a design in which the process that commits the call outlives the program avoids it
+(Temporal's activity workers; `design/detached-calls.md`). Arm **W** is the frozen P programs run with
+`--detached-calls`: each model call runs in a worker process that claims the call by an exclusive
+row, runs the provider and writes the response into the row; the runtime, or its restart, commits
+the receipt from the row. P, T, Y and D are unchanged. Harness changes for W: the shim's crash kills
+the process named by `PRIMORDIAL_PROGRAM_PID` (set by the worker for the provider it runs) and
+otherwise its parent, as before, and records the pid it killed; the shim logs `program_pid`; the
+measure attributes a call to the program by that pid, then by parent pid, then by time, so a worker's
+call counts for the program that issued it. The kill still means the program process dies while the
+call is in flight; what survives is a process the program started, not the program.
+
+Offline result (stub shim, T1–T6, one replication each, 2026-11-05 early): W completes every task with
+zero duplicated side effects and zero work lost, T6 included (P: 4 lost, 395 recovery tokens, 13
+calls; W: 0 lost, 0 recovery tokens, 9 calls: the six, the one re-issued after the injected fault,
+the one re-issued after the kill, and the merge). The shim's crash row records that it killed the
+supervisor's first process, the program. Offline runs are never evidence; W has not run live.

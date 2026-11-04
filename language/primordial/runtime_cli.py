@@ -19,6 +19,7 @@ def configure_run(parser):
     parser.add_argument("--timeout", default="60", action=Once, help="Host budget: seconds per provider call (positive, finite)")
     parser.add_argument("--max-provider-faults", default="2", action=Once, help="Host budget: in-process re-issues of a model call whose provider failed before any response (nonnegative integer)")
     parser.add_argument("--max-invalid-answers", default="2", action=Once, help="Host budget: in-process re-issues of a typed model call whose answer did not validate (nonnegative integer)")
+    parser.add_argument("--detached-calls", action=Once, nargs=0, default=False, help="Run each model call in a worker process that outlives the program and commits the response row itself (claude provider only; reference engine)")
 
 
 def read_json(path):

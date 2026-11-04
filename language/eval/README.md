@@ -25,3 +25,9 @@ PRIMORDIAL_LIVE_TRIAL=1 PYTHONPATH=language python3 -m eval.run_eval --mode live
 on its own interpreter (`~/.primordial/toolchains/eval-venv`, `requirements.lock`). Each
 cell writes `result.json`; the evidence directory collects `summary.jsonl`. Binary stores
 and the shim itself are gitignored; every committed text file has `~` for the home path.
+
+## Appended for arm W (amendment 8, 2026-11-05 early)
+
+Arm `W` is the P programs run with `--detached-calls`: `--arms P,W`. The shim's crash kills the process named by
+`PRIMORDIAL_PROGRAM_PID` when a detached worker set it, else its parent, and logs `program_pid`; `measure.py` attributes a call to
+the program by that pid first. Offline T6: W loses nothing to the kill (P loses the four calls in flight).

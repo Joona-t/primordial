@@ -1061,3 +1061,13 @@ engines). Verified to fail on pass two's reintroduced budget-edge flaw and pass 
 ## 2026-11-05: ITER — conformance corpus extended to derive_bool and derive_choice (Claude)
 
 1,035 cases (was 399), 2,070 engine runs equal to the oracle in 127 s. The sample the suite runs is 130 cases.
+
+## 2026-11-05: ITER — detached model calls (reference engine, `--detached-calls`) (Claude)
+
+Loss: T6 lost 4 of 6 calls to the kill in every arm (the answers returned to a dead parent). Limiter: the committing process is the
+killed one. Class fix: the call runs in a worker that outlives the program and writes its own response row (`<store>.calls/results.sqlite`,
+claimed by primary key so at most one worker issues a call); the runtime commits from the row; the restart commits a finished
+row with no call and no marker. Offline T6: lost 4 → 0, recovery tokens 395 → 0. Arm W added (amendment 8); binary not ported
+(refuses the option). Mistakes on the way: the worker inherited a relative `PYTHONPATH` (fixed: absolute package parent in its
+environment); a killed worker is a zombie that a signal probe reads as alive (fixed: the parent reaps its own worker, probes only
+orphans); a new table broke the store's declared format (migration and store-info refuse it), so the rows moved to a side database.
