@@ -31,3 +31,13 @@ artifact named in the receipt, and replay returns the typed value without a call
 As r3; the typed case covers `derive_i64` only (bool and choice are covered offline on both
 engines); one interpreter (3.11.17); the reference engine (the binary's typed calls are covered by
 `tests/test_typed_derive_native.py` through the shim, not by this gate).
+
+## Addendum: the same typed call on the compiled engine, live (run-007-native-typed)
+
+`typed.prm` compiled to a binary and run once with the real CLI through the eval shim in live mode
+(`--provider-executable`, no fault), `--max-calls 1`: the shim log shows `--json-schema` in the
+argv and the answer `{"answer":7}` (317 output tokens, the CLI's structured path); the run
+completed with `Ok(7)`; the receipt records shape `Ok`; no re-issue; a second invocation replayed
+`Ok(7)` with no call. One real call. Evidence `live-trials/evidence/run-007-native-typed/`
+(`run-1.json`, `run-2-replay.json`, `shim/calls.jsonl`; the binary and lock were deleted after the
+run, the store is gitignored). Self-run.

@@ -933,4 +933,5 @@ typed arm T would be the first. Self-run, not independently validated.
 |---|---|---|---|
 | VAL-E-LIVE r4 | **PASS** (attempt 1; self-run, **not independently validated**) | `reports/live_gate_r4.md`, evidence `live-trials/evidence/run-006/` | 37/37; `derive_i64` on "Compute 3 + 4" with the real CLI: integer schema handed over, answer `{"answer":7}`, typed value `Ok(7)`, receipt with shape and raw-answer artifact, replay without a call; six real calls in the gate |
 
-The typed-call contract is now shown live on the reference engine; the binary's typed calls are covered offline through the shim.
+The typed-call contract is shown live on both engines: the reference in the gate, the binary in the addendum of `reports/live_gate_r4.md`
+(`live-trials/evidence/run-007-native-typed/`: one real call through the shim, `--json-schema` in the argv, `Ok(7)`, replay without a call).
