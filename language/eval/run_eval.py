@@ -85,11 +85,14 @@ def run_cell(task, arm, rep, *, mode, evidence, real, dbos_python, no_fault, no_
     if run_dir.exists():
         raise SystemExit(f"refusing to overwrite {run_dir}")
     run_dir.mkdir(parents=True)
+    timings = {"cell_start": time.time()}
     shutil.copy(HERE / "tasks" / task / "fixture.json", run_dir / "fixture.json")
     if spec["setup"]:
         spec["setup"](run_dir, fixture)
+    timings["setup_done"] = time.time()
     shim.generate(run_dir, mode=mode, fault_call=0 if no_fault else spec["fault_call"],
                   crash_call=0 if no_crash else spec["crash_call"], stub_kind=spec["stub_kind"], real=real)
+    timings["shim_done"] = time.time()
     env = dict(os.environ)
     env["PATH"] = str(run_dir / "bin") + os.pathsep + env.get("PATH", "")
     env["PYTHONPATH"] = str(LANGUAGE)
@@ -104,14 +107,21 @@ def run_cell(task, arm, rep, *, mode, evidence, real, dbos_python, no_fault, no_
         if lock.returncode:
             raise SystemExit(f"lock failed for {task}: {lock.stdout} {lock.stderr}")
     argv = arm_argv(arm, task, run_dir, inputs, dbos_python)
+    timings["lock_done"] = time.time()
     t0 = time.time()
     processes = supervise.supervise(argv, cwd=str(LANGUAGE.parent), env=env, run_dir=run_dir, max_restarts=max_restarts,
                                     paused=supervise.paused_primordial if arm == "P" else None)
+    timings["supervise_done"] = time.time()
     calls = shim.read_calls(run_dir)
     check = spec["check"](arm, run_dir, fixture, calls)
+    timings["check_done"] = time.time()
     result = measure.measures(calls, processes, check, fault_call=0 if no_fault else spec["fault_call"],
                               crash_call=0 if no_crash else spec["crash_call"])
-    result.update(task=task, arm=arm, rep=rep, mode=mode, wall=time.time() - t0, check=check, argv=argv)
+    timings["measure_done"] = time.time()
+    keys = ["cell_start", "setup_done", "shim_done", "lock_done", "supervise_done", "check_done", "measure_done"]
+    stages = {f"{a}->{b}": round(timings[b] - timings[a], 3) for a, b in zip(keys, keys[1:])}
+    (run_dir / "timings.json").write_text(json.dumps({"marks": timings, "stages_seconds": stages}, indent=1, sort_keys=True) + "\n")
+    result.update(task=task, arm=arm, rep=rep, mode=mode, wall=time.time() - t0, check=check, argv=argv, stages_seconds=stages)
     (run_dir / "result.json").write_text(json.dumps(result, indent=1, sort_keys=True, default=str) + "\n")
     scrub(run_dir)
     with (Path(evidence) / "summary.jsonl").open("a") as f:
