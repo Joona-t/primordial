@@ -948,3 +948,19 @@ Per-module wall (3.11, serial, 39 modules, 287 s): the six slowest are listed in
 (4 workers, one interpreter per module) runs the same 39 modules in 142–150 s on both interpreters, all green; the limiter is the shared
 Cargo target's build lock under `test_compile_hardening` and `test_reproducibility`. `test_fault_windows_native` caches its binaries
 across runs (32 s → 15 s warm). The serial `unittest discover` remains the canonical gate and was green three times in a row.
+
+## 2026-11-05 (early) — independent read of the night's runtime changes: eight findings, all fixed on both engines
+
+A fresh-context reviewer agent (read-only; single agent, not a lane) read the diff 5ec98d5..01dcc44 on both engines and confirmed two
+parity divergences by running the same program through the same shim on both: (1) the reference's `for` loop advanced the invalid-answer
+counter on a provider fault, so faults consumed answer slots on one engine only and an untyped call with no slots left reached the commit
+without a response (`E_EFFECT_UNCERTAIN` instead of the documented re-issue); (2) trimming differed (`str.strip` vs Rust `trim`: control
+characters U+001C–U+001F stripped on the reference only). Also: budget judged before the holder on the reference (different diagnostic for
+a second runner under an exhausted budget); the kept answer text was bytes on one engine and characters on the other; `NaN` in a JSON
+answer gave different marker reasons; the binary lacked the reconcile guard for marker addresses; the final invalid-answer marker was
+written uncharged on both; an out-of-range pid raised a traceback on the reference. Fixed: `while` loop counting answers only (the
+binary's form), both bounds charged on every marker, trimming is exactly the language's whitespace set on both, strict JSON on both,
+holder judged before budget on both, 4 KiB cut on a character boundary on both, reconcile guard on both, `OverflowError` treated as
+alive. Tests added for every finding on both engines (mixed fault and invalid answer, trimming, charged markers, a live holder in the
+same process, marker kinds asserted per row in both matrices). The reviewer's remaining notes are recorded: pid reuse delays a retry
+(documented), `--json-schema` splicing assumes the constructor's trailing `-p` (true of both constructors). Self-run after review.

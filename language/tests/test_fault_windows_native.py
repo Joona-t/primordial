@@ -208,6 +208,10 @@ class NativeFaultWindowMatrix(unittest.TestCase):
         finally:
             con.close()
         self.assertTrue(all(n == 1 for _, n in events), events)
+        if not spec.get("racy_calls"):
+            kinds = [json.loads(r["identity"])["kind"] for r in inspect_general(db, "run")["retries"]]
+            expected_kinds = ["provider-fault"] if phase == "provider_fault" else (["retry"] if phase in ("after_intent", "after_response") and family(op) == "external" else [])
+            self.assertEqual(kinds, expected_kinds, (op, phase, kinds))
         if "outbox" in spec:
             self.assertEqual(outbox, spec["outbox"], (op, phase))
         if "state" in spec:

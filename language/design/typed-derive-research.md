@@ -110,3 +110,30 @@ Cost `[estimate]`: two sessions for 1–3, one for 4, one for 5 (shared with C5)
 - Default `--max-invalid`: 2, or 0 (no re-issue; the program always sees the `Err`)?
 - Should the prompt-tail sentence be visible in the journal as part of the prompt artifact, or
   kept as adapter configuration? (Part of the artifact keeps the journal self-describing.)
+
+## 7. Records and unions as shapes (research, 2026-11-05 early; not planned without the owner)
+
+What the boundary already knows: `validate_value` checks a JSON value against any program type,
+including nominal records (`{"$type": "mod::R", "fields": {...}}`) and unions (`{"$type": "mod::U",
+"tag": "V", "values": [...]}`), with bounded depth and exact scalar typing (SPEC-v1, boundary
+encodings). A `derive<T>` for such a `T` therefore needs no new validator; it needs (1) a way to
+name `T` at the call site that the checker can see, (2) a JSON schema rendered from `T` for the
+provider, (3) a result type `Outcome<T>` in the journal and in `_validate_result`, and (4) the
+same on the binary.
+
+The cost is (1): today's three typed calls are plain intrinsics with fixed result types; a generic
+`derive<T>` would be the first intrinsic whose result type is a type parameter resolved at the call
+site, and the evaluator does not pass type arguments to host operations (`__call__(op, args,
+address, declared)`). The honest small step would be `derive_record("mod::R", prompt)` with the
+type named as `Text` and checked at runtime against the program's declarations, returning
+`Outcome<Text>` holding canonical JSON that the program re-validates; that is a worse language than
+having no feature, because the program cannot use the value as a record. The right step is the
+generic intrinsic with a type argument reaching the host, which touches the checker (type-argument
+inference for intrinsic results), the IR (type arguments on calls), both evaluators and
+`_validate_result`'s kind table. Estimate: three sessions; not started.
+
+What it would buy: T1's label and T3's folder are enumerations and are served by `derive_choice`
+already; T5's amount is an integer. None of the six eval tasks needs a record from the model. The
+case that does is an agent extracting several fields at once (a name, a date, an amount), which
+today takes three typed calls or one `derive` plus parsing. That is the use to weigh the three
+sessions against.

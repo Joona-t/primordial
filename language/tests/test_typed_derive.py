@@ -26,6 +26,9 @@ CHOICE = 'module main; task main(q: Text) -> Outcome<Text> effects [store.write,
 BAD_CHOICE = 'module main; task main(q: Text) -> Outcome<Text> effects [store.write, store.read, model.call] { return derive_choice(remember(q), ["a", "a"]); }'
 
 
+FAULT = object()  # a scripted provider failure before any response
+
+
 class Scripted(OfflineProvider):
     identity = "typed-derive-fixture-v1"
 
@@ -37,7 +40,10 @@ class Scripted(OfflineProvider):
     def derive(self, text, **kw):
         self.prompts.append(text)
         self.schemas.append(kw.get("schema"))
-        return ProviderResult(self.answers.pop(0), {"fixture": True})
+        answer = self.answers.pop(0)
+        if answer is FAULT:
+            raise Diagnostic("E_PROVIDER_EXIT", "Provider exited with code 1")
+        return ProviderResult(answer, {"fixture": True})
 
 
 class TypedDeriveTests(unittest.TestCase):
@@ -120,6 +126,68 @@ class TypedDeriveTests(unittest.TestCase):
         result, adapter = self.run_program(I64, ['{"answer": "550"}', '{"answer": 5.5}', '{"answer": 42}'], run_id="c4")
         self.assertEqual(result["result"]["values"], [42], "a string or a float in the answer member is not an I64")
         self.assertEqual(len(adapter.prompts), 3)
+
+    def test_a_provider_fault_does_not_consume_an_invalid_answer_slot(self):
+        # Review finding 1 (2026-11-05): faults and invalid answers have separate bounds; a fault
+        # between an invalid answer and a valid one must not end the call early.
+        result, adapter = self.run_program(I64, ["x", FAULT, "7"], budget=Budget(calls=10, invalid_answers=1))
+        self.assertEqual(result["result"]["values"], [7], result)
+        kinds = [json.loads(r["identity"])["kind"] for r in inspect_general(self.db, "run")["retries"]]
+        self.assertEqual(kinds, ["invalid-answer", "provider-fault"])
+        result, adapter = self.run_program(I64, [FAULT, "5"], budget=Budget(calls=10, invalid_answers=0), run_id="z")
+        self.assertEqual(result["result"]["values"], [5], "no invalid slots still allows the provider-fault re-issue")
+        result, adapter = self.run_program(I64, [FAULT, FAULT, "x", "7"], run_id="w")
+        self.assertEqual(result["result"]["values"], [7])
+
+    def test_trimming_is_the_language_whitespace_set_only(self):
+        result, _ = self.run_program(I64, [" \t7\r\n"])
+        self.assertEqual(result["result"]["values"], [7])
+        result, _ = self.run_program(I64, ["\x1f7", "\u00a07", "7"], run_id="c")
+        self.assertEqual(result["result"]["values"], [7], "control and non-breaking spaces are not trimmed")
+        kinds = [json.loads(r["identity"])["kind"] for r in inspect_general(self.db, "c")["retries"]]
+        self.assertEqual(kinds, ["invalid-answer", "invalid-answer"])
+        result, _ = self.run_program(I64, ['{"answer": NaN}', "{\"answer\": 7}"], run_id="n")
+        self.assertEqual(result["result"]["values"], [7])
+        self.assertEqual(json.loads(inspect_general(self.db, "n")["retries"][0]["identity"])["reason"], "not a JSON object")
+
+    def test_every_invalid_answer_marker_is_charged(self):
+        # The last rejected answer counts too: three answers under a budget of three is E_BUDGET at the third marker.
+        with self.assertRaises(Diagnostic) as caught:
+            self.run_program(I64, ["a", "b", "c"], budget=Budget(calls=3))
+        self.assertEqual(caught.exception.code, "E_BUDGET")
+        result, adapter = self.run_program(I64, ["a", "b", "c"], budget=Budget(calls=4), run_id="four")
+        self.assertEqual(result["result"]["tag"], "Err")
+        self.assertEqual(len(inspect_general(self.db, "four")["retries"]), 3)
+
+    def test_a_live_holder_in_this_process_is_never_duplicated(self):
+        # Review finding f: the "runner may be alive" rule had no test. Host A blocks inside its
+        # call; host B on the same run in this process sees A's live token and refuses.
+        import threading
+        program = check_source(I64, intrinsics=runtime_intrinsics())
+        caps = Capabilities.unrestricted_names(EFFECTS)
+        started, release = threading.Event(), threading.Event()
+
+        class Blocking(OfflineProvider):
+            identity = "typed-derive-fixture-v1"
+
+            def derive(self, text, **kw):
+                started.set()
+                release.wait(10)
+                return ProviderResult("7", {"fixture": True})
+        outcome = {}
+
+        def first():
+            outcome["a"] = execute_general(program, {"q": "q"}, self.db, "run", caps, adapter=Blocking())
+        worker = threading.Thread(target=first)
+        worker.start()
+        self.assertTrue(started.wait(10))
+        with self.assertRaises(Diagnostic) as caught:
+            execute_general(program, {"q": "q"}, self.db, "run", caps, adapter=Blocking())
+        self.assertEqual(caught.exception.code, "E_EFFECT_UNCERTAIN")
+        release.set()
+        worker.join(10)
+        self.assertEqual(outcome["a"]["result"]["values"], [7])
+        self.assertEqual(inspect_general(self.db, "run")["retries"], [])
 
     def test_choice_options_are_checked(self):
         with self.assertRaises(Diagnostic) as caught:

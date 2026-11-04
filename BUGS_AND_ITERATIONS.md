@@ -1023,3 +1023,15 @@ value, receipt with the raw-answer artifact, replay without a call. 37/37 on att
 RSI pass 3: 17 serial suite runs cost 90 min of the night. Instrument: per-module wall times. Fixes: a parallel module runner (287 s →
 142–150 s, n = 3 across both interpreters; limiter is the Cargo build lock under the two build-heavy modules) and a persistent compile
 cache for the native fault-window matrix (32 s → 15 s). The serial discover stays the canonical gate.
+
+## 2026-11-05: FIX — eight findings from an independent read of the night's runtime changes, fixed on both engines (Claude)
+
+**Problem:** a fresh-context reviewer confirmed, by running one program through one shim on both engines, that the reference consumed an
+invalid-answer slot on every provider fault (a `for` loop advancing on `continue`) while the binary did not, and that trimming differed
+(`str.strip` strips C0 controls the Rust `trim` keeps); it also found the budget judged before the holder on the reference, a bytes-vs-
+characters bound on the kept answer, different `NaN` reasons, no reconcile guard for marker addresses on the binary, the last invalid-answer
+marker uncharged on both, and a pid overflow traceback. **Root cause:** the Python loop was rewritten as a `for` when the typed re-issue
+was added and the fault path reused its `continue`; the other items are engine-local defaults never pinned by a shared rule. **Why
+missed:** no test mixed a fault with an invalid answer, and the matrices compared events, not marker rows. **Fix:** see VALIDATION.md,
+same date; tests for each on both engines; SPEC-v1 pins the whitespace set, the strict JSON and the charged markers. Suites: counts in the
+commit.

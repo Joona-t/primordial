@@ -315,6 +315,17 @@ class FaultWindowMatrix(unittest.TestCase):
             self.assertEqual(adapter.calls, calls, (op, phase, adapter.calls))
         if "endpoint_calls" in want:
             self.assertEqual(h.endpoint_calls(), want["endpoint_calls"], (op, phase))
+        # Marker rows are part of the contract (review finding f): a provider fault leaves exactly
+        # one provider-fault marker, every other window leaves none, on both engines.
+        if not spec.get("racy_calls"):
+            kinds = [json.loads(r["identity"])["kind"] for r in state["retries"]]
+            if phase == "provider_fault":
+                expected_kinds = ["provider-fault"]
+            elif phase in ("after_intent", "after_response") and family(op) == "external" and "result" not in want:
+                expected_kinds = ["retry"]  # the restart re-issued the call
+            else:
+                expected_kinds = []
+            self.assertEqual(kinds, expected_kinds, (op, phase, kinds))
         if want["restart"] == "complete" and "result" not in want and not spec.get("racy_calls"):
             # A cancelled child may have journaled its intent before the cancellation landed; that
             # pending intent is expected and harmless, so cancel rows do not assert an empty list.

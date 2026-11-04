@@ -84,7 +84,10 @@ for a provider failure before any response, up to 2; `invalid-answer` for a type
 answer, up to 2); `holder_alive` checks the pid on this machine, or the live-host
 table for this process, and a malformed holder is never retried. Inspection lists markers as
 `retries`, apart from `intents`. While the holder is alive a second runner still stops with
-`E_EFFECT_UNCERTAIN`. A foreign intent without a completed event is never retried. A call
+`E_EFFECT_UNCERTAIN`. Known limit: a pid taken over by an unrelated long-lived process after a
+crash reads as alive until that process exits, so the retry waits that long; no call is ever
+duplicated by it. A provider fault never consumes an invalid-answer slot: the two bounds are
+separate counters on both engines. A foreign intent without a completed event is never retried. A call
 with an intent and no completed event is uncertain for the run that made it. The key
 identifies intent; it does not imply provider idempotency support. `g_provider_receipts`
 records successful observations. Replay rechecks grants, argument artifact lineage,

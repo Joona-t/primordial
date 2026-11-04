@@ -120,13 +120,25 @@ def shape_schema(op, args):
     return {"type": "object", "properties": {"answer": answer}, "required": ["answer"], "additionalProperties": False}
 
 
+ANSWER_WHITESPACE = " \t\n\r\x0b\x0c"  # the language's whitespace set (SPEC-v1 `text_split`); both engines trim exactly this
+
+
+def kept_text(text):
+    """The first 4 KiB of a rejected answer, cut on a character boundary (both engines)."""
+    return text.encode("utf-8")[:INVALID_TEXT_KEPT].decode("utf-8", "ignore")
+
+
+def _reject_constant(name):
+    raise ValueError("non-finite number")
+
+
 def shape_value(op, args, text):
     """Validate a model answer against the declared shape; the typed value or ShapeError. The
     answer is either the provider's structured JSON object with an `answer` member, or plain text."""
-    answer = text.strip()
+    answer = text.strip(ANSWER_WHITESPACE)
     if answer.startswith("{"):
         try:
-            body = json.loads(answer)
+            body = json.loads(answer, parse_constant=_reject_constant)
         except ValueError:
             raise ShapeError("not a JSON object")
         if not isinstance(body, dict) or "answer" not in body:
@@ -142,7 +154,7 @@ def shape_value(op, args, text):
             return value
         if not isinstance(value, str):
             raise ShapeError("answer is not text")
-        answer = value.strip()
+        answer = value.strip(ANSWER_WHITESPACE)
     if op == "derive_i64":
         if not re.fullmatch(r"-?(0|[1-9][0-9]*)", answer):
             raise ShapeError("not a single integer")
@@ -188,7 +200,8 @@ def holder_alive(holder):
         os.kill(holder["pid"], 0)
     except ProcessLookupError:
         return False
-    except PermissionError:
+    except (PermissionError, OverflowError):
+        # Not signalable, or not a pid this platform can express: treated as alive, never retried.
         return True
     return True
 
@@ -502,9 +515,6 @@ class DurableHost:
             source = self.store.load(handle(artifact, "Artifact<Text>"))
             # BEGIN IMMEDIATE serializes this admission and the reservation across
             # independent processes. A startup snapshot/local lock is not sufficient.
-            if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
-                raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
-            self.budget.charge_call(cancellation)
             if old:
                 # Retry at restart (owner, 2026-11-04): a model call's only side effect is its
                 # spend, so an intent without a receipt is re-issued by a later run once the
@@ -524,10 +534,17 @@ class DurableHost:
                     raise Diagnostic("E_JOURNAL", "Malformed intent") from exc
                 if holder_alive(holder):
                     raise Diagnostic("E_EFFECT_UNCERTAIN", "External intent has no receipt and its runner may be alive; no retry")
+                # The holder is judged before the budget, as the binary does (review finding 3).
+                if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
+                    raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+                self.budget.charge_call(cancellation)
                 attempt = len(markers) + 2
                 marker = {"kind": "retry", "of": address, "attempt": attempt, "holder": self.holder}
                 self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, attempt), canonical(marker)))
             else:
+                if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
+                    raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+                self.budget.charge_call(cancellation)
                 intent = {"run_id": self.run_id, "program": self.identity, "address": address,
                           "adapter": self.adapter.identity, "input_hash": digest(canonical(args)),
                           "source": artifact["id"], "idempotency_key": digest(canonical([self.run_id, address, self.identity])),
@@ -539,7 +556,12 @@ class DurableHost:
         prompt = source["text"] + (shape_tail(op, args) if op != "derive" else "")
         shaped = None
         faults = 0
-        for attempt in range(self.budget.max_invalid_answers + 1):
+        attempt = 0
+        # `attempt` counts answers that were judged, never provider faults (review of 2026-11-05,
+        # finding 1: a `for` loop advanced it on a fault, so faults ate invalid-answer slots on
+        # this engine only and an untyped call with no slots left could reach the commit with no
+        # response at all).
+        while attempt <= self.budget.max_invalid_answers:
             try:
                 try:
                     response = self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget,
@@ -568,10 +590,12 @@ class DurableHost:
                 break
             except ShapeError as reason:
                 shaped = ("Err", "E_MODEL_SHAPE")
-                # The rejected answer is journaled, counted and, within the bound, re-issued.
+                # The rejected answer is journaled, counted and, within the bound, re-issued. Every
+                # marker is charged, the last one too, so the durable row count and the in-memory
+                # budget agree (review finding d).
                 self._journal_marker(address, "invalid-answer", reason=str(reason), cancellation=cancellation,
-                                     text=response.text.encode("utf-8")[:INVALID_TEXT_KEPT].decode("utf-8", "replace"),
-                                     charge=attempt < self.budget.max_invalid_answers)
+                                     text=kept_text(response.text))
+            attempt += 1
         try:
             with self.store.transaction():
                 # A concurrent explicit reconciliation must not overwrite the observation.

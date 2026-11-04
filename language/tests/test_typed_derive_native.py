@@ -122,6 +122,28 @@ class NativeTypedDeriveTests(unittest.TestCase):
         self.assertEqual(json.loads(argv[argv.index("--json-schema") + 1])["properties"]["answer"], {"type": "integer"})
         self.assertEqual(argv[-1], "-p")
 
+    def test_a_provider_fault_does_not_consume_an_invalid_answer_slot_on_the_binary(self):
+        where = self.root / "h"
+        where.mkdir(exist_ok=True)
+        bin_ = shim.generate(where / "shim-mix", mode="stub", fault_call=2, crash_call=0, answers=["x", "", "7"])
+        argv = [str(self.binaries["i64"]), "--lock", str(self.locks["i64"]), "--store", str(where / "store.sqlite"), "--run-id", "run",
+                "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
+                "--provider", "claude", "--provider-executable", str(bin_), "--max-invalid-answers", "1", "--json"]
+        proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
+        body = json.loads(proc.stdout)
+        self.assertEqual(proc.returncode, 0, body)
+        self.assertEqual(body["result"]["values"], [7])
+        kinds = [json.loads(r["identity"])["kind"] for r in inspect_general(where / "store.sqlite", "run")["retries"]]
+        self.assertEqual(kinds, ["invalid-answer", "provider-fault"])
+
+    def test_trimming_on_the_binary_is_the_language_whitespace_set(self):
+        where = self.root / "i"
+        code, body, calls = self.run_native("i64", where, ["\x1f7", " \t7\r\n"])
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"]["values"], [7])
+        kinds = [json.loads(r["identity"])["kind"] for r in inspect_general(where / "store.sqlite", "run")["retries"]]
+        self.assertEqual(kinds, ["invalid-answer"], "the control character is not whitespace on either engine")
+
     def test_choice_matches_case_insensitively(self):
         where = self.root / "d"
         code, body, calls = self.run_native("choice", where, ["wrong-output", "DOCS"])

@@ -61,8 +61,8 @@ fn calls_reserved(db: &Connection, run_id: &str) -> NResult<u64> {
 const RETRY_MARK: &str = "/retry/";
 /// The re-issue bounds are host budgets (`Budget::max_provider_faults`, `max_invalid_answers`,
 /// defaults 2; B2 step 2, reference `Budget`).
-/// Characters of a rejected answer kept in its marker row (reference INVALID_TEXT_KEPT, in bytes;
-/// the reference keeps 4096 UTF-8 bytes, which is the same bound for ASCII answers).
+/// Bytes of a rejected answer kept in its marker row, cut on a character boundary (reference
+/// INVALID_TEXT_KEPT).
 const INVALID_TEXT_KEPT: usize = 4096;
 /// The sentence appended to a typed model call's prompt (SPEC-v1; reference `shape_tail`).
 fn shape_tail(op: &str, args: &[Value]) -> String {
@@ -87,8 +87,20 @@ fn shape_schema(op: &str, args: &[Value]) -> Value {
 }
 /// Validate a model answer against the declared shape (reference `shape_value`): the provider's
 /// structured JSON object with an `answer` member, or plain text.
+/// The language's whitespace set (SPEC-v1 `text_split`); both engines trim exactly this.
+fn answer_space(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{0b}' | '\u{0c}')
+}
+/// The first 4 KiB of a rejected answer, cut on a character boundary (reference `kept_text`).
+fn kept_text(text: &str) -> String {
+    let mut end = INVALID_TEXT_KEPT.min(text.len());
+    while end > 0 && !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    text[..end].to_string()
+}
 fn shape_value(op: &str, args: &[Value], text: &str) -> Result<Value, String> {
-    let mut answer = text.trim().to_string();
+    let mut answer = text.trim_matches(answer_space).to_string();
     if answer.starts_with('{') {
         let body: Value = serde_json::from_str(&answer).map_err(|_| "not a JSON object".to_string())?;
         let value = body
@@ -99,7 +111,7 @@ fn shape_value(op: &str, args: &[Value], text: &str) -> Result<Value, String> {
             "derive_i64" => return value.as_i64().map(|v| json!(v)).ok_or_else(|| "answer is not an I64".into()),
             "derive_bool" => return value.as_bool().map(|v| json!(v)).ok_or_else(|| "answer is not a boolean".into()),
             _ => {
-                answer = value.as_str().ok_or_else(|| "answer is not text".to_string())?.trim().to_string();
+                answer = value.as_str().ok_or_else(|| "answer is not text".to_string())?.trim_matches(answer_space).to_string();
             }
         }
     }
@@ -913,8 +925,8 @@ impl SharedRuntime {
                 Err(reason) => {
                     shaped = Some((false, json!("E_MODEL_SHAPE")));
                     // The rejected answer is journaled, counted and, within the bound, re-issued.
-                    let kept: String = text.chars().take(INVALID_TEXT_KEPT).collect();
-                    self.journal_marker(address, "invalid-answer", &reason, Some(kept), attempt < max_invalid, token)?;
+                    // Every marker is charged, the last one too (review finding d).
+                    self.journal_marker(address, "invalid-answer", &reason, Some(kept_text(&text)), true, token)?;
                 }
             }
             attempt += 1;
@@ -1700,6 +1712,9 @@ pub fn reconcile(
     receipt: &Value,
     verify_receipt: Option<&dyn Fn(&Value) -> NResult<ReceiptAuthority>>,
 ) -> NResult<Value> {
+    if is_retry_marker(address) {
+        return fail("E_RECEIPT_IDENTITY", "A retry marker is not an intent");
+    }
     let verify_receipt = verify_receipt.ok_or_else(|| {
         Diagnostic::new(
             "E_RECONCILE_UNSUPPORTED",
