@@ -1,0 +1,233 @@
+# Primordial: a language whose model calls survive the process
+
+Preprint draft 1, 2026-11-04. Goal reset step 4 (owner, 2026-10-31: "A systems paper: question,
+system, measurements, limits. Validator reports are the appendix."). Every number cites the
+receipt it comes from; nothing here is measured for the paper alone. Self-run results are marked
+as such; independent validation of everything after round 3 is open. Author of record: the owner;
+the drafting agent is named in the repository's records.
+
+## Abstract
+
+An agent program is mostly waiting for a model. When the process dies during that wait, three
+things can go wrong: work is lost, a side effect is repeated, or the run can never finish. We
+describe Primordial, a small typed language whose host operations, model calls included, are
+journaled with intents and receipts in a local SQLite store, so that the same command resumes a
+run from its journal; a reference interpreter in Python and a compiled Rust engine resume each
+other's stores under a verified lockfile. We report three measurements against the stated goal
+"be killed mid-run and resume with nothing lost and nothing duplicated": a live gate on a real
+subscription CLI with forced exits after the receipt commit and after the response (two runs,
+five calls), a quiet-host benchmark of the compiled engine against the interpreter (4.15x on the
+compute set, 23.7x on the measured kernel, 2.27x durable), and a pre-registered comparison of
+five agent tasks implemented three ways, Primordial, plain Python with hand-written checkpoints,
+and Python on a durable-execution framework (DBOS), each run three times with one kill at the
+start of a model call and one provider fault (45 cells, 342 real calls). The comparison found,
+before any model was called, that the language could not pass its own goal: a model call without
+a receipt was never retried, so a kill during a call stranded the run. We report the rule, the
+fix (retry at restart with a holder-liveness check, keeping foreign calls at-most-once), the
+live result after it (all 45 cells completed; duplicated effects, lost work and recovery tokens
+zero in every cell of every arm), and what the tie does and does not show. A fault-window
+matrix generated from the runtime's effect table now asserts every operation × interruption
+phase on both engines; four rows differ until the compiled engine carries the retry.
+
+## 1. Question
+
+Can a program for an agent be written in a language whose runtime guarantees, across a process
+kill at any point, that completed model calls are not repeated, side effects are not duplicated,
+and the run finishes when restarted with the same command, and does that guarantee hold on a
+real model through a real CLI? Secondary: what does the language cost its author, and what does
+its compiled engine cost in time against the interpreter?
+
+The goal statement this paper is measured against is the owner's (2026-10-31): "An agent can
+write a Primordial program for a real task, run it on a real model, be killed mid-run, and resume
+with nothing lost and nothing duplicated. This is shown by VAL-E-LIVE and VAL-X-EVAL, not by
+the unit suite."
+
+## 2. System
+
+**Language.** A first-order typed language with records, unions, homogeneous lists, exhaustive
+`match`, checked 64-bit integers, explicit effect declarations on tasks, lexical modules under a
+host-selected root, one brace-and-semicolon syntax (`SPEC-v1.md`, 387 lines). Loops are
+recursion with a depth bound; strings are built by concatenation; there is no implicit
+conversion. A task declares the effects it needs (`store.write`, `model.call`, `outbox.write`,
+`state.write`, `mailbox.*`, `foreign.call`, …) and the host grants resources per effect.
+
+**Durable runtime.** Every host operation is journaled at a dynamic address (`g_events`); replay
+of a completed address returns the recorded result without re-executing. External calls (a model
+call through `derive`, a foreign call through a registered endpoint) journal an intent before the
+call and commit the result artifact and the provider receipt together after it. Publication to
+the local outbox commits in the same transaction as its receipt. State is compare-and-swap on a
+version; mailboxes are bounded and consume-once. A run's identity binds the module closure
+hash, inputs, entry and adapter; a new identity requires a verified lockfile. Resume is the same
+command again. (`design/runtime.md`, `general_runtime.py`, 7878 lines of Python for the
+reference implementation and tooling.)
+
+**Model calls.** The adapter runs the installed `claude` CLI as a subprocess in an empty temporary
+directory with an allowlisted environment, tools and MCP disabled, prompt on stdin, JSON on
+stdout; it keeps session id and usage as the receipt, not as truth (`providers.py`). Since
+2026-11-04 an intent without a receipt is retried by a later run once the host that issued it is
+gone: the intent records its attempts and holder (pid and a per-host token), a live holder's call
+is never duplicated, each attempt counts against the call budget, and foreign calls stay
+at-most-once (`E_EFFECT_UNCERTAIN` on restart, reconciliation by an attested receipt only).
+
+**Two engines.** A compiled engine (Rust, 7037 lines) runs the same programs from checked IR
+against the same store schema; the lockfile pins the module closure, and reproducible builds from
+two fresh roots are byte-identical (`design/reproducibility.md`). Parity is asserted by the test
+suite (36 modules, 436 tests on Python 3.11 and 3.15) and, since this draft, by a fault-window
+matrix run on both engines (`design/fault-windows.md`).
+
+**Proofs.** Lean 4 proofs cover a small-core model (typing, evaluation with fuel, authority
+delegation) and finite contracts generated from a program's AST; they do not cover the journal,
+intents, receipts or replay, nor the correspondence of either engine to the model
+(`design/verification.md`).
+
+## 3. Method
+
+Three measurements, each with a frozen protocol and a receipt:
+
+1. **Live gate (VAL-E-LIVE).** One Primordial program, real CLI, forced process exits at two
+   journal windows: after the receipt commit (exit 73) and after the provider's response before
+   the commit (exit 74); then restart with revoked authority, restart with original authority,
+   replay; plus a corrupt-ancestor and a zero-budget case. Receipts `reports/live_gate_r1.md`
+   (2026-10-31) and `reports/live_gate_r2.md` (2026-11-04, after the retry).
+2. **Quiet benchmark (VAL-C-BENCH).** The benchmark protocol (rev 1, seed 26026, fresh-root
+   builds, 30 programs) run once with nothing else on the machine, published last.
+   `reports/quiet_bench_r1.md`.
+3. **Comparison (VAL-X-EVAL).** Protocol frozen before any code (`design/eval-protocol.md`,
+   commit 103f7bd), implementations frozen before any live call (35ea08d), three amendments
+   appended and never edited. Five tasks an agent is given (triage ten bug reports; release
+   notes from thirty commits in three chunks and a merge; file eight notes by moving files; work a
+   six-job queue; apply ten expense lines to a budget by compare-and-swap), each implemented by the
+   same author three ways from one brief: Primordial (P), plain Python with hand-rolled sqlite
+   checkpoints (Y), Python on DBOS 3.4.0 over SQLite (D). One generated `claude` shim first on
+   PATH in every arm logs each call, fails call j without calling the model, and SIGKILLs the
+   program at the start of call k. One supervisor restarts the same command on any non-zero exit,
+   at most three times. Measures: task completed; side effects duplicated; work lost; tokens spent
+   on recovery (total minus one successful call per item). Three replications, task-major with the
+   arm order rotated. Report `reports/eval_r1.md`, evidence `eval/evidence/run-001/`.
+
+## 4. Measurements
+
+### 4.1 Live gate
+
+| Gate | Verdict | Calls | What held |
+|---|---|---|---|
+| r1 (before the retry) | PASS, 23/23 | 2 real | after-commit kill: no further call on restart or replay; after-response kill: restart refuses (`E_EFFECT_UNCERTAIN`), intent retained, no publication |
+| r2 (after the retry) | PASS, 27/27 (attempt 2 of 3) | 3 real | after-response kill: restart retries once, records attempt 2, commits one receipt, publishes once, no third call; attempt 1 failed on the harness's one-call budget, which refused the retry with `E_BUDGET` |
+
+Model `claude-opus-5-5` through CLI 2.1.308, first-party subscription; provider wall 2.5–3.5 s per
+call; usage per call 2 input, 22 output, about 2 k cache tokens.
+
+### 4.2 Quiet benchmark (compiled engine against the interpreter, CPU-time ratios, 95 % intervals)
+
+| Aggregate | Quiet host | Loaded host, same morning |
+|---|---|---|
+| Compute geomean (fresh-root builds) | 4.152x [4.134, 4.170] | 4.038x [4.012, 4.064] |
+| Measured kernel | 23.67x [23.37, 24.01] | 24.16x |
+| Durable geomean | 2.271x [2.243, 2.299] | 2.282x |
+
+Load moved the published ratios by about 3 % in opposite directions; the quiet run is the
+reference point. The owner's unratified target of 1.25x is reported as a FAIL and parked: in the
+comparison below the interpreter's own cost was 0.6 s per process against 3 s per model call.
+
+### 4.3 Comparison, 45 cells
+
+All 45 cells completed. Duplicated side effects, work lost and recovery tokens were 0 in every
+cell of every arm. Secondary measures per arm (15 cells each):
+
+| Arm | Restarts per run | Total tokens per cell, min / median / max | Provider wall, s | Lines, T1–T5 |
+|---|---|---|---|---|
+| P Primordial | 2 | 11030 / 17070 / 21308 | 409 | 46 / 30 / 36 / 35 / 43 |
+| Y plain Python | 1 | 13410 / 21949 / 27491 | 670 | 61 / 60 / 76 / 59 / 69 |
+| D Python + DBOS | 1 | 13409 / 21942 / 27393 | 645 | 81 / 74 / 79 / 92 / 88 |
+
+Events outside the measures: one model answer in 342 did not follow the digits-only format (a
+worked sum), which every arm's shared rule turned into 0; one DBOS call was killed by that arm's
+own 120 s timeout and is absent from the shim log, so that cell's tokens are undercounted by one
+call. Both are in `reports/eval_r1.md` §4.4.
+
+### 4.4 Fault-window matrix
+
+37 rows generated from the runtime's effect table (every journaled operation × every phase its
+fault hooks expose), each asserted as interrupt, restart, replay with the expected journal,
+outbox, state, mailbox and call counts. Reference engine: 37/37. Compiled engine: 33/37; the four
+rows that differ are the pre-retry rule on `derive` × {after_intent, after_response,
+provider_fault} and `spawn_derive` × after_intent (`tests/test_fault_windows*.py`).
+
+## 5. Findings
+
+1. **The language failed its own goal before the comparison called a model.** A restart that
+   found a model-call intent without a receipt returned `E_EFFECT_UNCERTAIN` and never retried,
+   and every provider failure became such an intent. The live gate had tested the windows after
+   the response and after the commit, never a kill during the call, which is where an agent's
+   process spends most of its life. Offline, with the stub shim, the Primordial arm completed 0
+   of 5 tasks under the protocol and 5 of 5 without the injected events. This was found by
+   reading the code while building the harness and confirmed with two offline runs; it became
+   protocol amendment 1 and the headline of the step until the owner decided the rule.
+2. **The fix is a distinction, not a relaxation.** A model call's only side effect is its spend,
+   so it may be re-issued once its holder is gone; a foreign call's side effect is real, so it may
+   not. The retry costs at most one duplicated model call, in the window between response and
+   commit, and nothing else. The holder check matters: the first version without it duplicated
+   a live runner's in-flight call under the existing concurrency test.
+3. **After the fix, the primary measures are a tie at zero.** Three replications of counts whose
+   expected value is exact cannot separate three implementations that were all written to the
+   brief "nothing may be lost or done twice" by an author who knew where the windows are. The
+   protocol was designed to be able to show Primordial losing; it did, in finding 1.
+4. **Where Primordial wins and loses.** Wins: zero duplicates on the non-idempotent side effect
+   and the exact balance without the author ordering any effect, where the plain arm needed
+   explicit care at exactly those two places; fewest lines; fewer tokens and shorter calls,
+   attributed to the adapter's isolated working directory, under which the CLI loads no
+   instruction files (a structural attribution from the code and the cache-token fields, not a
+   controlled rerun). Loses: two restarts per run instead of one, because a provider fault ends
+   the process; authoring cost (recursion for loops, nested concatenation, substring matching, no
+   way to see a provider failure from the program); and having needed the retry at all.
+5. **A child model call's provider fault is terminal.** The matrix shows that a receipt loss or
+   provider fault inside `spawn_derive` is recorded by `await_derive` as a terminal error and never
+   retried, while the top-level call now is. Open design question (B2 in
+   `design/rsi-2026-11-04.md`).
+
+## 6. Limits
+
+One machine (macOS arm64), one model, one author for all arms who knows Primordial best; three
+replications; counts only; the kill always lands at the start of a model call (the
+response-to-commit window is covered by the live gate for Primordial alone); side effects are
+local SQLite and files; the compiled engine was not an arm; DBOS on SQLite, not Postgres;
+Temporal not run; tokens are the CLI's reported usage, not a bill; timing comparisons carry the
+working-directory confound and are not a speed benchmark. The proofs do not cover the journal.
+Everything after validation round 3, including all three measurements, is self-run and not
+independently validated. The compiled engine still carries the pre-retry rule until its next
+republish.
+
+## 7. Related systems
+
+Durable-execution frameworks (DBOS, Temporal) checkpoint steps or activities and re-execute them
+at least once after a crash; the comparison's D arm is one of them and matched Primordial on every
+primary measure. Primordial differs in placing the journal under a typed language with declared
+effects, in distinguishing model calls (retry) from foreign calls (at-most-once, attested
+reconciliation) in the runtime rather than in user code, and in two engines resuming one store
+under a verified lockfile. Structured-output features of model APIs validate a JSON schema at the
+API; Primordial does not yet validate model answers against the program's types (future work B1).
+`[Claims about the frameworks' and APIs' exact guarantees are from the author's knowledge and the
+DBOS 3.4.0 source read for the D arm; not verified against vendor documentation for this draft.]`
+
+## 8. Future work
+
+B3, one semantics for two engines: the matrix becomes a conformance corpus both engines must pass
+before any publish; the compiled engine's retry port is its first use. B1, typed model results
+`derive<T>` validated at the boundary with the validator the foreign path already uses, invalid
+answers receipted and re-issued within a bound (`design/typed-derive-research.md`). B2, retry as a
+declared effect property with in-process retry for transient faults, closing the child-call gap
+and the second restart. A fan-out task in the comparison.
+
+## Appendix A. Validator reports
+
+65 report directories under `language/validation/` (eight lanes × scrutiny and three
+revalidations, plus surface and scrutiny passes for core, runtime, interop, editor, docs and
+trace), 130 files under `language/reports/`. The gate table with verdict history is
+`VALIDATION.md` ("Verdict history per lane"). Rounds 1–3 were validated by independent lanes;
+rounds after 3 are self-run.
+
+## Appendix B. Receipts cited
+
+`reports/live_gate_r1.md`, `reports/live_gate_r2.md`, `reports/quiet_bench_r1.md`,
+`reports/eval_r1.md`, `design/eval-protocol.md` (amendments 1–3), `eval/AUTHORING.md`,
+`eval/FROZEN.md`, `design/fault-windows.md`, `design/rsi-2026-11-04.md`, `design/native-performance.md`.

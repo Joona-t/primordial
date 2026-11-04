@@ -275,7 +275,9 @@ Next, in order:
       offline P 5/5, Y 5/5, D 5/5. Native binary keeps the old rule until its next republish (C5). Live run 2026-11-04 (`reports/eval_r1.md`): 45/45
       completed, zero duplicates, zero work lost, zero recovery tokens on every arm; P two restarts per run, fewer tokens (adapter
       isolation), fewest lines; amendment 3 (T5 check rule, shim start rows). Step 3 done; step 4 next.
-- [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix).
+- [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix). **Draft 1 written
+      2026-11-04** (`paper/preprint-draft-2026-11-04.md`, every number cites its receipt; related-work claims marked unverified);
+      awaiting the owner's read; not submitted anywhere.
 - [ ] RSI pass 2026-11-04 (`design/rsi-2026-11-04.md`): B3 conformance corpus + fault-window matrix for both engines; B1 `derive<T>`
       typed, validated, receipted model results; B2 retry as a declared effect property. B3's instrument built the same evening (owner: "you decide everything"): fault-window
       matrix on both engines, four divergence rows = C5; B1 research and plan written
