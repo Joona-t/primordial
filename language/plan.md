@@ -282,4 +282,4 @@ Next, in order:
       typed, validated, receipted model results; B2 retry as a declared effect property. B3's instrument built the same evening (owner: "you decide everything"): fault-window
       matrix on both engines, four divergence rows = C5; B1 research and plan written
       (`design/typed-derive-research.md`: `derive<T>` validated at the boundary with the foreign path's validator, invalid answers
-      receipted and re-issued, CLI `--json-schema` as the provider-side half); B1 and B2 await annotation.
+      receipted and re-issued, CLI `--json-schema` as the provider-side half); B2 research and plan written (`design/retry-policy-research.md`); B1 and B2 await annotation.
