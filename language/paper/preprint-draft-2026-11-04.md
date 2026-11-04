@@ -286,6 +286,7 @@ rounds after 3 are self-run.
 
 ## Appendix B. Receipts cited
 
-`reports/live_gate_r1.md`, `reports/live_gate_r2.md`, `reports/quiet_bench_r1.md`,
-`reports/eval_r1.md`, `design/eval-protocol.md` (amendments 1–3), `eval/AUTHORING.md`,
-`eval/FROZEN.md`, `design/fault-windows.md`, `design/rsi-2026-11-04.md`, `design/native-performance.md`.
+`reports/live_gate_r1.md`, `reports/live_gate_r2.md`, `reports/live_gate_r3.md`, `reports/live_gate_r4.md`,
+`reports/quiet_bench_r1.md`, `reports/quiet_bench_r2.md`, `reports/eval_r1.md`, `design/eval-protocol.md` (amendments 1–3), `eval/AUTHORING.md`,
+`eval/FROZEN.md`, `design/fault-windows.md`, `design/fault-windows.json`, `design/rsi-2026-11-04.md`,
+`design/native-performance.md`, `benchmarks/PENDING_REPUBLISH.json`.

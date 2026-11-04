@@ -361,3 +361,16 @@ measurements, five findings, limits, related systems (marked where unverified), 
 and annotations; then B3/B1/B2 per their decisions. (Earlier text of this paragraph: step 3 done; step 4 was the preprint draft (a systems paper: question, system, measurements, limits;
 validator reports as the appendix), `language/reports/` or `language/paper/` [owner's call on location]; sources: VALIDATION.md,
 live_gate_r1/r2, quiet_bench_r1, eval_r1, the protocol and its amendments, native-performance.md.
+
+
+## Open for the owner after the night of 2026-11-04 (consolidated)
+
+1. **Republish when the mini is idle:** `language/benchmarks/quiet_publish.sh reports/quiet_bench_r3` from `language/` (the Claude
+   desktop app alone keeps the load above 1.5; the declaration `benchmarks/PENDING_REPUBLISH.json` is cleared by the publish). Then
+   commit the publish and a `reports/quiet_bench_r3.md` receipt.
+2. **Live runs that are new spend:** eval arm T (typed Primordial, T1/T3/T5) and task T6 (fan-out) have run offline only; a live run is
+   about 100 real calls for T over three replications, about 40 for T6.
+3. **B1 beyond enumerations and integers:** the program's own records and unions as typed shapes (`design/typed-derive-research.md`
+   §6, first question). Not started.
+4. **Independent validation** of everything since round 3 (steps 1–3, the retry, typed calls, B2) needs validator lanes, which need
+   the multi-agent ask in the owner's own message.
