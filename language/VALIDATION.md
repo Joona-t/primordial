@@ -994,3 +994,13 @@ only for typed ones (visible only with the stub provider's null receipt). Fixed:
 applied where `attempt` moves (the binary's loop yields the response it commits; zero cargo warnings); the binary wraps for every
 operation, with a test on the binary. Recorded from the reviewer's design observation: a budget refusal inside a child is the
 child's terminal `Err("E_BUDGET")` on both engines (`design/runtime.md`). Self-run after review.
+
+## 2026-11-05 (early) — typed-call conformance corpus in the repository (B3's instrument for the retry rules)
+
+`tests/test_typed_conformance.py`: every terminating provider sequence of faults, invalid answers and a valid answer for
+`derive_i64` and untyped `derive`, at `--max-invalid-answers` × `--max-provider-faults` in {0, 1, 2}, each at the default budget,
+the exact row count the run needs and one less: 399 cases by construction. One oracle states the journal afterwards (marker kinds
+and attempt numbers, receipt shape and reason, result or diagnostic, uncertain intents, provider calls); both engines must equal
+it. Full run: 798 engine runs, all equal, 47 s; the suite's one-in-eight sample 6 s. Proof the instrument sees the class: with pass
+two's budget-edge flaw reintroduced on the reference (the final rejected answer charged as a marker) four sample cases fail; on
+the fixed code it is green. The shim gained `fault_calls` (a set of failing sequence numbers) for it. Self-run.

@@ -191,7 +191,10 @@ case-insensitive for `true`/`false` and for options), journals a rejected answer
 run, each counted against `--max-calls`; after that the result is `Err("E_MODEL_SHAPE")` and the
 program decides. Nothing is coerced, the raw answer is kept as an artifact named in the receipt,
 and replay returns the typed value without a call. The compiled binary implements the same three
-operations (`tests/test_typed_derive_native.py`; the fault-window matrix has their rows on both engines).
+operations (`tests/test_typed_derive_native.py`; the fault-window matrix has their rows on both engines). The typed-call
+conformance corpus (`tests/test_typed_conformance.py`) generates every terminating fault/invalid/valid sequence at bounds 0–2
+and three budgets each (399 cases) and holds both engines to one oracle of the rules, row by row; the suite runs a one-in-eight
+sample, `PRIMORDIAL_CONFORMANCE_FULL=1` runs all of them.
 
 Stores are never migrated on open. `primordial store-info --store S` reports a store's
 version, format and declared semantics read-only; `primordial migrate --store S --to meta-1`

@@ -62,7 +62,7 @@ def main():
     row = {"seq": seq, "pid": os.getpid(), "ppid": os.getppid(), "start": time.time(), "item": item,
            "argv": sys.argv[1:], "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
            "prompt_chars": len(prompt), "mode": CONFIG["mode"]}
-    if seq == CONFIG["fault_call"]:
+    if seq == CONFIG["fault_call"] or seq in CONFIG.get("fault_calls", []):
         row.update(event="fault", called_model=False, exit=1)
         log(row)
         sys.stdout.write("Error: something went wrong\nnot json\n"); sys.stdout.flush()
@@ -112,14 +112,15 @@ main()
 '''
 
 
-def generate(run_dir, *, mode, fault_call, crash_call, stub_kind="text", real=None, answers=None):
-    """Write `<run_dir>/bin/claude` and return its path. `real` is the actual CLI (live mode)."""
+def generate(run_dir, *, mode, fault_call, crash_call, stub_kind="text", real=None, answers=None, fault_calls=()):
+    """Write `<run_dir>/bin/claude` and return its path. `real` is the actual CLI (live mode).
+    `fault_calls` adds further sequence numbers that fail like `fault_call` (conformance corpus)."""
     run_dir = Path(run_dir).resolve()
     binary = run_dir / "bin" / "claude"
     binary.parent.mkdir(parents=True, exist_ok=True)
     config = {"run_dir": str(run_dir), "mode": mode, "fault_call": int(fault_call), "crash_call": int(crash_call),
               "stub_kind": stub_kind, "real": None, "real_sha256": None, "python": sys.executable,
-              "answers": list(answers or [])}
+              "answers": list(answers or []), "fault_calls": sorted(int(n) for n in fault_calls)}
     if mode == "live":
         if real is None:
             raise ValueError("live mode needs the real claude path")
