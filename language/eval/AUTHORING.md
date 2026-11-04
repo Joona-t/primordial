@@ -43,3 +43,10 @@ Fault at j and kill at k as in §3: Y 5/5 completed, D 5/5 completed, both with 
 duplicated side effects, zero work lost and zero recovery tokens; P 0/5, each cell stuck at
 `E_EFFECT_UNCERTAIN` after the fault (amendment 1). Neither event injected: P 5/5 completed
 with zero duplicates. Kill only, T1: P stuck at the kill the same way.
+
+## Offline results after retry at restart (2026-11-04, amendment 2)
+
+Same cells, unchanged implementations: P 5/5, Y 5/5, D 5/5, all with zero duplicated side
+effects, zero work lost and zero recovery tokens. P takes two restarts per run (the provider
+fault and the kill each end the process; the next run retries), Y and D one (the fault is
+retried in-process). Calls per run are identical across arms (T1 12, T2 6, T3 10, T4 8, T5 12).

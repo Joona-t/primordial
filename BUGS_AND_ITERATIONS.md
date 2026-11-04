@@ -902,3 +902,18 @@ pins, limits, pre-registered expectations); nothing run at the freeze. Implement
 arms, offline dry runs green for Y and D, P 5/5 clean) with amendment 1: under the protocol's kill-during-call and provider fault, a
 Primordial run is stuck at `E_EFFECT_UNCERTAIN` on every restart (`general_runtime.py:331-332, 350-351`), so P is 0/5 offline. Not a
 program defect; the runtime's no-retry rule. Owner decision pending before live runs.
+
+## 2026-11-04: FIX — `derive` retries at restart; a receipt-less model call no longer strands the run (Claude)
+
+**Problem:** A Primordial run killed during a model call, or whose provider call failed, returned `E_EFFECT_UNCERTAIN` on every restart
+(`general_runtime.py` `_derive`: an existing intent without a receipt raised; every provider failure retained the intent). Found while
+building VAL-X-EVAL (protocol amendment 1): the P arm was 0/5 offline while plain Python and DBOS were 5/5. **Root cause:** at-most-once
+external calls by design, with no distinction between a model call (whose only side effect is spend) and a foreign call (a real side
+effect), and no sanctioned retry path; `reconcile` only records an observed response. The live gate had tested kills after commit and after
+response, never a kill during the call. **Fix (owner decision "Add derive retry"):** the intent records `attempts` and `holder` (pid + host
+token); a later run re-issues the call once the holder is gone, each attempt counted against `--max-calls`; a live holder's call is never
+duplicated (two concurrent runners still stop, as `test_independent_processes_atomically_reserve_calls_and_commit_output` requires: the
+first version of the retry without liveness duplicated an in-flight call in that test); foreign calls keep at-most-once. Guard:
+`test_eval_harness` runs the T1 Primordial cell through fault and kill; `test_runtime_v1` has the retry and budget tests. Verified: five
+affected modules 103 OK, full suites on 3.11 and 3.15 (counts in the commit), offline eval 15/15 complete, VAL-E-LIVE r2 PASS with three
+real calls. The compiled binary keeps the old rule until its next republish (VALIDATION.md pinned difference; decision sheet C5).

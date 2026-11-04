@@ -444,7 +444,7 @@ def trace_general(db, run_id, *, show_bodies, show_receipts, source, root):
         call = {'index': len(calls), 'state': 'UNCERTAIN', 'address': intent['address'],
                 'op': body.get('operation', 'derive') if body.get('kind') == 'foreign' else 'derive',
                 'input_hash': body.get('input_hash'), 'result': None,
-                'note': 'intent recorded, no receipt committed; no automatic retry, reconcile explicitly'}
+                'note': 'intent recorded, no receipt committed; a model call is retried on the next run, a foreign call is not; reconcile to supply an observed receipt'}
         # The intent is the one place an uncertain run shows its endpoint: a foreign descriptor carries the
         # host argv, interpreter and dependency paths, so it is redacted exactly like a provider receipt.
         intent_view = {k: body[k] for k in ('kind', 'adapter', 'idempotency_key', 'endpoint') if k in body}
@@ -613,7 +613,7 @@ def trace_legacy(db, run_id, *, show_bodies, source):
         if index in done or effects[index] != 'pending':
             continue
         call = {'index': index, 'state': 'UNCERTAIN', 'op': 'derive', 'effect': 'pending', 'result': None,
-                'note': 'model-call intent recorded, no receipt committed; no automatic retry, reconciliation required'}
+                'note': 'model-call intent recorded, no receipt committed; retried on the next run unless reconciled first'}
         if program is not None and index < len(program.steps):
             call['source'] = site(index)
         calls.append(call)

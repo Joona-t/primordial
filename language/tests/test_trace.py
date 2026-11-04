@@ -291,17 +291,27 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(trace['uncertain'][0], marked['address'])
         self.assertEqual('trace-test-fixture-v1', marked['intent']['adapter'])
         self.assertIsNone(marked['result'])
-        self.assertIn('no automatic retry', marked['note'])
+        self.assertIn('retried on the next run', marked['note'])
         self.assertIn('UNCERTAIN derive', self.cli('trace', '--store', str(self.uncertain), '--run-id', 'lost'))
         self.assertEqual([], trace['provider_receipts'])
         intents = self.rows(self.uncertain, "select address, identity from g_intents where run='lost'")
         self.assertEqual(1, len(intents))
         self.assert_unchanged()
         program = check_source(DERIVE_SOURCE, intrinsics=runtime_intrinsics())
-        with self.assertRaises(Diagnostic) as caught:
-            execute_general(program, {'x': 'hello uncertain'}, self.uncertain, 'lost',
-                            Capabilities.unrestricted_names(['store.write', 'store.read', 'model.call']), adapter=ReceiptFixture())
-        self.assertEqual('E_EFFECT_UNCERTAIN', caught.exception.code, 'tracing must not have cleared the intent')
+        # Tracing must not have touched the intent: a run on a copy of the traced store finds it
+        # and retries the model call once (retry at restart, 2026-11-04), so the row keeps its
+        # address and counts attempt 2. The shared store itself stays as traced.
+        scratch = tempfile.mkdtemp(prefix='primordial-trace-resume-')
+        copy = Path(scratch) / 'uncertain-resumed.sqlite'
+        shutil.copyfile(self.uncertain, copy)
+        resumed = execute_general(program, {'x': 'hello uncertain'}, copy, 'lost',
+                                  Capabilities.unrestricted_names(['store.write', 'store.read', 'model.call']), adapter=ReceiptFixture())
+        self.assertEqual('complete', resumed['status'])
+        after = self.rows(copy, "select address, identity from g_intents where run='lost'")
+        self.assertEqual([row[0] for row in intents], [row[0] for row in after])
+        self.assertEqual(2, json.loads(after[0][1])['attempts'])
+        self.assertEqual(1, len(self.rows(copy, "select address from g_provider_receipts where run='lost'")))
+        shutil.rmtree(scratch)
         self.assertEqual(intents, self.rows(self.uncertain, "select address, identity from g_intents where run='lost'"))
         self.hashes[self.uncertain] = sha256(self.uncertain)
 

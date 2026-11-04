@@ -349,6 +349,16 @@ session for them (about one evening; `PRIMORDIAL_LIVE_TRIAL` is set only by you,
 
 Owner (2026-10-31): **"VAL-X-EVAL and VAL-E-LIVE are no longer excluded"**; step 1 authorises VAL-E-LIVE with `PRIMORDIAL_LIVE_TRIAL=1`, local `claude` and `codex` subprocesses only, no paid API; step 3 is VAL-X-EVAL.
 
+### C5. Native `derive` retry at restart (queued for the next republish)
+
+Added 2026-11-04 after the owner's "Add derive retry" decision. The reference runtime now retries a receipt-less model-call intent once
+its holder is gone (`general_runtime.py` `_derive`, `holder_alive`); the binary still refuses (`durable.rs:619`) and records neither
+`attempts` nor `holder`, as does the benchmark baseline mirror (`benchmarks/baseline/src/bin/durable.rs:221`). Options: (1) **port with the
+next native republish, together with C3-style items, and republish last** (default; the identity guard re-stales the quiet publish on any
+`native_src` edit); (2) port now and republish now on a loaded host. The port needs: `attempts` and `holder` in the intent JSON (`pid`,
+`token`), a `kill(pid, 0)` liveness check plus a process-local live-host table, the budget as the sum of attempts, and the native tests
+`test_native_transport_integration` 125/130 and `tests/native_durable/run.py` 193/247 flipped to the new rule.
+
 ## Build order if the defaults stand
 
 1. Reference-only, no republish: A1, C2, D2–D4, E4, E5, E7 (one lane, one commit each or grouped).

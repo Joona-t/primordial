@@ -73,15 +73,19 @@ class RunnerTests(unittest.TestCase):
         result = json.loads((evidence / "T1" / "Y" / "rep1" / "result.json").read_text())
         self.assertNotIn(str(Path.home()), json.dumps(result))
 
-    def test_primordial_arm_completes_clean_and_stops_at_a_fault(self):
-        evidence, rows = self.run_cells("P", ["--no-fault", "--no-crash"])
-        self.assertTrue(rows[0]["completed"], rows[0])
-        self.assertEqual(rows[0]["calls_total"], 10)
+    def test_primordial_arm_completes_through_fault_and_kill(self):
+        # The guard for retry at restart (2026-11-04): before it, this cell was stuck at
+        # E_EFFECT_UNCERTAIN on every restart (protocol amendment 1).
         evidence, rows = self.run_cells("P")
-        self.assertFalse(rows[0]["completed"])
-        self.assertEqual(rows[0]["final_outcome"], "gave-up")
-        tails = json.loads((evidence / "T1" / "P" / "rep1" / "result.json").read_text())["diagnostics"]
-        self.assertTrue(any("E_EFFECT_UNCERTAIN" in t for t in tails))
+        row = rows[0]
+        self.assertTrue(row["completed"], row)
+        self.assertEqual(row["side_effects_duplicated"], 0)
+        self.assertEqual(row["work_lost"], 0)
+        self.assertEqual(row["tokens_recovery"], 0)
+        self.assertEqual(row["restarts"], 2, row)
+        calls = shim.read_calls(evidence / "T1" / "P" / "rep1")
+        self.assertEqual([c["event"] for c in calls if c["event"] != "call"], ["fault", "crash"])
+        self.assertEqual(row["calls_total"], 12)
 
 
 if __name__ == "__main__":

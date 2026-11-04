@@ -1,0 +1,333 @@
+{
+  "assertions": [
+    {
+      "description": "Installed provider version command succeeds",
+      "passed": true
+    },
+    {
+      "description": "Nonsecret CLI status confirms first-party claude.ai subscription authentication",
+      "passed": true
+    },
+    {
+      "description": "Actual returned response commits before forced process exit73",
+      "passed": true
+    },
+    {
+      "description": "One committed live intent/receipt and no uncertain outcome",
+      "passed": true
+    },
+    {
+      "description": "Crash occurs before local publication",
+      "passed": true
+    },
+    {
+      "description": "Revoked model grant rejects replay",
+      "passed": true
+    },
+    {
+      "description": "Restart reaches compact/checkpoint",
+      "passed": true
+    },
+    {
+      "description": "Recovery completes after checkpoint",
+      "passed": true
+    },
+    {
+      "description": "Real provider returns requested synthetic answer exactly",
+      "passed": true
+    },
+    {
+      "description": "Completed replay returns identical text",
+      "passed": true
+    },
+    {
+      "description": "Recovery/replays do not invoke provider again or duplicate publication",
+      "passed": true
+    },
+    {
+      "description": "Derived evidence retains exact observed text and input source edge",
+      "passed": true
+    },
+    {
+      "description": "Canonical artifact hash verifies: sha256:78bdbf8006db6319d4e0bd582a36425147f3bef1fdfb476e2c1cd82becef9d78",
+      "passed": true
+    },
+    {
+      "description": "Canonical artifact hash verifies: sha256:0166fa228df36ecf2de34087dc748596cf3fac15f26020f09dc280f5f113da40",
+      "passed": true
+    },
+    {
+      "description": "Root evidence is precisely synthetic input",
+      "passed": true
+    },
+    {
+      "description": "Actual provider session/usage observation retained",
+      "passed": true
+    },
+    {
+      "description": "Corrupt ancestor blocks replay before provider invocation/publication",
+      "passed": true
+    },
+    {
+      "description": "Zero-call budget rejects before invoking the actual provider",
+      "passed": true
+    },
+    {
+      "description": "Second actual response observed before forced process exit74",
+      "passed": true
+    },
+    {
+      "description": "Precommit crash retains one uncertain intent, no durable receipt or publication",
+      "passed": true
+    },
+    {
+      "description": "Uncommitted response is actual observed synthetic provider output",
+      "passed": true
+    },
+    {
+      "description": "Uncertain restart retries the model call and reaches the checkpoint",
+      "passed": true
+    },
+    {
+      "description": "Retry keeps the one intent and counts attempt 2",
+      "passed": true
+    },
+    {
+      "description": "Retry invokes the provider exactly once more and commits its receipt",
+      "passed": true
+    },
+    {
+      "description": "Retried response is actual provider output",
+      "passed": true
+    },
+    {
+      "description": "Resumed run completes after the retry",
+      "passed": true
+    },
+    {
+      "description": "One publication, no third provider call",
+      "passed": true
+    }
+  ],
+  "bounds": {
+    "calls_per_run": 1,
+    "fuel": 10000,
+    "invocation_seconds": 60,
+    "output_bytes": 16384
+  },
+  "finished_utc": "2026-11-04T15:22:07.874049+00:00",
+  "live": true,
+  "passed": true,
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "provider": {
+    "argv": [
+      "/opt/homebrew/Caskroom/claude-code/2.1.308/claude",
+      "--safe-mode",
+      "--restricted",
+      "--tools",
+      "",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "{\"mcpServers\":{}}",
+      "--no-session-persistence",
+      "--output-format",
+      "json",
+      "-p"
+    ],
+    "idempotency": false,
+    "identity": "claude-subscription-cli-v1:ca923c86ac84b30574a82331a05b6e066c27477a926ceaffe46a845a33e4dd37",
+    "reconciliation": false,
+    "version": "2.1.308 (Claude Code)",
+    "version_exit": 0
+  },
+  "python": "3.11.17 (main, Oct  3 2026, 00:54:14) [Clang 22.1.3 ]",
+  "schema": "primordial-live-trial-1",
+  "scopes": {
+    "model.call": [
+      "default"
+    ],
+    "outbox.write": [
+      "default"
+    ],
+    "store.read": [
+      "default"
+    ],
+    "store.write": [
+      "default"
+    ]
+  },
+  "source_sha256": "646526e7989b4c0ff5759d27e7e4001bb27af87c30840ecc3e2b64c1ee58a187",
+  "started_utc": "2026-11-04T15:21:55.852336+00:00",
+  "steps": [
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/committed",
+        "--fault",
+        "after_commit"
+      ],
+      "exit_code": 73,
+      "label": "crash-after-durable-provider-receipt",
+      "seconds": 3.4328245000215247,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/committed",
+        "--revoke"
+      ],
+      "exit_code": 1,
+      "label": "revoked-authority-restart",
+      "seconds": 0.1701899169711396,
+      "stderr": "",
+      "stdout": "{\"error\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PERMISSION\", \"message\": \"Host has not granted: model.call\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n"
+    },
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/committed"
+      ],
+      "exit_code": 0,
+      "label": "resume-to-checkpoint",
+      "seconds": 0.1828932500211522,
+      "stderr": "",
+      "stdout": "{\"status\": \"paused\", \"run_id\": \"live\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n"
+    },
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/committed"
+      ],
+      "exit_code": 0,
+      "label": "recover-and-publish",
+      "seconds": 0.2465407500276342,
+      "stderr": "",
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"live\", \"result\": \"PRIMORDIAL_LIVE_OK: 7\", \"semantics\": \"primordial-general-1\"}\n"
+    },
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/committed"
+      ],
+      "exit_code": 0,
+      "label": "completed-replay",
+      "seconds": 0.2514127909671515,
+      "stderr": "",
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"live\", \"result\": \"PRIMORDIAL_LIVE_OK: 7\", \"semantics\": \"primordial-general-1\"}\n"
+    },
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/corrupt"
+      ],
+      "exit_code": 1,
+      "label": "corrupt-ancestor-replay",
+      "seconds": 0.2297650419641286,
+      "stderr": "",
+      "stdout": "{\"error\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_INTEGRITY\", \"message\": \"Invalid artifact envelope: sha256:78bdbf8006db6319d4e0bd582a36425147f3bef1fdfb476e2c1cd82becef9d78\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n"
+    },
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/zero-budget",
+        "--max-calls",
+        "0"
+      ],
+      "exit_code": 1,
+      "label": "zero-call-budget",
+      "seconds": 0.18412979203276336,
+      "stderr": "",
+      "stdout": "{\"error\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_BUDGET\", \"message\": \"Durable run model-call budget exhausted\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n"
+    },
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/uncertain",
+        "--fault",
+        "after_response",
+        "--max-calls",
+        "2"
+      ],
+      "exit_code": 74,
+      "label": "crash-after-response-before-receipt",
+      "seconds": 3.516774042043835,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/uncertain",
+        "--max-calls",
+        "2"
+      ],
+      "exit_code": 0,
+      "label": "uncertain-restart-retries-once",
+      "seconds": 2.954693582956679,
+      "stderr": "",
+      "stdout": "{\"status\": \"paused\", \"run_id\": \"live\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n"
+    },
+    {
+      "argv": [
+        "~/.local/bin/python3.11",
+        "~/Documents/primordial/language/live-trials/run_trial.py",
+        "--live",
+        "--child",
+        "--output",
+        "~/Documents/primordial/language/live-trials/evidence/run-004/uncertain",
+        "--max-calls",
+        "2"
+      ],
+      "exit_code": 0,
+      "label": "uncertain-resume-publishes-once",
+      "seconds": 0.17522095900494605,
+      "stderr": "",
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"live\", \"result\": \"PRIMORDIAL_LIVE_OK: 7\", \"semantics\": \"primordial-general-1\"}\n"
+    }
+  ],
+  "subscription": {
+    "apiProvider": "firstParty",
+    "authMethod": "claude.ai",
+    "loggedIn": true,
+    "subscriptionType": "max"
+  },
+  "synthetic_prompt": "Synthetic runtime test. Compute 3 + 4. Reply with exactly PRIMORDIAL_LIVE_OK: 7 and nothing else. Do not use any tools."
+}

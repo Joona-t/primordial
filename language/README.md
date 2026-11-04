@@ -87,7 +87,7 @@ what each one is for, and every one answers `primordial NAME --help` with its op
 - `lock FILE`: write `primordial.lock` for the program's module closure.
 - `runtime-inspect --store S --run-id R`: dump of one general (schema-2) run.
 - `reconcile --store S --run-id R --address A --receipt FILE [--attest]`: supply the
-  receipt for an intent whose outcome is uncertain; nothing is retried.
+  receipt for an intent whose outcome is uncertain instead of letting the next run retry it.
 - `fmt`, `lsp`, `contract`, `notices`, `package`, `package-compare`, `store-info`,
   `migrate`, `trace`: described by `--help` and in the paragraphs below.
 
@@ -169,8 +169,12 @@ workflow. `primordial reconcile --store S --run-id R --address A --receipt FILE
 provider call that never received its receipt): `A` is the intent's address as
 `runtime-inspect` or `trace` prints it, `FILE` holds the receipt JSON (`receipt_id`,
 `intent`, `text`, `evidence`), and `--attest` is the operator's explicit statement that
-the host verified that evidence; without it the command is `E_RECEIPT_UNVERIFIED`, and
-nothing is ever retried. The compiled binary has the same `reconcile` subcommand.
+the host verified that evidence; without it the command is `E_RECEIPT_UNVERIFIED`.
+Without a reconciliation, the next `run` re-issues a model call whose intent has no
+receipt, once per run and counted against `--max-calls` (retry at restart, 2026-11-04: a
+model call's only side effect is its spend); a foreign call is never retried. The
+compiled binary has the same `reconcile` subcommand; its retry at restart lands with the
+next native republish, until then it still refuses with `E_EFFECT_UNCERTAIN` (VALIDATION.md).
 
 Stores are never migrated on open. `primordial store-info --store S` reports a store's
 version, format and declared semantics read-only; `primordial migrate --store S --to meta-1`

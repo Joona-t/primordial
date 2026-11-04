@@ -270,6 +270,8 @@ Next, in order:
       owner's delegation). Harness and fifteen implementations
       built and dry-run offline the same day (`eval/`, `eval/AUTHORING.md`): Y 5/5 and D 5/5 complete through fault and kill
       with nothing lost or duplicated; **P 0/5, stuck at `E_EFFECT_UNCERTAIN` after the fault or the kill** (protocol amendment 1,
-      `general_runtime.py:331-332, 350-351`); P 5/5 when neither is injected. Owner decision pending before live runs: does
-      `derive` become retry-at-restart (foreign calls and publish keep at-most-once), or does the comparison run as the runtime stands.
+      `general_runtime.py:331-332, 350-351`); P 5/5 when neither is injected. Owner decided 2026-11-04: **retry at restart** implemented in the
+      reference runtime (holder liveness, attempts against the budget; foreign at-most-once); VAL-E-LIVE r2 PASS (`reports/live_gate_r2.md`);
+      offline P 5/5, Y 5/5, D 5/5. Native binary keeps the old rule until its next republish (C5). Next: owner authorisation for the live
+      VAL-X-EVAL runs (about 350 real calls, three replications).
 - [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix).

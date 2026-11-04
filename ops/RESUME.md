@@ -332,7 +332,10 @@ The freeze commit's hash is the one titled "VAL-X-EVAL protocol frozen". Changes
 `language/eval/` (shim, supervisor, measure, endstate, tasks, runner, five tasks × three arms, `FROZEN.md`, `requirements.lock`,
 `AUTHORING.md`, offline test `tests/test_eval_harness.py`). Finding before any live run (protocol amendment 1): a Primordial run
 killed during a model call, or whose provider call fails, is permanently `E_EFFECT_UNCERTAIN` on restart (`general_runtime.py:331-332,
-350-351`), so the P arm is 0/5 offline under §4 while Y and D are 5/5; P is 5/5 with neither event. **Blocked on the owner:** make
-`derive` retry-at-restart (one duplicated model call possible in the response-to-commit window; foreign calls and publish keep
-at-most-once) and then run live, or run live as the runtime stands and report P as not completed. Live runs need
-`PRIMORDIAL_LIVE_TRIAL=1` and the owner's authorisation as in step 1.
+350-351`), so the P arm is 0/5 offline under §4 while Y and D are 5/5; P is 5/5 with neither event. Owner chose the retry 2026-11-04 and it is in:
+`_derive` re-issues a receipt-less intent once its holder (pid + host token in the intent) is gone, attempts count against `--max-calls`,
+a live holder's call is never duplicated, foreign stays at-most-once. VAL-E-LIVE r2 PASS on attempt 2 (`reports/live_gate_r2.md`; attempt
+1 was the harness's one-call budget). Offline eval: P 5/5, Y 5/5, D 5/5. The compiled binary keeps the old rule until its next republish
+(VALIDATION.md pinned difference; decision sheet C5). **Next: the live VAL-X-EVAL runs**, which need `PRIMORDIAL_LIVE_TRIAL=1` and the
+owner's authorisation (about 350 real calls over three replications, roughly 20 provider minutes):
+`PRIMORDIAL_LIVE_TRIAL=1 PYTHONPATH=language python3 -m eval.run_eval --mode live --reps 3 --evidence language/eval/evidence/run-001`.

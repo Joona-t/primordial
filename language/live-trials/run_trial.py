@@ -236,17 +236,31 @@ def trial(output):
 
         uncertain = output / "uncertain"
         uncertain.mkdir()
-        crashed = invoke(uncertain, "crash-after-response-before-receipt", ["--fault", "after_response"])
+        # The uncertain run is allowed two attempts: the one that loses its receipt and its retry.
+        # Attempt 1 of the live gate r2 (run-004) kept the budget at one and the retry was
+        # refused with E_BUDGET, which is the budget working, not the retry failing.
+        crashed = invoke(uncertain, "crash-after-response-before-receipt", ["--fault", "after_response", "--max-calls", "2"])
         require(crashed.returncode == 74, "Second actual response observed before forced process exit74")
         state = inspect(uncertain, "after-crash")
         require(len(state["intents"]) == len(state["uncertain"]) == 1 and not state["provider_receipts"] and not state["outbox"],
                 "Precommit crash retains one uncertain intent, no durable receipt or publication")
-        restarted = invoke(uncertain, "uncertain-restart")
-        require(restarted.returncode == 1 and error_code(restarted) == "E_EFFECT_UNCERTAIN", "Uncertain restart refuses automatic retry")
-        state_after = inspect(uncertain, "after-restart")
-        require(state_after == state and invoked(uncertain) == 1, "Uncertain restart leaves journal unchanged and invokes no second call")
         response = [x for x in lines(uncertain / "provider-observations.jsonl") if x["event"] == "response"]
         require(len(response) == 1 and response[0]["text"] == "PRIMORDIAL_LIVE_OK: 7", "Uncommitted response is actual observed synthetic provider output")
+        # Retry at restart (2026-11-04): the intent without a receipt is re-issued exactly once,
+        # counted as attempt 2; the run then pauses at its checkpoint like the committed case.
+        restarted = invoke(uncertain, "uncertain-restart-retries-once", ["--max-calls", "2"])
+        require(restarted.returncode == 0 and json.loads(restarted.stdout)["status"] == "paused", "Uncertain restart retries the model call and reaches the checkpoint")
+        state_after = inspect(uncertain, "after-restart")
+        require(len(state_after["intents"]) == 1 and json.loads(state_after["intents"][0]["identity"])["attempts"] == 2,
+                "Retry keeps the one intent and counts attempt 2")
+        require(len(state_after["provider_receipts"]) == 1 and not state_after["uncertain"] and invoked(uncertain) == 2,
+                "Retry invokes the provider exactly once more and commits its receipt")
+        retried = [x for x in lines(uncertain / "provider-observations.jsonl") if x["event"] == "response"]
+        require(len(retried) == 2 and retried[1]["text"] == "PRIMORDIAL_LIVE_OK: 7", "Retried response is actual provider output")
+        finished = invoke(uncertain, "uncertain-resume-publishes-once", ["--max-calls", "2"])
+        require(finished.returncode == 0 and json.loads(finished.stdout)["status"] == "complete", "Resumed run completes after the retry")
+        final = inspect(uncertain, "after-resume")
+        require(len(final["outbox"]) == 1 and invoked(uncertain) == 2, "One publication, no third provider call")
         report["passed"] = True
     except Exception as exc:
         # Diagnostics are safe summaries; never include provider stderr/auth state.

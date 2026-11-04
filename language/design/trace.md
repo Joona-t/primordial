@@ -16,8 +16,9 @@ runs; a read-only DB check; source mapping.
   and never rewritten, so SQLite `rowid` order is first-execution order; replays
   read rows and add none. `g_intents(run, address, identity)` is inserted before a
   model/foreign invocation; an intent whose `(run, address)` has no `g_events` row is
-  exactly the state `E_EFFECT_UNCERTAIN` protects (`_derive`, `_foreign`,
-  `inspect_general` all use this test). `g_provider_receipts(run, address, body)`
+  exactly the state `E_EFFECT_UNCERTAIN` reports (`_derive`, `_foreign`,
+  `inspect_general` all use this test); the next run retries a model call in that state
+  and bumps the intent's `attempts`, and never retries a foreign one. `g_provider_receipts(run, address, body)`
   holds adapter receipts (`LocalCLIProvider` keeps `session_id`, `usage`,
   `modelUsage`, `subtype`; foreign observations hold `kind`, `operation`,
   `registry`, `value_hash`, flags). `g_reconciliations(receipt_id, run, address,
@@ -155,7 +156,8 @@ fails with `E_HOST_IO` and still does not exist; an unknown run is `E_RUN_MISSIN
 every address in a trace belongs to the traced run and the artifact set equals the
 ids that run's rows reference, with another run's artifacts and outbox absent;
 status/outcome per run as listed above; the uncertain run shows exactly one
-`UNCERTAIN` call and a second `run` still refuses with `E_EFFECT_UNCERTAIN`;
+`UNCERTAIN` call and a second `run` retries it once (the intent row keeps its address
+and counts attempt 2, a receipt appears), while an uncertain foreign run still refuses;
 artifact/outbox text and inputs absent without `--show-bodies` and present with it;
 `argv`/`env` receipt values absent by default and present with `--show-receipts`;
 `--source apps/worker.prm` maps `mailbox_receive`, `checkpoint`, `remember` and

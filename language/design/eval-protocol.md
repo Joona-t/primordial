@@ -284,3 +284,15 @@ Also amended in §5: "tokens spent on recovery" is computed as total tokens minu
 call per item (the minimum any arm must spend). The frozen phrasing, tokens of later processes
 minus unavoidable calls, counted the work remaining after a restart as recovery, which it is not.
 `measure.py` carries the definition.
+
+### Amendment 2 (2026-11-04): the owner chose the retry; the Primordial arm now passes §4 offline
+
+Owner decision "Add derive retry" (2026-11-04). The reference runtime now re-issues a model
+call whose intent has no receipt once the host that issued it is gone (the intent records its
+holder; a live holder's call is never duplicated), one more attempt per run counted against
+`--max-calls`; foreign calls keep at-most-once. VAL-E-LIVE r2 (`reports/live_gate_r2.md`) shows
+the retry live. Offline, every cell completes: P 5/5, Y 5/5, D 5/5, zero duplicates, zero
+work lost, zero recovery tokens; P uses two restarts per run (the fault and the kill each end
+the process), Y and D one (they retry the fault in-process). The compiled binary keeps the old
+rule until its next republish and is out of scope (§10). Nothing else in the protocol changes;
+live runs still wait for the owner's authorisation.

@@ -137,9 +137,9 @@ class RuntimeTests(unittest.TestCase):
         def fault(phase,address):
             if phase=='after_response': raise RuntimeError('simulated receipt loss')
         self.assert_code('E_EFFECT_UNCERTAIN',lambda:self.run_program(src,effects=effects,adapter=adapter,fault=fault))
-        self.assert_code('E_EFFECT_UNCERTAIN',lambda:self.run_program(src,effects=effects,adapter=adapter))
         self.assertEqual(adapter.calls,1)
-        state=inspect_general(self.db,'run');intent=json.loads(state['intents'][0]['identity']);address=intent['address']
+        state=inspect_general(self.db,'run');self.assertEqual(len(state['uncertain']),1)
+        intent=json.loads(state['intents'][0]['identity']);address=intent['address']
         receipt={'receipt_id':'test-receipt-1','intent':intent,'text':'HELLO','evidence':{'fixture_observed':True}}
         self.assert_code('E_RECONCILE_UNSUPPORTED',lambda:reconcile(self.db,'run',address,receipt))
         bad=json.loads(json.dumps(receipt));bad['intent']['adapter']='forged'
@@ -149,6 +149,35 @@ class RuntimeTests(unittest.TestCase):
         self.assert_code('E_RECEIPT_REUSE',lambda:reconcile(self.db,'run',address,receipt,verify_receipt=lambda _:True))
         self.assertEqual(self.run_program(src,effects=effects,adapter=adapter)['result'],'HELLO')
         self.assertEqual(len(inspect_general(self.db,'run')['intents']),1)
+
+    def test_uncertain_model_call_is_retried_on_the_next_run(self):
+        # Retry at restart (owner, 2026-11-04): the intent without a receipt is re-issued once per run.
+        src='module main; task main() -> Text effects [store.write,store.read,model.call] { let a=remember("hello"); let b=derive(a); return artifact_text(b); }'
+        effects=['store.write','store.read','model.call'];adapter=Counting()
+        def fault(phase,address):
+            if phase=='after_response': raise RuntimeError('simulated receipt loss')
+        self.assert_code('E_EFFECT_UNCERTAIN',lambda:self.run_program(src,effects=effects,adapter=adapter,fault=fault))
+        self.assertEqual(adapter.calls,1)
+        result=self.run_program(src,effects=effects,adapter=adapter)
+        self.assertEqual(result['status'],'complete');self.assertEqual(result['result'],'HELLO');self.assertEqual(adapter.calls,2)
+        state=inspect_general(self.db,'run')
+        self.assertEqual(len(state['intents']),1);self.assertEqual(json.loads(state['intents'][0]['identity'])['attempts'],2)
+        self.assertEqual(len(state['uncertain']),0);self.assertEqual(len(state['provider_receipts']),1)
+        self.assertEqual(self.run_program(src,effects=effects,adapter=adapter)['result'],'HELLO');self.assertEqual(adapter.calls,2)
+
+    def test_retry_counts_against_the_call_budget(self):
+        from primordial.concurrency import Budget
+        src='module main; task main() -> Text effects [store.write,store.read,model.call] { let a=remember("hello"); let b=derive(a); return artifact_text(b); }'
+        effects=['store.write','store.read','model.call'];adapter=Counting()
+        def fault(phase,address):
+            if phase=='after_response': raise RuntimeError('simulated receipt loss')
+        self.assert_code('E_EFFECT_UNCERTAIN',lambda:self.run_program(src,effects=effects,adapter=adapter,fault=fault,budget=Budget(calls=1)))
+        self.assertEqual(adapter.calls,1)
+        self.assert_code('E_BUDGET',lambda:self.run_program(src,effects=effects,adapter=adapter,budget=Budget(calls=1)))
+        self.assertEqual(adapter.calls,1)
+        self.assertEqual(self.run_program(src,effects=effects,adapter=adapter,budget=Budget(calls=2))['result'],'HELLO')
+        self.assertEqual(adapter.calls,2)
+        self.assertEqual(json.loads(inspect_general(self.db,'run')['intents'][0]['identity'])['attempts'],2)
 
     def test_provider_fault_matrix_stays_uncertain(self):
         cases=[('hang','import time;time.sleep(2)'),('exit','raise SystemExit(3)'),
@@ -332,9 +361,11 @@ execute_general(check_source(SOURCE,intrinsics=runtime_intrinsics()),{},DB,'run'
             self.assertEqual(marker.exists(),phase=='after_response')
             adapter=Counting();adapter.identity='crash-fixture'
             caps=Capabilities.unrestricted_names(['store.write','store.read','model.call'])
-            self.assert_code('E_EFFECT_UNCERTAIN',lambda:execute_general(program(source),{},db,'run',caps,adapter=adapter))
-            self.assertEqual(adapter.calls,0)
-            self.assertEqual(len(inspect_general(db,'run')['uncertain']),1)
+            # Retry at restart (2026-11-04): the intent without a receipt is re-issued once.
+            self.assertEqual(execute_general(program(source),{},db,'run',caps,adapter=adapter)['status'],'complete')
+            self.assertEqual(adapter.calls,1)
+            state=inspect_general(db,'run')
+            self.assertEqual(len(state['uncertain']),0);self.assertEqual(json.loads(state['intents'][0]['identity'])['attempts'],2)
 
     def test_deadline_and_parent_failure_reap_started_child(self):
         effects=['store.read','store.write','model.call','task.spawn','task.join']

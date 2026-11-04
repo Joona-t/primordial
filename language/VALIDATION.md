@@ -776,3 +776,27 @@ rule, not a program defect, and it stands against the goal statement ("be killed
 duplicated"). Owner decision pending before live runs: `derive` retry-at-restart (one duplicated model call possible in the
 response-to-commit window; foreign calls and publish keep at-most-once), or run as the runtime stands and report P as not completed.
 Self-run, not independently validated.
+
+## 2026-11-04 — Retry at restart for `derive` (owner decision "Add derive retry"); VAL-E-LIVE r2
+
+Owner decision (chat, 2026-11-04) on the step-3 finding: a model call whose intent has no receipt is retried by a later run once the
+host that issued it is gone. Implemented in the reference runtime (`general_runtime.py`, `_derive`): the intent records `attempts` and
+`holder` (pid plus a per-host token); `holder_alive` checks the pid on this machine, or the live-host table for this process; a live
+holder's call is never duplicated (`E_EFFECT_UNCERTAIN` as before, so two concurrent runners still stop at the pending intent); each
+attempt counts against `--max-calls`; a malformed holder is never retried; foreign calls keep at-most-once; `reconcile` still supplies an
+observed receipt instead of a retry; a child's recorded failed await stays terminal. Docs: SPEC-v1 `derive` row, README, design/runtime.md,
+design/trace.md, design/live.md, live-trials/README.md. Tests: `test_runtime_v1` (two new: retry once with attempts 2; retry counted
+against the budget), `test_trace` (second run retries on a copy of the traced store), the crash matrix (restart completes with one call),
+the live harness, `test_eval_harness` (the P cell through fault and kill is now the guard).
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| VAL-E-LIVE r2 | **PASS** (attempt 2 of 3; self-run, **not independently validated**) | `reports/live_gate_r2.md`, evidence `live-trials/evidence/run-004/` (attempt 1 kept in `run-004-attempt-1/`) | 27/27; three real calls (3.4 s, 3.5 s, 3.0 s), model `claude-opus-5-5`; the restart after exit 74 retried once, committed one receipt, published once, no third call; attempt 1 failed on the harness's one-call budget (`E_BUDGET` on the retry: the budget working) |
+| VAL-X-EVAL offline (stub shim, never evidence) | P 5/5, Y 5/5, D 5/5; zero duplicates, zero work lost, zero recovery tokens | `eval/AUTHORING.md` | unchanged implementations; P two restarts per run, Y and D one |
+
+**Pinned engine difference (open until the next native republish):** the compiled binary still refuses a receipt-less intent on restart
+(`durable.rs:619`, "no automatic retry") and does not record `attempts`/`holder`; the benchmark baseline mirror (`benchmarks/baseline/src/bin/durable.rs:221`)
+likewise. A store with a pending model-call intent is retried by the reference and refused by the binary until then. The native tests
+(`test_native_transport_integration`, `tests/native_durable/run.py`) still assert the old rule for the binary on purpose. The v0.1 runtime
+(`runtime.py`, schema-1 workflows) is unchanged and keeps reconciliation-only. Owner decision sheet item C5 queues the native change for the
+next republish (identity guard: any `native_src` edit re-stales the quiet publish).

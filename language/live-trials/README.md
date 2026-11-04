@@ -15,7 +15,8 @@ python3 language/live-trials/run_trial.py --live --output /tmp/primordial-live-n
 
 Choose a new output directory. The harness refuses to overwrite old evidence. It
 normally makes **two** real provider calls, each capped at 60 seconds and 16 KiB of
-captured output, with one durable call permitted per run. It records provider usage
+captured output, with one durable call permitted per run (two for the uncertain run, whose
+retry is the second). It records provider usage
 if supplied. These bounds do not cap remotely generated tokens or establish billing.
 Normal local subscription usage and limits apply.
 
@@ -39,10 +40,12 @@ the production evaluator/runtime; application behavior remains Primordial source
 The first process exits73 after the actual derive receipt commits. Restart with
 revoked authority fails. Restarts with the original scoped authority reach the
 checkpoint, recover, and publish one local row without another provider invocation.
-The second process exits74 after an actual response, before receipt commit. Restart
-fails with `E_EFFECT_UNCERTAIN`; its intent remains unchanged, with no publication or
-automatic retry. The separately observed response is never inserted into its journal
-as an authoritative receipt. Corrupted source evidence and a zero-call budget also
+The second process exits74 after an actual response, before receipt commit. Since
+2026-11-04 (retry at restart) the restart re-issues that model call exactly once, counted
+as attempt 2 against the call budget, commits its receipt and pauses at the checkpoint;
+the next invocation publishes once, so the run makes three real calls in all. The
+separately observed first response is never inserted into its journal as a receipt.
+Runs 001 to 003 predate this and recorded the earlier rule (restart refused). Corrupted source evidence and a zero-call budget also
 reject before invoking the provider.
 
 Both forced exits occur after the provider process has returned. This is precise
@@ -57,6 +60,10 @@ input/output relationship, not general model truth. The outbox is local SQLite.
   collected `auth-status.json` records the observed nonsecret subscription status.
 - `evidence/run-002/trial.json`: 23 assertions passed through the opt-in unittest,
   with subscription preflight integrated before every actual provider invocation.
+- `evidence/run-003/trial.json`: 23 assertions, live gate r1 (`reports/live_gate_r1.md`).
+- `evidence/run-004/trial.json`: 27 assertions, live gate r2 with retry at restart; three
+  real calls; `run-004-attempt-1/` is the failed first attempt (harness budget of one call
+  refused the retry with `E_BUDGET`), kept as recorded (`reports/live_gate_r2.md`).
 - Both used Claude Code2.1.310, observed `claude-opus-5-5`, and returned exactly
   `PRIMORDIAL_LIVE_OK: 7`. All four response observations retain session IDs and
   usage metadata. Provider `costUSD` is labeled `costBasis: list`; it is not proof

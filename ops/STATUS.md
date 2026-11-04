@@ -269,5 +269,6 @@ Step 2 done 2026-10-31: quiet protocol run published last (`language/reports/qui
 still FAIL, 1.25x parked. F3 closed on the same republish. Step 3 protocol frozen 2026-11-01 (`language/design/eval-protocol.md`,
 DBOS chosen, five tasks, shim-injected crash and fault, four measures, decisions in §0 at the owner's delegation). Harness and fifteen implementations frozen the same day (`language/eval/`); offline:
 Y 5/5, D 5/5, P 0/5 under the protocol's fault and kill, P 5/5 without them. Amendment 1: a `derive` intent without a receipt is
-never retried, so P is stuck after a kill during a call or a provider fault. Owner decision pending (retry-at-restart for `derive`,
-or run as is) before live runs.
+never retried, so P is stuck after a kill during a call or a provider fault. Owner chose retry-at-restart 2026-11-04; implemented in the reference
+runtime with holder liveness and budgeted attempts; VAL-E-LIVE r2 PASS; offline P 5/5, Y 5/5, D 5/5; native binary keeps the old rule
+until its next republish (C5). Next: owner authorisation for the live VAL-X-EVAL runs.

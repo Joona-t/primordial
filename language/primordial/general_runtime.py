@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import sqlite3
 import threading
+import uuid
 from .frontend import Diagnostic
 from .runtime import Store, canonical, digest, validate_text, REF, RUN_ID, check_declared_meta
 from .capabilities import Capabilities
@@ -74,6 +75,31 @@ def handle(value, kind):
     return value["id"]
 
 
+# Hosts executing in this process, by token: a holder in this process is alive exactly
+# while its host is open, so sequential runs in one process can retry and concurrent
+# children in one process cannot duplicate each other's calls.
+_LIVE_HOSTS = set()
+_LIVE_HOSTS_LOCK = threading.Lock()
+
+
+def holder_alive(holder):
+    """Liveness of the host that issued an intent, on this host machine (pids are local; a
+    store on a shared filesystem is not a supported deployment). An existing process the
+    caller may not signal counts as alive; a malformed holder is never retried."""
+    if not isinstance(holder, dict) or type(holder.get("pid")) is not int or holder["pid"] <= 0 or not isinstance(holder.get("token"), str):
+        return True
+    if holder["pid"] == os.getpid():
+        with _LIVE_HOSTS_LOCK:
+            return holder["token"] in _LIVE_HOSTS
+    try:
+        os.kill(holder["pid"], 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 class GeneralStore(Store):
     def __init__(self, path):
         path = Path(path)
@@ -124,6 +150,9 @@ class Pause(Exception):
 class DurableHost:
     def __init__(self, store, run_id, identity, capabilities, adapter=None, budget=None,
                  cancellation=None, *, fault=None, child_grants=None, foreign_registry=None):
+        self.holder = {"pid": os.getpid(), "token": uuid.uuid4().hex}
+        with _LIVE_HOSTS_LOCK:
+            _LIVE_HOSTS.add(self.holder["token"])
         self.store, self.run_id, self.identity = store, run_id, identity
         self.capabilities = capabilities
         self.foreign_registry = foreign_registry
@@ -145,9 +174,21 @@ class DurableHost:
             if not row:
                 store.db.execute("INSERT INTO g_runs VALUES (?,?,NULL)", (run_id, encoded))
             # External call budget survives restarts; replayed completed calls cost no more.
-            previous = store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (run_id,)).fetchone()[0]
+            previous = self._calls_reserved(store, run_id)
             self.budget.calls = max(self.budget.calls, previous)
             self.budget.output = max(self.budget.output, self._committed_output_bytes())
+
+    @staticmethod
+    def _calls_reserved(store, run_id):
+        """Journaled external-call attempts of a run: one per intent plus every retry of a
+        model call (`attempts` in the intent). Called inside the store transaction."""
+        total = 0
+        for row in store.db.execute("SELECT identity FROM g_intents WHERE run=?", (run_id,)):
+            try:
+                total += int(json.loads(row["identity"]).get("attempts", 1))
+            except (ValueError, TypeError) as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed intent") from exc
+        return total
 
     def _committed_output_bytes(self):
         """Called inside the store transaction: all hosts see one durable total."""
@@ -291,8 +332,7 @@ class DurableHost:
             if saved: return result
             if self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address=?", (self.run_id,address)).fetchone():
                 raise Diagnostic("E_EFFECT_UNCERTAIN", "Foreign intent has no receipt; no automatic retry")
-            reserved = self.store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (self.run_id,)).fetchone()[0]
-            if reserved >= self.budget.max_calls:
+            if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
                 raise Diagnostic("E_BUDGET", "Durable external-call budget exhausted")
             self.budget.charge_call(self.cancellation)
             intent = {"kind":"foreign", "operation":op, "run_id":self.run_id,
@@ -329,19 +369,36 @@ class DurableHost:
             if saved:
                 return result
             old = self.store.db.execute("SELECT identity FROM g_intents WHERE run=? AND address=?", (self.run_id, address)).fetchone()
-            if old:
-                raise Diagnostic("E_EFFECT_UNCERTAIN", "External intent has no receipt; no automatic retry")
             source = self.store.load(handle(artifact, "Artifact<Text>"))
             # BEGIN IMMEDIATE serializes this admission and the reservation across
             # independent processes. A startup snapshot/local lock is not sufficient.
-            reserved = self.store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (self.run_id,)).fetchone()[0]
-            if reserved >= self.budget.max_calls:
+            if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
                 raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
             self.budget.charge_call(cancellation)
-            intent = {"run_id": self.run_id, "program": self.identity, "address": address,
-                      "adapter": self.adapter.identity, "input_hash": digest(canonical([artifact])),
-                      "source": artifact["id"], "idempotency_key": digest(canonical([self.run_id, address, self.identity]))}
-            self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, canonical(intent)))
+            if old:
+                # Retry at restart (owner, 2026-11-04): a model call's only side effect is its
+                # spend, so an intent without a receipt is re-issued by a later run once the
+                # process that issued it is gone, each attempt counted against the call budget.
+                # A kill between response and commit can cost one duplicated call and nothing
+                # else. While the holder is alive its call is never duplicated: a second runner
+                # stops here as before. Foreign calls keep at-most-once (`_foreign`); reconciling
+                # first (`reconcile`) supplies an observed receipt instead of a retry.
+                try:
+                    intent = json.loads(old["identity"])
+                    holder = intent.get("holder")
+                    intent["attempts"] = int(intent.get("attempts", 1)) + 1
+                except (ValueError, TypeError, AttributeError) as exc:
+                    raise Diagnostic("E_JOURNAL", "Malformed intent") from exc
+                if holder_alive(holder):
+                    raise Diagnostic("E_EFFECT_UNCERTAIN", "External intent has no receipt and its runner may be alive; no retry")
+                intent["holder"] = self.holder
+                self.store.db.execute("UPDATE g_intents SET identity=? WHERE run=? AND address=?", (canonical(intent), self.run_id, address))
+            else:
+                intent = {"run_id": self.run_id, "program": self.identity, "address": address,
+                          "adapter": self.adapter.identity, "input_hash": digest(canonical([artifact])),
+                          "source": artifact["id"], "idempotency_key": digest(canonical([self.run_id, address, self.identity])),
+                          "attempts": 1, "holder": self.holder}
+                self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, canonical(intent)))
         self.fault("after_intent", address)
         try:
             response = self.adapter.derive(source["text"], cancellation=cancellation, budget=self.budget)
@@ -350,7 +407,7 @@ class DurableHost:
             validate_text(response.text)
             self.fault("after_response", address)
         except Exception as exc:
-            raise Diagnostic("E_EFFECT_UNCERTAIN", "External call lacks a committed valid receipt; intent retained") from exc
+            raise Diagnostic("E_EFFECT_UNCERTAIN", "External call lacks a committed valid receipt; intent retained, retried on the next run") from exc
         try:
             with self.store.transaction():
                 # A concurrent explicit reconciliation must not overwrite the observation.
@@ -370,7 +427,7 @@ class DurableHost:
                 raise
             # The external invocation already happened. Failed output admission or
             # receipt persistence must retain its original uncertain intent.
-            raise Diagnostic("E_EFFECT_UNCERTAIN", "External response could not be committed within host limits") from exc
+            raise Diagnostic("E_EFFECT_UNCERTAIN", "External response could not be committed within host limits; intent retained, retried on the next run") from exc
         self.fault("after_commit", address)
         return result
 
@@ -513,6 +570,8 @@ class DurableHost:
 
     def close(self):
         self.group.close()
+        with _LIVE_HOSTS_LOCK:
+            _LIVE_HOSTS.discard(self.holder["token"])
 
 
 def read_only_uri(path):

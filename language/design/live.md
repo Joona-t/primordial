@@ -29,6 +29,9 @@ resume an uncertain call automatically.
    durable receipt commits. Preserve the observed response outside the journal as
    trial evidence only. Restart must return `E_EFFECT_UNCERTAIN`, retain the intent,
    and produce no publication or second invocation. Do not reconcile by assertion.
+   (Superseded 2026-11-04 by retry at restart: the restart re-issues the call exactly
+   once, counts attempt 2, commits the receipt, and the resumed run publishes once; the
+   harness asserts that. The first two runs' evidence stands as recorded.)
 4. Use scoped `default` grants, one durable call per run, 16 KiB subprocess output,
    a 60-second invocation deadline, and bounded pure fuel. Record external model
    usage when supplied, without treating the byte cap as a token generation cap.
