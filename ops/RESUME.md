@@ -339,6 +339,9 @@ a live holder's call is never duplicated, foreign stays at-most-once. VAL-E-LIVE
 (VALIDATION.md pinned difference; decision sheet C5). Live VAL-X-EVAL run 2026-11-04 (owner: "Run live now"): `reports/eval_r1.md`,
 evidence `language/eval/evidence/run-001/`; 45/45 completed, zero duplicates, zero work lost, zero recovery tokens on every arm;
 P two restarts per run, 22 % fewer tokens (adapter's isolated cwd, not durability), fewest lines; amendment 3 aligned the T5 check and
-added shim start rows. **Step 3 is done. Next is step 4: the preprint draft** (a systems paper: question, system, measurements, limits;
+added shim start rows. RSI pass 2026-11-04 (`language/design/rsi-2026-11-04.md`, research and plan, awaiting annotation): the model is 94 % of a Primordial
+run's wall time, so the path forward is semantics, not speed: B3 one conformance corpus and fault-window matrix for both engines (the
+instrument that would have found amendment 1 in round 1), B1 typed model results `derive<T>` validated and receipted at the boundary, B2
+retry as a declared effect property with in-process retry. **Step 3 is done. Next is step 4: the preprint draft** (a systems paper: question, system, measurements, limits;
 validator reports as the appendix), `language/reports/` or `language/paper/` [owner's call on location]; sources: VALIDATION.md,
 live_gate_r1/r2, quiet_bench_r1, eval_r1, the protocol and its amendments, native-performance.md.
