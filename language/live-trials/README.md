@@ -49,7 +49,9 @@ Runs 001 to 003 predate this and recorded the earlier rule (restart refused). Si
 harness also injects one provider exit through the eval shim (`--provider-executable`) and asserts
 the in-process re-issue (run 005), and since the typed calls a `typed.prm` case: `derive_i64` on
 "Compute 3 + 4" with the real CLI, the integer schema handed over per call, the structured
-answer validated to `Ok(7)` and replayed without a call (run 006). Corrupted source evidence and a zero-call budget also
+answer validated to `Ok(7)` and replayed without a call (run 006).
+- `evidence/run-006/trial.json`: 37 assertions, live gate r4 with the typed case; six real calls
+  (`reports/live_gate_r4.md`). Corrupted source evidence and a zero-call budget also
 reject before invoking the provider.
 
 Both forced exits occur after the provider process has returned. This is precise

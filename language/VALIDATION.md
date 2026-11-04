@@ -926,3 +926,11 @@ and the parsed object in `structured_output`); `shape_value` accepts that JSON o
 providers keep working. Tests on both engines (`test_typed_derive`, `test_typed_derive_native`: schema handed over, structured
 answer accepted, a string or float in the `answer` member rejected as not an I64). Not yet exercised live by a typed call; the eval's
 typed arm T would be the first. Self-run, not independently validated.
+
+## 2026-11-04 (night) — VAL-E-LIVE r4: a typed model call with the CLI's structured output, live
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| VAL-E-LIVE r4 | **PASS** (attempt 1; self-run, **not independently validated**) | `reports/live_gate_r4.md`, evidence `live-trials/evidence/run-006/` | 37/37; `derive_i64` on "Compute 3 + 4" with the real CLI: integer schema handed over, answer `{"answer":7}`, typed value `Ok(7)`, receipt with shape and raw-answer artifact, replay without a call; six real calls in the gate |
+
+The typed-call contract is now shown live on the reference engine; the binary's typed calls are covered offline through the shim.

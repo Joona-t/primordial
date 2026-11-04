@@ -1012,3 +1012,8 @@ Suites: counts in the commit.
 B1's provider-side half on both engines: per-call `--json-schema` for `derive_i64`/`derive_bool`/`derive_choice` (never part of the
 pinned identity), structured JSON answers accepted by the same boundary validation, plain text still accepted. One exploratory live
 call established the CLI's response shape. Suites: 460 OK on 3.11 and 3.15.
+
+## 2026-11-04: ITER — VAL-E-LIVE r4 PASS: typed call with the real CLI's structured output (Claude)
+
+`typed.prm` (`derive_i64`) through the live harness: schema handed to the adapter, `{"answer":7}` from the CLI, `Ok(7)` as a typed
+value, receipt with the raw-answer artifact, replay without a call. 37/37 on attempt 1, six real calls (`reports/live_gate_r4.md`).

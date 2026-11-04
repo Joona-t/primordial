@@ -288,4 +288,4 @@ Next, in order:
       native port done the same night (49/49 matrix rows on both engines); republish declared pending (`benchmarks/PENDING_REPUBLISH.json`);
       a live run of T needs the owner's authorisation. **B2 step 1 landed** the same night on both engines (in-process re-issue of a
       provider failure before any response, bound 2, `provider-fault` markers); the bounds are host budgets on both CLIs (step 2, same night). B1 provider-side half: typed calls pass a JSON schema
-      to the CLI per call, both engines. T6 fan-out task added to the eval offline (amendment 7). VAL-E-LIVE r3 PASS with the provider-fault case (`reports/live_gate_r3.md`).
+      to the CLI per call, both engines; VAL-E-LIVE r4 PASS shows it live (`reports/live_gate_r4.md`). T6 fan-out task added to the eval offline (amendment 7). VAL-E-LIVE r3 PASS with the provider-fault case (`reports/live_gate_r3.md`).
