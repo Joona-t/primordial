@@ -991,3 +991,12 @@ Six concurrent model calls then a merge, in all three arms; kill at the start of
 arms complete, zero duplicates, four in-flight calls lost in every arm (about 400 recovery tokens), the same for Primordial, plain
 Python and DBOS: in-flight loss is a cost of fan-out width, not of the runtime. Found and fixed in the measure: "work lost" used log
 order, but a shim in flight when its parent dies logs after the kill row; it now counts by the calling process (amendment 7).
+
+## 2026-11-04: FIX — marker row written before the budget check refused the one re-issue a budget of two allows (Claude)
+
+**Problem:** VAL-E-LIVE r3 attempt 1: with `--max-calls 2` and one injected provider exit, the in-process re-issue was refused with
+`E_BUDGET` inside the retry and the run ended `E_EFFECT_UNCERTAIN`. **Root cause:** `_journal_marker` (reference) and `journal_marker`
+(binary) inserted the marker row, then checked `count(*) >= max_calls`; the marker is the reservation for the re-issue, so the check
+counted it against itself. **Why missed:** the unit tests used a budget of two against three failures, where either order ends in
+`E_BUDGET`. **Fix:** check before writing the marker, on both engines; declaration re-pinned. **Verified:** 53 tests in the affected
+modules, then VAL-E-LIVE r3 attempt 2 PASS 32/32 (`reports/live_gate_r3.md`). Guard added the same night: a unit case with budget two and one fault on both engines.

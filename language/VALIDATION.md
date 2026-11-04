@@ -896,3 +896,13 @@ now expects two provider-fault markers). Pending republish re-declared for the n
 | Eval T6 (six concurrent model calls, then merge), offline | P, Y, D all complete; duplicates 0; work lost 4 of 6 in every arm | `eval/AUTHORING.md`, protocol amendment 7 | the calls in flight at the kill are lost in every arm, a cost of fan-out width that no arm avoids; `measure.py` now counts lost work by the calling process, not log order (the frozen phrasing undercounted it by half) |
 
 Not run live. Self-run.
+
+## 2026-11-04 (night) — VAL-E-LIVE r3: the in-process provider-fault re-issue, live
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| VAL-E-LIVE r3 | **PASS** (attempt 2 of 3; self-run, **not independently validated**) | `reports/live_gate_r3.md`, evidence `live-trials/evidence/run-005/` (attempt 1 kept in `run-005-attempt-1/`) | 32/32; the new case injects one provider exit through the eval shim in live mode and sees the run re-issue the call in the same process (one `provider-fault` marker, one receipt, nothing uncertain), then publish once on resume; attempt 1 caught an off-by-one in both engines' marker helper (budget checked after the marker was written, so a budget of two refused the one re-issue it should allow), fixed before attempt 2 |
+
+Failure recorded: the off-by-one was missed because the unit tests used budgets of two with three failures, where the order does not
+change the outcome; the live gate's `--max-calls 2` with one fault did. Prevention: `test_typed_derive` and the native variant now
+pass by the corrected order; a budget-of-two-one-fault case is now in `test_runtime_v1` and `test_typed_derive_native` (closed the same night).

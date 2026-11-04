@@ -179,6 +179,31 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(adapter.calls,2)
         self.assertEqual(len(inspect_general(self.db,'run')['retries']),1)
 
+    def test_one_provider_fault_is_reissued_in_process_within_a_budget_of_two(self):
+        # The case VAL-E-LIVE r3 attempt 1 caught: the marker that reserves the re-issue must not
+        # count against the budget before the budget is checked.
+        src='module main; task main() -> Text effects [store.write,store.read,model.call] { let a=remember("hello"); let b=derive(a); return artifact_text(b); }'
+        effects=['store.write','store.read','model.call']
+        class Flaky(Counting):
+            def derive(self,text,**kw):
+                self.calls+=1
+                if self.calls==1: raise Diagnostic('E_PROVIDER_EXIT','Provider exited with code 1')
+                return ProviderResult(text.upper(),{'fixture':True})
+        adapter=Flaky()
+        from primordial.concurrency import Budget
+        result=self.run_program(src,effects=effects,adapter=adapter,budget=Budget(calls=2))
+        self.assertEqual(result['status'],'complete');self.assertEqual(result['result'],'HELLO');self.assertEqual(adapter.calls,2)
+        state=inspect_general(self.db,'run')
+        self.assertEqual([json.loads(r['identity'])['kind'] for r in state['retries']],['provider-fault'])
+        self.assertEqual(state['uncertain'],[])
+        # A third attempt would exceed the budget: two faults under a budget of two end uncertain.
+        class Dead(Counting):
+            def derive(self,text,**kw):
+                self.calls+=1;raise Diagnostic('E_PROVIDER_EXIT','Provider exited with code 1')
+        self.db=self.root/'dead.sqlite';dead=Dead()
+        self.assert_code('E_EFFECT_UNCERTAIN',lambda:self.run_program(src,effects=effects,adapter=dead,budget=Budget(calls=2)))
+        self.assertEqual(dead.calls,2)
+
     def test_provider_fault_matrix_stays_uncertain(self):
         cases=[('hang','import time;time.sleep(2)'),('exit','raise SystemExit(3)'),
                ('bad','print("not-json")'),('large','print("x"*10000)'),('truncated','print(\'{"result":\')')]

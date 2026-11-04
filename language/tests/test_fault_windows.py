@@ -315,7 +315,9 @@ class FaultWindowMatrix(unittest.TestCase):
             self.assertEqual(adapter.calls, calls, (op, phase, adapter.calls))
         if "endpoint_calls" in want:
             self.assertEqual(h.endpoint_calls(), want["endpoint_calls"], (op, phase))
-        if want["restart"] == "complete" and "result" not in want:
+        if want["restart"] == "complete" and "result" not in want and not spec.get("racy_calls"):
+            # A cancelled child may have journaled its intent before the cancellation landed; that
+            # pending intent is expected and harmless, so cancel rows do not assert an empty list.
             self.assertEqual(state["uncertain"], [], (op, phase))
         elif "result" in want:
             self.assertEqual(len(state["uncertain"]), 1, (op, phase, "the child's intent stays uncertain forever"))

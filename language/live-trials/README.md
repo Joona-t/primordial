@@ -45,7 +45,9 @@ The second process exits74 after an actual response, before receipt commit. Sinc
 as attempt 2 against the call budget, commits its receipt and pauses at the checkpoint;
 the next invocation publishes once, so the run makes three real calls in all. The
 separately observed first response is never inserted into its journal as a receipt.
-Runs 001 to 003 predate this and recorded the earlier rule (restart refused). Corrupted source evidence and a zero-call budget also
+Runs 001 to 003 predate this and recorded the earlier rule (restart refused). Since B2 step 1 the
+harness also injects one provider exit through the eval shim (`--provider-executable`) and asserts
+the in-process re-issue (run 005). Corrupted source evidence and a zero-call budget also
 reject before invoking the provider.
 
 Both forced exits occur after the provider process has returned. This is precise
@@ -64,6 +66,10 @@ input/output relationship, not general model truth. The outbox is local SQLite.
 - `evidence/run-004/trial.json`: 27 assertions, live gate r2 with retry at restart; three
   real calls; `run-004-attempt-1/` is the failed first attempt (harness budget of one call
   refused the retry with `E_BUDGET`), kept as recorded (`reports/live_gate_r2.md`).
+- `evidence/run-005/trial.json`: 32 assertions, live gate r3 with the provider-fault case (the eval
+  shim in live mode injects one provider exit; the run re-issues the call in the same process);
+  four real calls; `run-005-attempt-1/` caught an off-by-one in the marker budget check
+  (`reports/live_gate_r3.md`).
 - Both used Claude Code2.1.310, observed `claude-opus-5-5`, and returned exactly
   `PRIMORDIAL_LIVE_OK: 7`. All four response observations retain session IDs and
   usage metadata. Provider `costUSD` is labeled `costBasis: list`; it is not proof

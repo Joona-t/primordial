@@ -275,4 +275,4 @@ until its next republish (C5). Live VAL-X-EVAL run done 2026-11-04 (`reports/eva
 every arm; P fewer tokens and lines, two restarts per run. Step 3 done; step 4 draft 1 written (`language/paper/preprint-draft-2026-11-04.md`). Evening RSI pass: fault-window matrix on
 both engines, C5 native retry ported and republished last from a quiet host (`reports/quiet_bench_r2.md`, 4.111x compute, 30/30
 valid), B1 implemented on both engines (typed model calls; eval arm T offline 5/5; live run of T waits for the owner); benchmark
-republish declared pending (no quiet host while the desktop app is open); B2 step 1 built on both engines (in-process provider-fault re-issue); the program-declared bound awaits annotation.
+republish declared pending (no quiet host while the desktop app is open); B2 step 1 built on both engines (in-process provider-fault re-issue; VAL-E-LIVE r3 PASS live); the program-declared bound awaits annotation.

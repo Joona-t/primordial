@@ -84,6 +84,21 @@ class NativeTypedDeriveTests(unittest.TestCase):
         self.assertEqual(code, 1, body)
         self.assertEqual((body.get("error") or body.get("diagnostic"))["code"], "E_BUDGET")
 
+    def test_one_provider_fault_is_reissued_within_a_budget_of_two(self):
+        # VAL-E-LIVE r3 attempt 1's case on the binary: one injected exit, budget two, completes.
+        where = self.root / "e"
+        where.mkdir(exist_ok=True)
+        bin_ = shim.generate(where / "shim-fault", mode="stub", fault_call=1, crash_call=0, answers=["42", "42"])
+        argv = [str(self.binaries["i64"]), "--lock", str(self.locks["i64"]), "--store", str(where / "store.sqlite"), "--run-id", "run",
+                "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
+                "--provider", "claude", "--provider-executable", str(bin_), "--max-calls", "2", "--json"]
+        proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
+        body = json.loads(proc.stdout)
+        self.assertEqual(proc.returncode, 0, body)
+        self.assertEqual(body["result"]["values"], [42])
+        state = inspect_general(where / "store.sqlite", "run")
+        self.assertEqual([json.loads(r["identity"])["kind"] for r in state["retries"]], ["provider-fault"])
+
     def test_choice_matches_case_insensitively(self):
         where = self.root / "d"
         code, body, calls = self.run_native("choice", where, ["wrong-output", "DOCS"])

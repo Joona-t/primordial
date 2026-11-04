@@ -711,6 +711,11 @@ impl SharedRuntime {
         token: &Cancellation,
     ) -> NResult<()> {
         self.journal.transaction(|db| {
+            // The marker is the reservation for the re-issue: the budget is checked before it is
+            // written (reference `_journal_marker`).
+            if charge && calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
+                return fail("E_BUDGET", "Durable run model-call budget exhausted");
+            }
             let n: u64 = db
                 .prepare_cached("SELECT count(*) FROM g_intents WHERE run=? AND address LIKE ?")?
                 .query_row(params![self.run_id, format!("{address}{RETRY_MARK}%")], |r| r.get(0))?;
@@ -724,9 +729,6 @@ impl SharedRuntime {
                 canonical(&marker)
             ])?;
             if charge {
-                if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
-                    return fail("E_BUDGET", "Durable run model-call budget exhausted");
-                }
                 self.budget.charge_call(token)?;
             }
             Ok(())

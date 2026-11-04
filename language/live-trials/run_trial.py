@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import platform
 import sqlite3
+import shutil
 import subprocess
 import sys
 import time
@@ -75,15 +76,18 @@ class ObservedProvider:
     supports_idempotency = False
     supports_reconciliation = False
 
-    def __init__(self, directory):
-        self.actual = LocalCLIProvider.claude(timeout=TIMEOUT, max_output=OUTPUT_BYTES)
+    def __init__(self, directory, executable=None):
+        # `executable` (r3): the eval shim in live mode wrapping the real CLI, so one provider
+        # fault can be injected; the subscription preflight always asks the real CLI.
+        self.actual = LocalCLIProvider.claude(executable, timeout=TIMEOUT, max_output=OUTPUT_BYTES)
+        self.preflight = shutil.which("claude") if executable else self.actual.argv[0]
         self.identity = self.actual.identity
         self.directory = directory
         self.returned = False
 
     def derive(self, text, **kwargs):
         # Confirm subscription immediately before invocation; no API fallback.
-        auth = subscription_status(self.actual.argv[0])
+        auth = subscription_status(self.preflight)
         append_json(self.directory / "provider-observations.jsonl", {
             "event": "invoke", "adapter": self.identity, "prompt": text,
             "auth": auth,
@@ -104,7 +108,7 @@ class ObservedProvider:
 
 def child(args):
     directory = args.output.resolve()
-    provider = ObservedProvider(directory)
+    provider = ObservedProvider(directory, args.provider_executable)
     program = load(SOURCE, root=SOURCE.parent, intrinsics=runtime_intrinsics())
     grants = {x: ["default"] for x in EFFECTS if not (args.revoke and x == "model.call")}
 
@@ -262,6 +266,28 @@ def trial(output):
         require(finished.returncode == 0 and json.loads(finished.stdout)["status"] == "complete", "Resumed run completes after the retry")
         final = inspect(uncertain, "after-resume")
         require(len(final["outbox"]) == 1 and invoked(uncertain) == 2, "One publication, no third provider call")
+
+        # r3 (B2 step 1): a provider failure before any response is re-issued in the same process.
+        # The eval shim in live mode wraps the real CLI and makes call 1 exit 1 without calling it.
+        faulted = output / "provider-fault"
+        faulted.mkdir()
+        from eval.shim import generate, read_calls
+        shim_bin = generate(faulted / "shim", mode="live", fault_call=1, crash_call=0, real=shutil.which("claude"))
+        run = invoke(faulted, "provider-fault-reissued-in-process", ["--max-calls", "2", "--provider-executable", str(shim_bin)])
+        require(run.returncode == 0 and json.loads(run.stdout)["status"] == "paused", "Provider fault is re-issued in-process and the run reaches the checkpoint")
+        shim_calls = [c for c in read_calls(faulted / "shim") if c.get("event") != "start"]
+        require([c["event"] for c in shim_calls] == ["fault", "call"] and shim_calls[1].get("result") == "PRIMORDIAL_LIVE_OK: 7",
+                "Shim log: one injected fault, then one real call with the synthetic answer")
+        state_f = inspect(faulted, "after-fault")
+        require(len(state_f["intents"]) == 1 and [json.loads(r["identity"])["kind"] for r in state_f["retries"]] == ["provider-fault"]
+                and len(state_f["provider_receipts"]) == 1 and not state_f["uncertain"],
+                "One intent, one provider-fault marker, one receipt, nothing uncertain")
+        failures = [x for x in lines(faulted / "provider-observations.jsonl") if x["event"] == "failure"]
+        require(len(failures) == 1 and failures[0]["code"] == "E_PROVIDER_EXIT" and invoked(faulted) == 2,
+                "The observed failure is the injected provider exit; two invocations in all")
+        finished_f = invoke(faulted, "provider-fault-resume-publishes-once", ["--max-calls", "2", "--provider-executable", str(shim_bin)])
+        require(finished_f.returncode == 0 and json.loads(finished_f.stdout)["status"] == "complete" and len(inspect(faulted, "after-resume")["outbox"]) == 1
+                and invoked(faulted) == 2, "Resumed run completes and publishes once with no further call")
         report["passed"] = True
     except Exception as exc:
         # Diagnostics are safe summaries; never include provider stderr/auth state.
@@ -282,6 +308,7 @@ def main():
     parser.add_argument("--fault", choices=("after_commit", "after_response"), help=argparse.SUPPRESS)
     parser.add_argument("--revoke", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--max-calls", type=int, default=1, help=argparse.SUPPRESS)
+    parser.add_argument("--provider-executable", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if not args.live:
         parser.error("Real provider execution requires explicit --live")

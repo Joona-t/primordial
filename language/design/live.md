@@ -31,7 +31,8 @@ resume an uncertain call automatically.
    and produce no publication or second invocation. Do not reconcile by assertion.
    (Superseded 2026-11-04 by retry at restart: the restart re-issues the call exactly
    once, counts attempt 2, commits the receipt, and the resumed run publishes once; the
-   harness asserts that. The first two runs' evidence stands as recorded.)
+   harness asserts that. The first two runs' evidence stands as recorded. Run 005 adds the
+   provider-fault case: one injected provider exit, re-issued in the same process.)
 4. Use scoped `default` grants, one durable call per run, 16 KiB subprocess output,
    a 60-second invocation deadline, and bounded pure fuel. Record external model
    usage when supplied, without treating the byte cap as a token generation cap.

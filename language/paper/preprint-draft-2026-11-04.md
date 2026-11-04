@@ -200,15 +200,36 @@ republish.
 
 ## 7. Related systems
 
-Durable-execution frameworks (DBOS, Temporal) checkpoint steps or activities and re-execute them
-at least once after a crash; the comparison's D arm is one of them and matched Primordial on every
-primary measure. Primordial differs in placing the journal under a typed language with declared
-effects, in distinguishing model calls (retry) from foreign calls (at-most-once, attested
-reconciliation) in the runtime rather than in user code, and in two engines resuming one store
-under a verified lockfile. Structured-output features of model APIs validate a JSON schema at the
-API; Primordial does not yet validate model answers against the program's types (future work B1).
-`[Claims about the frameworks' and APIs' exact guarantees are from the author's knowledge and the
-DBOS 3.4.0 source read for the D arm; not verified against vendor documentation for this draft.]`
+Durable-execution frameworks checkpoint units of work and re-run them after a crash. DBOS's
+documentation states that an interrupted workflow "resumes the workflow from the last completed
+step", that "Steps are tried at least once but are never re-executed after they complete", and
+that transactions "commit exactly once"; a step "may be retried" on failure under configured
+retries (DBOS Python workflow tutorial, read 2026-11-04). Temporal retries a failed Activity
+automatically under its retry policy, whose default maximum attempts "are set to zero which is
+evaluated as unlimited", and recommends idempotent Activities "so retries can be processed without
+duplicate side effects" (Temporal Activities and Retry Policies documentation, read 2026-11-04).
+The comparison's D arm is DBOS on those semantics and matched Primordial on every primary measure.
+
+Primordial's position relative to both: the journal sits under a typed language with declared
+effects rather than beside user code; model calls and foreign calls carry different rules in the
+runtime itself (model calls re-issued in-process on a provider fault and at restart once their
+holder is gone, both bounded by the call budget; foreign calls at-most-once with attested
+reconciliation) rather than one at-least-once rule with idempotency delegated to the user; and two
+engines resume one store under a verified lockfile, with a generated fault-window matrix asserting
+their agreement.
+
+Structured outputs in the model API: Anthropic's documentation states that structured outputs
+"guarantee schema-compliant responses through constrained decoding", with the qualifications that
+a refusal "might not match your schema", a `max_tokens` cutoff "might be incomplete and not match
+your schema", and that "Structured outputs don't guarantee the capitalization of string `enum` and
+`const` values" (platform.claude.com structured outputs page, read 2026-11-04). Primordial's typed
+model calls validate at the boundary regardless of the provider, journal the rejected answer and
+re-issue within a bound, and treat enumeration answers case-insensitively, which matches the last
+qualification; using the API's constrained decoding as the provider-side half is future work.
+
+Sources: https://docs.dbos.dev/python/tutorials/workflow-tutorial ,
+https://docs.temporal.io/activities , https://docs.temporal.io/encyclopedia/retry-policies ,
+https://platform.claude.com/docs/en/docs/build-with-claude/structured-outputs .
 
 ## 7b. The same night: three of the findings acted on
 
@@ -229,7 +250,10 @@ with a new live run; the live tables of §4 stand as the record of the runtime t
   event of §4.3 becomes a journal row. Offline, the typed arm completes 5/5 under the protocol's
   fault and kill; it has not run live.
 - **A provider failure before any response is re-issued in-process**, up to twice, journaled as
-  `provider-fault` rows and counted against the budget, on both engines. Under the protocol's fault
+  `provider-fault` rows and counted against the budget, on both engines, and shown live: gate r3
+  injects one provider exit through the shim and the run re-issues the call in the same process
+  (`reports/live_gate_r3.md`, 32/32, four real calls; its first attempt caught an off-by-one in
+  the marker's budget check on both engines). Under the protocol's fault
   the Primordial arm now takes one restart per run like the Python arms (offline), and a transient
   fault inside a child is no longer terminal; what remains terminal is an in-process failure after
   a child's response.

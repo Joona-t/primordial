@@ -35,17 +35,18 @@ folding, nested concatenation to build the prompt.
   mentions intents, receipts or replay, so a typed model boundary is outside the current proof
   scope either way.
 
-## 3. Frontier reference
+## 3. Frontier reference (verified 2026-11-04 against the vendor page)
 
-Structured outputs in the major model APIs validate a JSON schema at the API and return either a
-conforming object or a refusal `[unverified against current vendor docs; the local CLI's
---json-schema is the primary evidence that the capability exists on this machine]`. Constrained
-decoding libraries do the same at token level for local models. None of them journals the
-validation, replays a typed value on restart, or ties the schema to the calling program's own type
-system; those three are what Primordial can add. Acceptance against the frontier is therefore not
-"validates JSON" but: the schema is derived from the program's type, the validated value is the
-receipted artifact, an invalid answer is a receipted error with its raw text kept, and replay
-returns the typed value without a call.
+Anthropic's structured outputs "guarantee schema-compliant responses through constrained decoding",
+qualified by: a refusal "might not match your schema", a `max_tokens` cutoff "might be incomplete
+and not match your schema", and "Structured outputs don't guarantee the capitalization of string
+`enum` and `const` values" (https://platform.claude.com/docs/en/docs/build-with-claude/structured-outputs).
+None of the API-side mechanisms journals the validation, replays a typed value on restart, or ties
+the schema to the calling program's own type system; those three are what Primordial adds.
+Acceptance against the frontier is therefore not "validates JSON" but: the schema is derived from
+the program's type, the validated value is the receipted artifact, an invalid answer is a receipted
+error with its raw text kept, and replay returns the typed value without a call. The case-insensitive
+match on enumerations in `derive_choice` follows the vendor's own caveat.
 
 ## 4. Design
 

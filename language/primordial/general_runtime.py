@@ -244,6 +244,10 @@ class DurableHost:
         """One marker row `<address>/retry/<n>` for a re-issue in this process (`invalid-answer` or
         `provider-fault`), counted against the call budget when `charge`."""
         with self.store.transaction():
+            # The marker is the reservation for the re-issue: the budget is checked before it is
+            # written (with it, a budget of two refused the single re-issue it should allow).
+            if charge and self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
+                raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
             n = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
                                           (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 2
             marker = {"kind": kind, "of": address, "attempt": n, "holder": self.holder, "reason": reason}
@@ -251,8 +255,6 @@ class DurableHost:
                 marker["text"] = text
             self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, n), canonical(marker)))
             if charge:
-                if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
-                    raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
                 self.budget.charge_call(cancellation)
 
     @staticmethod
