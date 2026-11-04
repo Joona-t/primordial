@@ -564,7 +564,9 @@ class DurableHost:
         # this engine only and an untyped call with no slots left could reach the commit with no
         # response at all).
         reason = None
-        while attempt <= self.budget.max_invalid_answers:
+        # Exits by `break` (an answer accepted, or the last rejected one) or by a raised
+        # diagnostic; the bound is applied where `attempt` moves (review 3, F1).
+        while True:
             fault_code = None
             try:
                 try:

@@ -980,3 +980,17 @@ recorded by the receipt (`shape`, `reason`, `answer_artifact`) and costs nothing
 it. The reviewer's clean categories: loop bounds and marker order over 14 mixed sequences, in-memory versus durable budget pairing,
 trimming on every branch, the 4 KiB cut, no regression on the untyped, child and replay paths. Tests for each finding on both engines.
 Not re-verified live: the `--json-schema` path (gate r4 and the binary addendum cover it). Self-run after review.
+
+Offline eval after the second pass (stub shim): 6 tasks × 4 arms, 24 cells, all completed, zero duplicates, work lost 0 on T1–T5 and 4
+on T6 in every arm, as before.
+
+## 2026-11-05 (early) — third independent read, of the second fix diff: no divergence; two lows fixed
+
+A third fresh-context reviewer built both engines from the tree at 16161f8 and ran 399 scripted cases through one shim (journals
+compared row by row): zero divergences. Two lows: an unreachable `attempt += 1;` after the shape match on the binary (a cargo
+warning; both engines' loop guards were dead because every path exits by `break` or a raised diagnostic), and a pre-existing
+receipt difference: the reference wraps every non-object provider receipt as `{"observation": …}` for every operation, the binary
+only for typed ones (visible only with the stub provider's null receipt). Fixed: both loops are `loop`/`while True` with the bound
+applied where `attempt` moves (the binary's loop yields the response it commits; zero cargo warnings); the binary wraps for every
+operation, with a test on the binary. Recorded from the reviewer's design observation: a budget refusal inside a child is the
+child's terminal `Err("E_BUDGET")` on both engines (`design/runtime.md`). Self-run after review.

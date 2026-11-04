@@ -885,12 +885,14 @@ impl SharedRuntime {
         self.fault.hit("after_intent", address);
         let prompt = format!("{}{}", source["text"].as_str().unwrap(), shape_tail(op, args));
         let mut shaped: Option<(bool, Value)> = None;
-        let mut response = None;
         let mut faults = 0usize;
         let mut attempt = 0usize;
         let mut last_reason: Option<String> = None;
         let max_invalid = self.budget.max_invalid_answers as usize;
-        while attempt <= max_invalid {
+        // Exits by `break` (an answer accepted, or the last rejected one) or by a raised
+        // diagnostic; the bound is applied where `attempt` moves (review 3, F1). The loop's
+        // value is the response that is committed.
+        let response = loop {
             let schema = if op == "derive" { None } else { Some(shape_schema(op, args)) };
             let called = self.provider.derive(&prompt, schema.as_ref(), token, &self.budget);
             if let Err(Control::Error(d)) = &called {
@@ -917,14 +919,13 @@ impl SharedRuntime {
                 )
             })?;
             let text = observed.text.clone();
-            response = Some(observed);
             if op == "derive" {
-                break;
+                break observed;
             }
             match shape_value(op, args, &text) {
                 Ok(value) => {
                     shaped = Some((true, value));
-                    break;
+                    break observed;
                 }
                 Err(reason) => {
                     shaped = Some((false, json!("E_MODEL_SHAPE")));
@@ -933,16 +934,13 @@ impl SharedRuntime {
                     if attempt > max_invalid {
                         // The last rejected answer is not re-issued, so it is no marker: the
                         // receipt records it (review 2, F5).
-                        break;
+                        break observed;
                     }
                     // A rejected answer that will be re-issued is journaled, charged and re-issued.
                     self.journal_marker(address, "invalid-answer", &reason, Some(kept_text(&text)), true, token)?;
-                    continue;
                 }
             }
-            attempt += 1;
-        }
-        let response = response.unwrap();
+        };
         let result = self
             .journal
             .transaction(|db| {
@@ -966,11 +964,13 @@ impl SharedRuntime {
                     outcome(&kind[8..kind.len() - 1], ok, payload)
                 };
                 self.save(db, address, op, args, &result)?;
+                // A non-object provider receipt is wrapped for every operation, as the reference
+                // does (review 3, F2: the stub's null receipt was journaled bare for `derive`).
                 let mut receipt = response.receipt.clone();
+                if !receipt.is_object() {
+                    receipt = json!({"observation": receipt});
+                }
                 if op != "derive" {
-                    if !receipt.is_object() {
-                        receipt = json!({"observation": receipt});
-                    }
                     receipt["answer_artifact"] = json!(id);
                     let ok = shaped.as_ref().unwrap().0;
                     receipt["shape"] = json!(if ok { "Ok" } else { "Err" });

@@ -18,6 +18,7 @@ from primordial.general_runtime import inspect_general  # noqa: E402
 
 I64 = 'module main; task main(q: Text) -> Outcome<I64> effects [store.write, store.read, model.call] { return derive_i64(remember(q)); }'
 CHOICE = 'module main; task main(q: Text) -> Outcome<Text> effects [store.write, store.read, model.call] { return derive_choice(remember(q), ["crash", "docs", "perf"]); }'
+DERIVE = 'module main; task main(q: Text) -> Text effects [store.write, store.read, model.call] { return artifact_text(derive(remember(q))); }'
 
 
 @unittest.skipUnless(shutil.which("cargo"), "cargo not installed")
@@ -28,7 +29,7 @@ class NativeTypedDeriveTests(unittest.TestCase):
         cls.root = Path(cls.tmp.name)
         cls.env = dict(os.environ, PYTHONPATH=str(LANGUAGE))
         cls.binaries, cls.locks = {}, {}
-        for name, source in (("i64", I64), ("choice", CHOICE)):
+        for name, source in (("i64", I64), ("choice", CHOICE), ("derive", DERIVE)):
             src = cls.root / f"{name}.prm"
             src.write_text(source + "\n")
             for command, output in (("compile", cls.root / name), ("lock", cls.root / f"{name}.lock")):
@@ -162,6 +163,17 @@ class NativeTypedDeriveTests(unittest.TestCase):
         body = json.loads(proc.stdout)
         self.assertEqual(proc.returncode, 1, body)
         self.assertEqual((body.get("error") or body.get("diagnostic"))["code"], "E_BUDGET")
+
+    def test_a_non_object_provider_receipt_is_wrapped_like_the_reference(self):
+        # Review 3, F2: the stub provider's null receipt is journaled as {"observation": null} on both engines.
+        where = self.root / "k"
+        where.mkdir(exist_ok=True)
+        argv = [str(self.binaries["derive"]), "--lock", str(self.locks["derive"]), "--store", str(where / "store.sqlite"), "--run-id", "run",
+                "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "hello"}), "--provider", "stub", "--json"]
+        proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        body = json.loads(inspect_general(where / "store.sqlite", "run")["provider_receipts"][0]["body"])
+        self.assertEqual(body, {"observation": None})
 
     def test_choice_matches_case_insensitively(self):
         where = self.root / "d"

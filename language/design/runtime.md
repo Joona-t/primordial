@@ -88,7 +88,9 @@ table for this process, and a malformed holder is never retried. Inspection list
 crash reads as alive until that process exits, so the retry waits that long; no call is ever
 duplicated by it. A pid above 2^31−1 in a journal (only by hand-editing) reads as alive on both
 engines. A provider fault never consumes an invalid-answer slot: the two bounds are
-separate counters on both engines. A foreign intent without a completed event is never retried. A call
+separate counters on both engines. A budget refusal inside a child (`spawn_derive`) is recorded
+by `await_derive` as the child's terminal `Err("E_BUDGET")` and stays so on replay at any later
+budget, on both engines; the parent sees it as an `Outcome` error. A foreign intent without a completed event is never retried. A call
 with an intent and no completed event is uncertain for the run that made it. The key
 identifies intent; it does not imply provider idempotency support. `g_provider_receipts`
 records successful observations. Replay rechecks grants, argument artifact lineage,

@@ -1043,3 +1043,11 @@ Reference journaled the provider-fault marker inside its uncertainty wrapper (bu
 2^31−1 diverged; and charging the final rejected answer (the first pass's fix) could strand a run at the budget edge. Fixed: marker
 journaled outside the wrapper, shared whitespace set for options, guard order aligned, inexpressible pids alive on both, final rejected
 answer recorded by the receipt instead of a marker. Tests on both engines; SPEC pinned. Suites: counts in the commit.
+
+## 2026-11-05: FIX — third review pass: no divergence in 399 cases; dead loop guards and a receipt-wrapping difference (Claude)
+
+Root cause: after the second pass the typed-call loops on both engines exit only by `break` or a raised diagnostic, so the `while`
+bounds were dead and the binary kept an unreachable `attempt += 1;` (cargo warning). Separately, the reference wrapped every
+non-object provider receipt as `{"observation": …}` while the binary wrapped only typed ops. Fixed: explicit loops with the bound
+where `attempt` moves (binary loop yields the committed response, zero warnings); wrapping aligned on the binary with a test. Child
+`E_BUDGET` terminality documented. Suites: counts in the commit.
