@@ -21,9 +21,14 @@ class Cancellation:
 
 
 class Budget:
-    def __init__(self, *, calls=100, output_bytes=1024 * 1024, seconds=60, parent=None):
+    def __init__(self, *, calls=100, output_bytes=1024 * 1024, seconds=60, parent=None, provider_faults=2, invalid_answers=2):
         if type(calls) is not int or calls < 0 or type(output_bytes) is not int or output_bytes < 0:
             raise Diagnostic("E_BUDGET", "Nonnegative integer budgets required")
+        if type(provider_faults) is not int or provider_faults < 0 or type(invalid_answers) is not int or invalid_answers < 0:
+            raise Diagnostic("E_BUDGET", "Nonnegative integer budgets required")
+        # Re-issue bounds (B2 step 2, 2026-11-04): host budgets like the call ceiling, not run
+        # identity; every attempt is a journal row, so a changed bound hides nothing.
+        self.max_provider_faults, self.max_invalid_answers = provider_faults, invalid_answers
         if not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds <= 0:
             raise Diagnostic("E_BUDGET", "Positive deadline required")
         self.max_calls, self.max_output = calls, output_bytes

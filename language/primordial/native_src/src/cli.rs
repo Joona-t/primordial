@@ -258,6 +258,8 @@ pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[S
             "--provider",
             "--provider-executable",
             "--max-calls",
+            "--max-provider-faults",
+            "--max-invalid-answers",
             "--max-output-bytes",
             "--timeout",
             "--foreign-registry",
@@ -374,6 +376,8 @@ pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[S
         // --max-calls is judged here with the other host budgets, before grants and the lock
         // policy, so a doubly faulty invocation names the budget on both engines (N4).
         let calls = counter(&options, "--max-calls", 100)?;
+        let provider_faults = counter(&options, "--max-provider-faults", 2)?;
+        let invalid_answers = counter(&options, "--max-invalid-answers", 2)?;
         let mut provider = json!({"kind":options.get("--provider").map(String::as_str).unwrap_or("stub"),"timeout":timeout,"max_output":output});
         if let Some(executable) = options.get("--provider-executable") {
             provider["executable"] = json!(executable);
@@ -414,7 +418,7 @@ pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[S
                 format!("A new durable run identity requires --lock with a verified lockfile; run {run_id} does not exist in this store and nothing was created"),
             );
         }
-        let mut host_options = json!({"store":store,"run_id":options["--run-id"],"capabilities":caps,"provider":provider,"budget":{"calls":calls,"output_bytes":output,"seconds":timeout}});
+        let mut host_options = json!({"store":store,"run_id":options["--run-id"],"capabilities":caps,"provider":provider,"budget":{"calls":calls,"output_bytes":output,"seconds":timeout,"provider_faults":provider_faults,"invalid_answers":invalid_answers}});
         if let Some(raw) = registry_raw {
             host_options["foreign_registry"] = raw;
         }

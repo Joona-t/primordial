@@ -906,3 +906,14 @@ Not run live. Self-run.
 Failure recorded: the off-by-one was missed because the unit tests used budgets of two with three failures, where the order does not
 change the outcome; the live gate's `--max-calls 2` with one fault did. Prevention: `test_typed_derive` and the native variant now
 pass by the corrected order; a budget-of-two-one-fault case is now in `test_runtime_v1` and `test_typed_derive_native` (closed the same night).
+
+## 2026-11-04 (night) — B2 step 2: the re-issue bounds as host budgets; the matrix snapshot; repeatability
+
+`--max-provider-faults` and `--max-invalid-answers` (defaults 2) on both CLIs, judged with the other budgets (`Budget` on both engines;
+native harness option keys `provider_faults`, `invalid_answers`); decision at the owner's delegation: host-level, not run identity,
+because every attempt is a journal row and `--max-calls` is already the ceiling. Bound-zero tests on both engines.
+`design/fault-windows.json` is the matrix as data (49 rows, two declared non-windows); `test_fault_windows` fails on any undeclared
+change (proven on a one-row mutation). Offline eval repeatability (stub shim, never evidence): 6 tasks × 4 arms (P, T, Y, D) × 3 replications = 72 cells, all completed,
+zero duplicated side effects everywhere, exactly one restart per run in every arm (the provider fault is re-issued in-process on
+every arm now), work lost 0 on T1–T5 and 4 on T6 in every arm and replication (the in-flight calls at the kill). Deterministic
+across replications. Self-run, not independently validated.

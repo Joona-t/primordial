@@ -171,8 +171,11 @@ provider call that never received its receipt): `A` is the intent's address as
 `intent`, `text`, `evidence`), and `--attest` is the operator's explicit statement that
 the host verified that evidence; without it the command is `E_RECEIPT_UNVERIFIED`.
 A provider failure before any response (exit, timeout, output limit, malformed output) is re-issued
-in the same process up to two more times, journaled as `provider-fault` marker rows and counted
-against `--max-calls`, so a transient fault costs no restart. Without a reconciliation, the next
+in the same process up to `--max-provider-faults` more times (default 2), journaled as
+`provider-fault` marker rows and counted against `--max-calls`, so a transient fault costs no
+restart; `--max-invalid-answers` (default 2) is the same bound for a typed call's rejected answers.
+Both are host budgets like `--max-calls`, not part of the run identity: every attempt is a journal
+row, so a changed bound hides nothing. Without a reconciliation, the next
 `run` re-issues a model call whose intent has no receipt, once per run and counted against `--max-calls` (retry at restart, 2026-11-04: a
 model call's only side effect is its spend); a foreign call is never retried. The
 compiled binary has the same `reconcile` subcommand and the same retry at restart (ported

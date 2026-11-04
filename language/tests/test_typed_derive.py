@@ -90,6 +90,12 @@ class TypedDeriveTests(unittest.TestCase):
             self.run_program(I64, ["x", "y", "z"], budget=Budget(calls=2))
         self.assertEqual(caught.exception.code, "E_BUDGET")
 
+    def test_invalid_answer_bound_zero_is_err_at_once(self):
+        result, adapter = self.run_program(I64, ["nope", "7"], budget=Budget(calls=5, invalid_answers=0))
+        self.assertEqual(result["result"]["tag"], "Err")
+        self.assertEqual(len(adapter.prompts), 1)
+        self.assertEqual([json.loads(r["identity"])["kind"] for r in inspect_general(self.db, "run")["retries"]], ["invalid-answer"])
+
     def test_bool_and_choice_accept_case_insensitively_and_reject_otherwise(self):
         result, _ = self.run_program(BOOL, ["TRUE"])
         self.assertEqual(result["result"]["values"], [True])

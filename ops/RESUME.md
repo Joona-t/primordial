@@ -352,7 +352,8 @@ fault is terminal (B2). B1 **implemented on the reference engine** the second ev
 open): run the republish command in the declaration when the mini is idle, then commit the publish.
 B2 step 1 landed the same night on both engines (in-process provider-fault re-issue; P takes one restart per run offline;
 amendment 6). T6 fan-out task added offline (amendment 7). VAL-E-LIVE r3 PASS (`reports/live_gate_r3.md`): the in-process provider-fault
-re-issue live; attempt 1 caught a marker/budget off-by-one, fixed on both engines. A live run of arm T or T6 is new spend and waits for the owner. B1 note: `language/design/typed-derive-research.md`; B2:
+re-issue live; attempt 1 caught a marker/budget off-by-one, fixed on both engines. B2 step 2: bounds are host budgets
+(`--max-provider-faults`, `--max-invalid-answers`); `design/fault-windows.json` is the matrix snapshot both engines are held to. A live run of arm T or T6 is new spend and waits for the owner. B1 note: `language/design/typed-derive-research.md`; B2:
 `design/retry-policy-research.md`. C5 done the same evening: the binary retries at restart, matrix 37/37 on both engines, republished
 last from a quiet host (`reports/quiet_bench_r2.md`, 30/30 valid on attempt 2; attempt 1 caught a quadratic budget check). **Step 4 draft 1 written** (`language/paper/preprint-draft-2026-11-04.md`): abstract, question, system, method, the three
 measurements, five findings, limits, related systems (marked where unverified), future work, appendices. Next is the owner's read

@@ -59,11 +59,8 @@ fn calls_reserved(db: &Connection, run_id: &str) -> NResult<u64> {
         .query_row([run_id], |r| r.get(0))?)
 }
 const RETRY_MARK: &str = "/retry/";
-/// Re-issues of a typed model call whose answer did not validate, per run (reference MAX_INVALID).
-const MAX_INVALID: usize = 2;
-/// In-process re-issues of a model call whose provider failed before any response (B2 step 1,
-/// reference MAX_PROVIDER_FAULT).
-const MAX_PROVIDER_FAULT: usize = 2;
+/// The re-issue bounds are host budgets (`Budget::max_provider_faults`, `max_invalid_answers`,
+/// defaults 2; B2 step 2, reference `Budget`).
 /// Characters of a rejected answer kept in its marker row (reference INVALID_TEXT_KEPT, in bytes;
 /// the reference keeps 4096 UTF-8 bytes, which is the same bound for ASCII answers).
 const INVALID_TEXT_KEPT: usize = 4096;
@@ -851,14 +848,15 @@ impl SharedRuntime {
         let mut response = None;
         let mut faults = 0usize;
         let mut attempt = 0usize;
-        while attempt <= MAX_INVALID {
+        let max_invalid = self.budget.max_invalid_answers as usize;
+        while attempt <= max_invalid {
             let called = self.provider.derive(&prompt, token, &self.budget);
             if let Err(Control::Error(d)) = &called {
                 // B2 step 1 (2026-11-04): a provider failure before any response is re-issued in this
                 // process up to MAX_PROVIDER_FAULT times, journaled as a `provider-fault` marker and
                 // counted against the call budget; anything after a response stays uncertain.
                 // The prefix is assembled so the diagnostics registry scan does not read it as a code.
-                if d.code.starts_with(concat!("E_", "PROVIDER_")) && faults < MAX_PROVIDER_FAULT {
+                if d.code.starts_with(concat!("E_", "PROVIDER_")) && faults < self.budget.max_provider_faults as usize {
                     faults += 1;
                     self.journal_marker(address, "provider-fault", &d.code, None, true, token)?;
                     continue;
@@ -890,7 +888,7 @@ impl SharedRuntime {
                     shaped = Some((false, json!("E_MODEL_SHAPE")));
                     // The rejected answer is journaled, counted and, within the bound, re-issued.
                     let kept: String = text.chars().take(INVALID_TEXT_KEPT).collect();
-                    self.journal_marker(address, "invalid-answer", &reason, Some(kept), attempt < MAX_INVALID, token)?;
+                    self.journal_marker(address, "invalid-answer", &reason, Some(kept), attempt < max_invalid, token)?;
                 }
             }
             attempt += 1;
@@ -1062,11 +1060,13 @@ impl DurableHost {
                 .as_f64()
                 .ok_or_else(|| Diagnostic::new("E_BUDGET", "Positive deadline required"))?,
         };
-        let budget = Budget::new(
+        let mut budget = Budget::new(
             option_u64(config, "calls", 100)?,
             option_u64(config, "output_bytes", 1048576)?,
             seconds,
         )?;
+        budget.max_provider_faults = option_u64(config, "provider_faults", 2)?;
+        budget.max_invalid_answers = option_u64(config, "invalid_answers", 2)?;
         let cancellation = Cancellation::new();
         let fault = Fault::from_options(options)?;
         let journal = Journal::open(Path::new(path))?;

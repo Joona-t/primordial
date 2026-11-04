@@ -91,8 +91,8 @@ _LIVE_HOSTS_LOCK = threading.Lock()
 
 RETRY_MARK = "/retry/"
 TYPED_DERIVE = ("derive_i64", "derive_bool", "derive_choice")
-MAX_INVALID = 2  # re-issues of a typed model call whose answer did not validate, per run
-MAX_PROVIDER_FAULT = 2  # in-process re-issues of a model call whose provider failed before any response (B2 step 1)
+MAX_INVALID = 2  # default re-issues of a typed model call whose answer did not validate (Budget.invalid_answers)
+MAX_PROVIDER_FAULT = 2  # default in-process re-issues of a model call whose provider failed before any response (Budget.provider_faults)
 INVALID_TEXT_KEPT = 4096  # bytes of a rejected answer kept in its marker row
 
 
@@ -508,7 +508,7 @@ class DurableHost:
         prompt = source["text"] + (shape_tail(op, args) if op != "derive" else "")
         shaped = None
         faults = 0
-        for attempt in range(MAX_INVALID + 1):
+        for attempt in range(self.budget.max_invalid_answers + 1):
             try:
                 try:
                     response = self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget)
@@ -518,7 +518,7 @@ class DurableHost:
                     # each attempt journaled as a `provider-fault` marker and counted against the call
                     # budget, so a transient fault costs no restart and no child is made terminal by
                     # it. Anything after a response stays uncertain and is handled at restart.
-                    if not exc.code.startswith("E_PROVIDER_") or faults >= MAX_PROVIDER_FAULT:
+                    if not exc.code.startswith("E_PROVIDER_") or faults >= self.budget.max_provider_faults:
                         raise
                     faults += 1
                     self._journal_marker(address, "provider-fault", reason=exc.code, cancellation=cancellation)
@@ -539,7 +539,7 @@ class DurableHost:
                 # The rejected answer is journaled, counted and, within the bound, re-issued.
                 self._journal_marker(address, "invalid-answer", reason=str(reason), cancellation=cancellation,
                                      text=response.text.encode("utf-8")[:INVALID_TEXT_KEPT].decode("utf-8", "replace"),
-                                     charge=attempt < MAX_INVALID)
+                                     charge=attempt < self.budget.max_invalid_answers)
         try:
             with self.store.transaction():
                 # A concurrent explicit reconciliation must not overwrite the observation.

@@ -43,6 +43,9 @@ impl Cancellation {
 pub struct Budget {
     pub max_calls: u64,
     pub max_output: u64,
+    /// Re-issue bounds (B2 step 2): host budgets, defaults 2; set after `new`.
+    pub max_provider_faults: u64,
+    pub max_invalid_answers: u64,
     pub deadline: Instant,
     usage: Arc<Mutex<(u64, u64)>>,
 }
@@ -67,6 +70,8 @@ impl Budget {
             .checked_add(duration)
             .ok_or_else(|| Diagnostic::new("E_BUDGET", "Invalid deadline"))?;
         Ok(Self {
+            max_provider_faults: 2,
+            max_invalid_answers: 2,
             max_calls: calls,
             max_output: output_bytes,
             deadline,

@@ -17,6 +17,8 @@ def configure_run(parser):
     parser.add_argument("--max-calls", default="100", action=Once, help="Host budget: provider calls per run (nonnegative integer)")
     parser.add_argument("--max-output-bytes", default="1048576", action=Once, help="Host budget: provider output bytes per run (nonnegative integer)")
     parser.add_argument("--timeout", default="60", action=Once, help="Host budget: seconds per provider call (positive, finite)")
+    parser.add_argument("--max-provider-faults", default="2", action=Once, help="Host budget: in-process re-issues of a model call whose provider failed before any response (nonnegative integer)")
+    parser.add_argument("--max-invalid-answers", default="2", action=Once, help="Host budget: in-process re-issues of a typed model call whose answer did not validate (nonnegative integer)")
 
 
 def read_json(path):
@@ -62,7 +64,8 @@ def budget_from_args(args):
     seconds = deadline(args.timeout)
     output_bytes = counter(args.max_output_bytes)
     calls = counter(args.max_calls)
-    return Budget(calls=calls, output_bytes=output_bytes, seconds=seconds)
+    return Budget(calls=calls, output_bytes=output_bytes, seconds=seconds,
+                  provider_faults=counter(args.max_provider_faults), invalid_answers=counter(args.max_invalid_answers))
 
 
 def register_runtime(subparsers):

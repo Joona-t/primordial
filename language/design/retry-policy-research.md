@@ -51,8 +51,11 @@ The in-process half of §3 is implemented as a runtime default: a provider failu
 response is re-issued up to `MAX_PROVIDER_FAULT = 2` times in the same process, journaled as
 `provider-fault` marker rows and counted against the budget; children inherit it, so a transient
 fault in a child is no longer terminal (`design/fault-windows.md`, `provider_fault` rows on both
-engines complete in the first run). The program-declared bound, the identity binding and the
-foreign-call grant of §3 remain the plan below.
+engines complete in the first run). Step 2 (same night): the two bounds are host budgets on both CLIs,
+`--max-provider-faults` and `--max-invalid-answers` (defaults 2), judged with the other budgets. Decision taken at the owner's
+delegation on the first question of §5: host-level, not program-declared and not in the identity, because every attempt is a
+journal row and `--max-calls` is already the ceiling; a bound in the identity would make a resumed run refuse for an operational
+setting. The program-declared form of §3 is therefore not planned unless a program needs a per-call-site bound.
 
 ## 4. Plan (awaiting annotation)
 

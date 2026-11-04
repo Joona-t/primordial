@@ -253,7 +253,14 @@ with a new live run; the live tables of §4 stand as the record of the runtime t
   `provider-fault` rows and counted against the budget, on both engines, and shown live: gate r3
   injects one provider exit through the shim and the run re-issues the call in the same process
   (`reports/live_gate_r3.md`, 32/32, four real calls; its first attempt caught an off-by-one in
-  the marker's budget check on both engines). Under the protocol's fault
+  the marker's budget check on both engines). The two re-issue bounds are host budgets on both
+  command lines (`--max-provider-faults`, `--max-invalid-answers`, defaults 2).
+- **The matrix is a checked-in corpus.** `design/fault-windows.json` holds the 49 rows and the two
+  declared non-windows; the test fails on any undeclared change, so a recovery-rule change is a
+  visible diff. Offline repeatability of the comparison with the stub shim: 6 tasks (a fan-out task
+  added) × 4 arms × 3 replications, 72 cells, all completed, zero duplicates, one restart per run in
+  every arm, and in the fan-out task four of six in-flight calls lost in every arm, identically
+  across replications. Under the protocol's fault
   the Primordial arm now takes one restart per run like the Python arms (offline), and a transient
   fault inside a child is no longer terminal; what remains terminal is an in-process failure after
   a child's response.

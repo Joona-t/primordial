@@ -1000,3 +1000,9 @@ order, but a shim in flight when its parent dies logs after the kill row; it now
 counted it against itself. **Why missed:** the unit tests used a budget of two against three failures, where either order ends in
 `E_BUDGET`. **Fix:** check before writing the marker, on both engines; declaration re-pinned. **Verified:** 53 tests in the affected
 modules, then VAL-E-LIVE r3 attempt 2 PASS 32/32 (`reports/live_gate_r3.md`). Guard added the same night: a unit case with budget two and one fault on both engines.
+
+## 2026-11-04: ITER — re-issue bounds as host budgets (B2 step 2); matrix snapshot as the conformance corpus (Claude)
+
+Both CLIs take `--max-provider-faults` and `--max-invalid-answers` (defaults 2) and both engines read them from the budget; bound-zero
+tests on both. `design/fault-windows.json` pins the matrix's rows; a semantics change must change the snapshot in the same commit.
+Suites: counts in the commit.

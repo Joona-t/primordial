@@ -328,6 +328,32 @@ class FaultWindowMatrix(unittest.TestCase):
             self.assertEqual(adapter.calls, before, (op, phase, "replay made a call"))
 
 
+SNAPSHOT = LANGUAGE / "design" / "fault-windows.json"
+
+
+def snapshot_rows():
+    """The matrix as data: one record per row, in generation order (the conformance corpus of B3)."""
+    out = []
+    for op, phase, want in rows():
+        out.append({"operation": op, "family": family(op), "phase": phase, "restart": want["restart"],
+                    "first_run": want.get("first", "interrupted" if "result" not in want else "completed"),
+                    "result": want.get("result"), "calls": want.get("adapter_calls", want.get("endpoint_calls")),
+                    "note": want.get("note")})
+    return out
+
+
+class SnapshotTests(unittest.TestCase):
+    def test_matrix_matches_the_checked_in_snapshot(self):
+        """design/fault-windows.json is the declared set of windows and their expected outcomes. A
+        change to a host operation's recovery rule must change the snapshot in the same commit, so
+        every semantics change is a visible diff reviewed on purpose. Regenerate with
+        `python3 tests/test_fault_windows.py --snapshot` from language/."""
+        expected = json.loads(SNAPSHOT.read_text())
+        self.assertEqual(snapshot_rows(), expected["rows"],
+                         "the generated matrix differs from design/fault-windows.json; if the change is intended, regenerate the snapshot")
+        self.assertEqual(sorted(SKIPPED), sorted(expected["not_windows"]))
+
+
 def table():
     out = ["| Operation | Family | Phase | Restart | Calls over both runs |", "|---|---|---|---|---|"]
     for op, phase, want in rows():
@@ -343,7 +369,11 @@ def table():
 
 
 if __name__ == "__main__":
-    if "--table" in sys.argv:
+    if "--snapshot" in sys.argv:
+        SNAPSHOT.write_text(json.dumps({"generated_from": "tests/test_fault_windows.py rows()", "rows": snapshot_rows(),
+                                        "not_windows": dict(sorted(SKIPPED.items()))}, indent=1) + "\n")
+        print("wrote", SNAPSHOT, len(snapshot_rows()), "rows")
+    elif "--table" in sys.argv:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(FaultWindowMatrix)
         unittest.TextTestRunner(stream=open("/dev/null", "w")).run(suite)
         print(table())

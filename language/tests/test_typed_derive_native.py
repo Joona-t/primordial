@@ -99,6 +99,19 @@ class NativeTypedDeriveTests(unittest.TestCase):
         state = inspect_general(where / "store.sqlite", "run")
         self.assertEqual([json.loads(r["identity"])["kind"] for r in state["retries"]], ["provider-fault"])
 
+    def test_invalid_answer_bound_zero_is_err_at_once_on_the_binary(self):
+        where = self.root / "f"
+        where.mkdir(exist_ok=True)
+        bin_ = shim.generate(where / "shim-zero", mode="stub", fault_call=0, crash_call=0, answers=["nope", "7"])
+        argv = [str(self.binaries["i64"]), "--lock", str(self.locks["i64"]), "--store", str(where / "store.sqlite"), "--run-id", "run",
+                "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
+                "--provider", "claude", "--provider-executable", str(bin_), "--max-invalid-answers", "0", "--json"]
+        proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
+        body = json.loads(proc.stdout)
+        self.assertEqual(proc.returncode, 0, body)
+        self.assertEqual(body["result"]["tag"], "Err")
+        self.assertEqual(len([c for c in shim.read_calls(where / "shim-zero") if c.get("event") == "call"]), 1)
+
     def test_choice_matches_case_insensitively(self):
         where = self.root / "d"
         code, body, calls = self.run_native("choice", where, ["wrong-output", "DOCS"])
