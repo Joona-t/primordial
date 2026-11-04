@@ -1030,3 +1030,7 @@ fault). `tests/test_detached_calls.py` runs its four scenarios on both engines (
 mid-call restarts with zero new calls, no marker and one receipt. The option is refused with the stub provider on both. The
 fault-window matrix, the typed native tests and the conformance corpus sample are unchanged with the option off. Declaration
 re-pinned (native sources changed). Self-run.
+
+Conformance corpus with `--detached-calls` (same night): the same oracle holds with a worker in the loop on both engines, faults,
+invalid answers and budget edges included: all 1,035 cases on the reference (96 s) and all 1,035 on the binary (79 s); the suite
+runs a one-in-sixteen sample of it on both. Self-run.

@@ -1077,3 +1077,8 @@ orphans); a new table broke the store's declared format (migration and store-inf
 Same design, same database, same rows: the worker is the binary in worker mode. Four native twin tests, all green, including the
 kill-mid-call restart with no call. One compile fix on the way: the shared runtime derives Clone, so the lazily opened results
 connection is held behind an `Arc<Mutex<_>>`.
+
+## 2026-11-05: ITER — conformance corpus gains a detached-calls dimension (Claude)
+
+`test_both_engines_match_the_oracle_with_detached_calls`: 65-case sample in the suite; the full 1,035 cases were run once on each
+engine, all equal to the oracle (96 s reference, 79 s binary).

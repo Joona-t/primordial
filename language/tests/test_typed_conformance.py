@@ -185,9 +185,9 @@ class TypedConformanceTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def run_case(self, engine, case):
+    def run_case(self, engine, case, detached=False):
         name, prog, seq, max_invalid, max_faults, budget = case
-        where = self.root / f"{engine}-{name}"
+        where = self.root / f"{engine}-{'d-' if detached else ''}{name}"
         where.mkdir()
         shim_dir = where / "shim"
         binary = shim.generate(shim_dir, mode="stub", fault_call=0, crash_call=0, answers=["" if a is F else a for a in seq],
@@ -195,6 +195,8 @@ class TypedConformanceTests(unittest.TestCase):
         common = ["--store", str(where / "store.sqlite"), "--run-id", "run", "--allow", "store.read,store.write,model.call",
                   "--inputs", json.dumps({"q": "question"}), "--provider", "claude", "--json",
                   "--max-invalid-answers", str(max_invalid), "--max-provider-faults", str(max_faults), "--max-calls", str(budget)]
+        if detached:
+            common += ["--detached-calls", "--timeout", "5"]
         env = dict(self.env)
         if engine == "native":
             argv = [str(self.binaries[prog]), "--lock", str(self.locks[prog]), *common, "--provider-executable", str(binary)]
@@ -207,10 +209,11 @@ class TypedConformanceTests(unittest.TestCase):
         proc = subprocess.run(argv, capture_output=True, text=True, timeout=120, env=env)
         return summarize(proc.returncode, proc.stdout, proc.stderr, where / "store.sqlite", "run", shim_dir)
 
-    def check(self, engine):
+    def check(self, engine, detached=False, sample=None):
+        sample = SAMPLE if sample is None else sample
         with ThreadPoolExecutor(max_workers=4) as pool:
-            observed = list(pool.map(lambda case: self.run_case(engine, case), SAMPLE))
-        for case, got in zip(SAMPLE, observed):
+            observed = list(pool.map(lambda case: self.run_case(engine, case, detached), sample))
+        for case, got in zip(sample, observed):
             name, prog, seq, max_invalid, max_faults, budget = case
             with self.subTest(case=name):
                 self.assertEqual(got, oracle(prog, seq, max_invalid, max_faults, budget))
@@ -227,6 +230,14 @@ class TypedConformanceTests(unittest.TestCase):
         if not self.native:
             self.skipTest("cargo not installed")
         self.check("native")
+
+    def test_both_engines_match_the_oracle_with_detached_calls(self):
+        # `--detached-calls` (2026-11-05) changes which process runs the provider, never the journal:
+        # the same oracle holds on both engines with a worker in the loop, faults and budgets included.
+        sample = CORPUS[4::16]
+        self.check("python", detached=True, sample=sample)
+        if self.native:
+            self.check("native", detached=True, sample=sample)
 
 
 if __name__ == "__main__":

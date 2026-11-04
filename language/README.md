@@ -194,7 +194,8 @@ and replay returns the typed value without a call. The compiled binary implement
 operations (`tests/test_typed_derive_native.py`; the fault-window matrix has their rows on both engines). The typed-call
 conformance corpus (`tests/test_typed_conformance.py`) generates every terminating fault/invalid/valid sequence for the three
 typed calls and untyped `derive` at bounds 0–2 and three budgets each (1,035 cases) and holds both engines to one oracle of the rules, row by row; the suite runs a one-in-eight
-sample, `PRIMORDIAL_CONFORMANCE_FULL=1` runs all of them.
+sample, `PRIMORDIAL_CONFORMANCE_FULL=1` runs all of them; a third test runs a sample with `--detached-calls` on both engines, since
+the option changes which process runs the provider and never the journal.
 
 `--detached-calls` (both engines, claude provider) runs each model call in a worker process that outlives the program and
 writes the response row itself (`<store>.calls/results.sqlite`), so a program killed with calls in flight loses none of them: the restart
