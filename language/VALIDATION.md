@@ -917,3 +917,12 @@ change (proven on a one-row mutation). Offline eval repeatability (stub shim, ne
 zero duplicated side effects everywhere, exactly one restart per run in every arm (the provider fault is re-issued in-process on
 every arm now), work lost 0 on T1–T5 and 4 on T6 in every arm and replication (the in-flight calls at the kill). Deterministic
 across replications. Self-run, not independently validated.
+
+## 2026-11-04 (night) — typed calls hand the provider a JSON schema (B1, provider-side half), both engines
+
+`shape_schema` builds one object schema with an `answer` member (integer, boolean, or an enum of the options); the Claude adapter
+passes it per call as `--json-schema` on both engines (one exploratory live call confirmed the CLI returns the JSON text in `result`
+and the parsed object in `structured_output`); `shape_value` accepts that JSON object or plain text, so the stub shim and other
+providers keep working. Tests on both engines (`test_typed_derive`, `test_typed_derive_native`: schema handed over, structured
+answer accepted, a string or float in the `answer` member rejected as not an I64). Not yet exercised live by a typed call; the eval's
+typed arm T would be the first. Self-run, not independently validated.

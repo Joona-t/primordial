@@ -47,7 +47,9 @@ the next invocation publishes once, so the run makes three real calls in all. Th
 separately observed first response is never inserted into its journal as a receipt.
 Runs 001 to 003 predate this and recorded the earlier rule (restart refused). Since B2 step 1 the
 harness also injects one provider exit through the eval shim (`--provider-executable`) and asserts
-the in-process re-issue (run 005). Corrupted source evidence and a zero-call budget also
+the in-process re-issue (run 005), and since the typed calls a `typed.prm` case: `derive_i64` on
+"Compute 3 + 4" with the real CLI, the integer schema handed over per call, the structured
+answer validated to `Ok(7)` and replayed without a call (run 006). Corrupted source evidence and a zero-call budget also
 reject before invoking the provider.
 
 Both forced exits occur after the provider process has returned. This is precise

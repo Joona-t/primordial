@@ -48,6 +48,13 @@ the program's type, the validated value is the receipted artifact, an invalid an
 error with its raw text kept, and replay returns the typed value without a call. The case-insensitive
 match on enumerations in `derive_choice` follows the vendor's own caveat.
 
+## 3c. Status (2026-11-04 night): provider-side half built
+
+Typed calls hand the adapter a JSON schema (`shape_schema`: one object with an `answer` member; integer, boolean or an enum of the
+options); the Claude adapter passes it as `--json-schema` per call on both engines, and `shape_value` accepts the structured JSON
+object or plain text, so offline stubs and other providers keep working. One exploratory live call (2026-11-04) confirmed the CLI
+returns the JSON text in `result` and the parsed object in `structured_output`.
+
 ## 4. Design
 
 `derive<T>(prompt: Artifact<Text>) → Outcome<Artifact<T>>` for `T` in the plain types the

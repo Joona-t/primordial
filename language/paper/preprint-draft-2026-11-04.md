@@ -245,7 +245,9 @@ with a new live run; the live tables of §4 stand as the record of the runtime t
 - **Typed model results.** `derive_i64`, `derive_bool` and `derive_choice` validate the answer at
   the boundary, journal a rejected answer as an `invalid-answer` row with its text, re-issue the
   call up to twice, and return `Err("E_MODEL_SHAPE")` after that; the raw answer is an artifact
-  named in the receipt and replay returns the typed value. The three tasks that parsed free text
+  named in the receipt and replay returns the typed value; the provider receives a JSON schema for
+  the answer per call (the CLI's structured output) and the runtime validates either the structured
+  object or plain text. The three tasks that parsed free text
   (T1, T3, T5) lose their parse functions (46→24, 36→23, 43→41 lines) and the live answer-format
   event of §4.3 becomes a journal row. Offline, the typed arm completes 5/5 under the protocol's
   fault and kill; it has not run live.

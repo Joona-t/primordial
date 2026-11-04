@@ -112,6 +112,16 @@ class NativeTypedDeriveTests(unittest.TestCase):
         self.assertEqual(body["result"]["tag"], "Err")
         self.assertEqual(len([c for c in shim.read_calls(where / "shim-zero") if c.get("event") == "call"]), 1)
 
+    def test_binary_passes_the_schema_and_accepts_the_structured_answer(self):
+        where = self.root / "g"
+        code, body, calls = self.run_native("i64", where, ['{"answer": 550}'])
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"]["values"], [550])
+        argv = calls[0]["argv"]
+        self.assertIn("--json-schema", argv)
+        self.assertEqual(json.loads(argv[argv.index("--json-schema") + 1])["properties"]["answer"], {"type": "integer"})
+        self.assertEqual(argv[-1], "-p")
+
     def test_choice_matches_case_insensitively(self):
         where = self.root / "d"
         code, body, calls = self.run_native("choice", where, ["wrong-output", "DOCS"])

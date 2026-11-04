@@ -1006,3 +1006,9 @@ modules, then VAL-E-LIVE r3 attempt 2 PASS 32/32 (`reports/live_gate_r3.md`). Gu
 Both CLIs take `--max-provider-faults` and `--max-invalid-answers` (defaults 2) and both engines read them from the budget; bound-zero
 tests on both. `design/fault-windows.json` pins the matrix's rows; a semantics change must change the snapshot in the same commit.
 Suites: counts in the commit.
+
+## 2026-11-04: ITER — typed model calls pass a JSON schema to the provider (Claude)
+
+B1's provider-side half on both engines: per-call `--json-schema` for `derive_i64`/`derive_bool`/`derive_choice` (never part of the
+pinned identity), structured JSON answers accepted by the same boundary validation, plain text still accepted. One exploratory live
+call established the CLI's response shape. Suites: 460 OK on 3.11 and 3.15.

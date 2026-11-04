@@ -123,7 +123,7 @@ fn main() {
             }
             "provider" => {
                 let provider = Provider::from_options(&body["provider"])?;
-                let result = provider.derive(body["text"].as_str().unwrap(), &cancel, &budget)?;
+                let result = provider.derive(body["text"].as_str().unwrap(), None, &cancel, &budget)?;
                 Ok(
                     json!({"identity":provider.identity(),"text":result.text,"receipt":result.receipt}),
                 )

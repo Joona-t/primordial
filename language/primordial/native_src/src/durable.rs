@@ -76,9 +76,34 @@ fn shape_tail(op: &str, args: &[Value]) -> String {
         _ => String::new(),
     }
 }
-/// Validate a model answer against the declared shape (reference `shape_value`).
+/// The JSON schema a typed call hands the provider (reference `shape_schema`).
+fn shape_schema(op: &str, args: &[Value]) -> Value {
+    let answer = match op {
+        "derive_i64" => json!({"type":"integer"}),
+        "derive_bool" => json!({"type":"boolean"}),
+        _ => json!({"type":"string","enum":args[1]}),
+    };
+    json!({"type":"object","properties":{"answer":answer},"required":["answer"],"additionalProperties":false})
+}
+/// Validate a model answer against the declared shape (reference `shape_value`): the provider's
+/// structured JSON object with an `answer` member, or plain text.
 fn shape_value(op: &str, args: &[Value], text: &str) -> Result<Value, String> {
-    let answer = text.trim();
+    let mut answer = text.trim().to_string();
+    if answer.starts_with('{') {
+        let body: Value = serde_json::from_str(&answer).map_err(|_| "not a JSON object".to_string())?;
+        let value = body
+            .as_object()
+            .and_then(|o| o.get("answer"))
+            .ok_or_else(|| "JSON without an answer member".to_string())?;
+        match op {
+            "derive_i64" => return value.as_i64().map(|v| json!(v)).ok_or_else(|| "answer is not an I64".into()),
+            "derive_bool" => return value.as_bool().map(|v| json!(v)).ok_or_else(|| "answer is not a boolean".into()),
+            _ => {
+                answer = value.as_str().ok_or_else(|| "answer is not text".to_string())?.trim().to_string();
+            }
+        }
+    }
+    let answer = answer.as_str();
     match op {
         "derive_i64" => {
             let digits = answer.strip_prefix('-').unwrap_or(answer);
@@ -850,7 +875,8 @@ impl SharedRuntime {
         let mut attempt = 0usize;
         let max_invalid = self.budget.max_invalid_answers as usize;
         while attempt <= max_invalid {
-            let called = self.provider.derive(&prompt, token, &self.budget);
+            let schema = if op == "derive" { None } else { Some(shape_schema(op, args)) };
+            let called = self.provider.derive(&prompt, schema.as_ref(), token, &self.budget);
             if let Err(Control::Error(d)) = &called {
                 // B2 step 1 (2026-11-04): a provider failure before any response is re-issued in this
                 // process up to MAX_PROVIDER_FAULT times, journaled as a `provider-fault` marker and

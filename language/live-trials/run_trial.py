@@ -28,7 +28,9 @@ from primordial.general_runtime import execute_general, inspect_general, runtime
 from primordial.providers import LocalCLIProvider, subscription_environment
 
 SOURCE = Path(__file__).with_name("workflow.prm")
+TYPED_SOURCE = Path(__file__).with_name("typed.prm")
 PROMPT = "Synthetic runtime test. Compute 3 + 4. Reply with exactly PRIMORDIAL_LIVE_OK: 7 and nothing else. Do not use any tools."
+TYPED_PROMPT = "Synthetic runtime test. Compute 3 + 4. Do not use any tools."
 EFFECTS = ("store.read", "store.write", "model.call", "outbox.write")
 TIMEOUT = 60
 OUTPUT_BYTES = 16384
@@ -90,7 +92,7 @@ class ObservedProvider:
         auth = subscription_status(self.preflight)
         append_json(self.directory / "provider-observations.jsonl", {
             "event": "invoke", "adapter": self.identity, "prompt": text,
-            "auth": auth,
+            "auth": auth, "schema": kwargs.get("schema"),
             "time_utc": datetime.now(timezone.utc).isoformat()})
         try:
             response = self.actual.derive(text, **kwargs)
@@ -109,7 +111,8 @@ class ObservedProvider:
 def child(args):
     directory = args.output.resolve()
     provider = ObservedProvider(directory, args.provider_executable)
-    program = load(SOURCE, root=SOURCE.parent, intrinsics=runtime_intrinsics())
+    source = TYPED_SOURCE if args.program == "typed" else SOURCE
+    program = load(source, root=source.parent, intrinsics=runtime_intrinsics())
     grants = {x: ["default"] for x in EFFECTS if not (args.revoke and x == "model.call")}
 
     def fault(phase, address):
@@ -121,7 +124,7 @@ def child(args):
             os._exit(73 if phase == "after_commit" else 74)
 
     try:
-        result = execute_general(program, {"prompt": PROMPT}, directory / "store.sqlite",
+        result = execute_general(program, {"prompt": TYPED_PROMPT if args.program == "typed" else PROMPT}, directory / "store.sqlite",
             "live", Capabilities(grants), adapter=provider,
             budget=Budget(calls=args.max_calls, output_bytes=OUTPUT_BYTES, seconds=TIMEOUT),
             fault=fault, fuel=10000)
@@ -288,6 +291,27 @@ def trial(output):
         finished_f = invoke(faulted, "provider-fault-resume-publishes-once", ["--max-calls", "2", "--provider-executable", str(shim_bin)])
         require(finished_f.returncode == 0 and json.loads(finished_f.stdout)["status"] == "complete" and len(inspect(faulted, "after-resume")["outbox"]) == 1
                 and invoked(faulted) == 2, "Resumed run completes and publishes once with no further call")
+
+        # r4 (B1, provider-side half): a typed model call hands the real CLI a JSON schema and
+        # gets a structured answer that validates to the typed value.
+        typed = output / "typed"
+        typed.mkdir()
+        typed_run = invoke(typed, "typed-derive-i64-with-schema", ["--program", "typed", "--max-calls", "1"])
+        require(typed_run.returncode == 0 and json.loads(typed_run.stdout)["result"] == {"$type": "Outcome<I64>", "tag": "Ok", "values": [7]},
+                "Typed call returns Ok(7) as a typed value")
+        invokes = [x for x in lines(typed / "provider-observations.jsonl") if x["event"] == "invoke"]
+        responses = [x for x in lines(typed / "provider-observations.jsonl") if x["event"] == "response"]
+        require(len(invokes) == 1 and invokes[0]["schema"]["properties"]["answer"] == {"type": "integer"},
+                "The adapter received the integer schema for the call")
+        require(len(responses) == 1 and json.loads(responses[0]["text"]) == {"answer": 7},
+                "The real CLI answered with the structured object")
+        state_t = inspect(typed, "after-typed")
+        receipt_t = json.loads(state_t["provider_receipts"][0]["body"])
+        require(receipt_t["shape"] == "Ok" and receipt_t["answer_artifact"].startswith("sha256:") and not state_t["retries"],
+                "Receipt records the validated shape and the raw answer artifact; no re-issue")
+        replay_t = invoke(typed, "typed-replay", ["--program", "typed", "--max-calls", "1"])
+        require(replay_t.returncode == 0 and json.loads(replay_t.stdout)["result"]["values"] == [7] and invoked(typed) == 1,
+                "Replay returns the typed value without a call")
         report["passed"] = True
     except Exception as exc:
         # Diagnostics are safe summaries; never include provider stderr/auth state.
@@ -309,6 +333,7 @@ def main():
     parser.add_argument("--revoke", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--max-calls", type=int, default=1, help=argparse.SUPPRESS)
     parser.add_argument("--provider-executable", help=argparse.SUPPRESS)
+    parser.add_argument("--program", choices=("workflow", "typed"), default="workflow", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if not args.live:
         parser.error("Real provider execution requires explicit --live")

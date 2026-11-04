@@ -109,9 +109,40 @@ def shape_tail(op, args):
     return "\n\nReply with exactly one of these words and nothing else: " + ", ".join(args[1]) + "."
 
 
+def shape_schema(op, args):
+    """The JSON schema a typed call hands the provider: one object with an `answer` member."""
+    if op == "derive_i64":
+        answer = {"type": "integer"}
+    elif op == "derive_bool":
+        answer = {"type": "boolean"}
+    else:
+        answer = {"type": "string", "enum": list(args[1])}
+    return {"type": "object", "properties": {"answer": answer}, "required": ["answer"], "additionalProperties": False}
+
+
 def shape_value(op, args, text):
-    """Validate a model answer against the declared shape; the typed value or ShapeError."""
+    """Validate a model answer against the declared shape; the typed value or ShapeError. The
+    answer is either the provider's structured JSON object with an `answer` member, or plain text."""
     answer = text.strip()
+    if answer.startswith("{"):
+        try:
+            body = json.loads(answer)
+        except ValueError:
+            raise ShapeError("not a JSON object")
+        if not isinstance(body, dict) or "answer" not in body:
+            raise ShapeError("JSON without an answer member")
+        value = body["answer"]
+        if op == "derive_i64":
+            if type(value) is not int or not -(2**63) <= value < 2**63:
+                raise ShapeError("answer is not an I64")
+            return value
+        if op == "derive_bool":
+            if type(value) is not bool:
+                raise ShapeError("answer is not a boolean")
+            return value
+        if not isinstance(value, str):
+            raise ShapeError("answer is not text")
+        answer = value.strip()
     if op == "derive_i64":
         if not re.fullmatch(r"-?(0|[1-9][0-9]*)", answer):
             raise ShapeError("not a single integer")
@@ -511,7 +542,8 @@ class DurableHost:
         for attempt in range(self.budget.max_invalid_answers + 1):
             try:
                 try:
-                    response = self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget)
+                    response = self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget,
+                                                   **({} if op == "derive" else {"schema": shape_schema(op, args)}))
                 except Diagnostic as exc:
                     # B2 step 1 (2026-11-04): a provider failure before any response (exit, timeout,
                     # malformed output) is re-issued in this process up to MAX_PROVIDER_FAULT times,

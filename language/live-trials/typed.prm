@@ -1,0 +1,5 @@
+module live_typed;
+
+task main(prompt: Text) -> Outcome<I64> effects [store.read, store.write, model.call] {
+  return derive_i64(remember(prompt));
+}

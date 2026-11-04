@@ -86,9 +86,12 @@ impl Provider {
     pub fn supports_reconciliation(&self) -> bool {
         false
     }
+    /// `schema`: a typed model call's JSON schema (B1, provider-side half); the CLI gets it as
+    /// `--json-schema` per call, never as part of the pinned identity.
     pub fn derive(
         &self,
         text: &str,
+        schema: Option<&Value>,
         cancellation: &Cancellation,
         budget: &Budget,
     ) -> NResult<ProviderResult> {
@@ -107,6 +110,18 @@ impl Provider {
                 ..
             } => {
                 let cwd = TemporaryDirectory::new("primordial-provider")?;
+                let with_schema: Vec<String>;
+                let argv: &[String] = match schema {
+                    None => argv,
+                    Some(schema) => {
+                        let mut v = argv[..argv.len() - 1].to_vec();
+                        v.push("--json-schema".into());
+                        v.push(crate::codec::canonical(schema));
+                        v.push("-p".into());
+                        with_schema = v;
+                        &with_schema
+                    }
+                };
                 let raw = run_bounded(
                     argv,
                     text.as_bytes(),

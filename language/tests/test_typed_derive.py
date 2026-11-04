@@ -32,9 +32,11 @@ class Scripted(OfflineProvider):
     def __init__(self, answers):
         self.answers = list(answers)
         self.prompts = []
+        self.schemas = []
 
     def derive(self, text, **kw):
         self.prompts.append(text)
+        self.schemas.append(kw.get("schema"))
         return ProviderResult(self.answers.pop(0), {"fixture": True})
 
 
@@ -105,6 +107,19 @@ class TypedDeriveTests(unittest.TestCase):
         self.assertEqual(result["result"]["values"], ["perf"])
         self.assertEqual(len(adapter.prompts), 3)
         self.assertTrue(adapter.prompts[0].endswith("nothing else: crash, docs, perf."))
+
+    def test_typed_calls_hand_the_adapter_a_schema_and_accept_its_structured_answer(self):
+        # Provider-side half (B1): the schema names one object with an `answer` member; the CLI
+        # returns that object as JSON text in `result`, which validates like plain text does.
+        result, adapter = self.run_program(I64, ['{"answer": 550}'])
+        self.assertEqual(result["result"]["values"], [550])
+        self.assertEqual(adapter.schemas, [{"type": "object", "properties": {"answer": {"type": "integer"}}, "required": ["answer"], "additionalProperties": False}])
+        result, adapter = self.run_program(CHOICE, ['{"answer": "Docs"}'], run_id="c3")
+        self.assertEqual(result["result"]["values"], ["docs"])
+        self.assertEqual(adapter.schemas[0]["properties"]["answer"], {"type": "string", "enum": ["crash", "docs", "perf"]})
+        result, adapter = self.run_program(I64, ['{"answer": "550"}', '{"answer": 5.5}', '{"answer": 42}'], run_id="c4")
+        self.assertEqual(result["result"]["values"], [42], "a string or a float in the answer member is not an I64")
+        self.assertEqual(len(adapter.prompts), 3)
 
     def test_choice_options_are_checked(self):
         with self.assertRaises(Diagnostic) as caught:

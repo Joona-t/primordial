@@ -35,7 +35,7 @@ class OfflineProvider:
     supports_idempotency = False
     supports_reconciliation = False
 
-    def derive(self, text, *, cancellation=None, budget=None):
+    def derive(self, text, *, cancellation=None, budget=None, schema=None):
         if budget:
             budget.check(cancellation)
         return ProviderResult(text[:240])
@@ -147,11 +147,15 @@ class LocalCLIProvider:
         h = hashlib.sha256(Path(path).read_bytes()).hexdigest()
         return cls(argv, identity="claude-subscription-cli-v1:" + h, timeout=timeout, max_output=max_output)
 
-    def derive(self, text, *, cancellation=None, budget=None):
+    def derive(self, text, *, cancellation=None, budget=None, schema=None):
         if not isinstance(text, str):
             raise Diagnostic("E_PROVIDER_INPUT", "Provider prompt must be Text")
+        # A typed model call passes its JSON schema (B1, provider-side half, 2026-11-04): the CLI's
+        # `--json-schema` constrains the answer and `result` carries the JSON text; the runtime still
+        # validates it. The argument is per call and never part of the pinned identity.
+        argv = self.argv if schema is None else self.argv[:-1] + ("--json-schema", json.dumps(schema, sort_keys=True), "-p")
         with tempfile.TemporaryDirectory(prefix="primordial-provider-") as cwd:
-            raw = run_bounded(self.argv, text.encode("utf-8"), cwd=cwd, timeout=self.timeout,
+            raw = run_bounded(argv, text.encode("utf-8"), cwd=cwd, timeout=self.timeout,
                               max_output=self.max_output, cancellation=cancellation, budget=budget)
         try:
             body = json.loads(raw.decode("utf-8"))

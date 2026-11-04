@@ -184,7 +184,8 @@ compiled binary has the same `reconcile` subcommand and the same retry at restar
 Typed model calls (reference engine first, 2026-11-04): `derive_i64(prompt)` returns
 `Outcome<I64>`, `derive_bool(prompt)` returns `Outcome<Bool>` and `derive_choice(prompt,
 ["a", "b"])` returns `Outcome<Text>` holding one of the options. The runtime appends one fixed
-sentence to the prompt naming the expected shape, validates the answer at the boundary (trimmed,
+sentence to the prompt naming the expected shape, hands the provider a JSON schema for one object
+`{"answer": …}` (the CLI's `--json-schema`, per call), validates the answer at the boundary (trimmed,
 case-insensitive for `true`/`false` and for options), journals a rejected answer as an
 `invalid-answer` marker row with its text and re-issues the call up to two more times in the same
 run, each counted against `--max-calls`; after that the result is `Err("E_MODEL_SHAPE")` and the
