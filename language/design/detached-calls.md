@@ -49,9 +49,11 @@ the runtime starts.
   environment) so a fault injector that kills "the program" kills the program, not the worker. The
   eval shim uses it (amendment 8) and records it in its log, and the measure attributes a call to
   the program by that pid before falling back to the parent pid and the time window.
-- **Scope.** Reference engine only tonight, behind a host option, default off; the binary creates
-  the table so the store schema is one, and refuses the option until it is ported. The fault-window
-  matrix and the conformance corpus run with the option off; their rows are unchanged.
+- **Both engines.** Ported to the compiled engine the same night: the worker is the program's own
+  binary in worker mode (`--primordial-call-worker <config>`, `callworker.rs`), the same results
+  database and row shapes, the same restart rule; `tests/test_detached_calls.py` runs its four
+  scenarios on both engines. The option is off by default; the fault-window matrix and the
+  conformance corpus run with it off and their rows are unchanged.
 
 ## 5. Acceptance
 

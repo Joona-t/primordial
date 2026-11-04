@@ -1019,3 +1019,14 @@ both arms. Unit tests (`tests/test_detached_calls.py`, 4): a call through a work
 call is in flight, then a restart that commits the worker's row with no call and no marker; a worker killed mid-call re-issued as a
 provider fault; the option refused with the stub provider. The compiled engine refuses the option (`E_ARGUMENT`, not ported). Amendment 7's "no durability design can avoid" is withdrawn by amendment 8. Not run live.
 Self-run.
+
+## 2026-11-05 (early) — detached calls ported to the compiled engine
+
+`callworker.rs`: the worker is the program's own binary invoked as `--primordial-call-worker <config>`; it claims the call in the
+same results database with the same row shapes, runs the provider through `providers.rs`, writes the response or fault, and hands
+the provider `PRIMORDIAL_PROGRAM_PID` through the allowlisted environment. `durable.rs` gained the same call loop and the same
+restart rule (a finished row is committed with no call and no marker; a live worker is waited for; a dead one is a provider
+fault). `tests/test_detached_calls.py` runs its four scenarios on both engines (8 tests): on the binary too, a program killed
+mid-call restarts with zero new calls, no marker and one receipt. The option is refused with the stub provider on both. The
+fault-window matrix, the typed native tests and the conformance corpus sample are unchanged with the option off. Declaration
+re-pinned (native sources changed). Self-run.

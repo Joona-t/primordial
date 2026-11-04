@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: Apache-2.0
+//! The detached model-call worker (`--detached-calls`, 2026-11-05; reference: `callworker.py`).
+//!
+//! One process per provider call, started by the runtime in its own session so it outlives the
+//! program: it claims the call by inserting a pending row in the results database beside the
+//! store (`<store>.calls/results.sqlite`; the primary key makes the claim exclusive, so a call is
+//! issued by exactly one worker), runs the provider, and replaces the row with the response or
+//! the provider's fault. The runtime, or the one that restarts after a kill, reads the row and
+//! commits the receipt from it. The worker is this same binary invoked as
+//! `<binary> --primordial-call-worker <config.json>`; exit 0 wrote a final row, 3 lost the claim,
+//! 4 could not read its configuration.
+use crate::{
+    codec::{canonical, parse_strict, sha256},
+    diagnostic::{Control, NResult},
+    process::{Budget, Cancellation},
+    providers::Provider,
+};
+use rusqlite::{params, Connection};
+use serde_json::{json, Value};
+use std::{fs, path::Path, time::SystemTime};
+
+pub fn open_results(path: &Path) -> NResult<Connection> {
+    let db = Connection::open(path)?;
+    db.busy_timeout(std::time::Duration::from_secs(10))?;
+    db.execute_batch("PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS call_results (run TEXT,address TEXT,body TEXT NOT NULL,PRIMARY KEY(run,address))")?;
+    Ok(db)
+}
+
+/// Insert the pending row; `false` when the key is already owned.
+fn claim(db: &Connection, run_id: &str, key: &str, holder: &Value) -> NResult<bool> {
+    db.execute_batch("BEGIN IMMEDIATE")?;
+    let inserted = db.execute(
+        "INSERT OR IGNORE INTO call_results VALUES (?,?,?)",
+        params![run_id, key, canonical(&json!({"pending": true, "holder": holder}))],
+    )?;
+    db.execute_batch("COMMIT")?;
+    Ok(inserted == 1)
+}
+
+pub fn dispatch_worker() -> Option<i32> {
+    let args = std::env::args().collect::<Vec<_>>();
+    if args.get(1).map(String::as_str) != Some("--primordial-call-worker") {
+        return None;
+    }
+    Some(run(args.get(2).map(String::as_str)))
+}
+
+fn run(path: Option<&str>) -> i32 {
+    let Some(path) = path else { return 4 };
+    let Ok(raw) = fs::read(path) else { return 4 };
+    let Ok(config) = parse_strict(&raw) else { return 4 };
+    let (Some(results), Some(run_id), Some(key), Some(prompt), Some(options)) = (
+        config.get("results").and_then(Value::as_str),
+        config.get("run_id").and_then(Value::as_str),
+        config.get("key").and_then(Value::as_str),
+        config.get("prompt").and_then(Value::as_str),
+        config.get("provider"),
+    ) else {
+        return 4;
+    };
+    let Ok(provider) = Provider::from_options(options) else { return 4 };
+    let timeout = options.get("timeout").and_then(Value::as_f64).unwrap_or(60.0);
+    let Ok(budget) = Budget::new(1u64, 1048576u64, timeout) else { return 4 };
+    let Ok(db) = open_results(Path::new(results)) else { return 4 };
+    let nanos = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let holder = json!({"pid": std::process::id(), "token": sha256(format!("{}:{nanos}", std::process::id()).as_bytes())});
+    match claim(&db, run_id, key, &holder) {
+        Ok(true) => {}
+        Ok(false) => return 3,
+        Err(_) => return 4,
+    }
+    // The provider learns which program it serves; a fault injector that kills "the program"
+    // kills that process, not this worker (eval shim, amendment 8).
+    if let Some(pid) = config.get("program_pid").and_then(Value::as_u64) {
+        crate::process::set_program_pid(pid);
+    }
+    let schema = config.get("schema").filter(|v| !v.is_null());
+    let body = match provider.derive(prompt, schema, &Cancellation::new(), &budget) {
+        Ok(result) => json!({"text": result.text, "receipt": result.receipt, "holder": holder}),
+        Err(Control::Error(d)) => json!({"fault": d.code, "message": d.message, "holder": holder}),
+        Err(_) => json!({"fault": "E_PROVIDER_EXIT", "message": "Provider call did not complete", "holder": holder}),
+    };
+    match db.execute(
+        "UPDATE call_results SET body=? WHERE run=? AND address=?",
+        params![canonical(&body), run_id, key],
+    ) {
+        Ok(1) => 0,
+        _ => 4,
+    }
+}

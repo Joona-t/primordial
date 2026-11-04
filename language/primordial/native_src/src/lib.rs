@@ -13,6 +13,7 @@ pub mod children;
 pub mod foreign;
 pub mod mcp;
 pub mod http;
+pub mod callworker;
 pub mod durable;
 pub mod lock;
 pub mod capabilities;

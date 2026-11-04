@@ -237,7 +237,7 @@ pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[S
     let mut i = usize::from(args.first().is_some_and(|s| s == command));
     while i < args.len() {
         let flag = &args[i];
-        if ["--json", "--attest", "--timing"].contains(&flag.as_str()) {
+        if ["--json", "--attest", "--timing", "--detached-calls"].contains(&flag.as_str()) {
             if options.insert(flag.clone(), "true".into()).is_some() {
                 return fail("E_ARGUMENT", "Duplicate option");
             }
@@ -422,6 +422,9 @@ pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[S
         if let Some(raw) = registry_raw {
             host_options["foreign_registry"] = raw;
         }
+        if options.contains_key("--detached-calls") {
+            host_options["detached_calls"] = json!(true);
+        }
         for (flag, key) in [
             ("--child-grants", "child_grants"),
             ("--fault-config", "fault"),
@@ -451,6 +454,9 @@ pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[S
 /// embedded by the emitter for the lock check only (lock.rs); `None` when the program was built
 /// through the library without a source path.
 pub fn main_entry(ir: &'static str, entry_path: Option<&'static str>, dispatch: Dispatch) -> i32 {
+    if let Some(code) = crate::callworker::dispatch_worker() {
+        return code;
+    }
     if let Some(code) = crate::http::dispatch_worker() {
         return code;
     }

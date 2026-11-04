@@ -196,9 +196,10 @@ conformance corpus (`tests/test_typed_conformance.py`) generates every terminati
 typed calls and untyped `derive` at bounds 0–2 and three budgets each (1,035 cases) and holds both engines to one oracle of the rules, row by row; the suite runs a one-in-eight
 sample, `PRIMORDIAL_CONFORMANCE_FULL=1` runs all of them.
 
-`--detached-calls` (reference engine, claude provider) runs each model call in a worker process that outlives the program and
+`--detached-calls` (both engines, claude provider) runs each model call in a worker process that outlives the program and
 writes the response row itself (`<store>.calls/results.sqlite`), so a program killed with calls in flight loses none of them: the restart
-commits the workers' rows with no new call (`tests/test_detached_calls.py`; design in `design/detached-calls.md`).
+commits the workers' rows with no new call (`tests/test_detached_calls.py`, four scenarios on each engine; design in
+`design/detached-calls.md`).
 
 Stores are never migrated on open. `primordial store-info --store S` reports a store's
 version, format and declared semantics read-only; `primordial migrate --store S --to meta-1`

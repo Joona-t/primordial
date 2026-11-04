@@ -10,8 +10,8 @@ use crate::{
     execution::Host,
     foreign::{validate_plain, Registry},
     mailbox,
-    process::{Budget, Cancellation},
-    providers::Provider,
+    process::{subscription_environment, Budget, Cancellation},
+    providers::{Provider, ProviderResult},
 };
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
@@ -19,10 +19,11 @@ use std::{
     collections::{BTreeMap, HashSet},
     fs::{self, File, OpenOptions},
     io::Read,
-    os::unix::{ffi::OsStrExt, fs::OpenOptionsExt},
+    os::unix::{ffi::OsStrExt, fs::OpenOptionsExt, process::CommandExt},
     path::{Path, PathBuf},
+    process::{Command, Stdio},
     sync::{Arc, Mutex, OnceLock},
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 /// Hosts open in this process, by token (reference: `general_runtime._LIVE_HOSTS`): a holder in
@@ -512,8 +513,127 @@ struct SharedRuntime {
     fault: Fault,
     /// pid plus a per-host token, recorded in every model-call intent this host issues.
     holder: Value,
+    /// Detached calls (`--detached-calls`): each model call runs in a worker that outlives this
+    /// process and writes its own response row (`callworker.rs`); the rows live in a results
+    /// database beside the store, so the store's declared schema is untouched.
+    detached: bool,
+    provider_options: Value,
+    store_path: PathBuf,
+    results: Arc<Mutex<Option<Connection>>>,
+}
+/// Row key of a call: the intent's address for the first, the marker's for a re-issue.
+fn call_key(address: &str, number: usize) -> String {
+    if number == 1 {
+        address.to_string()
+    } else {
+        format!("{address}{RETRY_MARK}{number}")
+    }
 }
 impl SharedRuntime {
+    fn calls_dir(&self) -> NResult<PathBuf> {
+        let name = format!("{}.calls", self.store_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
+        let dir = self.store_path.with_file_name(name);
+        fs::create_dir_all(&dir).map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call directory could not be created"))?;
+        Ok(dir)
+    }
+    fn call_row(&self, key: &str) -> NResult<Option<Value>> {
+        let mut guard = self.results.lock().map_err(|_| Diagnostic::new("E_HOST_IO", "Results database lock poisoned"))?;
+        if guard.is_none() {
+            *guard = Some(crate::callworker::open_results(&self.calls_dir()?.join("results.sqlite"))?);
+        }
+        let row: Option<String> = guard
+            .as_ref()
+            .unwrap()
+            .prepare_cached("SELECT body FROM call_results WHERE run=? AND address=?")?
+            .query_row(params![self.run_id, key], |r| r.get(0))
+            .optional()?;
+        match row {
+            None => Ok(None),
+            Some(raw) => Ok(Some(parse_strict(raw.as_bytes()).map_err(|_| Diagnostic::new("E_JOURNAL", "Malformed call row"))?)),
+        }
+    }
+    /// One provider call: in this process, or (`--detached-calls`) in a worker that outlives it.
+    /// The call's number is one more than the markers journaled for the address, so a re-issue
+    /// after a marker gets a fresh row and a restart finds the row of the call in flight.
+    fn call(&self, prompt: &str, address: &str, schema: Option<&Value>, token: &Cancellation) -> NResult<ProviderResult> {
+        if !self.detached {
+            return self.provider.derive(prompt, schema, token, &self.budget);
+        }
+        let number = self.journal.transaction(|db| {
+            let pattern = format!("{address}{RETRY_MARK}%");
+            let count: i64 = db
+                .prepare_cached("SELECT count(*) FROM g_intents WHERE run=? AND address LIKE ?")?
+                .query_row(params![self.run_id, pattern], |r| r.get(0))?;
+            Ok(count as usize + 1)
+        })?;
+        let key = call_key(address, number);
+        let mut worker = None;
+        if self.call_row(&key)?.is_none() {
+            let calls = self.calls_dir()?;
+            let stem = digest(&json!([self.run_id, key]));
+            let config = calls.join(format!("{stem}.json"));
+            let body = json!({"results": calls.join("results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
+                              "schema": schema, "provider": self.provider_options, "program_pid": std::process::id()});
+            fs::write(&config, canonical(&body)).map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call configuration could not be written"))?;
+            let log = OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(calls.join(format!("{stem}.log")))
+                .map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call log could not be opened"))?;
+            let exe = std::env::current_exe().map_err(|_| Diagnostic::new("E_HOST_IO", "Own executable path unavailable"))?;
+            let mut command = Command::new(exe);
+            command
+                .arg("--primordial-call-worker")
+                .arg(&config)
+                .current_dir(&calls)
+                .env_clear()
+                .envs(subscription_environment())
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(log);
+            unsafe {
+                command.pre_exec(|| {
+                    if libc::setsid() == -1 {
+                        Err(std::io::Error::last_os_error())
+                    } else {
+                        Ok(())
+                    }
+                });
+            }
+            worker = Some(command.spawn().map_err(|_| Diagnostic::new("E_PROVIDER_CONFIG", "Detached call worker could not be started"))?);
+        }
+        let timeout = match &self.provider {
+            Provider::Claude { timeout, .. } => *timeout,
+            _ => 60.0,
+        };
+        let deadline = Instant::now() + Duration::from_secs_f64(timeout + 5.0);
+        loop {
+            let row = self.call_row(&key)?;
+            if let Some(row) = &row {
+                if let Some(text) = row.get("text").and_then(Value::as_str) {
+                    return Ok(ProviderResult { text: text.to_string(), receipt: row.get("receipt").cloned().unwrap_or(Value::Null) });
+                }
+                if let Some(code) = row.get("fault").and_then(Value::as_str) {
+                    let message = row.get("message").and_then(Value::as_str).unwrap_or("Provider failed in the detached worker");
+                    return fail(code, message);
+                }
+            }
+            // A worker this process started is reaped here (a killed child is a zombie, which a
+            // signal probe counts as alive); an orphan from an earlier run is probed by its pid.
+            let gone = match worker.as_mut() {
+                Some(child) => child.try_wait().map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call worker could not be polled"))?.is_some(),
+                None => row.as_ref().is_some_and(|r| !holder_alive(r.get("holder").unwrap_or(&Value::Null))),
+            };
+            if gone && self.call_row(&key)? == row {
+                return fail("E_PROVIDER_EXIT", "Detached call worker exited without a response");
+            }
+            if Instant::now() > deadline {
+                return fail("E_PROVIDER_TIMEOUT", "Detached call worker did not answer within the provider timeout");
+            }
+            self.budget.check(token)?;
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
     fn admit(
         &self,
         op: &str,
@@ -818,6 +938,12 @@ impl SharedRuntime {
                     "External intent has no receipt and its runner may be alive; no retry",
                 );
             }
+            // A detached call that answered, or is still running in its worker, is not re-issued:
+            // the call loop commits its row (or waits for it). Nothing is lost to the kill and
+            // nothing is duplicated; the budget was charged with the intent.
+            if self.detached && self.call_row(&call_key(address, markers.len() + 1))?.is_some() {
+                return Ok(());
+            }
             if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
                 return fail("E_BUDGET", exhausted);
             }
@@ -894,7 +1020,7 @@ impl SharedRuntime {
         // value is the response that is committed.
         let response = loop {
             let schema = if op == "derive" { None } else { Some(shape_schema(op, args)) };
-            let called = self.provider.derive(&prompt, schema.as_ref(), token, &self.budget);
+            let called = self.call(&prompt, address, schema.as_ref(), token);
             if let Err(Control::Error(d)) = &called {
                 // B2 step 1 (2026-11-04): a provider failure before any response is re-issued in this
                 // process up to MAX_PROVIDER_FAULT times, journaled as a `provider-fault` marker and
@@ -1085,8 +1211,12 @@ impl DurableHost {
             Some(grants) => capabilities.delegate(grants)?,
             None => capabilities.clone(),
         };
-        let provider =
-            Provider::from_options(options.get("provider").unwrap_or(&json!({"kind":"stub"})))?;
+        let provider_options = options.get("provider").cloned().unwrap_or(json!({"kind":"stub"}));
+        let provider = Provider::from_options(&provider_options)?;
+        let detached = options.get("detached_calls").and_then(Value::as_bool).unwrap_or(false);
+        if detached && !matches!(provider, Provider::Claude { .. }) {
+            return fail("E_ARGUMENT", "--detached-calls needs the claude provider");
+        }
         let registry = options
             .get("foreign_registry")
             .filter(|v| !v.is_null())
@@ -1142,6 +1272,10 @@ impl DurableHost {
             registry,
             fault,
             holder,
+            detached,
+            provider_options,
+            store_path: PathBuf::from(path),
+            results: Arc::new(Mutex::new(None)),
         };
         shared.journal.transaction(|db| {
             let encoded = canonical(identity);

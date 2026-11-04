@@ -1071,3 +1071,9 @@ row with no call and no marker. Offline T6: lost 4 → 0, recovery tokens 395 �
 (refuses the option). Mistakes on the way: the worker inherited a relative `PYTHONPATH` (fixed: absolute package parent in its
 environment); a killed worker is a zombie that a signal probe reads as alive (fixed: the parent reaps its own worker, probes only
 orphans); a new table broke the store's declared format (migration and store-info refuse it), so the rows moved to a side database.
+
+## 2026-11-05: ITER — detached calls on the compiled engine (Claude)
+
+Same design, same database, same rows: the worker is the binary in worker mode. Four native twin tests, all green, including the
+kill-mid-call restart with no call. One compile fix on the way: the shared runtime derives Clone, so the lazily opened results
+connection is held behind an `Arc<Mutex<_>>`.

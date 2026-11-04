@@ -119,7 +119,20 @@ impl Budget {
     }
 }
 
+/// Set by a detached call worker: the pid of the program it serves, handed to the provider as
+/// `PRIMORDIAL_PROGRAM_PID` (reference: `callworker.py`).
+static PROGRAM_PID: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+pub fn set_program_pid(pid: u64) {
+    let _ = PROGRAM_PID.set(pid);
+}
 pub fn subscription_environment() -> BTreeMap<String, String> {
+    let mut env = allowlisted_environment();
+    if let Some(pid) = PROGRAM_PID.get() {
+        env.insert("PRIMORDIAL_PROGRAM_PID".into(), pid.to_string());
+    }
+    env
+}
+fn allowlisted_environment() -> BTreeMap<String, String> {
     [
         "HOME",
         "USER",

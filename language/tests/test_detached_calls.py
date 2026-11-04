@@ -4,8 +4,10 @@ claims the call, runs the provider and writes the response row; the runtime, or 
 restarts after a kill, commits the receipt from that row. Driven through the CLI with a fake
 `claude` on PATH that logs every invocation, so the number of provider calls is observed, not
 inferred."""
+import hashlib
 import json
 import os
+import shutil
 import signal
 import sqlite3
 import subprocess
@@ -61,8 +63,11 @@ class DetachedCallTests(unittest.TestCase):
 
     def argv(self, name, *extra, provider="claude"):
         return [sys.executable, "-m", "primordial", "run", str(self.root / "p.prm"), "--root", str(self.root), "--lock", str(self.root / "p.lock"),
-                "--store", str(self.root / name / "store.sqlite"), "--run-id", "r", "--allow", "store.read,store.write,model.call",
-                "--inputs", json.dumps({"q": "hello"}), "--provider", provider, "--detached-calls", "--timeout", "5", "--json", *extra]
+                *self.common(name, provider), *extra]
+
+    def common(self, name, provider):
+        return ["--store", str(self.root / name / "store.sqlite"), "--run-id", "r", "--allow", "store.read,store.write,model.call",
+                "--inputs", json.dumps({"q": "hello"}), "--provider", provider, "--detached-calls", "--timeout", "5", "--json"]
 
     def run_program(self, name, where, *extra, provider="claude"):
         env = dict(self.env, PATH=str(where) + os.pathsep + self.env["PATH"])
@@ -140,6 +145,44 @@ class DetachedCallTests(unittest.TestCase):
         code, body = self.run_program("s", where, provider="stub")
         self.assertEqual(code, 1)
         self.assertEqual(body["diagnostic"]["code"], "E_ARGUMENT")
+
+
+@unittest.skipUnless(shutil.which("cargo"), "cargo not installed")
+class NativeDetachedCallTests(DetachedCallTests):
+    """The same four scenarios on the compiled engine: the worker is the program's own binary in
+    worker mode (`--primordial-call-worker`), the fake provider is given by `--provider-executable`."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.build = tempfile.TemporaryDirectory(prefix="primordial-detached-native-")
+        root = Path(cls.build.name)
+        (root / "p.prm").write_text(PROGRAM + "\n")
+        env = dict(os.environ, PYTHONPATH=str(LANGUAGE))
+        from primordial import native_backend
+        runtime = native_backend.runtime_hash(LANGUAGE / "primordial" / "native_src")
+        backend = hashlib.sha256((LANGUAGE / "primordial" / "native_backend.py").read_bytes()).hexdigest()
+        cache = Path(os.environ.get("PRIMORDIAL_TEST_BINARY_CACHE", Path.home() / ".primordial" / "toolchains" / "test-binary-cache"))
+        cache.mkdir(parents=True, exist_ok=True)
+        cached = cache / ("detached-" + hashlib.sha256((PROGRAM + runtime + backend).encode("utf-8")).hexdigest()[:16])
+        cls.binary = root / "p"
+        if cached.exists():
+            shutil.copy2(cached, cls.binary)
+        else:
+            compiled = subprocess.run([sys.executable, "-m", "primordial", "compile", str(root / "p.prm"), "--root", str(root),
+                                       "--output", str(cls.binary), "--json"], capture_output=True, text=True, env=env, timeout=600)
+            if compiled.returncode:
+                raise AssertionError(f"compile: {compiled.stdout}{compiled.stderr}")
+            shutil.copy2(cls.binary, cached)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.build.cleanup()
+
+    def argv(self, name, *extra, provider="claude"):
+        where = self.root / name
+        fake = next((p for p in (where / "bin", ) if (p / "claude").exists()), None)
+        executable = ["--provider-executable", str(fake / "claude")] if fake and provider == "claude" else []
+        return [str(self.binary), "--lock", str(self.root / "p.lock"), *self.common(name, provider), *executable, *extra]
 
 
 if __name__ == "__main__":
