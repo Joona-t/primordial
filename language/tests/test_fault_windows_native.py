@@ -157,9 +157,9 @@ class NativeFaultWindowMatrix(unittest.TestCase):
         fault = None if phase == "provider_fault" else {"phase": phase, "address": target, "exit_code": EXIT}
         first = cli_result(self.run_native(op, where, db, "run", shim_bin, fault=fault))
         if phase == "provider_fault":
-            # No process exit is injected: the shim fails the call. A top-level derive ends the run
-            # uncertain; a child's failure is caught by await_derive and the run completes with Err.
-            self.assertEqual(first, ("complete", want["result"]) if "result" in want else ("diagnostic", "E_EFFECT_UNCERTAIN"), (op, phase, first))
+            # No process exit is injected: the shim fails the call once and the binary re-issues it
+            # in the same process (B2 step 1), so the first run completes.
+            self.assertEqual(first, ("complete", expect_result), (op, phase, first))
         elif first[0] == "complete":
             # No hook at this phase for this operation (same rows as the reference: after a local commit).
             self.assertEqual(first, ("complete", want.get("result", expect_result)), (op, phase, first))

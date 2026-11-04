@@ -286,4 +286,5 @@ Next, in order:
       receipted and re-issued, CLI `--json-schema` as the provider-side half); B2 research and plan written (`design/retry-policy-research.md`). **B1 landed on the reference engine** the second evening
       window: `derive_i64`/`derive_bool`/`derive_choice` with invalid-answer markers and a re-issue bound; eval arm T offline 5/5;
       native port done the same night (49/49 matrix rows on both engines); republish declared pending (`benchmarks/PENDING_REPUBLISH.json`);
-      a live run of T needs the owner's authorisation.
+      a live run of T needs the owner's authorisation. **B2 step 1 landed** the same night on both engines (in-process re-issue of a
+      provider failure before any response, bound 2, `provider-fault` markers); the declared bound remains the plan.

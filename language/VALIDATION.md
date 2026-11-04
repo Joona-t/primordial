@@ -876,3 +876,15 @@ therefore stale on purpose and says so: `benchmarks/PENDING_REPUBLISH.json` pins
 `benchmarks/report.md` carries a PENDING REPUBLISH section, and `tests/test_benchmark_identity.py` accepts exactly that tree
 (a declaration for another tree, or one left behind after a publish, fails as before); `run.py --publish` deletes the declaration.
 The next quiet-host protocol run republishes last into `reports/quiet_bench_r3/`. Self-run, not independently validated.
+
+## 2026-11-04 (night) — B2 step 1: in-process re-issue of a provider failure, both engines
+
+A provider failure before any response (`E_PROVIDER_*`: exit, timeout, output limit, malformed output) is re-issued in the same process
+up to twice, each attempt journaled as a `provider-fault` marker row and counted against `--max-calls`; after the bound, or after any
+response, the call is `E_EFFECT_UNCERTAIN` and handled at restart as before. Children inherit it, so a transient fault in a child is no
+longer terminal (the matrix's `provider_fault` rows complete in the first run on both engines; the terminal case narrows to an
+in-process failure after a child's response). The eval's P arm now takes one restart per run under the protocol's fault and kill, like
+Y and D (`test_eval_harness`; protocol amendment 6: the live `eval_r1` result stands as the record of the earlier runtime). The
+program-declared bound of `design/retry-policy-research.md` remains the plan. Reference: `test_fault_windows`, `test_runtime_v1`
+(the provider fault matrix still ends uncertain after three failures), `test_typed_derive`; binary: native suites (the zero-output test
+now expects two provider-fault markers). Pending republish re-declared for the new tree. Self-run, not independently validated.

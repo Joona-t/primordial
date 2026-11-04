@@ -170,8 +170,10 @@ provider call that never received its receipt): `A` is the intent's address as
 `runtime-inspect` or `trace` prints it, `FILE` holds the receipt JSON (`receipt_id`,
 `intent`, `text`, `evidence`), and `--attest` is the operator's explicit statement that
 the host verified that evidence; without it the command is `E_RECEIPT_UNVERIFIED`.
-Without a reconciliation, the next `run` re-issues a model call whose intent has no
-receipt, once per run and counted against `--max-calls` (retry at restart, 2026-11-04: a
+A provider failure before any response (exit, timeout, output limit, malformed output) is re-issued
+in the same process up to two more times, journaled as `provider-fault` marker rows and counted
+against `--max-calls`, so a transient fault costs no restart. Without a reconciliation, the next
+`run` re-issues a model call whose intent has no receipt, once per run and counted against `--max-calls` (retry at restart, 2026-11-04: a
 model call's only side effect is its spend); a foreign call is never retried. The
 compiled binary has the same `reconcile` subcommand and the same retry at restart (ported
 2026-11-04; `tests/test_fault_windows_native.py` asserts every window on both engines).

@@ -975,3 +975,12 @@ kept as `reports/quiet_bench_r3/attempt-1-aborted/`, nothing published). Class f
 quiet-host waits across r1, r2 and r3): a committed, tree-pinned `benchmarks/PENDING_REPUBLISH.json` plus a PENDING REPUBLISH
 section in `report.md`, accepted by the identity guard for exactly that tree and deleted by the next publish; native edits can
 now land declared-stale instead of waiting, and staleness is never silent. Suites: counts in the commit.
+
+## 2026-11-04: ITER — B2 step 1: a provider failure before any response is re-issued in-process on both engines (Claude)
+
+Closes the measured loss of `eval_r1` §4.3 (two restarts per run for Primordial) and the child-terminal finding of the fault-window
+matrix: `_derive` / `durable.rs derive` re-issue a model call whose provider failed before any response up to twice in the same process,
+journaling `provider-fault` marker rows (same rows as retries and invalid answers) and charging the budget; after the bound or after
+any response the uncertain rule stands. Matrix `provider_fault` rows now complete in the first run on both engines; eval harness
+asserts P restarts 1. Protocol amendment 6 records that the runtime under the frozen P arm changed. Pending republish re-declared.
+Suites: counts in the commit.

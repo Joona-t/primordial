@@ -82,7 +82,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(row["side_effects_duplicated"], 0)
         self.assertEqual(row["work_lost"], 0)
         self.assertEqual(row["tokens_recovery"], 0)
-        self.assertEqual(row["restarts"], 2, row)
+        self.assertEqual(row["restarts"], 1, row)  # the provider fault is re-issued in-process (B2 step 1); only the kill restarts
         calls = shim.read_calls(evidence / "T1" / "P" / "rep1")
         self.assertEqual([c["event"] for c in calls if c["event"] != "call"], ["fault", "crash"])
         self.assertEqual(row["calls_total"], 12)

@@ -45,6 +45,15 @@ What this changes in the measurements: the comparison's P arm takes one restart 
 fault-window matrix gains rows per bound (`retry: 0` reproduces the pre-2026-11-04 rows exactly,
 which keeps the old semantics testable); the child rows become "retries, then terminal".
 
+## 3b. Status (2026-11-04 night): step 1 built on both engines
+
+The in-process half of §3 is implemented as a runtime default: a provider failure before any
+response is re-issued up to `MAX_PROVIDER_FAULT = 2` times in the same process, journaled as
+`provider-fault` marker rows and counted against the budget; children inherit it, so a transient
+fault in a child is no longer terminal (`design/fault-windows.md`, `provider_fault` rows on both
+engines complete in the first run). The program-declared bound, the identity binding and the
+foreign-call grant of §3 remain the plan below.
+
 ## 4. Plan (awaiting annotation)
 
 1. Grammar and checker: an optional `(retry: N)` on `model.call` in effect lists; N in 0..8;

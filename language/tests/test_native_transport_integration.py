@@ -124,7 +124,10 @@ class NativeTransportIntegrationTests(unittest.TestCase):
         error = self.command(argv, code=1)
         self.assertEqual(error["diagnostic"]["code"], "E_EFFECT_UNCERTAIN")
         with sqlite3.connect(db) as connection:
-            self.assertEqual(connection.execute("select count(*) from g_intents").fetchone()[0], 1)
+            # One intent; the output-limit failure is a provider failure before any response, so the
+            # binary re-issued it twice in-process (B2 step 1), journaling two provider-fault markers.
+            self.assertEqual(connection.execute("select count(*) from g_intents where address not like '%/retry/%'").fetchone()[0], 1)
+            self.assertEqual(connection.execute("select count(*) from g_intents where address like '%/retry/%'").fetchone()[0], 2)
             self.assertEqual(connection.execute("select count(*) from g_provider_receipts").fetchone()[0], 0)
         again = self.command(argv, code=1)
         self.assertEqual(again["diagnostic"]["code"], "E_EFFECT_UNCERTAIN")

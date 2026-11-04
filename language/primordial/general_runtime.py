@@ -92,6 +92,7 @@ _LIVE_HOSTS_LOCK = threading.Lock()
 RETRY_MARK = "/retry/"
 TYPED_DERIVE = ("derive_i64", "derive_bool", "derive_choice")
 MAX_INVALID = 2  # re-issues of a typed model call whose answer did not validate, per run
+MAX_PROVIDER_FAULT = 2  # in-process re-issues of a model call whose provider failed before any response (B2 step 1)
 INVALID_TEXT_KEPT = 4096  # bytes of a rejected answer kept in its marker row
 
 
@@ -238,6 +239,21 @@ class DurableHost:
             previous = self._calls_reserved(store, run_id)
             self.budget.calls = max(self.budget.calls, previous)
             self.budget.output = max(self.budget.output, self._committed_output_bytes())
+
+    def _journal_marker(self, address, kind, *, reason, cancellation, text=None, charge=True):
+        """One marker row `<address>/retry/<n>` for a re-issue in this process (`invalid-answer` or
+        `provider-fault`), counted against the call budget when `charge`."""
+        with self.store.transaction():
+            n = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
+                                          (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 2
+            marker = {"kind": kind, "of": address, "attempt": n, "holder": self.holder, "reason": reason}
+            if text is not None:
+                marker["text"] = text
+            self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, n), canonical(marker)))
+            if charge:
+                if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
+                    raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+                self.budget.charge_call(cancellation)
 
     @staticmethod
     def _calls_reserved(store, run_id):
@@ -489,9 +505,22 @@ class DurableHost:
         self.fault("after_intent", address)
         prompt = source["text"] + (shape_tail(op, args) if op != "derive" else "")
         shaped = None
+        faults = 0
         for attempt in range(MAX_INVALID + 1):
             try:
-                response = self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget)
+                try:
+                    response = self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget)
+                except Diagnostic as exc:
+                    # B2 step 1 (2026-11-04): a provider failure before any response (exit, timeout,
+                    # malformed output) is re-issued in this process up to MAX_PROVIDER_FAULT times,
+                    # each attempt journaled as a `provider-fault` marker and counted against the call
+                    # budget, so a transient fault costs no restart and no child is made terminal by
+                    # it. Anything after a response stays uncertain and is handled at restart.
+                    if not exc.code.startswith("E_PROVIDER_") or faults >= MAX_PROVIDER_FAULT:
+                        raise
+                    faults += 1
+                    self._journal_marker(address, "provider-fault", reason=exc.code, cancellation=cancellation)
+                    continue
                 if not isinstance(response, ProviderResult):
                     raise Diagnostic("E_PROVIDER_RESULT", "Adapter must return ProviderResult")
                 validate_text(response.text)
@@ -505,17 +534,10 @@ class DurableHost:
                 break
             except ShapeError as reason:
                 shaped = ("Err", "E_MODEL_SHAPE")
-                with self.store.transaction():
-                    # The rejected answer is journaled, counted and, within the bound, re-issued.
-                    n = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
-                                                  (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 2
-                    marker = {"kind": "invalid-answer", "of": address, "attempt": n, "holder": self.holder,
-                              "reason": str(reason), "text": response.text.encode("utf-8")[:INVALID_TEXT_KEPT].decode("utf-8", "replace")}
-                    self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, n), canonical(marker)))
-                    if attempt < MAX_INVALID:
-                        if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
-                            raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
-                        self.budget.charge_call(cancellation)
+                # The rejected answer is journaled, counted and, within the bound, re-issued.
+                self._journal_marker(address, "invalid-answer", reason=str(reason), cancellation=cancellation,
+                                     text=response.text.encode("utf-8")[:INVALID_TEXT_KEPT].decode("utf-8", "replace"),
+                                     charge=attempt < MAX_INVALID)
         try:
             with self.store.transaction():
                 # A concurrent explicit reconciliation must not overwrite the observation.

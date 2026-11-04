@@ -336,3 +336,12 @@ The three typed calls are ported to the compiled engine (`tests/test_typed_deriv
 fault-window matrix matches on all 49 rows of both engines). The benchmark republish is declared
 pending (`benchmarks/PENDING_REPUBLISH.json`; no quiet host tonight) and happens last at the next
 quiet-host run. Arm T could now run on either engine; it has still not run live.
+
+### Amendment 6 (2026-11-04, night): the runtime under the frozen P arm changed
+
+B2 step 1 landed on both engines: a provider failure before any response is re-issued in the
+same process (up to two more times, journaled, budgeted). The frozen P programs are untouched, but
+under this runtime the protocol's fault at call j no longer ends the process, so P takes one
+restart per run like Y and D (offline: `test_eval_harness` asserts it). The live result in
+`reports/eval_r1.md` (P two restarts per run) describes the runtime of 5ec98d5 and stands as
+recorded; a rerun would be a new receipt.

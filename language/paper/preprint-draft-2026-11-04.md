@@ -1,6 +1,6 @@
 # Primordial: a language whose model calls survive the process
 
-Preprint draft 1, 2026-11-04. Goal reset step 4 (owner, 2026-10-31: "A systems paper: question,
+Preprint draft 2, 2026-11-04 (draft 1 the same day; this draft adds the night's work: typed model results, in-process provider-fault re-issue, the matrix on both engines). Goal reset step 4 (owner, 2026-10-31: "A systems paper: question,
 system, measurements, limits. Validator reports are the appendix."). Every number cites the
 receipt it comes from; nothing here is measured for the paper alone. Self-run results are marked
 as such; independent validation of everything after round 3 is open. Author of record: the owner;
@@ -149,9 +149,10 @@ call. Both are in `reports/eval_r1.md` §4.4.
 
 37 rows generated from the runtime's effect table (every journaled operation × every phase its
 fault hooks expose), each asserted as interrupt, restart, replay with the expected journal,
-outbox, state, mailbox and call counts. Reference engine: 37/37. Compiled engine: 33/37; the four
-rows that differ are the pre-retry rule on `derive` × {after_intent, after_response,
-provider_fault} and `spawn_derive` × after_intent (`tests/test_fault_windows*.py`).
+outbox, state, mailbox and call counts. At the time of the live run: reference engine 37/37,
+compiled engine 33/37, the four differing rows being the compiled engine's pre-retry rule on
+`derive` × {after_intent, after_response, provider_fault} and `spawn_derive` × after_intent
+(`tests/test_fault_windows*.py`). By the end of the day: 49 rows each, no row differing (§7b).
 
 ## 5. Findings
 
@@ -209,14 +210,37 @@ API; Primordial does not yet validate model answers against the program's types 
 `[Claims about the frameworks' and APIs' exact guarantees are from the author's knowledge and the
 DBOS 3.4.0 source read for the D arm; not verified against vendor documentation for this draft.]`
 
+## 7b. The same night: three of the findings acted on
+
+Each item below was built after the measurements above and is reported with its own test, not
+with a new live run; the live tables of §4 stand as the record of the runtime they measured.
+
+- **Both engines agree on every window.** The compiled engine carries the retry at restart and the
+  fault-window matrix matches the reference on all rows (49 each after the typed calls); a kill
+  after a child's response is retried by both engines, which the reference's in-process injection
+  could not show. The benchmark republish for the night's native edits is declared pending in a
+  committed, tree-pinned declaration that the identity guard checks, because the desktop session
+  itself keeps the host above the quiet threshold (§6).
+- **Typed model results.** `derive_i64`, `derive_bool` and `derive_choice` validate the answer at
+  the boundary, journal a rejected answer as an `invalid-answer` row with its text, re-issue the
+  call up to twice, and return `Err("E_MODEL_SHAPE")` after that; the raw answer is an artifact
+  named in the receipt and replay returns the typed value. The three tasks that parsed free text
+  (T1, T3, T5) lose their parse functions (46→24, 36→23, 43→41 lines) and the live answer-format
+  event of §4.3 becomes a journal row. Offline, the typed arm completes 5/5 under the protocol's
+  fault and kill; it has not run live.
+- **A provider failure before any response is re-issued in-process**, up to twice, journaled as
+  `provider-fault` rows and counted against the budget, on both engines. Under the protocol's fault
+  the Primordial arm now takes one restart per run like the Python arms (offline), and a transient
+  fault inside a child is no longer terminal; what remains terminal is an in-process failure after
+  a child's response.
+
 ## 8. Future work
 
-B3, one semantics for two engines: the matrix becomes a conformance corpus both engines must pass
-before any publish; the compiled engine's retry port is its first use. B1, typed model results
-`derive<T>` validated at the boundary with the validator the foreign path already uses, invalid
-answers receipted and re-issued within a bound (`design/typed-derive-research.md`). B2, retry as a
-declared effect property with in-process retry for transient faults, closing the child-call gap
-and the second restart. A fan-out task in the comparison.
+B3, the matrix as a conformance corpus both engines must pass before any publish (the generator
+exists; the corpus discipline is the remaining step). B1, the program's own records and unions as
+`derive<T>` shapes, and the CLI's `--json-schema` as the provider-side half. B2, the retry bound
+as a declared effect property bound into the run identity. A fan-out task in the comparison, and a
+live run of the typed arm.
 
 ## Appendix A. Validator reports
 

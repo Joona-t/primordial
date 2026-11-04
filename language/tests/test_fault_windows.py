@@ -53,7 +53,8 @@ class Adapter(OfflineProvider):
     def derive(self, text, **kw):
         self.calls += 1
         if self.fail_first and self.calls == 1:
-            raise RuntimeError("provider failed")
+            # What a real adapter raises when the subprocess fails (providers.run_bounded).
+            raise Diagnostic("E_PROVIDER_EXIT", "Provider exited with code 1")
         return ProviderResult(text.split("\n", 1)[0].upper(), {"fixture": True})
 
 
@@ -135,9 +136,14 @@ def expected(op, phase):
         return {"restart": "complete", "endpoint_calls": 1}
     if fam == "external":
         calls = {"after_intent": 1, "after_response": 2, "provider_fault": 2, "after_commit": 1}[phase]
-        if op == "spawn_derive" and phase in ("after_response", "provider_fault"):
-            # A child's failed derive is recorded by await_derive as a terminal Err; the restart
-            # replays the Err and makes no further call (current semantics; design/rsi-2026-11-04.md B2).
+        if phase == "provider_fault":
+            # B2 step 1 (2026-11-04): the provider fault is re-issued in the same process, so the
+            # first run already completes, for children too; the restart is a replay.
+            return {"restart": "complete", "adapter_calls": 2, "first": "complete"}
+        if op == "spawn_derive" and phase == "after_response":
+            # An in-process failure after the child's response is recorded by await_derive as a
+            # terminal Err; the restart replays it (a process kill in that window is retried: the
+            # binary's row shows it).
             return {"restart": "complete", "adapter_calls": 1, "result": "E_EFFECT_UNCERTAIN", "note": "terminal child failure, no retry"}
         return {"restart": "complete", "adapter_calls": calls}
     return {"restart": "complete", "adapter_calls": "dry"}
@@ -279,8 +285,8 @@ class FaultWindowMatrix(unittest.TestCase):
             self.assertEqual(interrupted_as, ("completed", want.get("result", spec["expect"])), (op, phase, interrupted_as))
         elif "result" in want:
             self.assertEqual(interrupted_as, ("completed", want["result"]), (op, phase, interrupted_as))
-        elif phase == "provider_fault":
-            self.assertEqual(interrupted_as, ("diagnostic", "E_EFFECT_UNCERTAIN"), interrupted_as)
+        elif want.get("first") == "complete":
+            self.assertEqual(interrupted_as, ("completed", spec["expect"]), (op, phase, interrupted_as))
         elif phase == "after_response" and family(op) in ("external", "foreign"):
             self.assertEqual(interrupted_as, ("diagnostic", "E_EFFECT_UNCERTAIN"), interrupted_as)
         else:

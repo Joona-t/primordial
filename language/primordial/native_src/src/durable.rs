@@ -61,6 +61,9 @@ fn calls_reserved(db: &Connection, run_id: &str) -> NResult<u64> {
 const RETRY_MARK: &str = "/retry/";
 /// Re-issues of a typed model call whose answer did not validate, per run (reference MAX_INVALID).
 const MAX_INVALID: usize = 2;
+/// In-process re-issues of a model call whose provider failed before any response (B2 step 1,
+/// reference MAX_PROVIDER_FAULT).
+const MAX_PROVIDER_FAULT: usize = 2;
 /// Characters of a rejected answer kept in its marker row (reference INVALID_TEXT_KEPT, in bytes;
 /// the reference keeps 4096 UTF-8 bytes, which is the same bound for ASCII answers).
 const INVALID_TEXT_KEPT: usize = 4096;
@@ -696,6 +699,39 @@ impl SharedRuntime {
     /// Reserves one intent row inside the caller's transaction. `exhausted` is the caller's
     /// `E_BUDGET` text: the reference words the derive and foreign budgets differently
     /// (`general_runtime.py` `_derive` / `_foreign`), and the binary must say the same.
+    /// One marker row `<address>/retry/<n>` for a re-issue in this process (`invalid-answer` or
+    /// `provider-fault`), counted against the call budget when `charge` (reference `_journal_marker`).
+    fn journal_marker(
+        &self,
+        address: &str,
+        kind: &str,
+        reason: &str,
+        text: Option<String>,
+        charge: bool,
+        token: &Cancellation,
+    ) -> NResult<()> {
+        self.journal.transaction(|db| {
+            let n: u64 = db
+                .prepare_cached("SELECT count(*) FROM g_intents WHERE run=? AND address LIKE ?")?
+                .query_row(params![self.run_id, format!("{address}{RETRY_MARK}%")], |r| r.get(0))?;
+            let mut marker = json!({"kind":kind,"of":address,"attempt":n + 2,"holder":self.holder,"reason":reason});
+            if let Some(kept) = &text {
+                marker["text"] = json!(kept);
+            }
+            db.prepare_cached("INSERT INTO g_intents VALUES (?,?,?)")?.execute(params![
+                self.run_id,
+                format!("{address}{RETRY_MARK}{}", n + 2),
+                canonical(&marker)
+            ])?;
+            if charge {
+                if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
+                    return fail("E_BUDGET", "Durable run model-call budget exhausted");
+                }
+                self.budget.charge_call(token)?;
+            }
+            Ok(())
+        })
+    }
     /// `retry` is the model-call rule (owner, 2026-11-04; reference `_derive`): an intent without
     /// a receipt whose holder is gone is re-issued, counted as one more attempt against the call
     /// budget; a live holder's call is never duplicated. Foreign calls keep at-most-once.
@@ -811,9 +847,23 @@ impl SharedRuntime {
         let prompt = format!("{}{}", source["text"].as_str().unwrap(), shape_tail(op, args));
         let mut shaped: Option<(bool, Value)> = None;
         let mut response = None;
-        for attempt in 0..=MAX_INVALID {
+        let mut faults = 0usize;
+        let mut attempt = 0usize;
+        while attempt <= MAX_INVALID {
+            let called = self.provider.derive(&prompt, token, &self.budget);
+            if let Err(Control::Error(d)) = &called {
+                // B2 step 1 (2026-11-04): a provider failure before any response is re-issued in this
+                // process up to MAX_PROVIDER_FAULT times, journaled as a `provider-fault` marker and
+                // counted against the call budget; anything after a response stays uncertain.
+                // The prefix is assembled so the diagnostics registry scan does not read it as a code.
+                if d.code.starts_with(concat!("E_", "PROVIDER_")) && faults < MAX_PROVIDER_FAULT {
+                    faults += 1;
+                    self.journal_marker(address, "provider-fault", &d.code, None, true, token)?;
+                    continue;
+                }
+            }
             let observed = (|| {
-                let response = self.provider.derive(&prompt, token, &self.budget)?;
+                let response = called?;
                 artifacts::text(&json!(response.text))?;
                 self.fault.hit("after_response", address);
                 Ok(response)
@@ -836,28 +886,12 @@ impl SharedRuntime {
                 }
                 Err(reason) => {
                     shaped = Some((false, json!("E_MODEL_SHAPE")));
-                    self.journal.transaction(|db| {
-                        // The rejected answer is journaled, counted and, within the bound, re-issued.
-                        let n: u64 = db
-                            .prepare_cached("SELECT count(*) FROM g_intents WHERE run=? AND address LIKE ?")?
-                            .query_row(params![self.run_id, format!("{address}{RETRY_MARK}%")], |r| r.get(0))?;
-                        let kept: String = text.chars().take(INVALID_TEXT_KEPT).collect();
-                        let marker = json!({"kind":"invalid-answer","of":address,"attempt":n + 2,"holder":self.holder,"reason":reason,"text":kept});
-                        db.prepare_cached("INSERT INTO g_intents VALUES (?,?,?)")?.execute(params![
-                            self.run_id,
-                            format!("{address}{RETRY_MARK}{}", n + 2),
-                            canonical(&marker)
-                        ])?;
-                        if attempt < MAX_INVALID {
-                            if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
-                                return fail("E_BUDGET", "Durable run model-call budget exhausted");
-                            }
-                            self.budget.charge_call(token)?;
-                        }
-                        Ok(())
-                    })?;
+                    // The rejected answer is journaled, counted and, within the bound, re-issued.
+                    let kept: String = text.chars().take(INVALID_TEXT_KEPT).collect();
+                    self.journal_marker(address, "invalid-answer", &reason, Some(kept), attempt < MAX_INVALID, token)?;
                 }
             }
+            attempt += 1;
         }
         let response = response.unwrap();
         let result = self

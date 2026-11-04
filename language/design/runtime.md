@@ -79,7 +79,9 @@ Unicode surrogate-pair escapes, rather than hashing display text.
 and `holder` (pid and a per-host token) and never changes. A later run that retries a model call
 whose intent has no completed event and whose last holder is gone (retry at restart, 2026-11-04)
 journals a marker row `<address>/retry/<n>` holding the attempt number and the new holder, so the
-call budget stays a row count; `holder_alive` checks the pid on this machine, or the live-host
+call budget stays a row count; the same marker rows record in-process re-issues (`provider-fault`
+for a provider failure before any response, up to 2; `invalid-answer` for a typed call's rejected
+answer, up to 2); `holder_alive` checks the pid on this machine, or the live-host
 table for this process, and a malformed holder is never retried. Inspection lists markers as
 `retries`, apart from `intents`. While the holder is alive a second runner still stops with
 `E_EFFECT_UNCERTAIN`. A foreign intent without a completed event is never retried. A call
