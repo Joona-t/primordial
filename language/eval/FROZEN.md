@@ -56,3 +56,14 @@ hashes are recorded here; the frozen table above stands.
 | `shim.py` | `98b574e46b713a324d421d83cbab96644b9c75e84d21fc30897421859bd5796b` |
 | `measure.py` | `9021fbe72ecd3e2b0f6fd48353279644353a4f88ae8837b9b4073cca864c7804` |
 | `aggregate.py` | `8e6a5bf88918b739fb2c0b242ae6368f43f31b4f3beb3be4fe0e7d08dc15c796` |
+
+## Appended for arm T (amendment 4, 2026-11-04 evening)
+
+| File | sha256 |
+|---|---|
+| `tasks/T1/primordial_typed.prm` | `6a15f64178c60672c9db409b6ba8be36daece421d26843fbc0f9a6d374256b23` |
+| `tasks/T3/primordial_typed.prm` | `229ce58c422ad1d161fc0b11d44546542a94af002fb006a50bcc11387a7a8b6d` |
+| `tasks/T5/primordial_typed.prm` | `22153406b0037d3849920f6e1a427c056e69a96d061e8bf434554672616b56f2` |
+| `run_eval.py` | `9aefaba98e35a5b2dc9ef732c78ab26cf196d731420755f4af0f5a6ad3067db9` |
+| `endstate.py` | `9ef620ddd08dddfc85711d8c87d9df54bc0dd7e1111e0a260ee5ac31197ae861` |
+| `aggregate.py` | `2ecda72bad537af3089fd505dc36eb56a0df97c02140fc3a1178937e4086d419` |

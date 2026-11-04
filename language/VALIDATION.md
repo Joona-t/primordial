@@ -842,3 +842,21 @@ calls keep at-most-once, stored intents are parsed with the unbounded parser (a 
 | VAL-C-BENCH (republish r2) | **FAIL** against the parked 1.25x; 30/30 valid on attempt 2 | `reports/quiet_bench_r2.md` | compute 4.111x [4.076, 4.144], kernel 23.66x, durable 2.256x; quiet throughout (1.38–1.78); attempt 1 kept (`attempt-1/`) |
 
 Both engines now agree on every window of the matrix; the pinned difference above is closed. Self-run, not independently validated.
+
+## 2026-11-04 (second evening window) — B1 on the reference engine: typed model results
+
+Owner: "proceed another 2 hours you take over again". Three typed model calls in the reference runtime (`derive_i64`, `derive_bool`,
+`derive_choice`; SPEC-v1 rows, README paragraph): the prompt carries one fixed shape sentence, the answer is validated at the boundary,
+a rejected answer is journaled as an `invalid-answer` marker row (text kept up to 4 KiB) and the call re-issued up to twice in the same
+run, each attempt counted against `--max-calls`; after that `Err("E_MODEL_SHAPE")`; nothing coerced; the raw answer is an artifact
+named in the receipt; replay returns the typed value. `test_typed_derive.py` (7 tests) covers valid, invalid-then-valid, exhausted
+bound, budget, case-insensitive bool and choice, option checks, and a lost receipt followed by a shape failure (both marker kinds).
+The fault-window matrix has the three new rows × four phases (49 rows on the reference). The compiled engine rejects the calls at
+compile with `E_IR_CALL` until ported (`REFERENCE_ONLY` in the native matrix test).
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| Typed model results, reference | tests green; matrix 49/49 | `tests/test_typed_derive.py`, `tests/test_fault_windows.py` | reference-only; native port queued with B1's plan step 5 |
+| Eval arm T (typed Primordial), offline | 5/5 complete, zero duplicates / work lost / recovery tokens | `eval/AUTHORING.md`, protocol amendment 4 | T1, T3 use `derive_choice`, T5 `derive_i64`; not run live (new spend, owner's call) |
+
+Self-run, not independently validated.

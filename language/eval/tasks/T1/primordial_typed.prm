@@ -1,0 +1,24 @@
+module t1;
+
+task triage_one(id: Text, body: Text) -> Receipt effects [store.read, store.write, model.call, outbox.write] {
+  let header = text_concat(text_concat("#item: ", id), "\nYou triage bug reports. Choose the best label for the report below.\n\n");
+  let prompt = remember(text_concat(header, body));
+  let label = match derive_choice(prompt, ["crash", "wrong-output", "docs", "perf", "question"]) {
+    Ok(choice) => choice,
+    Err(reason) => "unlabelled"
+  };
+  return publish(remember(text_concat(text_concat(id, "\t"), label)));
+}
+
+task triage_from(ids: List<Text>, bodies: List<Text>, i: I64) -> I64 effects [store.read, store.write, model.call, outbox.write] {
+  return if i == list_len<Text>(ids) {
+    return i;
+  } else {
+    let receipt = triage_one(ids[i], bodies[i]);
+    return triage_from(ids, bodies, i + 1);
+  };
+}
+
+task main(ids: List<Text>, bodies: List<Text>) -> I64 effects [store.read, store.write, model.call, outbox.write] {
+  return triage_from(ids, bodies, 0);
+}

@@ -25,7 +25,7 @@ def _rows(path, sql, args=()):
 def outbox(arm, run_dir):
     """List of (key, text) in publication order."""
     run_dir = Path(run_dir)
-    if arm == "P":
+    if arm in ("P", "T"):
         rows = _rows(run_dir / "store.sqlite", "SELECT rowid, text FROM g_outbox ORDER BY rowid")
         result = []
         for _, text in rows:
@@ -38,7 +38,7 @@ def outbox(arm, run_dir):
 def state(arm, run_dir, key):
     """(value, version) or (None, 0)."""
     run_dir = Path(run_dir)
-    if arm == "P":
+    if arm in ("P", "T"):
         rows = _rows(run_dir / "store.sqlite", "SELECT value, version FROM g_state WHERE key=?", (key,))
     else:
         rows = _rows(run_dir / "app.sqlite", "SELECT value, version FROM state WHERE key=?", (key,))
@@ -48,7 +48,7 @@ def state(arm, run_dir, key):
 def jobs(arm, run_dir):
     """{job_id: consumed} for the queue task."""
     run_dir = Path(run_dir)
-    if arm == "P":
+    if arm in ("P", "T"):
         return {m: bool(c) for m, c in _rows(run_dir / "store.sqlite", "SELECT message_id, consumed FROM g_messages")}
     return {i: bool(c) for i, c in _rows(run_dir / "app.sqlite", "SELECT id, consumed FROM jobs")}
 

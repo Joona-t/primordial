@@ -15,7 +15,7 @@ from . import measure, shim, tasks
 
 def cells(evidence):
     for task in sorted(p.name for p in Path(evidence).iterdir() if p.is_dir() and p.name.startswith("T")):
-        for arm in ("P", "Y", "D"):
+        for arm in ("P", "T", "Y", "D"):
             for rep_dir in sorted((Path(evidence) / task / arm).glob("rep*")):
                 yield task, arm, int(rep_dir.name[3:]), rep_dir
 
@@ -49,7 +49,7 @@ def load(evidence):
 
 
 def table(rows, key, fmt=str):
-    tasks_ = sorted({r["task"] for r in rows}); arms = ("P", "Y", "D")
+    tasks_ = sorted({r["task"] for r in rows}); arms = tuple(x for x in ("P", "T", "Y", "D") if any(r["arm"] == x for r in rows))
     out = ["| Task | " + " | ".join(f"{a} r1 / r2 / r3" for a in arms) + " |", "|---|" + "---|" * len(arms)]
     for t in tasks_:
         cells_ = []
@@ -80,8 +80,10 @@ def main():
     print("\n### Per arm\n")
     print("| Arm | Cells | Completed | Duplicates | Work lost | Recovery tokens | Total tokens (min / median / max per cell) | Provider wall s | Harness wall s | Restarts |")
     print("|---|---|---|---|---|---|---|---|---|---|")
-    for a in ("P", "Y", "D"):
+    for a in ("P", "T", "Y", "D"):
         rs = [r for r in rows if r["arm"] == a]
+        if not rs:
+            continue
         tt = [r["tokens_total"] for r in rs]
         print(f"| {a} | {len(rs)} | {sum(r['completed'] for r in rs)} | {sum(r['side_effects_duplicated'] for r in rs)} | {sum(r['work_lost'] for r in rs)} | "
               f"{sum(r['tokens_recovery'] for r in rs)} | {min(tt)} / {int(statistics.median(tt))} / {max(tt)} | {sum(r['_provider_wall'] for r in rs):.0f} | "

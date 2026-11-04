@@ -54,7 +54,7 @@ class Adapter(OfflineProvider):
         self.calls += 1
         if self.fail_first and self.calls == 1:
             raise RuntimeError("provider failed")
-        return ProviderResult(text.upper(), {"fixture": True})
+        return ProviderResult(text.split("\n", 1)[0].upper(), {"fixture": True})
 
 
 # One program per operation family; each journals the operation under test exactly once at an
@@ -93,7 +93,17 @@ PROGRAMS = {
                          effects=["store.write", "store.read", "model.call", "task.spawn", "task.cancel"], expect="cancelled", racy_calls=True),
     "foreign_echo": dict(source='module main; task main(input: Text) -> Text effects [foreign.call] { return foreign_echo(input); }',
                          effects=None, expect="observed:hello", foreign=True),
+    # Typed model calls (reference engine first): the fixture adapter upper-cases the prompt, and the
+    # prompts are chosen so that the answer validates case-insensitively.
+    "derive_i64": dict(source='module main; task main() -> Outcome<I64> effects [store.write, store.read, model.call] { return derive_i64(remember("42")); }',
+                       effects=["store.write", "store.read", "model.call"], expect={"$type": "Outcome<I64>", "tag": "Ok", "values": [42]}),
+    "derive_bool": dict(source='module main; task main() -> Outcome<Bool> effects [store.write, store.read, model.call] { return derive_bool(remember("true")); }',
+                        effects=["store.write", "store.read", "model.call"], expect={"$type": "Outcome<Bool>", "tag": "Ok", "values": [True]}),
+    "derive_choice": dict(source='module main; task main() -> Outcome<Text> effects [store.write, store.read, model.call] { return derive_choice(remember("b"), ["a", "b"]); }',
+                          effects=["store.write", "store.read", "model.call"], expect={"$type": "Outcome<Text>", "tag": "Ok", "values": ["b"]}),
 }
+# Reference-engine-only operations: the compiled engine rejects them at compile until ported.
+REFERENCE_ONLY = {"derive_i64", "derive_bool", "derive_choice"}
 # Journaled-only, never interruptible on their own: checkpoint pauses by design; read_text needs a
 # file resource and journals like a local op (covered by the local rows' mechanism).
 SKIPPED = {"checkpoint": "pauses the run by design; resume is its test", "read_text": "local read, same path as artifact_text"}

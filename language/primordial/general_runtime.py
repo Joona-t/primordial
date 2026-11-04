@@ -27,6 +27,13 @@ SIGNATURES = {
     "remember": (("Text",), "Artifact<Text>", {"store.write"}),
     "artifact_text": (("Artifact<Text>",), "Text", {"store.read"}),
     "derive": (("Artifact<Text>",), "Artifact<Text>", {"store.read", "store.write", "model.call"}),
+    # Typed model results (design/typed-derive-research.md, 2026-11-04, reference engine first): the
+    # answer is validated at the boundary against the declared shape; an invalid answer is journaled
+    # as an `invalid-answer` marker and the call re-issued up to MAX_INVALID times in the same run;
+    # the last failure is Err("E_MODEL_SHAPE"). Nothing is coerced. Replay returns the typed value.
+    "derive_i64": (("Artifact<Text>",), "Outcome<I64>", {"store.read", "store.write", "model.call"}),
+    "derive_bool": (("Artifact<Text>",), "Outcome<Bool>", {"store.read", "store.write", "model.call"}),
+    "derive_choice": (("Artifact<Text>", "List<Text>"), "Outcome<Text>", {"store.read", "store.write", "model.call"}),
     "compact": (("Artifact<Text>",), "Recovery<Text>", {"store.read"}),
     "recover": (("Recovery<Text>",), "Outcome<Artifact<Text>>", {"store.read"}),
     "publish": (("Artifact<Text>",), "Receipt", {"store.read", "outbox.write"}),
@@ -83,6 +90,47 @@ _LIVE_HOSTS_LOCK = threading.Lock()
 
 
 RETRY_MARK = "/retry/"
+TYPED_DERIVE = ("derive_i64", "derive_bool", "derive_choice")
+MAX_INVALID = 2  # re-issues of a typed model call whose answer did not validate, per run
+INVALID_TEXT_KEPT = 4096  # bytes of a rejected answer kept in its marker row
+
+
+class ShapeError(ValueError):
+    """A model answer that does not have the declared shape."""
+
+
+def shape_tail(op, args):
+    """The sentence the runtime appends to a typed model call's prompt; documented in SPEC-v1."""
+    if op == "derive_i64":
+        return "\n\nReply with a single integer and nothing else."
+    if op == "derive_bool":
+        return "\n\nReply with exactly true or false and nothing else."
+    return "\n\nReply with exactly one of these words and nothing else: " + ", ".join(args[1]) + "."
+
+
+def shape_value(op, args, text):
+    """Validate a model answer against the declared shape; the typed value or ShapeError."""
+    answer = text.strip()
+    if op == "derive_i64":
+        if not re.fullmatch(r"-?(0|[1-9][0-9]*)", answer):
+            raise ShapeError("not a single integer")
+        value = int(answer)
+        if not -(2**63) <= value < 2**63:
+            raise ShapeError("integer out of I64 range")
+        return value
+    if op == "derive_bool":
+        if answer.lower() not in ("true", "false"):
+            raise ShapeError("not true or false")
+        return answer.lower() == "true"
+    options = args[1]
+    if answer in options:
+        return answer
+    matches = [o for o in options if o.lower() == answer.lower()]
+    if len(matches) == 1:
+        return matches[0]
+    raise ShapeError("not one of the options")
+
+
 
 
 def retry_address(address, attempt):
@@ -208,6 +256,13 @@ class DurableHost:
                 total += len(self.store.load(ref)["text"].encode("utf-8"))
             except (ValueError, TypeError) as exc:
                 raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
+        # Typed model calls keep the raw answer as an artifact named in the receipt; it counts too.
+        for old in self.store.db.execute("SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%'", (self.run_id,)):
+            try:
+                ref = json.loads(old[0])["answer_artifact"]
+                total += len(self.store.load(ref)["text"].encode("utf-8"))
+            except (ValueError, TypeError, KeyError) as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
         if self.foreign_registry is not None:
             for old in self.store.db.execute("SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%'", (self.run_id,)):
                 try:
@@ -235,6 +290,11 @@ class DurableHost:
             elif kind == "I64":
                 if type(arg) is not int or not -(2**63) <= arg < 2**63:
                     raise Diagnostic("E_HOST_VALUE", "Expected I64")
+            elif kind == "List<Text>":
+                if not isinstance(arg, list) or any(not isinstance(item, str) for item in arg):
+                    raise Diagnostic("E_HOST_VALUE", "Expected List<Text>")
+                for item in arg:
+                    validate_text(item)
             else:
                 handle(arg, kind)
         caps = capabilities or self.capabilities
@@ -289,6 +349,10 @@ class DurableHost:
                     valid = isinstance(payload, str)
                 elif kind == "Outcome<Text>":
                     valid = isinstance(payload, str)
+                elif kind == "Outcome<I64>":
+                    valid = type(payload) is int and -(2**63) <= payload < 2**63
+                elif kind == "Outcome<Bool>":
+                    valid = type(payload) is bool
                 else:
                     handle(payload, "Artifact<Text>")
         else:
@@ -317,6 +381,11 @@ class DurableHost:
             return self._foreign(op, args, address, declared_effects)
         if op == "derive":
             return self._derive(args[0], address, declared_effects, self.cancellation)
+        if op in TYPED_DERIVE:
+            if op == "derive_choice" and (not isinstance(args[1], list) or not args[1] or len(set(args[1])) != len(args[1])
+                                          or any(not isinstance(o, str) or not o.strip() or o != o.strip() for o in args[1])):
+                raise Diagnostic("E_ARGUMENT", "derive_choice needs a nonempty list of distinct, trimmed, nonempty options")
+            return self._derive(args[0], address, declared_effects, self.cancellation, op=op, args=list(args))
         if op == "spawn_derive":
             return self._spawn(args[0], address, declared_effects)
         if op in {"await_derive", "cancel_child"}:
@@ -370,11 +439,14 @@ class DurableHost:
         self.fault("after_commit", address)
         return result
 
-    def _derive(self, artifact, address, declared, cancellation, *, child=False):
+    def _derive(self, artifact, address, declared, cancellation, *, child=False, op="derive", args=None):
+        """One model call: `derive` (text result) or a typed derive (`op` in TYPED_DERIVE, with its
+        `args`); the intent, retry-at-restart, receipt and replay mechanics are the same."""
+        args = [artifact] if args is None else args
         caps = self.child_capabilities if child else self.capabilities
-        self._admit("derive", [artifact], declared, caps)
+        self._admit(op, args, declared, caps)
         with self.store.transaction():
-            saved, result = self._saved(address, "derive", [artifact])
+            saved, result = self._saved(address, op, args)
             if saved:
                 return result
             old = self.store.db.execute("SELECT identity FROM g_intents WHERE run=? AND address=?", (self.run_id, address)).fetchone()
@@ -408,23 +480,46 @@ class DurableHost:
                 self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, attempt), canonical(marker)))
             else:
                 intent = {"run_id": self.run_id, "program": self.identity, "address": address,
-                          "adapter": self.adapter.identity, "input_hash": digest(canonical([artifact])),
+                          "adapter": self.adapter.identity, "input_hash": digest(canonical(args)),
                           "source": artifact["id"], "idempotency_key": digest(canonical([self.run_id, address, self.identity])),
                           "holder": self.holder}
+                if op != "derive":
+                    intent["operation"] = op
                 self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, canonical(intent)))
         self.fault("after_intent", address)
-        try:
-            response = self.adapter.derive(source["text"], cancellation=cancellation, budget=self.budget)
-            if not isinstance(response, ProviderResult):
-                raise Diagnostic("E_PROVIDER_RESULT", "Adapter must return ProviderResult")
-            validate_text(response.text)
-            self.fault("after_response", address)
-        except Exception as exc:
-            raise Diagnostic("E_EFFECT_UNCERTAIN", "External call lacks a committed valid receipt; intent retained, retried on the next run") from exc
+        prompt = source["text"] + (shape_tail(op, args) if op != "derive" else "")
+        shaped = None
+        for attempt in range(MAX_INVALID + 1):
+            try:
+                response = self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget)
+                if not isinstance(response, ProviderResult):
+                    raise Diagnostic("E_PROVIDER_RESULT", "Adapter must return ProviderResult")
+                validate_text(response.text)
+                self.fault("after_response", address)
+            except Exception as exc:
+                raise Diagnostic("E_EFFECT_UNCERTAIN", "External call lacks a committed valid receipt; intent retained, retried on the next run") from exc
+            if op == "derive":
+                break
+            try:
+                shaped = ("Ok", shape_value(op, args, response.text))
+                break
+            except ShapeError as reason:
+                shaped = ("Err", "E_MODEL_SHAPE")
+                with self.store.transaction():
+                    # The rejected answer is journaled, counted and, within the bound, re-issued.
+                    n = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
+                                                  (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 2
+                    marker = {"kind": "invalid-answer", "of": address, "attempt": n, "holder": self.holder,
+                              "reason": str(reason), "text": response.text.encode("utf-8")[:INVALID_TEXT_KEPT].decode("utf-8", "replace")}
+                    self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, n), canonical(marker)))
+                    if attempt < MAX_INVALID:
+                        if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
+                            raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+                        self.budget.charge_call(cancellation)
         try:
             with self.store.transaction():
                 # A concurrent explicit reconciliation must not overwrite the observation.
-                saved, existing = self._saved(address, "derive", [artifact])
+                saved, existing = self._saved(address, op, args)
                 if saved:
                     raise Diagnostic("E_RECONCILE_CONFLICT", "Intent was reconciled while provider was running")
                 output_size = len(response.text.encode("utf-8"))
@@ -432,9 +527,16 @@ class DurableHost:
                     raise Diagnostic("E_BUDGET", "Durable run output budget exhausted")
                 self.budget.charge_output(output_size, cancellation)
                 ref = self.store.put(response.text, [artifact["id"]])
-                result = opaque("Artifact<Text>", ref)
-                self._save(address, "derive", [artifact], result)
-                self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(response.receipt)))
+                if op == "derive":
+                    result = opaque("Artifact<Text>", ref)
+                else:
+                    result = outcome(SIGNATURES[op][1][len("Outcome<"):-1], shaped[0] == "Ok", shaped[1])
+                self._save(address, op, args, result)
+                receipt = dict(response.receipt) if isinstance(response.receipt, dict) else {"observation": response.receipt}
+                if op != "derive":
+                    receipt["answer_artifact"] = ref
+                    receipt["shape"] = shaped[0]
+                self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(receipt)))
         except Exception as exc:
             if isinstance(exc, Diagnostic) and exc.code == "E_RECONCILE_CONFLICT":
                 raise

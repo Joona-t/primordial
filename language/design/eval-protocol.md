@@ -314,3 +314,18 @@ live runs still wait for the owner's authorisation.
 Result: `reports/eval_r1.md`. The comparison's primary measures are a tie at zero across all
 45 cells; the protocol's job was to be able to show otherwise, and amendment 1 shows that it
 could.
+
+### Amendment 4 (2026-11-04, evening): a typed Primordial arm, offline only
+
+B1 of `design/rsi-2026-11-04.md` landed on the reference engine as three typed model calls
+(`derive_i64`, `derive_bool`, `derive_choice`, SPEC-v1). Arm **T** is Primordial with those
+calls where a task has a shape: T1 and T3 use `derive_choice`, T5 uses `derive_i64`; T2 and T4 are
+unchanged. The frozen P arms stand; the T programs are new files (`primordial_typed.prm`) beside
+them, listed in `eval/FROZEN.md`. Offline with the stub shim T completes 5/5 with zero duplicates,
+zero work lost and zero recovery tokens. T has not run live; a live run of T is new spend beyond
+the authorised 45 cells and waits for the owner. What T changes in the measures: an answer that
+does not have the declared shape is no longer silently mapped by a program rule but journaled as
+an `invalid-answer` marker and re-issued up to twice, then returned as `Err("E_MODEL_SHAPE")`,
+which T1 and T3 map to their fallback label and T5 counts as a skipped line; the eval's
+answer-format events become journal rows. The compiled engine rejects the typed calls at compile
+(`E_IR_CALL`) until ported.

@@ -24,7 +24,7 @@ sys.path.insert(0, str(LANGUAGE / "tests"))
 
 from eval import shim  # noqa: E402
 from primordial.general_runtime import inspect_general  # noqa: E402
-from test_fault_windows import FOREIGN_FIXTURE, PROGRAMS, SKIPPED, expected, family, rows  # noqa: E402
+from test_fault_windows import FOREIGN_FIXTURE, PROGRAMS, REFERENCE_ONLY, SKIPPED, expected, family, rows  # noqa: E402
 
 # Stub-shim answers replace the reference adapter's upper-casing.
 NATIVE_EXPECT = {"derive": "stub: hi", "spawn_derive": "stub: s", "await_derive": "stub: w"}
@@ -62,6 +62,8 @@ class NativeFaultWindowMatrix(unittest.TestCase):
         src = cls.root / "src"
         src.mkdir()
         for op, spec in PROGRAMS.items():
+            if op in REFERENCE_ONLY:
+                continue
             (src / f"{op}.prm").write_text(spec["source"] + "\n")
         cls.marker = cls.root / "foreign-calls.log"
         cls.registry = cls.root / "registry.json"
@@ -69,6 +71,8 @@ class NativeFaultWindowMatrix(unittest.TestCase):
             "name": "foreign_echo", "params": ["Text"], "result": "Text", "revision": "fault-window-v1", "transport": "python",
             "argv": [sys.executable, str(FOREIGN_FIXTURE), str(cls.marker)], "dependencies": [], "timeout": 10, "max_output": 65536}]}))
         for op, spec in PROGRAMS.items():
+            if op in REFERENCE_ONLY:
+                continue
             extra = ["--foreign-registry", str(cls.registry)] if spec.get("foreign") else []
             compiled = subprocess.run([sys.executable, "-m", "primordial", "compile", str(src / f"{op}.prm"), "--root", str(src),
                                        "--output", str(cls.root / op), "--json", *extra], capture_output=True, text=True, env=cls.env, timeout=600)
@@ -125,6 +129,8 @@ class NativeFaultWindowMatrix(unittest.TestCase):
 
     def test_matrix(self):
         for op, phase, want in rows():
+            if op in REFERENCE_ONLY:
+                continue
             with self.subTest(op=op, phase=phase):
                 self.check_row(op, phase, want)
 

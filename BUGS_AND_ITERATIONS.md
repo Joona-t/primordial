@@ -952,3 +952,12 @@ recursion limit rejected a deep-input intent (`test_deep_structured_identity_rec
 for stored rows. **Verified:** matrix 37/37 on both engines, native suites 47 OK, affected modules 111 OK, full suites on 3.11 and
 3.15: 440 tests OK each (1 skip, 1 expected failure; the commit message of be73724 says 437, which is wrong), republish r2 30/30
 valid from a quiet host (`reports/quiet_bench_r2.md`). Self-run.
+
+## 2026-11-04: ITER — B1: typed model results on the reference engine (Claude)
+
+Second evening window (owner: "proceed another 2 hours you take over again"). Three typed model calls validated at the boundary with
+journaled invalid answers and a bounded re-issue (SPEC-v1, README, `tests/test_typed_derive.py`, matrix rows); eval arm T rewrites
+T1/T3/T5 without parse functions and completes 5/5 offline (protocol amendment 4). Defects on the way: a helper shadowed the runtime's
+`outcome` builder (the matrix caught every Outcome operation breaking at once); no admission rule existed for a `List<Text>` host
+argument; the output budget missed typed answers until the receipt named the artifact. Compiled engine rejects the calls at compile
+(`E_IR_CALL`) until ported. Not run live. Suites: 447 OK on 3.11 and 3.15 (1 skip, 1 expected failure each).

@@ -61,10 +61,17 @@ def preflight(real, evidence):
     return record
 
 
+def program_for(arm, task):
+    """Arm T (typed model calls, reference engine, 2026-11-04) uses `primordial_typed.prm` where a task has one."""
+    task_dir = HERE / "tasks" / task
+    typed = task_dir / "primordial_typed.prm"
+    return typed if arm == "T" and typed.exists() else task_dir / "primordial.prm"
+
+
 def arm_argv(arm, task, run_dir, inputs, dbos_python):
     task_dir = HERE / "tasks" / task
-    if arm == "P":
-        argv = [sys.executable, "-m", "primordial", "run", rel(task_dir / "primordial.prm"), "--root", rel(task_dir),
+    if arm in ("P", "T"):
+        argv = [sys.executable, "-m", "primordial", "run", rel(program_for(arm, task)), "--root", rel(task_dir),
                 "--store", rel(run_dir / "store.sqlite"), "--run-id", "r", "--provider", "claude",
                 "--capabilities", rel(task_dir / "caps.json"), "--lock", rel(run_dir / "program.lock"),
                 "--inputs", json.dumps(inputs), "--fuel", "5000000", "--max-calls", "100", "--timeout", "120", "--json"]
@@ -98,8 +105,8 @@ def run_cell(task, arm, rep, *, mode, evidence, real, dbos_python, no_fault, no_
     env["PYTHONPATH"] = str(LANGUAGE)
     env.pop("PRIMORDIAL_LIVE_TRIAL", None)
     inputs = spec["inputs"](fixture)
-    if arm == "P":
-        lock_argv = [sys.executable, "-m", "primordial", "lock", rel(HERE / "tasks" / task / "primordial.prm"),
+    if arm in ("P", "T"):
+        lock_argv = [sys.executable, "-m", "primordial", "lock", rel(program_for(arm, task)),
                      "--root", rel(HERE / "tasks" / task), "--output", rel(run_dir / "program.lock"), "--json"]
         if (run_dir / "registry.json").exists():
             lock_argv += ["--foreign-registry", rel(run_dir / "registry.json")]

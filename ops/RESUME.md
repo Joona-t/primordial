@@ -345,7 +345,9 @@ instrument that would have found amendment 1 in round 1), B1 typed model results
 retry as a declared effect property with in-process retry. RSI build (evening 2026-11-04, owner: "you decide everything"): B3's instrument exists on both engines (`tests/test_fault_windows.py`,
 `tests/test_fault_windows_native.py`, `design/fault-windows.md`): 37 rows on the reference, 33/37 on the binary with the four C5 rows
 listed as `DIVERGENCE`; the port deletes that set and republishes last. New open question from the matrix: a child model call's provider
-fault is terminal (B2). B1 research and plan: `language/design/typed-derive-research.md` (three owner questions at the end); B2:
+fault is terminal (B2). B1 **implemented on the reference engine** the second evening window (typed model calls `derive_i64`/`derive_bool`/`derive_choice`,
+`tests/test_typed_derive.py`, eval arm T offline 5/5, protocol amendment 4; native port queued; a live run of arm T is new spend
+and waits for the owner). B1 note: `language/design/typed-derive-research.md`; B2:
 `design/retry-policy-research.md`. C5 done the same evening: the binary retries at restart, matrix 37/37 on both engines, republished
 last from a quiet host (`reports/quiet_bench_r2.md`, 30/30 valid on attempt 2; attempt 1 caught a quadratic budget check). **Step 4 draft 1 written** (`language/paper/preprint-draft-2026-11-04.md`): abstract, question, system, method, the three
 measurements, five findings, limits, related systems (marked where unverified), future work, appendices. Next is the owner's read

@@ -50,3 +50,18 @@ Same cells, unchanged implementations: P 5/5, Y 5/5, D 5/5, all with zero duplic
 effects, zero work lost and zero recovery tokens. P takes two restarts per run (the provider
 fault and the kill each end the process; the next run retries), Y and D one (the fault is
 retried in-process). Calls per run are identical across arms (T1 12, T2 6, T3 10, T4 8, T5 12).
+
+## Typed arm (amendment 4, 2026-11-04 evening)
+
+| Task | T lines | P lines | What the typed call removed |
+|---|---|---|---|
+| T1 | 24 | 46 | `label_of` (22 lines of nested `text_contains`) |
+| T3 | 23 | 36 | `dest_of` |
+| T5 | 41 | 43 | `amount_of`; the program now sees `Err("E_MODEL_SHAPE")` and counts the line as skipped instead of applying 0 |
+
+Defects found while adding the calls (runtime): a helper named `outcome` shadowed the runtime's own
+`outcome` builder (caught by the matrix: every Outcome-returning operation broke at once); host
+operations had no admission rule for a `List<Text>` argument (`E_HOST_VALUE` "Malformed opaque
+List<Text>"); the committed-output budget did not count a typed call's raw answer until the receipt
+named it. Offline: T 5/5 completed with the protocol's fault and kill, zero duplicates, zero work
+lost, zero recovery tokens. Not run live.

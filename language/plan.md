@@ -283,4 +283,6 @@ Next, in order:
       matrix on both engines; C5 ported the same evening (binary retries at restart, 37/37 rows match, republished last from a
       quiet host, `reports/quiet_bench_r2.md`); B1 research and plan written
       (`design/typed-derive-research.md`: `derive<T>` validated at the boundary with the foreign path's validator, invalid answers
-      receipted and re-issued, CLI `--json-schema` as the provider-side half); B2 research and plan written (`design/retry-policy-research.md`); B1 and B2 await annotation.
+      receipted and re-issued, CLI `--json-schema` as the provider-side half); B2 research and plan written (`design/retry-policy-research.md`). **B1 landed on the reference engine** the second evening
+      window: `derive_i64`/`derive_bool`/`derive_choice` with invalid-answer markers and a re-issue bound; eval arm T offline 5/5;
+      native port and a live run of T are next, the latter needing the owner's authorisation.

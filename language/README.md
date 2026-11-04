@@ -176,6 +176,17 @@ model call's only side effect is its spend); a foreign call is never retried. Th
 compiled binary has the same `reconcile` subcommand and the same retry at restart (ported
 2026-11-04; `tests/test_fault_windows_native.py` asserts every window on both engines).
 
+Typed model calls (reference engine first, 2026-11-04): `derive_i64(prompt)` returns
+`Outcome<I64>`, `derive_bool(prompt)` returns `Outcome<Bool>` and `derive_choice(prompt,
+["a", "b"])` returns `Outcome<Text>` holding one of the options. The runtime appends one fixed
+sentence to the prompt naming the expected shape, validates the answer at the boundary (trimmed,
+case-insensitive for `true`/`false` and for options), journals a rejected answer as an
+`invalid-answer` marker row with its text and re-issues the call up to two more times in the same
+run, each counted against `--max-calls`; after that the result is `Err("E_MODEL_SHAPE")` and the
+program decides. Nothing is coerced, the raw answer is kept as an artifact named in the receipt,
+and replay returns the typed value without a call. The compiled binary rejects these three
+operations at compile until they are ported (`tests/test_fault_windows_native.py` skips them).
+
 Stores are never migrated on open. `primordial store-info --store S` reports a store's
 version, format and declared semantics read-only; `primordial migrate --store S --to meta-1`
 backs the store up and adds explicit metadata and migration receipts in one

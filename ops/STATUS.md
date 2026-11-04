@@ -274,4 +274,5 @@ runtime with holder liveness and budgeted attempts; VAL-E-LIVE r2 PASS; offline 
 until its next republish (C5). Live VAL-X-EVAL run done 2026-11-04 (`reports/eval_r1.md`): 45/45, all four primary measures zero on
 every arm; P fewer tokens and lines, two restarts per run. Step 3 done; step 4 draft 1 written (`language/paper/preprint-draft-2026-11-04.md`). Evening RSI pass: fault-window matrix on
 both engines, C5 native retry ported and republished last from a quiet host (`reports/quiet_bench_r2.md`, 4.111x compute, 30/30
-valid), B1 and B2 research notes awaiting annotation.
+valid), B1 implemented on the reference engine (typed model calls, eval arm T offline 5/5; native port queued; live run of T waits
+for the owner); B2 note awaiting annotation.
