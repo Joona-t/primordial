@@ -851,12 +851,28 @@ a rejected answer is journaled as an `invalid-answer` marker row (text kept up t
 run, each attempt counted against `--max-calls`; after that `Err("E_MODEL_SHAPE")`; nothing coerced; the raw answer is an artifact
 named in the receipt; replay returns the typed value. `test_typed_derive.py` (7 tests) covers valid, invalid-then-valid, exhausted
 bound, budget, case-insensitive bool and choice, option checks, and a lost receipt followed by a shape failure (both marker kinds).
-The fault-window matrix has the three new rows × four phases (49 rows on the reference). The compiled engine rejects the calls at
-compile with `E_IR_CALL` until ported (`REFERENCE_ONLY` in the native matrix test).
+The fault-window matrix has the three new rows × four phases (49 rows on the reference). The compiled engine rejected the calls at
+compile for about an hour; the port landed the same evening (next entry).
 
 | Target | Verdict | Source | Notes |
 |---|---|---|---|
-| Typed model results, reference | tests green; matrix 49/49 | `tests/test_typed_derive.py`, `tests/test_fault_windows.py` | reference-only; native port queued with B1's plan step 5 |
+| Typed model results, reference | tests green; matrix 49/49 | `tests/test_typed_derive.py`, `tests/test_fault_windows.py` | ported to the binary the same evening (next entry) |
 | Eval arm T (typed Primordial), offline | 5/5 complete, zero duplicates / work lost / recovery tokens | `eval/AUTHORING.md`, protocol amendment 4 | T1, T3 use `derive_choice`, T5 `derive_i64`; not run live (new spend, owner's call) |
 
 Self-run, not independently validated.
+
+## 2026-11-04 (second window, later) — typed model calls on the compiled engine; republish r3
+
+The three typed calls are ported to the binary (`durable.rs`: intrinsic and verify tables, `List<Text>` admission, `Outcome<I64>`/`Outcome<Bool>`
+result kinds, the shape tail and validation, invalid-answer marker rows with the same re-issue bound, typed answers in the output budget).
+`tests/test_typed_derive_native.py` (3 tests through the eval shim with scripted answers: re-issue then typed, exhausted bound and
+budget, case-insensitive choice; replay reuses the run's shim because the provider identity pins the executable's bytes). The fault-window
+matrix has the three operations' rows on both engines (49/49 each). Native suites after the port: 68 tests OK with the matrix and the
+harness test. **Not republished tonight:** the quiet-host condition cannot be met while the Claude desktop app is open (its
+renderer, GPU helper and WindowServer hold the one-minute load at 1.8–3.1 with nothing else running; `reports/quiet_bench_r3/load-watch.txt`),
+the owner ruled out waiting and rejected a loaded-host publish (an attempt started by that rejected command was killed at
+`durable-n100` and is kept as `reports/quiet_bench_r3/attempt-1-aborted/`; nothing was published). The published r2 report is
+therefore stale on purpose and says so: `benchmarks/PENDING_REPUBLISH.json` pins the exact tree it is stale against,
+`benchmarks/report.md` carries a PENDING REPUBLISH section, and `tests/test_benchmark_identity.py` accepts exactly that tree
+(a declaration for another tree, or one left behind after a publish, fails as before); `run.py --publish` deletes the declaration.
+The next quiet-host protocol run republishes last into `reports/quiet_bench_r3/`. Self-run, not independently validated.

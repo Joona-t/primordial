@@ -59,6 +59,57 @@ fn calls_reserved(db: &Connection, run_id: &str) -> NResult<u64> {
         .query_row([run_id], |r| r.get(0))?)
 }
 const RETRY_MARK: &str = "/retry/";
+/// Re-issues of a typed model call whose answer did not validate, per run (reference MAX_INVALID).
+const MAX_INVALID: usize = 2;
+/// Characters of a rejected answer kept in its marker row (reference INVALID_TEXT_KEPT, in bytes;
+/// the reference keeps 4096 UTF-8 bytes, which is the same bound for ASCII answers).
+const INVALID_TEXT_KEPT: usize = 4096;
+/// The sentence appended to a typed model call's prompt (SPEC-v1; reference `shape_tail`).
+fn shape_tail(op: &str, args: &[Value]) -> String {
+    match op {
+        "derive_i64" => "\n\nReply with a single integer and nothing else.".into(),
+        "derive_bool" => "\n\nReply with exactly true or false and nothing else.".into(),
+        "derive_choice" => {
+            let options: Vec<&str> = args[1].as_array().map(|xs| xs.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+            format!("\n\nReply with exactly one of these words and nothing else: {}.", options.join(", "))
+        }
+        _ => String::new(),
+    }
+}
+/// Validate a model answer against the declared shape (reference `shape_value`).
+fn shape_value(op: &str, args: &[Value], text: &str) -> Result<Value, String> {
+    let answer = text.trim();
+    match op {
+        "derive_i64" => {
+            let digits = answer.strip_prefix('-').unwrap_or(answer);
+            let plain = !digits.is_empty()
+                && digits.bytes().all(|b| b.is_ascii_digit())
+                && (digits == "0" || !digits.starts_with('0'));
+            if !plain {
+                return Err("not a single integer".into());
+            }
+            answer.parse::<i64>().map(|v| json!(v)).map_err(|_| "integer out of I64 range".into())
+        }
+        "derive_bool" => match answer.to_lowercase().as_str() {
+            "true" => Ok(json!(true)),
+            "false" => Ok(json!(false)),
+            _ => Err("not true or false".into()),
+        },
+        _ => {
+            let options: Vec<&str> = args[1].as_array().map(|xs| xs.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+            if options.contains(&answer) {
+                return Ok(json!(answer));
+            }
+            let lower = answer.to_lowercase();
+            let matches: Vec<&&str> = options.iter().filter(|o| o.to_lowercase() == lower).collect();
+            if matches.len() == 1 {
+                Ok(json!(matches[0]))
+            } else {
+                Err("not one of the options".into())
+            }
+        }
+    }
+}
 fn is_retry_marker(address: &str) -> bool {
     address.contains(RETRY_MARK)
 }
@@ -331,6 +382,21 @@ fn signature(
             "Artifact<Text>",
             &["store.read", "store.write", "model.call"],
         ),
+        "derive_i64" => (
+            &["Artifact<Text>"],
+            "Outcome<I64>",
+            &["store.read", "store.write", "model.call"],
+        ),
+        "derive_bool" => (
+            &["Artifact<Text>"],
+            "Outcome<Bool>",
+            &["store.read", "store.write", "model.call"],
+        ),
+        "derive_choice" => (
+            &["Artifact<Text>", "List<Text>"],
+            "Outcome<Text>",
+            &["store.read", "store.write", "model.call"],
+        ),
         "compact" => (&["Artifact<Text>"], "Recovery<Text>", &["store.read"]),
         "recover" => (
             &["Recovery<Text>"],
@@ -441,6 +507,14 @@ impl SharedRuntime {
                 "I64" => {
                     integer(value)?;
                 }
+                "List<Text>" => {
+                    let items = value.as_array().ok_or_else(|| {
+                        Diagnostic::new("E_HOST_VALUE", "Expected List<Text>")
+                    })?;
+                    for item in items {
+                        artifacts::text(item)?;
+                    }
+                }
                 _ => {
                     handle(value, kind)?;
                 }
@@ -489,6 +563,10 @@ impl SharedRuntime {
                     let payload = &result["values"][0];
                     if result["tag"] == "Err" || kind == "Outcome<Text>" {
                         payload.is_string()
+                    } else if kind == "Outcome<I64>" {
+                        payload.is_i64()
+                    } else if kind == "Outcome<Bool>" {
+                        payload.is_boolean()
                     } else {
                         handle(payload, "Artifact<Text>")?;
                         true
@@ -573,6 +651,25 @@ impl SharedRuntime {
             total = total
                 .checked_add(source["text"].as_str().unwrap().len() as u64)
                 .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
+        }
+        {
+            // Typed model calls keep the raw answer as an artifact named in the receipt; it counts too.
+            let mut statement = db.prepare_cached(
+                "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%'",
+            )?;
+            let bodies = statement
+                .query_map([&self.run_id], |r| r.get::<_, String>(0))?
+                .collect::<Result<Vec<_>, _>>()?;
+            for body in bodies {
+                let receipt = json_decode(&body, "E_JOURNAL", "Malformed prior model receipt")?;
+                let id = receipt["answer_artifact"]
+                    .as_str()
+                    .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Malformed prior model receipt"))?;
+                let source = artifacts::load(db, id)?;
+                total = total
+                    .checked_add(source["text"].as_str().unwrap().len() as u64)
+                    .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
+            }
         }
         if self.registry.is_some() {
             let mut statement = db
@@ -681,6 +778,8 @@ impl SharedRuntime {
         }
         self.budget.charge_output(size, token)
     }
+    /// One model call: `derive` (text result) or a typed derive (`op` in TYPED_DERIVE with its
+    /// `args`); intent, retry-at-restart, receipt and replay mechanics are shared (reference `_derive`).
     fn derive(
         &self,
         artifact: &Value,
@@ -688,45 +787,83 @@ impl SharedRuntime {
         declared: &[String],
         token: &Cancellation,
         child: bool,
+        op: &str,
+        args: &[Value],
     ) -> NResult<Value> {
         let caps = if child {
             &self.child_capabilities
         } else {
             &self.capabilities
         };
-        self.admit("derive", &[artifact.clone()], declared, caps, token)?;
+        self.admit(op, args, declared, caps, token)?;
         let mut saved = None;
         let source=self.journal.transaction(|db|{
-            if let Some(result)=self.saved(db,address,"derive",&[artifact.clone()])?{saved=Some(result);return Ok(Value::Null);}
+            if let Some(result)=self.saved(db,address,op,args)?{saved=Some(result);return Ok(Value::Null);}
             let source=artifacts::load(db,handle(artifact,"Artifact<Text>")?)?;
-            let intent=json!({"run_id":self.run_id,"program":self.identity,"address":address,"adapter":self.provider.identity(),"input_hash":digest(&json!([artifact])),"source":artifact["id"],"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
+            let mut intent=json!({"run_id":self.run_id,"program":self.identity,"address":address,"adapter":self.provider.identity(),"input_hash":digest(&json!(args)),"source":artifact["id"],"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
+            if op!="derive"{intent["operation"]=json!(op);}
             self.reserve(db,address,&intent,token,"Durable run model-call budget exhausted",true)?;Ok(source)
         })?;
         if let Some(saved) = saved {
             return Ok(saved);
         }
         self.fault.hit("after_intent", address);
-        let response = (|| {
-            let response =
-                self.provider
-                    .derive(source["text"].as_str().unwrap(), token, &self.budget)?;
-            artifacts::text(&json!(response.text))?;
-            self.fault.hit("after_response", address);
-            Ok(response)
-        })()
-        .map_err(|_: Control| {
-            Diagnostic::new(
-                "E_EFFECT_UNCERTAIN",
-                "External call lacks a committed valid receipt; intent retained, retried on the next run",
-            )
-        })?;
+        let prompt = format!("{}{}", source["text"].as_str().unwrap(), shape_tail(op, args));
+        let mut shaped: Option<(bool, Value)> = None;
+        let mut response = None;
+        for attempt in 0..=MAX_INVALID {
+            let observed = (|| {
+                let response = self.provider.derive(&prompt, token, &self.budget)?;
+                artifacts::text(&json!(response.text))?;
+                self.fault.hit("after_response", address);
+                Ok(response)
+            })()
+            .map_err(|_: Control| {
+                Diagnostic::new(
+                    "E_EFFECT_UNCERTAIN",
+                    "External call lacks a committed valid receipt; intent retained, retried on the next run",
+                )
+            })?;
+            let text = observed.text.clone();
+            response = Some(observed);
+            if op == "derive" {
+                break;
+            }
+            match shape_value(op, args, &text) {
+                Ok(value) => {
+                    shaped = Some((true, value));
+                    break;
+                }
+                Err(reason) => {
+                    shaped = Some((false, json!("E_MODEL_SHAPE")));
+                    self.journal.transaction(|db| {
+                        // The rejected answer is journaled, counted and, within the bound, re-issued.
+                        let n: u64 = db
+                            .prepare_cached("SELECT count(*) FROM g_intents WHERE run=? AND address LIKE ?")?
+                            .query_row(params![self.run_id, format!("{address}{RETRY_MARK}%")], |r| r.get(0))?;
+                        let kept: String = text.chars().take(INVALID_TEXT_KEPT).collect();
+                        let marker = json!({"kind":"invalid-answer","of":address,"attempt":n + 2,"holder":self.holder,"reason":reason,"text":kept});
+                        db.prepare_cached("INSERT INTO g_intents VALUES (?,?,?)")?.execute(params![
+                            self.run_id,
+                            format!("{address}{RETRY_MARK}{}", n + 2),
+                            canonical(&marker)
+                        ])?;
+                        if attempt < MAX_INVALID {
+                            if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
+                                return fail("E_BUDGET", "Durable run model-call budget exhausted");
+                            }
+                            self.budget.charge_call(token)?;
+                        }
+                        Ok(())
+                    })?;
+                }
+            }
+        }
+        let response = response.unwrap();
         let result = self
             .journal
             .transaction(|db| {
-                if self
-                    .saved(db, address, "derive", &[artifact.clone()])?
-                    .is_some()
-                {
+                if self.saved(db, address, op, args)?.is_some() {
                     return fail(
                         "E_RECONCILE_CONFLICT",
                         "Intent was reconciled while provider was running",
@@ -738,11 +875,25 @@ impl SharedRuntime {
                     &response.text,
                     &[handle(artifact, "Artifact<Text>")?.into()],
                 )?;
-                let result = opaque("Artifact<Text>", &id);
-                self.save(db, address, "derive", &[artifact.clone()], &result)?;
+                let result = if op == "derive" {
+                    opaque("Artifact<Text>", &id)
+                } else {
+                    let (ok, payload) = shaped.clone().unwrap();
+                    let kind = signature(op).unwrap().1;
+                    outcome(&kind[8..kind.len() - 1], ok, payload)
+                };
+                self.save(db, address, op, args, &result)?;
+                let mut receipt = response.receipt.clone();
+                if op != "derive" {
+                    if !receipt.is_object() {
+                        receipt = json!({"observation": receipt});
+                    }
+                    receipt["answer_artifact"] = json!(id);
+                    receipt["shape"] = json!(if shaped.as_ref().unwrap().0 { "Ok" } else { "Err" });
+                }
                 db.execute(
                     "INSERT INTO g_provider_receipts VALUES (?,?,?)",
-                    params![self.run_id, address, canonical(&response.receipt)],
+                    params![self.run_id, address, canonical(&receipt)],
                 )?;
                 Ok(result)
             })
@@ -1014,7 +1165,7 @@ impl DurableHost {
                     )?;
                     return Ok(terminal["values"][0].clone());
                 }
-                shared.derive(&artifact, &child_address, &declared, &token, true)
+                shared.derive(&artifact, &child_address, &declared, &token, true, "derive", &[artifact.clone()])
             })?;
             self.shared.fault.hit("after_spawn", address);
         }
@@ -1283,6 +1434,30 @@ impl Host for DurableHost {
                     declared,
                     &self.shared.cancellation,
                     false,
+                    "derive",
+                    args,
+                )
+            }
+            "derive_i64" | "derive_bool" | "derive_choice" => {
+                if op == "derive_choice" {
+                    let options = args[1].as_array();
+                    let valid = options.is_some_and(|xs| {
+                        !xs.is_empty()
+                            && xs.iter().all(|o| o.as_str().is_some_and(|t| !t.trim().is_empty() && t == t.trim()))
+                            && xs.iter().map(|o| o.as_str().unwrap()).collect::<HashSet<_>>().len() == xs.len()
+                    });
+                    if !valid {
+                        return fail("E_ARGUMENT", "derive_choice needs a nonempty list of distinct, trimmed, nonempty options");
+                    }
+                }
+                return self.shared.derive(
+                    &args[0],
+                    address,
+                    declared,
+                    &self.shared.cancellation,
+                    false,
+                    op,
+                    args,
                 )
             }
             "spawn_derive" => return self.spawn(&args[0], address, declared),

@@ -45,6 +45,8 @@ def stub_answer(prompt):
         return choices[h % len(choices)]
     if kind == "int":
         return str(h % 2000 + 1)
+    if kind == "first":
+        return prompt.split("\n", 1)[0]
     last = prompt.strip().splitlines()[-1] if prompt.strip() else ""
     return "stub: " + last[:60]
 
@@ -66,7 +68,8 @@ def main():
         os.kill(os.getppid(), signal.SIGKILL)
         sys.exit(137)
     if CONFIG["mode"] == "stub":
-        text = stub_answer(prompt)
+        scripted = CONFIG.get("answers") or []
+        text = scripted[seq - 1] if seq - 1 < len(scripted) else stub_answer(prompt)
         body = {"type": "result", "subtype": "success", "is_error": False, "result": text,
                 "session_id": "stub-%d" % seq, "usage": {"input_tokens": 10 + len(prompt) // 4, "output_tokens": 1 + len(text) // 4,
                 "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}, "modelUsage": {}}
@@ -104,13 +107,14 @@ main()
 '''
 
 
-def generate(run_dir, *, mode, fault_call, crash_call, stub_kind="text", real=None):
+def generate(run_dir, *, mode, fault_call, crash_call, stub_kind="text", real=None, answers=None):
     """Write `<run_dir>/bin/claude` and return its path. `real` is the actual CLI (live mode)."""
     run_dir = Path(run_dir).resolve()
     binary = run_dir / "bin" / "claude"
     binary.parent.mkdir(parents=True, exist_ok=True)
     config = {"run_dir": str(run_dir), "mode": mode, "fault_call": int(fault_call), "crash_call": int(crash_call),
-              "stub_kind": stub_kind, "real": None, "real_sha256": None, "python": sys.executable}
+              "stub_kind": stub_kind, "real": None, "real_sha256": None, "python": sys.executable,
+              "answers": list(answers or [])}
     if mode == "live":
         if real is None:
             raise ValueError("live mode needs the real claude path")

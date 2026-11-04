@@ -402,6 +402,14 @@ meant to be compared across rounds start from a quiet host. Performance work is 
 work only when it blocks a goal-reset step); item 2 (the emitter's per-literal `Vec::from([x])`), `committed_output` (after step 3,
 both engines together) and hardware SHA-256 remain the measured candidates.
 
+## Declared pending republish (2026-11-04, after the typed-call port)
+
+The quiet-host condition is unmeetable while the Claude desktop app is open on the mini (its renderer, GPU helper and WindowServer
+hold the one-minute load at 1.8–3.1 with nothing else running). Rather than publish loaded or wait, a native edit may now land with
+`benchmarks/PENDING_REPUBLISH.json`: it pins the runtime-crate and backend hashes of the tree it declares stale against, `report.md`
+gets a PENDING REPUBLISH section, `tests/test_benchmark_identity.py` accepts exactly that tree and fails any other, and
+`run.py --publish` deletes the declaration. r2 (4.111x) stays the reference point until the next quiet-host run (`quiet_bench_r3`).
+
 ## Quiet-host republish r2 (after the native retry port, `quiet_bench_r2`, 2026-11-04)
 
 Published last after the compiled engine gained the retry at restart (decision sheet C5). Attempt 1 (load 1.25 at start) was 29/30

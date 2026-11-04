@@ -674,6 +674,10 @@ class Harness:
             publish = Path(self.args.publish).resolve()
             shutil.copyfile(self.out / "report.json", publish / "report.json")
             shutil.copyfile(self.out / "report.md", publish / "report.md")
+            pending = publish / "PENDING_REPUBLISH.json"
+            if pending.exists():
+                pending.unlink()
+                log(self.out, "pending-republish declaration cleared: %s" % tilde(str(pending)))
             log(self.out, "published to %s" % tilde(str(publish)))
         return report
 

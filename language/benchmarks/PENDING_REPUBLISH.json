@@ -1,0 +1,11 @@
+{
+ "declared_utc": "2026-11-04T19:59:28Z",
+ "reason": "The compiled engine gained the three typed model calls (derive_i64, derive_bool, derive_choice) on 2026-11-04; the owner ruled out waiting for a quiet host tonight and rejected a loaded-host publish, so the native edit lands with this declaration and the next quiet-host protocol run republishes last (reports/quiet_bench_r3/).",
+ "after_commit": "22905cb",
+ "tree": {
+  "runtime_sources_sha256": "d0b58eab3a7c8d9ba777389554fc07d2f7ee91a4bc4c0eef45b6e22b94998684",
+  "native_backend_sha256": "66dd3b130716a8fb89e901b94032401c61a5a4c43ade1ad7ea8d56be96f427b4"
+ },
+ "expected_timed_path_change": "none: the typed calls add new operations and touch derive only by routing through one function with the same reserve query; r2 (4.111x) stays the reference point until the publish",
+ "republish": "PRIMORDIAL_CARGO_TARGET_DIR=<shared target> PYTHONPATH=. python3.11 benchmarks/run.py --out reports/quiet_bench_r3/protocol-run --scratch /private/tmp/quiet_bench_r3/protocol-scratch --fresh-root-targets --publish benchmarks (from language/, quiet host)"
+}

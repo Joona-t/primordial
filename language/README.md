@@ -184,8 +184,8 @@ case-insensitive for `true`/`false` and for options), journals a rejected answer
 `invalid-answer` marker row with its text and re-issues the call up to two more times in the same
 run, each counted against `--max-calls`; after that the result is `Err("E_MODEL_SHAPE")` and the
 program decides. Nothing is coerced, the raw answer is kept as an artifact named in the receipt,
-and replay returns the typed value without a call. The compiled binary rejects these three
-operations at compile until they are ported (`tests/test_fault_windows_native.py` skips them).
+and replay returns the typed value without a call. The compiled binary implements the same three
+operations (`tests/test_typed_derive_native.py`; the fault-window matrix has their rows on both engines).
 
 Stores are never migrated on open. `primordial store-info --store S` reports a store's
 version, format and declared semantics read-only; `primordial migrate --store S --to meta-1`

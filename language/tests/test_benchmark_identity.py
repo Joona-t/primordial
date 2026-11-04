@@ -34,6 +34,8 @@ from primordial.lockfile import resolve_root  # noqa: E402
 BENCH = LANGUAGE / 'benchmarks'
 REPORT_JSON = BENCH / 'report.json'
 REPORT_MD = BENCH / 'report.md'
+PENDING = BENCH / 'PENDING_REPUBLISH.json'
+PENDING_BANNER = 'PENDING REPUBLISH'
 NATIVE_SRC = LANGUAGE / 'primordial' / 'native_src'
 BACKEND = LANGUAGE / 'primordial' / 'native_backend.py'
 BASELINE = BENCH / 'baseline'
@@ -56,6 +58,31 @@ def stale_message(file_set, rows):
     lines.append('Republish from a fresh protocol run, last, after every native/backend edit:')
     lines.append('  ' + REPUBLISH)
     return '\n'.join(lines)
+
+
+def tree_identity():
+    """The two hashes a pending-republish declaration pins: the runtime crate and the backend module."""
+    return {'runtime_sources_sha256': native_backend.runtime_hash(NATIVE_SRC),
+            'native_backend_sha256': sha256_file(BACKEND)}
+
+
+def pending_declaration():
+    """A committed, visible declaration that the published report is stale on purpose (owner,
+    2026-11-04: "no waits"): native edits may land before the next quiet-host publish as long as
+    the declaration names this exact tree and report.md carries the banner. It is deleted by the
+    next `run.py --publish`. A declaration for another tree, or one left behind after a publish,
+    fails the guard like silent staleness did."""
+    if not PENDING.exists():
+        return None
+    with PENDING.open(encoding='utf-8') as handle:
+        declaration = json.load(handle)
+    if declaration.get('tree') != tree_identity():
+        raise AssertionError('benchmarks/PENDING_REPUBLISH.json declares a different tree than this one: '
+                             're-declare it (tree hashes %s) or republish' % tree_identity())
+    if PENDING_BANNER not in REPORT_MD.read_text(encoding='utf-8'):
+        raise AssertionError('benchmarks/PENDING_REPUBLISH.json exists but benchmarks/report.md carries no '
+                             '"%s" banner: the published page must say it is stale' % PENDING_BANNER)
+    return declaration
 
 
 def regenerate(family, entry):
@@ -83,7 +110,19 @@ class PublishedIdentityTests(unittest.TestCase):
     def check(self, file_set, rows):
         stale = [(name, recorded, current) for name, recorded, current in rows if recorded != current]
         if stale:
+            declaration = pending_declaration()
+            if declaration is not None:
+                self.skipTest('stale by declaration (benchmarks/PENDING_REPUBLISH.json, %s): %s'
+                              % (declaration.get('declared_utc'), declaration.get('reason')))
             self.fail(stale_message(file_set, stale))
+
+    def test_pending_declaration_is_absent_when_the_publish_is_current(self):
+        # A declaration that outlives its publish would hide the next real staleness.
+        if PENDING.exists():
+            current = (self.prim['runtime_sources_sha256'] == native_backend.runtime_hash(NATIVE_SRC)
+                       and self.prim.get('native_backend_sha256') == sha256_file(BACKEND))
+            self.assertFalse(current, 'benchmarks/PENDING_REPUBLISH.json is left over: the publish is current, delete it')
+            pending_declaration()
 
     def test_runtime_crate_matches_published_identity(self):
         # candidates.primordial.runtime_sources_sha256 == native_backend.runtime_hash(native_src):

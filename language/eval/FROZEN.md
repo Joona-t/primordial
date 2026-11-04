@@ -67,3 +67,9 @@ hashes are recorded here; the frozen table above stands.
 | `run_eval.py` | `9aefaba98e35a5b2dc9ef732c78ab26cf196d731420755f4af0f5a6ad3067db9` |
 | `endstate.py` | `9ef620ddd08dddfc85711d8c87d9df54bc0dd7e1111e0a260ee5ac31197ae861` |
 | `aggregate.py` | `2ecda72bad537af3089fd505dc36eb56a0df97c02140fc3a1178937e4086d419` |
+
+## Appended after the native typed-call port (amendment 5)
+
+| File | sha256 |
+|---|---|
+| `shim.py` | `f9174e3f040902c4796119711479f50fb3a6609768e6f0c9d64d1aea54155fb0` |

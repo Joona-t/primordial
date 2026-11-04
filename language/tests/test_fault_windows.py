@@ -102,8 +102,8 @@ PROGRAMS = {
     "derive_choice": dict(source='module main; task main() -> Outcome<Text> effects [store.write, store.read, model.call] { return derive_choice(remember("b"), ["a", "b"]); }',
                           effects=["store.write", "store.read", "model.call"], expect={"$type": "Outcome<Text>", "tag": "Ok", "values": ["b"]}),
 }
-# Reference-engine-only operations: the compiled engine rejects them at compile until ported.
-REFERENCE_ONLY = {"derive_i64", "derive_bool", "derive_choice"}
+# Operations the compiled engine does not implement yet (none since the typed-call port, 2026-11-04).
+REFERENCE_ONLY = set()
 # Journaled-only, never interruptible on their own: checkpoint pauses by design; read_text needs a
 # file resource and journals like a local op (covered by the local rows' mechanism).
 SKIPPED = {"checkpoint": "pauses the run by design; resume is its test", "read_text": "local read, same path as artifact_text"}

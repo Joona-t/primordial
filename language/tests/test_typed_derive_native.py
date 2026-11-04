@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Typed model results on the compiled engine, driven through the eval shim in stub mode with
+scripted answers: the same contract as test_typed_derive.py on the reference."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+LANGUAGE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(LANGUAGE))
+
+from eval import shim  # noqa: E402
+from primordial.general_runtime import inspect_general  # noqa: E402
+
+I64 = 'module main; task main(q: Text) -> Outcome<I64> effects [store.write, store.read, model.call] { return derive_i64(remember(q)); }'
+CHOICE = 'module main; task main(q: Text) -> Outcome<Text> effects [store.write, store.read, model.call] { return derive_choice(remember(q), ["crash", "docs", "perf"]); }'
+
+
+@unittest.skipUnless(shutil.which("cargo"), "cargo not installed")
+class NativeTypedDeriveTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(prefix="primordial-typed-native-")
+        cls.root = Path(cls.tmp.name)
+        cls.env = dict(os.environ, PYTHONPATH=str(LANGUAGE))
+        cls.binaries, cls.locks = {}, {}
+        for name, source in (("i64", I64), ("choice", CHOICE)):
+            src = cls.root / f"{name}.prm"
+            src.write_text(source + "\n")
+            for command, output in (("compile", cls.root / name), ("lock", cls.root / f"{name}.lock")):
+                proc = subprocess.run([sys.executable, "-m", "primordial", command, str(src), "--root", str(cls.root), "--output", str(output), "--json"],
+                                      capture_output=True, text=True, env=cls.env, timeout=600)
+                if proc.returncode:
+                    raise AssertionError(f"{command} {name}: {proc.stdout}{proc.stderr}")
+            cls.binaries[name], cls.locks[name] = cls.root / name, cls.root / f"{name}.lock"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def run_native(self, name, where, answers, budget=None, run_id="run", reuse=None):
+        where.mkdir(exist_ok=True)
+        # The provider identity pins the executable's bytes, so a replay reuses the run's shim.
+        bin_ = reuse or shim.generate(where / f"shim-{run_id}-{len(list(where.iterdir()))}", mode="stub", fault_call=0, crash_call=0, answers=answers)
+        argv = [str(self.binaries[name]), "--lock", str(self.locks[name]), "--store", str(where / "store.sqlite"), "--run-id", run_id,
+                "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
+                "--provider", "claude", "--provider-executable", str(bin_), "--json"]
+        if budget:
+            argv += ["--max-calls", str(budget)]
+        proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
+        body = json.loads(proc.stdout) if proc.stdout.strip() else {}
+        calls = [c for c in shim.read_calls(bin_.parent.parent) if c.get("event") == "call"]
+        self.last_shim = bin_
+        return proc.returncode, body, calls
+
+    def test_invalid_answers_are_reissued_then_typed(self):
+        where = self.root / "a"
+        code, body, calls = self.run_native("i64", where, ["3.50 + 2.00 = 5.50 → 550\n\n550", "550 cents", "550"])
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"], {"$type": "Outcome<I64>", "tag": "Ok", "values": [550]})
+        self.assertEqual(len(calls), 3)
+        state = inspect_general(where / "store.sqlite", "run")
+        self.assertEqual([json.loads(r["identity"])["kind"] for r in state["retries"]], ["invalid-answer", "invalid-answer"])
+        self.assertEqual(state["uncertain"], [])
+        receipt = json.loads(state["provider_receipts"][0]["body"])
+        self.assertEqual(receipt["shape"], "Ok")
+        self.assertTrue(receipt["answer_artifact"].startswith("sha256:"))
+        # Replay: no call, same typed value.
+        code, body, calls = self.run_native("i64", where, ["99"], reuse=self.last_shim)
+        self.assertEqual(body["result"]["values"], [550], body)
+        self.assertEqual(len(calls), 3, "replay made a call")
+
+    def test_exhausted_bound_is_err_and_budget_counts_reissues(self):
+        where = self.root / "b"
+        code, body, calls = self.run_native("i64", where, ["one", "two", "three"])
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"], {"$type": "Outcome<I64>", "tag": "Err", "values": ["E_MODEL_SHAPE"]})
+        where2 = self.root / "c"
+        code, body, calls = self.run_native("i64", where2, ["x", "y", "z"], budget=2)
+        self.assertEqual(code, 1, body)
+        self.assertEqual((body.get("error") or body.get("diagnostic"))["code"], "E_BUDGET")
+
+    def test_choice_matches_case_insensitively(self):
+        where = self.root / "d"
+        code, body, calls = self.run_native("choice", where, ["wrong-output", "DOCS"])
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"]["values"], ["docs"])
+        self.assertTrue(calls[0]["prompt_chars"] > 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

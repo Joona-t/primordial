@@ -961,3 +961,17 @@ T1/T3/T5 without parse functions and completes 5/5 offline (protocol amendment 4
 `outcome` builder (the matrix caught every Outcome operation breaking at once); no admission rule existed for a `List<Text>` host
 argument; the output budget missed typed answers until the receipt named the artifact. Compiled engine rejects the calls at compile
 (`E_IR_CALL`) until ported. Not run live. Suites: 447 OK on 3.11 and 3.15 (1 skip, 1 expected failure each).
+
+## 2026-11-04: ITER — typed model calls ported to the compiled engine; republish r3 (Claude)
+
+Same evening as B1 on the reference: `durable.rs` gained the three typed calls with the reference's contract (shape tail, validation,
+invalid-answer markers, re-issue bound 2, `E_MODEL_SHAPE`, typed answers in the output budget), `verify.rs` the signatures; the eval
+shim gained scripted stub answers and a first-line stub kind for the tests. Defect on the way: a replay in the native test regenerated
+the shim, which changes the provider identity (executable bytes) and so the run identity; the test reuses the run's shim. Matrix 49/49
+on both engines. Republish r3: not tonight. With nothing else running, the Claude desktop app alone holds the one-minute
+load at 1.8–3.1 (renderer 220 %, WindowServer 45 %), so the quiet condition cannot be met while the session is open; the owner
+ruled out waiting and rejected a loaded-host publish (the attempt that rejected command had started was killed at `durable-n100`,
+kept as `reports/quiet_bench_r3/attempt-1-aborted/`, nothing published). Class fix for the day's top loss (about two hours of
+quiet-host waits across r1, r2 and r3): a committed, tree-pinned `benchmarks/PENDING_REPUBLISH.json` plus a PENDING REPUBLISH
+section in `report.md`, accepted by the identity guard for exactly that tree and deleted by the next publish; native edits can
+now land declared-stale instead of waiting, and staleness is never silent. Suites: counts in the commit.

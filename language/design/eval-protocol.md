@@ -327,5 +327,12 @@ the authorised 45 cells and waits for the owner. What T changes in the measures:
 does not have the declared shape is no longer silently mapped by a program rule but journaled as
 an `invalid-answer` marker and re-issued up to twice, then returned as `Err("E_MODEL_SHAPE")`,
 which T1 and T3 map to their fallback label and T5 counts as a skipped line; the eval's
-answer-format events become journal rows. The compiled engine rejects the typed calls at compile
-(`E_IR_CALL`) until ported.
+answer-format events become journal rows. The compiled engine rejected the typed calls at compile
+(`E_IR_CALL`) for about an hour; amendment 5 records the port.
+
+### Amendment 5 (2026-11-04, later the same evening): typed calls on both engines
+
+The three typed calls are ported to the compiled engine (`tests/test_typed_derive_native.py`; the
+fault-window matrix matches on all 49 rows of both engines). The benchmark republish is declared
+pending (`benchmarks/PENDING_REPUBLISH.json`; no quiet host tonight) and happens last at the next
+quiet-host run. Arm T could now run on either engine; it has still not run live.

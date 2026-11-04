@@ -179,3 +179,7 @@ Reasons:
 - Each clean build root compiled its workloads into its own fresh Cargo target directory under the scratch directory (--fresh-root-targets); only the checkout used the shared cache named by PRIMORDIAL_CARGO_TARGET_DIR.
 
 All samples, receipts, hashes and per-run exit codes are in `report.json` next to this file.
+
+## PENDING REPUBLISH
+
+Declared 2026-11-04T19:59:28Z: this report describes the tree before the compiled engine gained the typed model calls; `benchmarks/PENDING_REPUBLISH.json` pins the tree it is stale against and the identity guard accepts exactly that tree. The next quiet-host protocol run republishes last and removes this section.

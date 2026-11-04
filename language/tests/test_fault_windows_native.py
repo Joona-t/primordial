@@ -27,7 +27,7 @@ from primordial.general_runtime import inspect_general  # noqa: E402
 from test_fault_windows import FOREIGN_FIXTURE, PROGRAMS, REFERENCE_ONLY, SKIPPED, expected, family, rows  # noqa: E402
 
 # Stub-shim answers replace the reference adapter's upper-casing.
-NATIVE_EXPECT = {"derive": "stub: hi", "spawn_derive": "stub: s", "await_derive": "stub: w"}
+NATIVE_EXPECT = {"derive": "stub: hi", "spawn_derive": "stub: s", "await_derive": "stub: w"}  # typed ops: the stub echoes the first line, so the reference's expectation holds
 
 # The binary carries the retry since 2026-11-04: no semantics row may differ from the reference
 # table. DIVERGENCE stays empty. INJECTION differs for one row: the reference raises the
@@ -140,11 +140,12 @@ class NativeFaultWindowMatrix(unittest.TestCase):
         where.mkdir()
         if self.marker.exists():
             self.marker.unlink()
-        dry_shim = shim.generate(where / "dry-shim", mode="stub", fault_call=0, crash_call=0)
+        kind = "first" if op in ("derive_i64", "derive_bool", "derive_choice") else "text"
+        dry_shim = shim.generate(where / "dry-shim", mode="stub", fault_call=0, crash_call=0, stub_kind=kind)
         address = self.address_of(op, where, dry_shim)
         if self.marker.exists():
             self.marker.unlink()
-        shim_bin = shim.generate(where / "shim", mode="stub", fault_call=1 if phase == "provider_fault" else 0, crash_call=0)
+        shim_bin = shim.generate(where / "shim", mode="stub", fault_call=1 if phase == "provider_fault" else 0, crash_call=0, stub_kind=kind)
         db = where / "store.sqlite"
         child = op in ("spawn_derive", "await_derive", "cancel_child") and family(op) == "external"
         target = address + "/child" if child else address
