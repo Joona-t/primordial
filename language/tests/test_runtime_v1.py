@@ -161,7 +161,7 @@ class RuntimeTests(unittest.TestCase):
         result=self.run_program(src,effects=effects,adapter=adapter)
         self.assertEqual(result['status'],'complete');self.assertEqual(result['result'],'HELLO');self.assertEqual(adapter.calls,2)
         state=inspect_general(self.db,'run')
-        self.assertEqual(len(state['intents']),1);self.assertEqual(json.loads(state['intents'][0]['identity'])['attempts'],2)
+        self.assertEqual(len(state['intents']),1);self.assertEqual(len(state['retries']),1);self.assertEqual(json.loads(state['retries'][0]['identity'])['attempt'],2)
         self.assertEqual(len(state['uncertain']),0);self.assertEqual(len(state['provider_receipts']),1)
         self.assertEqual(self.run_program(src,effects=effects,adapter=adapter)['result'],'HELLO');self.assertEqual(adapter.calls,2)
 
@@ -177,7 +177,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(adapter.calls,1)
         self.assertEqual(self.run_program(src,effects=effects,adapter=adapter,budget=Budget(calls=2))['result'],'HELLO')
         self.assertEqual(adapter.calls,2)
-        self.assertEqual(json.loads(inspect_general(self.db,'run')['intents'][0]['identity'])['attempts'],2)
+        self.assertEqual(len(inspect_general(self.db,'run')['retries']),1)
 
     def test_provider_fault_matrix_stays_uncertain(self):
         cases=[('hang','import time;time.sleep(2)'),('exit','raise SystemExit(3)'),
@@ -365,7 +365,7 @@ execute_general(check_source(SOURCE,intrinsics=runtime_intrinsics()),{},DB,'run'
             self.assertEqual(execute_general(program(source),{},db,'run',caps,adapter=adapter)['status'],'complete')
             self.assertEqual(adapter.calls,1)
             state=inspect_general(db,'run')
-            self.assertEqual(len(state['uncertain']),0);self.assertEqual(json.loads(state['intents'][0]['identity'])['attempts'],2)
+            self.assertEqual(len(state['uncertain']),0);self.assertEqual(len(state['retries']),1)
 
     def test_deadline_and_parent_failure_reap_started_child(self):
         effects=['store.read','store.write','model.call','task.spawn','task.join']

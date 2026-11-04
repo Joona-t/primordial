@@ -76,11 +76,12 @@ Unicode surrogate-pair escapes, rather than hashing display text.
 `g_runs.identity` binds `semantics`, `closure_hash`, `inputs`, `entry`, `adapter`.
 `g_events` keys `(run,address)` and stores op, SHA256(canonical(args)), canonical result.
 `g_intents` stores original run/program/address/adapter/input hash/source/idempotency key
-`attempts` and `holder` (pid and a per-host token); only those two change, when a later run
-retries a model call whose intent has no completed event and whose holder is gone (retry at
-restart, 2026-11-04; each attempt counts against the call budget; `holder_alive` checks the
-pid on this machine, or the live-host table for this process, and a malformed holder is
-never retried). While the holder is alive a second runner still stops with
+and `holder` (pid and a per-host token) and never changes. A later run that retries a model call
+whose intent has no completed event and whose last holder is gone (retry at restart, 2026-11-04)
+journals a marker row `<address>/retry/<n>` holding the attempt number and the new holder, so the
+call budget stays a row count; `holder_alive` checks the pid on this machine, or the live-host
+table for this process, and a malformed holder is never retried. Inspection lists markers as
+`retries`, apart from `intents`. While the holder is alive a second runner still stops with
 `E_EFFECT_UNCERTAIN`. A foreign intent without a completed event is never retried. A call
 with an intent and no completed event is uncertain for the run that made it. The key
 identifies intent; it does not imply provider idempotency support. `g_provider_receipts`

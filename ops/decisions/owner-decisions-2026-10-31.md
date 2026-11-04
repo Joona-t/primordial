@@ -349,7 +349,7 @@ session for them (about one evening; `PRIMORDIAL_LIVE_TRIAL` is set only by you,
 
 Owner (2026-10-31): **"VAL-X-EVAL and VAL-E-LIVE are no longer excluded"**; step 1 authorises VAL-E-LIVE with `PRIMORDIAL_LIVE_TRIAL=1`, local `claude` and `codex` subprocesses only, no paid API; step 3 is VAL-X-EVAL.
 
-### C5. Native `derive` retry at restart (queued for the next republish)
+### C5. Native `derive` retry at restart (queued for the next republish) — **done 2026-11-04 evening**, republished last
 
 Added 2026-11-04 after the owner's "Add derive retry" decision. The reference runtime now retries a receipt-less model-call intent once
 its holder is gone (`general_runtime.py` `_derive`, `holder_alive`); the binary still refuses (`durable.rs:619`) and records neither

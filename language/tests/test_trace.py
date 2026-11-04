@@ -307,9 +307,10 @@ class TraceTests(unittest.TestCase):
         resumed = execute_general(program, {'x': 'hello uncertain'}, copy, 'lost',
                                   Capabilities.unrestricted_names(['store.write', 'store.read', 'model.call']), adapter=ReceiptFixture())
         self.assertEqual('complete', resumed['status'])
-        after = self.rows(copy, "select address, identity from g_intents where run='lost'")
-        self.assertEqual([row[0] for row in intents], [row[0] for row in after])
-        self.assertEqual(2, json.loads(after[0][1])['attempts'])
+        after = self.rows(copy, "select address, identity from g_intents where run='lost' order by rowid")
+        self.assertEqual(intents, after[:1], 'the original intent row is never rewritten')
+        self.assertEqual([intents[0][0] + '/retry/2'], [row[0] for row in after[1:]])
+        self.assertEqual(2, json.loads(after[1][1])['attempt'])
         self.assertEqual(1, len(self.rows(copy, "select address from g_provider_receipts where run='lost'")))
         shutil.rmtree(scratch)
         self.assertEqual(intents, self.rows(self.uncertain, "select address, identity from g_intents where run='lost'"))

@@ -190,7 +190,8 @@ class NativeDurableTests(unittest.TestCase):
         request['options']['fault'] = {'phase': 'after_intent', 'address': 'derive', 'exit_code': 73}
         self.host(request, 73)
         request['options'].pop('fault')
-        self.code(request, 'E_EFFECT_UNCERTAIN')
+        # Retry at restart (2026-11-04): a restart would now re-issue the call, so reconciliation
+        # is exercised on the pending intent without restarting first.
         inspection = self.host({'action': 'inspect', 'store': str(self.db), 'run_id': 'run'})
         self.assertEqual(['derive'], inspection['uncertain'])
         intent = json.loads(inspection['intents'][0]['identity'])

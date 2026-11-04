@@ -251,8 +251,9 @@ def trial(output):
         restarted = invoke(uncertain, "uncertain-restart-retries-once", ["--max-calls", "2"])
         require(restarted.returncode == 0 and json.loads(restarted.stdout)["status"] == "paused", "Uncertain restart retries the model call and reaches the checkpoint")
         state_after = inspect(uncertain, "after-restart")
-        require(len(state_after["intents"]) == 1 and json.loads(state_after["intents"][0]["identity"])["attempts"] == 2,
-                "Retry keeps the one intent and counts attempt 2")
+        require(len(state_after["intents"]) == 1 and len(state_after["retries"]) == 1
+                and json.loads(state_after["retries"][0]["identity"])["attempt"] == 2,
+                "Retry keeps the one intent and journals one retry marker for attempt 2")
         require(len(state_after["provider_receipts"]) == 1 and not state_after["uncertain"] and invoked(uncertain) == 2,
                 "Retry invokes the provider exactly once more and commits its receipt")
         retried = [x for x in lines(uncertain / "provider-observations.jsonl") if x["event"] == "response"]

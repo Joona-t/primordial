@@ -436,7 +436,7 @@ def trace_general(db, run_id, *, show_bodies, show_receipts, source, root):
         completed.add(event['address'])
     uncertain = []
     for intent in intents:
-        if intent['address'] in completed:
+        if intent['address'] in completed or '/retry/' in intent['address']:
             continue
         body = load_json(intent['identity'], 'intent identity at ' + intent['address'], dict)
         if isinstance(body.get('source'), str):

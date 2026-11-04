@@ -401,3 +401,12 @@ full-process ratio by about 3%), measured-kernel 23.67x [23.37, 24.01] against 2
 meant to be compared across rounds start from a quiet host. Performance work is parked by the owner (1.25x parked, not cancelled;
 work only when it blocks a goal-reset step); item 2 (the emitter's per-literal `Vec::from([x])`), `committed_output` (after step 3,
 both engines together) and hardware SHA-256 remain the measured candidates.
+
+## Quiet-host republish r2 (after the native retry port, `quiet_bench_r2`, 2026-11-04)
+
+Published last after the compiled engine gained the retry at restart (decision sheet C5). Attempt 1 (load 1.25 at start) was 29/30
+valid: `durable-n1000` timed out at 60 s because the first port parsed every intent row (486 KB each, the run identity with its
+inputs) on every reserve; the budget is a row count again with one marker row per retry, and attempt 2 (load 1.38 at start, never
+above 1.8) is 30/30 valid: compute geomean **4.111x [4.076, 4.144]** (r1 4.152x [4.134, 4.170]), kernel 23.66x [23.38, 23.95],
+durable 2.256x [2.239, 2.274] (r1 2.271x, overlapping); `durable-n1000` 8.996 s on the binary against 9.852 s in r1. Receipt
+`reports/quiet_bench_r2.md`. The 1.25x stays parked; VAL-C-BENCH FAIL as before.

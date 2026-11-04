@@ -82,6 +82,19 @@ _LIVE_HOSTS = set()
 _LIVE_HOSTS_LOCK = threading.Lock()
 
 
+RETRY_MARK = "/retry/"
+
+
+def retry_address(address, attempt):
+    """Address of the marker row a retry journals: `<address>/retry/<n>`, n >= 2. No dynamic
+    address contains `/retry/`, so markers are told apart by their address alone."""
+    return address + RETRY_MARK + str(attempt)
+
+
+def is_retry_marker(address):
+    return RETRY_MARK in address
+
+
 def holder_alive(holder):
     """Liveness of the host that issued an intent, on this host machine (pids are local; a
     store on a shared filesystem is not a supported deployment). An existing process the
@@ -180,15 +193,11 @@ class DurableHost:
 
     @staticmethod
     def _calls_reserved(store, run_id):
-        """Journaled external-call attempts of a run: one per intent plus every retry of a
-        model call (`attempts` in the intent). Called inside the store transaction."""
-        total = 0
-        for row in store.db.execute("SELECT identity FROM g_intents WHERE run=?", (run_id,)):
-            try:
-                total += int(json.loads(row["identity"]).get("attempts", 1))
-            except (ValueError, TypeError) as exc:
-                raise Diagnostic("E_JOURNAL", "Malformed intent") from exc
-        return total
+        """Journaled external-call attempts of a run: one row per intent plus one marker row per
+        retry of a model call (`<address>/retry/<n>`), so the budget stays a row count. Called
+        inside the store transaction. (An earlier version summed an `attempts` field parsed from
+        every intent: quadratic, and an intent carries the run identity with its inputs.)"""
+        return store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (run_id,)).fetchone()[0]
 
     def _committed_output_bytes(self):
         """Called inside the store transaction: all hosts see one durable total."""
@@ -384,20 +393,24 @@ class DurableHost:
                 # stops here as before. Foreign calls keep at-most-once (`_foreign`); reconciling
                 # first (`reconcile`) supplies an observed receipt instead of a retry.
                 try:
-                    intent = json.loads(old["identity"])
-                    holder = intent.get("holder")
-                    intent["attempts"] = int(intent.get("attempts", 1)) + 1
+                    base = json.loads(old["identity"])
+                    holder = base.get("holder")
+                    markers = [json.loads(row["identity"]) for row in self.store.db.execute(
+                        "SELECT identity FROM g_intents WHERE run=? AND address LIKE ? ORDER BY rowid", (self.run_id, address + "/retry/%"))]
+                    if markers:
+                        holder = markers[-1].get("holder")
                 except (ValueError, TypeError, AttributeError) as exc:
                     raise Diagnostic("E_JOURNAL", "Malformed intent") from exc
                 if holder_alive(holder):
                     raise Diagnostic("E_EFFECT_UNCERTAIN", "External intent has no receipt and its runner may be alive; no retry")
-                intent["holder"] = self.holder
-                self.store.db.execute("UPDATE g_intents SET identity=? WHERE run=? AND address=?", (canonical(intent), self.run_id, address))
+                attempt = len(markers) + 2
+                marker = {"kind": "retry", "of": address, "attempt": attempt, "holder": self.holder}
+                self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, attempt), canonical(marker)))
             else:
                 intent = {"run_id": self.run_id, "program": self.identity, "address": address,
                           "adapter": self.adapter.identity, "input_hash": digest(canonical([artifact])),
                           "source": artifact["id"], "idempotency_key": digest(canonical([self.run_id, address, self.identity])),
-                          "attempts": 1, "holder": self.holder}
+                          "holder": self.holder}
                 self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, canonical(intent)))
         self.fault("after_intent", address)
         try:
@@ -690,6 +703,8 @@ def reconcile(path, run_id, address, receipt, *, verify_receipt=None):
     store = GeneralStore(path)
     try:
         with store.transaction():
+            if is_retry_marker(address):
+                raise Diagnostic("E_RECEIPT_IDENTITY", "A retry marker is not an intent")
             row = store.db.execute("SELECT identity FROM g_intents WHERE run=? AND address=?", (run_id, address)).fetchone()
             if row is None or json.loads(row[0]) != receipt["intent"]:
                 raise Diagnostic("E_RECEIPT_IDENTITY", "Receipt does not bind this original intent")
@@ -730,6 +745,9 @@ def inspect_general(path, run_id):
         result = {"run": dict(row)}
         for table in ("g_events", "g_intents", "g_provider_receipts", "g_reconciliations", "g_outbox", "g_children"):
             result[table[2:]] = [dict(x) for x in db.execute(f"SELECT * FROM {table} WHERE run=?", (run_id,))]
+        # Retry markers (`<address>/retry/<n>`) count against the budget but are not intents.
+        result["retries"] = [x for x in result["intents"] if is_retry_marker(x["address"])]
+        result["intents"] = [x for x in result["intents"] if not is_retry_marker(x["address"])]
         completed = {x["address"] for x in result["events"]}
         result["uncertain"] = [x["address"] for x in result["intents"] if x["address"] not in completed]
         attested = [x["address"] for x in result["reconciliations"]

@@ -794,7 +794,7 @@ the live harness, `test_eval_harness` (the P cell through fault and kill is now 
 | VAL-E-LIVE r2 | **PASS** (attempt 2 of 3; self-run, **not independently validated**) | `reports/live_gate_r2.md`, evidence `live-trials/evidence/run-004/` (attempt 1 kept in `run-004-attempt-1/`) | 27/27; three real calls (3.4 s, 3.5 s, 3.0 s), model `claude-opus-5-5`; the restart after exit 74 retried once, committed one receipt, published once, no third call; attempt 1 failed on the harness's one-call budget (`E_BUDGET` on the retry: the budget working) |
 | VAL-X-EVAL offline (stub shim, never evidence) | P 5/5, Y 5/5, D 5/5; zero duplicates, zero work lost, zero recovery tokens | `eval/AUTHORING.md` | unchanged implementations; P two restarts per run, Y and D one |
 
-**Pinned engine difference (open until the next native republish):** the compiled binary still refuses a receipt-less intent on restart
+**Pinned engine difference (closed the same evening by the port below; kept as recorded):** the compiled binary still refuses a receipt-less intent on restart
 (`durable.rs:619`, "no automatic retry") and does not record `attempts`/`holder`; the benchmark baseline mirror (`benchmarks/baseline/src/bin/durable.rs:221`)
 likewise. A store with a pending model-call intent is retried by the reference and refused by the binary until then. The native tests
 (`test_native_transport_integration`, `tests/native_durable/run.py`) still assert the old rule for the binary on purpose. The v0.1 runtime
@@ -826,3 +826,19 @@ is the generated table.
 
 Also: the eval runner writes `timings.json` per cell (harness stage costs were the one unmeasured row of the RSI budget). Self-run,
 not independently validated.
+
+## 2026-11-04 (late evening) — C5 done: the compiled engine retries at restart; republished last from a quiet host
+
+Owner: "you decide everything; set a dynamic workflow for the next 2 hours". The binary's `reserve` now carries the reference rule:
+an intent without a receipt whose last holder is gone is re-issued, each retry journaled as a marker row `<address>/retry/<n>` with the
+new holder (the budget stays a row count on both engines; the first port's `attempts` field summed by parsing every intent was
+quadratic and timed out `durable-n1000`, caught by the republish's validity check), a live holder's call is never duplicated, foreign
+calls keep at-most-once, stored intents are parsed with the unbounded parser (a deep input fixture caught serde's default depth).
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| Fault-window matrix, binary | **37/37 semantics rows match the reference** | `tests/test_fault_windows_native.py` (`DIVERGENCE` empty) | one row differs by injection only (`spawn_derive × after_response`: process exit vs in-process exception; the binary retries after a real kill, which both engines do) |
+| Native suites after the port | 47 OK | transport, transport integration, durable, applications, execution, general IR | `native_durable` reconciliation test no longer restarts before reconciling |
+| VAL-C-BENCH (republish r2) | **FAIL** against the parked 1.25x; 30/30 valid on attempt 2 | `reports/quiet_bench_r2.md` | compute 4.111x [4.076, 4.144], kernel 23.66x, durable 2.256x; quiet throughout (1.38–1.78); attempt 1 kept (`attempt-1/`) |
+
+Both engines now agree on every window of the matrix; the pinned difference above is closed. Self-run, not independently validated.

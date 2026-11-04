@@ -173,8 +173,8 @@ the host verified that evidence; without it the command is `E_RECEIPT_UNVERIFIED
 Without a reconciliation, the next `run` re-issues a model call whose intent has no
 receipt, once per run and counted against `--max-calls` (retry at restart, 2026-11-04: a
 model call's only side effect is its spend); a foreign call is never retried. The
-compiled binary has the same `reconcile` subcommand; its retry at restart lands with the
-next native republish, until then it still refuses with `E_EFFECT_UNCERTAIN` (VALIDATION.md).
+compiled binary has the same `reconcile` subcommand and the same retry at restart (ported
+2026-11-04; `tests/test_fault_windows_native.py` asserts every window on both engines).
 
 Stores are never migrated on open. `primordial store-info --store S` reports a store's
 version, format and declared semantics read-only; `primordial migrate --store S --to meta-1`

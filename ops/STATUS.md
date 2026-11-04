@@ -272,4 +272,6 @@ Y 5/5, D 5/5, P 0/5 under the protocol's fault and kill, P 5/5 without them. Ame
 never retried, so P is stuck after a kill during a call or a provider fault. Owner chose retry-at-restart 2026-11-04; implemented in the reference
 runtime with holder liveness and budgeted attempts; VAL-E-LIVE r2 PASS; offline P 5/5, Y 5/5, D 5/5; native binary keeps the old rule
 until its next republish (C5). Live VAL-X-EVAL run done 2026-11-04 (`reports/eval_r1.md`): 45/45, all four primary measures zero on
-every arm; P fewer tokens and lines, two restarts per run. Step 3 done; step 4 (preprint draft) next.
+every arm; P fewer tokens and lines, two restarts per run. Step 3 done; step 4 draft 1 written (`language/paper/preprint-draft-2026-11-04.md`). Evening RSI pass: fault-window matrix on
+both engines, C5 native retry ported and republished last from a quiet host (`reports/quiet_bench_r2.md`, 4.111x compute, 30/30
+valid), B1 and B2 research notes awaiting annotation.

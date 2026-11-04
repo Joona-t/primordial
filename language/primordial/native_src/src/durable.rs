@@ -5,7 +5,7 @@ use crate::{
     artifacts::{self, failure, handle, opaque, outcome},
     capabilities::Capabilities,
     children::TaskGroup,
-    codec::{canonical, digest, sha256},
+    codec::{canonical, digest, parse_strict, sha256},
     diagnostic::{fail, Control, Diagnostic, NResult},
     execution::Host,
     foreign::{validate_plain, Registry},
@@ -16,14 +16,52 @@ use crate::{
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashSet},
     fs::{self, File, OpenOptions},
     io::Read,
     os::unix::{ffi::OsStrExt, fs::OpenOptionsExt},
     path::{Path, PathBuf},
-    sync::{Arc, Mutex},
-    time::Duration,
+    sync::{Arc, Mutex, OnceLock},
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
+
+/// Hosts open in this process, by token (reference: `general_runtime._LIVE_HOSTS`): a holder in
+/// this process is alive exactly while its host is open, so sequential runs in one process can
+/// retry a model call and concurrent children in one process cannot duplicate each other's.
+static LIVE_HOSTS: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+fn live_hosts() -> &'static Mutex<HashSet<String>> {
+    LIVE_HOSTS.get_or_init(|| Mutex::new(HashSet::new()))
+}
+/// Liveness of the host that issued an intent, on this machine (reference `holder_alive`): a
+/// malformed holder is never retried; an existing process the caller may not signal is alive.
+fn holder_alive(holder: &Value) -> bool {
+    let pid = match holder.get("pid").and_then(Value::as_i64) {
+        Some(pid) if pid > 0 => pid,
+        _ => return true,
+    };
+    let token = match holder.get("token").and_then(Value::as_str) {
+        Some(token) => token,
+        None => return true,
+    };
+    if pid == std::process::id() as i64 {
+        return live_hosts().lock().unwrap().contains(token);
+    }
+    if unsafe { libc::kill(pid as libc::pid_t, 0) } == 0 {
+        return true;
+    }
+    std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
+}
+/// Journaled external-call attempts of a run: one row per intent plus one marker row per retry
+/// (`<address>/retry/<n>`), so the budget is a row count (reference `_calls_reserved`).
+fn calls_reserved(db: &Connection, run_id: &str) -> NResult<u64> {
+    Ok(db
+        .prepare_cached("SELECT count(*) FROM g_intents WHERE run=?")?
+        .query_row([run_id], |r| r.get(0))?)
+}
+const RETRY_MARK: &str = "/retry/";
+fn is_retry_marker(address: &str) -> bool {
+    address.contains(RETRY_MARK)
+}
 
 impl From<rusqlite::Error> for Control {
     fn from(error: rusqlite::Error) -> Self {
@@ -366,6 +404,8 @@ struct SharedRuntime {
     cancellation: Cancellation,
     registry: Option<Registry>,
     fault: Fault,
+    /// pid plus a per-host token, recorded in every model-call intent this host issues.
+    holder: Value,
 }
 impl SharedRuntime {
     fn admit(
@@ -559,6 +599,9 @@ impl SharedRuntime {
     /// Reserves one intent row inside the caller's transaction. `exhausted` is the caller's
     /// `E_BUDGET` text: the reference words the derive and foreign budgets differently
     /// (`general_runtime.py` `_derive` / `_foreign`), and the binary must say the same.
+    /// `retry` is the model-call rule (owner, 2026-11-04; reference `_derive`): an intent without
+    /// a receipt whose holder is gone is re-issued, counted as one more attempt against the call
+    /// budget; a live holder's call is never duplicated. Foreign calls keep at-most-once.
     fn reserve(
         &self,
         db: &Connection,
@@ -566,25 +609,66 @@ impl SharedRuntime {
         intent: &Value,
         token: &Cancellation,
         exhausted: &'static str,
+        retry: bool,
     ) -> NResult<()> {
-        let old: bool = db
-            .prepare_cached("SELECT EXISTS(SELECT 1 FROM g_intents WHERE run=? AND address=?)")?
-            .query_row(params![self.run_id, address], |r| r.get(0))?;
-        if old {
-            return fail(
-                "E_EFFECT_UNCERTAIN",
-                "External intent has no receipt; no automatic retry",
-            );
+        let old: Option<String> = db
+            .prepare_cached("SELECT identity FROM g_intents WHERE run=? AND address=?")?
+            .query_row(params![self.run_id, address], |r| r.get(0))
+            .optional()?;
+        if let Some(raw) = old {
+            if !retry {
+                return fail(
+                    "E_EFFECT_UNCERTAIN",
+                    "Foreign intent has no receipt; no automatic retry",
+                );
+            }
+            let base: Value = parse_strict(raw.as_bytes())
+                .map_err(|_| Diagnostic::new("E_JOURNAL", "Malformed intent"))?;
+            if !base.is_object() {
+                return fail("E_JOURNAL", "Malformed intent");
+            }
+            let mut statement = db.prepare_cached(
+                "SELECT identity FROM g_intents WHERE run=? AND address LIKE ? ORDER BY rowid",
+            )?;
+            let pattern = format!("{address}{RETRY_MARK}%");
+            let markers = statement
+                .query_map(params![self.run_id, pattern], |r| r.get::<_, String>(0))?
+                .collect::<Result<Vec<_>, _>>()?;
+            let mut holder = base.get("holder").cloned().unwrap_or(Value::Null);
+            if let Some(last) = markers.last() {
+                let marker: Value = parse_strict(last.as_bytes())
+                    .map_err(|_| Diagnostic::new("E_JOURNAL", "Malformed intent"))?;
+                holder = marker.get("holder").cloned().unwrap_or(Value::Null);
+            }
+            if holder_alive(&holder) {
+                return fail(
+                    "E_EFFECT_UNCERTAIN",
+                    "External intent has no receipt and its runner may be alive; no retry",
+                );
+            }
+            if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
+                return fail("E_BUDGET", exhausted);
+            }
+            self.budget.charge_call(token)?;
+            let attempt = markers.len() as u64 + 2;
+            let marker = json!({"kind":"retry","of":address,"attempt":attempt,"holder":self.holder});
+            db.prepare_cached("INSERT INTO g_intents VALUES (?,?,?)")?.execute(params![
+                self.run_id,
+                format!("{address}{RETRY_MARK}{attempt}"),
+                canonical(&marker)
+            ])?;
+            return Ok(());
         }
-        let reserved: u64 = db
-            .prepare_cached("SELECT count(*) FROM g_intents WHERE run=?")?
-            .query_row([&self.run_id], |r| r.get(0))?;
-        if reserved >= self.budget.max_calls {
+        if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
             return fail("E_BUDGET", exhausted);
         }
         self.budget.charge_call(token)?;
+        let mut intent = intent.clone();
+        if retry {
+            intent["holder"] = self.holder.clone();
+        }
         db.prepare_cached("INSERT INTO g_intents VALUES (?,?,?)")?
-            .execute(params![self.run_id, address, canonical(intent)])?;
+            .execute(params![self.run_id, address, canonical(&intent)])?;
         Ok(())
     }
     fn output_admission(&self, db: &Connection, size: usize, token: &Cancellation) -> NResult<()> {
@@ -614,12 +698,9 @@ impl SharedRuntime {
         let mut saved = None;
         let source=self.journal.transaction(|db|{
             if let Some(result)=self.saved(db,address,"derive",&[artifact.clone()])?{saved=Some(result);return Ok(Value::Null);}
-            // Preserve reference uncertainty ordering before source resolution.
-            let old:bool=db.prepare_cached("SELECT EXISTS(SELECT 1 FROM g_intents WHERE run=? AND address=?)")?.query_row(params![self.run_id,address],|r|r.get(0))?;
-            if old{return fail("E_EFFECT_UNCERTAIN","External intent has no receipt; no automatic retry");}
             let source=artifacts::load(db,handle(artifact,"Artifact<Text>")?)?;
             let intent=json!({"run_id":self.run_id,"program":self.identity,"address":address,"adapter":self.provider.identity(),"input_hash":digest(&json!([artifact])),"source":artifact["id"],"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
-            self.reserve(db,address,&intent,token,"Durable run model-call budget exhausted")?;Ok(source)
+            self.reserve(db,address,&intent,token,"Durable run model-call budget exhausted",true)?;Ok(source)
         })?;
         if let Some(saved) = saved {
             return Ok(saved);
@@ -636,7 +717,7 @@ impl SharedRuntime {
         .map_err(|_: Control| {
             Diagnostic::new(
                 "E_EFFECT_UNCERTAIN",
-                "External call lacks a committed valid receipt; intent retained",
+                "External call lacks a committed valid receipt; intent retained, retried on the next run",
             )
         })?;
         let result = self
@@ -669,7 +750,7 @@ impl SharedRuntime {
                 Control::Error(d) if d.code == "E_RECONCILE_CONFLICT" => error,
                 _ => Diagnostic::new(
                     "E_EFFECT_UNCERTAIN",
-                    "External response could not be committed within host limits",
+                    "External response could not be committed within host limits; intent retained, retried on the next run",
                 )
                 .into(),
             })?;
@@ -683,7 +764,7 @@ impl SharedRuntime {
         let saved=self.journal.transaction(|db|{
             if let Some(result)=self.saved(db,address,op,args)?{return Ok(Some(result));}
             let intent=json!({"kind":"foreign","operation":op,"run_id":self.run_id,"program":self.identity,"address":address,"endpoint":endpoint.descriptor,"input_hash":digest(&json!(args)),"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
-            self.reserve(db,address,&intent,&self.cancellation,"Durable external-call budget exhausted")?;Ok(None)
+            self.reserve(db,address,&intent,&self.cancellation,"Durable external-call budget exhausted",false)?;Ok(None)
         })?;
         if let Some(result) = saved {
             return Ok(result);
@@ -802,6 +883,13 @@ impl DurableHost {
         let cancellation = Cancellation::new();
         let fault = Fault::from_options(options)?;
         let journal = Journal::open(Path::new(path))?;
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos() as u64)
+            .unwrap_or(0);
+        let token = digest(&json!([std::process::id(), nanos, path, run_id]));
+        live_hosts().lock().unwrap().insert(token.clone());
+        let holder = json!({"pid": std::process::id(), "token": token});
         let shared = SharedRuntime {
             journal,
             run_id: run_id.into(),
@@ -813,6 +901,7 @@ impl DurableHost {
             cancellation: cancellation.clone(),
             registry,
             fault,
+            holder,
         };
         shared.journal.transaction(|db| {
             let encoded = canonical(identity);
@@ -833,11 +922,7 @@ impl DurableHost {
                     params![run_id, encoded],
                 )?;
             }
-            let previous: u64 = db.query_row(
-                "SELECT count(*) FROM g_intents WHERE run=?",
-                [run_id],
-                |r| r.get(0),
-            )?;
+            let previous: u64 = calls_reserved(db, run_id)?;
             budget.sync_from_committed(previous, shared.committed_output(db)?);
             Ok(())
         })?;
@@ -1153,6 +1238,9 @@ impl DurableHost {
         json!({"status":"paused","run_id":self.shared.run_id,"result":null,"semantics":SEMANTICS})
     }
     pub fn close(&mut self) -> NResult<()> {
+        if let Some(token) = self.shared.holder.get("token").and_then(Value::as_str) {
+            live_hosts().lock().unwrap().remove(token);
+        }
         self.group.close()
     }
 }
@@ -1286,6 +1374,15 @@ pub fn inspect_general(path: &Path, run_id: &str) -> NResult<Value> {
             .collect::<Result<Vec<_>, _>>()?;
         result[&table[2..]] = json!(rows);
     }
+    // Retry markers (`<address>/retry/<n>`) count against the budget but are not intents.
+    let (retries, intents): (Vec<Value>, Vec<Value>) = result["intents"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .partition(|row| row["address"].as_str().is_some_and(is_retry_marker));
+    result["retries"] = json!(retries);
+    result["intents"] = json!(intents);
     let completed = result["events"]
         .as_array()
         .unwrap()

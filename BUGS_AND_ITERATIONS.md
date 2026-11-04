@@ -938,3 +938,16 @@ rows documented as `DIVERGENCE` (decision sheet C5). Findings encoded as rows: a
 terminal `Err` with no retry (open, B2); `await_derive`/`cancel_child` have no post-commit hook (benign). Harness defects on the way:
 mailbox sequence starts at 0; await/cancel rows must target their own event; `cancel_child` consumes the handle; dry runs must be
 cached per operation or a replay reports zero calls. The eval runner now writes per-cell `timings.json`.
+
+## 2026-11-04: FIX — C5: the compiled engine retries a receipt-less model call at restart; quadratic budget check caught and removed (Claude)
+
+**Problem:** After the reference gained retry at restart (5ec98d5) the binary still refused (`durable.rs` `reserve`), so the engines
+disagreed on four fault-window rows. **Fix:** `reserve` ported the rule: a retry journals a marker row `<address>/retry/<n>` with the
+new holder, holder liveness via `kill(pid, 0)` plus a process-local live-host table, foreign calls unchanged, stored intents parsed with
+the unbounded parser. **Found on the way:** (1) the first port summed an `attempts` field by parsing every intent on every reserve;
+intents embed the run identity with its inputs (486 KB each in `durable-n1000`), so the quiet republish timed that case out at 60 s;
+the reference had the same cost. Root cause: a budget computed by parsing rows instead of counting them; the benchmark checklist was
+not applied to a journal-path change. Both engines now count rows and journal one small marker per retry. (2) serde's default
+recursion limit rejected a deep-input intent (`test_deep_structured_identity_reconciles_and_inspects`); `parse_strict` is the parser
+for stored rows. **Verified:** matrix 37/37 on both engines, native suites 47 OK, affected modules 111 OK, full suites on 3.11 and
+3.15 (counts in the commit), republish r2 30/30 valid from a quiet host (`reports/quiet_bench_r2.md`). Self-run.

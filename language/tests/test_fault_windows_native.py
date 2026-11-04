@@ -4,9 +4,8 @@ half): the same programs, compiled; the same phases, injected with `--fault-conf
 restart and replay; provider calls counted by the eval shim in stub mode (`--provider claude
 --provider-executable <shim>`), foreign calls by the interop fixture's marker file.
 
-Today the binary carries the pre-retry rule for model calls (decision sheet C5), so the rows in
-DIVERGENCE are expected to differ from the reference in exactly the documented way. When the
-retry is ported, DIVERGENCE becomes empty and every row must match the reference table.
+Since the retry port (decision sheet C5, 2026-11-04) every row must match the reference table;
+DIVERGENCE is kept as the place to document any future difference and must stay empty.
 Skipped when cargo is unavailable; the compile uses the shared target like the other native tests.
 """
 import json
@@ -30,13 +29,13 @@ from test_fault_windows import FOREIGN_FIXTURE, PROGRAMS, SKIPPED, expected, fam
 # Stub-shim answers replace the reference adapter's upper-casing.
 NATIVE_EXPECT = {"derive": "stub: hi", "spawn_derive": "stub: s", "await_derive": "stub: w"}
 
-# Rows where the binary's behaviour differs from the reference today, with today's behaviour.
-DIVERGENCE = {
-    ("derive", "after_intent"): {"restart": "E_EFFECT_UNCERTAIN", "calls": 0},
-    ("derive", "after_response"): {"restart": "E_EFFECT_UNCERTAIN", "calls": 1},
-    ("derive", "provider_fault"): {"restart": "E_EFFECT_UNCERTAIN", "calls": 1},
-    ("spawn_derive", "after_intent"): {"restart": "complete", "result": "E_EFFECT_UNCERTAIN", "calls": 0},
-}
+# The binary carries the retry since 2026-11-04: no semantics row may differ from the reference
+# table. DIVERGENCE stays empty. INJECTION differs for one row: the reference raises the
+# after_response fault inside the child, which await_derive catches as a terminal Err; the binary
+# exits the process at that phase, so the restart finds a dead holder and retries, as it would
+# after a real kill. Both engines are terminal on a child's provider fault.
+DIVERGENCE = {}
+INJECTION = {("spawn_derive", "after_response"): {"restart": "complete", "calls": 2}}
 EXIT = 70
 
 
@@ -121,8 +120,8 @@ class NativeFaultWindowMatrix(unittest.TestCase):
         self.assertTrue(addresses, (op, [e["op"] for e in events]))
         return addresses[0]
 
-    def test_divergence_is_documented(self):
-        self.assertTrue(DIVERGENCE, "when the binary has the retry, delete DIVERGENCE and this test")
+    def test_no_divergence_from_the_reference(self):
+        self.assertEqual(DIVERGENCE, {}, "the two engines must agree on every window")
 
     def test_matrix(self):
         for op, phase, want in rows():
@@ -144,7 +143,9 @@ class NativeFaultWindowMatrix(unittest.TestCase):
         child = op in ("spawn_derive", "await_derive", "cancel_child") and family(op) == "external"
         target = address + "/child" if child else address
         expect_result = NATIVE_EXPECT.get(op, spec["expect"])
-        override = DIVERGENCE.get((op, phase), {})
+        override = {**INJECTION.get((op, phase), {}), **DIVERGENCE.get((op, phase), {})}
+        if (op, phase) in INJECTION:
+            want = {k: v for k, v in want.items() if k != "result"}
         # 1. Interrupt.
         fault = None if phase == "provider_fault" else {"phase": phase, "address": target, "exit_code": EXIT}
         first = cli_result(self.run_native(op, where, db, "run", shim_bin, fault=fault))
