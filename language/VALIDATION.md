@@ -810,3 +810,19 @@ next republish (identity guard: any `native_src` edit re-stales the quiet publis
 Wins and losses as the protocol requires: P wins on zero duplicates without author-ordered effects, fewest lines, and tokens (adapter
 isolation); P loses on two restarts per run instead of one, on authoring cost, and on having needed the retry at all (amendment 1);
 the primary measures separate nothing at n = 3. Limits in the report §6. Next is goal reset step 4, the preprint draft.
+
+## 2026-11-04 (evening) — RSI pass: fault-window matrix on both engines (B3 instrument)
+
+Owner: "you decide everything; set a dynamic workflow for the next 2 hours". Built the instrument that would have found the retry gap
+in round 1: `tests/test_fault_windows.py` generates one row per journaled host operation × interruptible phase from the runtime's
+effect table (37 rows, two documented non-windows) and asserts interrupt, restart, replay with the expected journal, outbox, state,
+mailbox and call counts; `tests/test_fault_windows_native.py` runs the same rows against the compiled binary. `design/fault-windows.md`
+is the generated table.
+
+| Target | Verdict | Source | Notes |
+|---|---|---|---|
+| Fault-window matrix, reference | 37/37 rows pass | `tests/test_fault_windows.py` | one semantics finding encoded as a row: a child model call's receipt loss or provider fault is a terminal `Err` with no retry while its intent stays uncertain (B2 open question); `await_derive`/`cancel_child` have no post-commit hook (benign) |
+| Fault-window matrix, binary | 33/37 match the reference; 4 rows differ exactly as C5 predicts | `tests/test_fault_windows_native.py`, `DIVERGENCE` | the binary's pre-retry rule on `derive` × {after_intent, after_response, provider_fault} and `spawn_derive` × after_intent; nothing else differs |
+
+Also: the eval runner writes `timings.json` per cell (harness stage costs were the one unmeasured row of the RSI budget). Self-run,
+not independently validated.

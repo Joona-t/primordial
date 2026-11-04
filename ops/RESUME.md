@@ -342,6 +342,9 @@ P two restarts per run, 22 % fewer tokens (adapter's isolated cwd, not durabilit
 added shim start rows. RSI pass 2026-11-04 (`language/design/rsi-2026-11-04.md`, research and plan, awaiting annotation): the model is 94 % of a Primordial
 run's wall time, so the path forward is semantics, not speed: B3 one conformance corpus and fault-window matrix for both engines (the
 instrument that would have found amendment 1 in round 1), B1 typed model results `derive<T>` validated and receipted at the boundary, B2
-retry as a declared effect property with in-process retry. **Step 3 is done. Next is step 4: the preprint draft** (a systems paper: question, system, measurements, limits;
+retry as a declared effect property with in-process retry. RSI build (evening 2026-11-04, owner: "you decide everything"): B3's instrument exists on both engines (`tests/test_fault_windows.py`,
+`tests/test_fault_windows_native.py`, `design/fault-windows.md`): 37 rows on the reference, 33/37 on the binary with the four C5 rows
+listed as `DIVERGENCE`; the port deletes that set and republishes last. New open question from the matrix: a child model call's provider
+fault is terminal (B2). **Step 3 is done. Next is step 4: the preprint draft** (a systems paper: question, system, measurements, limits;
 validator reports as the appendix), `language/reports/` or `language/paper/` [owner's call on location]; sources: VALIDATION.md,
 live_gate_r1/r2, quiet_bench_r1, eval_r1, the protocol and its amendments, native-performance.md.

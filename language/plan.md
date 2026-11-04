@@ -277,4 +277,5 @@ Next, in order:
       isolation), fewest lines; amendment 3 (T5 check rule, shim start rows). Step 3 done; step 4 next.
 - [ ] Goal reset step 4: preprint draft (question, system, measurements, limits; validator reports as appendix).
 - [ ] RSI pass 2026-11-04 (`design/rsi-2026-11-04.md`): B3 conformance corpus + fault-window matrix for both engines; B1 `derive<T>`
-      typed, validated, receipted model results; B2 retry as a declared effect property. Awaiting the owner's annotations; not implementing.
+      typed, validated, receipted model results; B2 retry as a declared effect property. B3's instrument built the same evening (owner: "you decide everything"): fault-window
+      matrix on both engines, four divergence rows = C5; B1 and B2 still await annotation.

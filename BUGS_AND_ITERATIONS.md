@@ -927,3 +927,14 @@ outside the home, so no instruction files load; a structural attribution, not a 
 check now applies the arms' shared parse rule (one cell re-measured, originals kept) and the shim writes a start row before each real
 call (one call in T2 D rep2 was killed by the arm's own timeout and never logged; tokens unknown for that cell). Self-run, not
 independently validated. Step 3 done; step 4 (preprint) next.
+
+## 2026-11-04: ITER — Fault-window matrix generated from the effect table, on both engines (Claude)
+
+RSI pass (`language/design/rsi-2026-11-04.md`): the top loss of the stretch was a window nobody had tested (a kill during a model call).
+Class fix: `tests/test_fault_windows.py` generates every operation × phase row from `general_runtime.SIGNATURES` and the runtime's fault
+hooks and asserts interrupt, restart, replay; `tests/test_fault_windows_native.py` runs the same rows on the compiled binary through
+`--fault-config` with the eval shim as provider (v2 registry for foreign calls). Reference 37/37; binary 33/37 with the four pre-retry
+rows documented as `DIVERGENCE` (decision sheet C5). Findings encoded as rows: a child model call's receipt loss or provider fault is a
+terminal `Err` with no retry (open, B2); `await_derive`/`cancel_child` have no post-commit hook (benign). Harness defects on the way:
+mailbox sequence starts at 0; await/cancel rows must target their own event; `cancel_child` consumes the handle; dry runs must be
+cached per operation or a replay reports zero calls. The eval runner now writes per-cell `timings.json`.
