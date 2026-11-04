@@ -8,6 +8,7 @@ Since the retry port (decision sheet C5, 2026-11-04) every row must match the re
 DIVERGENCE is kept as the place to document any future difference and must stay empty.
 Skipped when cargo is unavailable; the compile uses the shared target like the other native tests.
 """
+import hashlib
 import json
 import os
 import shutil
@@ -70,14 +71,29 @@ class NativeFaultWindowMatrix(unittest.TestCase):
         cls.registry.write_text(json.dumps({"abi": "primordial-foreign-1", "registry": "primordial-registry-2", "entries": [{
             "name": "foreign_echo", "params": ["Text"], "result": "Text", "revision": "fault-window-v1", "transport": "python",
             "argv": [sys.executable, str(FOREIGN_FIXTURE), str(cls.marker)], "dependencies": [], "timeout": 10, "max_output": 65536}]}))
+        # Binaries are cached across runs by the hash of the program, the runtime crate, the backend
+        # module and the registry (RSI pass 3: 17 compiles cost 36 s of every suite run); the cache
+        # lives under the toolchains home, never in the repository, and a stale key is simply unused.
+        from primordial import native_backend
+        runtime = native_backend.runtime_hash(LANGUAGE / "primordial" / "native_src")
+        backend = hashlib.sha256((LANGUAGE / "primordial" / "native_backend.py").read_bytes()).hexdigest()
+        cache = Path(os.environ.get("PRIMORDIAL_TEST_BINARY_CACHE", Path.home() / ".primordial" / "toolchains" / "test-binary-cache"))
+        cache.mkdir(parents=True, exist_ok=True)
         for op, spec in PROGRAMS.items():
             if op in REFERENCE_ONLY:
                 continue
             extra = ["--foreign-registry", str(cls.registry)] if spec.get("foreign") else []
-            compiled = subprocess.run([sys.executable, "-m", "primordial", "compile", str(src / f"{op}.prm"), "--root", str(src),
-                                       "--output", str(cls.root / op), "--json", *extra], capture_output=True, text=True, env=cls.env, timeout=600)
-            if compiled.returncode:
-                raise AssertionError(f"compile {op}: {compiled.stdout}{compiled.stderr}")
+            registry_part = cls.registry.read_text() if spec.get("foreign") else ""
+            key = hashlib.sha256((spec["source"] + runtime + backend + registry_part).encode("utf-8")).hexdigest()
+            cached = cache / f"{op}-{key[:16]}"
+            if cached.exists():
+                shutil.copy2(cached, cls.root / op)
+            else:
+                compiled = subprocess.run([sys.executable, "-m", "primordial", "compile", str(src / f"{op}.prm"), "--root", str(src),
+                                           "--output", str(cls.root / op), "--json", *extra], capture_output=True, text=True, env=cls.env, timeout=600)
+                if compiled.returncode:
+                    raise AssertionError(f"compile {op}: {compiled.stdout}{compiled.stderr}")
+                shutil.copy2(cls.root / op, cached)
             locked = subprocess.run([sys.executable, "-m", "primordial", "lock", str(src / f"{op}.prm"), "--root", str(src),
                                      "--output", str(cls.root / f"{op}.lock"), "--json", *extra], capture_output=True, text=True, env=cls.env)
             if locked.returncode:

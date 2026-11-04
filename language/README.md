@@ -244,7 +244,14 @@ the builtin function and host operation table, checked Outcome examples and the
 diagnostic repair guide, and [feature records](design/core-feature-records.md) for
 each core addition's rationale.
 
-### Durable general programs
+### Running the tests
+
+`PYTHONPATH=language python3 -m unittest discover -s language/tests` is the gate (serial, about five
+minutes per interpreter). `PYTHONPATH=language python3 language/tests/run_parallel.py --workers 4`
+runs the same modules in parallel processes in about half the time and prints per-module wall
+times; the two build-heavy modules share the Cargo target's build lock and set the floor.
+
+## Durable general programs
 
 A task that declares effects needs a host. Without `--store` the reference evaluator
 runs pure code only, and the first host operation fails with `E_HOST_REQUIRED`. A

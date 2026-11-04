@@ -1017,3 +1017,9 @@ call established the CLI's response shape. Suites: 460 OK on 3.11 and 3.15.
 
 `typed.prm` (`derive_i64`) through the live harness: schema handed to the adapter, `{"answer":7}` from the CLI, `Ok(7)` as a typed
 value, receipt with the raw-answer artifact, replay without a call. 37/37 on attempt 1, six real calls (`reports/live_gate_r4.md`).
+
+## 2026-11-04: ITER — suite waiting measured and halved: per-module timing, `tests/run_parallel.py`, native matrix compile cache (Claude)
+
+RSI pass 3: 17 serial suite runs cost 90 min of the night. Instrument: per-module wall times. Fixes: a parallel module runner (287 s →
+142–150 s, n = 3 across both interpreters; limiter is the Cargo build lock under the two build-heavy modules) and a persistent compile
+cache for the native fault-window matrix (32 s → 15 s). The serial discover stays the canonical gate.

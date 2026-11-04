@@ -935,3 +935,16 @@ typed arm T would be the first. Self-run, not independently validated.
 
 The typed-call contract is shown live on both engines: the reference in the gate, the binary in the addendum of `reports/live_gate_r4.md`
 (`live-trials/evidence/run-007-native-typed/`: one real call through the shim, `--json-schema` in the argv, `Ok(7)`, replay without a call).
+
+## 2026-11-04 (late night) — suite repeatability
+
+The full 3.11 suite run three times in a row on the final tree of the night (460 tests): OK, OK, OK (2 skips including the declared
+benchmark skip, 1 expected failure each; 311 s, 293 s, 281 s). No flaky test in three runs after the `cancel_child` rows learned to
+tolerate a cancelled child's pending intent.
+
+## 2026-11-04 (late night) — the suite's own cost: per-module timing, a parallel runner, a compile cache
+
+Per-module wall (3.11, serial, 39 modules, 287 s): the six slowest are listed in `design/rsi-2026-11-04.md` pass 3. `tests/run_parallel.py`
+(4 workers, one interpreter per module) runs the same 39 modules in 142–150 s on both interpreters, all green; the limiter is the shared
+Cargo target's build lock under `test_compile_hardening` and `test_reproducibility`. `test_fault_windows_native` caches its binaries
+across runs (32 s → 15 s warm). The serial `unittest discover` remains the canonical gate and was green three times in a row.
