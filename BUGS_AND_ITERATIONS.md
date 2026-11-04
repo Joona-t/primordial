@@ -1057,3 +1057,7 @@ where `attempt` moves (binary loop yields the committed response, zero warnings)
 Three review passes found nine engine divergences by one method, scripted sequences through one shim compared row by row, that
 460+ author-written tests did not; the method is now `tests/test_typed_conformance.py` (399 generated cases, one oracle, both
 engines). Verified to fail on pass two's reintroduced budget-edge flaw and pass on the fixed code. Shim: `fault_calls`.
+
+## 2026-11-05: ITER — conformance corpus extended to derive_bool and derive_choice (Claude)
+
+1,035 cases (was 399), 2,070 engine runs equal to the oracle in 127 s. The sample the suite runs is 130 cases.

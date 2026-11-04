@@ -1004,3 +1004,6 @@ and attempt numbers, receipt shape and reason, result or diagnostic, uncertain i
 it. Full run: 798 engine runs, all equal, 47 s; the suite's one-in-eight sample 6 s. Proof the instrument sees the class: with pass
 two's budget-edge flaw reintroduced on the reference (the final rejected answer charged as a marker) four sample cases fail; on
 the fixed code it is green. The shim gained `fault_calls` (a set of failing sequence numbers) for it. Self-run.
+
+Extended the same night to `derive_bool` and `derive_choice` (same oracle, each call's own valid answer and rejection reason):
+1,035 cases, 2,070 engine runs, all equal, 127 s; the one-in-eight sample is 130 cases. Self-run.

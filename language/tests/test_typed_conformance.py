@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Typed-call conformance corpus: both engines against an oracle of the retry rules, row by row.
 
-Every case is one program (`derive_i64` or untyped `derive`), one scripted provider sequence of
+Every case is one program (`derive_i64`, `derive_bool`, `derive_choice` or untyped `derive`), one scripted provider sequence of
 faults (`F`), invalid answers (`x`) and a valid answer, one pair of bounds (`--max-invalid-answers`,
 `--max-provider-faults` in {0, 1, 2}) and one call budget: the default, the exact number of journal
 rows the run needs, and one less. The oracle states what the journal must hold afterwards: the
 marker rows with their kinds and attempt numbers, the receipt's shape and reason, the result or
 diagnostic, the uncertain intents and the provider calls. Both engines must equal the oracle and
 each other. The corpus is generated, so every sequence that terminates within the bounds exists
-by construction (399 cases at these bounds); the suite runs a fixed one-in-eight sample, and
+by construction (1,035 cases at these bounds); the suite runs a fixed one-in-eight sample, and
 `PRIMORDIAL_CONFORMANCE_FULL=1` runs all of them.
 
 Origin: the third review pass of 2026-11-05 ran this driver by hand (zero divergences after the
@@ -36,9 +36,12 @@ F = "F"
 DEFAULT_BUDGET = 100
 PROGRAMS = {
     "i64": 'module main; task main(q: Text) -> Outcome<I64> effects [store.write, store.read, model.call] { return derive_i64(remember(q)); }',
+    "bool": 'module main; task main(q: Text) -> Outcome<Bool> effects [store.write, store.read, model.call] { return derive_bool(remember(q)); }',
+    "choice": 'module main; task main(q: Text) -> Outcome<Text> effects [store.write, store.read, model.call] { return derive_choice(remember(q), ["crash", "docs", "perf"]); }',
     "derive": 'module main; task main(q: Text) -> Text effects [store.write, store.read, model.call] { return artifact_text(derive(remember(q))); }',
 }
-INVALID_REASON = "not a single integer"
+# The valid scripted answer and its typed value, and the rejection reason of the invalid answer `x`.
+TYPED = {"i64": ("7", 7, "not a single integer"), "bool": ("true", True, "not true or false"), "choice": ("docs", "docs", "not one of the options")}
 
 
 def oracle(prog, seq, max_invalid, max_faults, budget):
@@ -62,17 +65,18 @@ def oracle(prog, seq, max_invalid, max_faults, budget):
             continue
         if not typed:
             return dict(rc=0, result="hello", calls=calls, markers=markers, receipts=[(None, "<absent>", False)], uncertain=0, rows=rows)
-        if event == "7":
-            return dict(rc=0, result=("Ok", [7]), calls=calls, markers=markers, receipts=[("Ok", "<absent>", True)], uncertain=0, rows=rows)
+        valid, value, reason = TYPED[prog]
+        if event == valid:
+            return dict(rc=0, result=("Ok", [value]), calls=calls, markers=markers, receipts=[("Ok", "<absent>", True)], uncertain=0, rows=rows)
         attempt += 1
         if attempt > max_invalid:
             # The last rejected answer is no marker: the receipt records it.
             return dict(rc=0, result=("Err", ["E_MODEL_SHAPE"]), calls=calls, markers=markers,
-                        receipts=[("Err", INVALID_REASON, True)], uncertain=0, rows=rows)
+                        receipts=[("Err", reason, True)], uncertain=0, rows=rows)
         if rows >= budget:
             return dict(rc=1, result="E_BUDGET", calls=calls, markers=markers, receipts=[], uncertain=1, rows=rows)
         rows += 1
-        markers.append(("invalid-answer", len(markers) + 2, INVALID_REASON, True))
+        markers.append(("invalid-answer", len(markers) + 2, reason, True))
     return None
 
 
@@ -80,22 +84,23 @@ def corpus():
     """Every distinct terminating sequence at every bound pair, at three budgets each."""
     out = []
     for max_invalid, max_faults in itertools.product((0, 1, 2), repeat=2):
-        seen = set()
-        for n in range(1, max_invalid + max_faults + 3):
-            for body in itertools.product(("x", F), repeat=n):
-                for tail in (("7",), ()):
-                    seq = list(body) + list(tail)
-                    expected = oracle("i64", seq, max_invalid, max_faults, DEFAULT_BUDGET)
-                    if expected is None:
-                        continue
-                    seq = seq[:expected["calls"]]
-                    if tuple(seq) in seen:
-                        continue
-                    seen.add(tuple(seq))
-                    for budget in sorted({DEFAULT_BUDGET, expected["rows"], expected["rows"] - 1}):
-                        if budget >= 0:
-                            out.append((f"i64-I{max_invalid}F{max_faults}-{''.join('f' if a is F else a for a in seq)}-B{budget}",
-                                        "i64", seq, max_invalid, max_faults, budget))
+        for prog, (valid, _, _) in TYPED.items():
+            seen = set()
+            for n in range(1, max_invalid + max_faults + 3):
+                for body in itertools.product(("x", F), repeat=n):
+                    for tail in ((valid,), ()):
+                        seq = list(body) + list(tail)
+                        expected = oracle(prog, seq, max_invalid, max_faults, DEFAULT_BUDGET)
+                        if expected is None:
+                            continue
+                        seq = seq[:expected["calls"]]
+                        if tuple(seq) in seen:
+                            continue
+                        seen.add(tuple(seq))
+                        for budget in sorted({DEFAULT_BUDGET, expected["rows"], expected["rows"] - 1}):
+                            if budget >= 0:
+                                out.append((f"{prog}-I{max_invalid}F{max_faults}-{''.join('f' if a is F else ('v' if a == valid else a) for a in seq)}-B{budget}",
+                                            prog, seq, max_invalid, max_faults, budget))
         for faults in range(0, max_faults + 2):
             seq = [F] * faults + ["hello"]
             expected = oracle("derive", seq, max_invalid, max_faults, DEFAULT_BUDGET)
@@ -211,10 +216,9 @@ class TypedConformanceTests(unittest.TestCase):
                 self.assertEqual(got, oracle(prog, seq, max_invalid, max_faults, budget))
 
     def test_corpus_is_generated_by_construction(self):
-        self.assertEqual(len(CORPUS), 399)
+        self.assertEqual(len(CORPUS), 1035)
         self.assertEqual(len({c[0] for c in CORPUS}), len(CORPUS), "case names are unique")
-        kinds = {k for case in CORPUS for k in ({"i64", "derive"} & {case[1]})}
-        self.assertEqual(kinds, {"i64", "derive"})
+        self.assertEqual({case[1] for case in CORPUS}, set(PROGRAMS))
 
     def test_reference_matches_the_oracle(self):
         self.check("python")
