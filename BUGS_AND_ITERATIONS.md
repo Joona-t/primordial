@@ -950,4 +950,5 @@ the reference had the same cost. Root cause: a budget computed by parsing rows i
 not applied to a journal-path change. Both engines now count rows and journal one small marker per retry. (2) serde's default
 recursion limit rejected a deep-input intent (`test_deep_structured_identity_reconciles_and_inspects`); `parse_strict` is the parser
 for stored rows. **Verified:** matrix 37/37 on both engines, native suites 47 OK, affected modules 111 OK, full suites on 3.11 and
-3.15 (counts in the commit), republish r2 30/30 valid from a quiet host (`reports/quiet_bench_r2.md`). Self-run.
+3.15: 440 tests OK each (1 skip, 1 expected failure; the commit message of be73724 says 437, which is wrong), republish r2 30/30
+valid from a quiet host (`reports/quiet_bench_r2.md`). Self-run.
