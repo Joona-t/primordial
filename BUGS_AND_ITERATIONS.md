@@ -1101,3 +1101,8 @@ must run in the same process (the matrix's way), not in a subprocess.
 Both external windows of the matrix now have detached-mode rows on both engines. Pass 6 measured the night from the commit log:
 the full suite's wall time (nine runs, about 35 minutes) is the largest cost; the limiter is the Cargo build lock under the two
 compile modules.
+
+## 2026-11-05: FIX — review pass 5: per-call files leaked on every restart path; a false comment (Claude)
+
+Root cause: file removal was gated on the runtime owning the worker. Fixed on both engines (removal keyed on the row, not the
+spawner); comments and the test corrected to the run-deadline rule. Two lows recorded.

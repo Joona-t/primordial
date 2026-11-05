@@ -129,6 +129,8 @@ class DetachedCallTests(unittest.TestCase):
         self.assertEqual(state["retries"], [], "no retry marker: the call was not re-issued")
         self.assertEqual(len(state["provider_receipts"]), 1)
         self.assertEqual(state["uncertain"], [])
+        # Review 5, F1: the restart removes the call's files although it did not start the worker.
+        self.assertEqual(sorted(p.name for p in (self.root / "k" / "store.sqlite.calls").iterdir()), ["results.sqlite"])
 
     def test_worker_killed_mid_call_is_a_provider_fault_and_reissued(self):
         where = self.provider("w", kill_parent_first=1)
@@ -166,7 +168,7 @@ class DetachedCallTests(unittest.TestCase):
         where = self.provider("t", delay_first=3)
         code, body = self.run_program("t", where, timeout=1)
         self.assertEqual(code, 1, body)
-        self.assertIn(body["diagnostic"]["code"], ("E_DEADLINE", "E_EFFECT_UNCERTAIN"))
+        self.assertEqual(body["diagnostic"]["code"], "E_DEADLINE", "charging the marker trips the run deadline (review 5, F2)")
         (address, row), = self.rows("t")
         self.assertEqual(row.get("fault"), "E_PROVIDER_TIMEOUT")
         code, body = self.run_program("t", where, timeout=1)

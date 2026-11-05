@@ -351,11 +351,12 @@ class DurableHost:
         while True:
             row = self._call_row(key)
             if row is not None and ("text" in row or "fault" in row):
-                # The worker exits right after writing its row: reap it, and remove the call's
-                # config and log (the prompt is in the store already; review 4, F7 and F9).
+                # The worker exits right after writing its row: reap it when it is ours, and remove
+                # the call's config and log whoever started it (the prompt is in the store already;
+                # review 4, F7 and F9; review 5, F1: a restart reading a row it did not spawn left them).
                 if worker is not None:
                     worker.wait()
-                for file in (config, calls / (config.stem + ".log")) if worker is not None else ():
+                for file in (config, calls / (config.stem + ".log")):
                     try:
                         file.unlink()
                     except OSError:
@@ -369,8 +370,9 @@ class DurableHost:
             if gone and self._call_row(key) == row:
                 raise Diagnostic("E_PROVIDER_EXIT", "Detached call worker exited without a response")
             if time.monotonic() > deadline:
-                # A provider fault, re-issued under its bound; the run deadline is not consulted
-                # here, since it is the same number and would end the run uncertain (review 4, F4).
+                # A provider fault. Under the CLI the run deadline is the same number, so charging
+                # the marker ends this run `E_DEADLINE` with the intent uncertain and the fault row in
+                # place; the restart, with a fresh deadline, re-issues it (review 4, F4; review 5, F2).
                 raise Diagnostic("E_PROVIDER_TIMEOUT", "Detached call worker did not answer within the provider timeout")
             if cancellation is not None and cancellation.is_set():
                 raise Diagnostic("E_CANCELLED", "Task cancelled")

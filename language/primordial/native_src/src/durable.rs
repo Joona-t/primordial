@@ -626,13 +626,14 @@ impl SharedRuntime {
             let row = self.call_row(&key)?;
             if let Some(row) = &row {
                 if row.get("text").is_some() || row.get("fault").is_some() {
-                    // The worker exits right after writing its row: reap it, and remove the
-                    // call's config and log (the prompt is in the store already; review 4, F7, F9).
+                    // The worker exits right after writing its row: reap it when it is ours, and
+                    // remove the call's config and log whoever started it (the prompt is in the store
+                    // already; review 4, F7, F9; review 5, F1: a restart left them).
                     if let Some(mut child) = worker.take() {
                         let _ = child.wait();
-                        let _ = fs::remove_file(&config);
-                        let _ = fs::remove_file(calls.join(format!("{stem}.log")));
                     }
+                    let _ = fs::remove_file(&config);
+                    let _ = fs::remove_file(calls.join(format!("{stem}.log")));
                 }
                 if let Some(text) = row.get("text").and_then(Value::as_str) {
                     return Ok(ProviderResult { text: text.to_string(), receipt: row.get("receipt").cloned().unwrap_or(Value::Null) });
@@ -652,8 +653,9 @@ impl SharedRuntime {
                 return fail("E_PROVIDER_EXIT", "Detached call worker exited without a response");
             }
             if Instant::now() > deadline {
-                // A provider fault, re-issued under its bound; the run deadline is not consulted
-                // here, since it is the same number and would end the run uncertain (review 4, F4).
+                // A provider fault. Under the CLI the run deadline is the same number, so charging
+                // the marker ends this run E_DEADLINE with the intent uncertain and the fault row in
+                // place; the restart, with a fresh deadline, re-issues it (review 4, F4; review 5, F2).
                 return fail("E_PROVIDER_TIMEOUT", "Detached call worker did not answer within the provider timeout");
             }
             if token.is_set() {

@@ -1064,3 +1064,16 @@ with no marker and no call (in-process this window costs a `retry` marker and a 
 And the `after_intent` window in detached mode, both engines: no worker exists yet at that crash, so the restart re-issues with
 a `retry` marker exactly as in-process (20 tests in the module, 10 per engine). The two external windows are now rows with the
 option on; the remaining (non-external) windows cannot differ by construction and are not rows. Self-run.
+
+## 2026-11-05 (early) — fifth independent read, of the pass-four fix diff: one medium, two lows
+
+A fresh-context reviewer ran the restart, timeout, kill and foreign-holder scenarios on both engines (concurrent restarts after a
+dead claim 16 of 16 with exactly one call; timeouts at three provider delays; venv interpreter with a space in the path) and found
+no correctness divergence. Fixed on both: the per-call config and log were removed only by the runtime that started the worker,
+so every restart path left them (now removed by whoever reads the final row; the kill test asserts the directory). Corrected: the
+comments and the test claimed a timed-out call is re-issued in-process under the CLI; it is not, since charging the marker trips
+the run deadline (`E_DEADLINE`, intent uncertain, fault row in place) and the restart re-issues it; the test now asserts
+`E_DEADLINE`. Recorded, not changed: in library use with a provider timeout shorter than the run deadline and a worker that
+starts more than a second late, the loop's own timeout can charge a fault and start a second worker while the first is alive
+(its late row is wasted); `worker.wait()` after a final row and the results database's 10 s busy timeout are the only waits
+beyond the timeout plus one second. Self-run after review.
