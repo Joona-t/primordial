@@ -1106,3 +1106,8 @@ compile modules.
 
 Root cause: file removal was gated on the runtime owning the worker. Fixed on both engines (removal keyed on the row, not the
 spawner); comments and the test corrected to the run-deadline rule. Two lows recorded.
+
+## 2026-11-05: ITER — the conformance corpus is a publish gate (Claude)
+
+`run.py --publish` refuses unless the corpus passes on both engines (preprint §8's policy step, now a check). Exercised in
+isolation: 27 s, OK.

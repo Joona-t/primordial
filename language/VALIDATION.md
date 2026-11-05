@@ -1077,3 +1077,8 @@ the run deadline (`E_DEADLINE`, intent uncertain, fault row in place) and the re
 starts more than a second late, the loop's own timeout can charge a fault and start a second worker while the first is alive
 (its late row is wasted); `worker.wait()` after a final row and the results database's 10 s busy timeout are the only waits
 beyond the timeout plus one second. Self-run after review.
+
+Publish gate (same night): `benchmarks/run.py --publish` now refuses to publish unless `tests/test_typed_conformance.py` passes
+on the tree (both engines, with and without detached calls); the gate runs after the timed phase and costs the measurement
+nothing. Exercised in isolation on the current tree: passed in 27 s. The quiet republish the owner runs will exercise it for
+real. Self-run.

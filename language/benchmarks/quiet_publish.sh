@@ -1,5 +1,6 @@
 #!/bin/bash
 # Republish the benchmark last, from a quiet host, and clear the pending-republish declaration.
+# `--publish` refuses unless the typed-call conformance corpus passes on both engines (run.py conformance_gate).
 # Waits for four consecutive 30 s samples of the one-minute load under 1.5, logs the load before,
 # during and after, and names what loads the host when no window is found (the Claude desktop
 # app alone keeps a Mac mini above 1.5 while a session is open: run this when the mini is idle).

@@ -281,4 +281,6 @@ code found nine engine divergences and one design flaw by one method (scripted s
 by row), all fixed on both engines; that method is now `tests/test_typed_conformance.py` (1,035 generated cases, one oracle, both
 engines, with and without detached calls). Detached model calls (`--detached-calls`, `design/detached-calls.md`) landed on both
 engines: a worker that outlives the program commits the call's response row, so a kill with calls in flight loses nothing; offline
-eval arm W: T6 work lost 4 → 0 (amendment 8). Open for the owner: quiet republish, live runs of T/T6/W, matrix rows with the option on.
+eval arm W: T6 work lost 4 → 0 (amendment 8). Two further reads of the detached-call code (passes 4 and 5) found and
+fixed five findings and a file leak on both engines; both external fault windows are pinned in detached mode; preprint draft 3
+has §7d. Open for the owner: quiet republish, live runs of T/T6/W.

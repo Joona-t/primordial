@@ -338,6 +338,20 @@ class Harness:
 
     # -------------------------------------------------------------- lockfiles
 
+    def conformance_gate(self):
+        """A publish is refused unless the typed-call conformance corpus (tests/test_typed_conformance.py:
+        both engines against one oracle, with and without detached calls) passes on the tree being
+        published. Policy step of the preprint's §8 (2026-11-05): the corpus is a publish gate, not only
+        a test. Runs after the timed phase, so it costs the measurement nothing."""
+        env = dict(self.env)
+        env["PYTHONPATH"] = str(LANGUAGE) + os.pathsep + str(LANGUAGE / "tests") + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        cmd = [sys.executable, "-m", "unittest", "test_typed_conformance"]
+        done = subprocess.run(cmd, cwd=LANGUAGE, env=env, capture_output=True, text=True, timeout=1800)
+        tail = done.stderr.strip().splitlines()[-1] if done.stderr.strip() else "no output"
+        log(self.out, "conformance gate (%s): %s" % (" ".join(cmd[1:]), tail))
+        if done.returncode:
+            raise SystemExit("publish refused: the conformance corpus failed on this tree (%s); see %s" % (tail, tilde(str(self.out / "harness.log"))))
+
     def lock_workloads(self):
         """One lockfile per workload for the reference interpreter's supplemental runs.
 
@@ -671,6 +685,7 @@ class Harness:
         report = report_module.write(self.record(), self.out / "report.json", self.out / "report.md")
         log(self.out, "report written: %s" % tilde(str(self.out / "report.md")))
         if self.args.publish:
+            self.conformance_gate()
             publish = Path(self.args.publish).resolve()
             shutil.copyfile(self.out / "report.json", publish / "report.json")
             shutil.copyfile(self.out / "report.md", publish / "report.md")
