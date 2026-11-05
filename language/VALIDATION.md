@@ -1060,3 +1060,7 @@ The matrix's `after_response` window in detached mode, both engines (same night)
 before the commit (the reference's fault hook; the binary's `--fault-config`) leaves the worker's row; the restart commits it
 with no marker and no call (in-process this window costs a `retry` marker and a second call). `tests/test_detached_calls.py`
 (18 tests, 9 per engine). The other windows with the option on are not yet rows. Self-run.
+
+And the `after_intent` window in detached mode, both engines: no worker exists yet at that crash, so the restart re-issues with
+a `retry` marker exactly as in-process (20 tests in the module, 10 per engine). The two external windows are now rows with the
+option on; the remaining (non-external) windows cannot differ by construction and are not rows. Self-run.

@@ -218,8 +218,9 @@ class DetachedCallTests(unittest.TestCase):
         calls = self.root / "c" / "store.sqlite.calls"
         self.assertEqual(sorted(p.name for p in calls.iterdir()), ["results.sqlite"])
 
-    def crash_after_response(self, name, where):
-        """Run once with a crash injected after the response is read and before the commit."""
+    def crash_at(self, name, where, window):
+        """Run once with a crash injected at `window` (`after_intent`: before any worker exists;
+        `after_response`: the row is read, the commit is not reached)."""
         intrinsics = runtime_intrinsics()
         program = load(str(self.root / "p.prm"), root=str(self.root), intrinsics=intrinsics)
 
@@ -227,7 +228,7 @@ class DetachedCallTests(unittest.TestCase):
             pass
 
         def fault(phase, address):
-            if phase == "after_response":
+            if phase == window:
                 raise Crashed(address)
         try:
             self.in_process(name, where, program, fault)
@@ -252,7 +253,7 @@ class DetachedCallTests(unittest.TestCase):
         # worker's row with no marker and no call.
         where = self.provider("r")
         (self.root / "r").mkdir(exist_ok=True)
-        self.assertEqual(self.crash_after_response("r", where), "E_EFFECT_UNCERTAIN")
+        self.assertEqual(self.crash_at("r", where, "after_response"), "E_EFFECT_UNCERTAIN")
         self.assertEqual(len(self.calls(where)), 1)
         code, body = self.restart_after_crash("r", where)
         self.assertEqual(code, 0, body)
@@ -260,6 +261,22 @@ class DetachedCallTests(unittest.TestCase):
         self.assertEqual(len(self.calls(where)), 1, "the restart made no call")
         state = inspect_general(self.root / "r" / "store.sqlite", "r")
         self.assertEqual(state["retries"], [])
+        self.assertEqual(len(state["provider_receipts"]), 1)
+
+    def test_a_crash_after_the_intent_before_any_worker_is_retried_at_restart(self):
+        # The matrix's `after_intent` row: no worker exists yet, so nothing survives the crash and the
+        # restart re-issues the call with a `retry` marker, exactly as in-process.
+        where = self.provider("i")
+        (self.root / "i").mkdir(exist_ok=True)
+        # The reference's hook raises the injected crash itself here (outside the uncertainty wrapper, as
+        # in the matrix); the binary exits with the injected code.
+        self.assertIn(self.crash_at("i", where, "after_intent"), ("E_EFFECT_UNCERTAIN", "Crashed"))
+        self.assertEqual(self.calls(where), [], "no worker was started before the crash")
+        code, body = self.restart_after_crash("i", where)
+        self.assertEqual(code, 0, body)
+        self.assertEqual(len(self.calls(where)), 1)
+        state = inspect_general(self.root / "i" / "store.sqlite", "r")
+        self.assertEqual([json.loads(r["identity"])["kind"] for r in state["retries"]], ["retry"])
         self.assertEqual(len(state["provider_receipts"]), 1)
 
     def test_the_option_needs_the_claude_provider(self):
@@ -300,9 +317,9 @@ class NativeDetachedCallTests(DetachedCallTests):
     def tearDownClass(cls):
         cls.build.cleanup()
 
-    def crash_after_response(self, name, where):
+    def crash_at(self, name, where, window):
         config = self.root / name / "fault.json"
-        config.write_text(json.dumps({"phase": "after_response", "exit_code": 77}))
+        config.write_text(json.dumps({"phase": window, "exit_code": 77}))
         proc = subprocess.run(self.argv(name, "--fault-config", str(config)), capture_output=True, text=True, env=self.env, timeout=60)
         return "E_EFFECT_UNCERTAIN" if proc.returncode == 77 else proc.stdout[-200:]
 

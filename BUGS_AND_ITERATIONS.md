@@ -1095,3 +1095,9 @@ behaviour: `--timeout` is also the run deadline; a corrupt results database need
 Crash between response and commit: detached, the restart commits the worker's row with no marker and no call, on both engines.
 One harness lesson: a crash simulated in-process on the reference leaves the test process as the live holder, so the restart
 must run in the same process (the matrix's way), not in a subprocess.
+
+## 2026-11-05: ITER — after_intent window pinned in detached mode; RSI pass 6 budget table (Claude)
+
+Both external windows of the matrix now have detached-mode rows on both engines. Pass 6 measured the night from the commit log:
+the full suite's wall time (nine runs, about 35 minutes) is the largest cost; the limiter is the Cargo build lock under the two
+compile modules.
