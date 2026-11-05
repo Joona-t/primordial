@@ -1034,3 +1034,21 @@ re-pinned (native sources changed). Self-run.
 Conformance corpus with `--detached-calls` (same night): the same oracle holds with a worker in the loop on both engines, faults,
 invalid answers and budget edges included: all 1,035 cases on the reference (96 s) and all 1,035 on the binary (79 s); the suite
 runs a one-in-sixteen sample of it on both. Self-run.
+
+## 2026-11-05 (early) — fourth independent read, of detached calls on both engines: two highs and three mediums, fixed
+
+A fresh-context reviewer ran the i64 and untyped corpus with and without the option on both engines (1,596 runs: zero
+divergences, and the option changed no journal row) and a dozen kill scenarios per engine. Confirmed by running: (F1, binary) the
+worker's own budget deadline equalled the provider timeout, so a timed-out call wrote `E_DEADLINE` where the reference wrote
+`E_PROVIDER_TIMEOUT` and the binary's restart stayed uncertain; (F2, both) a fault row that could not be re-issued, or a dead
+worker's claim, was permanent: every restart skipped the retry marker and re-raised the fault; (F3, both) with no marker written
+at restart, two runtimes restarting after a dead worker could both re-issue (seen 1 in 8 on the binary); (F4, both) the wait
+loop's timeout was unreachable behind the run deadline; (F5, low) a corrupt results database is `E_HOST_IO` with no recovery but
+deleting it. By reading: zombies per completed call on the binary, the reference worker inherited the full environment, per-call
+config and log files never removed. Fixed on both: the worker's budget deadline lies far beyond the provider timeout; only an
+answer row or a live worker's claim settles a call at restart, everything else takes the retry path (whose marker fences F3);
+the wait ends as `E_PROVIDER_TIMEOUT` after the timeout plus one second and consults only cancellation; the worker is reaped and
+its files removed when the row is final; the reference worker gets the allowlisted environment plus the package path. Not
+changed, recorded: `--timeout` is both the provider timeout and the run's deadline on both engines, so a run never outlives a
+timed-out call and the restart is the recovery path (the tests pin this); a corrupt results database still needs deleting. Four
+tests added, each on both engines (16 in the module). Self-run after review.

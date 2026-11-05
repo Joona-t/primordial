@@ -306,6 +306,14 @@ class DurableHost:
         calls.mkdir(exist_ok=True)
         return calls
 
+    @staticmethod
+    def _row_settles(row):
+        """A row that settles the call at restart: an answer, or a pending claim whose worker is
+        alive. A fault row or a dead worker's claim takes the normal retry path instead (review 4,
+        F2: otherwise a fault that cannot be re-issued was permanent), whose marker also fences a
+        second runtime restarting at the same time (F3)."""
+        return row is not None and ("text" in row or (row.get("pending") and holder_alive(row.get("holder"))))
+
     def _call_row(self, key):
         if getattr(self, "_results", None) is None:
             from .callworker import open_results
@@ -324,24 +332,36 @@ class DurableHost:
                                            (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 1
         key = self._call_key(address, number)
         worker = None
+        calls = self._calls_dir()
+        config = calls / (digest(canonical([self.run_id, key])) + ".json")
         if self._call_row(key) is None:
-            calls = self._calls_dir()
-            config = calls / (digest(canonical([self.run_id, key])) + ".json")
             config.write_text(json.dumps({"results": str(calls / "results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
                                           "schema": schema, "provider": self.adapter.config(), "program_pid": os.getpid()}), encoding="utf-8")
             # The worker imports this package by absolute location, whatever the caller's path.
             package_parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            env = dict(os.environ)
-            env["PYTHONPATH"] = package_parent + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+            from .providers import subscription_environment
+            env = dict(subscription_environment(), PYTHONPATH=package_parent)
             with (calls / (config.stem + ".log")).open("ab") as log:
                 worker = subprocess.Popen([sys.executable, "-m", "primordial.callworker", str(config)], stdin=subprocess.DEVNULL,
                                           stdout=subprocess.DEVNULL, stderr=log, start_new_session=True, cwd=str(calls), env=env)
-        deadline = time.monotonic() + self.adapter.timeout + 5
+        # The worker's own provider timeout writes a fault row at `timeout`; one second of grace
+        # lets that row land. `--timeout` is also the run's deadline, so a run never outlives a
+        # timed-out call on either path: the restart, with a fresh deadline, re-issues it.
+        deadline = time.monotonic() + self.adapter.timeout + 1
         while True:
             row = self._call_row(key)
-            if row is not None and "text" in row:
-                return ProviderResult(row["text"], row.get("receipt"))
-            if row is not None and "fault" in row:
+            if row is not None and ("text" in row or "fault" in row):
+                # The worker exits right after writing its row: reap it, and remove the call's
+                # config and log (the prompt is in the store already; review 4, F7 and F9).
+                if worker is not None:
+                    worker.wait()
+                for file in (config, calls / (config.stem + ".log")) if worker is not None else ():
+                    try:
+                        file.unlink()
+                    except OSError:
+                        pass
+                if "text" in row:
+                    return ProviderResult(row["text"], row.get("receipt"))
                 raise Diagnostic(row["fault"], row.get("message") or "Provider failed in the detached worker")
             # A worker this process started is reaped here (a killed child is a zombie, which a
             # signal probe counts as alive); an orphan from an earlier run is probed by its pid.
@@ -349,8 +369,11 @@ class DurableHost:
             if gone and self._call_row(key) == row:
                 raise Diagnostic("E_PROVIDER_EXIT", "Detached call worker exited without a response")
             if time.monotonic() > deadline:
+                # A provider fault, re-issued under its bound; the run deadline is not consulted
+                # here, since it is the same number and would end the run uncertain (review 4, F4).
                 raise Diagnostic("E_PROVIDER_TIMEOUT", "Detached call worker did not answer within the provider timeout")
-            self.budget.check(cancellation)
+            if cancellation is not None and cancellation.is_set():
+                raise Diagnostic("E_CANCELLED", "Task cancelled")
             time.sleep(0.02)
 
     def _journal_marker(self, address, kind, *, reason, cancellation, text=None, charge=True):
@@ -606,7 +629,7 @@ class DurableHost:
                 # A detached call that answered, or is still running in its worker, is not
                 # re-issued: the loop below commits its row (or waits for it). Nothing is lost
                 # to the kill and nothing is duplicated; the budget was charged with the intent.
-                if self.detached and self._call_row(self._call_key(address, len(markers) + 1)) is not None:
+                if self.detached and self._row_settles(self._call_row(self._call_key(address, len(markers) + 1))):
                     pass
                 else:
                     # The holder is judged before the budget, as the binary does (review finding 3).

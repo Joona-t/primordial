@@ -99,7 +99,11 @@ runs the provider and writes the response or fault into that row; the runtime co
 from the row exactly as it would from an in-process response. A program killed while calls are in
 flight loses none of them: the restart finds the row and commits it with no call and no marker; a
 pending row whose worker is alive is waited for; a worker that dies without a row is a provider
-fault under the existing bound. The option is refused with the stub provider on both engines; the
+fault under the existing bound. At restart only an answer row or a live worker's claim settles the call; a fault row or a
+dead worker's claim takes the normal retry path, whose marker also fences a second runtime restarting at the same time.
+The wait is bounded by the provider timeout plus one second and ends as `E_PROVIDER_TIMEOUT`; since `--timeout` is also the
+run's deadline, a run never outlives a timed-out call on either path, and the restart re-issues it. A completed call's worker
+is reaped and its config and log removed; the results database stays. The option is refused with the stub provider on both engines; the
 compiled engine's worker is its own binary in worker mode (`callworker.rs`); the store's declared
 schema is untouched: the rows live beside it.
 

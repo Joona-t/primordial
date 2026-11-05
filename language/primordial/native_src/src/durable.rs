@@ -521,6 +521,19 @@ struct SharedRuntime {
     store_path: PathBuf,
     results: Arc<Mutex<Option<Connection>>>,
 }
+/// A row that settles the call at restart: an answer, or a pending claim whose worker is alive.
+/// A fault row or a dead worker's claim takes the normal retry path instead (review 4, F2:
+/// otherwise a fault that cannot be re-issued was permanent), whose marker also fences a second
+/// runtime restarting at the same time (F3).
+fn row_settles(row: Option<&Value>) -> bool {
+    match row {
+        None => false,
+        Some(row) => {
+            row.get("text").is_some()
+                || (row.get("pending").is_some() && holder_alive(row.get("holder").unwrap_or(&Value::Null)))
+        }
+    }
+}
 /// Row key of a call: the intent's address for the first, the marker's for a re-issue.
 fn call_key(address: &str, number: usize) -> String {
     if number == 1 {
@@ -568,10 +581,10 @@ impl SharedRuntime {
         })?;
         let key = call_key(address, number);
         let mut worker = None;
+        let calls = self.calls_dir()?;
+        let stem = digest(&json!([self.run_id, key]));
+        let config = calls.join(format!("{stem}.json"));
         if self.call_row(&key)?.is_none() {
-            let calls = self.calls_dir()?;
-            let stem = digest(&json!([self.run_id, key]));
-            let config = calls.join(format!("{stem}.json"));
             let body = json!({"results": calls.join("results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
                               "schema": schema, "provider": self.provider_options, "program_pid": std::process::id()});
             fs::write(&config, canonical(&body)).map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call configuration could not be written"))?;
@@ -606,10 +619,21 @@ impl SharedRuntime {
             Provider::Claude { timeout, .. } => *timeout,
             _ => 60.0,
         };
-        let deadline = Instant::now() + Duration::from_secs_f64(timeout + 5.0);
+        // One second of grace for the worker's own timeout row; `--timeout` is also the run's
+        // deadline, so a run never outlives a timed-out call: the restart re-issues it.
+        let deadline = Instant::now() + Duration::from_secs_f64(timeout + 1.0);
         loop {
             let row = self.call_row(&key)?;
             if let Some(row) = &row {
+                if row.get("text").is_some() || row.get("fault").is_some() {
+                    // The worker exits right after writing its row: reap it, and remove the
+                    // call's config and log (the prompt is in the store already; review 4, F7, F9).
+                    if let Some(mut child) = worker.take() {
+                        let _ = child.wait();
+                        let _ = fs::remove_file(&config);
+                        let _ = fs::remove_file(calls.join(format!("{stem}.log")));
+                    }
+                }
                 if let Some(text) = row.get("text").and_then(Value::as_str) {
                     return Ok(ProviderResult { text: text.to_string(), receipt: row.get("receipt").cloned().unwrap_or(Value::Null) });
                 }
@@ -628,9 +652,13 @@ impl SharedRuntime {
                 return fail("E_PROVIDER_EXIT", "Detached call worker exited without a response");
             }
             if Instant::now() > deadline {
+                // A provider fault, re-issued under its bound; the run deadline is not consulted
+                // here, since it is the same number and would end the run uncertain (review 4, F4).
                 return fail("E_PROVIDER_TIMEOUT", "Detached call worker did not answer within the provider timeout");
             }
-            self.budget.check(token)?;
+            if token.is_set() {
+                return fail("E_CANCELLED", "Task cancelled");
+            }
             std::thread::sleep(Duration::from_millis(20));
         }
     }
@@ -941,7 +969,7 @@ impl SharedRuntime {
             // A detached call that answered, or is still running in its worker, is not re-issued:
             // the call loop commits its row (or waits for it). Nothing is lost to the kill and
             // nothing is duplicated; the budget was charged with the intent.
-            if self.detached && self.call_row(&call_key(address, markers.len() + 1))?.is_some() {
+            if self.detached && row_settles(self.call_row(&call_key(address, markers.len() + 1))?.as_ref()) {
                 return Ok(());
             }
             if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {

@@ -1082,3 +1082,10 @@ connection is held behind an `Arc<Mutex<_>>`.
 
 `test_both_engines_match_the_oracle_with_detached_calls`: 65-case sample in the suite; the full 1,035 cases were run once on each
 engine, all equal to the oracle (96 s reference, 79 s binary).
+
+## 2026-11-05: FIX — review pass 4 of detached calls: five findings fixed on both engines (Claude)
+
+Root causes: the binary's worker budget deadline equalled the provider timeout (E_DEADLINE row); the restart check treated any
+row as settling the call, so fault rows and dead claims were permanent and concurrent restarts were not fenced by a marker; the
+wait loop deferred to the run deadline; zombies and per-call files. Fixed with four tests on both engines. Left as recorded
+behaviour: `--timeout` is also the run deadline; a corrupt results database needs deleting.

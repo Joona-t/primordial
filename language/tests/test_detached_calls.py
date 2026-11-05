@@ -33,7 +33,7 @@ with open(os.path.join(here, "calls.log"), "a") as log:
 n = sum(1 for _ in open(os.path.join(here, "calls.log")))
 if n <= int(knobs.get("kill_parent_first", 0)):
     os.kill(os.getppid(), 9)
-time.sleep(float(knobs.get("delay", 0)))
+time.sleep(float(knobs.get("delay_first", knobs.get("delay", 0))) if n == 1 else float(knobs.get("delay", 0)))
 print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "answer:" + prompt.strip()[-5:],
                   "session_id": "fake", "usage": {"input_tokens": 1, "output_tokens": 1}}))
 '''
@@ -61,17 +61,17 @@ class DetachedCallTests(unittest.TestCase):
         (where / "knobs.json").write_text(json.dumps(knobs))
         return where
 
-    def argv(self, name, *extra, provider="claude"):
+    def argv(self, name, *extra, provider="claude", timeout=5):
         return [sys.executable, "-m", "primordial", "run", str(self.root / "p.prm"), "--root", str(self.root), "--lock", str(self.root / "p.lock"),
-                *self.common(name, provider), *extra]
+                *self.common(name, provider, timeout), *extra]
 
-    def common(self, name, provider):
+    def common(self, name, provider, timeout):
         return ["--store", str(self.root / name / "store.sqlite"), "--run-id", "r", "--allow", "store.read,store.write,model.call",
-                "--inputs", json.dumps({"q": "hello"}), "--provider", provider, "--detached-calls", "--timeout", "5", "--json"]
+                "--inputs", json.dumps({"q": "hello"}), "--provider", provider, "--detached-calls", "--timeout", str(timeout), "--json"]
 
-    def run_program(self, name, where, *extra, provider="claude"):
+    def run_program(self, name, where, *extra, provider="claude", timeout=5):
         env = dict(self.env, PATH=str(where) + os.pathsep + self.env["PATH"])
-        proc = subprocess.run(self.argv(name, *extra, provider=provider), capture_output=True, text=True, env=env, timeout=60)
+        proc = subprocess.run(self.argv(name, *extra, provider=provider, timeout=timeout), capture_output=True, text=True, env=env, timeout=60)
         return proc.returncode, json.loads(proc.stdout)
 
     @staticmethod
@@ -140,6 +140,81 @@ class DetachedCallTests(unittest.TestCase):
         self.assertEqual([json.loads(r["identity"])["kind"] for r in state["retries"]], ["provider-fault"])
         self.assertEqual(json.loads(state["retries"][0]["identity"])["reason"], "E_PROVIDER_EXIT")
 
+    def test_a_fault_that_could_not_be_reissued_is_retried_at_restart(self):
+        # Review 4, F2: a fault row (or a dead worker's claim) at restart takes the normal retry path;
+        # it was permanent before, every restart uncertain.
+        where = self.provider("f", kill_parent_first=1)
+        code, body = self.run_program("f", where, "--max-provider-faults", "0")
+        self.assertEqual(code, 1, body)
+        self.assertEqual(body["diagnostic"]["code"], "E_EFFECT_UNCERTAIN")
+        code, body = self.run_program("f", where, "--max-provider-faults", "0")
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"], "answer:hello")
+        self.assertEqual(len(self.calls(where)), 2)
+        state = inspect_general(self.root / "f" / "store.sqlite", "r")
+        self.assertEqual([json.loads(r["identity"])["kind"] for r in state["retries"]], ["retry"])
+        self.assertEqual(len(state["provider_receipts"]), 1)
+
+    def test_a_timed_out_call_is_reissued_by_the_restart(self):
+        # Review 4, F1: the worker reports E_PROVIDER_TIMEOUT on both engines (never its own budget's
+        # deadline). `--timeout` is also the run's deadline, so the run that timed out ends there with
+        # the intent uncertain, on either engine and on either path; the restart, with a fresh deadline,
+        # finds the fault row, takes the retry path (F2) and completes.
+        where = self.provider("t", delay_first=3)
+        code, body = self.run_program("t", where, timeout=1)
+        self.assertEqual(code, 1, body)
+        self.assertIn(body["diagnostic"]["code"], ("E_DEADLINE", "E_EFFECT_UNCERTAIN"))
+        (address, row), = self.rows("t")
+        self.assertEqual(row.get("fault"), "E_PROVIDER_TIMEOUT")
+        code, body = self.run_program("t", where, timeout=1)
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"], "answer:hello")
+        self.assertEqual(len(self.calls(where)), 2)
+        state = inspect_general(self.root / "t" / "store.sqlite", "r")
+        self.assertEqual([json.loads(r["identity"])["kind"] for r in state["retries"]], ["retry"])
+
+    def test_a_claim_held_by_a_foreign_live_process_is_bounded_by_the_timeout(self):
+        # Review 4, F4: a pending row whose holder pid is alive but is not a worker (pid reuse) ends
+        # the wait at the timeout plus a grace with no call made; once that pid is gone, the restart
+        # re-issues the call.
+        where = self.provider("u")
+        code, body = self.run_program("u", where, timeout=1)
+        self.assertEqual(code, 0, body)
+        results = self.root / "u" / "store.sqlite.calls" / "results.sqlite"
+        sleeper = subprocess.Popen(["sleep", "30"])
+        try:
+            db = sqlite3.connect(results)
+            (address,), = db.execute("SELECT address FROM call_results")
+            db.execute("UPDATE call_results SET body=?", (json.dumps({"pending": True, "holder": {"pid": sleeper.pid, "token": "x"}}),))
+            db.commit()
+            db.close()
+            store = sqlite3.connect(self.root / "u" / "store.sqlite")
+            store.execute("DELETE FROM g_events WHERE run='r' AND address=?", (address,))
+            store.execute("DELETE FROM g_provider_receipts WHERE run='r' AND address=?", (address,))
+            store.commit()
+            store.close()
+            started = time.monotonic()
+            code, body = self.run_program("u", where, timeout=1)
+            self.assertEqual(code, 1, body)
+            self.assertLess(time.monotonic() - started, 6)
+            self.assertEqual(len(self.calls(where)), 1, "no call while a live process holds the claim")
+        finally:
+            sleeper.kill()
+            sleeper.wait()
+        code, body = self.run_program("u", where, timeout=1)
+        self.assertEqual(code, 0, body)
+        state = inspect_general(self.root / "u" / "store.sqlite", "r")
+        self.assertEqual([json.loads(r["identity"])["kind"] for r in state["retries"]], ["retry"])
+        self.assertEqual(len(self.calls(where)), 2)
+
+    def test_a_completed_call_leaves_no_config_or_log_behind(self):
+        # Review 4, F7 and F9: the worker is reaped and its files removed once the row is final.
+        where = self.provider("c")
+        code, body = self.run_program("c", where)
+        self.assertEqual(code, 0, body)
+        calls = self.root / "c" / "store.sqlite.calls"
+        self.assertEqual(sorted(p.name for p in calls.iterdir()), ["results.sqlite"])
+
     def test_the_option_needs_the_claude_provider(self):
         where = self.provider("s")
         code, body = self.run_program("s", where, provider="stub")
@@ -178,11 +253,11 @@ class NativeDetachedCallTests(DetachedCallTests):
     def tearDownClass(cls):
         cls.build.cleanup()
 
-    def argv(self, name, *extra, provider="claude"):
+    def argv(self, name, *extra, provider="claude", timeout=5):
         where = self.root / name
         fake = next((p for p in (where / "bin", ) if (p / "claude").exists()), None)
         executable = ["--provider-executable", str(fake / "claude")] if fake and provider == "claude" else []
-        return [str(self.binary), "--lock", str(self.root / "p.lock"), *self.common(name, provider), *executable, *extra]
+        return [str(self.binary), "--lock", str(self.root / "p.lock"), *self.common(name, provider, timeout), *executable, *extra]
 
 
 if __name__ == "__main__":

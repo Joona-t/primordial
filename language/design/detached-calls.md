@@ -41,9 +41,9 @@ the runtime starts.
   shape check, the artifact, the receipt and the event are unchanged. A worker that dies without a
   row is a provider fault (`E_PROVIDER_EXIT`), re-issued under the existing fault bound.
 - **At restart** an intent without a receipt whose runtime is dead is not re-issued when its call
-  has a row: a final row is committed with no call and no marker; a pending row whose worker is
-  alive is waited for. Only a missing row (the runtime died before the worker claimed) or a pending
-  row whose worker is dead goes to the existing retry path. Nothing is lost to the kill and nothing
+  has an answer row (committed with no call and no marker) or a pending row whose worker is alive
+  (waited for). A missing row, a fault row or a dead worker's claim goes to the existing retry path,
+  whose marker fences a concurrent second restart (review 4, F2 and F3). Nothing is lost to the kill and nothing
   is duplicated; the budget was charged with the intent.
 - **The provider learns the program's pid** (`PRIMORDIAL_PROGRAM_PID` in the worker's provider
   environment) so a fault injector that kills "the program" kills the program, not the worker. The

@@ -60,7 +60,9 @@ fn run(path: Option<&str>) -> i32 {
     };
     let Ok(provider) = Provider::from_options(options) else { return 4 };
     let timeout = options.get("timeout").and_then(Value::as_f64).unwrap_or(60.0);
-    let Ok(budget) = Budget::new(1u64, 1048576u64, timeout) else { return 4 };
+    // The budget's deadline must not fall before the provider's own timeout, or the row would
+    // say E_DEADLINE where the reference says E_PROVIDER_TIMEOUT (review 4, F1).
+    let Ok(budget) = Budget::new(1u64, 1048576u64, timeout + 86400.0) else { return 4 };
     let Ok(db) = open_results(Path::new(results)) else { return 4 };
     let nanos = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
