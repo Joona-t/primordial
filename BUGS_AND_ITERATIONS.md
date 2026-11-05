@@ -1119,3 +1119,9 @@ Root cause: the worker's config and results paths were derived from the store pa
 tests and the offline eval used absolute paths (the offline evidence lay outside the repository). Fixed on both engines; a
 relative-store test on each. Separately, the live attempt's real calls all failed on an expired OAuth session and the second run
 was refused at preflight: the owner must log the CLI in before a rerun. Evidence kept as a failed attempt (run-002, run-003).
+
+## 2026-11-05: ITER — quiet republish r3 published (Claude)
+
+30/30 valid, compute 4.137x, kernel 23.50x, durable 2.225x; the pending-republish declaration is cleared; the publish gate ran
+the conformance corpus on both engines first. One ledger row was wrong for a minute (it said the waiter was alive at 15 min
+when it had already found its window and run); corrected by a second row.

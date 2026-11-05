@@ -1095,3 +1095,11 @@ because its evidence directory lay outside the repository, where the eval's path
 engines (the calls directory is absolute whatever the host gave) with a relative-store test on each (22 in the module). The
 evidence of the failed attempt is kept under `eval/evidence/run-002` (T6 P and W) and `run-003` (preflight only); it is not a
 comparison result. Self-run.
+
+## 2026-11-05 (afternoon) — quiet republish r3: PASS, 30/30 valid, declaration cleared
+
+`quiet_publish.sh` found its window at 14:56Z (four 30 s samples at 1.47–1.48) and published at 15:04Z after the conformance
+gate passed on both engines. Compute geomean 4.137x [4.118, 4.154] (r2 4.111x [4.076, 4.144]), kernel 23.50x [23.23, 23.82]
+(r2 23.66x), durable 2.225x [2.206, 2.244] (r2 2.256x; `durable-n1000` 8.577 s against 8.996 s). Timed-phase load 2.1–2.9
+with the desktop app open (r2: 1.7–1.9); compute and kernel intervals overlap r2's. VAL-C-BENCH still FAIL against the parked
+1.25x. Receipt `reports/quiet_bench_r3.md`; `test_benchmark_identity` passes with the declaration gone. Self-run.
