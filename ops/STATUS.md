@@ -283,4 +283,6 @@ engines, with and without detached calls). Detached model calls (`--detached-cal
 engines: a worker that outlives the program commits the call's response row, so a kill with calls in flight loses nothing; offline
 eval arm W: T6 work lost 4 → 0 (amendment 8). Two further reads of the detached-call code (passes 4 and 5) found and
 fixed five findings and a file leak on both engines; both external fault windows are pinned in detached mode; preprint draft 3
-has §7d. Open for the owner: quiet republish, live runs of T/T6/W.
+has §7d. Quiet republish r3 is published (4.137x compute, 30/30 valid). The live attempt (T6 in P and W; T) failed on an expired CLI
+session and surfaced a relative-store defect in detached calls, fixed on both engines; open for the owner: log the CLI in, rerun
+the live runs (commands in ops/RESUME.md).
