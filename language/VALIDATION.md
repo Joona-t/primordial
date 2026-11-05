@@ -1052,3 +1052,6 @@ its files removed when the row is final; the reference worker gets the allowlist
 changed, recorded: `--timeout` is both the provider timeout and the run's deadline on both engines, so a run never outlives a
 timed-out call and the restart is the recovery path (the tests pin this); a corrupt results database still needs deleting. Four
 tests added, each on both engines (16 in the module). Self-run after review.
+
+Offline eval after review pass four (stub shim, T1–T6, arms P and W): unchanged. Every cell complete, duplicates 0; W work lost 0
+on every task; P loses 4 on T6 (393 recovery tokens, 13 calls) against W's 0 (9 calls). Self-run.
