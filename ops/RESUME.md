@@ -380,3 +380,12 @@ live_gate_r1/r2, quiet_bench_r1, eval_r1, the protocol and its amendments, nativ
 - `--detached-calls` is on both engines (`language/design/detached-calls.md`), reviewed (pass 4) and fixed; the `after_response`
   window is pinned in detached mode on both; still open: the other fault-window rows with the option on.
 - Live run of arm W (T6 live has never run; new spend, owner's call): `python -m eval.run_eval --mode live --tasks T6 --arms P,W`.
+
+## Added 2026-11-05 (afternoon): the live attempt failed on the CLI login
+
+- `claude auth status` reports `loggedIn: false` (the OAuth session expired mid-attempt). Log the CLI in, then rerun:
+  `PRIMORDIAL_LIVE_TRIAL=1 PYTHONPATH=language python3.11 -m eval.run_eval --mode live --tasks T6 --arms P,W --evidence language/eval/evidence/run-004`
+  and `... --tasks T1,T2,T3,T4,T5 --arms T --evidence language/eval/evidence/run-005`. Arm W's own defect (relative store path)
+  is fixed; run-002/run-003 are the failed attempt's evidence.
+- The quiet republish waiter was started at 14:39Z (`language/reports/quiet_bench_r3/attempt-2`, up to 12 h, needs four
+  consecutive 30 s samples under load 1.5; the desktop app alone keeps the load near 2).

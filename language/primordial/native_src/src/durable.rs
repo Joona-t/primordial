@@ -544,8 +544,18 @@ fn call_key(address: &str, number: usize) -> String {
 }
 impl SharedRuntime {
     fn calls_dir(&self) -> NResult<PathBuf> {
-        let name = format!("{}.calls", self.store_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
-        let dir = self.store_path.with_file_name(name);
+        // Absolute whatever the host gave: the worker runs with this directory as its cwd and is
+        // handed the config path and the results path from here (live run-002, 2026-11-05: a
+        // repo-relative --store left every worker unable to read its config; exit 4, no call).
+        let store = if self.store_path.is_absolute() {
+            self.store_path.clone()
+        } else {
+            std::env::current_dir()
+                .map_err(|_| Diagnostic::new("E_HOST_IO", "Current directory unavailable"))?
+                .join(&self.store_path)
+        };
+        let name = format!("{}.calls", store.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
+        let dir = store.with_file_name(name);
         fs::create_dir_all(&dir).map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call directory could not be created"))?;
         Ok(dir)
     }

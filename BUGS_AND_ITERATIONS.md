@@ -1111,3 +1111,11 @@ spawner); comments and the test corrected to the run-deadline rule. Two lows rec
 
 `run.py --publish` refuses unless the corpus passes on both engines (preprint §8's policy step, now a check). Exercised in
 isolation: 27 s, OK.
+
+## 2026-11-05: FIX — detached calls broke under a relative --store; live attempt failed on an expired CLI session (Claude)
+
+Root cause: the worker's config and results paths were derived from the store path as given; with the eval's repo-relative
+`--store` and the worker's cwd in the calls directory, the worker could not read its config (exit 4, silent). Why missed: the
+tests and the offline eval used absolute paths (the offline evidence lay outside the repository). Fixed on both engines; a
+relative-store test on each. Separately, the live attempt's real calls all failed on an expired OAuth session and the second run
+was refused at preflight: the owner must log the CLI in before a rerun. Evidence kept as a failed attempt (run-002, run-003).

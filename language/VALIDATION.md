@@ -1082,3 +1082,16 @@ Publish gate (same night): `benchmarks/run.py --publish` now refuses to publish 
 on the tree (both engines, with and without detached calls); the gate runs after the timed phase and costs the measurement
 nothing. Exercised in isolation on the current tree: passed in 27 s. The quiet republish the owner runs will exercise it for
 real. Self-run.
+
+## 2026-11-05 (afternoon) — live attempt run-002/run-003 (T6 in P and W; T on T1–T5): FAILED, two causes, one a defect
+
+Owner-authorised ("Yes, run them"). Preflight passed (first-party `max` login, CLI 2.1.308), then every real call in T6 arm P
+answered `Failed to authenticate: OAuth session expired and could not be refreshed` (33 calls, 3 restarts, gave up); the arm T
+run was refused at preflight minutes later (`loggedIn: false`). The CLI session expired mid-attempt; the owner must log the CLI in
+again before any live run. Arm W in the same attempt made no provider call at all, which is a defect, not the login: the eval
+hands the runtime a repo-relative `--store`, the worker runs in the calls directory and was handed that relative path for its
+config and results database, so it exited 4 before any call and every attempt ended uncertain. The offline W result stood only
+because its evidence directory lay outside the repository, where the eval's path helper yields absolute paths. Fixed on both
+engines (the calls directory is absolute whatever the host gave) with a relative-store test on each (22 in the module). The
+evidence of the failed attempt is kept under `eval/evidence/run-002` (T6 P and W) and `run-003` (preflight only); it is not a
+comparison result. Self-run.

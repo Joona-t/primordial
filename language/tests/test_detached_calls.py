@@ -72,9 +72,14 @@ class DetachedCallTests(unittest.TestCase):
         return ["--store", str(self.root / name / "store.sqlite"), "--run-id", "r", "--allow", "store.read,store.write,model.call",
                 "--inputs", json.dumps({"q": "hello"}), "--provider", provider, "--detached-calls", "--timeout", str(timeout), "--json"]
 
-    def run_program(self, name, where, *extra, provider="claude", timeout=5):
+    def run_program(self, name, where, *extra, provider="claude", timeout=5, cwd=None, relative_store=False):
         env = dict(self.env, PATH=str(where) + os.pathsep + self.env["PATH"])
-        proc = subprocess.run(self.argv(name, *extra, provider=provider, timeout=timeout), capture_output=True, text=True, env=env, timeout=60)
+        argv = self.argv(name, *extra, provider=provider, timeout=timeout)
+        if relative_store:
+            # The store as a path relative to `cwd` (the eval passes repo-relative paths).
+            i = argv.index("--store")
+            argv[i + 1] = os.path.relpath(argv[i + 1], cwd)
+        proc = subprocess.run(argv, capture_output=True, text=True, env=env, timeout=60, cwd=cwd)
         return proc.returncode, json.loads(proc.stdout)
 
     @staticmethod
@@ -280,6 +285,16 @@ class DetachedCallTests(unittest.TestCase):
         state = inspect_general(self.root / "i" / "store.sqlite", "r")
         self.assertEqual([json.loads(r["identity"])["kind"] for r in state["retries"]], ["retry"])
         self.assertEqual(len(state["provider_receipts"]), 1)
+
+    def test_a_relative_store_path_still_reaches_the_worker(self):
+        # Live run-002 (2026-11-05): the eval hands the runtime a repo-relative --store; the worker
+        # runs in the calls directory and was handed that relative path, so it could not read its
+        # config (exit 4, no provider call, every attempt uncertain). The directory is absolute now.
+        where = self.provider("p")
+        code, body = self.run_program("p", where, cwd=str(self.root), relative_store=True)
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"], "answer:hello")
+        self.assertEqual(len(self.calls(where)), 1)
 
     def test_the_option_needs_the_claude_provider(self):
         where = self.provider("s")

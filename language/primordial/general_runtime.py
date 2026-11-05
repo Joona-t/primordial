@@ -302,7 +302,11 @@ class DurableHost:
     def _calls_dir(self):
         """Side directory of detached calls next to the store: the results database (claims and
         responses; the store's declared schema is untouched), one config and log per worker."""
-        calls = Path(self.store.path).with_name(Path(self.store.path).name + ".calls")
+        # Absolute whatever the host gave: the worker runs with this directory as its cwd and is
+        # handed the config path and the results path from here (live run-002, 2026-11-05: a
+        # repo-relative --store left every worker unable to read its config; exit 4, no call).
+        store = Path(os.path.abspath(self.store.path))
+        calls = store.with_name(store.name + ".calls")
         calls.mkdir(exist_ok=True)
         return calls
 
