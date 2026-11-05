@@ -1,6 +1,6 @@
 # Primordial: a language whose model calls survive the process
 
-Preprint draft 2, 2026-11-04 (draft 1 the same day; this draft adds the night's work: typed model results, in-process provider-fault re-issue, the matrix on both engines). Goal reset step 4 (owner, 2026-10-31: "A systems paper: question,
+Preprint draft 3, 2026-11-05 (drafts 1 and 2 on 2026-11-04; draft 2 added typed model results, in-process provider-fault re-issue, the matrix on both engines; this draft adds §7d: the conformance corpus and detached calls). Goal reset step 4 (owner, 2026-10-31: "A systems paper: question,
 system, measurements, limits. Validator reports are the appendix."). Every number cites the
 receipt it comes from; nothing here is measured for the paper alone. Self-run results are marked
 as such; independent validation of everything after round 3 is open. Author of record: the owner;
@@ -263,7 +263,7 @@ with a new live run; the live tables of §4 stand as the record of the runtime t
   visible diff. Offline repeatability of the comparison with the stub shim: 6 tasks (a fan-out task
   added) × 4 arms × 3 replications, 72 cells, all completed, zero duplicates, one restart per run in
   every arm, and in the fan-out task four of six in-flight calls lost in every arm, identically
-  across replications. Under the protocol's fault
+  across replications (a loss §7d removes). Under the protocol's fault
   the Primordial arm now takes one restart per run like the Python arms (offline), and a transient
   fault inside a child is no longer terminal; what remains terminal is an in-process failure after
   a child's response.
@@ -287,13 +287,44 @@ between the engines, found four more divergences and one flaw the first fix had 
 charged final marker that could strand a call at the budget edge); all were fixed the same night,
 and the final rejected answer now lives in the receipt rather than in a charged marker.
 
+## 7d. Later the same night: the corpus, and the one loss that was left
+
+A third read of the second fix found no divergence in 399 scripted cases on freshly built
+binaries; the method itself, scripted provider sequences through one shim with the journals
+compared row by row against an oracle of the rules, is now a test (`tests/test_typed_conformance.py`:
+every terminating fault/invalid/valid sequence for the three typed calls and untyped `derive` at
+re-issue bounds 0–2 and three budgets each, 1,035 cases by construction, both engines; the suite
+runs a sample, the full run takes two minutes). With it in place the fix that had stranded a run at
+the budget edge fails four cases when reintroduced. That closes the B3 item of §8 as first written.
+
+The offline comparison then showed one loss left: the fan-out task lost four of six calls to the
+kill in every arm, the answers returning to a parent already dead, and amendment 7 had called that
+a cost "no durability design can avoid". It is avoidable, by the arrangement Temporal uses for
+activities: the process that commits a call must outlive the program. `--detached-calls` runs each
+model call in a worker started in its own session that claims the call by an exclusive row in a
+results database beside the store, runs the provider and writes the response or the fault into the
+row; the runtime, or the runtime that restarts after a kill, commits the receipt from the row. A
+finished row is committed with no call and no marker; a live worker is waited for; a fault row or a
+dead worker's claim takes the ordinary retry path, whose marker fences a second runtime restarting
+at the same time. Offline, the fan-out task goes from four calls lost and about 390 recovery tokens
+to zero and zero, with every other task and every duplicate count unchanged (amendment 8, arm W);
+the two external fault windows are rows in detached mode on both engines, and the conformance
+corpus holds with a worker in the loop. The feature was ported to the compiled engine the same
+night (the worker is the program's own binary in worker mode) and then read twice more: the fourth
+read, by running 1,596 corpus cases and a dozen kill scenarios per engine, found a restart rule that
+made a fault row permanent, an unfenced concurrent restart, and a worker budget on the binary that
+turned a provider timeout into the wrong diagnostic; the fifth, of that fix, found a file leak on
+restart paths and a comment that stated the intended rule rather than the observed one. All fixed
+on both engines with tests on each. What is recorded and not changed: on both engines `--timeout`
+is both the provider timeout and the run's deadline, so a run never outlives a timed-out call and
+the restart is the recovery path; the feature has not run live.
+
 ## 8. Future work
 
-B3, the matrix as a conformance corpus both engines must pass before any publish (the generator
-exists; the corpus discipline is the remaining step). B1, the program's own records and unions as
+B3 is in place as a test (§7d); making it a publish gate is a policy step. B1, the program's own records and unions as
 `derive<T>` shapes, and the CLI's `--json-schema` as the provider-side half. B2, the retry bound
-as a declared effect property bound into the run identity. A fan-out task in the comparison, and a
-live run of the typed arm.
+as a declared effect property bound into the run identity. Live runs of the typed arm, the fan-out
+task and the detached-call arm.
 
 ## Appendix A. Validator reports
 
