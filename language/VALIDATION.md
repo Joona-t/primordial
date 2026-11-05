@@ -1055,3 +1055,8 @@ tests added, each on both engines (16 in the module). Self-run after review.
 
 Offline eval after review pass four (stub shim, T1–T6, arms P and W): unchanged. Every cell complete, duplicates 0; W work lost 0
 on every task; P loses 4 on T6 (393 recovery tokens, 13 calls) against W's 0 (9 calls). Self-run.
+
+The matrix's `after_response` window in detached mode, both engines (same night): a crash after the response is read and
+before the commit (the reference's fault hook; the binary's `--fault-config`) leaves the worker's row; the restart commits it
+with no marker and no call (in-process this window costs a `retry` marker and a second call). `tests/test_detached_calls.py`
+(18 tests, 9 per engine). The other windows with the option on are not yet rows. Self-run.

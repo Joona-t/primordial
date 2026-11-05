@@ -1089,3 +1089,9 @@ Root causes: the binary's worker budget deadline equalled the provider timeout (
 row as settling the call, so fault rows and dead claims were permanent and concurrent restarts were not fenced by a marker; the
 wait loop deferred to the run deadline; zombies and per-call files. Fixed with four tests on both engines. Left as recorded
 behaviour: `--timeout` is also the run deadline; a corrupt results database needs deleting.
+
+## 2026-11-05: ITER — the after_response window pinned in detached mode on both engines (Claude)
+
+Crash between response and commit: detached, the restart commits the worker's row with no marker and no call, on both engines.
+One harness lesson: a crash simulated in-process on the reference leaves the test process as the live holder, so the restart
+must run in the same process (the matrix's way), not in a subprocess.

@@ -20,7 +20,10 @@ from pathlib import Path
 LANGUAGE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(LANGUAGE))
 
-from primordial.general_runtime import inspect_general  # noqa: E402
+from primordial.capabilities import Capabilities  # noqa: E402
+from primordial.general import check_source, load  # noqa: E402
+from primordial.general_runtime import execute_general, inspect_general, runtime_intrinsics  # noqa: E402
+from primordial.providers import LocalCLIProvider  # noqa: E402
 
 PROGRAM = 'module main; task main(q: Text) -> Text effects [store.write, store.read, model.call] { return artifact_text(derive(remember(q))); }'
 FAKE = '''#!/usr/bin/env python3
@@ -215,6 +218,50 @@ class DetachedCallTests(unittest.TestCase):
         calls = self.root / "c" / "store.sqlite.calls"
         self.assertEqual(sorted(p.name for p in calls.iterdir()), ["results.sqlite"])
 
+    def crash_after_response(self, name, where):
+        """Run once with a crash injected after the response is read and before the commit."""
+        intrinsics = runtime_intrinsics()
+        program = load(str(self.root / "p.prm"), root=str(self.root), intrinsics=intrinsics)
+
+        class Crashed(RuntimeError):
+            pass
+
+        def fault(phase, address):
+            if phase == "after_response":
+                raise Crashed(address)
+        try:
+            self.in_process(name, where, program, fault)
+        except Exception as exc:  # the uncertainty wrapper names the retained intent
+            return getattr(exc, "code", type(exc).__name__)
+        return "complete"
+
+    def in_process(self, name, where, program=None, fault=None):
+        """The reference engine in this process (the matrix's way: a closed host's holder reads as
+        dead here, while the test process itself stays alive for a subprocess's probe)."""
+        program = program or load(str(self.root / "p.prm"), root=str(self.root), intrinsics=runtime_intrinsics())
+        adapter = LocalCLIProvider.claude(executable=str(where / "claude"), timeout=5)
+        caps = Capabilities.unrestricted_names(["store.read", "store.write", "model.call"])
+        return execute_general(program, {"q": "hello"}, self.root / name / "store.sqlite", "r", caps, adapter=adapter, fault=fault, detached_calls=True)
+
+    def restart_after_crash(self, name, where):
+        return 0, self.in_process(name, where)
+
+    def test_a_crash_between_response_and_commit_costs_nothing_detached(self):
+        # The fault-window matrix's `after_response` row: in-process it costs a `retry` marker and a
+        # second call (the response died with the process); detached, the restart commits the
+        # worker's row with no marker and no call.
+        where = self.provider("r")
+        (self.root / "r").mkdir(exist_ok=True)
+        self.assertEqual(self.crash_after_response("r", where), "E_EFFECT_UNCERTAIN")
+        self.assertEqual(len(self.calls(where)), 1)
+        code, body = self.restart_after_crash("r", where)
+        self.assertEqual(code, 0, body)
+        self.assertEqual(body["result"], "answer:hello")
+        self.assertEqual(len(self.calls(where)), 1, "the restart made no call")
+        state = inspect_general(self.root / "r" / "store.sqlite", "r")
+        self.assertEqual(state["retries"], [])
+        self.assertEqual(len(state["provider_receipts"]), 1)
+
     def test_the_option_needs_the_claude_provider(self):
         where = self.provider("s")
         code, body = self.run_program("s", where, provider="stub")
@@ -252,6 +299,15 @@ class NativeDetachedCallTests(DetachedCallTests):
     @classmethod
     def tearDownClass(cls):
         cls.build.cleanup()
+
+    def crash_after_response(self, name, where):
+        config = self.root / name / "fault.json"
+        config.write_text(json.dumps({"phase": "after_response", "exit_code": 77}))
+        proc = subprocess.run(self.argv(name, "--fault-config", str(config)), capture_output=True, text=True, env=self.env, timeout=60)
+        return "E_EFFECT_UNCERTAIN" if proc.returncode == 77 else proc.stdout[-200:]
+
+    def restart_after_crash(self, name, where):
+        return self.run_program(name, where)
 
     def argv(self, name, *extra, provider="claude", timeout=5):
         where = self.root / name

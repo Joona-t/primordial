@@ -377,6 +377,6 @@ live_gate_r1/r2, quiet_bench_r1, eval_r1, the protocol and its amendments, nativ
 
 ## Added 2026-11-05 (early): detached calls
 
-- `--detached-calls` is on both engines (`language/design/detached-calls.md`); still open: fault-window matrix rows with the
-  option on.
+- `--detached-calls` is on both engines (`language/design/detached-calls.md`), reviewed (pass 4) and fixed; the `after_response`
+  window is pinned in detached mode on both; still open: the other fault-window rows with the option on.
 - Live run of arm W (T6 live has never run; new spend, owner's call): `python -m eval.run_eval --mode live --tasks T6 --arms P,W`.
