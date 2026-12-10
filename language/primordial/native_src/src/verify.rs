@@ -199,6 +199,16 @@ pub fn builtin_intrinsics() -> BTreeMap<String, Extern> {
             },
         );
     }
+    result.insert(
+        "derive_typed".into(),
+        Extern {
+            name: "derive_typed".into(),
+            params: vec![ty("Artifact<Text>")],
+            result: ty("Outcome<T>"),
+            type_params: vec!["T".into()],
+            effects: vec!["store.read".into(), "store.write".into(), "model.call".into()],
+        },
+    );
     result
 }
 pub fn builtin_types() -> BTreeMap<String, Declaration> {
@@ -384,6 +394,41 @@ impl Checker {
         }
         Ok(())
     }
+    fn contains_opaque(&self, t: &Type, visiting: &mut BTreeSet<String>) -> bool {
+        if matches!(t.name.as_str(), "Artifact" | "Recovery" | "Receipt" | "Child") {
+            return true;
+        }
+        if t.name == "List" {
+            return t.args.first().is_some_and(|a| self.contains_opaque(a, visiting));
+        }
+        if let Some(decl) = self.program.types.get(&t.name) {
+            let key = t.to_string();
+            if !visiting.insert(key.clone()) {
+                return false;
+            }
+            let sub: HashMap<String, Type> = decl
+                .type_params
+                .iter()
+                .cloned()
+                .zip(t.args.iter().cloned())
+                .collect();
+            let hit = if decl.kind == "record" {
+                decl.members.iter().any(|m| {
+                    m.ty.as_ref()
+                        .is_some_and(|ft| self.contains_opaque(&ft.substitute(&sub), visiting))
+                })
+            } else {
+                decl.members.iter().any(|m| {
+                    m.payload
+                        .as_ref()
+                        .is_some_and(|ps| ps.iter().any(|pt| self.contains_opaque(&pt.substitute(&sub), visiting)))
+                })
+            };
+            visiting.remove(&key);
+            return hit;
+        }
+        false
+    }
     fn shape(&self, node: &Node, count: usize) -> NResult<()> {
         if node.children.len() != count {
             return fail_at("E_IR_SCHEMA", "Wrong node operand count", &node.at);
@@ -518,6 +563,11 @@ impl Checker {
                 }
                 if tas.len() != tps.len() || e.children.len() != params.len() {
                     return fail_at("E_IR_CALL", "Call type/operand arity mismatch", at);
+                }
+                if c.resolved == ("intrinsic".into(), "derive_typed".into())
+                    && self.contains_opaque(&tas[0], &mut BTreeSet::new())
+                {
+                    return fail_at("E_IR_TYPE", "Model result type cannot contain opaque handles", at);
                 }
                 let sub = tps.into_iter().zip(tas).collect();
                 for (child, want) in e.children.iter().zip(params) {

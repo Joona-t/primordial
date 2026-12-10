@@ -180,7 +180,40 @@ class Evaluator:
                 rank=max(order.index(x['fields'][key]['tag']) for x in a);fields[key]=tagged(Type(ty),order[rank])
             return {'$type':'State','fields':fields}
         if self.host is None: fail('E_HOST_REQUIRED',f'{n} requires a granted host runtime',t)
+        if n=='derive_typed':
+            spec=build_type_spec(tas[0],self.program,t)
+            return self.host(n,[copy.deepcopy(a[0]),spec],address,effects)
         return self.host(n,copy.deepcopy(a),address,effects)
+
+
+def build_type_spec(ty, program, token=None):
+    """Build the canonical self-contained TypeSpec JSON descriptor for `derive_typed<T>`.
+    Rejects any type containing opaque handles (`Artifact`, `Recovery`, `Receipt`, `Child`)."""
+    defs = {}
+    opaque_names = {'Artifact', 'Recovery', 'Receipt', 'Child'}
+
+    def walk(t):
+        if t.name in opaque_names:
+            fail('E_TYPE', 'Model result type cannot contain opaque handles', token)
+        if t.name in {'I64', 'Bool', 'Text', 'Unit'}:
+            return t.name
+        if t.name == 'List':
+            return {'list': walk(t.args[0])}
+        if t.name not in program.types:
+            fail('E_TYPE', f'Unsupported model result type {t}', token)
+        key = str(t)
+        if key not in defs:
+            defs[key] = None  # cycle guard for recursive unions
+            decl = program.types[t.name]
+            sub = dict(zip(decl.type_params, t.args))
+            if decl.kind == 'record':
+                defs[key] = {'kind': 'record', 'fields': [[fn, walk(ft.substitute(sub))] for fn, ft in decl.members]}
+            else:
+                defs[key] = {'kind': 'union', 'variants': [[vn, [walk(pt.substitute(sub)) for pt in ps]] for vn, ps in decl.members]}
+        return {'ref': key}
+
+    root = walk(ty)
+    return {'defs': defs, 'root': root, 'type': str(ty)}
 
 def validate_inputs(program,entry='main',inputs=None):
     """Admit the entry and its typed inputs: the one predicate evaluate applies, also run by the

@@ -10,8 +10,8 @@ use crate::{
     },
     verify::VerifiedProgram,
 };
-use serde_json::Value as Json;
-use std::collections::BTreeMap;
+use serde_json::{json, Map as JsonMap, Value as Json};
+use std::collections::{BTreeMap, HashMap};
 
 pub trait Host: Send {
     fn invoke(
@@ -65,38 +65,46 @@ impl<'a> Context<'a> {
         }
         self.spend(at)
     }
+    /// Direct host invocation from typed generated code without `Val` boxing.
+    pub fn invoke_host_json(
+        &mut self,
+        name: &str,
+        args: &[Json],
+        at: &Span,
+        address: &Frame,
+        effects: &[&str],
+    ) -> NResult<Json> {
+        let host = self.host.as_deref_mut().ok_or_else(|| {
+            Diagnostic::new(
+                "E_HOST_REQUIRED",
+                format!("{name} requires a granted host runtime"),
+            )
+            .at(at)
+        })?;
+        let effs: Vec<String> = effects.iter().map(|s| (*s).to_string()).collect();
+        host.invoke(name, args, &address.render(), &effs)
+    }
     pub fn intrinsic(
         &mut self,
         name: &str,
         args: &[Val],
-        _tas: &[Type],
+        tas: &[Type],
         result: &Type,
         at: &Span,
         address: &Frame,
         effects: &[String],
     ) -> NResult<Val> {
         let val = match name {
-            "text_len" => integer(as_text(&args[0]).chars().count() as i64),
-            "text_concat" => {
-                let a = as_text(&args[0]);
-                let b = as_text(&args[1]);
-                // Scalars never outnumber bytes, so a byte total within the bound proves the
-                // scalar total is; the exact count runs only when bytes exceed it.
-                if a.len() + b.len() > 16 * 1048576
-                    && a.chars().count() + b.chars().count() > 16 * 1048576
-                {
-                    return fail_at(
-                        "E_VALUE_LIMIT",
-                        "Text allocation exceeds16Mi characters",
-                        at,
-                    );
-                }
-                let mut out = String::with_capacity(a.len() + b.len());
-                out.push_str(a);
-                out.push_str(b);
-                text(out)
-            }
-            "text_contains" => boolean(as_text(&args[0]).contains(as_text(&args[1]))),
+            "text_len" => integer(crate::typed::text_len(as_text(&args[0]))),
+            "text_concat" => Value::Text(crate::typed::text_concat(
+                value::as_text_value(&args[0]),
+                value::as_text_value(&args[1]),
+                at,
+            )?),
+            "text_contains" => boolean(crate::typed::text_contains(
+                value::as_text_value(&args[0]),
+                value::as_text_value(&args[1]),
+            )),
             "text_split" => {
                 let source = value::as_text_value(&args[0]);
                 let a = source.as_str();
@@ -248,18 +256,76 @@ impl<'a> Context<'a> {
                 })?;
                 // The event address is rendered only here, where a host reads it; a pure
                 // program never pays for the string (design/native-performance.md).
-                let result_json = host.invoke(
-                    name,
-                    &args.iter().map(value::to_json).collect::<Vec<_>>(),
-                    &address.render(),
-                    effects,
-                )?;
+                let mut jargs: Vec<Json> = args.iter().map(value::to_json).collect();
+                if name == "derive_typed" {
+                    let spec = build_type_spec(&tas[0], self.program, at)?;
+                    jargs.push(spec);
+                }
+                let result_json = host.invoke(name, &jargs, &address.render(), effects)?;
                 value::from_json(&result_json, result, self.program, at, 0, true)?
             }
         };
         value::validate(&val, result, self.program, at, 0)?;
         Ok(val)
     }
+}
+
+/// Build the canonical self-contained TypeSpec JSON descriptor for `derive_typed<T>`,
+/// matching Python `general/evaluator.py::build_type_spec` byte-for-byte.
+pub fn build_type_spec(ty: &Type, program: &VerifiedProgram, at: &Span) -> NResult<Json> {
+    fn walk(
+        t: &Type,
+        program: &VerifiedProgram,
+        defs: &mut JsonMap<String, Json>,
+        at: &Span,
+    ) -> NResult<Json> {
+        if matches!(t.name.as_str(), "Artifact" | "Recovery" | "Receipt" | "Child") {
+            return fail_at("E_TYPE", "Model result type cannot contain opaque handles", at);
+        }
+        if matches!(t.name.as_str(), "I64" | "Bool" | "Text" | "Unit") {
+            return Ok(json!(t.name));
+        }
+        if t.name == "List" {
+            let elem = walk(&t.args[0], program, defs, at)?;
+            return Ok(json!({"list": elem}));
+        }
+        let decl = program.types.get(&t.name).ok_or_else(|| {
+            Diagnostic::new("E_TYPE", format!("Unsupported model result type {t}")).at(at)
+        })?;
+        let key = t.to_string();
+        if !defs.contains_key(&key) {
+            defs.insert(key.clone(), Json::Null);
+            let sub: HashMap<String, Type> = decl
+                .type_params
+                .iter()
+                .cloned()
+                .zip(t.args.iter().cloned())
+                .collect();
+            let def = if decl.kind == "record" {
+                let mut fields = Vec::with_capacity(decl.members.len());
+                for m in &decl.members {
+                    let ft = m.ty.as_ref().unwrap().substitute(&sub);
+                    fields.push(json!([m.name, walk(&ft, program, defs, at)?]));
+                }
+                json!({"kind": "record", "fields": fields})
+            } else {
+                let mut variants = Vec::with_capacity(decl.members.len());
+                for m in &decl.members {
+                    let mut ps = Vec::new();
+                    for pt in m.payload.as_ref().unwrap() {
+                        ps.push(walk(&pt.substitute(&sub), program, defs, at)?);
+                    }
+                    variants.push(json!([m.name, ps]));
+                }
+                json!({"kind": "union", "variants": variants})
+            };
+            defs.insert(key.clone(), def);
+        }
+        Ok(json!({"ref": key}))
+    }
+    let mut defs = JsonMap::new();
+    let root = walk(ty, program, &mut defs, at)?;
+    Ok(json!({"defs": Json::Object(defs), "root": root, "type": ty.to_string()}))
 }
 /// The dynamic event address of a call occurrence, kept as a chain of stack frames and
 /// rendered to the reference's string only when a host invocation needs it.

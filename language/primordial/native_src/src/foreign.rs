@@ -242,38 +242,85 @@ pub fn validate_url(url: &str) -> NResult<()> {
             "URL must be a host string without whitespace/control characters",
         );
     }
-    let parsed =
-        reqwest::Url::parse(url).map_err(|_| Diagnostic::new("E_FOREIGN_CONFIG", "Invalid URL"))?;
-    // URL parsers normalize shorthand/hex IPv4. Reference admission compares the
-    // supplied hostname, so do not accidentally widen the loopback spelling set.
-    let authority = url
-        .split_once("://")
-        .map(|(_, tail)| tail.split(['/', '?', '#']).next().unwrap_or(""))
-        .unwrap_or("");
-    let supplied_host = if authority.starts_with('[') {
-        authority
-            .split(']')
-            .next()
-            .unwrap_or("")
-            .trim_start_matches('[')
-    } else {
-        authority.split(':').next().unwrap_or("")
-    };
-    let host = supplied_host.to_lowercase();
-    if !["http", "https"].contains(&parsed.scheme())
-        || host.is_empty()
-        || !parsed.username().is_empty()
-        || parsed.password().is_some()
-        || parsed.fragment().is_some_and(|s| !s.is_empty())
-        || (parsed.scheme() == "http"
-            && !["127.0.0.1", "::1", "localhost"].contains(&host.as_str()))
+    #[cfg(feature = "http")]
     {
-        return fail(
-            "E_FOREIGN_CONFIG",
-            "Exact HTTPS or loopback HTTP URL required; no credentials/fragment",
-        );
+        let parsed = reqwest::Url::parse(url)
+            .map_err(|_| Diagnostic::new("E_FOREIGN_CONFIG", "Invalid URL"))?;
+        // URL parsers normalize shorthand/hex IPv4. Reference admission compares the
+        // supplied hostname, so do not accidentally widen the loopback spelling set.
+        let authority = url
+            .split_once("://")
+            .map(|(_, tail)| tail.split(['/', '?', '#']).next().unwrap_or(""))
+            .unwrap_or("");
+        let supplied_host = if authority.starts_with('[') {
+            authority
+                .split(']')
+                .next()
+                .unwrap_or("")
+                .trim_start_matches('[')
+        } else {
+            authority.split(':').next().unwrap_or("")
+        };
+        let host = supplied_host.to_lowercase();
+        if !["http", "https"].contains(&parsed.scheme())
+            || host.is_empty()
+            || !parsed.username().is_empty()
+            || parsed.password().is_some()
+            || parsed.fragment().is_some_and(|s| !s.is_empty())
+            || (parsed.scheme() == "http"
+                && !["127.0.0.1", "::1", "localhost"].contains(&host.as_str()))
+        {
+            return fail(
+                "E_FOREIGN_CONFIG",
+                "Exact HTTPS or loopback HTTP URL required; no credentials/fragment",
+            );
+        }
+        return Ok(());
     }
-    Ok(())
+    #[cfg(not(feature = "http"))]
+    {
+        let (scheme, rest) = url
+            .split_once("://")
+            .ok_or_else(|| Diagnostic::new("E_FOREIGN_CONFIG", "Invalid URL"))?;
+        let scheme_lower = scheme.to_ascii_lowercase();
+        let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+        let has_creds = authority.contains('@');
+        let has_fragment = rest.split_once('#').is_some_and(|(_, f)| !f.is_empty());
+        let supplied_host = if authority.starts_with('[') {
+            let (h, tail) = authority[1..]
+                .split_once(']')
+                .ok_or_else(|| Diagnostic::new("E_FOREIGN_CONFIG", "Invalid URL"))?;
+            if let Some(port) = tail.strip_prefix(':') {
+                if !port.is_empty() && port.parse::<u16>().is_err() {
+                    return fail("E_FOREIGN_CONFIG", "Invalid URL");
+                }
+            } else if !tail.is_empty() {
+                return fail("E_FOREIGN_CONFIG", "Invalid URL");
+            }
+            h
+        } else if let Some((h, port)) = authority.split_once(':') {
+            if !port.is_empty() && port.parse::<u16>().is_err() {
+                return fail("E_FOREIGN_CONFIG", "Invalid URL");
+            }
+            h
+        } else {
+            authority
+        };
+        let host = supplied_host.to_lowercase();
+        if !["http", "https"].contains(&scheme_lower.as_str())
+            || host.is_empty()
+            || has_creds
+            || has_fragment
+            || (scheme_lower == "http"
+                && !["127.0.0.1", "::1", "localhost"].contains(&host.as_str()))
+        {
+            return fail(
+                "E_FOREIGN_CONFIG",
+                "Exact HTTPS or loopback HTTP URL required; no credentials/fragment",
+            );
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone)]

@@ -1,11 +1,76 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Canonical Python ensure_ascii=True, sort_keys=True, separators=(',',':').
 use serde_json::Value;
+#[cfg(not(target_os = "macos"))]
 use sha2::{Digest, Sha256};
 use std::fmt::Write;
 
+#[cfg(target_os = "macos")]
+mod platform_sha256 {
+    #[repr(C)]
+    struct CcSha256Ctx {
+        count: [u32; 2],
+        hash: [u32; 8],
+        wbuf: [u32; 16],
+    }
+    // `CC_SHA256_*` live in macOS `libSystem` (linked into every process by default;
+    // zero extra dependencies or frameworks) and dispatch to Apple Silicon ARMv8.2-A
+    // SHA-256 hardware instructions.
+    extern "C" {
+        fn CC_SHA256_Init(c: *mut CcSha256Ctx) -> i32;
+        fn CC_SHA256_Update(c: *mut CcSha256Ctx, data: *const core::ffi::c_void, len: u32) -> i32;
+        fn CC_SHA256_Final(md: *mut u8, c: *mut CcSha256Ctx) -> i32;
+    }
+    #[inline]
+    pub fn digest_parts(parts: &[&[u8]]) -> [u8; 32] {
+        let mut ctx = CcSha256Ctx {
+            count: [0; 2],
+            hash: [0; 8],
+            wbuf: [0; 16],
+        };
+        let mut out = [0u8; 32];
+        // SAFETY: `ctx` matches macOS `<CommonCrypto/CommonDigest.h>` `CC_SHA256_CTX`
+        // (`CC_LONG` = `uint32_t`), `out` has 32 writable bytes, and each slice is valid.
+        unsafe {
+            CC_SHA256_Init(&mut ctx);
+            for part in parts {
+                for chunk in part.chunks(u32::MAX as usize) {
+                    CC_SHA256_Update(&mut ctx, chunk.as_ptr() as *const _, chunk.len() as u32);
+                }
+            }
+            CC_SHA256_Final(out.as_mut_ptr(), &mut ctx);
+        }
+        out
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+mod platform_sha256 {
+    use super::{Digest, Sha256};
+    #[inline]
+    pub fn digest_parts(parts: &[&[u8]]) -> [u8; 32] {
+        let mut hasher = Sha256::new();
+        for part in parts {
+            hasher.update(part);
+        }
+        hasher.finalize().into()
+    }
+}
+
+#[inline]
+pub fn sha256_parts(parts: &[&[u8]]) -> String {
+    let raw = platform_sha256::digest_parts(parts);
+    let mut out = String::with_capacity(64);
+    for byte in raw {
+        out.push(HEX[(byte >> 4) as usize] as char);
+        out.push(HEX[(byte & 0xf) as usize] as char);
+    }
+    out
+}
+
+#[inline]
 pub fn sha256(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    sha256_parts(&[bytes])
 }
 pub fn digest(value: &Value) -> String {
     sha256(canonical(value).as_bytes())
@@ -172,11 +237,16 @@ pub fn parse_strict(raw: &[u8]) -> Result<Value, String> {
 }
 /// CLI inputs retain Python JSON last-key-wins behavior; IR/foreign remain strict.
 pub fn parse_inputs(raw: &[u8]) -> Result<Value, String> {
-    parse_json::<false>(raw)
+    // Fast single-pass path: serde_json's built-in 128-level recursion limit guards normal
+    // inputs without a separate pre-scan over `raw`. If nesting exceeds 128 (up to the
+    // language's 2048 lexical JSON bound), fall back to `check_json_depth` + unbounded parse.
+    match serde_json::from_slice::<Value>(raw) {
+        Ok(value) => Ok(value),
+        Err(err) if err.to_string().contains("recursion limit exceeded") => parse_json::<false>(raw),
+        Err(err) => Err(err.to_string()),
+    }
 }
-fn parse_json<const REJECT: bool>(raw: &[u8]) -> Result<Value, String> {
-    use serde::de::{Deserialize, Deserializer, Error, MapAccess, SeqAccess, Visitor};
-    use std::fmt;
+fn check_json_depth(raw: &[u8]) -> Result<(), String> {
     let mut depth = 0usize;
     let mut quoted = false;
     let mut escape = false;
@@ -202,6 +272,22 @@ fn parse_json<const REJECT: bool>(raw: &[u8]) -> Result<Value, String> {
                 _ => {}
             }
         }
+    }
+    Ok(())
+}
+fn parse_json<const REJECT: bool>(raw: &[u8]) -> Result<Value, String> {
+    use serde::de::{Deserialize, Deserializer, Error, MapAccess, SeqAccess, Visitor};
+    use std::fmt;
+    check_json_depth(raw)?;
+    if !REJECT {
+        // Non-strict mode (`parse_inputs`) matches `serde_json::Value`'s native last-key-wins
+        // semantics and strict RFC 8259 finite-number grammar directly, avoiding custom-visitor
+        // string-copy overhead on large inputs.
+        let mut decoder = serde_json::Deserializer::from_slice(raw);
+        decoder.disable_recursion_limit();
+        let value = Value::deserialize(&mut decoder).map_err(|e| e.to_string())?;
+        decoder.end().map_err(|e| e.to_string())?;
+        return Ok(value);
     }
     struct Strict<const REJECT: bool>(Value);
     impl<'de, const REJECT: bool> Deserialize<'de> for Strict<REJECT> {

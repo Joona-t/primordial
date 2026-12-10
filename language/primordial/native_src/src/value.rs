@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::types::Type;
 use serde_json::{json, Value as Json};
-use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop, sync::Arc};
+use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop, rc::Rc, sync::Arc};
 
 /// A runtime value. Scalars (`I64`, `Bool`, `Unit`) are stored inline, so producing or
 /// cloning one allocates nothing; everything that owns heap data sits behind an `Arc`, so
@@ -9,37 +9,215 @@ use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop, sync::Arc};
 /// iteration 1). `Val` names the same type: generated code and the runtime ABI keep the
 /// name, only the representation changed.
 pub type Val = Value;
-/// A text value: a range of a shared UTF-8 buffer, so `text_split` yields pieces without
-/// copying or allocating per piece (as a `Vec<&str>` would in hand-written Rust). The range
-/// always lies on scalar boundaries; `as_str` is the value. Texts are bounded at 16 Mi
-/// scalars, so 32-bit offsets suffice.
+const TEXT_STR_POOL_LIMIT: usize = 256;
+const TEXT_STR_POOL_CAP: usize = 4096;
+thread_local! {
+    static TEXT_STR_POOL: RefCell<Vec<Rc<String>>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Take a cleared `Rc<String>` from the thread-local pool with room for `cap` bytes.
+#[inline]
+pub fn take_text_buf(cap: usize) -> Rc<String> {
+    let pooled = TEXT_STR_POOL.try_with(|p| p.borrow_mut().pop()).ok().flatten();
+    match pooled {
+        Some(mut rc) => {
+            if let Some(s) = Rc::get_mut(&mut rc) {
+                if s.capacity() < cap {
+                    s.reserve(cap);
+                }
+            }
+            rc
+        }
+        None => Rc::new(String::with_capacity(cap)),
+    }
+}
+
+#[inline]
+fn recycle_text_buf(mut rc: Rc<String>) {
+    let Some(s) = Rc::get_mut(&mut rc) else {
+        return;
+    };
+    if s.capacity() > TEXT_STR_POOL_CAP {
+        return;
+    }
+    s.clear();
+    let _ = TEXT_STR_POOL.try_with(|p| {
+        let mut p = p.borrow_mut();
+        if p.len() < TEXT_STR_POOL_LIMIT {
+            p.push(rc);
+        }
+    });
+}
+
+/// A text value: either a `'static` literal slice (zero heap allocation, zero reference
+/// counting) or a subslice of a thread-local `Rc<String>` buffer (non-atomic reference
+/// counting, zero double-copy from `String`, pooled recycling on last-owner drop, and
+/// in-place FBIP mutation when uniquely owned). Ranges always lie on scalar boundaries;
+/// texts are bounded at 16 Mi scalars, so 32-bit offsets suffice.
 #[derive(Clone, Debug)]
-pub struct TextValue {
-    buf: Arc<str>,
-    start: u32,
-    len: u32,
+pub enum TextValue {
+    Static(&'static str),
+    Shared {
+        buf: Option<Rc<String>>,
+        start: u32,
+        len: u32,
+    },
+}
+impl Drop for TextValue {
+    #[inline]
+    fn drop(&mut self) {
+        if let Self::Shared { buf, .. } = self {
+            if let Some(rc) = buf.take() {
+                if Rc::strong_count(&rc) == 1 {
+                    recycle_text_buf(rc);
+                }
+            }
+        }
+    }
 }
 impl TextValue {
+    #[inline(always)]
+    pub const fn from_static(s: &'static str) -> Self {
+        Self::Static(s)
+    }
+    #[inline]
     pub fn new(s: &str) -> Self {
-        Self {
-            buf: Arc::from(s),
+        if s.is_empty() {
+            return Self::Static("");
+        }
+        let mut rc = take_text_buf(s.len());
+        Rc::get_mut(&mut rc)
+            .expect("pooled text buffer is unshared")
+            .push_str(s);
+        Self::Shared {
+            buf: Some(rc),
             start: 0,
             len: s.len() as u32,
         }
     }
-    /// A piece of `self`: `piece` must be a subslice of `self.as_str()` (same allocation).
-    pub fn piece(&self, piece: &str) -> Self {
-        let base = self.as_str().as_ptr() as usize;
-        let offset = piece.as_ptr() as usize - base;
-        Self {
-            buf: self.buf.clone(),
-            start: self.start + offset as u32,
-            len: piece.len() as u32,
+    #[inline]
+    pub fn from_string(s: String) -> Self {
+        if s.is_empty() {
+            return Self::Static("");
+        }
+        let len = s.len() as u32;
+        Self::Shared {
+            buf: Some(Rc::new(s)),
+            start: 0,
+            len,
         }
     }
     #[inline]
+    pub fn from_rc(rc: Rc<String>) -> Self {
+        if rc.is_empty() {
+            if Rc::strong_count(&rc) == 1 {
+                recycle_text_buf(rc);
+            }
+            return Self::Static("");
+        }
+        let len = rc.len() as u32;
+        Self::Shared {
+            buf: Some(rc),
+            start: 0,
+            len,
+        }
+    }
+    #[inline]
+    pub fn from_rc_range(rc: Rc<String>, start: u32, len: u32) -> Self {
+        if len == 0 {
+            return Self::Static("");
+        }
+        Self::Shared {
+            buf: Some(rc),
+            start,
+            len,
+        }
+    }
+    /// Exclusive mutable access to the full underlying `String` iff this `TextValue` is its
+    /// sole owner and spans the entire buffer (Perceus / FBIP in-place reuse).
+    #[inline]
+    pub fn try_mut_full(&mut self) -> Option<&mut String> {
+        if let Self::Shared {
+            buf: Some(rc),
+            start,
+            len,
+        } = self
+        {
+            if *start == 0 && (*len as usize) == rc.len() {
+                return Rc::get_mut(rc);
+            }
+        }
+        None
+    }
+    /// A piece of `self`: `piece` must be a subslice of `self.as_str()` (same allocation).
+    #[inline]
+    pub fn piece(&self, piece: &str) -> Self {
+        if piece.is_empty() {
+            return Self::Static("");
+        }
+        let base = self.as_str().as_ptr() as usize;
+        let offset = piece.as_ptr() as usize - base;
+        self.piece_range(offset, piece.len())
+    }
+    #[inline]
+    pub fn piece_range(&self, offset: usize, len: usize) -> Self {
+        if len == 0 {
+            return Self::Static("");
+        }
+        match self {
+            Self::Static(s) => Self::Static(&s[offset..offset + len]),
+            Self::Shared { buf, start, .. } => Self::Shared {
+                buf: buf.clone(),
+                start: *start + offset as u32,
+                len: len as u32,
+            },
+        }
+    }
+    #[inline(always)]
     pub fn as_str(&self) -> &str {
-        &self.buf[self.start as usize..(self.start + self.len) as usize]
+        match self {
+            Self::Static(s) => s,
+            Self::Shared { buf, start, len } => match buf {
+                Some(b) => &b.as_str()[*start as usize..(*start + *len) as usize],
+                None => "",
+            },
+        }
+    }
+    #[inline(always)]
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Self::Static(s) => s.is_empty(),
+            Self::Shared { len, .. } => *len == 0,
+        }
+    }
+    #[inline(always)]
+    pub fn byte_len(&self) -> usize {
+        match self {
+            Self::Static(s) => s.len(),
+            Self::Shared { len, .. } => *len as usize,
+        }
+    }
+}
+impl PartialEq for TextValue {
+    #[inline(always)]
+    fn eq(&self, other: &Self) -> bool {
+        if self.byte_len() != other.byte_len() {
+            return false;
+        }
+        self.as_str().as_bytes() == other.as_str().as_bytes()
+    }
+}
+impl Eq for TextValue {}
+impl PartialOrd for TextValue {
+    #[inline(always)]
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for TextValue {
+    #[inline(always)]
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.as_str().as_bytes().cmp(other.as_str().as_bytes())
     }
 }
 /// A list value: a range of a shared element buffer. The buffer (`Arc<Vec<Val>>`, one heap
@@ -204,6 +382,10 @@ pub fn boolean(b: bool) -> Val {
 }
 pub fn text(s: impl AsRef<str>) -> Val {
     Value::Text(TextValue::new(s.as_ref()))
+}
+#[inline]
+pub const fn text_static(s: &'static str) -> Val {
+    Value::Text(TextValue::from_static(s))
 }
 #[inline]
 pub fn unit() -> Val {

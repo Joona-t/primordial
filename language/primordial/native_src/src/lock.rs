@@ -70,6 +70,37 @@ fn python_list<'a>(names: impl Iterator<Item = &'a &'a str>) -> String {
 /// resolved it at `compile` time (`lockfile.resolve_root`); `None` for a binary built through the
 /// library without a source path, which then skips the entry-path statement.
 pub fn verify_lock(path: &str, program: &VerifiedProgram, entry_path: Option<&str>) -> NResult<()> {
+    let hashes: Vec<(&str, usize, String)> = program
+        .ir
+        .modules
+        .iter()
+        .map(|m| (m.name.as_str(), m.source.len(), codec::sha256(m.source.as_bytes())))
+        .collect();
+    let refs: Vec<(&str, usize, &str)> = hashes
+        .iter()
+        .map(|(n, len, h)| (*n, *len, h.as_str()))
+        .collect();
+    verify_lock_parts(
+        path,
+        &program.ir.semantics,
+        &program.ir.entry_module,
+        &program.ir.closure_hash,
+        &refs,
+        entry_path,
+    )
+}
+
+/// Same lockfile verification directly from compile-time verified static metadata
+/// `(semantics, entry_module, closure_hash, &[(module_name, source_bytes, source_sha256)])`,
+/// avoiding runtime IR JSON parsing on pure typed executions.
+pub fn verify_lock_parts(
+    path: &str,
+    semantics: &str,
+    entry_module: &str,
+    closure_hash: &str,
+    modules_meta: &[(&str, usize, &str)],
+    entry_path: Option<&str>,
+) -> NResult<()> {
     let mut bytes = Vec::new();
     fs::File::open(path)
         .and_then(|file| file.take(MAX_LOCK_BYTES + 1).read_to_end(&mut bytes))
@@ -85,7 +116,7 @@ pub fn verify_lock(path: &str, program: &VerifiedProgram, entry_path: Option<&st
     if object.get("schema").and_then(Value::as_str) != Some(SCHEMA) {
         return fail("E_LOCK_SCHEMA", "Unsupported lockfile schema");
     }
-    if object.get("semantics").and_then(Value::as_str) != Some(program.ir.semantics.as_str()) {
+    if object.get("semantics").and_then(Value::as_str) != Some(semantics) {
         return fail(
             "E_LOCK_SCHEMA",
             "Lockfile semantics do not match this implementation",
@@ -157,11 +188,9 @@ pub fn verify_lock(path: &str, program: &VerifiedProgram, entry_path: Option<&st
     // Where it reads the module file and compares size and sha256, this engine compares the
     // module's embedded source text (the same bytes, see the module doc). A locked module that is
     // not in the embedded closure has no source here and is left to the module-set statement.
-    let sources: BTreeMap<&str, &str> = program
-        .ir
-        .modules
+    let sources: BTreeMap<&str, (usize, &str)> = modules_meta
         .iter()
-        .map(|module| (module.name.as_str(), module.source.as_str()))
+        .map(|(name, len, sha)| (*name, (*len, *sha)))
         .collect();
     for (name, module) in modules {
         let relative = module["path"].as_str().unwrap_or("");
@@ -185,9 +214,9 @@ pub fn verify_lock(path: &str, program: &VerifiedProgram, entry_path: Option<&st
                 );
             }
         }
-        if let Some(source) = sources.get(name.as_str()) {
-            if module["bytes"].as_i64() != Some(source.len() as i64)
-                || module["sha256"].as_str() != Some(codec::sha256(source.as_bytes()).as_str())
+        if let Some(&(src_len, src_sha)) = sources.get(name.as_str()) {
+            if module["bytes"].as_i64() != Some(src_len as i64)
+                || module["sha256"].as_str() != Some(src_sha)
             {
                 return fail(
                     "E_LOCK_MISMATCH",
@@ -210,8 +239,8 @@ pub fn verify_lock(path: &str, program: &VerifiedProgram, entry_path: Option<&st
             ),
         );
     }
-    if object.get("closure_hash").and_then(Value::as_str) != Some(program.ir.closure_hash.as_str())
-        || entry != program.ir.entry_module
+    if object.get("closure_hash").and_then(Value::as_str) != Some(closure_hash)
+        || entry != entry_module
     {
         return fail("E_LOCK_MISMATCH", "Closure hash differs from lock");
     }

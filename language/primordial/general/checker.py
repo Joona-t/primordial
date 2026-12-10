@@ -76,6 +76,22 @@ class Checker:
             self.equal(got,d.result,d.body.token)
         closure=json.dumps([(n,m.source) for n,m in sorted(self.modules.items())],ensure_ascii=True,separators=(',',':'))
         return Program(self.entry,self.modules,self.functions,self.types,self.ctors,self.intrinsics,hashlib.sha256(closure.encode()).hexdigest())
+    def contains_opaque(self, t, visiting=frozenset()):
+        if t.name in self.opaque:
+            return True
+        if t.name == 'List':
+            return self.contains_opaque(t.args[0], visiting)
+        if t.name in self.types:
+            key = str(t)
+            if key in visiting:
+                return False
+            nv = visiting | {key}
+            decl = self.types[t.name]
+            sub = dict(zip(decl.type_params, t.args))
+            if decl.kind == 'record':
+                return any(self.contains_opaque(ft.substitute(sub), nv) for _, ft in decl.members)
+            return any(self.contains_opaque(pt.substitute(sub), nv) for _, ps in decl.members for pt in ps)
+        return False
     def equal(self,got,want,t):
         if got!=want:fail('E_TYPE',f'Expected {want}, received {got}',t)
     def expr(self,e,env,expected=None):
@@ -116,6 +132,8 @@ class Checker:
                 un,params,tps=self.ctors[ctor];result=Type(un,tuple(Type(x) for x in tps));effects=frozenset();e.resolved=('constructor',ctor)
             else:fail('E_CALL',f'Unknown function or constructor {name}',t)
             if len(tas)!=len(tps):fail('E_TYPE_ARITY',f'{name} expects {len(tps)} explicit type arguments',t)
+            if e.resolved==('intrinsic','derive_typed') and self.contains_opaque(tas[0]):
+                fail('E_TYPE','Model result type cannot contain opaque handles',t)
             sub=dict(zip(tps,tas));params=tuple(x.substitute(sub) for x in params);ty=result.substitute(sub)
             if len(e.args)!=len(params):fail('E_ARITY',f'{name} expects {len(params)} arguments',t)
             for x,want in zip(e.args,params):self.equal(self.expr(x,env,want),want,x.token)

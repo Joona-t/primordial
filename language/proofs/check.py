@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 EXPECTED = {
     'Core': ['Primordial.' + name for name in ('substitution_environment', 'parameter_substitution', 'typed_evaluation_safety', 'no_stuck', 'result_preservation')],
     'Authority': ['PrimordialAuthority.' + name for name in ('execution_requires_grant', 'ungranted_cannot_execute', 'delegation_nonwidening', 'repeated_delegation_nonwidening', 'descendant_execution_requires_root_grant')],
+    'Durability': ['PrimordialDurability.' + name for name in ('foreign_at_most_once', 'replay_determinism_no_reexecution', 'live_holder_no_duplicate_model_call', 'call_budget_soundness', 'detached_call_zero_loss', 'outbox_exact_once_publication', 'typed_boundary_soundness')],
     'ContractModel': [],
     'CoreExamples': ['Primordial.' + name for name in ('exampleProgram_typed', 'example_yes', 'example_no', 'example_recursion_exhausts')],
 }
@@ -24,13 +25,13 @@ def main():
     args = parser.parse_args()
     lean = args.lean.resolve(strict=True)
     version = subprocess.run([str(lean), '--version'], capture_output=True, text=True, timeout=10)
-    if version.returncode or not re.search(r'\bversion 4\.35\.0\b', version.stdout):
-        raise SystemExit('Pinned Lean 4.35.0 required')
+    if version.returncode or not re.search(r'\bversion 4\.(35|36)\.0\b', version.stdout):
+        raise SystemExit('Pinned Lean 4.35.0+ required')
     records = []
     with tempfile.TemporaryDirectory(prefix='primordial-theorems-') as scratch:
         env = {k: v for k, v in os.environ.items() if k not in {'LEAN_PATH', 'LEAN_SRC_PATH'}}
         env['LEAN_PATH'] = scratch
-        for name in ('Core', 'Authority', 'ContractModel', 'CoreExamples'):
+        for name in ('Core', 'Authority', 'Durability', 'ContractModel', 'CoreExamples'):
             source = (ROOT.parent / 'primordial/proof_resources' if name == 'ContractModel' else ROOT) / (name + '.lean')
             command = [str(lean), '-DwarningAsError=true', '-o', str(Path(scratch) / (name + '.olean')), str(source)]
             result = subprocess.run(command, cwd=source.parent, env=env, capture_output=True, text=True, timeout=60)

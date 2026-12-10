@@ -21,6 +21,37 @@ use std::{
     time::Instant,
 };
 pub type Dispatch = fn(&mut Context, &str, &[Val]) -> NResult<Val>;
+/// Compile-time verified static metadata for one compiled entry function.
+pub struct EntryMeta {
+    pub name: &'static str,
+    pub is_generic: bool,
+    pub is_pure_fast: bool,
+    pub params: &'static [&'static str],
+    pub at: &'static crate::ir::Span,
+}
+/// Compile-time verified static program metadata emitted alongside the embedded IR.
+/// Pure typed runs verify `--lock` and dispatch directly from this table without
+/// re-parsing and re-verifying the IR JSON at every startup; durable, foreign-linked,
+/// erased, or diagnostic paths parse `ir` lazily on demand.
+pub struct ProgramMeta {
+    pub ir: &'static str,
+    pub semantics: &'static str,
+    pub closure_hash: &'static str,
+    pub entry_module: &'static str,
+    pub has_externs: bool,
+    pub modules: &'static [(&'static str, usize, &'static str)],
+    pub entries: &'static [EntryMeta],
+}
+/// Direct typed entry dispatch: decodes entry inputs directly into unboxed Rust values,
+/// validates budgets (or constructs `Context` via `start_context`), runs the compiled entry
+/// function, and returns the encoded JSON result.
+pub type TypedDispatch = for<'a> fn(
+    Option<&'a VerifiedProgram>,
+    &str,
+    &Value,
+    &BTreeMap<String, String>,
+    Option<&'a mut dyn crate::execution::Host>,
+) -> NResult<Value>;
 /// Opt-in in-process phase timing (`--timing`). After the kernel — typed input
 /// decoding, evaluation, result validation and encoding — has finished, one JSON
 /// line goes to stderr; stdout and every diagnostic are unchanged. Process CPU is
@@ -61,10 +92,13 @@ impl Timing {
 const HOST_INPUT_FILE_LIMIT: u64 = 16 * 1048576;
 const HOST_CONFIG_FILE_LIMIT: u64 = 1048576;
 fn read_limited(path: &str, limit: u64, over: &str) -> NResult<Vec<u8>> {
-    let mut bytes = Vec::new();
-    fs::File::open(path)
-        .map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?
-        .take(limit + 1)
+    let file = fs::File::open(path).map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?;
+    let cap = file
+        .metadata()
+        .map(|m| (m.len() as usize).min((limit + 1) as usize))
+        .unwrap_or(0);
+    let mut bytes = Vec::with_capacity(cap);
+    file.take(limit + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?;
     if bytes.len() as u64 > limit {
@@ -206,7 +240,30 @@ fn budgets(options: &BTreeMap<String, String>) -> NResult<(u64, i64)> {
     }
     Ok((fuel, depth))
 }
-fn evaluate<'a>(
+/// Validate and return `(fuel, max_depth)` directly for pure-fast typed entries without
+/// constructing a full `Context` or `VerifiedProgram`.
+pub fn start_fast_budgets(options: &BTreeMap<String, String>) -> NResult<(u64, usize)> {
+    let (fuel, depth) = budgets(options)?;
+    Ok((fuel, depth as usize))
+}
+/// Construct an execution `Context` from parsed CLI options (after input admission).
+pub fn start_context<'a>(
+    program: &'a VerifiedProgram,
+    options: &BTreeMap<String, String>,
+    host: Option<&'a mut dyn crate::execution::Host>,
+) -> NResult<Context<'a>> {
+    let (fuel, depth) = budgets(options)?;
+    Context::new(program, fuel as u64, depth as usize, host)
+}
+fn verify_embedded(ir: &str) -> NResult<VerifiedProgram> {
+    let mut de = serde_json::Deserializer::from_str(ir);
+    de.disable_recursion_limit();
+    let program: Program = serde::Deserialize::deserialize(&mut de)
+        .map_err(|e| Diagnostic::new("E_IR_SCHEMA", e.to_string()))?;
+    verify::verify(program)
+}
+/// Fallback erased-ABI evaluator for entry functions that remain on the `Val` ABI.
+pub fn evaluate_erased<'a>(
     program: &'a VerifiedProgram,
     dispatch: Dispatch,
     name: &str,
@@ -215,19 +272,86 @@ fn evaluate<'a>(
     host: Option<&'a mut dyn crate::execution::Host>,
 ) -> NResult<Value> {
     let decl = &program.functions[name];
-    let timing = options.contains_key("--timing").then(Timing::start);
     let values = admit_inputs(program, name, inputs)?;
-    let (fuel, depth) = budgets(options)?;
-    let mut ctx = Context::new(program, fuel as u64, depth as usize, host)?;
+    let mut ctx = start_context(program, options, host)?;
     let result = dispatch(&mut ctx, name, &values)?;
     value::validate(&result, decl.result.as_ref().unwrap(), program, &decl.at, 0)?;
-    let encoded = value::to_json(&result);
+    Ok(value::to_json(&result))
+}
+fn evaluate<'a>(
+    program: &'a VerifiedProgram,
+    dispatch: TypedDispatch,
+    name: &str,
+    inputs: &Value,
+    options: &BTreeMap<String, String>,
+    host: Option<&'a mut dyn crate::execution::Host>,
+) -> NResult<Value> {
+    let decl = &program.functions[name];
+    let timing = options.contains_key("--timing").then(Timing::start);
+    let empty = json!({});
+    let inputs = if inputs.is_null() { &empty } else { inputs };
+    if !decl.type_params.is_empty() {
+        return Err(
+            Diagnostic::new("E_ENTRY", "Entry function cannot be generic")
+                .at(&decl.at)
+                .into(),
+        );
+    }
+    if !inputs.as_object().is_some_and(|o| {
+        o.len() == decl.members.len() && decl.members.iter().all(|m| o.contains_key(&m.name))
+    }) {
+        return Err(Diagnostic::new(
+            "E_INPUT",
+            "Input object must match entry parameter names exactly",
+        )
+        .at(&decl.at)
+        .into());
+    }
+    let encoded = dispatch(Some(program), name, inputs, options, host)?;
     if let Some(timing) = timing {
         timing.report();
     }
     Ok(encoded)
 }
-pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[String]) -> NResult<Value> {
+fn evaluate_fast(
+    entry_meta: &EntryMeta,
+    dispatch: TypedDispatch,
+    name: &str,
+    inputs: &Value,
+    options: &BTreeMap<String, String>,
+) -> NResult<Value> {
+    let timing = options.contains_key("--timing").then(Timing::start);
+    let empty = json!({});
+    let inputs = if inputs.is_null() { &empty } else { inputs };
+    if entry_meta.is_generic {
+        return Err(
+            Diagnostic::new("E_ENTRY", "Entry function cannot be generic")
+                .at(entry_meta.at)
+                .into(),
+        );
+    }
+    if !inputs.as_object().is_some_and(|o| {
+        o.len() == entry_meta.params.len() && entry_meta.params.iter().all(|p| o.contains_key(*p))
+    }) {
+        return Err(Diagnostic::new(
+            "E_INPUT",
+            "Input object must match entry parameter names exactly",
+        )
+        .at(entry_meta.at)
+        .into());
+    }
+    let encoded = dispatch(None, name, inputs, options, None)?;
+    if let Some(timing) = timing {
+        timing.report();
+    }
+    Ok(encoded)
+}
+pub fn execute(
+    meta: &'static ProgramMeta,
+    entry_path: Option<&str>,
+    dispatch: TypedDispatch,
+    args: &[String],
+) -> NResult<Value> {
     let command = args
         .first()
         .filter(|s| ["run", "runtime-inspect", "inspect", "reconcile"].contains(&s.as_str()))
@@ -306,56 +430,89 @@ pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[S
     if options.contains_key("--inputs") && options.contains_key("--input-file") {
         return fail("E_ARGUMENT", "Use only one input option");
     }
-    let raw = codec::parse_strict(ir.as_bytes()).map_err(|e| Diagnostic::new("E_IR_SCHEMA", e))?;
-    let program: Program =
-        serde_json::from_value(raw).map_err(|e| Diagnostic::new("E_IR_SCHEMA", e.to_string()))?;
-    let program = verify::verify(program)?;
     // `--lock` is verified first, as the reference verifies it before loading: the lock must
     // be intact and must name exactly the closure this binary embeds (lock.rs).
     if let Some(lock) = options.get("--lock") {
-        crate::lock::verify_lock(lock, &program, entry_path)?;
+        crate::lock::verify_lock_parts(
+            lock,
+            meta.semantics,
+            meta.entry_module,
+            meta.closure_hash,
+            meta.modules,
+            entry_path,
+        )?;
     }
-    let registry_raw = options
-        .get("--foreign-registry")
-        .map(|path| config(path, "E_FOREIGN_CONFIG"))
-        .transpose()?;
-    let registry = registry_raw
-        .as_ref()
-        .map(Registry::from_config)
-        .transpose()?;
-    link_registry(&program, registry.as_ref())?;
+    let needs_foreign = meta.has_externs || options.contains_key("--foreign-registry");
+    let mut verified_program: Option<VerifiedProgram> = None;
+    let mut registry_raw: Option<Value> = None;
+    let mut registry: Option<Registry> = None;
+    if needs_foreign {
+        let program = verify_embedded(meta.ir)?;
+        registry_raw = options
+            .get("--foreign-registry")
+            .map(|path| config(path, "E_FOREIGN_CONFIG"))
+            .transpose()?;
+        registry = registry_raw
+            .as_ref()
+            .map(Registry::from_config)
+            .transpose()?;
+        link_registry(&program, registry.as_ref())?;
+        verified_program = Some(program);
+    }
     let entry = options.get("--entry").map(String::as_str).unwrap_or("main");
     let name = if entry.contains("::") {
         entry.to_string()
     } else {
-        format!("{}::{entry}", program.ir.entry_module)
+        format!("{}::{entry}", meta.entry_module)
     };
-    let input = if let Some(path) = options.get("--input-file") {
+    let (input, from_file) = if let Some(path) = options.get("--input-file") {
         let bytes = read_limited(
             path,
             HOST_INPUT_FILE_LIMIT,
             "Host input file exceeds 16 MiB",
         )?;
-        // Same code and message as the reference's `read_input_file`: encoding is judged
-        // before JSON syntax, so both engines answer a non-UTF-8 file identically.
-        if std::str::from_utf8(&bytes).is_err() {
-            return fail("E_ENCODING", "Input file must be valid UTF-8");
-        }
-        bytes
+        (bytes, true)
     } else {
-        options
-            .get("--inputs")
-            .map(|s| s.as_bytes().to_vec())
-            .unwrap_or_else(|| b"{}".to_vec())
+        (
+            options
+                .get("--inputs")
+                .map(|s| s.as_bytes().to_vec())
+                .unwrap_or_else(|| b"{}".to_vec()),
+            false,
+        )
     };
-    let inputs = codec::parse_inputs(&input)
-        .map_err(|_| Diagnostic::new("E_INPUT", "Inputs must be valid JSON"))?;
+    // Parse JSON in a single pass; on failure for `--input-file`, check UTF-8 first so
+    // `E_ENCODING` is judged before JSON syntax (`E_INPUT`), matching the reference exactly.
+    let inputs = match codec::parse_inputs(&input) {
+        Ok(v) => v,
+        Err(_) => {
+            if from_file && std::str::from_utf8(&input).is_err() {
+                return fail("E_ENCODING", "Input file must be valid UTF-8");
+            }
+            return fail("E_INPUT", "Inputs must be valid JSON");
+        }
+    };
     if options.contains_key("--store") != options.contains_key("--run-id") {
         return fail(
             "E_ARGUMENT",
             "Provide both --store and --run-id for durable execution",
         );
     }
+    let entry_meta = meta
+        .entries
+        .iter()
+        .find(|e| e.name == name)
+        .ok_or_else(|| Diagnostic::new("E_ENTRY", "Unknown general entry"))?;
+    if !options.contains_key("--store") && entry_meta.is_pure_fast && !needs_foreign {
+        let result = evaluate_fast(entry_meta, dispatch, &name, &inputs, &options)?;
+        return Ok(
+            json!({"status":"complete","value":result,"semantics":meta.semantics,"closure_hash":meta.closure_hash}),
+        );
+    }
+    let program = match verified_program {
+        Some(p) => p,
+        None => verify_embedded(meta.ir)?,
+    };
     let decl = program
         .functions
         .get(&name)
@@ -453,7 +610,28 @@ pub fn execute(ir: &str, entry_path: Option<&str>, dispatch: Dispatch, args: &[S
 /// `entry_path`: the entry source path relative to the package root that `compile` resolved,
 /// embedded by the emitter for the lock check only (lock.rs); `None` when the program was built
 /// through the library without a source path.
-pub fn main_entry(ir: &'static str, entry_path: Option<&'static str>, dispatch: Dispatch) -> i32 {
+/// Runs directly on the main thread (8 MiB stack) for normal programs.
+pub fn main_entry(
+    meta: &'static ProgramMeta,
+    entry_path: Option<&'static str>,
+    dispatch: TypedDispatch,
+) -> i32 {
+    run_entry(meta, entry_path, false, dispatch)
+}
+/// Variant of `main_entry` for deeply-nested programs that require a 64 MiB worker stack.
+pub fn main_entry_deep(
+    meta: &'static ProgramMeta,
+    entry_path: Option<&'static str>,
+    dispatch: TypedDispatch,
+) -> i32 {
+    run_entry(meta, entry_path, true, dispatch)
+}
+fn run_entry(
+    meta: &'static ProgramMeta,
+    entry_path: Option<&'static str>,
+    large_stack: bool,
+    dispatch: TypedDispatch,
+) -> i32 {
     if let Some(code) = crate::callworker::dispatch_worker() {
         return code;
     }
@@ -461,11 +639,17 @@ pub fn main_entry(ir: &'static str, entry_path: Option<&'static str>, dispatch: 
         return code;
     }
     let args = env::args().skip(1).collect::<Vec<_>>();
-    let result = std::thread::Builder::new()
-        .stack_size(64 * 1024 * 1024)
-        .spawn(move || execute(ir, entry_path, dispatch, &args))
-        .expect("native execution thread")
-        .join();
+    let result = if large_stack {
+        std::thread::Builder::new()
+            .stack_size(64 * 1024 * 1024)
+            .spawn(move || execute(meta, entry_path, dispatch, &args))
+            .expect("native execution thread")
+            .join()
+    } else {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            execute(meta, entry_path, dispatch, &args)
+        }))
+    };
     match result {
         Ok(Ok(value)) => {
             println!("{value}");
@@ -474,7 +658,7 @@ pub fn main_entry(ir: &'static str, entry_path: Option<&'static str>, dispatch: 
         Ok(Err(Control::Error(d))) => {
             println!(
                 "{}",
-                json!({"status":"error","diagnostic":d.json_with_ir(ir)})
+                json!({"status":"error","diagnostic":d.json_with_ir(meta.ir)})
             );
             1
         }

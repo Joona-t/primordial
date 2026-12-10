@@ -319,12 +319,18 @@ on both engines with tests on each. What is recorded and not changed: on both en
 is both the provider timeout and the run's deadline, so a run never outlives a timed-out call and
 the restart is the recovery path; the feature has not run live.
 
+### 7e. Monomorphized typed AOT, O(1) durable accounting, generic `derive_typed<T>`, and mechanized durability proofs (2026-12-10)
+
+Four open limitations from §§2, 6, 7, and 8 are closed on both engines without relaxing any language bound, evaluation protocol, or journal guarantee:
+
+1. **Monomorphized unboxed typed Rust AOT (`rust-aot-typed-1`) and `VAL-C-BENCH: PASS`.** Replacing type-erased `Val` codegen with closed unboxed structs/enums, `&[T]` slice borrowing, general DPS `list_concat` lowering, self-TCO, 1-byte ASCII replace-chain fusion, batched exact fuel spans, optional `http` Cargo feature, compile-time verified static metadata (`ProgramMeta`), and single-pass input parsing reduced the full-process compute geometric mean from `4.111x [4.076, 4.144]` (r2) / `3.899x` (same-machine baseline) to **`1.203x [1.173, 1.233]`** under the frozen `ops/evaluation-protocol.md` rev 1 (`20` pairs, `30/30` valid, `3/3` independent fresh-root targets bit-for-bit identical, conformance gate green, `0/12` per-case ratios above 2x, `text-n100000` RSS `0.957x`), and cut the measured-kernel geometric mean from `23.66x` / `26.04x` to **`2.469x [2.367, 2.579]`**. The host was not quiet during measurement (disclosed in `benchmarks/report.md`); no parity claim is made beyond the provisional bounds.
+2. **O(1) R2-safe durable accounting and hardware SHA-256.** Both engines replace the quadratic `committed_output` scan with a SQLite `PRAGMA data_version`-guarded incremental cache (automatically invalidating and running full artifact/receipt verification on any external connection write or tampering), pre-canonicalize the run identity with streaming `idempotency_key` SHA-256 (byte-identical journal rows), and use macOS `libSystem` hardware `CC_SHA256` on Apple Silicon (`sha2` fallback elsewhere). The durable geometric-mean CPU ratio drops from `2.256x` (r2) / `2.088x` (same-machine baseline) to **`1.124x [1.102, 1.146]`** (`durable-n10` `0.963x`, `durable-n100` `1.043x`, `durable-n1000` `1.413x`).
+3. **Generic `derive_typed<T>(prompt: Artifact<Text>) -> Outcome<T>` (closing §8 B1).** Both the Python reference interpreter and compiled Rust AOT engine now support arbitrary user-defined `record`s, nullary/payload/recursive `union`s, `List<T>`, generic wrappers, and primitives via a canonical self-contained `TypeSpec` descriptor, automatic JSON Schema generation (`--json-schema` + prompt tail), strict zero-coercion boundary decoding, static opaque-handle rejection (`E_TYPE` / `E_IR_TYPE` for `Artifact`, `Recovery`, `Receipt`, `Child`), bounded re-issue, `Err("E_MODEL_SHAPE")` exhaustion, and zero-call cross-engine replay in both directions (`tests/test_derive_typed_generic.py`).
+4. **Mechanized Lean 4 durability and typed-boundary proofs (`proofs/Durability.lean`).** Seven operational trace invariants over Primordial's schema-2 journal (`foreign_at_most_once`, `replay_determinism_no_reexecution`, `live_holder_no_duplicate_model_call`, `call_budget_soundness`, `detached_call_zero_loss`, `outbox_exact_once_publication`, and `typed_boundary_soundness`) are machine-checked in Lean 4 (`-DwarningAsError=true`, zero `sorry`, standard axioms only) alongside `Core`, `Authority`, `ContractModel`, and `CoreExamples` in `proofs/check.py` (`tests/test_durability_proof.py`).
+
 ## 8. Future work
 
-B3 is in place as a test (§7d); making it a publish gate is a policy step. B1, the program's own records and unions as
-`derive<T>` shapes, and the CLI's `--json-schema` as the provider-side half. B2, the retry bound
-as a declared effect property bound into the run identity. Live runs of the typed arm, the fan-out
-task and the detached-call arm.
+B3 is in place as a test (§7d) and a publish gate in `benchmarks/run.py --publish`. Generic `derive_typed<T>` with `--json-schema` (B1) and mechanized Lean 4 durability proofs are implemented (§7e). Remaining future work: B2 retry bounds as declared effect properties bound into run identity, and live-provider trials of the generic typed arm, fan-out task, and detached-call arm.
 
 ## Appendix A. Validator reports
 

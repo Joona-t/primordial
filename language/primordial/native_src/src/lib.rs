@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+pub use serde_json;
 pub mod codec;
 pub mod diagnostic;
 pub mod ir;
 pub mod types;
 pub mod value;
+pub mod typed;
 pub mod verify;
 pub mod execution;
 pub mod cli;

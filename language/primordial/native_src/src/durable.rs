@@ -5,7 +5,7 @@ use crate::{
     artifacts::{self, failure, handle, opaque, outcome},
     capabilities::Capabilities,
     children::TaskGroup,
-    codec::{canonical, digest, parse_strict, sha256},
+    codec::{canonical, digest, parse_strict, quote, sha256, sha256_parts},
     diagnostic::{fail, Control, Diagnostic, NResult},
     execution::Host,
     foreign::{validate_plain, Registry},
@@ -14,9 +14,9 @@ use crate::{
     providers::{Provider, ProviderResult},
 };
 use rusqlite::{params, Connection, OptionalExtension};
-use serde_json::{json, Value};
+use serde_json::{json, Map as JsonMap, Value};
 use std::{
-    collections::{BTreeMap, HashSet},
+    collections::{BTreeMap, BTreeSet, HashSet},
     fs::{self, File, OpenOptions},
     io::Read,
     os::unix::{ffi::OsStrExt, fs::OpenOptionsExt, process::CommandExt},
@@ -68,11 +68,347 @@ const RETRY_MARK: &str = "/retry/";
 /// Bytes of a rejected answer kept in its marker row, cut on a character boundary (reference
 /// INVALID_TEXT_KEPT).
 const INVALID_TEXT_KEPT: usize = 4096;
+/// Validate a canonical TypeSpec JSON descriptor passed to `derive_typed<T>`.
+fn validate_type_spec(spec: &Value) -> NResult<()> {
+    let bad = || Diagnostic::new("E_HOST_VALUE", "Malformed derive_typed type descriptor");
+    let obj = spec.as_object().ok_or_else(bad)?;
+    if obj.len() != 3 || !obj.contains_key("type") || !obj.contains_key("root") || !obj.contains_key("defs") {
+        return Err(bad().into());
+    }
+    let ty_str = obj["type"].as_str().ok_or_else(bad)?;
+    if ty_str.is_empty() {
+        return Err(bad().into());
+    }
+    let defs = obj["defs"].as_object().ok_or_else(bad)?;
+    fn check_node(node: &Value, defs: &JsonMap<String, Value>, depth: usize) -> NResult<()> {
+        if depth > 128 {
+            return fail("E_HOST_VALUE", "Type descriptor nesting exceeds 128");
+        }
+        if let Some(s) = node.as_str() {
+            if matches!(s, "I64" | "Bool" | "Text" | "Unit") {
+                return Ok(());
+            }
+            return fail("E_HOST_VALUE", "Unsupported primitive in derive_typed");
+        }
+        if let Some(o) = node.as_object() {
+            if o.len() == 1 {
+                if let Some(elem) = o.get("list") {
+                    return check_node(elem, defs, depth + 1);
+                }
+                if let Some(r) = o.get("ref").and_then(Value::as_str) {
+                    if defs.contains_key(r) {
+                        return Ok(());
+                    }
+                }
+            }
+        }
+        fail("E_HOST_VALUE", "Malformed type node in derive_typed")
+    }
+    for body in defs.values() {
+        let bo = body.as_object().ok_or_else(bad)?;
+        match bo.get("kind").and_then(Value::as_str) {
+            Some("record") if bo.len() == 2 => {
+                let fields = bo.get("fields").and_then(Value::as_array).ok_or_else(bad)?;
+                let mut seen = HashSet::new();
+                for item in fields {
+                    let pair = item.as_array().filter(|xs| xs.len() == 2).ok_or_else(bad)?;
+                    let fname = pair[0].as_str().ok_or_else(bad)?;
+                    if !seen.insert(fname) {
+                        return Err(bad().into());
+                    }
+                    check_node(&pair[1], defs, 1)?;
+                }
+            }
+            Some("union") if bo.len() == 2 => {
+                let variants = bo
+                    .get("variants")
+                    .and_then(Value::as_array)
+                    .filter(|xs| !xs.is_empty())
+                    .ok_or_else(bad)?;
+                let mut seen = HashSet::new();
+                for item in variants {
+                    let pair = item.as_array().filter(|xs| xs.len() == 2).ok_or_else(bad)?;
+                    let vname = pair[0].as_str().ok_or_else(bad)?;
+                    if !seen.insert(vname) {
+                        return Err(bad().into());
+                    }
+                    let ps = pair[1].as_array().ok_or_else(bad)?;
+                    for pt in ps {
+                        check_node(pt, defs, 1)?;
+                    }
+                }
+            }
+            _ => return Err(bad().into()),
+        }
+    }
+    check_node(&obj["root"], defs, 0)
+}
+
+/// Compile a canonical TypeSpec descriptor into a JSON Schema wrapped in `{"answer": ...}`,
+/// byte-identical to Python `general_runtime.py::type_spec_to_schema`.
+fn type_spec_to_schema(spec: &Value) -> Value {
+    let defs = spec["defs"].as_object().unwrap();
+    let mut cycle_names: BTreeSet<String> = BTreeSet::new();
+    fn find_cycles(
+        node: &Value,
+        defs: &JsonMap<String, Value>,
+        active: &mut BTreeSet<String>,
+        cycles: &mut BTreeSet<String>,
+    ) {
+        if node.is_string() {
+            return;
+        }
+        if let Some(elem) = node.get("list") {
+            find_cycles(elem, defs, active, cycles);
+            return;
+        }
+        if let Some(name) = node.get("ref").and_then(Value::as_str) {
+            if active.contains(name) {
+                cycles.insert(name.to_string());
+                return;
+            }
+            active.insert(name.to_string());
+            let body = &defs[name];
+            if body["kind"] == "record" {
+                for f in body["fields"].as_array().unwrap() {
+                    find_cycles(&f[1], defs, active, cycles);
+                }
+            } else {
+                for v in body["variants"].as_array().unwrap() {
+                    for p in v[1].as_array().unwrap() {
+                        find_cycles(p, defs, active, cycles);
+                    }
+                }
+            }
+            active.remove(name);
+        }
+    }
+    let mut active = BTreeSet::new();
+    find_cycles(&spec["root"], defs, &mut active, &mut cycle_names);
+
+    let mut schema_defs: JsonMap<String, Value> = JsonMap::new();
+    fn convert(
+        node: &Value,
+        defs: &JsonMap<String, Value>,
+        active: &mut BTreeSet<String>,
+        cycles: &BTreeSet<String>,
+        schema_defs: &mut JsonMap<String, Value>,
+    ) -> Value {
+        if let Some(s) = node.as_str() {
+            return match s {
+                "I64" => json!({"type": "integer"}),
+                "Bool" => json!({"type": "boolean"}),
+                "Text" => json!({"type": "string"}),
+                _ => json!({"type": "null"}),
+            };
+        }
+        if let Some(elem) = node.get("list") {
+            return json!({"type": "array", "items": convert(elem, defs, active, cycles, schema_defs)});
+        }
+        let name = node["ref"].as_str().unwrap();
+        if active.contains(name) {
+            return json!({"$ref": format!("#/$defs/{name}")});
+        }
+        active.insert(name.to_string());
+        let body = &defs[name];
+        let res = if body["kind"] == "record" {
+            let mut props = JsonMap::new();
+            let mut req = Vec::new();
+            for f in body["fields"].as_array().unwrap() {
+                let fn_ = f[0].as_str().unwrap();
+                props.insert(fn_.into(), convert(&f[1], defs, active, cycles, schema_defs));
+                req.push(json!(fn_));
+            }
+            json!({"type": "object", "properties": props, "required": req, "additionalProperties": false})
+        } else {
+            let variants = body["variants"].as_array().unwrap();
+            let all_nullary = variants.iter().all(|v| v[1].as_array().unwrap().is_empty());
+            if all_nullary {
+                let names: Vec<Value> = variants.iter().map(|v| v[0].clone()).collect();
+                json!({"type": "string", "enum": names})
+            } else {
+                let mut alts = Vec::with_capacity(variants.len());
+                for v in variants {
+                    let vn = v[0].as_str().unwrap();
+                    let ps = v[1].as_array().unwrap();
+                    let vals_schema = if ps.is_empty() {
+                        json!({"type": "array", "maxItems": 0})
+                    } else {
+                        let items: Vec<Value> = ps
+                            .iter()
+                            .map(|p| convert(p, defs, active, cycles, schema_defs))
+                            .collect();
+                        json!({"type": "array", "prefixItems": items, "minItems": ps.len(), "maxItems": ps.len()})
+                    };
+                    alts.push(json!({
+                        "type": "object",
+                        "properties": {"tag": {"const": vn}, "values": vals_schema},
+                        "required": ["tag", "values"],
+                        "additionalProperties": false
+                    }));
+                }
+                json!({"anyOf": alts})
+            }
+        };
+        active.remove(name);
+        if cycles.contains(name) {
+            schema_defs.insert(name.to_string(), res.clone());
+        }
+        res
+    }
+    let answer = convert(&spec["root"], defs, &mut active, &cycle_names, &mut schema_defs);
+    let mut out = json!({"type": "object", "properties": {"answer": answer}, "required": ["answer"], "additionalProperties": false});
+    if !cycle_names.is_empty() {
+        for name in &cycle_names {
+            if !schema_defs.contains_key(name) {
+                let v = convert(&json!({"ref": name}), defs, &mut active, &cycle_names, &mut schema_defs);
+                schema_defs.insert(name.clone(), v);
+            }
+        }
+        out["$defs"] = Value::Object(schema_defs);
+    }
+    out
+}
+
+/// Strictly validate and convert a decoded JSON value into Primordial's canonical value
+/// representation for `node`, mirroring Python `general_runtime.py::decode_typed_value`.
+fn decode_typed_value(
+    raw: &Value,
+    node: &Value,
+    defs: &JsonMap<String, Value>,
+    depth: usize,
+    canonical_only: bool,
+) -> Result<Value, String> {
+    if depth > 128 {
+        return Err("Runtime value nesting exceeds 128".into());
+    }
+    if let Some(s) = node.as_str() {
+        return match s {
+            "I64" => raw
+                .as_i64()
+                .map(|n| json!(n))
+                .ok_or_else(|| "expected I64".into()),
+            "Bool" => raw
+                .as_bool()
+                .map(|b| json!(b))
+                .ok_or_else(|| "expected Bool".into()),
+            "Text" => {
+                let st = raw.as_str().ok_or_else(|| "expected Text".to_string())?;
+                artifacts::text(raw).map_err(|_| "Text exceeds limit".to_string())?;
+                Ok(json!(st))
+            }
+            _ => {
+                if raw.is_null() {
+                    Ok(Value::Null)
+                } else {
+                    Err("expected Unit null".into())
+                }
+            }
+        };
+    }
+    if let Some(elem) = node.get("list") {
+        let arr = raw.as_array().ok_or_else(|| "expected List array".to_string())?;
+        if arr.len() > 1_000_000 {
+            return Err("List exceeds 1000000 values".into());
+        }
+        let mut out = Vec::with_capacity(arr.len());
+        for item in arr {
+            out.push(decode_typed_value(item, elem, defs, depth + 1, canonical_only)?);
+        }
+        return Ok(Value::Array(out));
+    }
+    let name = node["ref"].as_str().unwrap();
+    let body = &defs[name];
+    if body["kind"] == "record" {
+        let obj = raw
+            .as_object()
+            .ok_or_else(|| format!("expected record object for {name}"))?;
+        let fields_obj = if obj.len() == 2
+            && obj.get("$type").and_then(Value::as_str) == Some(name)
+            && obj.get("fields").and_then(Value::as_object).is_some()
+        {
+            obj["fields"].as_object().unwrap()
+        } else if !canonical_only {
+            obj
+        } else {
+            return Err(format!("expected canonical record for {name}"));
+        };
+        let expected_fields = body["fields"].as_array().unwrap();
+        if fields_obj.len() != expected_fields.len() {
+            return Err(format!("record fields mismatch for {name}"));
+        }
+        let mut out_fields = JsonMap::new();
+        for f in expected_fields {
+            let fn_ = f[0].as_str().unwrap();
+            let fv = fields_obj
+                .get(fn_)
+                .ok_or_else(|| format!("record fields mismatch for {name}"))?;
+            out_fields.insert(
+                fn_.into(),
+                decode_typed_value(fv, &f[1], defs, depth + 1, canonical_only)?,
+            );
+        }
+        let mut rec = JsonMap::new();
+        rec.insert("$type".into(), json!(name));
+        rec.insert("fields".into(), Value::Object(out_fields));
+        return Ok(Value::Object(rec));
+    }
+    let variants = body["variants"].as_array().unwrap();
+    if !canonical_only {
+        if let Some(tag) = raw.as_str() {
+            if variants
+                .iter()
+                .any(|v| v[0].as_str() == Some(tag) && v[1].as_array().unwrap().is_empty())
+            {
+                return Ok(json!({"$type": name, "tag": tag, "values": []}));
+            }
+            return Err(format!("unknown nullary union tag for {name}"));
+        }
+    }
+    let obj = raw
+        .as_object()
+        .ok_or_else(|| format!("expected union value for {name}"))?;
+    let (tag, vals) = if obj.len() == 3
+        && obj.get("$type").and_then(Value::as_str) == Some(name)
+        && obj.contains_key("tag")
+        && obj.contains_key("values")
+    {
+        (&obj["tag"], &obj["values"])
+    } else if !canonical_only && obj.len() == 2 && obj.contains_key("tag") && obj.contains_key("values") {
+        (&obj["tag"], &obj["values"])
+    } else {
+        return Err(format!("malformed union object for {name}"));
+    };
+    let tag_str = tag
+        .as_str()
+        .ok_or_else(|| format!("union tag or payload mismatch for {name}"))?;
+    let vals_arr = vals
+        .as_array()
+        .ok_or_else(|| format!("union tag or payload mismatch for {name}"))?;
+    let expected_ps = variants
+        .iter()
+        .find(|v| v[0].as_str() == Some(tag_str))
+        .map(|v| v[1].as_array().unwrap())
+        .ok_or_else(|| format!("union tag or payload mismatch for {name}"))?;
+    if vals_arr.len() != expected_ps.len() {
+        return Err(format!("union tag or payload mismatch for {name}"));
+    }
+    let mut decoded = Vec::with_capacity(vals_arr.len());
+    for (v, pt) in vals_arr.iter().zip(expected_ps) {
+        decoded.push(decode_typed_value(v, pt, defs, depth + 1, canonical_only)?);
+    }
+    Ok(json!({"$type": name, "tag": tag_str, "values": decoded}))
+}
+
 /// The sentence appended to a typed model call's prompt (SPEC-v1; reference `shape_tail`).
 fn shape_tail(op: &str, args: &[Value]) -> String {
     match op {
         "derive_i64" => "\n\nReply with a single integer and nothing else.".into(),
         "derive_bool" => "\n\nReply with exactly true or false and nothing else.".into(),
+        "derive_typed" => format!(
+            "\n\nReply with JSON matching this schema and nothing else: {}",
+            canonical(&shape_schema(op, args))
+        ),
         "derive_choice" => {
             let options: Vec<&str> = args[1].as_array().map(|xs| xs.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
             format!("\n\nReply with exactly one of these words and nothing else: {}.", options.join(", "))
@@ -82,6 +418,9 @@ fn shape_tail(op: &str, args: &[Value]) -> String {
 }
 /// The JSON schema a typed call hands the provider (reference `shape_schema`).
 fn shape_schema(op: &str, args: &[Value]) -> Value {
+    if op == "derive_typed" {
+        return type_spec_to_schema(&args[1]);
+    }
     let answer = match op {
         "derive_i64" => json!({"type":"integer"}),
         "derive_bool" => json!({"type":"boolean"}),
@@ -105,6 +444,31 @@ fn kept_text(text: &str) -> String {
 }
 fn shape_value(op: &str, args: &[Value], text: &str) -> Result<Value, String> {
     let mut answer = text.trim_matches(answer_space).to_string();
+    if op == "derive_typed" {
+        let spec = &args[1];
+        let defs = spec["defs"].as_object().unwrap();
+        let body: Value = serde_json::from_str(&answer).map_err(|_| "not valid JSON".to_string())?;
+        if let Some(o) = body.as_object() {
+            if o.len() == 1 && o.contains_key("answer") {
+                match decode_typed_value(&o["answer"], &spec["root"], defs, 0, false) {
+                    Ok(v) => return Ok(v),
+                    Err(inner_err) => {
+                        if let Some(rname) = spec["root"].get("ref").and_then(Value::as_str) {
+                            let rdef = &defs[rname];
+                            if rdef["kind"] == "record" {
+                                let fs = rdef["fields"].as_array().unwrap();
+                                if fs.len() == 1 && fs[0][0].as_str() == Some("answer") {
+                                    return decode_typed_value(&body, &spec["root"], defs, 0, false);
+                                }
+                            }
+                        }
+                        return Err(inner_err);
+                    }
+                }
+            }
+        }
+        return decode_typed_value(&body, &spec["root"], defs, 0, false);
+    }
     if answer.starts_with('{') {
         let body: Value = serde_json::from_str(&answer).map_err(|_| "not a JSON object".to_string())?;
         let value = body
@@ -330,6 +694,15 @@ impl Journal {
         Ok(journal)
     }
     pub fn transaction<T>(&self, operation: impl FnOnce(&Connection) -> NResult<T>) -> NResult<T> {
+        self.transaction_and_then(operation, |_, _| {})
+    }
+    /// Execute `operation` inside `BEGIN IMMEDIATE ... COMMIT` and invoke `on_commit` strictly
+    /// after `COMMIT` succeeds while still holding the journal mutex (never on rollback).
+    pub fn transaction_and_then<T>(
+        &self,
+        operation: impl FnOnce(&Connection) -> NResult<T>,
+        on_commit: impl FnOnce(&Connection, &T),
+    ) -> NResult<T> {
         let db = self
             .connection
             .lock()
@@ -337,7 +710,10 @@ impl Journal {
         db.execute_batch("BEGIN IMMEDIATE")?;
         match operation(&db) {
             Ok(value) => match db.execute_batch("COMMIT") {
-                Ok(()) => Ok(value),
+                Ok(()) => {
+                    on_commit(&db, &value);
+                    Ok(value)
+                }
                 Err(error) => {
                     let _ = db.execute_batch("ROLLBACK");
                     Err(error.into())
@@ -503,7 +879,16 @@ fn option_u64(options: &Value, key: &str, default: u64) -> NResult<u64> {
 struct SharedRuntime {
     journal: Journal,
     run_id: String,
-    identity: Value,
+    /// Pre-canonicalized static run fragments so per-call intent creation avoids cloning and
+    /// re-canonicalizing the full run identity (which embeds run inputs) on every model/foreign call.
+    identity_canonical: Arc<String>,
+    run_id_quoted: Arc<String>,
+    provider_id_quoted: Arc<String>,
+    holder_canonical: Arc<String>,
+    /// SQLite `PRAGMA data_version`-guarded incremental cache of `committed_output` bytes.
+    /// Any write by another connection or process increments `PRAGMA data_version`, automatically
+    /// invalidating the cache and triggering a full scan + artifact/receipt verification.
+    committed_cache: Arc<Mutex<Option<(i64, u64)>>>,
     capabilities: Capabilities,
     child_capabilities: Capabilities,
     provider: Provider,
@@ -693,6 +1078,17 @@ impl SharedRuntime {
             self.budget.check(token)?;
             return Ok(());
         }
+        if op == "derive_typed" {
+            if args.len() != 2 {
+                return fail("E_HOST_VALUE", "Intrinsic arity mismatch");
+            }
+            handle(&args[0], "Artifact<Text>")?;
+            validate_type_spec(&args[1])?;
+            for effect in ["store.read", "store.write", "model.call"] {
+                caps.admit(effect, "default", Some(declared))?;
+            }
+            return self.budget.check(token);
+        }
         let (params, _, effects) = signature(op).ok_or_else(|| {
             Diagnostic::new("E_INTRINSIC", format!("Host does not implement {op}"))
         })?;
@@ -733,9 +1129,49 @@ impl SharedRuntime {
         }
         self.budget.check(token)
     }
-    fn validate_result(&self, db: &Connection, op: &str, result: &Value) -> NResult<()> {
+    fn validate_result(
+        &self,
+        db: &Connection,
+        op: &str,
+        result: &Value,
+        args: Option<&[Value]>,
+    ) -> NResult<()> {
         if let Some(endpoint) = self.registry.as_ref().and_then(|r| r.endpoints.get(op)) {
             return validate_plain(result, &endpoint.result);
+        }
+        if op == "derive_typed" {
+            let spec = args
+                .and_then(|a| a.get(1))
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Missing derive_typed type descriptor"))?;
+            let ty_name = spec["type"]
+                .as_str()
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Malformed derive_typed type descriptor"))?;
+            let kind = format!("Outcome<{ty_name}>");
+            let shape = result.as_object().is_some_and(|o| {
+                o.len() == 3
+                    && o.get("$type").and_then(Value::as_str) == Some(kind.as_str())
+                    && o.get("tag")
+                        .and_then(Value::as_str)
+                        .is_some_and(|tag| tag == "Ok" || tag == "Err")
+                    && o.get("values")
+                        .and_then(Value::as_array)
+                        .is_some_and(|xs| xs.len() == 1)
+            });
+            let valid = if !shape {
+                false
+            } else {
+                let payload = &result["values"][0];
+                if result["tag"] == "Err" {
+                    payload.is_string()
+                } else {
+                    let defs = spec["defs"].as_object().unwrap();
+                    decode_typed_value(payload, &spec["root"], defs, 0, true).is_ok()
+                }
+            };
+            if !valid {
+                return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+            }
+            return artifacts::validate_refs(db, result);
         }
         let (_, kind, _) = signature(op)
             .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Unknown receipt operation"))?;
@@ -815,7 +1251,7 @@ impl SharedRuntime {
             );
         }
         let result = json_decode(&encoded, "E_JOURNAL", "Malformed general receipt")?;
-        self.validate_result(db, op, &result)?;
+        self.validate_result(db, op, &result, Some(args))?;
         Ok(Some(result))
     }
     fn save(
@@ -826,7 +1262,7 @@ impl SharedRuntime {
         args: &[Value],
         result: &Value,
     ) -> NResult<()> {
-        self.validate_result(db, op, result)?;
+        self.validate_result(db, op, result, Some(args))?;
         db.prepare_cached("INSERT INTO g_events VALUES (?,?,?,?,?)")?
             .execute(params![
                 self.run_id,
@@ -838,7 +1274,105 @@ impl SharedRuntime {
         self.fault.hit("before_commit", address);
         Ok(())
     }
+    fn idempotency_key(&self, address_quoted: &str) -> String {
+        sha256_parts(&[
+            b"[",
+            self.run_id_quoted.as_bytes(),
+            b",",
+            address_quoted.as_bytes(),
+            b",",
+            self.identity_canonical.as_bytes(),
+            b"]",
+        ])
+    }
+    /// Exact sorted canonical JSON for a model-call intent (`adapter < address < holder <
+    /// idempotency_key < input_hash < operation? < program < run_id < source`), byte-identical
+    /// to `canonical(&intent)` without cloning or re-canonicalizing `self.identity`.
+    fn derive_intent_canonical(
+        &self,
+        address: &str,
+        op: &str,
+        args: &[Value],
+        source_id: &str,
+    ) -> String {
+        let addr_q = quote(address);
+        let idem = self.idempotency_key(&addr_q);
+        let in_hash = digest(&json!(args));
+        let src_q = quote(source_id);
+        let mut out = String::with_capacity(self.identity_canonical.len() + 384);
+        out.push_str("{\"adapter\":");
+        out.push_str(&self.provider_id_quoted);
+        out.push_str(",\"address\":");
+        out.push_str(&addr_q);
+        out.push_str(",\"holder\":");
+        out.push_str(&self.holder_canonical);
+        out.push_str(",\"idempotency_key\":\"");
+        out.push_str(&idem);
+        out.push_str("\",\"input_hash\":\"");
+        out.push_str(&in_hash);
+        out.push('"');
+        if op != "derive" {
+            out.push_str(",\"operation\":");
+            out.push_str(&quote(op));
+        }
+        out.push_str(",\"program\":");
+        out.push_str(&self.identity_canonical);
+        out.push_str(",\"run_id\":");
+        out.push_str(&self.run_id_quoted);
+        out.push_str(",\"source\":");
+        out.push_str(&src_q);
+        out.push('}');
+        out
+    }
+    /// Exact sorted canonical JSON for a foreign-call intent (`address < endpoint <
+    /// idempotency_key < input_hash < kind < operation < program < run_id`).
+    fn foreign_intent_canonical(
+        &self,
+        address: &str,
+        op: &str,
+        args: &[Value],
+        endpoint_descriptor: &Value,
+    ) -> String {
+        let addr_q = quote(address);
+        let idem = self.idempotency_key(&addr_q);
+        let in_hash = digest(&json!(args));
+        let ep_can = canonical(endpoint_descriptor);
+        let mut out = String::with_capacity(self.identity_canonical.len() + ep_can.len() + 384);
+        out.push_str("{\"address\":");
+        out.push_str(&addr_q);
+        out.push_str(",\"endpoint\":");
+        out.push_str(&ep_can);
+        out.push_str(",\"idempotency_key\":\"");
+        out.push_str(&idem);
+        out.push_str("\",\"input_hash\":\"");
+        out.push_str(&in_hash);
+        out.push_str("\",\"kind\":\"foreign\",\"operation\":");
+        out.push_str(&quote(op));
+        out.push_str(",\"program\":");
+        out.push_str(&self.identity_canonical);
+        out.push_str(",\"run_id\":");
+        out.push_str(&self.run_id_quoted);
+        out.push('}');
+        out
+    }
+    fn note_committed_output(&self, delta: u64) {
+        let mut guard = self.committed_cache.lock().unwrap();
+        if let Some((ver, total)) = *guard {
+            *guard = total.checked_add(delta).map(|next| (ver, next));
+        }
+    }
     fn committed_output(&self, db: &Connection) -> NResult<u64> {
+        let ver: i64 = db.query_row("PRAGMA data_version", [], |r| r.get(0))?;
+        if let Some((cached_ver, cached_total)) = *self.committed_cache.lock().unwrap() {
+            if cached_ver == ver {
+                return Ok(cached_total);
+            }
+        }
+        let total = self.committed_output_scan(db)?;
+        *self.committed_cache.lock().unwrap() = Some((ver, total));
+        Ok(total)
+    }
+    fn committed_output_scan(&self, db: &Connection) -> NResult<u64> {
         let mut total = 0u64;
         let mut statement =
             db.prepare_cached("SELECT result FROM g_events WHERE run=? AND op='derive'")?;
@@ -885,7 +1419,7 @@ impl SharedRuntime {
                     "E_JOURNAL",
                     "Malformed foreign observation receipt",
                 )?;
-                self.validate_result(db, &op, &value)?;
+                self.validate_result(db, &op, &value, None)?;
                 total = total
                     .checked_add(encoded.len() as u64)
                     .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
@@ -938,7 +1472,7 @@ impl SharedRuntime {
         &self,
         db: &Connection,
         address: &str,
-        intent: &Value,
+        intent_canonical: &str,
         token: &Cancellation,
         exhausted: &'static str,
         retry: bool,
@@ -1001,12 +1535,8 @@ impl SharedRuntime {
             return fail("E_BUDGET", exhausted);
         }
         self.budget.charge_call(token)?;
-        let mut intent = intent.clone();
-        if retry {
-            intent["holder"] = self.holder.clone();
-        }
         db.prepare_cached("INSERT INTO g_intents VALUES (?,?,?)")?
-            .execute(params![self.run_id, address, canonical(&intent)])?;
+            .execute(params![self.run_id, address, intent_canonical])?;
         Ok(())
     }
     fn output_admission(&self, db: &Connection, size: usize, token: &Cancellation) -> NResult<()> {
@@ -1038,12 +1568,23 @@ impl SharedRuntime {
         };
         self.admit(op, args, declared, caps, token)?;
         let mut saved = None;
-        let source=self.journal.transaction(|db|{
-            if let Some(result)=self.saved(db,address,op,args)?{saved=Some(result);return Ok(Value::Null);}
-            let source=artifacts::load(db,handle(artifact,"Artifact<Text>")?)?;
-            let mut intent=json!({"run_id":self.run_id,"program":self.identity,"address":address,"adapter":self.provider.identity(),"input_hash":digest(&json!(args)),"source":artifact["id"],"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
-            if op!="derive"{intent["operation"]=json!(op);}
-            self.reserve(db,address,&intent,token,"Durable run model-call budget exhausted",true)?;Ok(source)
+        let source = self.journal.transaction(|db| {
+            if let Some(result) = self.saved(db, address, op, args)? {
+                saved = Some(result);
+                return Ok(Value::Null);
+            }
+            let src_id = handle(artifact, "Artifact<Text>")?;
+            let source = artifacts::load(db, src_id)?;
+            let intent = self.derive_intent_canonical(address, op, args, src_id);
+            self.reserve(
+                db,
+                address,
+                &intent,
+                token,
+                "Durable run model-call budget exhausted",
+                true,
+            )?;
+            Ok(source)
         })?;
         if let Some(saved) = saved {
             return Ok(saved);
@@ -1107,49 +1648,54 @@ impl SharedRuntime {
                 }
             }
         };
+        let committed_len = response.text.len() as u64;
         let result = self
             .journal
-            .transaction(|db| {
-                if self.saved(db, address, op, args)?.is_some() {
-                    return fail(
-                        "E_RECONCILE_CONFLICT",
-                        "Intent was reconciled while provider was running",
-                    );
-                }
-                self.output_admission(db, response.text.len(), token)?;
-                let id = artifacts::put(
-                    db,
-                    &response.text,
-                    &[handle(artifact, "Artifact<Text>")?.into()],
-                )?;
-                let result = if op == "derive" {
-                    opaque("Artifact<Text>", &id)
-                } else {
-                    let (ok, payload) = shaped.clone().unwrap();
-                    let kind = signature(op).unwrap().1;
-                    outcome(&kind[8..kind.len() - 1], ok, payload)
-                };
-                self.save(db, address, op, args, &result)?;
-                // A non-object provider receipt is wrapped for every operation, as the reference
-                // does (review 3, F2: the stub's null receipt was journaled bare for `derive`).
-                let mut receipt = response.receipt.clone();
-                if !receipt.is_object() {
-                    receipt = json!({"observation": receipt});
-                }
-                if op != "derive" {
-                    receipt["answer_artifact"] = json!(id);
-                    let ok = shaped.as_ref().unwrap().0;
-                    receipt["shape"] = json!(if ok { "Ok" } else { "Err" });
-                    if !ok {
-                        receipt["reason"] = json!(last_reason.clone().unwrap_or_default());
+            .transaction_and_then(
+                |db| {
+                    if self.saved(db, address, op, args)?.is_some() {
+                        return fail(
+                            "E_RECONCILE_CONFLICT",
+                            "Intent was reconciled while provider was running",
+                        );
                     }
-                }
-                db.execute(
-                    "INSERT INTO g_provider_receipts VALUES (?,?,?)",
-                    params![self.run_id, address, canonical(&receipt)],
-                )?;
-                Ok(result)
-            })
+                    self.output_admission(db, response.text.len(), token)?;
+                    let id = artifacts::put(
+                        db,
+                        &response.text,
+                        &[handle(artifact, "Artifact<Text>")?.into()],
+                    )?;
+                    let result = if op == "derive" {
+                        opaque("Artifact<Text>", &id)
+                    } else if op == "derive_typed" {
+                        let (ok, payload) = shaped.clone().unwrap();
+                        outcome(args[1]["type"].as_str().unwrap(), ok, payload)
+                    } else {
+                        let (ok, payload) = shaped.clone().unwrap();
+                        let kind = signature(op).unwrap().1;
+                        outcome(&kind[8..kind.len() - 1], ok, payload)
+                    };
+                    self.save(db, address, op, args, &result)?;
+                    // A non-object provider receipt is wrapped for every operation, as the reference
+                    // does (review 3, F2: the stub's null receipt was journaled bare for `derive`).
+                    let mut receipt = response.receipt.clone();
+                    if !receipt.is_object() {
+                        receipt = json!({"observation": receipt});
+                    }
+                    if op != "derive" {
+                        receipt["answer_artifact"] = json!(id);
+                        let ok = shaped.as_ref().unwrap().0;
+                        receipt["shape"] = json!(if ok { "Ok" } else { "Err" });
+                        if !ok {
+                            receipt["reason"] = json!(last_reason.clone().unwrap_or_default());
+                        }
+                    }
+                    db.prepare_cached("INSERT INTO g_provider_receipts VALUES (?,?,?)")?
+                        .execute(params![self.run_id, address, canonical(&receipt)])?;
+                    Ok(result)
+                },
+                |_, _| self.note_committed_output(committed_len),
+            )
             .map_err(|error| match &error {
                 Control::Error(d) if d.code == "E_RECONCILE_CONFLICT" => error,
                 _ => Diagnostic::new(
@@ -1165,25 +1711,51 @@ impl SharedRuntime {
         let registry = self.registry.as_ref().unwrap();
         let endpoint = &registry.endpoints[op];
         endpoint.verify_files()?;
-        let saved=self.journal.transaction(|db|{
-            if let Some(result)=self.saved(db,address,op,args)?{return Ok(Some(result));}
-            let intent=json!({"kind":"foreign","operation":op,"run_id":self.run_id,"program":self.identity,"address":address,"endpoint":endpoint.descriptor,"input_hash":digest(&json!(args)),"idempotency_key":digest(&json!([self.run_id,address,self.identity]))});
-            self.reserve(db,address,&intent,&self.cancellation,"Durable external-call budget exhausted",false)?;Ok(None)
+        let saved = self.journal.transaction(|db| {
+            if let Some(result) = self.saved(db, address, op, args)? {
+                return Ok(Some(result));
+            }
+            let intent = self.foreign_intent_canonical(address, op, args, &endpoint.descriptor);
+            self.reserve(
+                db,
+                address,
+                &intent,
+                &self.cancellation,
+                "Durable external-call budget exhausted",
+                false,
+            )?;
+            Ok(None)
         })?;
         if let Some(result) = saved {
             return Ok(result);
         }
         self.fault.hit("after_intent", address);
-        let result=(||{
-            let result=endpoint.invoke(args,&self.cancellation,&self.budget)?;self.fault.hit("after_response",address);
-            self.journal.transaction(|db|{
-                if self.saved(db,address,op,args)?.is_some(){return fail("E_RECONCILE_CONFLICT","Foreign event was already completed");}
-                self.output_admission(db,canonical(&result).len(),&self.cancellation)?;
-                self.save(db,address,op,args,&result)?;
-                let receipt=json!({"kind":"foreign-observation","operation":op,"registry":registry.identity,"value_hash":digest(&result),"verified_provenance":false,"opaque_external_effects":true});
-                db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)",params![self.run_id,address,canonical(&receipt)])?;Ok(())
-            })?;Ok(result)
-        })().map_err(|_:Control|Diagnostic::new("E_EFFECT_UNCERTAIN","Foreign invocation lacks a committed valid observation; intent retained"))?;
+        let result = (|| {
+            let result = endpoint.invoke(args, &self.cancellation, &self.budget)?;
+            self.fault.hit("after_response", address);
+            let encoded_len = canonical(&result).len();
+            self.journal.transaction_and_then(
+                |db| {
+                    if self.saved(db, address, op, args)?.is_some() {
+                        return fail("E_RECONCILE_CONFLICT", "Foreign event was already completed");
+                    }
+                    self.output_admission(db, encoded_len, &self.cancellation)?;
+                    self.save(db, address, op, args, &result)?;
+                    let receipt = json!({"kind":"foreign-observation","operation":op,"registry":registry.identity,"value_hash":digest(&result),"verified_provenance":false,"opaque_external_effects":true});
+                    db.prepare_cached("INSERT INTO g_provider_receipts VALUES (?,?,?)")?
+                        .execute(params![self.run_id, address, canonical(&receipt)])?;
+                    Ok(())
+                },
+                |_, _| self.note_committed_output(encoded_len as u64),
+            )?;
+            Ok(result)
+        })()
+        .map_err(|_: Control| {
+            Diagnostic::new(
+                "E_EFFECT_UNCERTAIN",
+                "Foreign invocation lacks a committed valid observation; intent retained",
+            )
+        })?;
         self.fault.hit("after_commit", address);
         Ok(result)
     }
@@ -1300,10 +1872,18 @@ impl DurableHost {
         let token = digest(&json!([std::process::id(), nanos, path, run_id]));
         live_hosts().lock().unwrap().insert(token.clone());
         let holder = json!({"pid": std::process::id(), "token": token});
+        let identity_canonical = Arc::new(canonical(identity));
+        let run_id_quoted = Arc::new(quote(run_id));
+        let provider_id_quoted = Arc::new(quote(provider.identity()));
+        let holder_canonical = Arc::new(canonical(&holder));
         let shared = SharedRuntime {
             journal,
             run_id: run_id.into(),
-            identity: identity.clone(),
+            identity_canonical: Arc::clone(&identity_canonical),
+            run_id_quoted,
+            provider_id_quoted,
+            holder_canonical,
+            committed_cache: Arc::new(Mutex::new(None)),
             capabilities,
             child_capabilities,
             provider,
@@ -1318,13 +1898,13 @@ impl DurableHost {
             results: Arc::new(Mutex::new(None)),
         };
         shared.journal.transaction(|db| {
-            let encoded = canonical(identity);
+            let encoded = shared.identity_canonical.as_str();
             let old: Option<String> = db
                 .query_row("SELECT identity FROM g_runs WHERE id=?", [run_id], |r| {
                     r.get(0)
                 })
                 .optional()?;
-            if old.as_ref().is_some_and(|old| old != &encoded) {
+            if old.as_ref().is_some_and(|old| old != encoded) {
                 return fail(
                     "E_RUN_MISMATCH",
                     "Run source/modules/inputs/entry/semantics/adapter differ",
@@ -1397,7 +1977,7 @@ impl DurableHost {
                 .map(|text| json_decode(text, "E_JOURNAL", "Malformed child terminal receipt"))
                 .transpose()?;
             if let Some(terminal) = &terminal {
-                self.shared.validate_result(db, "await_derive", terminal)?;
+                self.shared.validate_result(db, "await_derive", terminal, None)?;
             }
             Ok((result, state, terminal))
         })?;
@@ -1701,7 +2281,7 @@ impl Host for DurableHost {
                     args,
                 )
             }
-            "derive_i64" | "derive_bool" | "derive_choice" => {
+            "derive_i64" | "derive_bool" | "derive_choice" | "derive_typed" => {
                 if op == "derive_choice" {
                     let options = args[1].as_array();
                     let valid = options.is_some_and(|xs| {

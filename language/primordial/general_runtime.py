@@ -2,6 +2,7 @@
 """Versioned durable host for the general language; schema2 is separate from v0.1."""
 from contextlib import contextmanager
 from dataclasses import dataclass
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -63,6 +64,13 @@ def runtime_intrinsics(registry=None):
         return Type(name, (ty(rest[:-1]),))
     result = {name: Intrinsic(name, tuple(ty(x) for x in params), ty(result), frozenset(effects))
               for name, (params, result, effects) in SIGNATURES.items()}
+    result["derive_typed"] = Intrinsic(
+        "derive_typed",
+        (Type("Artifact", (Type("Text"),)),),
+        Type("Outcome", (Type("T"),)),
+        frozenset({"store.read", "store.write", "model.call"}),
+        ("T",),
+    )
     if registry is not None: result.update(registry.intrinsics())
     return result
 
@@ -93,7 +101,7 @@ _LIVE_HOSTS_LOCK = threading.Lock()
 
 
 RETRY_MARK = "/retry/"
-TYPED_DERIVE = ("derive_i64", "derive_bool", "derive_choice")
+TYPED_DERIVE = ("derive_i64", "derive_bool", "derive_choice", "derive_typed")
 MAX_INVALID = 2  # default re-issues of a typed model call whose answer did not validate (Budget.invalid_answers)
 MAX_PROVIDER_FAULT = 2  # default in-process re-issues of a model call whose provider failed before any response (Budget.provider_faults)
 INVALID_TEXT_KEPT = 4096  # bytes of a rejected answer kept in its marker row
@@ -103,17 +111,219 @@ class ShapeError(ValueError):
     """A model answer that does not have the declared shape."""
 
 
+def validate_type_spec(spec):
+    """Validate a canonical TypeSpec JSON descriptor passed to `derive_typed<T>`."""
+    if not isinstance(spec, dict) or set(spec) != {"type", "root", "defs"}:
+        raise Diagnostic("E_HOST_VALUE", "Malformed derive_typed type descriptor")
+    if not isinstance(spec["type"], str) or not spec["type"] or not isinstance(spec["defs"], dict):
+        raise Diagnostic("E_HOST_VALUE", "Malformed derive_typed type descriptor")
+    defs = spec["defs"]
+
+    def check_node(node, depth=0):
+        if depth > 128:
+            raise Diagnostic("E_HOST_VALUE", "Type descriptor nesting exceeds 128")
+        if isinstance(node, str):
+            if node not in {"I64", "Bool", "Text", "Unit"}:
+                raise Diagnostic("E_HOST_VALUE", "Unsupported primitive in derive_typed")
+            return
+        if isinstance(node, dict) and set(node) == {"list"}:
+            check_node(node["list"], depth + 1)
+            return
+        if isinstance(node, dict) and set(node) == {"ref"} and isinstance(node["ref"], str) and node["ref"] in defs:
+            return
+        raise Diagnostic("E_HOST_VALUE", "Malformed type node in derive_typed")
+
+    for name, body in defs.items():
+        if not isinstance(name, str) or not isinstance(body, dict):
+            raise Diagnostic("E_HOST_VALUE", "Malformed type definition in derive_typed")
+        kind = body.get("kind")
+        if kind == "record" and set(body) == {"kind", "fields"} and isinstance(body["fields"], list):
+            seen = set()
+            for item in body["fields"]:
+                if not isinstance(item, list) or len(item) != 2 or not isinstance(item[0], str) or item[0] in seen:
+                    raise Diagnostic("E_HOST_VALUE", "Malformed record field in derive_typed")
+                seen.add(item[0])
+                check_node(item[1], 1)
+        elif kind == "union" and set(body) == {"kind", "variants"} and isinstance(body["variants"], list) and body["variants"]:
+            seen = set()
+            for item in body["variants"]:
+                if not isinstance(item, list) or len(item) != 2 or not isinstance(item[0], str) or item[0] in seen or not isinstance(item[1], list):
+                    raise Diagnostic("E_HOST_VALUE", "Malformed union variant in derive_typed")
+                seen.add(item[0])
+                for pt in item[1]:
+                    check_node(pt, 1)
+        else:
+            raise Diagnostic("E_HOST_VALUE", "Malformed type definition in derive_typed")
+    check_node(spec["root"], 0)
+
+
+def type_spec_to_schema(spec):
+    """Compile a canonical TypeSpec descriptor into a JSON Schema wrapped in `{"answer": ...}`."""
+    defs = spec["defs"]
+    schema_defs = {}
+
+    def convert(node, active):
+        if node == "I64":
+            return {"type": "integer"}
+        if node == "Bool":
+            return {"type": "boolean"}
+        if node == "Text":
+            return {"type": "string"}
+        if node == "Unit":
+            return {"type": "null"}
+        if "list" in node:
+            return {"type": "array", "items": convert(node["list"], active)}
+        name = node["ref"]
+        if name in active:
+            return {"$ref": "#/$defs/" + name}
+        body = defs[name]
+        nxt = active | {name}
+        if body["kind"] == "record":
+            props = {fn: convert(ft, nxt) for fn, ft in body["fields"]}
+            req = [fn for fn, _ in body["fields"]]
+            res = {"type": "object", "properties": props, "required": req, "additionalProperties": False}
+        else:
+            variants = body["variants"]
+            if all(len(ps) == 0 for _, ps in variants):
+                res = {"type": "string", "enum": [vn for vn, _ in variants]}
+            else:
+                alts = []
+                for vn, ps in variants:
+                    if ps:
+                        vals_schema = {"type": "array", "prefixItems": [convert(p, nxt) for p in ps], "minItems": len(ps), "maxItems": len(ps)}
+                    else:
+                        vals_schema = {"type": "array", "maxItems": 0}
+                    alts.append({
+                        "type": "object",
+                        "properties": {"tag": {"const": vn}, "values": vals_schema},
+                        "required": ["tag", "values"],
+                        "additionalProperties": False,
+                    })
+                res = {"anyOf": alts}
+        if name in schema_defs:
+            schema_defs[name] = res
+        return res
+
+    # Detect recursive refs so `$defs` is populated only when referenced by a cycle.
+    def find_cycles(node, active):
+        if isinstance(node, str):
+            return
+        if "list" in node:
+            find_cycles(node["list"], active)
+            return
+        name = node["ref"]
+        if name in active:
+            schema_defs[name] = {}
+            return
+        body = defs[name]
+        nxt = active | {name}
+        if body["kind"] == "record":
+            for _, ft in body["fields"]:
+                find_cycles(ft, nxt)
+        else:
+            for _, ps in body["variants"]:
+                for p in ps:
+                    find_cycles(p, nxt)
+
+    find_cycles(spec["root"], frozenset())
+    answer_schema = convert(spec["root"], frozenset())
+    out = {"type": "object", "properties": {"answer": answer_schema}, "required": ["answer"], "additionalProperties": False}
+    if schema_defs:
+        for name in sorted(schema_defs):
+            if not schema_defs[name]:
+                schema_defs[name] = convert({"ref": name}, frozenset())
+        out["$defs"] = schema_defs
+    return out
+
+
+def decode_typed_value(raw, node, defs, depth=0, *, canonical_only=False):
+    """Strictly validate and convert a decoded JSON value into Primordial's canonical value
+    representation for `node`. Zero type coercion; enforces exact I64, 16Mi text, 1M list, and
+    128 nesting limits."""
+    if depth > 128:
+        raise ShapeError("Runtime value nesting exceeds 128")
+    if node == "I64":
+        if type(raw) is not int or not -(2**63) <= raw < 2**63:
+            raise ShapeError("expected I64")
+        return raw
+    if node == "Bool":
+        if type(raw) is not bool:
+            raise ShapeError("expected Bool")
+        return raw
+    if node == "Text":
+        if not isinstance(raw, str):
+            raise ShapeError("expected Text")
+        try:
+            validate_text(raw)
+        except Diagnostic as exc:
+            raise ShapeError(exc.message) from exc
+        return raw
+    if node == "Unit":
+        if raw is not None:
+            raise ShapeError("expected Unit null")
+        return None
+    if "list" in node:
+        if not isinstance(raw, list):
+            raise ShapeError("expected List array")
+        if len(raw) > 1000000:
+            raise ShapeError("List exceeds 1000000 values")
+        elem = node["list"]
+        return [decode_typed_value(item, elem, defs, depth + 1, canonical_only=canonical_only) for item in raw]
+    name = node["ref"]
+    body = defs[name]
+    if body["kind"] == "record":
+        if not isinstance(raw, dict):
+            raise ShapeError("expected record object for " + name)
+        if set(raw) == {"$type", "fields"} and raw.get("$type") == name and isinstance(raw.get("fields"), dict):
+            fields_obj = raw["fields"]
+        elif not canonical_only:
+            fields_obj = raw
+        else:
+            raise ShapeError("expected canonical record for " + name)
+        expected_fields = body["fields"]
+        expected_keys = {fn for fn, _ in expected_fields}
+        if set(fields_obj) != expected_keys:
+            raise ShapeError("record fields mismatch for " + name)
+        out_fields = {
+            fn: decode_typed_value(fields_obj[fn], ft, defs, depth + 1, canonical_only=canonical_only)
+            for fn, ft in expected_fields
+        }
+        return {"$type": name, "fields": out_fields}
+    variants = {vn: ps for vn, ps in body["variants"]}
+    if not canonical_only and isinstance(raw, str):
+        if raw in variants and len(variants[raw]) == 0:
+            return {"$type": name, "tag": raw, "values": []}
+        raise ShapeError("unknown nullary union tag for " + name)
+    if not isinstance(raw, dict):
+        raise ShapeError("expected union value for " + name)
+    keys = set(raw)
+    if keys == {"$type", "tag", "values"} and raw.get("$type") == name:
+        tag, vals = raw["tag"], raw["values"]
+    elif not canonical_only and keys == {"tag", "values"}:
+        tag, vals = raw["tag"], raw["values"]
+    else:
+        raise ShapeError("malformed union object for " + name)
+    if not isinstance(tag, str) or tag not in variants or not isinstance(vals, list) or len(vals) != len(variants[tag]):
+        raise ShapeError("union tag or payload mismatch for " + name)
+    decoded = [decode_typed_value(v, pt, defs, depth + 1, canonical_only=canonical_only) for v, pt in zip(vals, variants[tag])]
+    return {"$type": name, "tag": tag, "values": decoded}
+
+
 def shape_tail(op, args):
     """The sentence the runtime appends to a typed model call's prompt; documented in SPEC-v1."""
     if op == "derive_i64":
         return "\n\nReply with a single integer and nothing else."
     if op == "derive_bool":
         return "\n\nReply with exactly true or false and nothing else."
+    if op == "derive_typed":
+        return "\n\nReply with JSON matching this schema and nothing else: " + canonical(shape_schema(op, args))
     return "\n\nReply with exactly one of these words and nothing else: " + ", ".join(args[1]) + "."
 
 
 def shape_schema(op, args):
     """The JSON schema a typed call hands the provider: one object with an `answer` member."""
+    if op == "derive_typed":
+        return type_spec_to_schema(args[1])
     if op == "derive_i64":
         answer = {"type": "integer"}
     elif op == "derive_bool":
@@ -139,6 +349,24 @@ def shape_value(op, args, text):
     """Validate a model answer against the declared shape; the typed value or ShapeError. The
     answer is either the provider's structured JSON object with an `answer` member, or plain text."""
     answer = text.strip(ANSWER_WHITESPACE)
+    if op == "derive_typed":
+        spec = args[1]
+        try:
+            body = json.loads(answer, parse_constant=_reject_constant)
+        except ValueError as exc:
+            raise ShapeError("not valid JSON") from exc
+        if isinstance(body, dict) and set(body) == {"answer"}:
+            try:
+                return decode_typed_value(body["answer"], spec["root"], spec["defs"])
+            except ShapeError as inner_err:
+                # Allow a 1-field record whose sole field is named `answer` passed unwrapped.
+                root = spec["root"]
+                if isinstance(root, dict) and "ref" in root:
+                    rdef = spec["defs"][root["ref"]]
+                    if rdef["kind"] == "record" and len(rdef["fields"]) == 1 and rdef["fields"][0][0] == "answer":
+                        return decode_typed_value(body, root, spec["defs"])
+                raise inner_err
+        return decode_typed_value(body, spec["root"], spec["defs"])
     if answer.startswith("{"):
         try:
             body = json.loads(answer, parse_constant=_reject_constant)
@@ -283,9 +511,15 @@ class DurableHost:
         self.completed = 0
         if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
             raise Diagnostic("E_RUN_ID", "Invalid run identity")
+        self._identity_canonical = canonical(identity)
+        self._identity_canonical_bytes = self._identity_canonical.encode("utf-8")
+        self._run_id_quoted = canonical(run_id)
+        self._adapter_id_quoted = canonical(self.adapter.identity)
+        self._holder_canonical = canonical(self.holder)
+        self._committed_cache = None  # (data_version, total_bytes) guarded by store.lock
         with store.transaction():
             row = store.db.execute("SELECT * FROM g_runs WHERE id=?", (run_id,)).fetchone()
-            encoded = canonical(identity)
+            encoded = self._identity_canonical
             if row and row["identity"] != encoded:
                 raise Diagnostic("E_RUN_MISMATCH", "Run source/modules/inputs/entry/semantics/adapter differ")
             if not row:
@@ -407,8 +641,60 @@ class DurableHost:
         every intent: quadratic, and an intent carries the run identity with its inputs.)"""
         return store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (run_id,)).fetchone()[0]
 
+    def _idempotency_key(self, address_quoted):
+        h = hashlib.sha256()
+        h.update(b"[")
+        h.update(self._run_id_quoted.encode("utf-8"))
+        h.update(b",")
+        h.update(address_quoted.encode("utf-8"))
+        h.update(b",")
+        h.update(self._identity_canonical_bytes)
+        h.update(b"]")
+        return h.hexdigest()
+
+    def _derive_intent_canonical(self, address, op, args, source_id):
+        addr_q = canonical(address)
+        idem = self._idempotency_key(addr_q)
+        in_hash = digest(canonical(args))
+        op_part = (',"operation":' + canonical(op)) if op != "derive" else ""
+        return (
+            '{"adapter":' + self._adapter_id_quoted
+            + ',"address":' + addr_q
+            + ',"holder":' + self._holder_canonical
+            + ',"idempotency_key":"' + idem
+            + '","input_hash":"' + in_hash + '"'
+            + op_part
+            + ',"program":' + self._identity_canonical
+            + ',"run_id":' + self._run_id_quoted
+            + ',"source":' + canonical(source_id) + '}'
+        )
+
+    def _foreign_intent_canonical(self, address, op, args, descriptor):
+        addr_q = canonical(address)
+        idem = self._idempotency_key(addr_q)
+        in_hash = digest(canonical(args))
+        return (
+            '{"address":' + addr_q
+            + ',"endpoint":' + canonical(descriptor)
+            + ',"idempotency_key":"' + idem
+            + '","input_hash":"' + in_hash
+            + '","kind":"foreign","operation":' + canonical(op)
+            + ',"program":' + self._identity_canonical
+            + ',"run_id":' + self._run_id_quoted + '}'
+        )
+
+    def _note_committed_output(self, delta):
+        if self._committed_cache is not None:
+            ver, total = self._committed_cache
+            self._committed_cache = (ver, total + delta)
+
     def _committed_output_bytes(self):
-        """Called inside the store transaction: all hosts see one durable total."""
+        """Called inside the store transaction: all hosts see one durable total.
+        Guarded by SQLite `PRAGMA data_version` so any write from another connection or
+        process automatically invalidates the O(1) incremental total and triggers a full scan."""
+        ver = self.store.db.execute("PRAGMA data_version").fetchone()[0]
+        if self._committed_cache is not None and self._committed_cache[0] == ver:
+            return self._committed_cache[1]
         total = 0
         for old in self.store.db.execute("SELECT result FROM g_events WHERE run=? AND op='derive'", (self.run_id,)):
             try:
@@ -430,6 +716,7 @@ class DurableHost:
                     total += len(old["result"].encode("utf-8"))
                 except (ValueError, TypeError, KeyError) as exc:
                     raise Diagnostic("E_JOURNAL", "Malformed foreign observation receipt") from exc
+        self._committed_cache = (ver, total)
         return total
 
     def _admit(self, op, args, declared, capabilities=None):
@@ -437,6 +724,16 @@ class DurableHost:
             endpoint = self.foreign_registry.endpoints[op]
             endpoint.validate_args(args)
             endpoint.admit(capabilities or self.capabilities, declared)
+            self.budget.check(self.cancellation)
+            return
+        if op == "derive_typed":
+            if len(args) != 2:
+                raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
+            handle(args[0], "Artifact<Text>")
+            validate_type_spec(args[1])
+            caps = capabilities or self.capabilities
+            for effect in ("store.read", "store.write", "model.call"):
+                caps.admit(effect, "default", declared)
             self.budget.check(self.cancellation)
             return
         if op not in SIGNATURES:
@@ -472,7 +769,7 @@ class DurableHost:
                 result = json.loads(row["result"])
             except ValueError as exc:
                 raise Diagnostic("E_JOURNAL", "Malformed general receipt") from exc
-            self._validate_result(op, result)
+            self._validate_result(op, result, args)
             return True, result
         return False, None
 
@@ -486,10 +783,31 @@ class DurableHost:
             for item in value:
                 self._validate_refs(item)
 
-    def _validate_result(self, op, result):
+    def _validate_result(self, op, result, args=None):
         if self.foreign_registry is not None and op in self.foreign_registry.endpoints:
             from .interop import validate_plain
             validate_plain(result, self.foreign_registry.endpoints[op].result)
+            return
+        if op == "derive_typed":
+            if not args or len(args) < 2:
+                raise Diagnostic("E_JOURNAL", "Missing derive_typed type descriptor")
+            spec = args[1]
+            kind = "Outcome<" + spec["type"] + ">"
+            valid = (isinstance(result, dict) and set(result) == {"$type", "tag", "values"}
+                     and result["$type"] == kind and result["tag"] in {"Ok", "Err"}
+                     and isinstance(result["values"], list) and len(result["values"]) == 1)
+            if valid:
+                payload = result["values"][0]
+                if result["tag"] == "Err":
+                    valid = isinstance(payload, str)
+                else:
+                    try:
+                        decode_typed_value(payload, spec["root"], spec["defs"], canonical_only=True)
+                    except ShapeError:
+                        valid = False
+            if not valid:
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+            self._validate_refs(result)
             return
         kind = SIGNATURES[op][1]
         valid = True
@@ -526,7 +844,7 @@ class DurableHost:
         self._validate_refs(result)
 
     def _save(self, address, op, args, result):
-        self._validate_result(op, result)
+        self._validate_result(op, result, args)
         self.store.db.execute("INSERT INTO g_events VALUES (?,?,?,?,?)", (self.run_id, address, op, digest(canonical(args)), canonical(result)))
         self.fault("before_commit", address)
 
@@ -573,27 +891,27 @@ class DurableHost:
             if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
                 raise Diagnostic("E_BUDGET", "Durable external-call budget exhausted")
             self.budget.charge_call(self.cancellation)
-            intent = {"kind":"foreign", "operation":op, "run_id":self.run_id,
-                      "program":self.identity, "address":address, "endpoint":endpoint.descriptor,
-                      "input_hash":digest(canonical(args)),
-                      "idempotency_key":digest(canonical([self.run_id,address,self.identity]))}
-            self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id,address,canonical(intent)))
+            intent_json = self._foreign_intent_canonical(address, op, args, endpoint.descriptor)
+            self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, intent_json))
         self.fault("after_intent", address)
         try:
             result = endpoint.invoke(args, cancellation=self.cancellation, budget=self.budget)
             self.fault("after_response", address)
-            with self.store.transaction():
-                saved, _ = self._saved(address, op, args)
-                if saved: raise Diagnostic("E_RECONCILE_CONFLICT", "Foreign event was already completed")
-                size = len(canonical(result).encode("utf-8"))
-                if self._committed_output_bytes() + size > self.budget.max_output:
-                    raise Diagnostic("E_BUDGET", "Durable output budget exhausted")
-                self.budget.charge_output(size, self.cancellation)
-                self._save(address,op,args,result)
-                receipt = {"kind":"foreign-observation", "operation":op,
-                           "registry":self.foreign_registry.identity, "value_hash":digest(canonical(result)),
-                           "verified_provenance":False, "opaque_external_effects":True}
-                self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id,address,canonical(receipt)))
+            encoded_result = canonical(result)
+            size = len(encoded_result.encode("utf-8"))
+            with self.store.lock:
+                with self.store.transaction():
+                    saved, _ = self._saved(address, op, args)
+                    if saved: raise Diagnostic("E_RECONCILE_CONFLICT", "Foreign event was already completed")
+                    if self._committed_output_bytes() + size > self.budget.max_output:
+                        raise Diagnostic("E_BUDGET", "Durable output budget exhausted")
+                    self.budget.charge_output(size, self.cancellation)
+                    self._save(address, op, args, result)
+                    receipt = {"kind":"foreign-observation", "operation":op,
+                               "registry":self.foreign_registry.identity, "value_hash":digest(encoded_result),
+                               "verified_provenance":False, "opaque_external_effects":True}
+                    self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(receipt)))
+                self._note_committed_output(size)
         except Exception as exc:
             raise Diagnostic("E_EFFECT_UNCERTAIN", "Foreign invocation lacks a committed valid observation; intent retained") from exc
         self.fault("after_commit", address)
@@ -649,13 +967,8 @@ class DurableHost:
                 if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
                     raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
                 self.budget.charge_call(cancellation)
-                intent = {"run_id": self.run_id, "program": self.identity, "address": address,
-                          "adapter": self.adapter.identity, "input_hash": digest(canonical(args)),
-                          "source": artifact["id"], "idempotency_key": digest(canonical([self.run_id, address, self.identity])),
-                          "holder": self.holder}
-                if op != "derive":
-                    intent["operation"] = op
-                self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, canonical(intent)))
+                intent_json = self._derive_intent_canonical(address, op, args, artifact["id"])
+                self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, intent_json))
         self.fault("after_intent", address)
         prompt = source["text"] + (shape_tail(op, args) if op != "derive" else "")
         shaped = None
@@ -714,28 +1027,32 @@ class DurableHost:
                 self._journal_marker(address, "invalid-answer", reason=reason, cancellation=cancellation,
                                      text=kept_text(response.text))
         try:
-            with self.store.transaction():
-                # A concurrent explicit reconciliation must not overwrite the observation.
-                saved, existing = self._saved(address, op, args)
-                if saved:
-                    raise Diagnostic("E_RECONCILE_CONFLICT", "Intent was reconciled while provider was running")
-                output_size = len(response.text.encode("utf-8"))
-                if self._committed_output_bytes() + output_size > self.budget.max_output:
-                    raise Diagnostic("E_BUDGET", "Durable run output budget exhausted")
-                self.budget.charge_output(output_size, cancellation)
-                ref = self.store.put(response.text, [artifact["id"]])
-                if op == "derive":
-                    result = opaque("Artifact<Text>", ref)
-                else:
-                    result = outcome(SIGNATURES[op][1][len("Outcome<"):-1], shaped[0] == "Ok", shaped[1])
-                self._save(address, op, args, result)
-                receipt = dict(response.receipt) if isinstance(response.receipt, dict) else {"observation": response.receipt}
-                if op != "derive":
-                    receipt["answer_artifact"] = ref
-                    receipt["shape"] = shaped[0]
-                    if shaped[0] == "Err":
-                        receipt["reason"] = reason
-                self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(receipt)))
+            output_size = len(response.text.encode("utf-8"))
+            with self.store.lock:
+                with self.store.transaction():
+                    # A concurrent explicit reconciliation must not overwrite the observation.
+                    saved, existing = self._saved(address, op, args)
+                    if saved:
+                        raise Diagnostic("E_RECONCILE_CONFLICT", "Intent was reconciled while provider was running")
+                    if self._committed_output_bytes() + output_size > self.budget.max_output:
+                        raise Diagnostic("E_BUDGET", "Durable run output budget exhausted")
+                    self.budget.charge_output(output_size, cancellation)
+                    ref = self.store.put(response.text, [artifact["id"]])
+                    if op == "derive":
+                        result = opaque("Artifact<Text>", ref)
+                    elif op == "derive_typed":
+                        result = outcome(args[1]["type"], shaped[0] == "Ok", shaped[1])
+                    else:
+                        result = outcome(SIGNATURES[op][1][len("Outcome<"):-1], shaped[0] == "Ok", shaped[1])
+                    self._save(address, op, args, result)
+                    receipt = dict(response.receipt) if isinstance(response.receipt, dict) else {"observation": response.receipt}
+                    if op != "derive":
+                        receipt["answer_artifact"] = ref
+                        receipt["shape"] = shaped[0]
+                        if shaped[0] == "Err":
+                            receipt["reason"] = reason
+                    self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(receipt)))
+                self._note_committed_output(output_size)
         except Exception as exc:
             if isinstance(exc, Diagnostic) and exc.code == "E_RECONCILE_CONFLICT":
                 raise

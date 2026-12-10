@@ -107,13 +107,12 @@ class NativePerformancePins(unittest.TestCase):
                 self.assertEqual(observed["value"], expected)
 
     def test_generated_source_is_direct_code_with_static_tables(self):
-        """The emitter writes frames and static span/type tables, no address strings or per-call HashMaps."""
+        """The typed AOT emitter writes unboxed direct code and static span/fuel/type tables, no address strings or per-call HashMaps."""
         generated = self.nested_rs.read_text(encoding="utf-8")
         self.assertIn("static SPANS:[Span;", generated)
         self.assertIn("static TYPES:LazyLock<Vec<Type>>", generated)
-        self.assertIn("Frame::Call{parent:path", generated)
-        self.assertIn("Frame::Root(name)", generated)
-        self.assertIn("execution::BinOp::Add", generated)
+        self.assertIn("static FUEL_G", generated)
+        self.assertIn("typed::add(", generated)
         self.assertNotIn("execution::address(", generated)
         self.assertNotIn("HashMap<String,usize>", generated)
         self.assertNotIn("value::integer(", generated.split("fn f_0")[0], "no literal boxing in the prologue")
