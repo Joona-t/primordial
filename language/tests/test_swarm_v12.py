@@ -370,6 +370,69 @@ class ProviderPoolTests(DualEngineTestBase):
                 )
                 self.assertEqual((rc2, diag_code(body2)), (1, "E_BUDGET"), body2)
 
+    def test_default_role_output_budget_enforced_on_plain_derive_dual_engine(self):
+        d = self.workdir("role-output-derive")
+        # Plain `derive(...)` omits `answer_artifact` from g_provider_receipts; verify
+        # both engines still enforce default-role cumulative `max_role_output_bytes`
+        # across restarts AND per-call `max_output_bytes` on plain `derive`.
+        cum_cfg = d / "cum_pool.json"
+        cum_cfg.write_text(json.dumps({
+            "schema": "primordial-providers-1",
+            "default": "writer",
+            "roles": {
+                "writer": {"kind": "stub", "max_role_output_bytes": 15},
+            },
+        }), encoding="utf-8")
+        per_call_cfg = d / "call_pool.json"
+        per_call_cfg.write_text(json.dumps({
+            "schema": "primordial-providers-1",
+            "default": "writer",
+            "roles": {
+                "writer": {"kind": "stub", "max_output_bytes": 8},
+            },
+        }), encoding="utf-8")
+        src = d / "plain_derive.prm"
+        src.write_text(
+            'module plain_derive;\n'
+            'task main() -> Text effects [store.read, store.write, model.call] {\n'
+            '  let a = derive(remember("ten-bytes!"));\n'
+            '  let p = checkpoint();\n'
+            '  let b = derive(remember("ten-more!!"));\n'
+            '  return text_concat(artifact_text(a), artifact_text(b));\n'
+            '}\n',
+            encoding="utf-8",
+        )
+        lock = write_lock(src, d / "plain_derive.lock")
+        caps = d / "caps.json"
+        caps.write_text(json.dumps({
+            "grants": {"store.read": ["default"], "store.write": ["default"], "model.call": ["writer"]}
+        }), encoding="utf-8")
+
+        for eng, run in self.engines(src, lock, d):
+            with self.subTest(engine=eng):
+                # 1. Cumulative max_role_output_bytes=15: 10-byte first derive commits & pauses,
+                #    then resumed 10-byte second derive overflows 10+10 > 15 -> E_EFFECT_UNCERTAIN.
+                store = d / f"{eng}-cum.sqlite"
+                rc1, body1, err1 = run(
+                    "--store", str(store), "--run-id", "out1",
+                    "--capabilities", str(caps), "--providers-config", str(cum_cfg),
+                )
+                self.assertEqual((rc1, body1.get("status")), (0, "paused"), (body1, err1))
+                rc2, body2, _ = run(
+                    "--store", str(store), "--run-id", "out1",
+                    "--capabilities", str(caps), "--providers-config", str(cum_cfg),
+                )
+                self.assertEqual((rc2, diag_code(body2)), (1, "E_EFFECT_UNCERTAIN"), body2)
+
+                # 2. Per-call max_output_bytes=8: 10-byte first plain derive rejected immediately.
+                store2 = d / f"{eng}-percall.sqlite"
+                rc3, body3, _ = run(
+                    "--store", str(store2), "--run-id", "out2",
+                    "--capabilities", str(caps), "--providers-config", str(per_call_cfg),
+                    "--max-provider-faults", "0",
+                )
+                self.assertEqual((rc3, diag_code(body3)), (1, "E_EFFECT_UNCERTAIN"), body3)
+
     def test_detached_calls_with_provider_pool(self):
         d = self.workdir("detached-pool")
         log = d / "worker.log"

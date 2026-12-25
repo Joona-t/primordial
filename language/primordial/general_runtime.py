@@ -624,6 +624,14 @@ class DurableHost:
                 self.budget.calls = max(self.budget.calls, previous)
                 self.budget.output = max(self.budget.output, self._committed_output_bytes())
 
+    @property
+    def _committed_cache(self):
+        return self._committed_cache_box[0]
+
+    @_committed_cache.setter
+    def _committed_cache(self, value):
+        self._committed_cache_box[0] = value
+
     def _spawn_child_host(self, child_caps, child_budget, child_cancel):
         return DurableHost(
             self.store, self.run_id, self.identity, child_caps, self.pool,
@@ -751,8 +759,29 @@ class DurableHost:
         ):
             try:
                 body = json.loads(row[0])
-                if body.get("role") == eff_role:
+                if not isinstance(body, dict):
+                    raise Diagnostic("E_JOURNAL", "Malformed prior model receipt")
+                r = body.get("role")
+                if r == eff_role or (r is None and eff_role == self.pool.default_role):
                     total += len(self.store.load(body["answer_artifact"])["text"].encode("utf-8"))
+            except (ValueError, TypeError, KeyError) as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
+        for row in self.store.db.execute(
+            "SELECT e.result, r.body FROM g_events e "
+            "LEFT JOIN g_provider_receipts r ON e.run=r.run AND e.address=r.address "
+            "WHERE e.run=? AND e.op='derive'",
+            (self.run_id,),
+        ):
+            try:
+                rec = json.loads(row[1]) if row[1] is not None else {}
+                if not isinstance(rec, dict):
+                    raise Diagnostic("E_JOURNAL", "Malformed prior model receipt")
+                if "answer_artifact" in rec:
+                    continue
+                r = rec.get("role")
+                if r == eff_role or (r is None and eff_role == self.pool.default_role):
+                    ref = handle(json.loads(row[0]), "Artifact<Text>")
+                    total += len(self.store.load(ref)["text"].encode("utf-8"))
             except (ValueError, TypeError, KeyError) as exc:
                 raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
         return total

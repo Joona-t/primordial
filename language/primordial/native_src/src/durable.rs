@@ -1875,10 +1875,48 @@ impl SharedRuntime {
         let mut total = 0u64;
         for body in bodies {
             let receipt = json_decode(&body, "E_JOURNAL", "Malformed prior model receipt")?;
-            if receipt.get("role").and_then(Value::as_str) == Some(eff_role) {
+            let matches_role = match receipt.get("role").and_then(Value::as_str) {
+                Some(r) => r == eff_role,
+                None => self.pool.default_role() == Some(eff_role),
+            };
+            if matches_role {
                 let id = receipt["answer_artifact"]
                     .as_str()
                     .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Malformed prior model receipt"))?;
+                let source = artifacts::load(db, id)?;
+                total = total
+                    .checked_add(source["text"].as_str().unwrap().len() as u64)
+                    .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
+            }
+        }
+        let mut dstmt = db.prepare_cached(
+            "SELECT e.result, r.body FROM g_events e \
+             LEFT JOIN g_provider_receipts r ON e.run=r.run AND e.address=r.address \
+             WHERE e.run=? AND e.op='derive'",
+        )?;
+        let derives = dstmt
+            .query_map([&self.run_id], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        for (res_raw, rec_raw) in derives {
+            let rec = match rec_raw {
+                Some(raw) => json_decode(&raw, "E_JOURNAL", "Malformed prior model receipt")?,
+                None => json!({}),
+            };
+            let Some(rec_obj) = rec.as_object() else {
+                return fail("E_JOURNAL", "Malformed prior model receipt");
+            };
+            if rec_obj.contains_key("answer_artifact") {
+                continue;
+            }
+            let matches_role = match rec_obj.get("role").and_then(Value::as_str) {
+                Some(r) => r == eff_role,
+                None => self.pool.default_role() == Some(eff_role),
+            };
+            if matches_role {
+                let res_val = json_decode(&res_raw, "E_JOURNAL", "Malformed prior model receipt")?;
+                let id = handle(&res_val, "Artifact<Text>")?;
                 let source = artifacts::load(db, id)?;
                 total = total
                     .checked_add(source["text"].as_str().unwrap().len() as u64)
