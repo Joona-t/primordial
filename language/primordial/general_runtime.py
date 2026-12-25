@@ -598,6 +598,10 @@ class DurableHost:
             self._committed_cache_box = _shared_state["committed_cache_box"]
             self.boards = _shared_state["boards"]
         self.budget, self.cancellation = budget or Budget(), cancellation or Cancellation()
+        if not self.is_child:
+            self._budget_scopes = [(None, self.budget.max_calls, self.budget.max_output)]
+        else:
+            self._budget_scopes = list(_shared_state["budget_scopes"])
         self.group = TaskGroup(self.budget, self.cancellation, max_children=max_concurrency)
         self.child_operations = {}
         self.child_records = {}
@@ -632,7 +636,9 @@ class DurableHost:
     def _committed_cache(self, value):
         self._committed_cache_box[0] = value
 
-    def _spawn_child_host(self, child_caps, child_budget, child_cancel):
+    def _spawn_child_host(self, child_caps, child_budget, child_cancel, child_prefix):
+        child_scopes = list(self._budget_scopes)
+        child_scopes.append((child_prefix, child_budget.max_calls, child_budget.max_output))
         return DurableHost(
             self.store, self.run_id, self.identity, child_caps, self.pool,
             child_budget, child_cancel, fault=self.fault, foreign_registry=self.foreign_registry,
@@ -645,6 +651,7 @@ class DurableHost:
                 "results_box": self._results_box,
                 "committed_cache_box": self._committed_cache_box,
                 "boards": self.boards,
+                "budget_scopes": child_scopes,
             },
         )
 
@@ -792,8 +799,8 @@ class DurableHost:
         with self.store.transaction():
             # The marker is the reservation for the re-issue: the budget is checked before it is
             # written (with it, a budget of two refused the single re-issue it should allow).
-            if charge and self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
-                raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+            if charge:
+                self._check_call_budgets("Durable run model-call budget exhausted")
             if charge and role_budget is not None and role_budget.max_calls is not None and eff_role is not None:
                 if self._role_calls_reserved(eff_role) >= role_budget.max_calls:
                     raise Diagnostic("E_BUDGET", f"Durable role model-call budget exhausted for {eff_role}")
@@ -815,6 +822,67 @@ class DurableHost:
         inside the store transaction. (An earlier version summed an `attempts` field parsed from
         every intent: quadratic, and an intent carries the run identity with its inputs.)"""
         return store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (run_id,)).fetchone()[0]
+
+    @staticmethod
+    def _calls_reserved_prefix(store, run_id, prefix):
+        """Journaled external-call attempts inside a spawned child subtree (`<spawn_addr>/child/`),
+        using exact `substr` prefix comparison (immune to SQL `LIKE` `_`/`%` wildcards)."""
+        return store.db.execute(
+            "SELECT count(*) FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
+            (run_id, prefix, prefix),
+        ).fetchone()[0]
+
+    def _check_call_budgets(self, exhausted_message):
+        for prefix, max_calls, _ in self._budget_scopes:
+            reserved = (
+                self._calls_reserved(self.store, self.run_id)
+                if prefix is None
+                else self._calls_reserved_prefix(self.store, self.run_id, prefix)
+            )
+            if reserved >= max_calls:
+                raise Diagnostic("E_BUDGET", exhausted_message)
+
+    def _committed_output_bytes_prefix(self, prefix):
+        total = 0
+        for old in self.store.db.execute(
+            "SELECT result FROM g_events WHERE run=? AND op='derive' AND substr(address, 1, length(?)) = ?",
+            (self.run_id, prefix, prefix),
+        ):
+            try:
+                ref = handle(json.loads(old[0]), "Artifact<Text>")
+                total += len(self.store.load(ref)["text"].encode("utf-8"))
+            except (ValueError, TypeError) as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
+        for old in self.store.db.execute(
+            "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%' AND substr(address, 1, length(?)) = ?",
+            (self.run_id, prefix, prefix),
+        ):
+            try:
+                ref = json.loads(old[0])["answer_artifact"]
+                total += len(self.store.load(ref)["text"].encode("utf-8"))
+            except (ValueError, TypeError, KeyError) as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
+        if self.foreign_registry is not None:
+            for old in self.store.db.execute(
+                "SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%' AND substr(address, 1, length(?)) = ?",
+                (self.run_id, prefix, prefix),
+            ):
+                try:
+                    self._validate_result(old["op"], json.loads(old["result"]))
+                    total += len(old["result"].encode("utf-8"))
+                except (ValueError, TypeError, KeyError) as exc:
+                    raise Diagnostic("E_JOURNAL", "Malformed foreign observation receipt") from exc
+        return total
+
+    def _check_output_budgets(self, size, exhausted_message):
+        for prefix, _, max_output in self._budget_scopes:
+            committed = (
+                self._committed_output_bytes()
+                if prefix is None
+                else self._committed_output_bytes_prefix(prefix)
+            )
+            if committed + size > max_output:
+                raise Diagnostic("E_BUDGET", exhausted_message)
 
     def _idempotency_key(self, address_quoted):
         h = hashlib.sha256()
@@ -1271,8 +1339,7 @@ class DurableHost:
             if saved: return result
             if self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address=?", (self.run_id,address)).fetchone():
                 raise Diagnostic("E_EFFECT_UNCERTAIN", "Foreign intent has no receipt; no automatic retry")
-            if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
-                raise Diagnostic("E_BUDGET", "Durable external-call budget exhausted")
+            self._check_call_budgets("Durable external-call budget exhausted")
             self.budget.charge_call(self.cancellation)
             intent_json = self._foreign_intent_canonical(address, op, args, endpoint.descriptor)
             self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, intent_json))
@@ -1286,8 +1353,7 @@ class DurableHost:
                 with self.store.transaction():
                     saved, _ = self._saved(address, op, args)
                     if saved: raise Diagnostic("E_RECONCILE_CONFLICT", "Foreign event was already completed")
-                    if self._committed_output_bytes() + size > self.budget.max_output:
-                        raise Diagnostic("E_BUDGET", "Durable output budget exhausted")
+                    self._check_output_budgets(size, "Durable output budget exhausted")
                     self.budget.charge_output(size, self.cancellation)
                     self._save(address, op, args, result)
                     receipt = {"kind":"foreign-observation", "operation":op,
@@ -1332,8 +1398,7 @@ class DurableHost:
                 if self.detached and hasattr(role_adapter, "config") and self._row_settles(self._call_row(self._call_key(address, len(markers) + 1))):
                     pass
                 else:
-                    if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
-                        raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+                    self._check_call_budgets("Durable run model-call budget exhausted")
                     if role_budget.max_calls is not None and self._role_calls_reserved(eff_role) >= role_budget.max_calls:
                         raise Diagnostic("E_BUDGET", f"Durable role model-call budget exhausted for {eff_role}")
                     self.budget.charge_call(cancellation)
@@ -1343,8 +1408,7 @@ class DurableHost:
                         marker["role"] = eff_role
                     self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, attempt), canonical(marker)))
             else:
-                if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
-                    raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+                self._check_call_budgets("Durable run model-call budget exhausted")
                 if role_budget.max_calls is not None and self._role_calls_reserved(eff_role) >= role_budget.max_calls:
                     raise Diagnostic("E_BUDGET", f"Durable role model-call budget exhausted for {eff_role}")
                 self.budget.charge_call(cancellation)
@@ -1427,8 +1491,7 @@ class DurableHost:
                     saved, existing = self._saved(address, op, args)
                     if saved:
                         raise Diagnostic("E_RECONCILE_CONFLICT", "Intent was reconciled while provider was running")
-                    if self._committed_output_bytes() + output_size > self.budget.max_output:
-                        raise Diagnostic("E_BUDGET", "Durable run output budget exhausted")
+                    self._check_output_budgets(output_size, "Durable run output budget exhausted")
                     if role_budget.max_output_bytes is not None and self._role_committed_output_bytes(eff_role) + output_size > role_budget.max_output_bytes:
                         raise Diagnostic("E_BUDGET", f"Durable role output budget exhausted for {eff_role}")
                     self.budget.charge_output(output_size, cancellation)
@@ -1723,7 +1786,7 @@ class DurableHost:
                     if terminal_outcome["tag"] == "Err":
                         raise Diagnostic(terminal_outcome["values"][0], "Recorded child failure")
                     return terminal_outcome["values"][0]
-                child_host = self._spawn_child_host(child_caps, child_budget, token)
+                child_host = self._spawn_child_host(child_caps, child_budget, token, address + "/child/")
                 try:
                     from .general.evaluator import evaluate_child
                     res = evaluate_child(

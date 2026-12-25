@@ -65,6 +65,15 @@ fn calls_reserved(db: &Connection, run_id: &str) -> NResult<u64> {
         .prepare_cached("SELECT count(*) FROM g_intents WHERE run=?")?
         .query_row([run_id], |r| r.get(0))?)
 }
+/// Journaled external-call attempts inside a spawned child subtree (`<spawn_addr>/child/`),
+/// using exact `substr` prefix comparison (immune to SQL `LIKE` `_`/`%` wildcards).
+fn calls_reserved_prefix(db: &Connection, run_id: &str, prefix: &str) -> NResult<u64> {
+    Ok(db
+        .prepare_cached(
+            "SELECT count(*) FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
+        )?
+        .query_row(params![run_id, prefix, prefix], |r| r.get(0))?)
+}
 const RETRY_MARK: &str = "/retry/";
 /// The re-issue bounds are host budgets (`Budget::max_provider_faults`, `max_invalid_answers`,
 /// defaults 2; B2 step 2, reference `Budget`).
@@ -1009,6 +1018,7 @@ struct SharedRuntime {
     pool: ProviderPool,
     boards: Boards,
     budget: Budget,
+    budget_scopes: Vec<(Option<String>, u64, u64)>,
     cancellation: Cancellation,
     registry: Option<Registry>,
     fault: Fault,
@@ -1841,6 +1851,80 @@ impl SharedRuntime {
         }
         Ok(total)
     }
+    fn committed_output_prefix(&self, db: &Connection, prefix: &str) -> NResult<u64> {
+        let mut total = 0u64;
+        {
+            let mut statement = db.prepare_cached(
+                "SELECT result FROM g_events WHERE run=? AND op='derive' AND substr(address, 1, length(?)) = ?",
+            )?;
+            let values = statement
+                .query_map(params![&self.run_id, prefix, prefix], |r| {
+                    r.get::<_, String>(0)
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            for encoded in values {
+                let value = json_decode(&encoded, "E_JOURNAL", "Malformed prior model receipt")?;
+                let source = artifacts::load(db, handle(&value, "Artifact<Text>")?)?;
+                total = total
+                    .checked_add(source["text"].as_str().unwrap().len() as u64)
+                    .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
+            }
+        }
+        {
+            let mut statement = db.prepare_cached(
+                "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%' AND substr(address, 1, length(?)) = ?",
+            )?;
+            let bodies = statement
+                .query_map(params![&self.run_id, prefix, prefix], |r| {
+                    r.get::<_, String>(0)
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            for body in bodies {
+                let receipt = json_decode(&body, "E_JOURNAL", "Malformed prior model receipt")?;
+                let id = receipt["answer_artifact"]
+                    .as_str()
+                    .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Malformed prior model receipt"))?;
+                let source = artifacts::load(db, id)?;
+                total = total
+                    .checked_add(source["text"].as_str().unwrap().len() as u64)
+                    .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
+            }
+        }
+        if self.registry.is_some() {
+            let mut statement = db.prepare_cached(
+                "SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%' AND substr(address, 1, length(?)) = ?",
+            )?;
+            let values = statement
+                .query_map(params![&self.run_id, prefix, prefix], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            for (op, encoded) in values {
+                let value = json_decode(
+                    &encoded,
+                    "E_JOURNAL",
+                    "Malformed foreign observation receipt",
+                )?;
+                self.validate_result(db, &op, &value, None)?;
+                total = total
+                    .checked_add(encoded.len() as u64)
+                    .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
+            }
+        }
+        Ok(total)
+    }
+    fn check_call_budgets(&self, db: &Connection, exhausted: &'static str) -> NResult<()> {
+        for (prefix, max_calls, _) in &self.budget_scopes {
+            let reserved = match prefix {
+                None => calls_reserved(db, &self.run_id)?,
+                Some(pfx) => calls_reserved_prefix(db, &self.run_id, pfx)?,
+            };
+            if reserved >= *max_calls {
+                return fail("E_BUDGET", exhausted);
+            }
+        }
+        Ok(())
+    }
     fn role_calls_reserved(&self, db: &Connection, eff_role: &str) -> NResult<u64> {
         let mut stmt = db.prepare_cached("SELECT identity FROM g_intents WHERE run=?")?;
         let rows = stmt
@@ -1938,8 +2022,8 @@ impl SharedRuntime {
         tag_role: bool,
     ) -> NResult<()> {
         self.journal.transaction(|db| {
-            if charge && calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
-                return fail("E_BUDGET", "Durable run model-call budget exhausted");
+            if charge {
+                self.check_call_budgets(db, "Durable run model-call budget exhausted")?;
             }
             if charge {
                 if let (Some(er), Some(rb)) = (eff_role, role_budget) {
@@ -2028,9 +2112,7 @@ impl SharedRuntime {
             {
                 return Ok(());
             }
-            if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
-                return fail("E_BUDGET", exhausted);
-            }
+            self.check_call_budgets(db, exhausted)?;
             if let Some((er, rb, _, _)) = role_info {
                 if let Some(max_c) = rb.max_calls {
                     if self.role_calls_reserved(db, er)? >= max_c {
@@ -2056,9 +2138,7 @@ impl SharedRuntime {
             ])?;
             return Ok(());
         }
-        if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
-            return fail("E_BUDGET", exhausted);
-        }
+        self.check_call_budgets(db, exhausted)?;
         if let Some((er, rb, _, _)) = role_info {
             if let Some(max_c) = rb.max_calls {
                 if self.role_calls_reserved(db, er)? >= max_c {
@@ -2075,12 +2155,17 @@ impl SharedRuntime {
         Ok(())
     }
     fn output_admission(&self, db: &Connection, size: usize, token: &Cancellation) -> NResult<()> {
-        if self
-            .committed_output(db)?
-            .checked_add(size as u64)
-            .is_none_or(|total| total > self.budget.max_output)
-        {
-            return fail("E_BUDGET", "Durable run output budget exhausted");
+        for (prefix, _, max_output) in &self.budget_scopes {
+            let committed = match prefix {
+                None => self.committed_output(db)?,
+                Some(pfx) => self.committed_output_prefix(db, pfx)?,
+            };
+            if committed
+                .checked_add(size as u64)
+                .is_none_or(|total| total > *max_output)
+            {
+                return fail("E_BUDGET", "Durable run output budget exhausted");
+            }
         }
         self.budget.charge_output(size, token)
     }
@@ -2534,6 +2619,7 @@ impl DurableHost {
             child_capabilities,
             pool,
             boards: Boards::new(),
+            budget_scopes: vec![(None, budget.max_calls, budget.max_output)],
             budget: budget.clone(),
             cancellation: cancellation.clone(),
             registry,
@@ -2595,10 +2681,16 @@ impl DurableHost {
         child_caps: Capabilities,
         child_budget: Budget,
         child_cancel: Cancellation,
+        child_prefix: String,
     ) -> NResult<Self> {
         let mut shared = parent.clone();
         shared.capabilities = child_caps.clone();
         shared.child_capabilities = child_caps;
+        shared.budget_scopes.push((
+            Some(child_prefix),
+            child_budget.max_calls,
+            child_budget.max_output,
+        ));
         shared.budget = child_budget.clone();
         shared.cancellation = child_cancel.clone();
         shared.child_depth = parent.child_depth + 1;
@@ -3038,8 +3130,13 @@ impl DurableHost {
                     }
                     return Ok(term["values"][0].clone());
                 }
-                let mut child_host =
-                    DurableHost::make_child_host(&parent_shared, child_caps, child_budget, token)?;
+                let mut child_host = DurableHost::make_child_host(
+                    &parent_shared,
+                    child_caps,
+                    child_budget,
+                    token,
+                    format!("{child_root}/"),
+                )?;
                 let frame = Frame::ChildRoot(&child_root);
                 let run_res = dispatch(
                     Some(&program),
