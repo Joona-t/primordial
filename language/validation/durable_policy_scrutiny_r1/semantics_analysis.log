@@ -1,0 +1,33 @@
+Per-tamper engine code agreement (excluding the lockless new-id surface, which the lock policy answers first, and store-info/migrate):
+  D1a: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1b: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1c: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1d: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1e: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1f: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1g: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1h: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=2
+      msg: "Store declares semantics 'primordial-general-1\x00'; this engine is primordial-general-1. Nothing was changed"
+      msg: "Store declares semantics 'primordial-general-1\\x00'; this engine is primordial-general-1. Nothing was changed"
+  D1i: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1j: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1k: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1l: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=2
+      msg: "Store declares semantics b'primordial-general-1'; this engine is primordial-general-1. Nothing was changed"
+      msg: 'Store declares semantics Blob([112, 114, 105, 109, 111, 114, 100, 105, 97, 108, 45, 103, 101, 110, 101, 114, 97, 108, 45, 49]); this engine is primordial-gener
+  D1m: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=2
+      msg: 'Store declares semantics None; this engine is primordial-general-1. Nothing was changed'
+      msg: 'Store declares semantics Null; this engine is primordial-general-1. Nothing was changed'
+  D1n: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=2
+      msg: 'Store declares semantics Integer(7); this engine is primordial-general-1. Nothing was changed'
+      msg: 'Store declares semantics 7; this engine is primordial-general-1. Nothing was changed'
+  D1o: engine codes=['E_STORE_SEMANTICS'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=1
+  D1p: engine codes=['E_HOST_IO'] agree=True lockless_new_id=['E_LOCK_REQUIRED'] all_bytes_unchanged_no_sidecar=True distinct_messages=0
+
+D1l store-info stderr tail: v/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/encoder.py", line 258, in iterencode |     return _iterencode(o, 0) |            ^^^^^^^^^^^^^^^^^ |   File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/encoder.py", line 180, in default |     raise TypeError(f'Object of type {o.__class__.__name__} ' | TypeError: Object of type bytes is not JSON serializable | 
+D2 D2 WAL-mode alien store: ref run code E_STORE_SEMANTICS unchanged True sidecars []
+D2 D2 WAL-mode alien store: ref runtime-inspect code E_STORE_SEMANTICS unchanged True sidecars ['wal.sqlite-wal', 'wal.sqlite-shm']
+D2 D2 WAL-mode alien store: native run code E_STORE_SEMANTICS unchanged True sidecars ['wal.sqlite-wal', 'wal.sqlite-shm']
+D2 D2 WAL-mode alien store: native runtime-inspect code E_STORE_SEMANTICS unchanged True sidecars ['wal.sqlite-wal', 'wal.sqlite-shm']
+wal.sqlite-wal 0
+wal.sqlite-shm 32768

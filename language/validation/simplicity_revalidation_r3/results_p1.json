@@ -1,0 +1,1950 @@
+[
+ {
+  "section": "P1-comments",
+  "name": "r2_comment_after_comma_in_nested_list",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    2,
+    2
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "the r2 P1 source (results_n12b.json): rendered `[[1], ` with a trailing space before the repair",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1],\n  # one\n  [2]];\n  return list_len<List<I64>>(xs);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/r2_comment_after_comma_in_nested_list.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1],\n  # one\n  [2]];\n  return list_len<List<I64>>(xs);\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "call_after_comma",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn f(a: I64, b: I64) -> I64 {\n  return a + b;\n}\n\ntask main() -> I64 effects [] {\n  return f(1,\n  # two\n  2);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/call_after_comma.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\nfn f(a: I64, b: I64) -> I64 {\n  return a + b;\n}\n\ntask main() -> I64 effects [] {\n  return f(1,\n  # two\n  2);\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.037
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "call_after_open_paren",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn f(a: I64, b: I64) -> I64 {\n  return a + b;\n}\n\ntask main() -> I64 effects [] {\n  return f(\n  # args\n  1, 2);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/call_after_open_paren.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\nfn f(a: I64, b: I64) -> I64 {\n  return a + b;\n}\n\ntask main() -> I64 effects [] {\n  return f(\n  # args\n  1, 2);\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "call_before_close_paren",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn f(a: I64, b: I64) -> I64 {\n  return a + b;\n}\n\ntask main() -> I64 effects [] {\n  return f(1, 2\n  # end\n  );\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/call_before_close_paren.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\nfn f(a: I64, b: I64) -> I64 {\n  return a + b;\n}\n\ntask main() -> I64 effects [] {\n  return f(1, 2\n  # end\n  );\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "list_after_open_bracket",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    1,
+    1
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [\n  # first\n  1, 2];\n  return xs[0];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/list_after_open_bracket.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [\n  # first\n  1, 2];\n  return xs[0];\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "list_before_close_bracket",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    2,
+    2
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [1, 2\n  # last\n  ];\n  return xs[1];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/list_before_close_bracket.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [1, 2\n  # last\n  ];\n  return xs[1];\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.036
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "list_after_every_comma",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [1,\n  # a\n  2,\n  # b\n  3];\n  return xs[2];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/list_after_every_comma.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [1,\n  # a\n  2,\n  # b\n  3];\n  return xs[2];\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "index_after_open_bracket",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    7,
+    7
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return xs[\n  # idx\n  0];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/index_after_open_bracket.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return xs[\n  # idx\n  0];\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.038
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "nested_call_in_list_after_comma",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn f(a: I64, b: I64) -> I64 {\n  return a + b;\n}\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [f(1,\n  # in\n  2), 3];\n  return xs[0];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/nested_call_in_list_after_comma.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\nfn f(a: I64, b: I64) -> I64 {\n  return a + b;\n}\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [f(1,\n  # in\n  2), 3];\n  return xs[0];\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "generic_call_after_open_paren",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    2,
+    2
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return list_len<I64>(\n  # len\n  xs);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/generic_call_after_open_paren.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return list_len<I64>(\n  # len\n  xs);\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "match_arm_after_arrow",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    4,
+    4
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return match xs {\n    [] =>\n    # empty\n    0,\n    [h, ..t] => h\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/match_arm_after_arrow.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return match xs {\n    [] =>\n    # empty\n    0,\n    [h, ..t] => h\n  };\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "match_arm_after_comma",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    0,
+    0
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return match xs {\n    [] => 0,\n    # done\n    [h, ..t] => h\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/match_arm_after_comma.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return match xs {\n    [] => 0,\n    # done\n    [h, ..t] => h\n  };\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "match_pattern_after_comma",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    9,
+    9
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return match xs {\n    [] => 0,\n    [h,\n    # head\n    ..t] => h\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/match_pattern_after_comma.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return match xs {\n    [] => 0,\n    [h,\n    # head\n    ..t] => h\n  };\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "record_literal_after_comma",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    2,
+    2
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nrecord P { a: I64, b: I64 }\n\ntask main() -> I64 effects [] {\n  let p: P = P { a: 1,\n  # a\n  b: 2 };\n  return p.b;\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/record_literal_after_comma.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\nrecord P { a: I64, b: I64 }\n\ntask main() -> I64 effects [] {\n  let p: P = P { a: 1,\n  # a\n  b: 2 };\n  return p.b;\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "record_literal_after_open_brace",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    1,
+    1
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nrecord P { a: I64, b: I64 }\n\ntask main() -> I64 effects [] {\n  let p: P = P {\n  # fields\n  a: 1, b: 2 };\n  return p.a;\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/record_literal_after_open_brace.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\nrecord P { a: I64, b: I64 }\n\ntask main() -> I64 effects [] {\n  let p: P = P {\n  # fields\n  a: 1, b: 2 };\n  return p.a;\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "record_decl_after_comma",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nrecord P { a: I64,\n# a\nb: I64 }\n\ntask main() -> I64 effects [] {\n  let p: P = P { a: 1, b: 2 };\n  return p.a + p.b;\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/record_decl_after_comma.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\nrecord P { a: I64,\n# a\nb: I64 }\n\ntask main() -> I64 effects [] {\n  let p: P = P { a: 1, b: 2 };\n  return p.a + p.b;\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "union_decl_after_comma",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nunion U { A,\n# unit\nB(I64) }\n\ntask main(u: U) -> I64 effects [] {\n  return match u {\n    A() => 0,\n    B(v) => v\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/union_decl_after_comma.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\nunion U { A,\n# unit\nB(I64) }\n\ntask main(u: U) -> I64 effects [] {\n  return match u {\n    A() => 0,\n    B(v) => v\n  };\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "params_after_comma",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(x: I64,\n# x\ny: I64) -> I64 effects [] {\n  return x + y;\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/params_after_comma.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(x: I64,\n# x\ny: I64) -> I64 effects [] {\n  return x + y;\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "after_unary_minus",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    -1,
+    -1
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "r2 O2 placement",
+  "formatted": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -\n  # why\n  (x);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/after_unary_minus.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -\n  # why\n  (x);\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "after_unary_not",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    true,
+    true
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !\n  # not\n  (b);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/after_unary_not.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !\n  # not\n  (b);\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "after_binary_plus",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(x: I64, y: I64) -> I64 effects [] {\n  return x +\n  # plus\n  y;\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/after_binary_plus.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(x: I64, y: I64) -> I64 effects [] {\n  return x +\n  # plus\n  y;\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "after_binary_and",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    true,
+    true
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(a: I64, b: I64, c: Bool) -> Bool effects [] {\n  return a < b &&\n  # and\n  c;\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/after_binary_and.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(a: I64, b: I64, c: Bool) -> Bool effects [] {\n  return a < b &&\n  # and\n  c;\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "after_binary_before_unary",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    3,
+    3
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(x: I64, y: I64) -> I64 effects [] {\n  return x -\n  # minus\n  -(y);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/after_binary_before_unary.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main(x: I64, y: I64) -> I64 effects [] {\n  return x -\n  # minus\n  -(y);\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "after_let_equals",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    5,
+    5
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let x: I64 =\n  # value\n  5;\n  return x;\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/after_let_equals.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main() -> I64 effects [] {\n  let x: I64 =\n  # value\n  5;\n  return x;\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "P1-comments",
+  "name": "comma_then_comment_then_nested_list",
+  "expected": "fmt succeeds; no trailing whitespace; fixed point; changed false on the rendering; checks; same value",
+  "observed": {
+   "fmt_exit": 0,
+   "lines_with_trailing_whitespace": [],
+   "fixed_point": true,
+   "rendering_fmt_check": "changed=False",
+   "source_fmt_check": "E_FORMAT",
+   "rendering_checks": "checked",
+   "values": [
+    5,
+    5
+   ],
+   "run_codes": [
+    null,
+    null
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1,\n  # a\n  2],\n  # row\n  [3]];\n  return xs[0][1] + xs[1][0];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/P1-comments/comma_then_comment_then_nested_list.prm"
+   ],
+   "exit": 0,
+   "stdout": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1,\n  # a\n  2],\n  # row\n  [3]];\n  return xs[0][1] + xs[1][0];\n}\n",
+   "stderr": "",
+   "json": null,
+   "code": null,
+   "message": null,
+   "status": null,
+   "seconds": 0.044
+  }
+ },
+ {
+  "section": "N1",
+  "name": "unary_minus_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -5,
+    -5
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -(x + 1);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/N1/unary_minus_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(x: I64) -> I64 effects [] {\\n  return -(x + 1);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -(x + 1);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "N1",
+  "name": "unary_not_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    false,
+    false
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !(b && true);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/N1/unary_not_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(b: Bool) -> Bool effects [] {\\n  return !(b && true);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !(b && true);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "N2",
+  "name": "nested_list_literal",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    2,
+    2
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1], [2, 3]];\n  return list_len<I64>(xs[1]);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/N2/nested_list_literal.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  let xs: List<List<I64>> = [[1], [2, 3]];\\n  return list_len<I64>(xs[1]);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1], [2, 3]];\n  return list_len<I64>(xs[1]);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.039
+  }
+ },
+ {
+  "section": "N2",
+  "name": "triple_nested_list_literal",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    1,
+    1
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<List<I64>>> = [[[1]]];\n  return list_len<List<I64>>(xs[0]);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/N2/triple_nested_list_literal.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  let xs: List<List<List<I64>>> = [[[1]]];\\n  return list_len<List<I64>>(xs[0]);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<List<I64>>> = [[[1]]];\n  return list_len<List<I64>>(xs[0]);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "N1",
+  "name": "receipt_siblings",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    4,
+    4
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  let ys: List<I64> = list_concat<I64>([1], [x]);\n  return ((x)) + ys[0] + -list_len<I64>([1]);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/N1/receipt_siblings.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(x: I64) -> I64 effects [] {\\n  let ys: List<I64> = list_concat<I64>([1], [x]);\\n  return ((x)) + ys[0] + -list_len<I64>([1]);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  let ys: List<I64> = list_concat<I64>([1], [x]);\n  return ((x)) + ys[0] + -list_len<I64>([1]);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "double_unary_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    4,
+    4
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -(-(x));\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/double_unary_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(x: I64) -> I64 effects [] {\\n  return -(-(x));\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -(-(x));\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.042
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "double_not_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    false,
+    false
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !(!(b));\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/double_not_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(b: Bool) -> Bool effects [] {\\n  return !(!(b));\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(b: Bool) -> Bool effects [] {\n  return !(!(b));\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "unary_before_list_literal_index",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -1,
+    -1
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  return -[1, 2][0];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/unary_before_list_literal_index.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  return -[1, 2][0];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  return -[1, 2][0];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "list_of_parens_and_negatives",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -1,
+    -1
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [(1), (2), -1, -2];\n  return xs[0] + xs[3];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/list_of_parens_and_negatives.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  let xs: List<I64> = [(1), (2), -1, -2];\\n  return xs[0] + xs[3];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<I64> = [(1), (2), -1, -2];\n  return xs[0] + xs[3];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "nested_empty_lists",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    2,
+    2
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[], []];\n  return list_len<List<I64>>(xs);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/nested_empty_lists.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  let xs: List<List<I64>> = [[], []];\\n  return list_len<List<I64>>(xs);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[], []];\n  return list_len<List<I64>>(xs);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "list_of_call_index_and_literal_index",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    3,
+    3
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn f(x: I64) -> I64 {\n  return x;\n}\n\ntask main(ys: List<I64>) -> I64 effects [] {\n  let xs: List<I64> = [f(1), ys[0], [3][0]];\n  return xs[2];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/list_of_call_index_and_literal_index.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nfn f(x: I64) -> I64 {\\n  return x;\\n}\\n\\ntask main(ys: List<I64>) -> I64 effects [] {\\n  let xs: List<I64> = [f(1), ys[0], [3][0]];\\n  return xs[2];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nfn f(x: I64) -> I64 {\n  return x;\n}\n\ntask main(ys: List<I64>) -> I64 effects [] {\n  let xs: List<I64> = [f(1), ys[0], [3][0]];\n  return xs[2];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "call_with_paren_and_unary_args",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    0,
+    0
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn f(x: I64, b: Bool) -> I64 {\n  return x;\n}\n\ntask main(x: I64, b: Bool) -> I64 effects [] {\n  return f((x), !(b)) + f(-(x), b);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/call_with_paren_and_unary_args.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nfn f(x: I64, b: Bool) -> I64 {\\n  return x;\\n}\\n\\ntask main(x: I64, b: Bool) -> I64 effects [] {\\n  return f((x), !(b)) + f(-(x), b);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nfn f(x: I64, b: Bool) -> I64 {\n  return x;\n}\n\ntask main(x: I64, b: Bool) -> I64 effects [] {\n  return f((x), !(b)) + f(-(x), b);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "index_with_paren_unary_and_list",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    15,
+    15
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return xs[(0)] + xs[-(0)] + xs[[0][0]];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/index_with_paren_unary_and_list.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(xs: List<I64>) -> I64 effects [] {\\n  return xs[(0)] + xs[-(0)] + xs[[0][0]];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(xs: List<I64>) -> I64 effects [] {\n  return xs[(0)] + xs[-(0)] + xs[[0][0]];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "nested_generic_call_with_nested_list",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    2,
+    2
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main() -> I64 effects [] {\n  return list_len<List<I64>>([[1], [2]]);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/nested_generic_call_with_nested_list.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main() -> I64 effects [] {\\n  return list_len<List<I64>>([[1], [2]]);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main() -> I64 effects [] {\n  return list_len<List<I64>>([[1], [2]]);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "record_literal_in_list_and_list_in_record",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    2,
+    2
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nrecord P { a: List<List<I64>> }\n\ntask main() -> I64 effects [] {\n  let ps: List<P> = [P { a: [[1]] }, P { a: [] }];\n  return list_len<P>(ps);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/record_literal_in_list_and_list_in_record.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nrecord P { a: List<List<I64>> }\\n\\ntask main() -> I64 effects [] {\\n  let ps: List<P> = [P { a: [[1]] }, P { a: [] }];\\n  return list_len<P>(ps);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nrecord P { a: List<List<I64>> }\n\ntask main() -> I64 effects [] {\n  let ps: List<P> = [P { a: [[1]] }, P { a: [] }];\n  return list_len<P>(ps);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "generic_call_double_paren",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    3,
+    3
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nfn id<T>(v: T) -> T {\n  return v;\n}\n\ntask main() -> I64 effects [] {\n  return id<I64>((1)) + id<List<I64>>([(2)])[0];\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/generic_call_double_paren.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nfn id<T>(v: T) -> T {\\n  return v;\\n}\\n\\ntask main() -> I64 effects [] {\\n  return id<I64>((1)) + id<List<I64>>([(2)])[0];\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nfn id<T>(v: T) -> T {\n  return v;\n}\n\ntask main() -> I64 effects [] {\n  return id<I64>((1)) + id<List<I64>>([(2)])[0];\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "comparison_with_paren_operand",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    true,
+    true
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(a: I64, b: I64) -> Bool effects [] {\n  return a < (b) && (a) > -(b);\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/comparison_with_paren_operand.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(a: I64, b: I64) -> Bool effects [] {\\n  return a < (b) && (a) > -(b);\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(a: I64, b: I64) -> Bool effects [] {\n  return a < (b) && (a) > -(b);\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "paren_after_keywords",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    9,
+    9
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(x: I64, b: Bool, xs: List<I64>) -> I64 effects [] {\n  let y: I64 = (x);\n  return if (b) {\n    return (y);\n  } else {\n    return match (xs) {\n      [] => 0,\n      [h, ..t] => (h)\n    };\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/paren_after_keywords.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(x: I64, b: Bool, xs: List<I64>) -> I64 effects [] {\\n  let y: I64 = (x);\\n  return if (b) {\\n    return (y);\\n  } else {\\n    return match (xs) {\\n      [] => 0,\\n      [h, ..t] => (h)\\n    };\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(x: I64, b: Bool, xs: List<I64>) -> I64 effects [] {\n  let y: I64 = (x);\n  return if (b) {\n    return (y);\n  } else {\n    return match (xs) {\n      [] => 0,\n      [h, ..t] => (h)\n    };\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.041
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "unary_after_binary_and_arrow",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -3,
+    -3
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(xs: List<I64>, y: I64) -> I64 effects [] {\n  return match xs {\n    [] => -(y),\n    [h, ..t] => h - -(y) * -(y)\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/unary_after_binary_and_arrow.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(xs: List<I64>, y: I64) -> I64 effects [] {\\n  return match xs {\\n    [] => -(y),\\n    [h, ..t] => h - -(y) * -(y)\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(xs: List<I64>, y: I64) -> I64 effects [] {\n  return match xs {\n    [] => -(y),\n    [h, ..t] => h - -(y) * -(y)\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "r2-fresh-fmt",
+  "name": "unary_after_arrow_union",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -3,
+    -3
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nunion U { A, B(I64) }\n\ntask main(u: U) -> I64 effects [] {\n  return match u {\n    A() => -(1),\n    B(v) => -(v)\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r3/p1/r2-fresh-fmt/unary_after_arrow_union.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nunion U { A, B(I64) }\\n\\ntask main(u: U) -> I64 effects [] {\\n  return match u {\\n    A() => -(1),\\n    B(v) => -(v)\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nunion U { A, B(I64) }\n\ntask main(u: U) -> I64 effects [] {\n  return match u {\n    A() => -(1),\n    B(v) => -(v)\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "regress",
+  "name": "readme_notes_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "spec_example_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "collections_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "remembrance_v01_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "apps_apputil_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "apps_indexer_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "apps_inventory_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "apps_worker_still_canonical",
+  "expected": "changed false",
+  "observed": "changed=False",
+  "verdict": "PASS"
+ },
+ {
+  "section": "regress",
+  "name": "shipped_prm_files_with_trailing_whitespace",
+  "expected": "observation",
+  "observed": [],
+  "verdict": "INFO"
+ }
+]

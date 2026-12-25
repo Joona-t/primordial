@@ -1,0 +1,84 @@
+{
+  "children": [],
+  "events": [
+    {
+      "address": "entry:live_trial::main/live_trial:129:0",
+      "input_hash": "f8746a2ee42895201b6ba294e8668761fa8b5a3e70d49314f6713c4788200970",
+      "op": "remember",
+      "result": "{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:78bdbf8006db6319d4e0bd582a36425147f3bef1fdfb476e2c1cd82becef9d78\"}",
+      "run": "live"
+    },
+    {
+      "address": "entry:live_trial::main/live_trial:162:0",
+      "input_hash": "8c3569022b0316a57108a99d335cf65c9cdefe103094148d855dc43d682b038c",
+      "op": "derive",
+      "result": "{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:0166fa228df36ecf2de34087dc748596cf3fac15f26020f09dc280f5f113da40\"}",
+      "run": "live"
+    },
+    {
+      "address": "entry:live_trial::main/live_trial:193:0",
+      "input_hash": "f6477f333d4d9c358b7bb41494372eb65286b521026cb809af3d69406ad06707",
+      "op": "compact",
+      "result": "{\"$opaque\":\"Recovery<Text>\",\"id\":\"sha256:0166fa228df36ecf2de34087dc748596cf3fac15f26020f09dc280f5f113da40\"}",
+      "run": "live"
+    },
+    {
+      "address": "entry:live_trial::main/live_trial:224:0",
+      "input_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "op": "checkpoint",
+      "result": "null",
+      "run": "live"
+    },
+    {
+      "address": "entry:live_trial::main/live_trial:253:0",
+      "input_hash": "f647fb120a2408e237445c5a93c15814e08f302c8fdd10f9c81e2bd0af07056d",
+      "op": "recover",
+      "result": "{\"$type\":\"Outcome<Artifact<Text>>\",\"tag\":\"Ok\",\"values\":[{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:0166fa228df36ecf2de34087dc748596cf3fac15f26020f09dc280f5f113da40\"}]}",
+      "run": "live"
+    },
+    {
+      "address": "entry:live_trial::main/live_trial:307:0",
+      "input_hash": "f6477f333d4d9c358b7bb41494372eb65286b521026cb809af3d69406ad06707",
+      "op": "publish",
+      "result": "{\"$opaque\":\"Receipt\",\"id\":\"fcca789c158b3cc81961c5238622950c4e7d84cb107e33357386c08015295d38\"}",
+      "run": "live"
+    },
+    {
+      "address": "entry:live_trial::main/live_trial:333:0",
+      "input_hash": "f6477f333d4d9c358b7bb41494372eb65286b521026cb809af3d69406ad06707",
+      "op": "artifact_text",
+      "result": "\"PRIMORDIAL_LIVE_OK: 7\"",
+      "run": "live"
+    }
+  ],
+  "intents": [
+    {
+      "address": "entry:live_trial::main/live_trial:162:0",
+      "identity": "{\"adapter\":\"claude-subscription-cli-v1:ffb64331bc0ee1b69efb7c2c428bd3ab516bc31b75bf60886b356c97c1c25ffd\",\"address\":\"entry:live_trial::main/live_trial:162:0\",\"idempotency_key\":\"86fecb526853f5ec927ab1347120cebca52d924d8ef4b55a16fb7b2324ef1300\",\"input_hash\":\"8c3569022b0316a57108a99d335cf65c9cdefe103094148d855dc43d682b038c\",\"program\":{\"adapter\":\"claude-subscription-cli-v1:ffb64331bc0ee1b69efb7c2c428bd3ab516bc31b75bf60886b356c97c1c25ffd\",\"closure_hash\":\"1a2e3cdbfea8801c5988af4c3c1d24463772337ca31348a28cebbaec7200e190\",\"entry\":\"main\",\"inputs\":{\"prompt\":\"Synthetic runtime test. Compute 3 + 4. Reply with exactly PRIMORDIAL_LIVE_OK: 7 and nothing else. Do not use any tools.\"},\"semantics\":\"primordial-general-1\"},\"run_id\":\"live\",\"source\":\"sha256:78bdbf8006db6319d4e0bd582a36425147f3bef1fdfb476e2c1cd82becef9d78\"}",
+      "run": "live"
+    }
+  ],
+  "outbox": [
+    {
+      "address": "entry:live_trial::main/live_trial:307:0",
+      "artifact": "sha256:0166fa228df36ecf2de34087dc748596cf3fac15f26020f09dc280f5f113da40",
+      "run": "live",
+      "text": "PRIMORDIAL_LIVE_OK: 7"
+    }
+  ],
+  "provider_receipts": [
+    {
+      "address": "entry:live_trial::main/live_trial:162:0",
+      "body": "{\"modelUsage\":{\"claude-opus-5-5\":{\"cacheCreationInputTokens\":1521,\"cacheReadInputTokens\":649,\"canonicalModel\":\"claude-opus-5-5\",\"contextWindow\":1000000,\"costBasis\":\"list\",\"costUSD\":0.0127458,\"inputTokens\":2,\"maxOutputTokens\":128000,\"outputTokens\":22,\"provider\":\"firstParty\",\"thinkingTokens\":0,\"webSearchRequests\":0}},\"session_id\":\"c4435679-3ef7-4a47-87fe-5f75d07448a0\",\"subtype\":\"success\",\"usage\":{\"cache_creation\":{\"ephemeral_1h_input_tokens\":1521,\"ephemeral_5m_input_tokens\":0},\"cache_creation_input_tokens\":1521,\"cache_read_input_tokens\":649,\"fallback_credit\":null,\"inference_geo\":\"global\",\"input_tokens\":2,\"iterations\":[{\"cache_creation\":{\"ephemeral_1h_input_tokens\":1521,\"ephemeral_5m_input_tokens\":0},\"cache_creation_input_tokens\":1521,\"cache_read_input_tokens\":649,\"input_tokens\":2,\"output_tokens\":22,\"type\":\"message\"}],\"output_tokens\":22,\"output_tokens_details\":{\"thinking_tokens\":0},\"server_tool_use\":{\"web_fetch_requests\":0,\"web_search_requests\":0},\"service_tier\":\"standard\",\"speed\":\"standard\"}}",
+      "run": "live"
+    }
+  ],
+  "provider_uncertain": [],
+  "reconciliations": [],
+  "run": {
+    "id": "live",
+    "identity": "{\"adapter\":\"claude-subscription-cli-v1:ffb64331bc0ee1b69efb7c2c428bd3ab516bc31b75bf60886b356c97c1c25ffd\",\"closure_hash\":\"1a2e3cdbfea8801c5988af4c3c1d24463772337ca31348a28cebbaec7200e190\",\"entry\":\"main\",\"inputs\":{\"prompt\":\"Synthetic runtime test. Compute 3 + 4. Reply with exactly PRIMORDIAL_LIVE_OK: 7 and nothing else. Do not use any tools.\"},\"semantics\":\"primordial-general-1\"}",
+    "result": "\"PRIMORDIAL_LIVE_OK: 7\""
+  },
+  "uncertain": []
+}

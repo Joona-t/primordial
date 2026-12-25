@@ -1,0 +1,60 @@
+[04:23:53] wrote 30 cases (16 timed) to /private/tmp/benchmarks_revalidation_r1/protocol-run
+[04:23:54] building Rust baselines: cargo build --release --offline --locked -v (after cargo clean --release --offline -p primordial-bench-baseline)
+[04:23:58] Rust baselines built: bench-ints=d16181f31638, bench-lists=b5b92ee2627c, bench-text=ea14c96a9793, bench-durable=f9f52c30ee5d
+[04:23:58] compiling ints from checkout
+[04:24:23] compiling ints from root-a
+[04:24:51] compiling ints from root-b
+[04:25:27] compiling lists from checkout
+[04:25:58] compiling lists from root-a
+[04:26:14] compiling lists from root-b
+[04:26:52] compiling text from checkout
+[04:27:25] compiling text from root-a
+[04:27:40] compiling text from root-b
+[04:28:16] compiling durable from checkout
+[04:28:44] compiling durable from root-a
+[04:29:16] compiling durable from root-b
+[04:29:56] Primordial identity across roots: agree
+[04:29:57] verified ints-n1000             valid=True 
+[04:29:57] verified ints-n10000            valid=True 
+[04:29:57] verified ints-n100000           valid=False primordial: output differs: observed {"status": "error", "code": "E_LIMIT"}
+[04:29:57] verified ints-startup           valid=True 
+[04:29:58] verified lists-n1000            valid=True 
+[04:29:58] verified lists-n10000           valid=True 
+[04:29:58] verified lists-n100000          valid=False primordial: output differs: observed {"status": "error", "code": "E_LIMIT"}
+[04:29:58] verified lists-startup          valid=True 
+[04:30:01] verified text-n1000             valid=True 
+[04:30:02] verified text-n10000            valid=True 
+[04:30:02] verified text-n100000           valid=False primordial: output differs: observed {"status": "error", "code": "E_LIMIT"}
+[04:30:02] verified text-startup           valid=True 
+[04:30:03] verified durable-n10            valid=True 
+[04:30:04] verified durable-n100           valid=True 
+[04:30:38] verified durable-n1000          valid=True 
+[04:30:38] verified durable-startup        valid=True 
+[04:30:38] verified ints-empty             valid=True 
+[04:30:38] verified ints-negative          valid=True 
+[04:30:38] verified ints-overflow-max      valid=True 
+[04:30:38] verified ints-overflow-min      valid=True 
+[04:30:38] verified ints-boundary-exact    valid=True 
+[04:30:38] verified lists-empty            valid=True 
+[04:30:38] verified lists-negative         valid=True 
+[04:30:38] verified lists-overflow-map     valid=True 
+[04:30:38] verified lists-overflow-reduce  valid=True 
+[04:30:38] verified text-empty             valid=True 
+[04:30:38] verified text-whitespace        valid=True 
+[04:30:39] verified text-unicode           valid=True 
+[04:30:39] verified durable-empty          valid=True 
+[04:30:39] verified durable-unicode        valid=True 
+[04:30:39] timed ints-n1000             pairs=20 primordial cpu p50=0.0042 rust cpu p50=0.0017 valid=True
+[04:30:39] timed ints-n10000            pairs=20 primordial cpu p50=0.0107 rust cpu p50=0.0020 valid=True
+[04:30:39] timed ints-startup           pairs=20 primordial cpu p50=0.0035 rust cpu p50=0.0017 valid=True
+[04:30:40] timed lists-n1000            pairs=20 primordial cpu p50=0.0057 rust cpu p50=0.0017 valid=True
+[04:30:40] timed lists-n10000           pairs=20 primordial cpu p50=0.0217 rust cpu p50=0.0020 valid=True
+[04:30:41] timed lists-startup          pairs=20 primordial cpu p50=0.0034 rust cpu p50=0.0016 valid=True
+[04:30:41] timed text-n1000             pairs=20 primordial cpu p50=0.0273 rust cpu p50=0.0022 valid=True
+[04:30:47] timed text-n10000            pairs=20 primordial cpu p50=0.2410 rust cpu p50=0.0064 valid=True
+[04:30:47] timed text-startup           pairs=20 primordial cpu p50=0.0038 rust cpu p50=0.0016 valid=True
+[04:30:48] timed durable-n10            pairs=20 primordial cpu p50=0.0199 rust cpu p50=0.0166 valid=True
+[04:31:03] timed durable-n100           pairs=20 primordial cpu p50=0.3984 rust cpu p50=0.1860 valid=True
+[04:39:20] timed durable-n1000          pairs=20 primordial cpu p50=14.8170 rust cpu p50=1.3870 valid=True
+[04:39:20] timed durable-startup        pairs=20 primordial cpu p50=0.0047 rust cpu p50=0.0035 valid=True
+[04:39:20] report written: /private/tmp/benchmarks_revalidation_r1/protocol-run/report.md

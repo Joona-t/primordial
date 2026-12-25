@@ -1,0 +1,149 @@
+[PASS] G-fmt/comparison_vs_generic: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/nested_generic_type: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[FAIL] G-fmt/nested_list_literal: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[FAIL] G-fmt/triple_nested_list_literal: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/list_of_calls_and_parens: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/comparison_spaced_from_tight: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/generic_from_spaced: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/glued_ge_kept: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/unglued_ge_kept: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/ge_operator: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/unary_minus_literal_and_name: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[FAIL] G-fmt/unary_minus_paren: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/unary_minus_call_and_index: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[FAIL] G-fmt/unary_not_paren: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/unary_not_name_and_call: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/paren_in_binary: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[INFO] G-fmt/comments_everywhere: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/strings_with_braces: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/unicode_text: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/crlf_line_endings: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/trailing_whitespace: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/no_final_newline: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/two_final_newlines: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/tabs: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/missing_blank_between_decls: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/no_blank_after_module: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/empty_record_literal_and_decl: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/union_nullary_ctor: expected=canonical: changed false; formatted text is a fixed point and checks observed={'check': 'changed=False', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/one_line_if_else: expected=not canonical: E_FORMAT; formatted text is a fixed point and checks observed={'check': 'E_FORMAT', 'fixed_point': True, 'formatted_checks': 'checked'}
+[PASS] G-fmt/qualified_names_in_root: expected=changed false (SPEC-v1 layout: import directly under module, blank line before declarations) observed=False
+[PASS] G-fmt/fmt_empty_file: expected=E_PARSE observed=E_PARSE
+[PASS] G-fmt/fmt_invalid_utf8: expected=a stable diagnostic (E_ENCODING/E_HOST_IO/E_TOKEN), no traceback observed=('E_ENCODING', 1)
+[PASS] G-fmt/fmt_missing_file: expected=E_HOST_IO|E_SOURCE_MISSING observed=E_HOST_IO
+[PASS] G-fmt/fmt_check_write_exclusive: expected=argparse exit 2 observed=2
+[PASS] G-fmt/fmt_write_then_stable: expected=first changed true, second changed false observed=(True, False)
+[PASS] G-fmt/fmt_write_parse_error_leaves_file: expected=E_PARSE and bytes unchanged observed=('E_PARSE', True)
+[PASS] G-fmt/fmt_v01_shipped: expected=changed false observed=False
+[PASS] G-fmt/formatted_program_same_value: expected=41 both observed=(41, 41)
+[PASS] G-fmt/formatted_program_new_closure_hash: expected=closure hash differs (bytes changed) observed=True
+[PASS] G-parse/list_only_comma: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/list_double_comma: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/list_leading_comma: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/empty_list_ok: expected=checked observed=checked
+[PASS] G-parse/record_literal_double_comma: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/params_empty_ok: expected=checked observed=checked
+[PASS] G-parse/match_empty_arms: expected=E_EXHAUSTIVE|E_MATCH|E_PARSE observed=E_EXHAUSTIVE
+[PASS] G-parse/match_single_arm_trailing: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/effects_empty_ok: expected=checked observed=checked
+[PASS] G-parse/effects_double_comma: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/neg_space_leading_zero: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/neg_space_zero: expected=checked observed=checked
+[PASS] G-parse/double_neg_zero: expected=checked observed=checked
+[PASS] G-parse/zero_zero_tokens: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/float_literal: expected=E_PARSE|E_TOKEN observed=E_PARSE
+[PASS] G-parse/hex_literal: expected=E_PARSE|E_TOKEN observed=E_PARSE
+[PASS] G-parse/binary_literal: expected=E_PARSE|E_TOKEN observed=E_PARSE
+[PASS] G-parse/exp_literal: expected=E_PARSE|E_TOKEN observed=E_PARSE
+[PASS] G-parse/underscore_literal: expected=E_PARSE|E_TOKEN observed=E_PARSE
+[PASS] G-parse/plus_literal: expected=E_PARSE|E_TOKEN observed=E_PARSE
+[PASS] G-parse/i64_min_literal: expected=E_OVERFLOW|checked observed=checked
+[PASS] G-parse/i64_min_plus_zero_digit: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/twenty_digits_leading_zero: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/block_arm_without_return: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/block_arm_two_returns: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/block_as_plain_expression: expected=E_PARSE observed=E_PARSE
+[PASS] G-parse/if_block_arm_mix: expected=checked observed=checked
+[FAIL] G-parse/accepted_forms_compile: expected=compiled observed=E_NATIVE_RESOURCES
+[PASS] G-lock/whitespace_reformatted_native: expected=paused observed=paused
+[PASS] G-lock/whitespace_reformatted_reference: expected=paused observed=paused
+[PASS] G-lock/whitespace_reformatted_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': (None, None, 'paused')}
+[PASS] G-lock/unicode_escaped_path_rehashed_native: expected=E_LOCK_INVALID|E_LOCK_MISMATCH|paused observed=paused
+[PASS] G-lock/unicode_escaped_path_rehashed_reference: expected=E_LOCK_ENTRY|E_LOCK_INVALID|E_LOCK_MISMATCH observed=E_LOCK_ENTRY
+[INFO] G-lock/unicode_escaped_path_rehashed_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': ('E_LOCK_ENTRY', 'Lockfile was created for entry nötes.prm, not notes.prm', 'error')}
+[PASS] G-lock/bytes_float_rehashed_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] G-lock/bytes_float_rehashed_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] G-lock/bytes_float_rehashed_agree: expected=same outcome observed={'native': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error')}
+[PASS] G-lock/bytes_bool_rehashed_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] G-lock/bytes_bool_rehashed_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] G-lock/bytes_bool_rehashed_agree: expected=same outcome observed={'native': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error'), 'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes', 'error')}
+[PASS] G-lock/bytes_wrong_int_rehashed_native: expected=E_LOCK_MISMATCH|paused observed=paused
+[PASS] G-lock/bytes_wrong_int_rehashed_reference: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[INFO] G-lock/bytes_wrong_int_rehashed_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': ('E_LOCK_MISMATCH', 'Locked module notes has changed', 'error')}
+[PASS] G-lock/sha_wrong_rehashed_native: expected=E_LOCK_MISMATCH|paused observed=paused
+[PASS] G-lock/sha_wrong_rehashed_reference: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[INFO] G-lock/sha_wrong_rehashed_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': ('E_LOCK_MISMATCH', 'Locked module notes has changed', 'error')}
+[PASS] G-lock/imports_not_list_rehashed_native: expected=E_LOCK_INVALID|E_LOCK_MISMATCH|paused observed=paused
+[PASS] G-lock/imports_not_list_rehashed_reference: expected=E_LOCK_INVALID|E_LOCK_MISMATCH|paused observed=paused
+[PASS] G-lock/imports_not_list_rehashed_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': (None, None, 'paused')}
+[PASS] G-lock/semantics_wrong_rehashed_native: expected=E_LOCK_SCHEMA observed=E_LOCK_SCHEMA
+[PASS] G-lock/semantics_wrong_rehashed_reference: expected=E_LOCK_SCHEMA observed=E_LOCK_SCHEMA
+[PASS] G-lock/semantics_wrong_rehashed_agree: expected=same outcome observed={'native': ('E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation', 'error'), 'ref': ('E_LOCK_SCHEMA', 'Lockfile semantics do not match this implementation', 'error')}
+[PASS] G-lock/duplicate_key_json_native: expected=E_LOCK_INVALID|paused observed=paused
+[PASS] G-lock/duplicate_key_json_reference: expected=E_LOCK_INVALID|paused observed=paused
+[PASS] G-lock/duplicate_key_json_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': (None, None, 'paused')}
+[PASS] G-lock/nan_in_bytes_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] G-lock/nan_in_bytes_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] G-lock/nan_in_bytes_agree: expected=same outcome observed={'native': ('E_LOCK_INVALID', 'Lockfile is not valid JSON', 'error'), 'ref': ('E_LOCK_INVALID', 'Lockfile hash does not match its content', 'error')}
+[PASS] G-lock/bytes_2pow70_rehashed_native: expected=E_LOCK_INVALID|E_LOCK_MISMATCH|paused observed=E_LOCK_INVALID
+[FAIL] G-lock/bytes_2pow70_rehashed_reference: expected=E_LOCK_INVALID|E_LOCK_MISMATCH observed=exit=1
+[INFO] G-lock/bytes_2pow70_rehashed_agree: expected=same outcome observed={'native': ('E_LOCK_INVALID', 'Lockfile hash does not match its content', 'error'), 'ref': (None, None, None)}
+[FAIL] G-lock/bytes_2pow70_reference_no_traceback: expected=JSON diagnostic, no Python traceback observed={'traceback': True, 'stderr_tail': 'guage/primordial/lockfile.py", line 158, in verify_lock\n    raw = stream.read(entry[\'bytes\'] + 1)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nOverflowError: cannot fit \'int\' into an index-sized integer\n'}
+[PASS] G-lock/bytes_2pow62_rehashed_native: expected=E_LOCK_INVALID|E_LOCK_MISMATCH|paused observed=paused
+[FAIL] G-lock/bytes_2pow62_rehashed_reference: expected=E_LOCK_INVALID|E_LOCK_MISMATCH observed=exit=1
+[INFO] G-lock/bytes_2pow62_rehashed_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': (None, None, None)}
+[FAIL] G-lock/bytes_2pow62_reference_no_traceback: expected=JSON diagnostic, no Python traceback observed={'traceback': True, 'stderr_tail': '^^^^^^^^^^^^^\n  File "~/Documents/primordial/language/primordial/lockfile.py", line 158, in verify_lock\n    raw = stream.read(entry[\'bytes\'] + 1)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nMemoryError\n'}
+[PASS] G-lock/bytes_2pow40_rehashed_native: expected=E_LOCK_INVALID|E_LOCK_MISMATCH|paused observed=paused
+[PASS] G-lock/bytes_2pow40_rehashed_reference: expected=E_LOCK_INVALID|E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[INFO] G-lock/bytes_2pow40_rehashed_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': ('E_LOCK_MISMATCH', 'Locked module notes has changed', 'error')}
+[PASS] G-lock/bytes_2pow40_reference_no_traceback: expected=JSON diagnostic, no Python traceback observed={'traceback': False, 'stderr_tail': ''}
+[PASS] G-lock/bytes_negative_rehashed_native: expected=E_LOCK_INVALID|E_LOCK_MISMATCH|paused observed=paused
+[PASS] G-lock/bytes_negative_rehashed_reference: expected=E_LOCK_INVALID|E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[INFO] G-lock/bytes_negative_rehashed_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': ('E_LOCK_MISMATCH', 'Locked module notes has changed', 'error')}
+[PASS] G-lock/bom_prefixed_native: expected=E_LOCK_INVALID|paused observed=E_LOCK_INVALID
+[PASS] G-lock/bom_prefixed_reference: expected=E_LOCK_INVALID|paused observed=E_LOCK_INVALID
+[PASS] G-lock/bom_prefixed_agree: expected=same outcome observed={'native': ('E_LOCK_INVALID', 'Lockfile is not valid JSON', 'error'), 'ref': ('E_LOCK_INVALID', 'Lockfile is not valid JSON', 'error')}
+[PASS] G-lock/exact_4mib_native: expected=paused observed=paused
+[PASS] G-lock/exact_4mib_reference: expected=paused observed=paused
+[PASS] G-lock/exact_4mib_agree: expected=same outcome observed={'native': (None, None, 'paused'), 'ref': (None, None, 'paused')}
+[PASS] G-lock/4mib_plus_1_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] G-lock/4mib_plus_1_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] G-lock/4mib_plus_1_agree: expected=same outcome observed={'native': ('E_LOCK_INVALID', 'Lockfile exceeds 4 MiB', 'error'), 'ref': ('E_LOCK_INVALID', 'Lockfile exceeds 4 MiB', 'error')}
+[PASS] G-lock/compile_refuses_sha_wrong_rehashed: expected=E_LOCK_MISMATCH|E_LOCK_SCHEMA observed=E_LOCK_MISMATCH
+[PASS] G-lock/compile_refuses_sha_wrong_rehashed_no_output: expected=no binary observed=False
+[PASS] G-lock/compile_refuses_semantics_wrong_rehashed: expected=E_LOCK_MISMATCH|E_LOCK_SCHEMA observed=E_LOCK_SCHEMA
+[PASS] G-lock/compile_refuses_semantics_wrong_rehashed_no_output: expected=no binary observed=False
+[PASS] G-conc/concurrent_mint_native_native: expected=no crash/panic; each process ends paused, complete or with a diagnostic; a later resume completes identically on both engines observed={'statuses': ['paused', 'complete'], 'codes': [None, None], 'exits': [0, 0], 'after_native': 'complete', 'after_ref': 'complete', 'same_result': True}
+[PASS] G-conc/concurrent_mint_ref_native: expected=no crash/panic; each process ends paused, complete or with a diagnostic; a later resume completes identically on both engines observed={'statuses': ['complete', 'paused'], 'codes': [None, None], 'exits': [0, 0], 'after_native': 'complete', 'after_ref': 'complete', 'same_result': True}
+[PASS] G-conc/concurrent_mint_ref_ref: expected=no crash/panic; each process ends paused, complete or with a diagnostic; a later resume completes identically on both engines observed={'statuses': ['complete', 'paused'], 'codes': [None, None], 'exits': [0, 0], 'after_native': 'complete', 'after_ref': 'complete', 'same_result': True}
+[PASS] G-conc/concurrent_refusal_no_store: expected=both E_LOCK_REQUIRED, no nolock.sqlite observed={'codes': ['E_LOCK_REQUIRED', 'E_LOCK_REQUIRED'], 'file': False}
+[PASS] G-dup/allow_and_capabilities: expected=both engines: same code or same status observed={'native': ('E_CONFIG', 'Use either scoped capabilities or --allow, not both', 'error', 1), 'ref': ('E_CONFIG', 'Use either scoped capabilities or --allow, not both', 'error', 1, '')}
+[INFO] G-dup/inputs_and_input_file: expected=reference argparse usage error (exit 2) vs binary E_ARGUMENT: the argparse class README discloses for unknown options, not named for this pair observed={'native': ('E_ARGUMENT', 'Use only one input option', 'error', 1), 'ref': (None, None, None, 2, 'BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --input-file: not allowed with argument --inputs\n')}
+[PASS] G-dup/store_without_run_id: expected=both engines: same code or same status observed={'native': ('E_ARGUMENT', 'Provide both --store and --run-id for durable execution', 'error', 1), 'ref': ('E_ARGUMENT', 'Provide both --store and --run-id for durable execution', 'error', 1, '')}
+[PASS] G-dup/run_id_without_store: expected=both engines: same code or same status observed={'native': ('E_ARGUMENT', 'Provide both --store and --run-id for durable execution', 'error', 1), 'ref': ('E_ARGUMENT', 'Provide both --store and --run-id for durable execution', 'error', 1, '')}
+[PASS] G-dup/lock_without_store_pure: expected=both engines: same code or same status observed={'native': (None, None, 'complete', 0), 'ref': (None, None, 'complete', 0, '')}
+[PASS] G-dup/input_file_via_capabilities_file_grants: expected=both engines: same code or same status observed={'native': (None, None, 'paused', 0), 'ref': (None, None, 'paused', 0, '')}
+[PASS] G-dup/no_store_from_config_errors: expected=d.sqlite absent observed=False
+[PASS] G-dup/binary_json_flag_noop: expected=identical stdout observed=True
+[INFO] G-dup/reference_json_flag_meaning_on_check: expected=observation: both outputs are JSON; --json changes indentation only (S3 from r1) observed={'plain_is_json': True, 'same_value': True, 'byte_identical': False}
+[INFO] G-dup/reference_json_flag_meaning_on_trace: expected=observation: text without --json, JSON with it observed={'plain_is_json': False, 'json_is_json': True}
+[PASS] G-dup/unknown_option_both_engines: expected=reference exit 2 (argparse), binary E_ARGUMENT exit 1: disclosed in README observed={'ref_exit': 2, 'native': ('E_ARGUMENT', 'Unknown or incomplete option --bogus', 1)}
+[PASS] G-surface/registry_valid_sorted_154: expected=valid JSON, 154 codes, sorted observed={'count': 154, 'sorted': True}
+[PASS] G-surface/lock_rs_codes_registered: expected=every E_* in lock.rs registered observed={'codes': ['E_LOCK_INVALID', 'E_LOCK_MISMATCH', 'E_LOCK_MISSING', 'E_LOCK_SCHEMA'], 'unregistered': []}
+[INFO] G-surface/E_NATIVE_UNAVAILABLE_still_never_emitted: expected=observation (r1 S7) observed=False
+[INFO] G-surface/admit_url_still_unreferenced: expected=observation (r1 S7) observed={'in_product_outside_def': 1, 'in_tests': 0}
+[INFO] G-surface/stray_orig_file: expected=observation: language/primordial/__main__.py.orig (another lane's patch artefact, named in the repair receipt) observed=True
+[PASS] G-surface/catalog_documented_commands_claim: expected=catalog says fmt/trace/lock/contract/reconciliation 'have documented commands'; README now names them observed={'reconcile_in_readme': True, 'contract_prove_in_readme': True, 'fmt_in_readme': True}
+[PASS] G-surface/cargo_check_warnings: expected=0 warnings, exit 0 observed={'exit': 0, 'warnings': 0}
+[INFO] G-surface/lock_and_format_codes_kinds: expected=observation observed={'E_LOCK_REQUIRED': 'runtime-or-host', 'E_LOCK_MISMATCH': 'runtime-or-host', 'E_LOCK_MISSING': 'runtime-or-host', 'E_LOCK_INVALID': 'runtime-or-host', 'E_LOCK_SCHEMA': 'runtime-or-host', 'E_FORMAT': 'format', 'E_FORMAT_INTERNAL': 'format', 'E_PARSE': 'syntax'}
+{"PASS": 124, "FAIL": 9, "INFO": 15}

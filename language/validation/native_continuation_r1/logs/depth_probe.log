@@ -1,0 +1,16 @@
+native {'largest_ok_n': 255, 'smallest_failing_n': 256, 'failing_value': 'E_RECURSION'}
+reference {'largest_ok_n': 122, 'smallest_failing_n': 123, 'failing_value': 'E_RECURSION'}
+PASS depth/native_boundary
+FAIL depth/reference_boundary
+FAIL depth/engines_agree_on_boundary
+PASS depth/native_depth_limit_1_fails_at_1
+PASS depth/native_depth_limit_1_ok_at_0
+PASS depth/native_depth_limit_2_fails_at_2
+PASS depth/native_depth_limit_2_ok_at_1
+PASS depth/native_depth_limit_10_fails_at_10
+PASS depth/native_depth_limit_10_ok_at_9
+PASS depth/native_depth_limit_256_fails_at_256
+PASS depth/native_depth_limit_256_ok_at_255
+PASS depth/native_depth_limit_257_rejected
+PASS depth/native_depth_limit_0_rejected
+{"file": "depth-checks", "checks": 14, "failed": ["depth/reference_boundary", "depth/engines_agree_on_boundary", "depth/boundaries"]}

@@ -1,0 +1,14 @@
+== patched reference, exactly 16 MiB
+{"status": "complete", "value": 16777208, "semantics": "primordial-general-1", "closure_hash": "71f7f3104ccf2361bbec6da740d38f48448238287bf54134726221dbbbd9eaf7"}
+exit 0
+== patched reference, 16 MiB + 1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Host input file exceeds 16 MiB", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+exit 1
+== patched reference, source file still bounded at 1 MiB
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LIMIT", "message": "Source exceeds 1 MiB", "severity": "error", "line": 0, "column": 0, "module": null, "source": "big.prm", "span": null}}
+exit 1
+== native binary (sha decd2cc8…, runtime d01ccf28…) on the same files
+{"closure_hash":"71f7f3104ccf2361bbec6da740d38f48448238287bf54134726221dbbbd9eaf7","semantics":"primordial-general-1","status":"complete","value":16777208}
+exit 0
+{"diagnostic":{"code":"E_LIMIT","column":0,"line":0,"message":"Host input file exceeds 16 MiB","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+exit 1

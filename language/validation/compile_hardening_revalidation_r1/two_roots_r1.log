@@ -1,0 +1,26 @@
+snapshot at 2026-10-27T06:50:15Z
+language tree hash A: ad1983ac6881cdec59d719c7952f6713f0fd55b24c90bca4a95956e0870be100  -
+language tree hash B: ad1983ac6881cdec59d719c7952f6713f0fd55b24c90bca4a95956e0870be100  -
+runtime sources (native_src) hash A: be9b47a78e330ed99ccba644c8d05bcbc11eacc6f76235635dc3135e1ab0ff7f  -
+copying cargo registry to root B CARGO_HOME
+367M	/private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/deeper/other/rootB/cargo-home
+
+== ROOT A: cwd /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/rootA, relative paths, default CARGO_HOME, target /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/rootA/build/target (ancestor /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/rootA holds .cargo/config.toml with profile+rustflags), TMPDIR /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/rootA/tmp
+   RUSTFLAGS CARGO_BUILD_RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CARGO_PROFILE_RELEASE_DEBUG=2
+$A_ENV $PY -m primordial package --source language --output dist --json >   1.10s user 0.31s system 53% cpu 2.617 total
+package exit=0
+$A_ENV $PY -m primordial compile language/apps/indexer.prm --output indexer    159.11s user 15.96s system 367% cpu 47.628 total
+compile exit=0
+$A_ENV $PY -m primordial compile tiny.prm --output tiny --json >   0.82s user 0.38s system 106% cpu 1.131 total
+tiny compile exit=0
+
+== ROOT B: cwd /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/deeper/other/rootB/work (own .cargo/config.toml profile), absolute paths, CARGO_HOME=/private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/deeper/other/rootB/cargo-home (config.toml with profile+rustflags), target /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/deeper/other/rootB/target, TMPDIR /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/deeper/other/rootB/tmp
+   RUSTFLAGS CARGO_BUILD_RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_PROFILE_RELEASE_PANIC=abort
+$B_ENV $PY -m primordial package --source $B/language --output $B/out/dist  >  0.65s user 0.16s system 94% cpu 0.862 total
+package exit=0
+$B_ENV $PY -m primordial compile $B/language/apps/indexer.prm --output  --jso  160.71s user 15.43s system 375% cpu 46.944 total
+compile exit=0
+$B_ENV $PY -m primordial compile $B/work/tiny.prm --output $B/out/tiny --json  0.80s user 0.36s system 108% cpu 1.075 total
+tiny compile exit=0
+done at 2026-10-27T06:52:03Z
+/dev/disk3s5   228Gi   188Gi    15Gi    93%    1.8M  154M    1%   /System/Volumes/Data

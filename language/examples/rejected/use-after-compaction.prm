@@ -1,0 +1,6 @@
+task forgotten effects [store.read, store.write, outbox.write] {
+  let evidence = remember("Keep the source");
+  let handle = compact(evidence);
+  let receipt = publish(evidence);
+  return receipt;
+}

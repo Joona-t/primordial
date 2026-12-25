@@ -1,0 +1,22 @@
+### (a) capabilities without model.call (n10)
+primordial error E_PERMISSION exit 1 stderr lines 0 store: no store file
+rust error E_CAPABILITY exit 1 stderr lines 0 store: {'hot_journal_on_open': False, 'integrity': 'ok', 'tables': 6, 'artifacts': 1, 'g_events': 1, 'g_intents': 0, 'g_outbox': 0, 'g_provider_receipts': 0, 'g_runs': 1, 'intents_without_receipt': 0, 'artifact_hash_mismatches': 0, 'bytes': 53248}
+### (a2) --max-calls 5 for 10 events
+primordial error E_BUDGET exit 1 stderr lines 0 store: {'hot_journal_on_open': False, 'integrity': 'ok', 'tables': 11, 'artifacts': 11, 'g_events': 26, 'g_intents': 5, 'g_outbox': 5, 'g_provider_receipts': 5, 'g_runs': 1, 'intents_without_receipt': 0, 'artifact_hash_mismatches': 0, 'bytes': 155648}
+rust error E_BUDGET exit 1 stderr lines 0 store: {'hot_journal_on_open': False, 'integrity': 'ok', 'tables': 6, 'artifacts': 11, 'g_events': 26, 'g_intents': 5, 'g_outbox': 5, 'g_provider_receipts': 5, 'g_runs': 1, 'intents_without_receipt': 0, 'artifact_hash_mismatches': 0, 'bytes': 69632}
+### (c) tamper one artifact body, then rerun (replay must validate the closure)
+primordial same run-id on tampered store: error E_INTEGRITY exit 1
+primordial fresh run-id on tampered store: error E_INTEGRITY exit 1
+rust same run-id on tampered store: error E_INTEGRITY exit 1
+rust fresh run-id on tampered store: error E_INTEGRITY exit 1
+### (d) store composition of fresh n100 runs (dbstat bytes per table)
+primordial status complete bytes 5726208 user_version 2 g_runs.identity len 48243 g_intents.identity len min/max (48717, 48732)
+   tables: ['artifacts', 'g_children', 'g_events', 'g_intents', 'g_mailboxes', 'g_messages', 'g_outbox', 'g_provider_receipts', 'g_reconciliations', 'g_runs', 'g_state']
+   per-table bytes: {'artifacts': 139264, 'g_children': 4096, 'g_events': 208896, 'g_intents': 4919296, 'g_mailboxes': 4096, 'g_messages': 4096, 'g_outbox': 61440, 'g_provider_receipts': 24576, 'g_reconciliations': 4096, 'g_runs': 61440, 'g_state': 4096, 'sqlite_autoindex_artifacts_1': 24576, 'sqlite_autoindex_g_children_1': 4096, 'sqlite_autoindex_g_events_1': 110592, 'sqlite_autoindex_g_intents_1': 24576, 'sqlite_autoindex_g_mailboxes_1': 4096, 'sqlite_autoindex_g_messages_1': 4096, 'sqlite_autoindex_g_messages_2': 4096, 'sqlite_autoindex_g_outbox_1': 24576, 'sqlite_autoindex_g_provider_receipts_1': 24576, 'sqlite_autoindex_g_reconciliations_1': 4096, 'sqlite_autoindex_g_reconciliations_2': 4096, 'sqlite_autoindex_g_runs_1': 4096, 'sqlite_autoindex_g_state_1': 4096, 'sqlite_schema': 4096}
+   columns: {'artifacts': ['id', 'body'], 'g_events': ['run', 'address', 'op', 'input_hash', 'result'], 'g_intents': ['run', 'address', 'identity'], 'g_outbox': ['run', 'address', 'artifact', 'text'], 'g_runs': ['id', 'identity', 'result']}
+    {'facts_equal_golden': True, 'outbox_artifacts_equal_golden_ids': True}
+rust status complete bytes 434176 user_version 2 g_runs.identity len 153 g_intents.identity len min/max (357, 358)
+   tables: ['artifacts', 'g_events', 'g_intents', 'g_outbox', 'g_provider_receipts', 'g_runs']
+   per-table bytes: {'artifacts': 139264, 'g_events': 122880, 'g_intents': 45056, 'g_outbox': 45056, 'g_provider_receipts': 4096, 'g_runs': 8192, 'sqlite_autoindex_artifacts_1': 24576, 'sqlite_autoindex_g_events_1': 24576, 'sqlite_autoindex_g_intents_1': 4096, 'sqlite_autoindex_g_outbox_1': 4096, 'sqlite_autoindex_g_provider_receipts_1': 4096, 'sqlite_autoindex_g_runs_1': 4096, 'sqlite_schema': 4096}
+   columns: {'artifacts': ['id', 'body'], 'g_events': ['run', 'address', 'op', 'input_hash', 'result'], 'g_intents': ['run', 'address', 'identity'], 'g_outbox': ['run', 'address', 'artifact', 'text'], 'g_runs': ['id', 'identity', 'result']}
+    {'facts_equal_golden': True, 'outbox_artifacts_equal_golden_ids': True}

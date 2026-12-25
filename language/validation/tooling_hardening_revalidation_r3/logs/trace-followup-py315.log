@@ -1,0 +1,25 @@
+PASS  C1 coerce-lead-space: SQLite INTEGER affinity stored an integer ([('integer', 0), ('integer', 1), ('integer', 2), ('integer', 3)]); traced exit 0 in 4 views, no traceback  {'json': (0, False), 'text': (0, False), 'json+source': (0, False), 'text+source': (0, False)}
+PASS  C1 coerce-neg-zero: SQLite INTEGER affinity stored an integer ([('integer', 0), ('integer', 1), ('integer', 2), ('integer', 3)]); traced exit 0 in 4 views, no traceback  {'json': (0, False), 'text': (0, False), 'json+source': (0, False), 'text+source': (0, False)}
+PASS  C1 effects.state=7: TEXT affinity stored text ([('text', '7')]); E_JOURNAL "state is not pending or complete"  ([('text', '7')], {'schema': 'primordial-diagnostic-1', 'code': 'E_JOURNAL', 'message': 'Malformed effect: state is not pending or complete', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None})
+PASS  C1 effects.state=1.5: TEXT affinity stored text ([('text', '1.5')]); E_JOURNAL "state is not pending or complete"  ([('text', '1.5')], {'schema': 'primordial-diagnostic-1', 'code': 'E_JOURNAL', 'message': 'Malformed effect: state is not pending or complete', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None})
+PASS  B3 9 receipts / 8 declared, json: without --source the run traces (exit 0, no traceback)  (0, 'paused')
+PASS  B3 9 receipts / 8 declared, text: without --source the run traces (exit 0, no traceback)  (0, None)
+PASS  B3 9 receipts / 8 declared, json+source: Python traceback (IndexError) — a defect  (1, 'IndexError: tuple index out of range', 'File "~/Documents/primordial/language/primordial/trace.py", line 624, in trace_legacy')
+PASS  B3 9 receipts / 8 declared, text+source: Python traceback (IndexError) — a defect  (1, 'IndexError: tuple index out of range', 'File "~/Documents/primordial/language/primordial/trace.py", line 624, in trace_legacy')
+OBS   B3 exactly 8 receipts (= declared) with --source -> exit 0 tb=False  status=complete
+OBS   B3 10 receipts with --source -> exit 1 tb=True IndexError: tuple index out of range status=None
+FAIL  B4 control: NULL refused by an ordinary connection before the schema rewrite?  applied after rewrite (expected)
+PASS  B4 control: NOT NULL refuses NULL on the untouched schema  NOT NULL constraint failed: artifacts.body
+PASS  B4 legacy artifacts.body NULL, json: Python traceback (TypeError len(None)) — a defect  (1, "TypeError: object of type 'NoneType' has no len()", 'File "~/Documents/primordial/language/primordial/trace.py", line 308, in describe_artifact')
+PASS  B4 legacy artifacts.body NULL, text: Python traceback (TypeError len(None)) — a defect  (1, "TypeError: object of type 'NoneType' has no len()", 'File "~/Documents/primordial/language/primordial/trace.py", line 308, in describe_artifact')
+PASS  B4 legacy artifacts.body NULL, json+source: Python traceback (TypeError len(None)) — a defect  (1, "TypeError: object of type 'NoneType' has no len()", 'File "~/Documents/primordial/language/primordial/trace.py", line 308, in describe_artifact')
+PASS  B4 legacy artifacts.body NULL, text+source: Python traceback (TypeError len(None)) — a defect  (1, "TypeError: object of type 'NoneType' has no len()", 'File "~/Documents/primordial/language/primordial/trace.py", line 308, in describe_artifact')
+PASS  B4 general artifacts.body NULL (referenced from g_outbox), json: Python traceback — a defect  (1, "TypeError: object of type 'NoneType' has no len()", 'File "~/Documents/primordial/language/primordial/trace.py", line 308, in describe_artifact')
+PASS  B4 general artifacts.body NULL (referenced from g_outbox), text: Python traceback — a defect  (1, "TypeError: object of type 'NoneType' has no len()", 'File "~/Documents/primordial/language/primordial/trace.py", line 308, in describe_artifact')
+PASS  B4 sibling: general artifacts.body BLOB referenced from g_outbox -> integrity not-text, bytes 2, exit 0  [{'id': 'sha256:r3art', 'integrity': 'not-text', 'bytes': 2}]
+OBS   redaction by key spelling: visible=['PassPhrase', 'pass phrase', 'pass-phrase', 'passPhrase', 'pass_phrase', 'totp'] hidden=['assertion', 'client_assertion', 'json_web_token', 'jwt', 'one_time_password', 'otp', 'passphrase']
+PASS  O3 the passphrase word split by a separator or case (pass_phrase, pass-phrase, passPhrase, "pass phrase") is visible by default  ['PassPhrase', 'pass phrase', 'pass-phrase', 'passPhrase', 'pass_phrase', 'totp']
+FAIL  O3 the whole-word spellings passphrase/PassPhrase/otp/jwt/assertion/client_assertion are hidden  ['assertion', 'client_assertion', 'json_web_token', 'jwt', 'one_time_password', 'otp', 'passphrase']
+PASS  O3 the text view agrees with the JSON view on the leaked spellings  
+PASS  I --show-receipts: intent endpoint equals the stored descriptor byte-for-byte (every credential present); projected keys adapter/endpoint/idempotency_key/kind  ['adapter', 'endpoint', 'idempotency_key', 'kind']
+SUMMARY followup py315: 19/21 checks passed

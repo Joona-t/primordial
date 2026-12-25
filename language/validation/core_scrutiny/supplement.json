@@ -1,0 +1,130 @@
+[
+  {
+    "label": "reject_before_effects",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/main.prm",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/must-not-exist.sqlite",
+      "--run-id",
+      "before-effects",
+      "--allow",
+      "store.write"
+    ],
+    "source": "module main; task main()->I64 effects[store.write]{let a=remember(\"must not be stored\");return match Ok<I64>(1){Ok(v)=>v};}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_EXHAUSTIVE\", \"message\": \"Missing cases: Err\", \"line\": 1, \"column\": 96, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "db_exists": false
+  },
+  {
+    "label": "repair_bad",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/main.prm",
+      "--json"
+    ],
+    "source": "module main; task main()->I64 effects[]{return match parse_i64(\"23\"){Ok(v)=>v};}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_EXHAUSTIVE\", \"message\": \"Missing cases: Err\", \"line\": 1, \"column\": 48, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "db_exists": false
+  },
+  {
+    "label": "repair_good",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/main.prm",
+      "--json"
+    ],
+    "source": "module main; task main()->I64 effects[]{return match parse_i64(\"23\"){Ok(v)=>v,Err(e)=>0};}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 23, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"3c0c24e61049c555f635c45f37d5e59e87ce73695910a36f7325adf4232dd86c\"}\n",
+    "stderr": "",
+    "db_exists": false
+  },
+  {
+    "label": "empty_annotated",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/main.prm",
+      "--json"
+    ],
+    "source": "module main; task main()->I64 effects[]{let xs:List<List<I64>>=[];return list_len<List<I64>>(xs);}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 0, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"0a1a1a0cd423be7a6bbc51b3cfa078377b03c34b002064a3ac7c2d44c1643319\"}\n",
+    "stderr": "",
+    "db_exists": false
+  },
+  {
+    "label": "nested_generic_function",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/main.prm",
+      "--json"
+    ],
+    "source": "module main; record Box<T>{value:T} fn box<T>(x:T)->Box<List<T>>{return Box<List<T>>{value:[x]};} task main()->I64 effects[]{return box<I64>(8).value[0]+text_len(box<Text>(\"xy\").value[0]);}",
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 10, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"96a54e89f15e1f3df3a593d44d223fa1a02846460af4059e5aaee90473d8c61f\"}\n",
+    "stderr": "",
+    "db_exists": false
+  },
+  {
+    "label": "undeclared_authority",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/main.prm",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/must-not-exist.sqlite",
+      "--run-id",
+      "authority",
+      "--allow",
+      "store.write"
+    ],
+    "source": "module main; task main()->Artifact<Text> effects[]{return remember(\"x\");}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_EFFECT_MISSING\", \"message\": \"Declare effects: store.write\", \"line\": 1, \"column\": 59, \"module\": \"main\"}}\n",
+    "stderr": "",
+    "db_exists": false
+  },
+  {
+    "label": "declared_without_grant",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/main.prm",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-scrutiny-extra-k8x0uj3n/must-not-exist.sqlite",
+      "--run-id",
+      "authority"
+    ],
+    "source": "module main; task main()->Artifact<Text> effects[store.write]{return remember(\"x\");}",
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PERMISSION\", \"message\": \"Host has not granted: store.write\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": "",
+    "db_exists": false
+  }
+]

@@ -108,7 +108,7 @@ def run_validation():
         errors = validate_chamber_extended(chamber, tool_call_log)
 
         # Classify by D-type
-        dtype_groups = classify_errors_by_dtype(errors)
+        classify_errors_by_dtype(errors)
 
         # Separate MockLM-structural D7 artifacts from genuine violations.
         # MockLM generates tool_call_log with synthetic call_ids (call_NNN)

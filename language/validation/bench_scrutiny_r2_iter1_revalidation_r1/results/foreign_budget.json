@@ -1,0 +1,116 @@
+{
+ "summary": {
+  "cases": 3,
+  "equal": 3,
+  "unequal": [],
+  "notes": {
+   "compile": {
+    "status": "compiled",
+    "output": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/foreign/foreign.bin",
+    "format": "primordial-ir-1",
+    "closure_hash": "729a140ccbc87dd228e1a97758d136a4524da021464c65b7c5a746340db7044d",
+    "semantics": "primordial-general-1",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "bacd81ec5820b7577253f875ace3969a973da2eb0e85bf41c9d40eefe77998ca",
+    "ir_sha256": "4d2607f96349197ce1e928d5dc751489f0b70dd10b57b5cabce92d6960594746",
+    "generated_source_sha256": "61cf8de3fd8f4ebe01099f95cac13a7f3418676c541baa5a3de62d8ceecdbe7d",
+    "runtime_sources_sha256": "89829b73e25fb68568abb023534f18673dc5df81c197a5dedf020687cd1f084b",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "lock": {
+    "status": "created",
+    "lockfile": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r1/parity/foreign/primordial.lock",
+    "lock_hash": "cedc4cde4e0411091de2b381e5694dffa16818bdfb1446a42b35a3415e0d4a11",
+    "closure_hash": "729a140ccbc87dd228e1a97758d136a4524da021464c65b7c5a746340db7044d",
+    "modules": [
+     "fprobe"
+    ],
+    "added": [
+     "fprobe"
+    ],
+    "removed": [],
+    "changed": []
+   }
+  }
+ },
+ "records": [
+  {
+   "id": "foreign-control-max-calls-1",
+   "expect": "complete 'abcé' on both",
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": \"abcé\", \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": \"abcé\", \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "stderr": ""
+   },
+   "equal": true,
+   "stores_exist": {
+    "ref": true,
+    "nat": true
+   }
+  },
+  {
+   "id": "foreign-max-calls-0",
+   "expect": "E_BUDGET 'Durable external-call budget exhausted' on both (repair's foreign text)",
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Durable external-call budget exhausted\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Durable external-call budget exhausted\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "equal": true,
+   "stores_exist": {
+    "ref": true,
+    "nat": true
+   }
+  },
+  {
+   "id": "foreign-max-output-bytes-1",
+   "expect": "E_BUDGET; reference text 'Durable output budget exhausted' vs native 'Durable run output budget exhausted' predicted from sources",
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_EFFECT_UNCERTAIN\", \"column\": 0, \"line\": 0, \"message\": \"Foreign invocation lacks a committed valid observation; intent retained\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_EFFECT_UNCERTAIN\", \"column\": 0, \"line\": 0, \"message\": \"Foreign invocation lacks a committed valid observation; intent retained\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "equal": true,
+   "stores_exist": {
+    "ref": true,
+    "nat": true
+   }
+  }
+ ]
+}

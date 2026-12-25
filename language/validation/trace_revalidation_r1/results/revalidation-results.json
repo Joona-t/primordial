@@ -1,0 +1,447 @@
+[
+ {
+  "name": "f-lost: exactly one intent row",
+  "verdict": "PASS",
+  "detail": "1"
+ },
+ {
+  "name": "f-lost: stored intent still holds the argv token (trace must not have altered it)",
+  "verdict": "PASS",
+  "detail": "['~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/bin/python3.11', '~/Documents/primordial/language/tests/fixtures/interop/python_endpoint.py', '/private/tmp/trace_revalidation_r1/foreign-marker', '--token=ARGV-ENDPOINT-SECRET-3141']"
+ },
+ {
+  "name": "f-lost default JSON hides 'ARGV-ENDPOINT-SECRET-3141'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "f-lost default JSON hides '~/.local/bin/python3.11'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "f-lost default JSON hides '~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/bin/python3.11'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "f-lost default JSON hides '~/Documents/primordial/language/tests/fixtures/interop/python_endpoint.py'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "f-lost default JSON hides '/private/tmp/foreign-marker'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "f-lost default JSON hides '~'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "f-lost default: status uncertain, 0 journaled, 1 uncertain, op foreign_echo",
+  "verdict": "PASS",
+  "detail": "('uncertain', ['entry:main::main/main:76:0'], ['foreign_echo'])"
+ },
+ {
+  "name": "f-lost default: endpoint.argv and endpoint.files are {$redacted}",
+  "verdict": "PASS",
+  "detail": "{'abi': 'primordial-foreign-1', 'argv': {'$redacted': 'argv'}, 'files': {'$redacted': 'files'}, 'max_output': 65536, 'name': 'foreign_echo', 'params': ['Text'], 'result': 'Text', 'revision': 'scrutiny-v1', 'scopes': {'foreign.call': 'foreign_echo'}, 'timeout': 10, 'transport': 'python'}"
+ },
+ {
+  "name": "f-lost default: intent_redacted_fields == [argv, files]",
+  "verdict": "PASS",
+  "detail": "['argv', 'files']"
+ },
+ {
+  "name": "f-lost default: name/transport/revision/params/result kept and equal to the stored descriptor",
+  "verdict": "PASS",
+  "detail": "{'name': 'foreign_echo', 'transport': 'python', 'revision': 'scrutiny-v1', 'params': ['Text'], 'result': 'Text'}"
+ },
+ {
+  "name": "f-lost default: no host path anywhere in endpoint values",
+  "verdict": "PASS",
+  "detail": "[('.abi', 'primordial-foreign-1'), ('.argv.$redacted', 'argv'), ('.files.$redacted', 'files'), ('.max_output', 65536), ('.name', 'foreign_echo'), ('.params[0]', 'Text'), ('.result', 'Text'), ('.revision', 'scrutiny-v1'), ('.scopes.foreign.call', 'foreign_echo'), ('.timeout', 10), ('.transport', 'python')]"
+ },
+ {
+  "name": "f-lost default: visibility.receipts names unreceipted intents",
+  "verdict": "PASS",
+  "detail": "environment/argv-like, host-path and credential-like fields of provider receipts and unreceipted intents redacted, URL queries stripped (pass --show-receipts)"
+ },
+ {
+  "name": "f-lost text view: exit 0, UNCERTAIN line names endpoint=foreign_echo/python, no marker",
+  "verdict": "PASS",
+  "detail": "run f-lost  store /private/tmp/trace_revalidation_r1/stores/foreign.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 029c143aaf5b91f3\u2026)\nstatus: uncertain \u2014 1 intent(s) have no receipt; the run cannot continue until reconciled\nidentity: semantics=primordial-general-1  closure_hash=4d9ca100935fed4a\u2026  entry=main  adapter=extractive-stub-v1  foreign_registry=25ba37ec633423fc\u2026\ninputs: keys=['input'] sha256=214a5f54cfd0c6c6\u2026\ncalls (0 journaled, 1 uncertain):\n    0  UNCERTAIN foreign_echo     entry:main::main/main:76:0  in=d58367238a15\u2026  endpoint=foreign_echo/python  intent recorded, no recei"
+ },
+ {
+  "name": "f-lost --show-bodies: still no marker/path (bodies flag is not the receipts flag)",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "f-lost --show-receipts: token present exactly once, argv equals the stored row, no intent_redacted_fields",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "f-lost --show-receipts: input text still hidden",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "f-ok default: complete/value, one foreign_echo call, no marker",
+  "verdict": "PASS",
+  "detail": "('complete', 'value')"
+ },
+ {
+  "name": "f-ok default: identity.foreign_registry carries no argv/path (it is a hash or absent)",
+  "verdict": "PASS",
+  "detail": "25ba37ec633423fcbc12598b6a47804027f89122e777616379c7c4c97c42ec15"
+ },
+ {
+  "name": "ok default JSON hides 'ARGV-SECRET-7731'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default JSON hides 'ENV-SECRET-4410'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default JSON hides 'URL-SECRET-9021'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default JSON hides 'HDR-SECRET-5583'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default JSON hides 'COOKIE-SECRET-6617'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default JSON hides 'HYPHEN-SECRET-1188'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default JSON hides 'BEARER-SECRET-2299'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default JSON hides '/Users/scrutiny-home'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default JSON hides '/opt/fake/provider'",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default: url query stripped to ?$redacted",
+  "verdict": "PASS",
+  "detail": "https://provider.invalid/v1?$redacted"
+ },
+ {
+  "name": "ok default: Authorization and Cookie both {$redacted}",
+  "verdict": "PASS",
+  "detail": "{'Authorization': {'$redacted': 'Authorization'}, 'Cookie': {'$redacted': 'Cookie'}}"
+ },
+ {
+  "name": "ok default: api-key and bearer {$redacted}",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok default: usage.tokens == 11 and fixture flag kept",
+  "verdict": "PASS",
+  "detail": "{'api-key': {'$redacted': 'api-key'}, 'argv': {'$redacted': 'argv'}, 'bearer': {'$redacted': 'bearer'}, 'env': {'$redacted': 'env'}, 'fixture': True, 'headers': {'Authorization': {'$redacted': 'Authorization'}, 'Cookie': {'$redacted': 'Cookie'}}, 'url': 'https://provider.invalid/v1?$redacted', 'usage': {'tokens': 11}}"
+ },
+ {
+  "name": "ok default: redacted_fields lists all seven carriers",
+  "verdict": "PASS",
+  "detail": "['Authorization', 'Cookie', 'api-key', 'argv', 'bearer', 'env', 'url:query']"
+ },
+ {
+  "name": "ok default: receipt sha256 equals sha256(canonical(stored body))",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "ok text view hides all seven markers",
+  "verdict": "PASS",
+  "detail": "rce FILE [--root R] to map addresses)\nnote: The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.\nnote: This trace read one run with a read-only connection; it replayed nothing and wrote no row.\n"
+ },
+ {
+  "name": "ok --show-receipts: all seven markers present, body equals stored row, same sha256",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "lost default: uncertain, intent adapter named, no input text, no marker",
+  "verdict": "PASS",
+  "detail": "{'index': 1, 'state': 'UNCERTAIN', 'address': 'entry:main::main/main:111:0', 'op': 'derive', 'input_hash': '32633b6286767f0dccf6e9dabbaf1d87f7bf00687f949ffb4e573cd4819dd482', 'result': None, 'note': 'intent recorded, no receipt committed; no automatic retry, reconcile explicitly', 'intent': {'adapter': 'scrutiny-adapter-v1', 'idempotency_key': '095cde1e80051ccd6b69b3785600c0b04c84353ed29f39975ee7a630b501bc1e'}, 'intent_redacted_fields': []}"
+ },
+ {
+  "name": "lost text view: UNCERTAIN derive line shows adapter=scrutiny-adapter-v1",
+  "verdict": "PASS",
+  "detail": "run lost  store /private/tmp/trace_revalidation_r1/stores/uncertain.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 4b68cea008f17567\u2026)\nstatus: uncertain \u2014 1 intent(s) have no receipt; the run cannot continue until reconciled\nidentity: semantics=primordial-general-1  closure_hash=cd7dab1b62bbf88b\u2026  entry=main  adapter=scrutiny-adapter-v1\ninputs: keys=['x'] sha256=221b6aa605f591f5\u2026\ncalls (1 journaled, 1 uncertain):\n    0  remember         entry:main::main/main:92:0  in=684667bf9237\u2026  -> Artifact<Text> sha256:67c907bc5eb15736990314a2a712f80cc4ebb9e9d86be0dce503cde8aa02c409\n    1  UNCERTAIN derive           entry:main::main/main:111:0  in=32633b628676\u2026  adapter=scrutiny-adapter-v1  intent recorded, no receipt committed; no automatic retry, reconcile explicitly\nartifacts (1 referenced; hidden (artifact, outbox and reconciliation text and run inputs may hold user data; pass --show-bodies)):\n  sha256:67c907bc5eb15736990314a2a712f80cc4ebb9e9d86be0dce503cde8aa02c409  integrity=ok  bytes=21  sources=0\noutbox (0):\nchildren (0):\nprovider receipts (0; environment/argv-like, host-path and credential-like fields of provider receipts and unreceipted intents redacted, URL queries stripped (pass --show-receipts)):\nsource: not provided (pass --source FILE [--root R] to map addresses)\nnote: The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were p"
+ },
+ {
+  "name": "leaky2 store built: run leaky complete",
+  "verdict": "PASS",
+  "detail": "{'status': 'complete', 'run_id': 'leaky', 'result': 'DERIVED<LEAKY-INPUT>', 'semantics': 'primordial-general-1'}"
+ },
+ {
+  "name": "leaky default: every expected-hidden key is redacted (25 spellings)",
+  "verdict": "PASS",
+  "detail": "{}"
+ },
+ {
+  "name": "leaky default: innocent keys kept verbatim (Content-Type, usage.tokens, idempotency_key, max_output...)",
+  "verdict": "PASS",
+  "detail": "{}"
+ },
+ {
+  "name": "leaky default: deep nesting (>64) ends in {$redacted: depth} and DEEP-SECRET hidden",
+  "verdict": "PASS",
+  "detail": "n\": {\"n\": {\"n\": {\"n\": {\"n\": {\"n\": {\"$redacted\": \"depth\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}"
+ },
+ {
+  "name": "leaky default: URL shapes (userinfo, fragment, upper scheme, postgres, redis, list, trailing text) stripped; plain URL kept",
+  "verdict": "FAIL",
+  "detail": "{'u_upper': 'https://H.INVALID/P?$redacted'}"
+ },
+ {
+  "name": "leaky default: redacted_fields non-empty and sorted",
+  "verdict": "PASS",
+  "detail": "33"
+ },
+ {
+  "name": "leaky --show-receipts: body equals stored row exactly (deep included)",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "leaky text view hides every expected-hidden marker",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "leaky2 store unchanged after traces",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "tampered http intent: url stripped of userinfo/query/fragment",
+  "verdict": "PASS",
+  "detail": "https://$redacted@api.invalid/v1/run?$redacted"
+ },
+ {
+  "name": "tampered http intent: Authorization/cwd/path_bindings/dependencies/command/environment redacted",
+  "verdict": "PASS",
+  "detail": "{'name': 'remote', 'transport': 'http', 'revision': 'r1', 'params': ['Text'], 'result': 'Text', 'url': 'https://$redacted@api.invalid/v1/run?$redacted', 'headers': {'Authorization': {'$redacted': 'Authorization'}, 'X-Goog-Api-Key': 'T-GOOG-04', 'Content-Type': 'application/json'}, 'cwd': {'$redacted': 'cwd'}, 'path_bindings': {'$redacted': 'path_bindings'}, 'dependencies': {'$redacted': 'dependencies'}, 'command': {'$redacted': 'command'}, 'environment': {'$redacted': 'environment'}, 'timeout': 3, 'max_output': 10}"
+ },
+ {
+  "name": "tampered http intent: markers T-URLPW/T-URLKEY/T-HDR/T-CMD/T-ENV and /Users/tamper absent",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "tampered http intent: Content-Type and timeout/max_output kept",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "tampered http intent text view: endpoint=remote/http, no marker",
+  "verdict": "PASS",
+  "detail": "run f-lost  store /private/tmp/trace_revalidation_r1/tampered/foreign-http.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 7ec2061e7f74c939\u2026)\nstatus: uncertain \u2014 1 intent(s) have no receipt; the run cannot continue until reconciled\nidentity: semantics=primordial-general-1  closure_hash=4d9ca100935fed4a\u2026  entry=main  adapter=extractive-stub-v1  foreign_registry=25ba37ec633423fc\u2026\ninputs: keys=['input'] sha256=214a5f54cfd0c6c6\u2026\ncalls (0 journaled, 1 uncertain):\n    0  UNCERTAIN foreign_ech"
+ },
+ {
+  "name": "tampered string endpoint: no crash, URL stripped in JSON, text view exit 0",
+  "verdict": "PASS",
+  "detail": "{'kind': 'foreign', 'idempotency_key': '3fdcb826aa0baf9dfa99a4aad2a2d5dd4727b5a9f2881dc5a66970a942e934cc', 'endpoint': 'https://$redacted@h.invalid/x?$redacted'}"
+ },
+ {
+  "name": "intent identity that is a JSON string: clean diagnostic or handled, no traceback",
+  "verdict": "FAIL",
+  "detail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"~/Documents/primordial/language/primordial/trace.py\", line 335, in trace_general\n    if isinstance(body.get('source'), str):\n                  ^^^^^^^^\nAttributeError: 'str' object has no attribute 'get'\n"
+ },
+ {
+  "name": "reference rollback store: mode ro, journal rollback, no side_files_created",
+  "verdict": "PASS",
+  "detail": "{'path': '/private/tmp/trace_revalidation_r1/stores/apps.sqlite', 'schema': 2, 'format': 'primordial-general-2', 'mode': 'ro', 'journal': 'rollback', 'file_sha256': 'dbe776a064914a850e20594e628fe3219441609c41bde30055a023b7ba29c2a5'}"
+ },
+ {
+  "name": "wal-a: header says WAL (bytes 18/19 == 2)",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "wal-a: mode ro-immutable, journal wal, no side_files_created",
+  "verdict": "PASS",
+  "detail": "{'path': '/private/tmp/trace_revalidation_r1/wal-a/apps.sqlite', 'schema': 2, 'format': 'primordial-general-2', 'mode': 'ro-immutable', 'journal': 'wal', 'file_sha256': '4b1e4a5f4b870b146799ef2fa63090ac48916414ad530cff216756ab3281b8ac'}"
+ },
+ {
+  "name": "wal-a: status/run/calls/artifacts identical to the rollback trace",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "wal-a: directory still holds only apps.sqlite; sha unchanged",
+  "verdict": "PASS",
+  "detail": "['apps.sqlite']"
+ },
+ {
+  "name": "wal-a: note discloses immutable=1 and the unnoticed-writer race",
+  "verdict": "PASS",
+  "detail": "['The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.', 'This trace read one run with a read-only connection; it replayed nothing and wrote no row.', 'WAL-mode store with no live WAL index: opened immutable=1 so that no -wal/-shm side file was created; no lock was taken, so a writer that opened the store during this read would not have been noticed.']"
+ },
+ {
+  "name": "wal-a text header prints mode=ro-immutable; still no side files",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "wal-b (0555 dir): exit 0, ro-immutable, same calls, nothing created",
+  "verdict": "PASS",
+  "detail": "({'path': '/private/tmp/trace_revalidation_r1/wal-b/apps.sqlite', 'schema': 2, 'format': 'primordial-general-2', 'mode': 'ro-immutable', 'journal': 'wal', 'file_sha256': '4b1e4a5f4b870b146799ef2fa63090ac48916414ad530cff216756ab3281b8ac'}, ['apps.sqlite'])"
+ },
+ {
+  "name": "wal-c: writer holds BEGIN IMMEDIATE (side files present)",
+  "verdict": "PASS",
+  "detail": "('held', ['apps.sqlite', 'apps.sqlite-shm', 'apps.sqlite-wal'])"
+ },
+ {
+  "name": "wal-c: trace beside a live writer: exit 0, mode ro (locks honoured), no side_files_created, same calls",
+  "verdict": "PASS",
+  "detail": "{'path': '/private/tmp/trace_revalidation_r1/wal-c/apps.sqlite', 'schema': 2, 'format': 'primordial-general-2', 'mode': 'ro', 'journal': 'wal', 'file_sha256': '4b1e4a5f4b870b146799ef2fa63090ac48916414ad530cff216756ab3281b8ac'}"
+ },
+ {
+  "name": "wal-c: the writer's uncommitted ghost run is invisible (E_RUN_MISSING)",
+  "verdict": "PASS",
+  "detail": "{'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_RUN_MISSING', 'message': 'No general run ghost', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None}}"
+ },
+ {
+  "name": "wal-c: listing and main file unchanged while the writer is open",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "wal-d: a committed row lives in a non-empty -wal (autocheckpoint off)",
+  "verdict": "PASS",
+  "detail": "('committed', 20632)"
+ },
+ {
+  "name": "wal-d rw: the run committed only in the -wal is found (frames are read, not ignored)",
+  "verdict": "PASS",
+  "detail": "('complete', {'path': '/private/tmp/trace_revalidation_r1/wal-d-rw/apps.sqlite', 'schema': 2, 'format': 'primordial-general-2', 'mode': 'ro', 'journal': 'wal', 'file_sha256': '4b1e4a5f4b870b146799ef2fa63090ac48916414ad530cff216756ab3281b8ac', 'side_files_created': ['apps.sqlite-shm']})"
+ },
+ {
+  "name": "wal-d rw: mode ro and side_files_created == [apps.sqlite-shm], note names it, main file unchanged",
+  "verdict": "PASS",
+  "detail": "{'path': '/private/tmp/trace_revalidation_r1/wal-d-rw/apps.sqlite', 'schema': 2, 'format': 'primordial-general-2', 'mode': 'ro', 'journal': 'wal', 'file_sha256': '4b1e4a5f4b870b146799ef2fa63090ac48916414ad530cff216756ab3281b8ac', 'side_files_created': ['apps.sqlite-shm']}"
+ },
+ {
+  "name": "wal-d ro: refused with E_HOST_IO naming uncheckpointed frames / -shm index; nothing created",
+  "verdict": "PASS",
+  "detail": "({'schema': 'primordial-diagnostic-1', 'code': 'E_HOST_IO', 'message': 'WAL-mode store /private/tmp/trace_revalidation_r1/wal-d-ro/apps.sqlite has uncheckpointed frames in its -wal file and no WAL index can be created in its directory; a consistent read needs the -shm index (SQLite: unable to open database file). Checkpoint the store or copy it together with its -wal file to a writable directory.', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None}, ['apps.sqlite', 'apps.sqlite-wal'])"
+ },
+ {
+  "name": "wal-e (stale -shm, empty -wal): mode ro, same calls, no file created, store unchanged",
+  "verdict": "PASS",
+  "detail": "({'path': '/private/tmp/trace_revalidation_r1/wal-e/apps.sqlite', 'schema': 2, 'format': 'primordial-general-2', 'mode': 'ro', 'journal': 'wal', 'file_sha256': '4b1e4a5f4b870b146799ef2fa63090ac48916414ad530cff216756ab3281b8ac'}, ['apps.sqlite', 'apps.sqlite-shm', 'apps.sqlite-wal'])"
+ },
+ {
+  "name": "hot-journal: killed writer left apps.sqlite-journal (precondition; if False the case is INCOMPLETE)",
+  "verdict": "PASS",
+  "detail": "('dirty', ['apps.sqlite-journal', 'apps.sqlite'])"
+ },
+ {
+  "name": "hot-journal: no traceback; store bytes and listing unchanged (ro connection must not roll back)",
+  "verdict": "PASS",
+  "detail": "('complete', None, ['apps.sqlite', 'apps.sqlite-journal'])"
+ },
+ {
+  "name": "reconcile(lost) attested via operator attestation",
+  "verdict": "PASS",
+  "detail": "{'status': 'attested', 'authority_kind': 'operator-attestation', 'provider_verified': False, 'run_id': 'lost', 'address': 'entry:main::main/main:111:0', 'result': {'$opaque': 'Artifact<Text>', 'id': 'sha256:b56b7f88783e54c9bbf50d94712aaaaf6a4938b7a36252707e2ec962adac8b7f'}}"
+ },
+ {
+  "name": "recon: reconciliation listed with authority_kind operator-attestation / validator-operator / provider_verified false",
+  "verdict": "PASS",
+  "detail": "[{'receipt_id': 'revalidation-receipt-1', 'address': 'entry:main::main/main:111:0', 'authority_kind': 'operator-attestation', 'authority': 'validator-operator', 'provider_verified': False, 'text': {'kind': 'text', 'chars': 26, 'bytes': 26, 'sha256': 'e537daa6461dec5e8ac379874750fe4db11ef5051b4796e9f622fe9b3c9cad92'}, 'intent_source': 'sha256:67c907bc5eb15736990314a2a712f80cc4ebb9e9d86be0dce503cde8aa02c409'}]"
+ },
+ {
+  "name": "recon: reconciliation text hidden by default (sha256 only) and intent_source referenced among artifacts",
+  "verdict": "PASS",
+  "detail": "[{'receipt_id': 'revalidation-receipt-1', 'address': 'entry:main::main/main:111:0', 'authority_kind': 'operator-attestation', 'authority': 'validator-operator', 'provider_verified': False, 'text': {'kind': 'text', 'chars': 26, 'bytes': 26, 'sha256': 'e537daa6461dec5e8ac379874750fe4db11ef5051b4796e9f622fe9b3c9cad92'}, 'intent_source': 'sha256:67c907bc5eb15736990314a2a712f80cc4ebb9e9d86be0dce503cde8aa02c409'}]"
+ },
+ {
+  "name": "recon: the derive now appears as a complete call with the attested artifact; no UNCERTAIN left",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "recon --show-bodies: reconciliation text and attested artifact text shown",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "recon text view prints a reconciliations section with authority",
+  "verdict": "PASS",
+  "detail": "ty=operator-attestation/validator-operator  provider_verified=False\nsource: not provided (pass --source FILE [--root R] to map addresses)\nnote: The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.\nnote: This trace read one run with a read-only connection; it replayed nothing and wrote no row.\n"
+ },
+ {
+  "name": "recon: resumed run completes after attestation",
+  "verdict": "PASS",
+  "detail": "{'status': 'complete', 'run_id': 'lost', 'result': 'RECON-OBSERVED-OUTPUT-5150', 'semantics': 'primordial-general-1'}"
+ },
+ {
+  "name": "recon resumed: status complete/value, calls remember/derive, reconciliation still listed, text hidden",
+  "verdict": "FAIL",
+  "detail": "('complete', 'value', ['remember', 'derive', 'artifact_text'])"
+ },
+ {
+  "name": "recon resumed: run result text equals sha256 of the attested text (artifact_text of the reconciled artifact)",
+  "verdict": "PASS",
+  "detail": "{'kind': 'text', 'chars': 26, 'bytes': 26, 'sha256': 'e537daa6461dec5e8ac379874750fe4db11ef5051b4796e9f622fe9b3c9cad92'}"
+ },
+ {
+  "name": "recon store unchanged by three more traces",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "nonexistent store: E_HOST_IO, exit 1, nothing created",
+  "verdict": "PASS",
+  "detail": "{'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_HOST_IO', 'message': 'Store does not exist: /private/tmp/trace_revalidation_r1/stores/does-not-exist.sqlite', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None}}"
+ },
+ {
+  "name": "store in nonexistent directory: E_HOST_IO, directory not created",
+  "verdict": "PASS",
+  "detail": "{'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_HOST_IO', 'message': 'Store does not exist: /private/tmp/trace_revalidation_r1/stores/no-such-dir/x.sqlite', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None}}"
+ },
+ {
+  "name": "injection-shaped run id: E_RUN_MISSING",
+  "verdict": "PASS",
+  "detail": "{'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_RUN_MISSING', 'message': \"No general run nope' OR 1=1 --\", 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None}}"
+ },
+ {
+  "name": "all four stores byte-identical after every probe",
+  "verdict": "PASS",
+  "detail": "{}"
+ },
+ {
+  "name": "stores directory listing unchanged (no -wal/-shm/-journal, no new file)",
+  "verdict": "PASS",
+  "detail": "['foreign.sqlite', 'uncertain.sqlite', 'apps.sqlite', 'legacy.sqlite']"
+ }
+]

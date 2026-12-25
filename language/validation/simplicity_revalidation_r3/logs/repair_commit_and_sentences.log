@@ -1,0 +1,51 @@
+# README/SPEC/design sentences about the binary's lock checks, captured 08:06:46 for citation
+language/design/lockfile.md:241:with the same codes and messages (size, JSON, object, schema, semantics, field set,
+language/design/lockfile.md:247:it reads no module files, which were checked when `lock` wrote them and, with `compile
+language/design/lockfile.md:299:## 2026-10-29 — The binary makes the module-hash and module-set statements (N5, after `bench_scrutiny_r2_iter1_revalidation_r3`)
+language/design/lockfile.md:315:The one statement that stays about the disk: for a phantom module whose file is absent the reference
+language/primordial/native_src/src/lock.rs:5://! integrity checks with the same codes and messages, then the lock must have been written for
+language/primordial/native_src/src/lock.rs:151:    // not in the embedded closure has no source here and is left to the module-set statement.
+language/SPEC-v1.md:110:otherwise). The binary reads no module files: the files on disk were checked when `lock`
+language/README.md:385:and `E_LOCK_SCHEMA` checks with the same codes and messages; an unreadable lockfile path
+
+# core-feature-records rows and last change
+11
+669bb8a 2026-10-26
+
+# git diff --stat 85d69c1..de4712b
+ BUGS_AND_ITERATIONS.md                             |  28 +
+ language/README.md                                 |  49 +-
+ language/SPEC-v1.md                                |  16 +-
+ language/VALIDATION.md                             |  34 +-
+ language/apps/README.md                            |   7 +-
+ language/design/lockfile.md                        |  12 +-
+ language/plan.md                                   |  14 +-
+ language/primordial/formatter.py                   |   5 +-
+ .../reports/docs_simplicity_repair_3_2026-10-29.md |  87 +++
+ .../p2-native-tests.log                            |  16 +
+ .../suite-py3.11.17.log                            | 476 +++++++++++++++++
+ .../suite-py3.15.2.log                             | 582 +++++++++++++++++++++
+ language/tests/test_docs.py                        | 195 +++++++
+ language/tests/test_editor.py                      |  12 +
+ ops/RESUME.md                                      |   9 +-
+ ops/STATUS.md                                      |   9 +-
+ 16 files changed, 1512 insertions(+), 39 deletions(-)
+
+# git diff 85d69c1..de4712b -- language/primordial/
+diff --git a/language/primordial/formatter.py b/language/primordial/formatter.py
+index 26f48a6..03004b4 100644
+--- a/language/primordial/formatter.py
++++ b/language/primordial/formatter.py
+@@ -74,8 +74,11 @@ def render(stream, hints):
+     previous = {'kind': None, 'text': None, 'generic': False, 'unary': False, 'close': None}
+ 
+     def flush():
++        # `rstrip`: the `,` branch appends its separating space before the next token is seen, so a comment
++        # that follows a comma inside a bracket would otherwise end the line with a trailing space (P1 of
++        # `validation/simplicity_revalidation_r2`); no other branch leaves one.
+         if state['current']:
+-            lines.append('  ' * state['depth'] + state['current'])
++            lines.append('  ' * state['depth'] + state['current'].rstrip())
+             state['current'] = ''
+ 
+     def blank_before_top_level():

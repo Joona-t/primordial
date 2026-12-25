@@ -1,0 +1,326 @@
+[PASS] D0 ref run ref-1 (lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] D0 native run nat-1: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] D0 same artifact on both engines 
+[PASS] D0 migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] D0 migration declares general format/semantics {'status': 'migrated', 'store': '/private/tmp/durable_policy_scrutiny_r1/semantics/g.sqlite', 'migration': 'meta-1', 'format': 'primordial-general-2', 'semantics': 'primordial-general-1', 'user_version': 2, 'pre_logical_sha256': '5e70be8937c0c41ea1a87145debdf8cc3a558131f53202b3791747b6ab128754', 'post_logical_sha256': '297e665585e972a65838ceb04b8a82557fd5d39f0603893ac112ce1bce4b148c', 'backup': '/private/tmp/durable_policy_scrutiny_r1/semantics/g.sqlite.pre-meta-1.bak', 'backup_sha256': '68db33823125c9c1ffb07a548cac28a8a5b001bfa41f5dfccc5ed83f84e2ed90', 'backup_status': 'created', 'migrations': [{'name': 'meta-1', 'format': 'primordial-general-2', 'pre_logical_sha256': '5e70be8937c0c41ea1a87145debdf8cc3a558131f53202b3791747b6ab128754', 'backup': '/private/tmp/durable_policy_scrutiny_r1/semantics/g.sqlite.pre-meta-1.bak', 'backup_sha256': '68db33823125c9c1ffb07a548cac28a8a5b001bfa41f5dfccc5ed83f84e2ed90', 'tool_version': '0.1.0', 'applied_at': '2026-10-27T03:57:08+00:00'}]}
+   store_meta: {'schema': '2', 'format': 'primordial-general-2', 'semantics': 'primordial-general-1', 'migrated_by': '0.1.0'} user_version 2
+[PASS] D0 user_version unchanged by migration 
+[PASS] D0+ ref resume after migration: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D0+ native resume after migration: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D0+ ref runtime-inspect: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=[]
+[PASS] D0+ native runtime-inspect: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=[]
+[PASS] D0+ ref reconcile reaches the store (E_RECEIPT_IDENTITY): rc=1 code=E_RECEIPT_IDENTITY status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D0+ native reconcile reaches the store: rc=1 code=E_RECEIPT_IDENTITY status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1a semantics=alien native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1a semantics=alien codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1a semantics=alien message text identical on both engines {"Store declares semantics 'alien-semantics-9'; this engine is primordial-general-1. Nothing was changed"}
+[PASS] D1a semantics=alien restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1b semantics=0.1.0 (legacy value) native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1b semantics=0.1.0 (legacy value) codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1b semantics=0.1.0 (legacy value) message text identical on both engines {"Store declares semantics '0.1.0'; this engine is primordial-general-1. Nothing was changed"}
+[PASS] D1b semantics=0.1.0 (legacy value) restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1c format=primordial-core-1 (legacy value) native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1c format=primordial-core-1 (legacy value) codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1c format=primordial-core-1 (legacy value) message text identical on both engines {"Store declares format 'primordial-core-1'; this engine is primordial-general-2. Nothing was changed"}
+[PASS] D1c format=primordial-core-1 (legacy value) restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1d format=alien native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1d format=alien codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1d format=alien message text identical on both engines {"Store declares format 'alien-format'; this engine is primordial-general-2. Nothing was changed"}
+[PASS] D1d format=alien restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1e semantics case-changed native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1e semantics case-changed codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1e semantics case-changed message text identical on both engines {"Store declares semantics 'Primordial-General-1'; this engine is primordial-general-1. Nothing was changed"}
+[PASS] D1e semantics case-changed restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1f semantics trailing space native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1f semantics trailing space codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1f semantics trailing space message text identical on both engines {"Store declares semantics 'primordial-general-1 '; this engine is primordial-general-1. Nothing was changed"}
+[PASS] D1f semantics trailing space restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1g semantics empty string native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1g semantics empty string codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1g semantics empty string message text identical on both engines {"Store declares semantics ''; this engine is primordial-general-1. Nothing was changed"}
+[PASS] D1g semantics empty string restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1h semantics with NUL suffix native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1h semantics with NUL suffix codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[FAIL] D1h semantics with NUL suffix message text identical on both engines {"Store declares semantics 'primordial-general-1\x00'; this engine is primordial-general-1. Nothing was changed", "Store declares semantics 'primordial-general-1\\x00'; this engine is primordial-general-1. Nothing was changed"}
+[PASS] D1h semantics with NUL suffix restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1i semantics unicode homoglyph (Cyrillic a) codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) message text identical on both engines {"Store declares semantics 'primordiаl-general-1'; this engine is primordial-general-1. Nothing was changed"}
+[PASS] D1i semantics unicode homoglyph (Cyrillic a) restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1j semantics integer 7 (TEXT affinity -> text 7) codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) message text identical on both engines {"Store declares semantics '7'; this engine is primordial-general-1. Nothing was changed"}
+[PASS] D1j semantics integer 7 (TEXT affinity -> text 7) restored -> ref resumes: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1k both format and semantics alien native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1k both format and semantics alien codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1k both format and semantics alien message text identical on both engines {"Store declares format 'y'; this engine is primordial-general-2. Nothing was changed"}
+   typeof semantics: ('blob',)
+[PASS] D1l semantics as BLOB of the right bytes ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1l semantics as BLOB of the right bytes ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1l semantics as BLOB of the right bytes ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1l semantics as BLOB of the right bytes ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1l semantics as BLOB of the right bytes ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1l semantics as BLOB of the right bytes ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1l semantics as BLOB of the right bytes ref store-info (read-only describe): rc=1 code=None status=None bytes_unchanged=True exists=True sidecars=[]
+   stderr: _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type bytes is not JSON serializable
+[PASS] D1l semantics as BLOB of the right bytes native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1l semantics as BLOB of the right bytes native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1l semantics as BLOB of the right bytes native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1l semantics as BLOB of the right bytes native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1l semantics as BLOB of the right bytes codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[FAIL] D1l semantics as BLOB of the right bytes message text identical on both engines {"Store declares semantics b'primordial-general-1'; this engine is primordial-general-1. Nothing was changed", 'Store declares semantics Blob([112, 114, 105, 109, 111, 114, 100, 105, 97, 108, 45, 103, 101, 110, 101, 114, 97, 108, 45, 49]); this engine is primordial-general-1. Nothing was changed'}
+[PASS] D1m semantics NULL (rebuilt table) ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1m semantics NULL (rebuilt table) native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1m semantics NULL (rebuilt table) codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[FAIL] D1m semantics NULL (rebuilt table) message text identical on both engines {'Store declares semantics None; this engine is primordial-general-1. Nothing was changed', 'Store declares semantics Null; this engine is primordial-general-1. Nothing was changed'}
+[PASS] D1n semantics INTEGER 7 (no affinity) ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1n semantics INTEGER 7 (no affinity) native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1n semantics INTEGER 7 (no affinity) codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[FAIL] D1n semantics INTEGER 7 (no affinity) message text identical on both engines {'Store declares semantics Integer(7); this engine is primordial-general-1. Nothing was changed', 'Store declares semantics 7; this engine is primordial-general-1. Nothing was changed'}
+[PASS] D1o duplicate semantics rows (one right, one alien) ref run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) ref run new id with lock: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) ref reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) ref migrate meta-1 again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) ref store-info (read-only describe): rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) native run resume: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) native run new id: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1o duplicate semantics rows (one right, one alien) native reconcile: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1o duplicate semantics rows (one right, one alien) codes agree across engines {'ref run resume': 'E_STORE_SEMANTICS', 'ref run new+lock': 'E_STORE_SEMANTICS', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_STORE_SEMANTICS', 'ref reconcile': 'E_STORE_SEMANTICS', 'nat run resume': 'E_STORE_SEMANTICS', 'nat run new': 'E_STORE_SEMANTICS', 'nat runtime-inspect': 'E_STORE_SEMANTICS', 'nat reconcile': 'E_STORE_SEMANTICS'}
+[PASS] D1o duplicate semantics rows (one right, one alien) message text identical on both engines {"Store declares semantics 'alien-dup'; this engine is primordial-general-1. Nothing was changed"}
+[FAIL] D1p store_meta with foreign columns ref run resume: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1p store_meta with foreign columns ref run new id with lock: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1p store_meta with foreign columns ref run new id without lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1p store_meta with foreign columns ref runtime-inspect: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1p store_meta with foreign columns ref reconcile: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1p store_meta with foreign columns ref migrate meta-1 again: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1p store_meta with foreign columns ref store-info (read-only describe): rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1p store_meta with foreign columns native run resume: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1p store_meta with foreign columns native run new id: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1p store_meta with foreign columns native runtime-inspect: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1p store_meta with foreign columns native reconcile: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D1p store_meta with foreign columns codes agree across engines {'ref run resume': 'E_HOST_IO', 'ref run new+lock': 'E_HOST_IO', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_HOST_IO', 'ref reconcile': 'E_HOST_IO', 'nat run resume': 'E_HOST_IO', 'nat run new': 'E_HOST_IO', 'nat runtime-inspect': 'E_HOST_IO', 'nat reconcile': 'E_HOST_IO'}
+[PASS] D1p store_meta with foreign columns message text identical on both engines {'no such column: value'}
+   D1p codes: {'ref run resume': 'E_HOST_IO', 'ref run new+lock': 'E_HOST_IO', 'ref run new nolock': 'E_LOCK_REQUIRED', 'ref runtime-inspect': 'E_HOST_IO', 'ref reconcile': 'E_HOST_IO', 'ref migrate': 'E_HOST_IO', 'ref store-info': 'E_HOST_IO', 'nat run resume': 'E_HOST_IO', 'nat run new': 'E_HOST_IO', 'nat runtime-inspect': 'E_HOST_IO', 'nat reconcile': 'E_HOST_IO'}
+[PASS] D1q user_version=1 + alien semantics: ref run: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1q user_version=1 + alien semantics: ref runtime-inspect: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1q user_version=1 + alien semantics: native run: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1q user_version=1 + alien semantics: native runtime-inspect: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1r legacy run on general store with user_version=1 and general declaration: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1r legacy inspect likewise: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1s schema row edited to 7: ref resume (observation: not checked): rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1t semantics row deleted: ref resume (design: missing row passes): rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1t semantics row deleted: native resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1t semantics row deleted: migrate refuses: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1u store_meta is a VIEW declaring alien: ref resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] D1u store_meta is a VIEW declaring alien: native resume: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+   WAL sidecars after setup close: []
+[PASS] D2 WAL-mode alien store: ref run: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D2 WAL-mode alien store: ref runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_scrutiny_r1/semantics/wal.sqlite-wal', '/private/tmp/durable_policy_scrutiny_r1/semantics/wal.sqlite-shm']
+[FAIL] D2 WAL-mode alien store: native run: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_scrutiny_r1/semantics/wal.sqlite-wal', '/private/tmp/durable_policy_scrutiny_r1/semantics/wal.sqlite-shm']
+[FAIL] D2 WAL-mode alien store: native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_scrutiny_r1/semantics/wal.sqlite-wal', '/private/tmp/durable_policy_scrutiny_r1/semantics/wal.sqlite-shm']
+[PASS] D3 fixture copy SHA matches receipt bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380
+[PASS] D3 migrate legacy meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] D3 legacy declaration {'status': 'migrated', 'store': '/private/tmp/durable_policy_scrutiny_r1/semantics/leg.sqlite', 'migration': 'meta-1', 'format': 'primordial-core-1', 'semantics': '0.1.0', 'user_version': 1, 'pre_logical_sha256': '2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e', 'post_logical_sha256': '518a4f38995d44ee4a3214281bb5ebde0e1a0ac382d1b284472ed3b42d6a2ac5', 'backup': '/private/tmp/durable_policy_scrutiny_r1/semantics/leg.sqlite.pre-meta-1.bak', 'backup_sha256': '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f', 'backup_status': 'created', 'migrations': [{'name': 'meta-1', 'format': 'primordial-core-1', 'pre_logical_sha256': '2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e', 'backup': '/private/tmp/durable_policy_scrutiny_r1/semantics/leg.sqlite.pre-meta-1.bak', 'backup_sha256': '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f', 'tool_version': '0.1.0', 'applied_at': '2026-10-27T03:57:17+00:00'}]}
+[PASS] D3+ legacy inspect after migration: rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3a semantics=general: legacy run (resume): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3a semantics=general: legacy run (new id): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3a semantics=general: legacy inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3a semantics=general: general ref run (integer first): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3a semantics=general: native run (integer first): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3a semantics=general: store-info still describes: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3b format=general: legacy run (resume): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3b format=general: legacy run (new id): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3b format=general: legacy inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3b format=general: general ref run (integer first): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3b format=general: native run (integer first): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3b format=general: store-info still describes: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3c semantics=alien: legacy run (resume): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3c semantics=alien: legacy run (new id): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3c semantics=alien: legacy inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3c semantics=alien: general ref run (integer first): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3c semantics=alien: native run (integer first): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3c semantics=alien: store-info still describes: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3d format=alien: legacy run (resume): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3d format=alien: legacy run (new id): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3d format=alien: legacy inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3d format=alien: general ref run (integer first): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3d format=alien: native run (integer first): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] D3d format=alien: store-info still describes: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[FAIL] D3e legacy store forged as general (uv=2 + general declaration): ref run new id: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+   D3e code: None bytes_unchanged False
+[FAIL] D3e ... native run: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+   D3e native code: None bytes_unchanged True
+[PASS] D3 restored legacy resumes: rc=0 code=None status=paused bytes_unchanged=False exists=True sidecars=[]
+   D3 resume status: paused {'status': 'paused', 'run_id': 'remembrance', 'completed_steps': 7, 'total_steps': 8, 'result': None}
+
+277 records, 242 PASS, 35 FAIL -> ~/Documents/primordial/language/validation/durable_policy_scrutiny_r1/semantics_results.json
+  FAIL: D1a semantics=alien codes agree across engines
+  FAIL: D1b semantics=0.1.0 (legacy value) codes agree across engines
+  FAIL: D1c format=primordial-core-1 (legacy value) codes agree across engines
+  FAIL: D1d format=alien codes agree across engines
+  FAIL: D1e semantics case-changed codes agree across engines
+  FAIL: D1f semantics trailing space codes agree across engines
+  FAIL: D1g semantics empty string codes agree across engines
+  FAIL: D1h semantics with NUL suffix codes agree across engines
+  FAIL: D1h semantics with NUL suffix message text identical on both engines
+  FAIL: D1i semantics unicode homoglyph (Cyrillic a) codes agree across engines
+  FAIL: D1j semantics integer 7 (TEXT affinity -> text 7) codes agree across engines
+  FAIL: D1k both format and semantics alien codes agree across engines
+  FAIL: D1l semantics as BLOB of the right bytes ref store-info (read-only describe)
+  FAIL: D1l semantics as BLOB of the right bytes codes agree across engines
+  FAIL: D1l semantics as BLOB of the right bytes message text identical on both engines
+  FAIL: D1m semantics NULL (rebuilt table) codes agree across engines
+  FAIL: D1m semantics NULL (rebuilt table) message text identical on both engines
+  FAIL: D1n semantics INTEGER 7 (no affinity) codes agree across engines
+  FAIL: D1n semantics INTEGER 7 (no affinity) message text identical on both engines
+  FAIL: D1o duplicate semantics rows (one right, one alien) codes agree across engines
+  FAIL: D1p store_meta with foreign columns ref run resume
+  FAIL: D1p store_meta with foreign columns ref run new id with lock
+  FAIL: D1p store_meta with foreign columns ref runtime-inspect
+  FAIL: D1p store_meta with foreign columns ref reconcile
+  FAIL: D1p store_meta with foreign columns ref store-info (read-only describe)
+  FAIL: D1p store_meta with foreign columns native run resume
+  FAIL: D1p store_meta with foreign columns native run new id
+  FAIL: D1p store_meta with foreign columns native runtime-inspect
+  FAIL: D1p store_meta with foreign columns native reconcile
+  FAIL: D1p store_meta with foreign columns codes agree across engines
+  FAIL: D2 WAL-mode alien store: ref runtime-inspect
+  FAIL: D2 WAL-mode alien store: native run
+  FAIL: D2 WAL-mode alien store: native runtime-inspect
+  FAIL: D3e legacy store forged as general (uv=2 + general declaration): ref run new id
+  FAIL: D3e ... native run

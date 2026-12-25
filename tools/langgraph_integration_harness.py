@@ -16,17 +16,16 @@ Phase 8 of Primordial v2.0 (RQ4: cross-architecture generalization).
 import copy
 import json
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Callable
 
 import sys
 sys.path.insert(0, str(Path(__file__).parent))
 
-from forge_adapter import LangGraphForgeAdapter, InterceptionEvent
+from forge_adapter import LangGraphForgeAdapter
 from forge_nulls import AbsenceState
-from forge_chamber import validate_chamber
 
 
 # ---------------------------------------------------------------------------
@@ -171,7 +170,7 @@ class ForgeCheckpointSaver:
         step = metadata.get("step", 0)
 
         # Build state snapshot for forge
-        state_snapshot = json.dumps(checkpoint.get("channel_values", {}))
+        json.dumps(checkpoint.get("channel_values", {}))
 
         # Register as forge artifact via adapter's on_turn
         artifact_id = self._adapter.on_turn(

@@ -1,0 +1,55 @@
+== lane test files on 3.11 (lockfile, migration, editor)
+== test_lockfile.py
+test_create_reuse_and_locked_execution (test_lockfile.LockfileTests.test_create_reuse_and_locked_execution) ... ok
+test_edited_dependency_rejects_before_any_effect (test_lockfile.LockfileTests.test_edited_dependency_rejects_before_any_effect) ... ok
+test_legacy_workflow_cannot_be_locked (test_lockfile.LockfileTests.test_legacy_workflow_cannot_be_locked) ... ok
+test_locations_do_not_change_the_lock (test_lockfile.LockfileTests.test_locations_do_not_change_the_lock) ... ok
+test_missing_dependency_rejects_before_any_effect (test_lockfile.LockfileTests.test_missing_dependency_rejects_before_any_effect) ... ok
+test_symlink_escape_rejects_even_with_identical_bytes (test_lockfile.LockfileTests.test_symlink_escape_rejects_even_with_identical_bytes) ... ok
+test_symlink_loop_rejects_as_missing_without_traceback (test_lockfile.LockfileTests.test_symlink_loop_rejects_as_missing_without_traceback)
+A module path that is a symlink loop is a missing module on every supported Python, never a traceback. ... ok
+test_tampered_hash_schema_and_entry_reject (test_lockfile.LockfileTests.test_tampered_hash_schema_and_entry_reject) ... ok
+test_tampered_lock_paths_reject (test_lockfile.LockfileTests.test_tampered_lock_paths_reject) ... ok
+test_write_lock_refuses_symlink_and_missing_parent (test_lockfile.LockfileTests.test_write_lock_refuses_symlink_and_missing_parent) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.794s
+
+OK
+== test_migration.py
+test_api_rejects_unknown_fault_and_reports_unchanged_idempotently (test_migration.MigrationTests.test_api_rejects_unknown_fault_and_reports_unchanged_idempotently) ... ok
+test_backup_aliasing_the_store_rejects_before_mutation (test_migration.MigrationTests.test_backup_aliasing_the_store_rejects_before_mutation)
+A backup path that names the store itself (same path, any spelling, or a hard link) is not a backup. ... ok
+test_codex_sql_dump_fixture_migrates_and_resumes (test_migration.MigrationTests.test_codex_sql_dump_fixture_migrates_and_resumes) ... ok
+test_differing_backup_rejects_before_mutation (test_migration.MigrationTests.test_differing_backup_rejects_before_mutation) ... ok
+test_fixture_is_the_seed_store_and_current_engine_reads_it_unchanged (test_migration.MigrationTests.test_fixture_is_the_seed_store_and_current_engine_reads_it_unchanged) ... ok
+test_general_store_migrates_and_both_engines_replay (test_migration.MigrationTests.test_general_store_migrates_and_both_engines_replay) ... ok
+test_interrupted_migration_rolls_back_and_resumes_once (test_migration.MigrationTests.test_interrupted_migration_rolls_back_and_resumes_once) ... ok
+test_migrate_is_explicit_backed_up_and_resumes_without_duplicates (test_migration.MigrationTests.test_migrate_is_explicit_backed_up_and_resumes_without_duplicates) ... ok
+test_unknown_version_semantics_and_target_reject_without_mutation (test_migration.MigrationTests.test_unknown_version_semantics_and_target_reject_without_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 61.654s
+
+OK
+== test_editor.py
+test_cli_codes_spans_and_runtime (test_editor.DiagnosticTests.test_cli_codes_spans_and_runtime) ... ok
+test_cli_syntax_encoding_effect_and_authority (test_editor.DiagnosticTests.test_cli_syntax_encoding_effect_and_authority) ... ok
+test_every_code_the_python_package_raises_is_registered (test_editor.DiagnosticTests.test_every_code_the_python_package_raises_is_registered)
+design/editor/diagnostic-codes.json must list every code literal the implementation raises as a Diagnostic. ... ok
+test_overlay_root_identity_and_imports (test_editor.DiagnosticTests.test_overlay_root_identity_and_imports) ... ok
+test_unicode_scalar_and_utf16 (test_editor.DiagnosticTests.test_unicode_scalar_and_utf16) ... ok
+test_cli_write_check_stdout_and_error (test_editor.FormatterTests.test_cli_write_check_stdout_and_error) ... ok
+test_exact_fixture_idempotence_and_evaluation (test_editor.FormatterTests.test_exact_fixture_idempotence_and_evaluation) ... ok
+test_general_semantic_corpus (test_editor.FormatterTests.test_general_semantic_corpus) ... ok
+test_legacy_comment_string_and_malformed (test_editor.FormatterTests.test_legacy_comment_string_and_malformed) ... ok
+test_imported_unsaved_changes_and_close_restore_disk (test_editor.LspTests.test_imported_unsaved_changes_and_close_restore_disk) ... ok
+test_incremental_edit_and_invalid_surrogate_range (test_editor.LspTests.test_incremental_edit_and_invalid_surrogate_range) ... ok
+test_malformed_protocol_and_lifecycle (test_editor.LspTests.test_malformed_protocol_and_lifecycle) ... ok
+test_real_lifecycle_unicode_help_repair_and_close (test_editor.LspTests.test_real_lifecycle_unicode_help_repair_and_close) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.161s
+
+OK
+done

@@ -1,0 +1,27 @@
+ 5:13  up  2:58, 1 user, load averages: 2.65 3.44 3.86
+test_capabilities_reader_and_input_reader_bounds (tests.test_input_boundary.InputBoundaryTests.test_capabilities_reader_and_input_reader_bounds) ... ok
+test_configuration_files_keep_their_one_mib_bound (tests.test_input_boundary.InputBoundaryTests.test_configuration_files_keep_their_one_mib_bound) ... ok
+test_native_accepts_exactly_16_mib_and_refuses_one_more_byte (tests.test_input_boundary.InputBoundaryTests.test_native_accepts_exactly_16_mib_and_refuses_one_more_byte) ... ok
+test_reference_cli_agrees_with_the_native_binary_byte_for_byte (tests.test_input_boundary.InputBoundaryTests.test_reference_cli_agrees_with_the_native_binary_byte_for_byte) ... FAIL
+test_symlink_loop_in_a_file_resource_is_oserror_not_runtimeerror (tests.test_input_boundary.InputBoundaryTests.test_symlink_loop_in_a_file_resource_is_oserror_not_runtimeerror) ... ok
+
+======================================================================
+FAIL: test_reference_cli_agrees_with_the_native_binary_byte_for_byte (tests.test_input_boundary.InputBoundaryTests.test_reference_cli_agrees_with_the_native_binary_byte_for_byte)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_input_boundary.py", line 88, in test_reference_cli_agrees_with_the_native_binary_byte_for_byte
+    self.assertEqual((reference_ok.get('status'), reference_ok.get('value'), reference_ok_exit),
+AssertionError: Tuples differ: ('error', None, 1) != ('complete', 16777208, 0)
+
+First differing element 0:
+'error'
+'complete'
+
+- ('error', None, 1)
++ ('complete', 16777208, 0) : reference CLI differs from native on a 16 MiB input file: {'status': 'error', 'diagnostic': {'schema': 'primordial-diagnostic-1', 'code': 'E_LIMIT', 'message': 'Source exceeds 1 MiB', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': '/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-input-boundary-gfw2o19k/main.prm', 'span': None}}. If this is E_LIMIT "Source exceeds 1 MiB", __main__.py still reads --input-file through read_source; the owner decision needs capabilities.read_input_file there (patch: reports/boundary_r1/main-input-file.patch)
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.937s
+
+FAILED (failures=1)
+ 5:13  up  2:58, 1 user, load averages: 2.65 3.44 3.86

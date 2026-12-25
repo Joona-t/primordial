@@ -1,0 +1,29 @@
+== providers.py
+54:    if not isinstance(payload, bytes) or len(payload) > 1024 * 1024:
+55:        raise Diagnostic("E_LIMIT", "Provider input exceeds 1 MiB")
+== process.rs
+374:        if payload.len() > 1048576 {
+375:            return fail("E_LIMIT", "Provider input exceeds 1 MiB");
+== general_runtime.py read_text
+474:                raw = self.capabilities.read_file(args[0], declared)
+476:                    return failure("Text", "E_LIMIT")
+== native durable.rs read_text
+728:            option_u64(config, "output_bytes", 1048576)?,
+973:                match self.shared.capabilities.read_file(
+976:                    1048576,
+978:                    Ok(raw) if raw.len() > 1048576 => Ok(failure("Text", "E_LIMIT")),
+== other limits
+9:MAX_IR_BYTES = 2 * 1024 * 1024
+ugrep: warning: language/primordial/evaluator.py: No such file or directory
+language/primordial/general_ir.py:12:MAX_IR_BYTES = 64 * 1048576
+language/primordial/general_ir.py:82:        raise Diagnostic('E_IR_LIMIT', 'General representation exceeds 64 MiB')
+language/primordial/runtime.py:19:MAX_TEXT_BYTES = 1024 * 1024
+language/primordial/runtime.py:55:            raise Diagnostic("E_LIMIT", "Text exceeds 1 MiB")
+language/primordial/native_src/src/execution.rs:80:                if a.chars().count() + b.chars().count() > 16 * 1048576 {
+language/primordial/native_src/src/execution.rs:107:                    if size > 16 * 1048576 {
+language/primordial/native_src/src/artifacts.rs:22:    if text.len() > 1048576 {
+language/primordial/native_src/src/artifacts.rs:23:        return fail("E_LIMIT", "Text exceeds 1 MiB");
+language/primordial/native_src/src/ir.rs:8:pub const MAX_IR: usize = 64 * 1024 * 1024;
+== frontend source limit
+language/primordial/__main__.py:21:    if len(raw)>MAX_SOURCE_BYTES: raise Diagnostic('E_LIMIT','Source exceeds 1 MiB')
+language/primordial/frontend.py:86:        raise Diagnostic("E_LIMIT", "Source exceeds 1 MiB")

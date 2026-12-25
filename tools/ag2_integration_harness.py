@@ -13,10 +13,8 @@ The harness validates that the AG2ForgeAdapter correctly:
 Phase 8, Plan 01 of Primordial v2.0 (RQ4: cross-architecture generalization).
 """
 
-import copy
 import sys
 import time
-from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -24,11 +22,8 @@ from typing import Any, Callable
 # Ensure forge tools are importable
 sys.path.insert(0, str(Path(__file__).parent))
 
-from forge_adapter import AG2ForgeAdapter, InterceptionEvent
-from forge_nulls import AbsenceState
-from forge_chamber import validate_chamber
-from forge_trace_codec import encode_trace, verify_trace, trace_stats
-from findings_ledger import FindingsLedger, Finding
+from forge_adapter import AG2ForgeAdapter
+from findings_ledger import FindingsLedger
 
 
 # ============================================================
@@ -320,7 +315,7 @@ class AG2ForgeHarness:
 
         self.adapter.start_session({"scenario": scenario.name})
 
-        result = scenario.execute(self)
+        scenario.execute(self)
 
         session_result = self.adapter.end_session()
         chamber = self.adapter._chamber

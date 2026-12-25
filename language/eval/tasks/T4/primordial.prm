@@ -1,0 +1,35 @@
+module t4;
+
+task seed_from(queue: Text, ids: List<Text>, texts: List<Text>, i: I64) -> I64 effects [store.read, store.write, mailbox.read, mailbox.send] {
+  return if i == list_len<Text>(ids) {
+    return i;
+  } else {
+    let version = mailbox_version(queue);
+    let evidence = remember(text_concat(text_concat(ids[i], "\n"), texts[i]));
+    let sequence = mailbox_send(queue, ids[i], evidence, version);
+    return seed_from(queue, ids, texts, i + 1);
+  };
+}
+
+task rewrite(id: Text, text: Text) -> Receipt effects [store.read, store.write, model.call, outbox.write] {
+  let header = text_concat(text_concat("#item: ", id), "\nRewrite the UI message below so that a ten-year-old understands it. One or two short sentences, plain text, no preamble.\n\n");
+  let answer = artifact_text(derive(remember(text_concat(header, text))));
+  return publish(remember(text_concat(text_concat(id, "\t"), answer)));
+}
+
+task work(queue: Text, done: I64) -> I64 effects [store.read, store.write, model.call, outbox.write, mailbox.read, mailbox.receive] {
+  let version = mailbox_version(queue);
+  return match mailbox_receive(queue, version) {
+    Err(reason) => done,
+    Ok(source) => {
+      let parts = text_split(artifact_text(source), "\n");
+      let receipt = rewrite(parts[0], parts[1]);
+      return work(queue, done + 1);
+    }
+  };
+}
+
+task main(queue: Text, ids: List<Text>, texts: List<Text>) -> I64 effects [store.read, store.write, model.call, outbox.write, mailbox.read, mailbox.send, mailbox.receive] {
+  let seeded = seed_from(queue, ids, texts, 0);
+  return work(queue, 0);
+}

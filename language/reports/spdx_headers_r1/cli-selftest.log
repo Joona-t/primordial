@@ -1,0 +1,45 @@
+## check examples/general/collections.prm
+{
+  "status": "checked",
+  "module": "collections",
+  "semantics": "primordial-general-1",
+  "closure_hash": "cfca29989c253defabffefa4f9229223811f15916c7faa3b9586fc3eaa7fd570",
+  "functions": [
+    "collections::identity",
+    "collections::main",
+    "collections::total"
+  ],
+  "modules": [
+    "collections"
+  ]
+}
+exit 0
+## run examples/general/collections.prm
+E_INPUT at 11:1: Input object must match entry parameter names exactly
+exit 1
+## compile apps/indexer.prm (shared Cargo target; runtime crate hash changed so it re-stages)
+README.md
+apputil.prm
+benchmark-smoke.json
+fixtures
+indexer.prm
+inventory.prm
+worker.prm
+PYTHONPATH=language $P -m primordial compile language/apps/indexer.prm    >   92.67s user 7.76s system 568% cpu 17.662 total
+exit 0
+{'status': 'compiled', 'output': '/private/tmp/spdx_headers_r1/cli/indexer-native', 'backend': 'rust-aot-erased-1', 'notices': {'path': '/private/tmp/spdx_headers_r1/cli/indexer-native.notices', 'status': 'complete', 'sha256': '52f19d9ee9c3b379440eab9b8e8e5be20a1e4614f6fe4e301f0af261109e784e', 'packages': 116, 'unresolved': 0}}
+total 9848
+drwxr-xr-x@   5 joona  wheel      160 Oct 27 05:40 .
+drwxr-xr-x@   3 joona  wheel       96 Oct 27 05:40 ..
+-rw-r--r--@   1 joona  wheel     1227 Oct 27 05:40 compile.json
+-rwxr-xr-x@   1 joona  wheel  5035952 Oct 27 05:40 indexer-native
+drwxr-xr-x@ 123 joona  wheel     3936 Oct 27 05:40 indexer-native.notices
+## run the compiled binary with no Python on PATH
+{"diagnostic":{"code":"E_ARGUMENT","column":0,"line":0,"message":"Unknown or incomplete option --help","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+exit 0
+## reference run apps/indexer.prm with its fixture
+{"status": "complete", "value": {"$type": "Outcome<indexer::Index>", "tag": "Ok", "values": [{"$type": "indexer::Index", "fields": {"documents": [{"$type": "indexer::Document", "fields": {"id": "doc-a", "text": "green \ud83d\udf02"}}, {"$type": "indexer::Document", "fields": {"id": "doc-c", "text": "green red"}}], "postings": [{"$type": "indexer::Posting", "fields": {"term": "green", "documents": ["doc-a", "doc-c"]}}, {"$type": "indexer::Posting", "fields": {"term": "\ud83d\udf02", "documents": ["doc-a"]}}, {"$type": "indexer::Posting", "fields": {"term": "red", "documents": ["doc-c"]}}], "que
+exit 0
+## compiled binary, same fixture, PATH=/nonexistent
+{"closure_hash":"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a","semantics":"primordial-general-1","status":"complete","value":{"$type":"Outcome<indexer::Index>","tag":"Ok","values":[{"$type":"indexer::Index","fields":{"documents":[{"$type":"indexer::Document","fields":{"id":"doc-a","text":"green 🜂"}},{"$type":"indexer::Document","fields":{"id":"doc-c","text":"green red"}}],"postings":[{"$type":"indexer::Posting","fields":{"documents":["doc-a","doc-c"],"term":"green"}},{"$type":"indexer::Posting","fields":{"documents":["doc-a"],"term":"🜂"}},{"$type":"indexer::Posting",
+exit 0

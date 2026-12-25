@@ -1,0 +1,4000 @@
+[
+ {
+  "section": "setup",
+  "name": "lock_created",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "notes.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"889a9855a811fe9cac32b53305cac1d32db8c884a64083fab763ebf44d6cd63b\", \"closure_hash\": \"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\", \"modules\": [\"notes\"], \"added\": [\"notes\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "primordial.lock",
+    "lock_hash": "889a9855a811fe9cac32b53305cac1d32db8c884a64083fab763ebf44d6cd63b",
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "modules": [
+     "notes"
+    ],
+    "added": [
+     "notes"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.049
+  }
+ },
+ {
+  "section": "setup",
+  "name": "compile_fresh_binary",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "notes.prm",
+    "--output",
+    "notes-native",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"notes-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"ee9caae488fb94a8c56c44f4a16dfebd63462d9501c542f8315bc68cf5e1b400\", \"ir_sha256\": \"ff189ebb583a33e1a70b283d0a3870a1941ae68040371c6621a3887fda19fb7d\", \"generated_source_sha256\": \"7d0283a1ca9d1e178fb7cb3044120ceff563c98540af38bb3aae6b014d5ecd5b\", \"runtime_sources_sha256\": \"5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "notes-native",
+    "format": "primordial-ir-1",
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "semantics": "primordial-general-1",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "ee9caae488fb94a8c56c44f4a16dfebd63462d9501c542f8315bc68cf5e1b400",
+    "ir_sha256": "ff189ebb583a33e1a70b283d0a3870a1941ae68040371c6621a3887fda19fb7d",
+    "generated_source_sha256": "7d0283a1ca9d1e178fb7cb3044120ceff563c98540af38bb3aae6b014d5ecd5b",
+    "runtime_sources_sha256": "5f04b06c3f0266197720b5c5eb2db7f08c9282aecd7a9fd9848549fdef2565a9",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 0.747
+  },
+  "note": "0.7 s; cli.rs changed after r1's binary was built"
+ },
+ {
+  "section": "F3",
+  "name": "binary_new_identity_without_lock",
+  "expected": "E_LOCK_REQUIRED",
+  "observed": "E_LOCK_REQUIRED",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/nolock.sqlite",
+    "--run-id",
+    "n-1"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_REQUIRED\",\"column\":0,\"line\":0,\"message\":\"A new durable run identity requires --lock with a verified lockfile; run n-1 does not exist in this store and nothing was created\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_REQUIRED",
+     "column": 0,
+     "line": 0,
+     "message": "A new durable run identity requires --lock with a verified lockfile; run n-1 does not exist in this store and nothing was created",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_REQUIRED",
+   "message": "A new durable run identity requires --lock with a verified lockfile; run n-1 does not exist in this store and nothing was created",
+   "status": "error",
+   "seconds": 0.154
+  }
+ },
+ {
+  "section": "F3",
+  "name": "binary_refusal_creates_no_store",
+  "expected": "no file",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "F3",
+  "name": "binary_new_identity_with_lock",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/lock.sqlite",
+    "--run-id",
+    "n-1",
+    "--lock",
+    "primordial.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"n-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "n-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.007
+  }
+ },
+ {
+  "section": "F3",
+  "name": "binary_resume_without_lock",
+  "expected": "complete",
+  "observed": "complete",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/lock.sqlite",
+    "--run-id",
+    "n-1"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":{\"$opaque\":\"Receipt\",\"id\":\"2249520e07606b086d3f62bc0b8477156d6fb89ba0557a4b695aa0971adea69f\"},\"run_id\":\"n-1\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+   "stderr": "",
+   "json": {
+    "result": {
+     "$opaque": "Receipt",
+     "id": "2249520e07606b086d3f62bc0b8477156d6fb89ba0557a4b695aa0971adea69f"
+    },
+    "run_id": "n-1",
+    "semantics": "primordial-general-1",
+    "status": "complete"
+   },
+   "code": null,
+   "message": null,
+   "status": "complete",
+   "seconds": 0.007
+  }
+ },
+ {
+  "section": "N3",
+  "name": "control_untampered_reference",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/control_untampered-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/control_untampered.lock",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"paused\", \"run_id\": \"l-1\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "paused",
+    "run_id": "l-1",
+    "result": null,
+    "semantics": "primordial-general-1"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.049
+  },
+  "note": "",
+  "seconds": 0.049
+ },
+ {
+  "section": "N3",
+  "name": "control_untampered_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/control_untampered.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/control_untampered.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.007
+  },
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "control_untampered_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 0,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "control_untampered_store_files",
+  "expected": "2 store file(s): one per engine that ran",
+  "observed": [
+   "control_untampered-ref.sqlite",
+   "control_untampered.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "control_untampered_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    null,
+    null,
+    "paused"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow70_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow70-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow70.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.045
+  },
+  "note": "r1: OverflowError traceback on the reference",
+  "seconds": 0.045
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow70_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow70.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow70.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile hash does not match its content\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile hash does not match its content",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile hash does not match its content",
+   "status": "error",
+   "seconds": 0.005
+  },
+  "note": "r1: OverflowError traceback on the reference"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow70_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow70_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow70_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": "r1: OverflowError traceback on the reference"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow62_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow62-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow62.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.045
+  },
+  "note": "r1: MemoryError traceback on the reference; lock.rs accepts any i64 (receipt: not fixed, disclosed)",
+  "seconds": 0.045
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow62_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow62.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow62.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.008
+  },
+  "note": "r1: MemoryError traceback on the reference; lock.rs accepts any i64 (receipt: not fixed, disclosed)"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow62_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow62_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_2pow62.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow62_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "r1: MemoryError traceback on the reference; lock.rs accepts any i64 (receipt: not fixed, disclosed)"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow64_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow64-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow64.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.052
+  },
+  "note": "u64 max + 1: serde parses it as a float",
+  "seconds": 0.052
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow64_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow64.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow64.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile hash does not match its content\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile hash does not match its content",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile hash does not match its content",
+   "status": "error",
+   "seconds": 0.006
+  },
+  "note": "u64 max + 1: serde parses it as a float"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow64_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow64_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow64_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": "u64 max + 1: serde parses it as a float"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_u64_max_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_u64_max-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_u64_max.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.072
+  },
+  "note": "u64 max: is_u64",
+  "seconds": 0.072
+ },
+ {
+  "section": "N3",
+  "name": "bytes_u64_max_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_u64_max.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_u64_max.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.008
+  },
+  "note": "u64 max: is_u64"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_u64_max_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_u64_max_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_u64_max.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_u64_max_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "u64 max: is_u64"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow63_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow63-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow63.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.057
+  },
+  "note": "i64 max + 1, still u64",
+  "seconds": 0.057
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow63_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow63.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow63.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.008
+  },
+  "note": "i64 max + 1, still u64"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow63_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow63_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_2pow63.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow63_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "i64 max + 1, still u64"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_max_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_i64_max-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_i64_max.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.048
+  },
+  "note": "",
+  "seconds": 0.048
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_max_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_i64_max.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_i64_max.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.008
+  },
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_max_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_max_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_i64_max.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_max_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow40_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow40-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow40.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.06
+  },
+  "note": "r1: E_LOCK_MISMATCH on the reference; the receipt discloses the change to E_LOCK_INVALID",
+  "seconds": 0.06
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow40_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_2pow40.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_2pow40.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.01
+  },
+  "note": "r1: E_LOCK_MISMATCH on the reference; the receipt discloses the change to E_LOCK_INVALID"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow40_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow40_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_2pow40.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_2pow40_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "r1: E_LOCK_MISMATCH on the reference; the receipt discloses the change to E_LOCK_INVALID"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_plus_1_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_max_plus_1-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_max_plus_1.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.049
+  },
+  "note": "one byte over the 1 MiB source limit",
+  "seconds": 0.049
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_plus_1_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_max_plus_1.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_max_plus_1.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.008
+  },
+  "note": "one byte over the 1 MiB source limit"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_plus_1_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_plus_1_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_max_plus_1.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_plus_1_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "one byte over the 1 MiB source limit"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_reference",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_max-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_max.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Locked module notes has changed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Locked module notes has changed",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Locked module notes has changed",
+   "status": "error",
+   "seconds": 0.045
+  },
+  "note": "exactly the limit is in range, so it is a content mismatch, not malformed",
+  "seconds": 0.045
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_max.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_max.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.008
+  },
+  "note": "exactly the limit is in range, so it is a content mismatch, not malformed"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_max.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_max_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "exactly the limit is in range, so it is a content mismatch, not malformed"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_zero_reference",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_zero-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_zero.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Locked module notes has changed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Locked module notes has changed",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Locked module notes has changed",
+   "status": "error",
+   "seconds": 0.066
+  },
+  "note": "0 is in range",
+  "seconds": 0.066
+ },
+ {
+  "section": "N3",
+  "name": "bytes_zero_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_zero.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_zero.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.008
+  },
+  "note": "0 is in range"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_zero_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_zero_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_zero.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_zero_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "0 is in range"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_plus_1_reference",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_true_plus_1-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_true_plus_1.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Locked module notes has changed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Locked module notes has changed",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Locked module notes has changed",
+   "status": "error",
+   "seconds": 0.051
+  },
+  "note": "",
+  "seconds": 0.051
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_plus_1_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_true_plus_1.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_true_plus_1.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.008
+  },
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_plus_1_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_plus_1_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_true_plus_1.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_plus_1_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_minus_1_reference",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_true_minus_1-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_true_minus_1.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Locked module notes has changed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Locked module notes has changed",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Locked module notes has changed",
+   "status": "error",
+   "seconds": 0.047
+  },
+  "note": "",
+  "seconds": 0.047
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_minus_1_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_true_minus_1.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_true_minus_1.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.014
+  },
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_minus_1_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_minus_1_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_true_minus_1.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_true_minus_1_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_neg1_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_neg1-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_neg1.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.053
+  },
+  "note": "r1: E_LOCK_MISMATCH on the reference",
+  "seconds": 0.053
+ },
+ {
+  "section": "N3",
+  "name": "bytes_neg1_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_neg1.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_neg1.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.01
+  },
+  "note": "r1: E_LOCK_MISMATCH on the reference"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_neg1_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_neg1_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_neg1.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_neg1_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "r1: E_LOCK_MISMATCH on the reference"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_i64_min-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_i64_min.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.076
+  },
+  "note": "i64 min: is_i64",
+  "seconds": 0.076
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_native",
+  "expected": "paused",
+  "observed": "paused",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_i64_min.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_i64_min.lock"
+   ],
+   "exit": 0,
+   "stdout": "{\"result\":null,\"run_id\":\"l-1\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+   "stderr": "",
+   "json": {
+    "result": null,
+    "run_id": "l-1",
+    "semantics": "primordial-general-1",
+    "status": "paused"
+   },
+   "code": null,
+   "message": null,
+   "status": "paused",
+   "seconds": 0.017
+  },
+  "note": "i64 min: is_i64"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_store_files",
+  "expected": "1 store file(s): one per engine that ran",
+  "observed": [
+   "bytes_i64_min.sqlite"
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    null,
+    null,
+    "paused"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "i64 min: is_i64"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_minus_1_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_i64_min_minus_1-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_i64_min_minus_1.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.048
+  },
+  "note": "below i64: serde parses it as a float",
+  "seconds": 0.048
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_minus_1_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_i64_min_minus_1.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_i64_min_minus_1.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile hash does not match its content\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile hash does not match its content",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile hash does not match its content",
+   "status": "error",
+   "seconds": 0.007
+  },
+  "note": "below i64: serde parses it as a float"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_minus_1_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_minus_1_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_i64_min_minus_1_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": "below i64: serde parses it as a float"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_string_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_string-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_string.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.059
+  },
+  "note": "",
+  "seconds": 0.059
+ },
+ {
+  "section": "N3",
+  "name": "bytes_string_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_string.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_string.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Malformed lock entry for notes\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Malformed lock entry for notes",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.004
+  },
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_string_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_string_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_string_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_float_integral_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_float_integral-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_float_integral.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.05
+  },
+  "note": "JSON `123.0`",
+  "seconds": 0.05
+ },
+ {
+  "section": "N3",
+  "name": "bytes_float_integral_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_float_integral.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_float_integral.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Malformed lock entry for notes\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Malformed lock entry for notes",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.005
+  },
+  "note": "JSON `123.0`"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_float_integral_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_float_integral_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_float_integral_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": "JSON `123.0`"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_bool_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_bool-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_bool.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.044
+  },
+  "note": "",
+  "seconds": 0.044
+ },
+ {
+  "section": "N3",
+  "name": "bytes_bool_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_bool.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_bool.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Malformed lock entry for notes\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Malformed lock entry for notes",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.005
+  },
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_bool_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_bool_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_bool_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_null_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_null-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_null.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.041
+  },
+  "note": "",
+  "seconds": 0.041
+ },
+ {
+  "section": "N3",
+  "name": "bytes_null_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_null.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_null.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Malformed lock entry for notes\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Malformed lock entry for notes",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.005
+  },
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_null_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_null_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_null_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_list_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_list-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_list.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.041
+  },
+  "note": "",
+  "seconds": 0.041
+ },
+ {
+  "section": "N3",
+  "name": "bytes_list_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_list.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_list.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Malformed lock entry for notes\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Malformed lock entry for notes",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.004
+  },
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_list_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_list_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_list_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "N3",
+  "name": "bytes_exponent_literal_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_exponent_literal-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_exponent_literal.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Lockfile hash does not match its content\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Lockfile hash does not match its content",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile hash does not match its content",
+   "status": "error",
+   "seconds": 0.042
+  },
+  "note": "hash will not match either; whichever check fires, no traceback",
+  "seconds": 0.042
+ },
+ {
+  "section": "N3",
+  "name": "bytes_exponent_literal_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_exponent_literal.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_exponent_literal.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile hash does not match its content\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile hash does not match its content",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile hash does not match its content",
+   "status": "error",
+   "seconds": 0.005
+  },
+  "note": "hash will not match either; whichever check fires, no traceback"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_exponent_literal_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_exponent_literal_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_exponent_literal_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": "hash will not match either; whichever check fires, no traceback"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_4000_digits_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_4000_digits-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_4000_digits.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Lockfile hash does not match its content\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Lockfile hash does not match its content",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile hash does not match its content",
+   "status": "error",
+   "seconds": 0.045
+  },
+  "note": "hash cannot match; the integer is still parsed and bounded",
+  "seconds": 0.045
+ },
+ {
+  "section": "N3",
+  "name": "bytes_4000_digits_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_4000_digits.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_4000_digits.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile is not valid JSON\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile is not valid JSON",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile is not valid JSON",
+   "status": "error",
+   "seconds": 0.004
+  },
+  "note": "hash cannot match; the integer is still parsed and bounded"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_4000_digits_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_4000_digits_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_4000_digits_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile is not valid JSON",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": "hash cannot match; the integer is still parsed and bounded"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_5000_digits_reference",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_5000_digits-ref.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_5000_digits.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Lockfile is not valid JSON\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Lockfile is not valid JSON",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile is not valid JSON",
+   "status": "error",
+   "seconds": 0.042
+  },
+  "note": "beyond CPython's int-string digit limit: json raises ValueError, caught as not valid JSON",
+  "seconds": 0.042
+ },
+ {
+  "section": "N3",
+  "name": "bytes_5000_digits_native",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/notes-native",
+    "--entry",
+    "persist",
+    "--inputs",
+    "{\"title\":\"groceries\",\"body\":\"milk\"}",
+    "--allow",
+    "store.read,store.write,outbox.write",
+    "--store",
+    "st/bytes_5000_digits.sqlite",
+    "--run-id",
+    "l-1",
+    "--lock",
+    "/private/tmp/simplicity_r1/reval_r2/n3/notes/bytes_5000_digits.lock"
+   ],
+   "exit": 1,
+   "stdout": "{\"diagnostic\":{\"code\":\"E_LOCK_INVALID\",\"column\":0,\"line\":0,\"message\":\"Lockfile is not valid JSON\",\"module\":null,\"schema\":\"primordial-diagnostic-1\",\"severity\":\"error\",\"source\":null,\"span\":null},\"status\":\"error\"}\n",
+   "stderr": "",
+   "json": {
+    "diagnostic": {
+     "code": "E_LOCK_INVALID",
+     "column": 0,
+     "line": 0,
+     "message": "Lockfile is not valid JSON",
+     "module": null,
+     "schema": "primordial-diagnostic-1",
+     "severity": "error",
+     "source": null,
+     "span": null
+    },
+    "status": "error"
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Lockfile is not valid JSON",
+   "status": "error",
+   "seconds": 0.005
+  },
+  "note": "beyond CPython's int-string digit limit: json raises ValueError, caught as not valid JSON"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_5000_digits_reference_no_traceback",
+  "expected": "JSON diagnostic or status on stdout, exit 0/1, nothing on stderr",
+  "observed": {
+   "traceback": false,
+   "exit": 1,
+   "stderr": "",
+   "json": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_5000_digits_store_files",
+  "expected": "0 store file(s): one per engine that ran",
+  "observed": [],
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3",
+  "name": "bytes_5000_digits_engines_agree",
+  "expected": "same code/status on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile is not valid JSON",
+    "error"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile is not valid JSON",
+    "error"
+   ]
+  },
+  "verdict": "PASS",
+  "note": "beyond CPython's int-string digit limit: json raises ValueError, caught as not valid JSON"
+ },
+ {
+  "section": "N3-paths",
+  "name": "check_lock_bytes_2pow62",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "notes.prm",
+    "--lock",
+    "bytes_2pow62.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "N3-paths",
+  "name": "compile_lock_bytes_2pow62",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "notes.prm",
+    "--output",
+    "never-2pow62",
+    "--no-notices",
+    "--lock",
+    "bytes_2pow62.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "N3-paths",
+  "name": "compile_lock_bytes_2pow62_no_binary",
+  "expected": "no output written",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-paths",
+  "name": "pure_run_lock_bytes_2pow62",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--lock",
+    "bytes_2pow62.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.044
+  },
+  "note": "`run` without a store still verifies a given lock"
+ },
+ {
+  "section": "N3-paths",
+  "name": "check_lock_bytes_2pow70",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "notes.prm",
+    "--lock",
+    "bytes_2pow70.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.044
+  }
+ },
+ {
+  "section": "N3-paths",
+  "name": "compile_lock_bytes_2pow70",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "notes.prm",
+    "--output",
+    "never-2pow70",
+    "--no-notices",
+    "--lock",
+    "bytes_2pow70.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.044
+  }
+ },
+ {
+  "section": "N3-paths",
+  "name": "compile_lock_bytes_2pow70_no_binary",
+  "expected": "no output written",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-paths",
+  "name": "pure_run_lock_bytes_2pow70",
+  "expected": "E_LOCK_INVALID",
+  "observed": "E_LOCK_INVALID",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--lock",
+    "bytes_2pow70.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_INVALID\", \"message\": \"Malformed lock entry for notes\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_INVALID",
+     "message": "Malformed lock entry for notes",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for notes",
+   "status": "error",
+   "seconds": 0.045
+  },
+  "note": "`run` without a store still verifies a given lock"
+ },
+ {
+  "section": "N3-paths",
+  "name": "check_lock_bytes_max",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "check",
+    "notes.prm",
+    "--lock",
+    "bytes_max.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Locked module notes has changed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Locked module notes has changed",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Locked module notes has changed",
+   "status": "error",
+   "seconds": 0.043
+  }
+ },
+ {
+  "section": "N3-paths",
+  "name": "compile_lock_bytes_max",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "notes.prm",
+    "--output",
+    "never-max",
+    "--no-notices",
+    "--lock",
+    "bytes_max.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Locked module notes has changed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Locked module notes has changed",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Locked module notes has changed",
+   "status": "error",
+   "seconds": 0.06
+  }
+ },
+ {
+  "section": "N3-paths",
+  "name": "compile_lock_bytes_max_no_binary",
+  "expected": "no output written",
+  "observed": false,
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-paths",
+  "name": "pure_run_lock_bytes_max",
+  "expected": "E_LOCK_MISMATCH",
+  "observed": "E_LOCK_MISMATCH",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "run",
+    "notes.prm",
+    "--lock",
+    "bytes_max.lock",
+    "--json"
+   ],
+   "exit": 1,
+   "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISMATCH\", \"message\": \"Locked module notes has changed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"notes.prm\", \"span\": null}}\n",
+   "stderr": "",
+   "json": {
+    "status": "error",
+    "diagnostic": {
+     "schema": "primordial-diagnostic-1",
+     "code": "E_LOCK_MISMATCH",
+     "message": "Locked module notes has changed",
+     "severity": "error",
+     "line": 0,
+     "column": 0,
+     "module": null,
+     "source": "notes.prm",
+     "span": null
+    }
+   },
+   "code": "E_LOCK_MISMATCH",
+   "message": "Locked module notes has changed",
+   "status": "error",
+   "seconds": 0.048
+  },
+  "note": "`run` without a store still verifies a given lock"
+ },
+ {
+  "section": "N3",
+  "name": "concurrent_oversized_lock_refusals",
+  "expected": "both E_LOCK_INVALID, no store, no traceback",
+  "observed": {
+   "codes": [
+    "E_LOCK_INVALID",
+    "E_LOCK_INVALID"
+   ],
+   "exits": [
+    1,
+    1
+   ],
+   "stderr_tracebacks": [
+    false,
+    false
+   ],
+   "store": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "package_lock_created",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "main.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee\", \"closure_hash\": \"509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8\", \"modules\": [\"data\", \"main\", \"util\"], \"added\": [\"data\", \"main\", \"util\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "primordial.lock",
+    "lock_hash": "edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee",
+    "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8",
+    "modules": [
+     "data",
+     "main",
+     "util"
+    ],
+    "added": [
+     "data",
+     "main",
+     "util"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.047
+  }
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_1180591620717411303424",
+  "expected": "E_LOCK_INVALID with the documented message, no traceback",
+  "observed": {
+   "summary": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for data",
+   "traceback": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_1180591620717411303424_durable_run",
+  "expected": "refused before the store opens (no run.sqlite) unless the lock verifies",
+  "observed": {
+   "summary": "E_LOCK_INVALID",
+   "store": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_4611686018427387904",
+  "expected": "E_LOCK_INVALID with the documented message, no traceback",
+  "observed": {
+   "summary": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for data",
+   "traceback": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_4611686018427387904_durable_run",
+  "expected": "refused before the store opens (no run.sqlite) unless the lock verifies",
+  "observed": {
+   "summary": "E_LOCK_INVALID",
+   "store": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_1048577",
+  "expected": "E_LOCK_INVALID with the documented message, no traceback",
+  "observed": {
+   "summary": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for data",
+   "traceback": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_1048577_durable_run",
+  "expected": "refused before the store opens (no run.sqlite) unless the lock verifies",
+  "observed": {
+   "summary": "E_LOCK_INVALID",
+   "store": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_-1",
+  "expected": "E_LOCK_INVALID with the documented message, no traceback",
+  "observed": {
+   "summary": "E_LOCK_INVALID",
+   "message": "Malformed lock entry for data",
+   "traceback": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_-1_durable_run",
+  "expected": "refused before the store opens (no run.sqlite) unless the lock verifies",
+  "observed": {
+   "summary": "E_LOCK_INVALID",
+   "store": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_1048576",
+  "expected": "E_LOCK_MISMATCH with the documented message, no traceback",
+  "observed": {
+   "summary": "E_LOCK_MISMATCH",
+   "message": "Locked module data has changed",
+   "traceback": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_1048576_durable_run",
+  "expected": "refused before the store opens (no run.sqlite) unless the lock verifies",
+  "observed": {
+   "summary": "E_LOCK_MISMATCH",
+   "store": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_43",
+  "expected": "checked with the documented message, no traceback",
+  "observed": {
+   "summary": "checked",
+   "message": null,
+   "traceback": false
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-pkg",
+  "name": "data_bytes_43_durable_run",
+  "expected": "refused before the store opens (no run.sqlite) unless the lock verifies",
+  "observed": {
+   "summary": "complete",
+   "store": true
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "N3-docs",
+  "name": "readme_claims_same_integrity_checks",
+  "expected": "observation: README says the binary runs the reference's E_LOCK_INVALID checks with the same messages; design/lockfile.md item 2 now bounds `bytes` and says the binary runs `read_lock`'s module-entry checks",
+  "observed": {
+   "readme_same_messages": true,
+   "design_bound": true,
+   "design_binary_module_entries": true,
+   "spec_bound_mentioned": false
+  },
+  "verdict": "INFO"
+ }
+]

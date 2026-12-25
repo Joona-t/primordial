@@ -1,0 +1,803 @@
+........E.........................
+======================================================================
+ERROR: test_depth_bound_reached_before_host_stack (language.tests.test_general_core.GeneralCoreTests.test_depth_bound_reached_before_host_stack) (nested=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_general_core.py", line 96, in test_depth_bound_reached_before_host_stack
+    declared=check_source(s).functions['main::count'].token
+             ~~~~~~~~~~~~^^^
+  File "~/Documents/primordial/language/primordial/general/checker.py", line 180, in check_source
+    m=parse(source,module)
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 257, in parse
+    try:return Parser(source,module).parse()
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 130, in parse
+    while self.t.kind!='eof':decls.append(self.declaration())
+                                          ~~~~~~~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 156, in declaration
+    body=self.block();check_nesting(body)
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 177, in block
+    self.take('return');ret=self.expr();self.take(';');self.take('}')
+                            ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 183, in expr
+    cond=self.expr();yes=self.block();self.take('else');no=self.block();left=Expr('if',None,[cond,yes,no],t)
+                                                           ~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 177, in block
+    self.take('return');ret=self.expr();self.take(';');self.take('}')
+                            ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 195, in expr
+    elif self.accept('('):left=self.expr();self.take(')')
+                               ~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 238, in expr
+    op=self.t;self.i+=1;right=self.expr(prec+1);left=Expr('binary',op.value,[left,right],op)
+                              ~~~~~~~~~^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/parser.py", line 181, in expr
+    if self.depth>MAX_NESTING:fail('E_LIMIT',f'Source nesting exceeds {MAX_NESTING}',t)
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/general/model.py", line 96, in fail
+    raise e
+primordial.general.model.GeneralDiagnostic: Source nesting exceeds 256
+
+----------------------------------------------------------------------
+Ran 34 tests in 1.203s
+
+FAILED (errors=1)

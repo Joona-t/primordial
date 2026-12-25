@@ -1,0 +1,133 @@
+{
+  "date": "2026-10-26",
+  "scenario": "four independent CLI processes; interruption after publication before checkpoint",
+  "invocations": [
+    {
+      "status": "paused",
+      "run_id": "forge-demonstration",
+      "completed_steps": 4,
+      "total_steps": 8,
+      "result": null
+    },
+    {
+      "status": "paused",
+      "run_id": "forge-demonstration",
+      "completed_steps": 6,
+      "total_steps": 8,
+      "result": null
+    },
+    {
+      "status": "paused",
+      "run_id": "forge-demonstration",
+      "completed_steps": 7,
+      "total_steps": 8,
+      "result": null
+    },
+    {
+      "status": "complete",
+      "run_id": "forge-demonstration",
+      "completed_steps": 8,
+      "total_steps": 8,
+      "result": {
+        "type": "Receipt",
+        "data": {
+          "artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+          "destination": "local-outbox",
+          "run_id": "forge-demonstration",
+          "step": 5
+        }
+      }
+    }
+  ],
+  "observed": {
+    "run": {
+      "id": "forge-demonstration",
+      "source_hash": "a9562456f9aa60d3e57f07347629c6fb6f47f65e99a5a100d68f8a44736e85f7",
+      "version": "0.1.0",
+      "adapter": "extractive-stub-v1"
+    },
+    "steps": [
+      {
+        "step": 0,
+        "result": {
+          "data": "sha256:593c4def3eed5b7f71b15bdece25c6bc4892529c908d5eccd2e875597d3e981a",
+          "type": "Artifact<Text>"
+        }
+      },
+      {
+        "step": 1,
+        "result": {
+          "data": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+          "type": "Artifact<Text>"
+        }
+      },
+      {
+        "step": 2,
+        "result": {
+          "data": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+          "type": "Recovery<Text>"
+        }
+      },
+      {
+        "step": 3,
+        "result": {
+          "data": null,
+          "type": "Unit"
+        }
+      },
+      {
+        "step": 4,
+        "result": {
+          "data": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+          "type": "Artifact<Text>"
+        }
+      },
+      {
+        "step": 5,
+        "result": {
+          "data": {
+            "artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+            "destination": "local-outbox",
+            "run_id": "forge-demonstration",
+            "step": 5
+          },
+          "type": "Receipt"
+        }
+      },
+      {
+        "step": 6,
+        "result": {
+          "data": null,
+          "type": "Unit"
+        }
+      },
+      {
+        "step": 7,
+        "result": {
+          "data": {
+            "artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db",
+            "destination": "local-outbox",
+            "run_id": "forge-demonstration",
+            "step": 5
+          },
+          "type": "Receipt"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "step": 1,
+        "state": "complete"
+      }
+    ],
+    "outbox": [
+      {
+        "step": 5,
+        "artifact": "sha256:c226a9d800380c0af48956637a3e30407d374707f79d4371cfdfb1cf0feb59db"
+      }
+    ],
+    "artifact_count": 2
+  },
+  "model": "extractive-stub-v1 (offline simulation)",
+  "external_publications": 0
+}

@@ -1,0 +1,68 @@
+[PASS] h1.sqlite: migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] H1 BLOB semantics: store-info: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] H1 BLOB semantics: no stderr, valid JSON, status=unknown, declared present {'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': {'blob_hex': '302e312e30'}, 'migrated_by': '0.1.0'}, 'conflict': True, 'stderr': ''}
+[PASS] H1 declared.semantics is {blob_hex} of the right bytes and semantics_conflict {'schema': '1', 'format': 'primordial-core-1', 'semantics': {'blob_hex': '302e312e30'}, 'migrated_by': '0.1.0'}
+[PASS] H1: legacy run: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H1: legacy inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H1: reference general run (resume attempt): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H1: native general run: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H1: migrate again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] h2.sqlite: migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] H2 BLOB migrations columns: store-info: rc=0 code=None status=known bytes_unchanged=True exists=True sidecars=[]
+[PASS] H2 BLOB migrations columns: no stderr, valid JSON, status=known, declared present {'status': 'known', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': '0.1.0', 'migrated_by': '0.1.0'}, 'conflict': None, 'stderr': ''}
+[PASS] H2 migrations rendered with blob_hex [{'name': 'meta-1', 'format': 'primordial-core-1', 'pre_logical_sha256': '2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e', 'backup': {'blob_hex': '00ff'}, 'backup_sha256': {'blob_hex': '39623730313562353832316130343935326666306239333234653334383731386265363130656130623030663761336338333165333562303862646665343966'}, 'tool_version': '0.1.0', 'applied_at': '2026-10-27T06:52:20+00:00'}]
+[PASS] h3.sqlite: migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] H3 BLOB key: store-info: rc=0 code=None status=known bytes_unchanged=True exists=True sidecars=[]
+[PASS] H3 BLOB key: no stderr, valid JSON, status=known, declared present {'status': 'known', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': '0.1.0', "b'migrated_by'": '0.1.0'}, 'conflict': None, 'stderr': ''}
+[PASS] H3 blob key rendered as repr, no crash ['schema', 'format', 'semantics', "b'migrated_by'"]
+[PASS] h4.sqlite: migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] H4 INTEGER 7: store-info: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] H4 INTEGER 7: no stderr, valid JSON, status=unknown, declared present {'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': 7, 'migrated_by': '0.1.0'}, 'conflict': True, 'stderr': ''}
+[PASS] H4 INTEGER 7: declared.semantics == 7 and conflict {'schema': '1', 'format': 'primordial-core-1', 'semantics': 7, 'migrated_by': '0.1.0'}
+[PASS] H4 INTEGER 7: legacy run: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H4 INTEGER 7: legacy inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H4 INTEGER 7: reference general run (resume attempt): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H4 INTEGER 7: native general run: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H4 INTEGER 7: migrate again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] h5.sqlite: migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] H5 REAL 1.5: store-info: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] H5 REAL 1.5: no stderr, valid JSON, status=unknown, declared present {'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': 1.5, 'migrated_by': '0.1.0'}, 'conflict': True, 'stderr': ''}
+[PASS] H5 REAL 1.5: declared.semantics == 1.5 and conflict {'schema': '1', 'format': 'primordial-core-1', 'semantics': 1.5, 'migrated_by': '0.1.0'}
+[PASS] H5 REAL 1.5: legacy run: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H5 REAL 1.5: legacy inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H5 REAL 1.5: reference general run (resume attempt): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H5 REAL 1.5: native general run: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H5 REAL 1.5: migrate again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] h6.sqlite: migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] H6 NULL: store-info: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+[PASS] H6 NULL: no stderr, valid JSON, status=unknown, declared present {'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': None, 'migrated_by': '0.1.0'}, 'conflict': True, 'stderr': ''}
+[PASS] H6 NULL: declared.semantics == None and conflict {'schema': '1', 'format': 'primordial-core-1', 'semantics': None, 'migrated_by': '0.1.0'}
+[PASS] H6 NULL: legacy run: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H6 NULL: legacy inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H6 NULL: reference general run (resume attempt): rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H6 NULL: native general run: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H6 NULL: migrate again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] h7.sqlite: migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[----] H7 invalid-UTF-8 TEXT semantics: store-info: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[NOTE] H7 store-info outcome {'rc': 1, 'code': 'E_HOST_IO', 'stderr_tail': '', 'declared': None}
+[PASS] H7 store-info: no Python traceback on stderr 
+[PASS] H7 legacy run: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H7 legacy run: a diagnostic, not a traceback {'code': 'E_HOST_IO', 'stderr': ''}
+[PASS] H7 legacy inspect: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H7 legacy inspect: a diagnostic, not a traceback {'code': 'E_HOST_IO', 'stderr': ''}
+[PASS] H7 migrate: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H7 migrate: a diagnostic, not a traceback {'code': 'E_HOST_IO', 'stderr': ''}
+[PASS] H7g mint a general store (reference, lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] H7g migrate: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] H7g reference resume: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H7g native resume: rc=1 code=E_NATIVE_PANIC status=error bytes_unchanged=True exists=True sidecars=[]
+   stderr: thread '<unnamed>' (1076978) panicked at /primordial-build/registry/index.crates.io-1949cf8c6b5b557f/rusqlite-0.32.1/src/types/from_sql.rs:251:18: | invalid UTF-8: Utf8Error { valid_up_to: 0, error_len: Some(1) } | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+[PASS] H7g reference runtime-inspect: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] H7g native runtime-inspect: rc=1 code=E_NATIVE_PANIC status=error bytes_unchanged=True exists=True sidecars=[]
+   stderr: thread '<unnamed>' (1076983) panicked at /primordial-build/registry/index.crates.io-1949cf8c6b5b557f/rusqlite-0.32.1/src/types/from_sql.rs:251:18: | invalid UTF-8: Utf8Error { valid_up_to: 0, error_len: Some(1) } | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+[NOTE] H7g codes reference/native run, inspect ['E_HOST_IO', 'E_NATIVE_PANIC', 'E_HOST_IO', 'E_NATIVE_PANIC']
+[PASS] H7g both engines refuse with a diagnostic and no traceback [('E_HOST_IO', ''), ('E_NATIVE_PANIC', 'or { valid_up_to: 0, error_len: Some(1) }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n'), ('E_HOST_IO', ''), ('E_NATIVE_PANIC', 'or { valid_up_to: 0, error_len: Some(1) }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n')]
+[FAIL] H7g engines agree on the code ['E_HOST_IO', 'E_NATIVE_PANIC', 'E_HOST_IO', 'E_NATIVE_PANIC']
+
+63 records, 59 PASS, 1 FAIL -> ~/Documents/primordial/language/validation/durable_policy_revalidation_r1/storeinfo_n2_results.json
+  FAIL: H7g engines agree on the code

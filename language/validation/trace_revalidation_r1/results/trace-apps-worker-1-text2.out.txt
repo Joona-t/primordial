@@ -1,0 +1,27 @@
+$ primordial trace --store /private/tmp/trace_revalidation_r1/stores/apps.sqlite --run-id worker-1
+exit=0 seconds=0.04
+--- stdout ---
+run worker-1  store /private/tmp/trace_revalidation_r1/stores/apps.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 dbe776a064914a85…)
+status: complete (ok) — g_runs.result is recorded
+identity: semantics=primordial-general-1  closure_hash=3748bb83b2c52346…  entry=main  adapter=extractive-stub-v1
+inputs: keys=['expected', 'queue'] sha256=045a21a987c616e7…
+result: Outcome<worker::WorkReceipt>::Ok(worker::WorkReceipt {job: Text(chars=5, sha256=a09e88fec9ef…), output: Artifact<Text> sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397, publication: Receipt 49abd0f744f051bf28e4b40419470f533b6fd84feaeb22f51b20664613d6af32, source: Artifact<Text> sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54, status: Text(chars=8, sha256=eebbf6457e46…)})
+calls (6 journaled, 0 uncertain):
+    0  mailbox_receive  entry:worker::main/worker:2252:0  in=241d1f29e505…  -> Outcome<Artifact<Text>>::Ok(Artifact<Text> sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54)
+    1  checkpoint       entry:worker::main/worker:2379:0  in=4f53cda18c2b…  -> Unit
+    2  artifact_text    entry:worker::main/worker:2412:0  in=ecc39de13874…  -> Text(chars=16, sha256=5b75acbb2402…)
+    3  remember         entry:worker::main/worker:2724:0/worker:1811:0  in=d6a712b140cc…  -> Artifact<Text> sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397
+    4  publish          entry:worker::main/worker:2724:0/worker:1847:0  in=55de0a742369…  -> Receipt 49abd0f744f051bf28e4b40419470f533b6fd84feaeb22f51b20664613d6af32
+    5  checkpoint       entry:worker::main/worker:2724:0/worker:1878:0  in=4f53cda18c2b…  -> Unit
+artifacts (2 referenced; hidden (artifact, outbox and reconciliation text and run inputs may hold user data; pass --show-bodies)):
+  sha256:748b0a9ea56dd9119a8dc63794383d2488c5186142728f5b67f0c9c6a6dabc54  integrity=ok  bytes=16  sources=0
+  sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397  integrity=ok  bytes=7  sources=0
+outbox (1):
+  entry:worker::main/worker:2724:0/worker:1847:0  artifact=sha256:a9e572433ddcff026eb963b3b87ca5501f9874f4d6c51922eda868bc262ec397  bytes=7  sha256=c1d57280837dc16f…
+children (0):
+provider receipts (0; environment/argv-like, host-path and credential-like fields of provider receipts and unreceipted intents redacted, URL queries stripped (pass --show-receipts)):
+source: not provided (pass --source FILE [--root R] to map addresses)
+note: The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.
+note: This trace read one run with a read-only connection; it replayed nothing and wrote no row.
+
+--- stderr ---

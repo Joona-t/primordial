@@ -1,0 +1,24 @@
+usage: __main__.py compile [-h] [--json] [--root ROOT]
+                           [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]
+                           --output OUTPUT [--emit-ir EMIT_IR]
+                           [--emit-rust EMIT_RUST] [--no-notices]
+                           file
+
+positional arguments:
+  file                  Source file (.prm), or the IR file for verify
+
+options:
+  -h, --help            show this help message and exit
+  --json                Emit machine-readable output
+  --root ROOT           Host-selected package root
+  --foreign-registry FOREIGN_REGISTRY
+                        Host-selected typed foreign registry
+  --lock LOCK           Verify the module closure against this lockfile before
+                        any effect
+  --output OUTPUT       New output path: .pir for a v0.1 workflow, the
+                        executable for a general program
+  --emit-ir EMIT_IR     Save independently checked general IR
+  --emit-rust EMIT_RUST
+                        Save direct generated native source
+  --no-notices          Do not write the third-party notice bundle beside the
+                        binary

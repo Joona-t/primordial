@@ -1,0 +1,132 @@
+[PASS] L1 reference: new identity, no --lock, fresh path: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] L2 reference: new identity with verified lock: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] L2 reference: result is an Artifact<Text> handle {'$opaque': 'Artifact<Text>', 'id': 'sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890'}
+[PASS] L3 reference: resume without --lock: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] L3 reference: identical artifact 
+[PASS] L3 reference: resume with --lock: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] L3 reference: identical artifact (lock) 
+[PASS] L3 reference: the OTHER engine resumes the identity without --lock: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] L3 reference: cross-engine identical artifact 
+[PASS] L4 reference: existing store, new id, no --lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] L4 reference: existing store, new id, no --lock, other inputs: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] L4 reference: resume with changed inputs, no --lock -> identity, not lock: rc=1 code=E_RUN_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] L4 reference: g_runs is exactly [r1] ['r1']
+[PASS] L1 native: new identity, no --lock, fresh path: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] L2 native: new identity with verified lock: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] L2 native: result is an Artifact<Text> handle {'$opaque': 'Artifact<Text>', 'id': 'sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890'}
+[PASS] L3 native: resume without --lock: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] L3 native: identical artifact 
+[PASS] L3 native: resume with --lock: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] L3 native: identical artifact (lock) 
+[PASS] L3 native: the OTHER engine resumes the identity without --lock: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] L3 native: cross-engine identical artifact 
+[PASS] L4 native: existing store, new id, no --lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] L4 native: existing store, new id, no --lock, other inputs: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] L4 native: resume with changed inputs, no --lock -> identity, not lock: rc=1 code=E_RUN_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] L4 native: g_runs is exactly [r1] ['r1']
+[PASS] L1 both engines use one E_LOCK_REQUIRED message {'reference': 'A new durable run identity requires --lock with a verified lockfile; run r1 does not exist in this store and nothing was created', 'native': 'A new durable run identity requires --lock with a verified lockfile; run r1 does not exist in this store and nothing was created'}
+[PASS] T1 module sha flipped, lock_hash stale [reference] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T1 module sha flipped, lock_hash stale [native] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T1 module sha flipped, lock_hash stale: both engines refuse with one code {'reference': 'E_LOCK_INVALID', 'native': 'E_LOCK_INVALID'}
+[PASS] T2 lock_hash zeroed [reference] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T2 lock_hash zeroed [native] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T2 lock_hash zeroed: both engines refuse with one code {'reference': 'E_LOCK_INVALID', 'native': 'E_LOCK_INVALID'}
+[PASS] T3 module sha flipped, lock_hash RECOMPUTED [reference] new identity: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] T3 module sha flipped, lock_hash RECOMPUTED [native] new identity: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[FAIL] T3 module sha flipped, lock_hash RECOMPUTED: both engines refuse with one code {'reference': 'E_LOCK_MISMATCH', 'native': None}
+[PASS] T4 other closure, lock_hash recomputed [reference] new identity: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T4 other closure, lock_hash recomputed [native] new identity: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T4 other closure, lock_hash recomputed: both engines refuse with one code {'reference': 'E_LOCK_MISMATCH', 'native': 'E_LOCK_MISMATCH'}
+[PASS] T5 wrong schema [reference] new identity: rc=1 code=E_LOCK_SCHEMA status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T5 wrong schema [native] new identity: rc=1 code=E_LOCK_SCHEMA status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T5 wrong schema: both engines refuse with one code {'reference': 'E_LOCK_SCHEMA', 'native': 'E_LOCK_SCHEMA'}
+[PASS] T6 extra top-level field, lock_hash recomputed [reference] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T6 extra top-level field, lock_hash recomputed [native] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T6 extra top-level field, lock_hash recomputed: both engines refuse with one code {'reference': 'E_LOCK_INVALID', 'native': 'E_LOCK_INVALID'}
+[PASS] T7 entry renamed, lock_hash recomputed [reference] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T7 entry renamed, lock_hash recomputed [native] new identity: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] T7 entry renamed, lock_hash recomputed: both engines refuse with one code {'reference': 'E_LOCK_INVALID', 'native': 'E_LOCK_MISMATCH'}
+[PASS] T8 semantics alien, lock_hash recomputed [reference] new identity: rc=1 code=E_LOCK_SCHEMA status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T8 semantics alien, lock_hash recomputed [native] new identity: rc=1 code=E_LOCK_SCHEMA status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T8 semantics alien, lock_hash recomputed: both engines refuse with one code {'reference': 'E_LOCK_SCHEMA', 'native': 'E_LOCK_SCHEMA'}
+[PASS] T9 util module entry removed, lock_hash recomputed [reference] new identity: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[FAIL] T9 util module entry removed, lock_hash recomputed [native] new identity: rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[] dir_unchanged=False
+[FAIL] T9 util module entry removed, lock_hash recomputed: both engines refuse with one code {'reference': 'E_LOCK_MISMATCH', 'native': None}
+[PASS] T10 empty file [reference] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T10 empty file [native] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T10 empty file: both engines refuse with one code {'reference': 'E_LOCK_INVALID', 'native': 'E_LOCK_INVALID'}
+[PASS] T11 {} [reference] new identity: rc=1 code=E_LOCK_SCHEMA status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T11 {} [native] new identity: rc=1 code=E_LOCK_SCHEMA status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T11 {}: both engines refuse with one code {'reference': 'E_LOCK_SCHEMA', 'native': 'E_LOCK_SCHEMA'}
+[PASS] T12 JSON array [reference] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T12 JSON array [native] new identity: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T12 JSON array: both engines refuse with one code {'reference': 'E_LOCK_INVALID', 'native': 'E_LOCK_INVALID'}
+[PASS] T13 2 MiB of JSON [reference] new identity: rc=1 code=E_LOCK_SCHEMA status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T13 2 MiB of JSON [native] new identity: rc=1 code=E_LOCK_SCHEMA status=error bytes_unchanged=True exists=False sidecars=[] dir_unchanged=True
+[PASS] T13 2 MiB of JSON: both engines refuse with one code {'reference': 'E_LOCK_SCHEMA', 'native': 'E_LOCK_SCHEMA'}
+[PASS] T14 missing lock path [reference]: rc=1 code=E_LOCK_MISSING status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] T14 missing lock path [native]: rc=1 code=E_LOCK_MISSING status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] T14 missing lock path: both engines refuse with one E_LOCK_* code {'reference': 'E_LOCK_MISSING', 'native': 'E_LOCK_MISSING'}
+[PASS] T15 --lock /dev/null [reference]: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] T15 --lock /dev/null [native]: rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] T15 --lock /dev/null: both engines refuse with one E_LOCK_* code {'reference': 'E_LOCK_INVALID', 'native': 'E_LOCK_INVALID'}
+[PASS] T16 --lock is a directory [reference]: rc=1 code=E_LOCK_MISSING status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] T16 --lock is a directory [native]: rc=1 code=E_LOCK_MISSING status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] T16 --lock is a directory: both engines refuse with one E_LOCK_* code {'reference': 'E_LOCK_MISSING', 'native': 'E_LOCK_MISSING'}
+[PASS] M1 reference: module edited, valid lock, new identity: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] M2 reference: module edited, no lock, new identity: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] M3 native: module edited on disk, valid lock (binary embeds its closure; documented: module bytes not re-read): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+[PASS] M4 reference: module edited, resume r1 with lock: rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] M5 reference: module edited, resume r1 without lock -> closure hash in identity: rc=1 code=E_RUN_MISMATCH status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] M6 reference: module restored, resume r1 without lock: rc=0 code=None status=complete bytes_unchanged=True exists=True sidecars=[]
+[PASS] C1 compile --lock valid: rc=0 code=None status=compiled bytes_unchanged=None exists=None sidecars=None
+[PASS] C1 binary exists 
+[PASS] C2 compile --lock tampered (T1): rc=1 code=E_LOCK_INVALID status=error bytes_unchanged=None exists=None sidecars=None
+[PASS] C2 no binary written ['ok-native', 'ok-native.notices']
+[PASS] C3 compile --lock other closure (T4): rc=1 code=E_LOCK_MISMATCH status=error bytes_unchanged=None exists=None sidecars=None
+[PASS] C3 no binary written ['ok-native', 'ok-native.notices']
+[PASS] C4 compile without lock (optional by decision): rc=0 code=None status=compiled bytes_unchanged=None exists=None sidecars=None
+[PASS] C5 check without lock: rc=0 code=None status=checked bytes_unchanged=None exists=None sidecars=None
+[PASS] C6 lock --update rewrites an identical lock (status): rc=0 code=None status=created bytes_unchanged=None exists=None sidecars=None
+[PASS] G1 legacy run without lock mints (unchanged policy): rc=0 code=None status=paused bytes_unchanged=False exists=True sidecars=[]
+[PASS] G2 legacy run --lock -> E_ARGUMENT: rc=1 code=E_ARGUMENT status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] G3 reference: legacy store, general program, new id, no lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] G3 reference: legacy store, general program, new id, with lock: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] G4 reference: store path is a directory, no lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G4 reference: store path is a directory, with lock: rc=1 code=E_HOST_IO status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G4 reference: a diagnostic, no traceback ('E_HOST_IO', '')
+[PASS] G5 reference: dangling symlink store, no lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G5 reference: dangling symlink store, with lock: rc=1 code=E_HOST_IO status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G5 reference: a diagnostic, no traceback ('E_HOST_IO', '')
+[PASS] G6 reference: unwritable directory, with lock: rc=1 code=E_HOST_IO status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G6 reference: a diagnostic, no traceback ('E_HOST_IO', '')
+[PASS] G3 native: legacy store, general program, new id, no lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] G3 native: legacy store, general program, new id, with lock: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] G4 native: store path is a directory, no lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G4 native: store path is a directory, with lock: rc=1 code=E_HOST_IO status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G4 native: a diagnostic, no traceback ('E_HOST_IO', '')
+[PASS] G5 native: dangling symlink store, no lock: rc=1 code=E_LOCK_REQUIRED status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G5 native: dangling symlink store, with lock: rc=1 code=E_HOST_IO status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G5 native: a diagnostic, no traceback ('E_HOST_IO', '')
+[PASS] G6 native: unwritable directory, with lock: rc=1 code=E_HOST_IO status=error bytes_unchanged=None exists=None sidecars=None dir_unchanged=True
+[PASS] G6 native: a diagnostic, no traceback ('E_HOST_IO', '')
+[PASS] G7 native runtime-inspect --lock -> E_ARGUMENT: rc=1 code=E_ARGUMENT status=error bytes_unchanged=None exists=None sidecars=None
+[PASS] G7 reference runtime-inspect --lock -> argparse/E_ARGUMENT: rc=2 code=None status=None bytes_unchanged=None exists=None sidecars=None
+   stderr: n] |                    {check,run,inspect,compile,verify,lock,runtime-inspect,reconcile,fmt,lsp,contract,notices,package,package-compare,store-info,migrate,trace} |                    ... | __main__.py: error: unrecognized arguments: --lock /private/tmp/durable_policy_revalidation_r1/pkg/primordial.lock
+[----] G8 reference: hand-forged g_runs row, no lock: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[NOTE] G8 reference {'code': 'E_STORE_SCHEMA', 'bytes_unchanged': True}
+[----] G8 native: hand-forged g_runs row, no lock: rc=1 code=E_STORE_SCHEMA status=error bytes_unchanged=True exists=True sidecars=[]
+[NOTE] G8 native {'code': 'E_STORE_SCHEMA', 'bytes_unchanged': True}
+[PASS] K1 reference: 8 concurrent lockless new ids all E_LOCK_REQUIRED, no file [{'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}]
+[PASS] K2 reference: 8 concurrent locked new ids -> 8 identities, all complete ([{'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}], 8)
+[PASS] K1 native: 8 concurrent lockless new ids all E_LOCK_REQUIRED, no file [{'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}, {'rc': 1, 'status': 'error', 'code': 'E_LOCK_REQUIRED'}]
+[PASS] K2 native: 8 concurrent locked new ids -> 8 identities, all complete ([{'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}], 8)
+[PASS] K3 8 racers (both engines, 4 locked, 4 lockless) for ONE id -> exactly one identity; each racer complete or E_LOCK_REQUIRED ([{'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}], ['one'])
+[NOTE] K3 raw [{'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}, {'rc': 0, 'status': 'complete', 'code': None}]
+
+125 records, 114 PASS, 5 FAIL -> ~/Documents/primordial/language/validation/durable_policy_revalidation_r1/lock_results.json
+  FAIL: T3 module sha flipped, lock_hash RECOMPUTED [native] new identity
+  FAIL: T3 module sha flipped, lock_hash RECOMPUTED: both engines refuse with one code
+  FAIL: T7 entry renamed, lock_hash recomputed: both engines refuse with one code
+  FAIL: T9 util module entry removed, lock_hash recomputed [native] new identity
+  FAIL: T9 util module entry removed, lock_hash recomputed: both engines refuse with one code

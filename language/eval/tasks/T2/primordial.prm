@@ -1,0 +1,30 @@
+module t2;
+
+fn take(items: List<Text>, from: I64, to: I64, acc: List<Text>) -> List<Text> {
+  return if from == to {
+    return acc;
+  } else {
+    return take(items, from + 1, to, list_push<Text>(acc, items[from]));
+  };
+}
+
+fn chunk_prompt(n: Text, subjects: List<Text>) -> Text {
+  let header = text_concat(text_concat("#item: chunk-", n), "\nYou write release notes. Summarise the commit subjects below as three to five short bullet points for users. Plain text, no preamble.\n\n");
+  return text_concat(header, text_join(subjects, "\n"));
+}
+
+task summarise(n: Text, subjects: List<Text>) -> Text effects [store.read, store.write, model.call] {
+  let prompt = remember(chunk_prompt(n, subjects));
+  return artifact_text(derive(prompt));
+}
+
+task main(subjects: List<Text>) -> Receipt effects [store.read, store.write, model.call, outbox.write] {
+  let total = list_len<Text>(subjects);
+  let first = summarise("1", take(subjects, 0, 10, []));
+  let second = summarise("2", take(subjects, 10, 20, []));
+  let third = summarise("3", take(subjects, 20, total, []));
+  let drafts = text_join([first, second, third], "\n\n---\n\n");
+  let merge = remember(text_concat("#item: notes\nMerge the three release-note drafts below into one set of notes: drop duplicates, keep the order newest first, plain text bullets, no preamble.\n\n", drafts));
+  let notes = artifact_text(derive(merge));
+  return publish(remember(text_concat("notes\t", notes)));
+}

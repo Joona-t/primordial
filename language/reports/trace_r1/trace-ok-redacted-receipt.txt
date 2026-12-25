@@ -1,0 +1,19 @@
+run ok  store uncertain.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 8de3d8db6baa35e3…)
+status: complete (value) — g_runs.result is recorded
+identity: semantics=primordial-general-1  closure_hash=cd7dab1b62bbf88b…  entry=main  adapter=trace-test-fixture-v1
+inputs: keys=['x'] sha256=e6bcc7e74e541ac0…
+result: Text(chars=13, sha256=cf6c842fb5e4…)
+calls (3 journaled, 0 uncertain):
+    0  remember         entry:main::main/main:92:0  in=b2cbf3475cc1…  -> Artifact<Text> sha256:43ac01ac03974959b9863afd09255ef7a6906fc84526c28f2674c4c877e670e1
+    1  derive           entry:main::main/main:111:0  in=062aaafef7b7…  -> Artifact<Text> sha256:278b39866533df0be823058e709ecd495cdf3dabd961608a7cd563a1d13f0984
+    2  artifact_text    entry:main::main/main:129:0  in=4647e38d8864…  -> Text(chars=13, sha256=cf6c842fb5e4…)
+artifacts (2 referenced; hidden (artifact, outbox and reconciliation text and run inputs may hold user data; pass --show-bodies)):
+  sha256:278b39866533df0be823058e709ecd495cdf3dabd961608a7cd563a1d13f0984  integrity=ok  bytes=13  sources=1
+  sha256:43ac01ac03974959b9863afd09255ef7a6906fc84526c28f2674c4c877e670e1  integrity=ok  bytes=13  sources=0
+outbox (0):
+children (0):
+provider receipts (1; environment/argv-like fields redacted (pass --show-receipts)):
+  entry:main::main/main:111:0  sha256=272601a88c566408…  body={"argv": {"$redacted": "argv"}, "env": {"$redacted": "env"}, "fixture": true, "usage": {"tokens": 3}}  redacted=['argv', 'env']
+source: not provided (pass --source FILE [--root R] to map addresses)
+note: The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.
+note: This trace read one run with a read-only connection; it replayed nothing and wrote nothing.

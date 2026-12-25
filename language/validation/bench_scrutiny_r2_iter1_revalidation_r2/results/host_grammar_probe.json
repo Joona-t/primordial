@@ -1,0 +1,2967 @@
+{
+ "summary": {
+  "cases": 134,
+  "equal": 117,
+  "unequal": [
+   "fuel:'\\x1f5'",
+   "fuel:'\\x1c5'",
+   "fuel:'\\x1d5'",
+   "fuel:'\\x1e5'",
+   "inputs-and-input-file",
+   "text-mode-dup-fuel",
+   "text-mode-fuel-nan",
+   "text-mode-depth-ten",
+   "double-fuel-nan-unknown-entry",
+   "double-fuel-nan-bad-input",
+   "double-depth-ten-unknown-entry",
+   "durable-max-calls:'\\x1f7'",
+   "durable-max-output-bytes:'\\x1f1'",
+   "durable-timeout:'-nan'",
+   "durable-timeout:'-inf'",
+   "durable-max-calls-abc-and-timeout-abc",
+   "durable-bad-caps-file-and-max-calls-abc"
+  ],
+  "compile_exit": 0
+ },
+ "records": [
+  {
+   "id": "fuel:'NaN'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "NaN"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.074,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.061,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'1.5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "1.5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.1,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.012,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'-5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "-5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.122,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'1_0'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "1_0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.087,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.016,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'５'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "５"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.103,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.028,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:''",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    ""
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.126,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.01,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'0'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.097,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'+100000'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "+100000"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.08,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:' 100000 '",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    " 100000 "
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.087,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'99999999999999999999999'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "99999999999999999999999"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.086,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'18446744073709551616'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "18446744073709551616"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.093,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'\\x1f5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\u001f5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.086,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.011,
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "fuel:'\\x1c5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\u001c5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.089,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "fuel:'\\x1d5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\u001d5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.082,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.013,
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "fuel:'\\x1e5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\u001e5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.121,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "fuel:'\\t5\\n'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "\t5\n"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.096,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'\\xa05'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    " 5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.095,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'\\u30005'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "　5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.097,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'\\u20005'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    " 5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.078,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.012,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'\\x855'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.097,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.01,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'5\\u200b'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "5​"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.093,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.01,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'+ 5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "+ 5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.066,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.009,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'++5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "++5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.091,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.011,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'+-5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "+-5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.087,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.009,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'-0'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "-0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.092,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'0x10'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "0x10"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.099,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.014,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'1e3'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "1e3"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.095,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'٥'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "٥"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.086,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.009,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'00000'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "00000"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.09,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'0x'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "0x"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.074,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.01,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'+'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "+"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.082,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:' '",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    " "
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.075,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "fuel:'٠٥'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "٠٥"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.088,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.013,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'ten'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "ten"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.138,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.029,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'1_0'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "1_0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.074,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:' 5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    " 5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.105,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.011,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'5 '",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "5 "
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.088,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'99999999999999999999999'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "99999999999999999999999"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.1,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.014,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'0'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.105,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'257'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "257"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.058,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'-1'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "-1"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.059,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'+5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "+5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.058,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'+256'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "+256"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.069,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'-0'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "-0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.069,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'00005'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "00005"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.106,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.02,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'+0'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "+0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.11,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'1.0'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "1.0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.063,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.015,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'\\x1f5'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "\u001f5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.079,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'５'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "５"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.071,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:''",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    ""
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.06,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'+'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "+"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.072,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.009,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'-'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "-"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.07,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'256'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "256"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.063,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'1'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "1"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.063,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 2}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'9223372036854775808'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "9223372036854775808"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.066,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.009,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "depth:'-9223372036854775808'",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "-9223372036854775808"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.073,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "dup-fuel",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "5",
+    "--fuel",
+    "6"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.059,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "dup-depth",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "5",
+    "--depth-limit",
+    "6"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.059,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "dup-json",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--json"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.061,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "dup-entry",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--entry",
+    "main",
+    "--entry",
+    "main"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.054,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "dup-allow",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--allow",
+    "",
+    "--allow",
+    ""
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.054,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "dup-lock",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/locks/hg.lock",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/locks/hg.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.054,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "dup-inputs",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--inputs",
+    "{}"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.054,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "dup-fuel-bad-then-good",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "NaN",
+    "--fuel",
+    "6"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.061,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": "which fault wins: the spelling or the repeat"
+  },
+  {
+   "id": "dup-fuel-good-then-bad",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "6",
+    "--fuel",
+    "NaN"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.051,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "inputs-and-input-file",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--input-file",
+    "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm"
+   ],
+   "reference": {
+    "exit": 2,
+    "normalized": null,
+    "source": null,
+    "seconds": 0.08,
+    "stderr": "usage: __main__.py run [-h] [--json] [--root ROOT]\n                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]\n                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]\n                       [--stop-after STOP_AFTER] [--entry ENTRY]\n                       [--inputs INPUTS | --input-file INPUT_FILE]\n                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]\n                       [--capabilities CAPABILITIES]\n                       [--provider {stub,claude}] [--max-calls MAX_CALLS]\n                       [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --input-file: not allowed with argument --inputs\n"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Use only one input option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": ""
+   },
+   "equal": false,
+   "note": "argparse mutual exclusion vs the binary"
+  },
+  {
+   "id": "json-last-dup-fuel",
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "json-last-fuel-nan",
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "text-mode-dup-fuel",
+   "reference": {
+    "exit": 1,
+    "normalized": null,
+    "stderr": "E_ARGUMENT at 0:0: Duplicate option\n"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "equal": false,
+   "note": "no --json: stderr text and exit status compared"
+  },
+  {
+   "id": "text-mode-fuel-nan",
+   "reference": {
+    "exit": 1,
+    "normalized": null,
+    "stderr": "E_BUDGET at 0:0: Nonnegative integer budgets required\n"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "text-mode-depth-ten",
+   "reference": {
+    "exit": 1,
+    "normalized": null,
+    "stderr": "E_BUDGET at 0:0: Integer budget required\n"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "double-fuel-nan-unknown-entry",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "NaN",
+    "--entry",
+    "nope"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.05,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Unknown general entry\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": false,
+   "note": "receipt: not fixed, order differs"
+  },
+  {
+   "id": "double-fuel-nan-bad-input",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": \"x\"}",
+    "--fuel",
+    "NaN"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.053,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 3, \"message\": \"Runtime value does not match I64\", \"module\": \"hg\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 3, \"offset\": 16}, \"start\": {\"column\": 1, \"line\": 3, \"offset\": 12}}}, \"status\": \"error\"}",
+    "source": "primordial-source://5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966/hg.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": false,
+   "note": "receipt: not fixed, order differs"
+  },
+  {
+   "id": "double-fuel-0-bad-input",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": \"x\"}",
+    "--fuel",
+    "0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 3, \"message\": \"Runtime value does not match I64\", \"module\": \"hg\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 3, \"offset\": 16}, \"start\": {\"column\": 1, \"line\": 3, \"offset\": 12}}}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_INPUT_TYPE\", \"column\": 1, \"line\": 3, \"message\": \"Runtime value does not match I64\", \"module\": \"hg\", \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": {\"end\": {\"column\": 5, \"line\": 3, \"offset\": 16}, \"start\": {\"column\": 1, \"line\": 3, \"offset\": 12}}}, \"status\": \"error\"}",
+    "source": "primordial-source://5a71c5a7fa1c50ade2e4797b0bfcae097f30e0d37fd83dbc0c13f59cc1fe1966/hg.prm",
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "double-depth-ten-unknown-entry",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "ten",
+    "--entry",
+    "nope"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Unknown general entry\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.004,
+    "stderr": ""
+   },
+   "equal": false
+  },
+  {
+   "id": "double-fuel-nan-depth-ten",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "NaN",
+    "--depth-limit",
+    "ten"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.046,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true,
+   "note": "two bad budgets: which is named first"
+  },
+  {
+   "id": "double-depth-ten-fuel-nan",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--depth-limit",
+    "ten",
+    "--fuel",
+    "NaN"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "double-fuel-0-depth-0",
+   "program": "hg.prm",
+   "args": [
+    "--inputs",
+    "{\"n\": 1}",
+    "--fuel",
+    "0",
+    "--depth-limit",
+    "0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r2/probes/programs/hg.prm",
+    "seconds": 0.045,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-control",
+   "args": [],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'abc'",
+   "args": [
+    "--max-calls",
+    "abc"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'1.5'",
+   "args": [
+    "--max-calls",
+    "1.5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'-1'",
+   "args": [
+    "--max-calls",
+    "-1"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'1'",
+   "args": [
+    "--max-calls",
+    "1"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'2'",
+   "args": [
+    "--max-calls",
+    "2"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'18446744073709551616'",
+   "args": [
+    "--max-calls",
+    "18446744073709551616"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:' 7 '",
+   "args": [
+    "--max-calls",
+    " 7 "
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'\\x1f7'",
+   "args": [
+    "--max-calls",
+    "\u001f7"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "durable-max-calls:'+7'",
+   "args": [
+    "--max-calls",
+    "+7"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'1_0'",
+   "args": [
+    "--max-calls",
+    "1_0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'７'",
+   "args": [
+    "--max-calls",
+    "７"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-calls:'0'",
+   "args": [
+    "--max-calls",
+    "0"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-output-bytes:'x'",
+   "args": [
+    "--max-output-bytes",
+    "x"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-output-bytes:'+0'",
+   "args": [
+    "--max-output-bytes",
+    "+0"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-output-bytes:'0'",
+   "args": [
+    "--max-output-bytes",
+    "0"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-output-bytes:'1'",
+   "args": [
+    "--max-output-bytes",
+    "1"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-max-output-bytes:'\\x1f1'",
+   "args": [
+    "--max-output-bytes",
+    "\u001f1"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "durable-max-output-bytes:'1e3'",
+   "args": [
+    "--max-output-bytes",
+    "1e3"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'abc'",
+   "args": [
+    "--timeout",
+    "abc"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'1_0'",
+   "args": [
+    "--timeout",
+    "1_0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'nan'",
+   "args": [
+    "--timeout",
+    "nan"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'-nan'",
+   "args": [
+    "--timeout",
+    "-nan"
+   ],
+   "reference": {
+    "exit": 2,
+    "normalized": null,
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "durable-timeout:'NaN'",
+   "args": [
+    "--timeout",
+    "NaN"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'0'",
+   "args": [
+    "--timeout",
+    "0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'-0'",
+   "args": [
+    "--timeout",
+    "-0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'1e400'",
+   "args": [
+    "--timeout",
+    "1e400"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'1e-400'",
+   "args": [
+    "--timeout",
+    "1e-400"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'.5e1'",
+   "args": [
+    "--timeout",
+    ".5e1"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'5.'",
+   "args": [
+    "--timeout",
+    "5."
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'5'",
+   "args": [
+    "--timeout",
+    "5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'INF'",
+   "args": [
+    "--timeout",
+    "INF"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'inf'",
+   "args": [
+    "--timeout",
+    "inf"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'-inf'",
+   "args": [
+    "--timeout",
+    "-inf"
+   ],
+   "reference": {
+    "exit": 2,
+    "normalized": null,
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "durable-timeout:'Infinity'",
+   "args": [
+    "--timeout",
+    "Infinity"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'0x1p3'",
+   "args": [
+    "--timeout",
+    "0x1p3"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:' 5'",
+   "args": [
+    "--timeout",
+    " 5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'+5'",
+   "args": [
+    "--timeout",
+    "+5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'1e3'",
+   "args": [
+    "--timeout",
+    "1e3"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'1E3'",
+   "args": [
+    "--timeout",
+    "1E3"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'1.'",
+   "args": [
+    "--timeout",
+    "1."
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'.5'",
+   "args": [
+    "--timeout",
+    ".5"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'5e'",
+   "args": [
+    "--timeout",
+    "5e"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'5e+'",
+   "args": [
+    "--timeout",
+    "5e+"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'0.0001'",
+   "args": [
+    "--timeout",
+    "0.0001"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'1,5'",
+   "args": [
+    "--timeout",
+    "1,5"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-timeout:'60'",
+   "args": [
+    "--timeout",
+    "60"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-dup-max-calls",
+   "args": [
+    "--max-calls",
+    "1",
+    "--max-calls",
+    "2"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-dup-timeout",
+   "args": [
+    "--timeout",
+    "1",
+    "--timeout",
+    "2"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_ARGUMENT\", \"column\": 0, \"line\": 0, \"message\": \"Duplicate option\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-dup-store-flag-ref-only",
+   "args": [],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": 2, \"run_id\": \"r1\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "store_exists": true
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-fuel-nan",
+   "args": [
+    "--fuel",
+    "NaN"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true,
+   "note": "pure-path grammar on the durable path"
+  },
+  {
+   "id": "durable-depth-ten",
+   "args": [
+    "--depth-limit",
+    "ten"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Integer budget required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-fuel-0",
+   "args": [
+    "--fuel",
+    "0"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive fuel and depth1..256 required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true
+  },
+  {
+   "id": "durable-fuel-nan-and-max-calls-abc",
+   "args": [
+    "--fuel",
+    "NaN",
+    "--max-calls",
+    "abc"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": true,
+   "note": "two budgets: which is named"
+  },
+  {
+   "id": "durable-max-calls-abc-and-timeout-abc",
+   "args": [
+    "--max-calls",
+    "abc",
+    "--timeout",
+    "abc"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Nonnegative integer budgets required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Positive deadline required\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": false
+  },
+  {
+   "id": "durable-bad-caps-file-and-max-calls-abc",
+   "args": [
+    "--capabilities",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/no-such-caps.json",
+    "--max-calls",
+    "abc"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_HOST_IO\", \"column\": 0, \"line\": 0, \"message\": \"[Errno 2] No such file or directory: '/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/no-such-caps.json'\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_HOST_IO\", \"column\": 0, \"line\": 0, \"message\": \"No such file or directory (os error 2)\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "store_exists": false
+   },
+   "equal": false,
+   "note": "receipt: E_HOST_IO OS text differs by design"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+which primordial: /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/bin/primordial
+installed resources: /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources
+== clean
+[clean] exit 0; stdout head: {"status": "complete", "output": "/private/tmp/licensing_closeout_scrutiny_r1/bundle-clean", "target": "aarch64-apple-darwin", "packages": 116, "unresolved": [], "caveats": [{"package": "rust-std", "caveat": "Repository COPYRIGHT and license texts at the matching tag; not the generated per-component
+[clean] output entries: 121, summary files: 2
+[clean] new files outside outputs: /private/tmp/licensing_closeout_scrutiny_r1/cli/planted.txt 
+relative escape path: ../../../../../../../planted.txt
+== T1 relative escape
+[t1-relative] exit 1; stdout head: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record path escapes its directory: system-configuration-0.5.1/../../../../../../../planted.txt", "severity": "error", "line": 0, "column": 0, "module": null, "source": null,
+[t1-relative] output entries: 88, summary files: 0
+[t1-relative] new files outside outputs: /private/tmp/licensing_closeout_scrutiny_r1/cli/planted.txt /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources/system-configuration-0.5.1/SOURCE.json 
+== T1b rerun to same output after refusal
+[t1b-rerun] exit 1; stdout head: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Notice bundle output already exists", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[t1b-rerun] output entries: 88, summary files: 0
+[t1b-rerun] new files outside outputs: /private/tmp/licensing_closeout_scrutiny_r1/cli/planted.txt /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources/system-configuration-0.5.1/SOURCE.json 
+== T2 absolute
+[t2-absolute] exit 1; stdout head: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record path escapes its directory: system-configuration-0.5.1//private/tmp/licensing_closeout_scrutiny_r1/cli/planted.txt", "severity": "error", "line": 0, "column": 0, "mod
+[t2-absolute] output entries: 88, summary files: 0
+[t2-absolute] new files outside outputs: /private/tmp/licensing_closeout_scrutiny_r1/cli/planted.txt /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources/system-configuration-0.5.1/SOURCE.json 
+== T3 symlink inside resource dir -> planted
+[t3-symlink] exit 1; stdout head: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record path escapes its directory: system-configuration-0.5.1/LINK", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[t3-symlink] output entries: 88, summary files: 0
+[t3-symlink] new files outside outputs: /private/tmp/licensing_closeout_scrutiny_r1/cli/planted.txt /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources/system-configuration-0.5.1/LINK /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources/system-configuration-0.5.1/SOURCE.json 
+== T4 NUL byte
+[t4-nul] exit 1; stdout head: 
+[t4-nul] stderr: Traceback (most recent call last):   File "/private/tmp/licensing_closeout_scrutiny_r1/cli/venv/bin/primordial", line 8, in <module>     sys.exit(main())              ^^^^^^   File "/private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/__main__.py", line 94, in main     if result is None: result=distribution_cli.dispatch_distribution(args) if distribution_cli
+[t4-nul] output entries: 88, summary files: 0
+[t4-nul] new files outside outputs: /private/tmp/licensing_closeout_scrutiny_r1/cli/planted.txt /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources/system-configuration-0.5.1/SOURCE.json 
+== T5 symlink directory inside resource dir -> scratch
+[t5-symlinkdir] exit 1; stdout head: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record path escapes its directory: system-configuration-0.5.1/dirlink/planted.txt", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null
+[t5-symlinkdir] output entries: 88, summary files: 0
+[t5-symlinkdir] new files outside outputs: /private/tmp/licensing_closeout_scrutiny_r1/cli/planted.txt /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources/system-configuration-0.5.1/SOURCE.json /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources/system-configuration-0.5.1/dirlink 
+== restored record identical: yes
+== restored
+[restored] exit 0; stdout head: {"status": "complete", "output": "/private/tmp/licensing_closeout_scrutiny_r1/bundle-restored", "target": "aarch64-apple-darwin", "packages": 116, "unresolved": [], "caveats": [{"package": "rust-std", "caveat": "Repository COPYRIGHT and license texts at the matching tag; not the generated per-compon
+[restored] output entries: 121, summary files: 2
+[restored] new files outside outputs: /private/tmp/licensing_closeout_scrutiny_r1/cli/planted.txt /private/tmp/licensing_closeout_scrutiny_r1/cli/venv/lib/python3.11/site-packages/primordial/notice_resources/system-configuration-0.5.1/SOURCE.json 
+planted intact: planted by validator
+== compile default notice bundle (owner item 4) via installed CLI
+compile exit 0
+{"status": "compiled", "output": "/private/tmp/licensing_closeout_scrutiny_r1/cli/indexer-native", "format": "primordial-ir-1", "closure_hash": "98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a", "semantics": "primordial-general-1", "backend": "rust-aot-erased-1", "binary_sha256": "f2cdf989fd85203b44858ad62ef92f0f7e75107dadb71218d4c36377730e5647", "ir_sha256": "c770f77d00032e2a64923bf47aa6c96a8ede7bfa901303b0d5129d56ace68594", "generated_source_sha256": "a447f809d6c6847212958bafec7612f686b95843d29e68bb1515a65d14b42818", "runtime_sources_sha256": "5ec399989310f92c70869c088e9f508
+indexer-native.notices
+     121
+status complete packages 116 unresolved []
+compile --no-notices exit 2; bundle dir exists: no

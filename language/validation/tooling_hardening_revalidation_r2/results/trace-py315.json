@@ -1,0 +1,795 @@
+{
+ "interpreter": "Python 3.15.1",
+ "checks": [
+  {
+   "name": "S lock written",
+   "ok": true,
+   "detail": "None"
+  },
+  {
+   "name": "S add-1 complete",
+   "ok": true,
+   "detail": "('complete', None)"
+  },
+  {
+   "name": "S reserve-1 paused",
+   "ok": true,
+   "detail": "('paused', None)"
+  },
+  {
+   "name": "S perm-1 stopped on E_PERMISSION",
+   "ok": true,
+   "detail": "E_PERMISSION"
+  },
+  {
+   "name": "S library store: lost -> E_EFFECT_UNCERTAIN, vend -> complete",
+   "ok": true,
+   "detail": "('E_EFFECT_UNCERTAIN\\ncomplete\\n', '')"
+  },
+  {
+   "name": "S baseline add-1 -> complete",
+   "ok": true,
+   "detail": "('complete', None)"
+  },
+  {
+   "name": "S baseline reserve-1 -> paused",
+   "ok": true,
+   "detail": "('paused', None)"
+  },
+  {
+   "name": "S baseline perm-1 -> error",
+   "ok": true,
+   "detail": "('error', None)"
+  },
+  {
+   "name": "S baseline lost -> uncertain",
+   "ok": true,
+   "detail": "('uncertain', None)"
+  },
+  {
+   "name": "S baseline vend -> complete",
+   "ok": true,
+   "detail": "('complete', None)"
+  },
+  {
+   "name": "S baseline remembrance -> paused",
+   "ok": true,
+   "detail": "('paused', None)"
+  },
+  {
+   "name": "A[0] general receipt.op <- op=X'6465726976' WHERE run=' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed general receipt: op is not text', 'E_JOURNAL at 0:0: Malformed general receipt: op is not text', '')"
+  },
+  {
+   "name": "A[1] general receipt.input_hash <- input_hash=X'00' WHERE run=' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed general receipt: input_hash is not text', 'E_JOURNAL at 0:0: Malformed general receipt: input_hash is not text', '')"
+  },
+  {
+   "name": "A[2] outbox entry.text <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed outbox entry: text is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: text is not text', '')"
+  },
+  {
+   "name": "A[3] child.source <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed child: source is not text', 'E_JOURNAL at 0:0: Malformed child: source is not text', '')"
+  },
+  {
+   "name": "A[4] child.state <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed child: state is not text', 'E_JOURNAL at 0:0: Malformed child: state is not text', '')"
+  },
+  {
+   "name": "A[5] child.id <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed child: id is not text', 'E_JOURNAL at 0:0: Malformed child: id is not text', '')"
+  },
+  {
+   "name": "A[6] run.identity <- identity=X'00' WHERE id='add -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: identity is not text', 'E_JOURNAL at 0:0: Malformed run: identity is not text', '')"
+  },
+  {
+   "name": "A[7] run.identity <- identity=X'7b7d' WHERE id='a -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: identity is not text', 'E_JOURNAL at 0:0: Malformed run: identity is not text', '')"
+  },
+  {
+   "name": "A[8] run.result <- result=X'00' WHERE id='add-1 -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: result is not text', 'E_JOURNAL at 0:0: Malformed run: result is not text', '')"
+  },
+  {
+   "name": "A[9] run.result <- result=X'7b7d' WHERE id='add -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: result is not text', 'E_JOURNAL at 0:0: Malformed run: result is not text', '')"
+  },
+  {
+   "name": "A[10] general receipt.address <- address=X'00' WHERE run='add -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed general receipt: address is not text', 'E_JOURNAL at 0:0: Malformed general receipt: address is not text', '')"
+  },
+  {
+   "name": "A[11] general receipt.result <- result=X'00' WHERE run='add- -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed general receipt: result is not text', 'E_JOURNAL at 0:0: Malformed general receipt: result is not text', '')"
+  },
+  {
+   "name": "A[12] general receipt.result <- result=X'7b7d' WHERE run='ad -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed general receipt: result is not text', 'E_JOURNAL at 0:0: Malformed general receipt: result is not text', '')"
+  },
+  {
+   "name": "A[13] general receipt.result <- result=X'ff' WHERE run='add- -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed general receipt: result is not text', 'E_JOURNAL at 0:0: Malformed general receipt: result is not text', '')"
+  },
+  {
+   "name": "A[14] intent.address <- address=X'00' WHERE run='los -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent: address is not text', 'E_JOURNAL at 0:0: Malformed intent: address is not text', '')"
+  },
+  {
+   "name": "A[15] intent.identity <- identity=X'00' WHERE run='lo -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent: identity is not text', 'E_JOURNAL at 0:0: Malformed intent: identity is not text', '')"
+  },
+  {
+   "name": "A[16] intent.identity <- identity=X'7b7d' WHERE run=' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent: identity is not text', 'E_JOURNAL at 0:0: Malformed intent: identity is not text', '')"
+  },
+  {
+   "name": "A[17] provider receipt.address <- address=X'00' WHERE run='ven -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed provider receipt: address is not text', 'E_JOURNAL at 0:0: Malformed provider receipt: address is not text', '')"
+  },
+  {
+   "name": "A[18] provider receipt.body <- body=X'00' WHERE run='vend' -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed provider receipt: body is not text', 'E_JOURNAL at 0:0: Malformed provider receipt: body is not text', '')"
+  },
+  {
+   "name": "A[19] provider receipt.body <- body=X'7b7d' WHERE run='vend -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed provider receipt: body is not text', 'E_JOURNAL at 0:0: Malformed provider receipt: body is not text', '')"
+  },
+  {
+   "name": "A[20] reconciliation.receipt_id <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: receipt_id is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: receipt_id is not text', '')"
+  },
+  {
+   "name": "A[21] reconciliation.address <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: address is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: address is not text', '')"
+  },
+  {
+   "name": "A[22] reconciliation.evidence <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: evidence is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: evidence is not text', '')"
+  },
+  {
+   "name": "A[23] reconciliation.evidence <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: evidence is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: evidence is not text', '')"
+  },
+  {
+   "name": "A[24] outbox entry.address <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed outbox entry: address is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: address is not text', '')"
+  },
+  {
+   "name": "A[25] outbox entry.artifact <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed outbox entry: artifact is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text', '')"
+  },
+  {
+   "name": "A[26] general receipt.address <- address=NULL WHERE run='add- -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed general receipt: address is not text', 'E_JOURNAL at 0:0: Malformed general receipt: address is not text', '')"
+  },
+  {
+   "name": "A[27] intent.address <- address=NULL WHERE run='lost -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed intent: address is not text', 'E_JOURNAL at 0:0: Malformed intent: address is not text', '')"
+  },
+  {
+   "name": "A[28] provider receipt.address <- address=NULL WHERE run='vend -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed provider receipt: address is not text', 'E_JOURNAL at 0:0: Malformed provider receipt: address is not text', '')"
+  },
+  {
+   "name": "A[29] reconciliation.address <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: address is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: address is not text', '')"
+  },
+  {
+   "name": "A[30] outbox entry.address <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed outbox entry: address is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: address is not text', '')"
+  },
+  {
+   "name": "A[31] outbox entry.artifact <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed outbox entry: artifact is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text', '')"
+  },
+  {
+   "name": "A[32] child.id <- INSERT -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed child: id is not text', 'E_JOURNAL at 0:0: Malformed child: id is not text', '')"
+  },
+  {
+   "name": "A g_runs.result NULL (runtime-written, perm-1) is traced as error, not E_JOURNAL",
+   "ok": true,
+   "detail": "('error', None)"
+  },
+  {
+   "name": "A scoping: BLOBs in reserve-1 rows leave add-1 complete, untouched",
+   "ok": true,
+   "detail": "('complete', None, [5, 1])"
+  },
+  {
+   "name": "A scoping: the tampered reserve-1 itself is E_JOURNAL",
+   "ok": true,
+   "detail": "Malformed run: identity is not text"
+  },
+  {
+   "name": "A g_events.run as a BLOB: the row leaves the run; trace completes (one call fewer), no traceback",
+   "ok": true,
+   "detail": "(0, 'complete', 4)"
+  },
+  {
+   "name": "A integer in g_events.op is stored as text \"5\" (affinity) and traced, no traceback",
+   "ok": true,
+   "detail": "('complete', '5')"
+  },
+  {
+   "name": "A vend references at least one artifact with integrity ok",
+   "ok": true,
+   "detail": "[{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'bytes': 25, 'chars': 25, 'text_sha256': '6a4bee7728ae9feb7ea2c5e0d4fd6701793d5d9e58face30b79e34febf308d51', 'sources': [], 'integrity': 'ok'}, {'id': 'sha256:f6a09b83eabe84470c2ece6e78b366a9bcc4c483bca734e77c98faf71ee29921', 'bytes': 25, 'chars': 25, 'text_sha256': 'c5d8683dd55498f71c23c8070aae7297968d4c7d3669b0b5e53681457f9c923e', 'sources': ['sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606'], 'integrity': 'ok'}]"
+  },
+  {
+   "name": "A artifacts.body BLOB (general) -> integrity not-text, bytes 2, trace exit 0, status unchanged",
+   "ok": true,
+   "detail": "(0, None, [{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'integrity': 'not-text', 'bytes': 2}])"
+  },
+  {
+   "name": "A artifacts.body BLOB text view: integrity=not-text  bytes=2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A artifacts.body BLOB with --show-bodies: still the not-text verdict, no bytes leaked as text",
+   "ok": true,
+   "detail": "[{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'integrity': 'not-text', 'bytes': 2}]"
+  },
+  {
+   "name": "A artifacts.body integer 7 (coerced text) -> invalid-envelope verdict, no traceback",
+   "ok": true,
+   "detail": "[{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'integrity': 'invalid-envelope'}]"
+  },
+  {
+   "name": "A artifact row deleted -> integrity missing, trace completes",
+   "ok": true,
+   "detail": "[{'id': 'sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606', 'integrity': 'missing'}]"
+  },
+  {
+   "name": "L[0] legacy run.source_hash BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: source_hash is not text', 'E_JOURNAL at 0:0: Malformed run: source_hash is not text', '')"
+  },
+  {
+   "name": "L[0] same with --source (check precedes the source read)",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: source_hash is not text')"
+  },
+  {
+   "name": "L[1] legacy run.version BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: version is not text', 'E_JOURNAL at 0:0: Malformed run: version is not text', '')"
+  },
+  {
+   "name": "L[1] same with --source (check precedes the source read)",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: version is not text')"
+  },
+  {
+   "name": "L[2] legacy run.adapter BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: adapter is not text', 'E_JOURNAL at 0:0: Malformed run: adapter is not text', '')"
+  },
+  {
+   "name": "L[2] same with --source (check precedes the source read)",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed run: adapter is not text')"
+  },
+  {
+   "name": "L[3] legacy step receipt.result BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed step receipt: result is not text', 'E_JOURNAL at 0:0: Malformed step receipt: result is not text', '')"
+  },
+  {
+   "name": "L[4] legacy step receipt.result BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed step receipt: result is not text', 'E_JOURNAL at 0:0: Malformed step receipt: result is not text', '')"
+  },
+  {
+   "name": "L[5] legacy outbox entry.artifact BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed outbox entry: artifact is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: artifact is not text', '')"
+  },
+  {
+   "name": "L[6] legacy outbox entry.text BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed outbox entry: text is not text', 'E_JOURNAL at 0:0: Malformed outbox entry: text is not text', '')"
+  },
+  {
+   "name": "L artifacts.body BLOB (legacy) -> one not-text verdict, bytes 1, others ok, exit 0",
+   "ok": true,
+   "detail": "(0, None, [('sha256:593c4def3', 'not-text'), ('sha256:c226a9d80', 'ok')])"
+  },
+  {
+   "name": "L effects.state BLOB refused by the CHECK constraint (receipt claim)",
+   "ok": true,
+   "detail": "CHECK constraint failed: state IN ('pending','complete')"
+  },
+  {
+   "name": "L effects.state BLOB written past the CHECK constraint: no traceback in any view",
+   "ok": false,
+   "detail": "(1, 0, 1)"
+  },
+  {
+   "name": "LI[0] legacy INTEGER column steps.step text: no traceback in JSON, text or --source view",
+   "ok": false,
+   "detail": "(1, 1, 1)"
+  },
+  {
+   "name": "LI[1] legacy INTEGER column steps.step BLOB: no traceback in JSON, text or --source view",
+   "ok": false,
+   "detail": "(1, 1, 1)"
+  },
+  {
+   "name": "LI[2] legacy INTEGER column effects.step text: no traceback in JSON, text or --source view",
+   "ok": true,
+   "detail": "(0, 0, 0)"
+  },
+  {
+   "name": "LI[3] legacy INTEGER column outbox.step text: no traceback in JSON, text or --source view",
+   "ok": true,
+   "detail": "(0, 0, 0)"
+  },
+  {
+   "name": "LI[4] legacy INTEGER column steps.step real 1.5: no traceback in JSON, text or --source view",
+   "ok": false,
+   "detail": "(0, 0, 1)"
+  },
+  {
+   "name": "B default JSON view: exit 0, none of the secret markers, no input text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B default text view: exit 0, none of the secret markers, no input text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B every header key is {\"$redacted\": key} (22 spellings incl. X-API-KEY, apiKey, Api-Key, NBSP, private-key, refresh_token, id_token)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B passphrase/jwt/client_assertion/otp redacted",
+   "ok": true,
+   "detail": "{'passphrase': {'$redacted': 'passphrase'}, 'jwt': {'$redacted': 'jwt'}, 'client_assertion': {'$redacted': 'client_assertion'}, 'otp': {'$redacted': 'otp'}}"
+  },
+  {
+   "name": "B url query stripped",
+   "ok": true,
+   "detail": "https://p.invalid/v1?$redacted"
+  },
+  {
+   "name": "B fragment stripped",
+   "ok": true,
+   "detail": "https://p.invalid/v2?$redacted"
+  },
+  {
+   "name": "B userinfo stripped",
+   "ok": true,
+   "detail": "https://$redacted@m.invalid/v1"
+  },
+  {
+   "name": "B list element stripped, plain kept",
+   "ok": true,
+   "detail": "['https://a.invalid/?$redacted', 'https://b.invalid/plain']"
+  },
+  {
+   "name": "B URL embedded in free text stripped",
+   "ok": true,
+   "detail": "see https://t.invalid/x?$redacted for details"
+  },
+  {
+   "name": "B URL-shaped keys stripped before printing",
+   "ok": true,
+   "detail": "['https://k.invalid/?$redacted', 'https://$redacted@h.invalid/p']"
+  },
+  {
+   "name": "B visible by design: idempotency_key, usage counts, model, request_id, Content-Type",
+   "ok": true,
+   "detail": "('R2-IDEM-VISIBLE-bc1fac8f', {'prompt_tokens': 2, 'tokens': 5, 'tokens_used': 5})"
+  },
+  {
+   "name": "B redacted_fields carries no marker and names stripped forms only",
+   "ok": true,
+   "detail": "['Api-Key', 'Authorization', 'Cookie', 'Ocp-Apim-Subscription-Key', 'Proxy-Authorization', 'Set-Cookie', 'X-API-KEY', 'X-Amz-Security-Token', 'X-Auth-Token', 'X-Hub-Signature-256', 'anthropic-api-key', 'apiKey']"
+  },
+  {
+   "name": "B --show-receipts body == stored row == RECEIPT, every marker present, redacted_fields absent, sha256 equal",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B --show-receipts reveals no input text and no artifact text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B --show-receipts text view shows the markers",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B --show-bodies reveals the input text and no receipt marker",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B lost intent default view: adapter and idempotency_key only, no input text",
+   "ok": true,
+   "detail": "{'adapter': 'r2-adapter-v1', 'idempotency_key': '24d570764a4900785f438431e2c53cae9614ec54b5991c183ea79f7a475542a9'}"
+  },
+  {
+   "name": "B foreign intent with vendor headers/cookie/bearer/URL key/argv/env/cwd/files: default JSON hides every marker; op is call",
+   "ok": true,
+   "detail": "([], 'call')"
+  },
+  {
+   "name": "B foreign intent default text view hides every marker, shows endpoint=vendor_call/http",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "B foreign intent: headers all {\"$redacted\"}, url query stripped, argv/env/cwd/files hidden, name/transport/timeout_ms visible",
+   "ok": true,
+   "detail": "{'name': 'vendor_call', 'transport': 'http', 'url': 'https://api.vendor.invalid/v1/complete?$redacted', 'headers': {'Authorization': {'$redacted': 'Authorization'}, 'Cookie': {'$redacted': 'Cookie'}, 'x-goog-api-key': {'$redacted': 'x-goog-api-key'}, 'Ocp-Apim-Subscription-Key': {'$redacted': 'Ocp-Apim-Subscription-Key'}, 'X-Api-Key': {'$redacted': 'X-Api-Key'}}, 'argv': {'$redacted': 'argv'}, 'env': {'$redacted': 'env'}, 'cwd': {'$redacted': 'cwd'}, 'files': {'$redacted': 'files'}, 'timeout_ms': 5000}"
+  },
+  {
+   "name": "B foreign intent intent_redacted_fields carries no marker",
+   "ok": true,
+   "detail": "['Authorization', 'Cookie', 'Ocp-Apim-Subscription-Key', 'X-Api-Key', 'argv', 'cwd', 'env', 'files', 'url:query', 'x-goog-api-key']"
+  },
+  {
+   "name": "B foreign intent --show-receipts: endpoint equals the stored descriptor, every marker present, no redacted list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "B foreign intent --show-receipts does not reveal the input text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C reconcile --attest -> attested, operator-attestation, provider_verified false",
+   "ok": true,
+   "detail": "('attested', None, None)"
+  },
+  {
+   "name": "C status reconciled, outcome null, reason names operator-attestation / provider_verified false / awaits resume",
+   "ok": true,
+   "detail": "('reconciled', 'no result recorded and the last journaled call was completed by an explicit reconciliation (operator-attestation, provider_verified false), not observed by the ')"
+  },
+  {
+   "name": "C the adjudicated call is complete/derive with reconciliation{receipt_id, authority_kind, provider_verified}",
+   "ok": true,
+   "detail": "[{'index': 1, 'state': 'complete', 'op': 'derive', 'address': 'entry:main::main/main:111:0', 'input_hash': '03c9965769206ea3a57594f81452973fa3674ed07aeab54963848ab84497b64c', 'result': {'kind': 'opaque', 'type': 'Artifact<Text>', 'id': 'sha256:26dbbf6359334353cc0d3815bbf1bfca8d04da91f8c6d9d49d6a22a3f3375d62'}, 'reconciliation': {'receipt_id': 'r2-attest-1', 'authority_kind': 'operator-attestation', 'provider_verified': False}}]"
+  },
+  {
+   "name": "C uncertain empty; no other call carries a reconciliation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C reconciliations[0]: text summary with sha256, text hidden",
+   "ok": true,
+   "detail": "{'receipt_id': 'r2-attest-1', 'address': 'entry:main::main/main:111:0', 'authority_kind': 'operator-attestation', 'authority': 'r2-operator', 'provider_verified': False, 'text': {'kind': 'text', 'chars': 47, 'bytes': 47, 'sha256': '6c4e843e22081cd9e0e937a0f520b2549624e7469e133cab5c0fe1ea8060aab3'}, 'intent_source': 'sha256:bc2e3dec2af87673f8c519709f28ebf3ab4827260bf4b9ae975e5abea841e86f'}"
+  },
+  {
+   "name": "C text view: status: reconciled, reconciled=r2-attest-1 on the call line, text hidden",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C --show-bodies reveals the attested text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C runtime-inspect agrees: address under provider_uncertain and not under uncertain",
+   "ok": true,
+   "detail": "(0, None)"
+  },
+  {
+   "name": "C real g_reconciliations.receipt_id BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: receipt_id is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: receipt_id is not text', '')"
+  },
+  {
+   "name": "C real g_reconciliations.evidence BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: evidence is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: evidence is not text', '')"
+  },
+  {
+   "name": "C real g_reconciliations.address BLOB -> E_JOURNAL both views",
+   "ok": true,
+   "detail": "('E_JOURNAL', 'Malformed reconciliation: address is not text', 'E_JOURNAL at 0:0: Malformed reconciliation: address is not text', '')"
+  },
+  {
+   "name": "C evidence as a JSON list: no traceback",
+   "ok": true,
+   "detail": "(0, None)"
+  },
+  {
+   "name": "C real resume completes without calling the provider",
+   "ok": true,
+   "detail": "('{\"status\": \"complete\", \"run_id\": \"lost\", \"result\": \"RECON-TEXT-MARKER-r2 the output an operator saw\", \"semantics\": \"primordial-general-1\"}\\n', '')"
+  },
+  {
+   "name": "C after resume: complete/value, result sha256 = sha256(attested text), derive still marked reconciled",
+   "ok": true,
+   "detail": "complete"
+  },
+  {
+   "name": "D writer holding a RESERVED lock (BEGIN IMMEDIATE + uncommitted insert): trace reads the committed state (0.1s)",
+   "ok": true,
+   "detail": "(0, None, None)"
+  },
+  {
+   "name": "D the uncommitted run is not visible to the trace",
+   "ok": true,
+   "detail": "E_RUN_MISSING"
+  },
+  {
+   "name": "D writer holding an EXCLUSIVE lock: trace refuses with a diagnostic (no traceback) after the busy timeout (10.9s)",
+   "ok": true,
+   "detail": "(1, 'E_HOST_IO', 'database is locked')"
+  },
+  {
+   "name": "D busy copy byte-identical to the source store after both reads",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "D stores byte-identical after every trace",
+   "ok": true,
+   "detail": "{'apps.sqlite': True, 'unc.sqlite': True, 'legacy.sqlite': True}"
+  },
+  {
+   "name": "D store directory listing unchanged",
+   "ok": true,
+   "detail": "['apps.sqlite', 'caps-other.json', 'inventory.lock', 'legacy.sqlite', 'unc.sqlite']"
+  },
+  {
+   "name": "D absent store -> E_HOST_IO, still absent",
+   "ok": true,
+   "detail": "E_HOST_IO"
+  }
+ ],
+ "observations": {
+  "S vend run g_outbox rows (artifact_text does not write the outbox)": 0,
+  "S event counts add-1 / reserve-1": [
+   5,
+   5
+  ],
+  "A g_events.run BLOB: status of add-1 afterwards": "complete",
+  "A artifacts referenced by vend": [
+   "sha256:af4167a6c222f12b6b197a71d3a8b7edba640571255147058c1f8e54cb62b606",
+   "sha256:f6a09b83eabe84470c2ece6e78b366a9bcc4c483bca734e77c98faf71ee29921"
+  ],
+  "L effects.state BLOB past the CHECK (PRAGMA ignore_check_constraints): JSON / text / --source": [
+   [
+    1,
+    null,
+    true,
+    "when serializing dict item 'calls'"
+   ],
+   [
+    0,
+    null,
+    false,
+    ""
+   ],
+   [
+    1,
+    null,
+    true,
+    "when serializing dict item 'calls'"
+   ]
+  ],
+  "LI[0] steps.step text: (exit, code, traceback, last stderr line) for JSON / text / --source": [
+   [
+    1,
+    null,
+    true,
+    "TypeError: '<' not supported between instances of 'str' and 'int'"
+   ],
+   [
+    1,
+    null,
+    true,
+    "TypeError: '<' not supported between instances of 'str' and 'int'"
+   ],
+   [
+    1,
+    null,
+    true,
+    "TypeError: '<' not supported between instances of 'str' and 'int'"
+   ]
+  ],
+  "LI[1] steps.step BLOB: (exit, code, traceback, last stderr line) for JSON / text / --source": [
+   [
+    1,
+    null,
+    true,
+    "TypeError: '<' not supported between instances of 'bytes' and 'int'"
+   ],
+   [
+    1,
+    null,
+    true,
+    "TypeError: '<' not supported between instances of 'bytes' and 'int'"
+   ],
+   [
+    1,
+    null,
+    true,
+    "TypeError: '<' not supported between instances of 'bytes' and 'int'"
+   ]
+  ],
+  "LI[2] effects.step text: (exit, code, traceback, last stderr line) for JSON / text / --source": [
+   [
+    0,
+    null,
+    false,
+    ""
+   ],
+   [
+    0,
+    null,
+    false,
+    ""
+   ],
+   [
+    0,
+    null,
+    false,
+    ""
+   ]
+  ],
+  "LI[3] outbox.step text: (exit, code, traceback, last stderr line) for JSON / text / --source": [
+   [
+    0,
+    null,
+    false,
+    ""
+   ],
+   [
+    0,
+    null,
+    false,
+    ""
+   ],
+   [
+    0,
+    null,
+    false,
+    ""
+   ]
+  ],
+  "LI[4] steps.step real 1.5: (exit, code, traceback, last stderr line) for JSON / text / --source": [
+   [
+    0,
+    null,
+    false,
+    ""
+   ],
+   [
+    0,
+    null,
+    false,
+    ""
+   ],
+   [
+    1,
+    null,
+    true,
+    "TypeError: tuple indices must be integers or slices, not float"
+   ]
+  ],
+  "B keys outside the documented heuristic still visible by default (zero-width-space key, name/value header list, nonce, WWW-Authenticate, connection_string)": [
+   "ZWSP",
+   "CONNSTR",
+   "HARLIST",
+   "WWWAUTH",
+   "NONCE"
+  ],
+  "C g_reconciliations.evidence holding a JSON list (wrong type, text): status / authority_kind": [
+   0,
+   null,
+   "reconciled",
+   null
+  ]
+ },
+ "markers": {
+  "IDEM-VISIBLE": "R2-IDEM-VISIBLE-bc1fac8f",
+  "GOOG": "R2-GOOG-dba88295",
+  "OCP": "R2-OCP-afc1b978",
+  "ANTH": "R2-ANTH-073db2ef",
+  "OAI": "R2-OAI-9561ae56",
+  "XAPIUP": "R2-XAPIUP-89cea107",
+  "APIKEYCAMEL": "R2-APIKEYCAMEL-69ddcc8e",
+  "APIKEYDASH": "R2-APIKEYDASH-ab046d67",
+  "BEARER": "R2-BEARER-2633a4a6",
+  "BASIC": "R2-BASIC-5dc72c27",
+  "COOKIE": "R2-COOKIE-c564eed5",
+  "SETCOOKIE": "R2-SETCOOKIE-00e606d1",
+  "SETCOOKIE2": "R2-SETCOOKIE2-c7efac9b",
+  "PROXY": "R2-PROXY-65980da7",
+  "AMZ": "R2-AMZ-dc72e8fc",
+  "VAULT": "R2-VAULT-b08ea2e2",
+  "XAUTH": "R2-XAUTH-712fc90b",
+  "NBSP": "R2-NBSP-55e4bce5",
+  "REFRESH": "R2-REFRESH-b369fb9b",
+  "IDTOK": "R2-IDTOK-7bfa81b1",
+  "HUBSIG": "R2-HUBSIG-3027a36b",
+  "CSECRET": "R2-CSECRET-27e9eda8",
+  "PRIVKEY": "R2-PRIVKEY-b243b1c3",
+  "PASSPHRASE": "R2-PASSPHRASE-79923a2e",
+  "JWT": "R2-JWT-2d3298b0",
+  "CASSERTION": "R2-CASSERTION-bd937440",
+  "OTP": "R2-OTP-22130ef0",
+  "URLQ": "R2-URLQ-2d8cc0f5",
+  "URLFRAG": "R2-URLFRAG-b26d2d57",
+  "UINFO": "R2-UINFO-ff1f1b61",
+  "LIST1": "R2-LIST1-eb496dda",
+  "EMBED": "R2-EMBED-55fc2212",
+  "URLKEY": "R2-URLKEY-0d9bf493",
+  "URLKEYUSER": "R2-URLKEYUSER-9854b110",
+  "ZWSP": "R2-ZWSP-f5b6ec95",
+  "HARLIST": "R2-HARLIST-5c373183",
+  "NONCE": "R2-NONCE-13ea319e",
+  "WWWAUTH": "R2-WWWAUTH-cc905500",
+  "CONNSTR": "R2-CONNSTR-eddd2e34",
+  "INT-URLQ": "R2-INT-URLQ-e87ee8e0",
+  "INT-BEARER": "R2-INT-BEARER-af2fa2d1",
+  "INT-COOKIE": "R2-INT-COOKIE-d3313860",
+  "INT-GOOG": "R2-INT-GOOG-af346095",
+  "INT-OCP": "R2-INT-OCP-1033a008",
+  "INT-XAPI": "R2-INT-XAPI-598949c1",
+  "INT-ARGV": "R2-INT-ARGV-0c0f8857",
+  "INT-ENV": "R2-INT-ENV-c8708619",
+  "INT-CWD": "R2-INT-CWD-bd96927f",
+  "INT-FILES": "R2-INT-FILES-5dc3e63d"
+ },
+ "summary": {
+  "checks": 117,
+  "failed": [
+   "L effects.state BLOB written past the CHECK constraint: no traceback in any view",
+   "LI[0] legacy INTEGER column steps.step text: no traceback in JSON, text or --source view",
+   "LI[1] legacy INTEGER column steps.step BLOB: no traceback in JSON, text or --source view",
+   "LI[4] legacy INTEGER column steps.step real 1.5: no traceback in JSON, text or --source view"
+  ]
+ }
+}

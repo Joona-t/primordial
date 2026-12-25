@@ -1,0 +1,56 @@
+# Packaging for the Primordial language implementation only (this `language/` tree).
+# The research root of the repository (GPD/, tools/, docs/, data/) is not part of
+# this distribution. See design/distribution.md and NOTICE for the scope boundary.
+
+[build-system]
+requires = ["setuptools>=80.9"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "primordial-language"
+dynamic = ["version"]
+description = "Primordial: a typed language for agent programs with explicit effects, evidence-carrying values and recoverable durable state"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Joona Tyrninoksa" }]
+keywords = ["agents", "language", "provenance", "durable-execution", "typed-absence"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Rust",
+  "Topic :: Software Development :: Compilers",
+  "Topic :: Software Development :: Interpreters",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX",
+]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Joona-t/primordial"
+
+[project.scripts]
+primordial = "primordial.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "primordial.VERSION" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["primordial", "primordial.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+primordial = [
+  "native_src/Cargo.toml",
+  "native_src/Cargo.lock",
+  "native_src/src/*.rs",
+  "native_src/src/bin/*.rs",
+  "proof_resources/*.lean",
+  "notice_resources/*/*",
+]

@@ -1,0 +1,10 @@
+module example;
+import utilities;
+record Entry { title: Text, hits: I64 }
+union Result<T> { Found(T), Absent(Text) }
+fn identity<T>(value: T) -> T { return value; }
+fn hits(entry: Entry) -> I64 { return entry.hits; }
+task main(input: List<I64>) -> I64 effects [] {
+  let first: I64 = input[0];
+  return identity<I64>(first);
+}

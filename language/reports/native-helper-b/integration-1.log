@@ -1,0 +1,164 @@
+test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) ... 
+  test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='rust', native_first=False) ... FAIL
+  test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='rust', native_first=True) ... FAIL
+  test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='python', native_first=False) ... FAIL
+  test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='python', native_first=True) ... FAIL
+  test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='mcp', native_first=False) ... FAIL
+  test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='mcp', native_first=True) ... FAIL
+  test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='http', native_first=False) ... FAIL
+  test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='http', native_first=True) ... FAIL
+test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) ... FAIL
+test_zero_output_provider_failure_retains_intent (test_native_transport_integration.NativeTransportIntegrationTests.test_zero_output_provider_failure_retains_intent) ... ok
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='rust', native_first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 86, in test_four_transports_resume_across_engines_both_directions
+    result = self.command(second, env=second_env)
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 37, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"diagnostic":{"code":"E_NATIVE_PANIC","column":0,"line":0,"message":"Native runtime panicked","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+
+thread '<unnamed>' (18066340) panicked at /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src/src/durable.rs:264:54:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='rust', native_first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 85, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(self.command(first, env=first_env)["status"], "paused")
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 37, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"diagnostic":{"code":"E_NATIVE_PANIC","column":0,"line":0,"message":"Native runtime panicked","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+
+thread '<unnamed>' (18066343) panicked at /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src/src/durable.rs:264:54:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='python', native_first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 86, in test_four_transports_resume_across_engines_both_directions
+    result = self.command(second, env=second_env)
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 37, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"diagnostic":{"code":"E_NATIVE_PANIC","column":0,"line":0,"message":"Native runtime panicked","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+
+thread '<unnamed>' (18066352) panicked at /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src/src/durable.rs:264:54:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='python', native_first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 85, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(self.command(first, env=first_env)["status"], "paused")
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 37, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"diagnostic":{"code":"E_NATIVE_PANIC","column":0,"line":0,"message":"Native runtime panicked","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+
+thread '<unnamed>' (18066355) panicked at /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src/src/durable.rs:264:54:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='mcp', native_first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 86, in test_four_transports_resume_across_engines_both_directions
+    result = self.command(second, env=second_env)
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 37, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"diagnostic":{"code":"E_NATIVE_PANIC","column":0,"line":0,"message":"Native runtime panicked","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+
+thread '<unnamed>' (18066367) panicked at /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src/src/durable.rs:264:54:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='mcp', native_first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 85, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(self.command(first, env=first_env)["status"], "paused")
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 37, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"diagnostic":{"code":"E_NATIVE_PANIC","column":0,"line":0,"message":"Native runtime panicked","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+
+thread '<unnamed>' (18066370) panicked at /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src/src/durable.rs:264:54:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='http', native_first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 86, in test_four_transports_resume_across_engines_both_directions
+    result = self.command(second, env=second_env)
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 37, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"diagnostic":{"code":"E_NATIVE_PANIC","column":0,"line":0,"message":"Native runtime panicked","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+
+thread '<unnamed>' (18066381) panicked at /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src/src/durable.rs:264:54:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions) (transport='http', native_first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 85, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(self.command(first, env=first_env)["status"], "paused")
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 37, in command
+    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"diagnostic":{"code":"E_NATIVE_PANIC","column":0,"line":0,"message":"Native runtime panicked","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+
+thread '<unnamed>' (18066384) panicked at /Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/primordial/native_src/src/durable.rs:264:54:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+======================================================================
+FAIL: test_four_transports_resume_across_engines_both_directions (test_native_transport_integration.NativeTransportIntegrationTests.test_four_transports_resume_across_engines_both_directions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport_integration.py", line 91, in test_four_transports_resume_across_engines_both_directions
+    self.assertEqual(observed_paths, ["/a/../b?x=%2F", "/a/../b?x=%2F"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['/a/../b?x=%2F'] != ['/a/../b?x=%2F', '/a/../b?x=%2F']
+
+Second list contains 1 additional elements.
+First extra element 1:
+'/a/../b?x=%2F'
+
+- ['/a/../b?x=%2F']
++ ['/a/../b?x=%2F', '/a/../b?x=%2F']
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.091s
+
+FAILED (failures=9)

@@ -1,0 +1,27 @@
+test_bounded_process_and_cleanup (test_native_transport.NativeTransportTests.test_bounded_process_and_cleanup) ... ok
+test_http_native_worker_exact_path_and_cancellation (test_native_transport.NativeTransportTests.test_http_native_worker_exact_path_and_cancellation) ... ok
+test_native_rust_python_and_mcp_values (test_native_transport.NativeTransportTests.test_native_rust_python_and_mcp_values) ... FAIL
+test_provider_fixture_and_structured_children (test_native_transport.NativeTransportTests.test_provider_fixture_and_structured_children) ... ok
+test_registered_path_bindings_after_load (test_native_transport.NativeTransportTests.test_registered_path_bindings_after_load) ... ok
+test_registry_canonical_parity_and_v1_refusal (test_native_transport.NativeTransportTests.test_registry_canonical_parity_and_v1_refusal) ... ok
+test_v1_reference_stability_and_version_mismatch (test_native_transport.NativeTransportTests.test_v1_reference_stability_and_version_mismatch) ... ok
+
+======================================================================
+FAIL: test_native_rust_python_and_mcp_values (test_native_transport.NativeTransportTests.test_native_rust_python_and_mcp_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport.py", line 138, in test_native_rust_python_and_mcp_values
+    self.probe("invoke", {"registry": self.registry(bad), "name": "foreign_echo", "args": ["x"]}, code)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/tests/test_native_transport.py", line 63, in probe
+    self.assertEqual(parsed["error"]["code"], code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'E_FOREIGN_PROTOCOL' != 'E_FOREIGN_VALUE'
+- E_FOREIGN_PROTOCOL
++ E_FOREIGN_VALUE
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 5.952s
+
+FAILED (failures=1)

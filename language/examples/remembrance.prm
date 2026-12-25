@@ -1,0 +1,11 @@
+# Primordial Core: evidence survives eviction; a local publication survives restart.
+task remembrance effects [store.read, store.write, model.call, outbox.write] {
+  let evidence = remember("The Forge records what it knows. A summary keeps a path to its evidence. An uncertain action is never silently retried.");
+  let report = derive(evidence);
+  let handle = compact(report);
+  checkpoint;
+  let restored = require recover(handle);
+  let receipt = publish(restored);
+  checkpoint;
+  return receipt;
+}

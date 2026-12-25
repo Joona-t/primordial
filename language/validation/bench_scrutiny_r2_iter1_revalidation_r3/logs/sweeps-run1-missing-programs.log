@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/sweeps.py", line 20, in <module>
+    rec = compare("fuel-%s-%d" % (label, fuel), p, bb, inputs(inp) + extra + ["--fuel", str(fuel)])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/common.py", line 60, in compare
+    ref = run_ref(prm, args, timeout); nat = run_native(binary, args, timeout)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/common.py", line 56, in run_native
+    done = subprocess.run([str(binary), "--json", *args], cwd=cwd or LANG, env=ENV, capture_output=True, text=True, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/bin/deep'
+exit=1

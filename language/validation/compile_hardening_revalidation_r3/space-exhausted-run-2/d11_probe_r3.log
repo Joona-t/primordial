@@ -1,0 +1,51 @@
+P0 control: no config, clean environment
+p0     exit=1 hash=- cleared=None incremental_entries=2
+P1 CARGO_INCREMENTAL=1
+p1     exit=1 hash=- cleared=None incremental_entries=2
+P2 CARGO_BUILD_INCREMENTAL=true
+p2     exit=1 hash=- cleared=None incremental_entries=2
+P3 CARGO_PROFILE_RELEASE_INCREMENTAL=true
+p3     exit=1 hash=- cleared=None incremental_entries=2
+P4 [build] incremental = true (+ profile table, rustflags, target-dir) in .cargo/config.toml above the target root, clean environment
+p4     exit=1 hash=- cleared=None incremental_entries=2
+P5 ONLY [build] incremental = true above the target root
+p5     exit=1 hash=- cleared=None incremental_entries=2
+P6 CARGO_HOME config.toml with [build] incremental = true (root B's CARGO_HOME), clean environment
+p6     exit=1 hash=- cleared=None incremental_entries=2
+P7 config [env] table setting CARGO_INCREMENTAL/CARGO_BUILD_INCREMENTAL plus [build] incremental
+p7     exit=1 hash=- cleared=None incremental_entries=2
+P8 CARGO_INCREMENTAL=1 under Python 3.15
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'binary_sha256'
+p8 exit=1 
+P9 case variant Cargo_Incremental=1 (not a Cargo variable; expect: not cleared, hash unchanged)
+p9     exit=1 hash=- cleared=None incremental_entries=2
+P10 CARGO_INCREMENTAL=1 CARGO_BUILD_INCREMENTAL=true CARGO_PROFILE_RELEASE_INCREMENTAL=true together
+p10    exit=1 hash=- cleared=None incremental_entries=2
+release/incremental entries now: 2
+P11 negative control: the same Cargo build run by hand WITHOUT the backend's clearing and without --config build.incremental=false, CARGO_INCREMENTAL=1 (detection power of this probe)
+cargo exit=0
+p11 by-hand incremental binary hash: 13ca6b900fdd39cd   release/incremental entries now: 2
+P12 backend compile again after the by-hand incremental build poisoned the target (control must return)
+p12    exit=1 hash=- cleared=None incremental_entries=2
+P13 restore root A config for the record
+hashes:
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p0: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p1: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p2: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p3: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p4: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p5: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p6: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p7: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p8: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p9: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p10: No such file or directory
+shasum: /private/tmp/compile_hardening_revalidation_r3/d11/p12: No such file or directory
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/rootA/tiny
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/x/y/z/rootB/out/tiny
+p0 runs:
+/private/tmp/compile_hardening_revalidation_r3/d11_probe_r3.sh:47: no such file or directory: /private/tmp/compile_hardening_revalidation_r3/d11/p0
+
+errs:

@@ -1,0 +1,89 @@
+[
+ {
+  "section": "G-parse",
+  "name": "accepted_forms_compile_retry",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "/private/tmp/simplicity_r1/reval_r1/g/parse/accepted.prm",
+    "--output",
+    "/private/tmp/simplicity_r1/reval_r1/g/parse/acc-native",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/simplicity_r1/reval_r1/g/parse/acc-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"5cf8f2103fb6b5ebbce553d90fab89a5ce71e6b5c4fe5aee1e1f5932c80d56b0\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"872054c2c81eef7cb731fdac9583c75702f5fc8a579223419d97d87e914edb2b\", \"ir_sha256\": \"47a4d097c93268ee249b71bef932941fe6494a0bf4fb661de6d8b2b1a6576f73\", \"generated_source_sha256\": \"bc76e618316d6c659e0b067c53f4d423673e5a930c4a06ed7e693b7ce27bb0d6\", \"runtime_sources_sha256\": \"5625338b43ab2d5201207fad1b3a425ca88d2d80019bc174804afa03425c8cb9\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "/private/tmp/simplicity_r1/reval_r1/g/parse/acc-native",
+    "format": "primordial-ir-1",
+    "closure_hash": "5cf8f2103fb6b5ebbce553d90fab89a5ce71e6b5c4fe5aee1e1f5932c80d56b0",
+    "semantics": "primordial-general-1",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "872054c2c81eef7cb731fdac9583c75702f5fc8a579223419d97d87e914edb2b",
+    "ir_sha256": "47a4d097c93268ee249b71bef932941fe6494a0bf4fb661de6d8b2b1a6576f73",
+    "generated_source_sha256": "bc76e618316d6c659e0b067c53f4d423673e5a930c4a06ed7e693b7ce27bb0d6",
+    "runtime_sources_sha256": "5625338b43ab2d5201207fad1b3a425ca88d2d80019bc174804afa03425c8cb9",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 0.781
+  },
+  "note": "after removing native_src/target/ (validator's own artefact)"
+ },
+ {
+  "section": "G-parse",
+  "name": "accepted_forms_same_value_both_engines",
+  "expected": "1 / 1",
+  "observed": [
+   1,
+   1
+  ],
+  "verdict": "PASS"
+ },
+ {
+  "section": "G-surface",
+  "name": "stray_target_dir_breaks_compile",
+  "expected": "observation: `cargo check` run inside native_src (default target dir) left target/debug/build/*/out/*.rs; runtime_hash() counts every *.rs under the resource root while the staging copytree ignores 'target', so compile failed E_NATIVE_RESOURCES 'Native runtime resources could not be staged intact' until the directory was removed",
+  "observed": {
+   "generated_rs_files_seen": [
+    "target/debug/build/libsqlite3-sys-*/out/bindgen.rs",
+    "target/debug/build/serde-*/out/private.rs",
+    "target/debug/build/serde_core-*/out/private.rs"
+   ],
+   "gitignored": true,
+   "compile_after_removal": "compiled"
+  },
+  "verdict": "INFO"
+ }
+]

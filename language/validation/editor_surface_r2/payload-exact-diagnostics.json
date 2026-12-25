@@ -1,0 +1,38 @@
+[
+  {
+    "case": "size",
+    "actual": [
+      "textDocument/didOpen: Document exceeds 1 MiB",
+      "textDocument/didChange: Document exceeds 1 MiB"
+    ],
+    "expected": [
+      "textDocument/didOpen: Document exceeds 1 MiB",
+      "textDocument/didChange: Document exceeds 1 MiB"
+    ],
+    "passed": true
+  },
+  {
+    "case": "unicode",
+    "actual": [
+      "textDocument/didOpen: 'utf-8' codec can't encode character '\\ud800' in position 56: surrogates not allowed",
+      "textDocument/didChange: 'utf-8' codec can't encode character '\\ud800' in position 56: surrogates not allowed"
+    ],
+    "expected": [
+      "textDocument/didOpen: 'utf-8' codec can't encode character '\\ud800' in position 56: surrogates not allowed",
+      "textDocument/didChange: 'utf-8' codec can't encode character '\\ud800' in position 56: surrogates not allowed"
+    ],
+    "passed": true
+  },
+  {
+    "case": "version",
+    "actual": [
+      "textDocument/didOpen: Invalid document or duplicate open",
+      "textDocument/didChange: Document version must increase"
+    ],
+    "expected": [
+      "textDocument/didOpen: Invalid document or duplicate open",
+      "textDocument/didChange: Document version must increase"
+    ],
+    "passed": true
+  }
+]

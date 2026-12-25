@@ -1,0 +1,14 @@
+# Start-up decomposition, 2026-10-29 ~11:00, loaded shared machine.
+# (a) Instrumented scratch copy of native_src (eprintln of CLOCK_PROCESS_CPUTIME_ID between phases; never built into the tree),
+#     ints program, empty input, three runs:
+#   main_entry reached at cpu=5.35 / 4.48 / 4.34 ms (includes dyld and process start)
+#   parse_strict 0.17 / 0.09 / 0.09 ms; serde from_value 0.14 / 0.04 / 0.04; verify 0.40 / 0.16 / 0.17; lock 0.10 / 0.05 / 0.05;
+#   registry+read+parse_inputs 0.05 / 0.02 / 0.02; evaluate 0.07 / 0.02 / 0.02
+# (b) Process CPU (wait4, p50 / min of 30 runs) of binaries that do nothing:
+#   empty main, no deps                 p50=1.7 ms  min=1.2 ms   (Rust std only; links libSystem, libiconv)
+#   empty main, links primordial-native p50=2.8 ms  min=2.2 ms   (adds SystemConfiguration, Security, CoreFoundation, libsqlite3)
+#   bench-ints baseline, no args        p50=1.4 ms  min=1.2 ms
+#   o3/ints --json (error path)         p50=3.0 ms  min=2.6 ms
+# (c) otool -L: candidate links SystemConfiguration.framework, libsqlite3.dylib, Security.framework, CoreFoundation.framework,
+#     libiconv.2.dylib, libSystem.B.dylib; baseline links libiconv.2.dylib, libSystem.B.dylib. Sizes: candidate 4.49 MB, baseline 0.56 MB.
+# Reading: about 1.1 ms of the ~3.0 ms start is the linked libraries; about 0.4 ms is the runtime's own pre-kernel work.

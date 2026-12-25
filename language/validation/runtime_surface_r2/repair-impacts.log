@@ -1,0 +1,117 @@
+[
+  {
+    "case": "failed-permission",
+    "first": {
+      "rc": 0,
+      "body": {
+        "status": "complete",
+        "run_id": "audit",
+        "result": {
+          "$type": "Outcome<Artifact<Text>>",
+          "tag": "Err",
+          "values": [
+            "E_PERMISSION"
+          ]
+        },
+        "semantics": "primordial-general-1"
+      },
+      "stderr": ""
+    },
+    "replay_with_full_grants_and_budget": {
+      "rc": 0,
+      "body": {
+        "status": "complete",
+        "run_id": "audit",
+        "result": {
+          "$type": "Outcome<Artifact<Text>>",
+          "tag": "Err",
+          "values": [
+            "E_PERMISSION"
+          ]
+        },
+        "semantics": "primordial-general-1"
+      },
+      "stderr": ""
+    },
+    "new_provider_launches": 0,
+    "passed": true
+  },
+  {
+    "case": "failed-budget",
+    "first": {
+      "rc": 0,
+      "body": {
+        "status": "complete",
+        "run_id": "audit",
+        "result": {
+          "$type": "Outcome<Artifact<Text>>",
+          "tag": "Err",
+          "values": [
+            "E_BUDGET"
+          ]
+        },
+        "semantics": "primordial-general-1"
+      },
+      "stderr": ""
+    },
+    "replay_with_full_grants_and_budget": {
+      "rc": 0,
+      "body": {
+        "status": "complete",
+        "run_id": "audit",
+        "result": {
+          "$type": "Outcome<Artifact<Text>>",
+          "tag": "Err",
+          "values": [
+            "E_BUDGET"
+          ]
+        },
+        "semantics": "primordial-general-1"
+      },
+      "stderr": ""
+    },
+    "new_provider_launches": 0,
+    "passed": true
+  },
+  {
+    "case": "double-await-on-initial-and-replay",
+    "attempts": [
+      {
+        "status": "error",
+        "diagnostic": {
+          "code": "E_CHILD_CONSUMED",
+          "message": "Child handle already consumed",
+          "line": 0,
+          "column": 0
+        }
+      },
+      {
+        "status": "error",
+        "diagnostic": {
+          "code": "E_CHILD_CONSUMED",
+          "message": "Child handle already consumed",
+          "line": 0,
+          "column": 0
+        }
+      }
+    ],
+    "provider_launches": 1,
+    "passed": true
+  },
+  {
+    "case": "exact-R1-replay-rejection",
+    "replay": [
+      1,
+      {
+        "status": "error",
+        "diagnostic": {
+          "code": "E_PERMISSION",
+          "message": "Host did not grant model.call on default",
+          "line": 0,
+          "column": 0
+        }
+      }
+    ],
+    "passed": true
+  }
+]

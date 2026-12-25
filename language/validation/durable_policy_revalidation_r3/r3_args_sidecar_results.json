@@ -1,0 +1,7022 @@
+[
+ {
+  "label": "D1 missing grant | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/0-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_PERMISSION",
+  "message": "Host has not granted: store.write",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/0-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_PERMISSION",
+    "message": "Host has not granted: store.write",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 missing grant | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_PERMISSION', '')"
+ },
+ {
+  "label": "D1 missing grant | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/1-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_PERMISSION",
+  "message": "Host has not granted: store.write",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.02,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/1-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_PERMISSION",
+    "column": 0,
+    "line": 0,
+    "message": "Host has not granted: store.write",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 missing grant | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_PERMISSION', '')"
+ },
+ {
+  "label": "D1 missing grant | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/2-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_PERMISSION",
+  "message": "Host has not granted: store.write",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/2-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_PERMISSION",
+    "message": "Host has not granted: store.write",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 missing grant | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_PERMISSION', '')"
+ },
+ {
+  "label": "D1 missing grant | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/3-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_PERMISSION",
+  "message": "Host has not granted: store.write",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/3-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_PERMISSION",
+    "column": 0,
+    "line": 0,
+    "message": "Host has not granted: store.write",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 missing grant | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_PERMISSION', '')"
+ },
+ {
+  "label": "D1 missing grant: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_PERMISSION', 'nat/nolock': 'E_PERMISSION', 'ref/lock': 'E_PERMISSION', 'nat/lock': 'E_PERMISSION'}"
+ },
+ {
+  "label": "D1 typed input mismatch {\"text\": 1} | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/4-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/4-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_INPUT_TYPE",
+    "message": "Runtime value does not match Text",
+    "severity": "error",
+    "line": 1,
+    "column": 27,
+    "module": "main",
+    "source": "main.prm",
+    "span": {
+     "start": {
+      "line": 1,
+      "column": 27,
+      "offset": 26
+     },
+     "end": {
+      "line": 1,
+      "column": 31,
+      "offset": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "label": "D1 typed input mismatch {\"text\": 1} | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT_TYPE', '')"
+ },
+ {
+  "label": "D1 typed input mismatch {\"text\": 1} | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/5-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/5-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_INPUT_TYPE",
+    "column": 27,
+    "line": 1,
+    "message": "Runtime value does not match Text",
+    "module": "main",
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": "primordial-source://d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98/main.prm",
+    "span": {
+     "end": {
+      "column": 31,
+      "line": 1,
+      "offset": 30
+     },
+     "start": {
+      "column": 27,
+      "line": 1,
+      "offset": 26
+     }
+    }
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 typed input mismatch {\"text\": 1} | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT_TYPE', '')"
+ },
+ {
+  "label": "D1 typed input mismatch {\"text\": 1} | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/6-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/6-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_INPUT_TYPE",
+    "message": "Runtime value does not match Text",
+    "severity": "error",
+    "line": 1,
+    "column": 27,
+    "module": "main",
+    "source": "main.prm",
+    "span": {
+     "start": {
+      "line": 1,
+      "column": 27,
+      "offset": 26
+     },
+     "end": {
+      "line": 1,
+      "column": 31,
+      "offset": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "label": "D1 typed input mismatch {\"text\": 1} | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT_TYPE', '')"
+ },
+ {
+  "label": "D1 typed input mismatch {\"text\": 1} | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/7-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/7-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_INPUT_TYPE",
+    "column": 27,
+    "line": 1,
+    "message": "Runtime value does not match Text",
+    "module": "main",
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": "primordial-source://d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98/main.prm",
+    "span": {
+     "end": {
+      "column": 31,
+      "line": 1,
+      "offset": 30
+     },
+     "start": {
+      "column": 27,
+      "line": 1,
+      "offset": 26
+     }
+    }
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 typed input mismatch {\"text\": 1} | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT_TYPE', '')"
+ },
+ {
+  "label": "D1 typed input mismatch {\"text\": 1}: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_INPUT_TYPE', 'nat/nolock': 'E_INPUT_TYPE', 'ref/lock': 'E_INPUT_TYPE', 'nat/lock': 'E_INPUT_TYPE'}"
+ },
+ {
+  "label": "D1 unknown input key | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\", \"extra\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/8-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT",
+  "message": "Input object must match entry parameter names exactly",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/8-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_INPUT",
+    "message": "Input object must match entry parameter names exactly",
+    "severity": "error",
+    "line": 1,
+    "column": 27,
+    "module": "main",
+    "source": "main.prm",
+    "span": {
+     "start": {
+      "line": 1,
+      "column": 27,
+      "offset": 26
+     },
+     "end": {
+      "line": 1,
+      "column": 31,
+      "offset": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "label": "D1 unknown input key | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT', '')"
+ },
+ {
+  "label": "D1 unknown input key | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\", \"extra\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/9-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT",
+  "message": "Input object must match entry parameter names exactly",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/9-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_INPUT",
+    "column": 27,
+    "line": 1,
+    "message": "Input object must match entry parameter names exactly",
+    "module": "main",
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": "primordial-source://d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98/main.prm",
+    "span": {
+     "end": {
+      "column": 31,
+      "line": 1,
+      "offset": 30
+     },
+     "start": {
+      "column": 27,
+      "line": 1,
+      "offset": 26
+     }
+    }
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 unknown input key | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT', '')"
+ },
+ {
+  "label": "D1 unknown input key | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\", \"extra\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/10-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT",
+  "message": "Input object must match entry parameter names exactly",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/10-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_INPUT",
+    "message": "Input object must match entry parameter names exactly",
+    "severity": "error",
+    "line": 1,
+    "column": 27,
+    "module": "main",
+    "source": "main.prm",
+    "span": {
+     "start": {
+      "line": 1,
+      "column": 27,
+      "offset": 26
+     },
+     "end": {
+      "line": 1,
+      "column": 31,
+      "offset": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "label": "D1 unknown input key | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT', '')"
+ },
+ {
+  "label": "D1 unknown input key | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\", \"extra\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/11-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT",
+  "message": "Input object must match entry parameter names exactly",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/11-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_INPUT",
+    "column": 27,
+    "line": 1,
+    "message": "Input object must match entry parameter names exactly",
+    "module": "main",
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": "primordial-source://d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98/main.prm",
+    "span": {
+     "end": {
+      "column": 31,
+      "line": 1,
+      "offset": 30
+     },
+     "start": {
+      "column": 27,
+      "line": 1,
+      "offset": 26
+     }
+    }
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 unknown input key | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT', '')"
+ },
+ {
+  "label": "D1 unknown input key: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_INPUT', 'nat/nolock': 'E_INPUT', 'ref/lock': 'E_INPUT', 'nat/lock': 'E_INPUT'}"
+ },
+ {
+  "label": "D1 bad run id \"bad id\" | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/12-ref-nolock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_RUN_ID",
+  "message": "Invalid run identity",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/12-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_RUN_ID",
+    "message": "Invalid run identity",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 bad run id \"bad id\" | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_RUN_ID', '')"
+ },
+ {
+  "label": "D1 bad run id \"bad id\" | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/13-nat-nolock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_RUN_ID",
+  "message": "Invalid run identity",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/13-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_RUN_ID",
+    "column": 0,
+    "line": 0,
+    "message": "Invalid run identity",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 bad run id \"bad id\" | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_RUN_ID', '')"
+ },
+ {
+  "label": "D1 bad run id \"bad id\" | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/14-ref-lock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_RUN_ID",
+  "message": "Invalid run identity",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/14-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_RUN_ID",
+    "message": "Invalid run identity",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 bad run id \"bad id\" | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_RUN_ID', '')"
+ },
+ {
+  "label": "D1 bad run id \"bad id\" | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/15-nat-lock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_RUN_ID",
+  "message": "Invalid run identity",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/15-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_RUN_ID",
+    "column": 0,
+    "line": 0,
+    "message": "Invalid run identity",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 bad run id \"bad id\" | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_RUN_ID', '')"
+ },
+ {
+  "label": "D1 bad run id \"bad id\": one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_RUN_ID', 'nat/nolock': 'E_RUN_ID', 'ref/lock': 'E_RUN_ID', 'nat/lock': 'E_RUN_ID'}"
+ },
+ {
+  "label": "D1 --fuel 0 | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/16-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--fuel",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/16-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Positive fuel and depth1..256 required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --fuel 0 | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --fuel 0 | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/17-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--fuel",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/17-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Positive fuel and depth1..256 required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --fuel 0 | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --fuel 0 | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/18-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--fuel",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/18-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Positive fuel and depth1..256 required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --fuel 0 | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --fuel 0 | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/19-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--fuel",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/19-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Positive fuel and depth1..256 required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --fuel 0 | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --fuel 0: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_BUDGET', 'nat/nolock': 'E_BUDGET', 'ref/lock': 'E_BUDGET', 'nat/lock': 'E_BUDGET'}"
+ },
+ {
+  "label": "D1 --depth-limit 300 | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/20-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--depth-limit",
+   "300",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/20-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Positive fuel and depth1..256 required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --depth-limit 300 | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --depth-limit 300 | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/21-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--depth-limit",
+   "300",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/21-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Positive fuel and depth1..256 required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --depth-limit 300 | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --depth-limit 300 | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/22-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--depth-limit",
+   "300",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/22-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Positive fuel and depth1..256 required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --depth-limit 300 | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --depth-limit 300 | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/23-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--depth-limit",
+   "300",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/23-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Positive fuel and depth1..256 required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --depth-limit 300 | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --depth-limit 300: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_BUDGET', 'nat/nolock': 'E_BUDGET', 'ref/lock': 'E_BUDGET', 'nat/lock': 'E_BUDGET'}"
+ },
+ {
+  "label": "D1 --entry nope | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/24-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--entry",
+   "nope",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ENTRY",
+  "message": "Unknown general entry",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/24-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_ENTRY",
+    "message": "Unknown general entry",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --entry nope | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_ENTRY', '')"
+ },
+ {
+  "label": "D1 --entry nope | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/25-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--entry",
+   "nope",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ENTRY",
+  "message": "Unknown general entry",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/25-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_ENTRY",
+    "column": 0,
+    "line": 0,
+    "message": "Unknown general entry",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --entry nope | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_ENTRY', '')"
+ },
+ {
+  "label": "D1 --entry nope | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/26-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--entry",
+   "nope",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ENTRY",
+  "message": "Unknown general entry",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/26-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_ENTRY",
+    "message": "Unknown general entry",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --entry nope | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_ENTRY', '')"
+ },
+ {
+  "label": "D1 --entry nope | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/27-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--entry",
+   "nope",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ENTRY",
+  "message": "Unknown general entry",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/27-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_ENTRY",
+    "column": 0,
+    "line": 0,
+    "message": "Unknown general entry",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --entry nope | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_ENTRY', '')"
+ },
+ {
+  "label": "D1 --entry nope: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_ENTRY', 'nat/nolock': 'E_ENTRY', 'ref/lock': 'E_ENTRY', 'nat/lock': 'E_ENTRY'}"
+ },
+ {
+  "label": "D1 caps file missing | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/28-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/absent.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "[Errno 2] No such file or directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/absent.json'",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/28-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "[Errno 2] No such file or directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/absent.json'",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 caps file missing | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', '')"
+ },
+ {
+  "label": "D1 caps file missing | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/29-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/absent.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "No such file or directory (os error 2)",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/29-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_HOST_IO",
+    "column": 0,
+    "line": 0,
+    "message": "No such file or directory (os error 2)",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 caps file missing | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', '')"
+ },
+ {
+  "label": "D1 caps file missing | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/30-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/absent.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "[Errno 2] No such file or directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/absent.json'",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/30-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "[Errno 2] No such file or directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/absent.json'",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 caps file missing | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', '')"
+ },
+ {
+  "label": "D1 caps file missing | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/31-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/absent.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "No such file or directory (os error 2)",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/31-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_HOST_IO",
+    "column": 0,
+    "line": 0,
+    "message": "No such file or directory (os error 2)",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 caps file missing | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', '')"
+ },
+ {
+  "label": "D1 caps file missing: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_HOST_IO', 'nat/nolock': 'E_HOST_IO', 'ref/lock': 'E_HOST_IO', 'nat/lock': 'E_HOST_IO'}"
+ },
+ {
+  "label": "D1 caps file not JSON | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/32-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/badcaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_CONFIG",
+  "message": "Invalid host JSON configuration",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/32-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_CONFIG",
+    "message": "Invalid host JSON configuration",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 caps file not JSON | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_CONFIG', '')"
+ },
+ {
+  "label": "D1 caps file not JSON | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/33-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/badcaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_CONFIG",
+  "message": "Invalid host JSON configuration",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/33-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_CONFIG",
+    "column": 0,
+    "line": 0,
+    "message": "Invalid host JSON configuration",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 caps file not JSON | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_CONFIG', '')"
+ },
+ {
+  "label": "D1 caps file not JSON | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/34-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/badcaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_CONFIG",
+  "message": "Invalid host JSON configuration",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/34-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_CONFIG",
+    "message": "Invalid host JSON configuration",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 caps file not JSON | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_CONFIG', '')"
+ },
+ {
+  "label": "D1 caps file not JSON | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/35-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/badcaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_CONFIG",
+  "message": "Invalid host JSON configuration",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/35-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_CONFIG",
+    "column": 0,
+    "line": 0,
+    "message": "Invalid host JSON configuration",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 caps file not JSON | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_CONFIG', '')"
+ },
+ {
+  "label": "D1 caps file not JSON: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_CONFIG', 'nat/nolock': 'E_CONFIG', 'ref/lock': 'E_CONFIG', 'nat/lock': 'E_CONFIG'}"
+ },
+ {
+  "label": "D1 missing grant + typed input mismatch | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/36-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_PERMISSION",
+  "message": "Host has not granted: store.write",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/36-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_PERMISSION",
+    "message": "Host has not granted: store.write",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 missing grant + typed input mismatch | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_PERMISSION', '')"
+ },
+ {
+  "label": "D1 missing grant + typed input mismatch | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/37-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_PERMISSION",
+  "message": "Host has not granted: store.write",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/37-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_PERMISSION",
+    "column": 0,
+    "line": 0,
+    "message": "Host has not granted: store.write",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 missing grant + typed input mismatch | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_PERMISSION', '')"
+ },
+ {
+  "label": "D1 missing grant + typed input mismatch | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/38-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_PERMISSION",
+  "message": "Host has not granted: store.write",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/38-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_PERMISSION",
+    "message": "Host has not granted: store.write",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 missing grant + typed input mismatch | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_PERMISSION', '')"
+ },
+ {
+  "label": "D1 missing grant + typed input mismatch | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/39-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_PERMISSION",
+  "message": "Host has not granted: store.write",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/39-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_PERMISSION",
+    "column": 0,
+    "line": 0,
+    "message": "Host has not granted: store.write",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 missing grant + typed input mismatch | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_PERMISSION', '')"
+ },
+ {
+  "label": "D1 missing grant + typed input mismatch: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_PERMISSION', 'nat/nolock': 'E_PERMISSION', 'ref/lock': 'E_PERMISSION', 'nat/lock': 'E_PERMISSION'}"
+ },
+ {
+  "label": "D1 typed input mismatch + bad run id | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/40-ref-nolock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/40-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_INPUT_TYPE",
+    "message": "Runtime value does not match Text",
+    "severity": "error",
+    "line": 1,
+    "column": 27,
+    "module": "main",
+    "source": "main.prm",
+    "span": {
+     "start": {
+      "line": 1,
+      "column": 27,
+      "offset": 26
+     },
+     "end": {
+      "line": 1,
+      "column": 31,
+      "offset": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "label": "D1 typed input mismatch + bad run id | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT_TYPE', '')"
+ },
+ {
+  "label": "D1 typed input mismatch + bad run id | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/41-nat-nolock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/41-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_INPUT_TYPE",
+    "column": 27,
+    "line": 1,
+    "message": "Runtime value does not match Text",
+    "module": "main",
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": "primordial-source://d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98/main.prm",
+    "span": {
+     "end": {
+      "column": 31,
+      "line": 1,
+      "offset": 30
+     },
+     "start": {
+      "column": 27,
+      "line": 1,
+      "offset": 26
+     }
+    }
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 typed input mismatch + bad run id | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT_TYPE', '')"
+ },
+ {
+  "label": "D1 typed input mismatch + bad run id | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/42-ref-lock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/42-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_INPUT_TYPE",
+    "message": "Runtime value does not match Text",
+    "severity": "error",
+    "line": 1,
+    "column": 27,
+    "module": "main",
+    "source": "main.prm",
+    "span": {
+     "start": {
+      "line": 1,
+      "column": 27,
+      "offset": 26
+     },
+     "end": {
+      "line": 1,
+      "column": 31,
+      "offset": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "label": "D1 typed input mismatch + bad run id | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT_TYPE', '')"
+ },
+ {
+  "label": "D1 typed input mismatch + bad run id | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/43-nat-lock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_INPUT_TYPE",
+  "message": "Runtime value does not match Text",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/43-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_INPUT_TYPE",
+    "column": 27,
+    "line": 1,
+    "message": "Runtime value does not match Text",
+    "module": "main",
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": "primordial-source://d9fcf6f0656b6ea532c926039ae26576115c8b5644f5e143966e45f240ecdf98/main.prm",
+    "span": {
+     "end": {
+      "column": 31,
+      "line": 1,
+      "offset": 30
+     },
+     "start": {
+      "column": 27,
+      "line": 1,
+      "offset": 26
+     }
+    }
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 typed input mismatch + bad run id | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_INPUT_TYPE', '')"
+ },
+ {
+  "label": "D1 typed input mismatch + bad run id: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_INPUT_TYPE', 'nat/nolock': 'E_INPUT_TYPE', 'ref/lock': 'E_INPUT_TYPE', 'nat/lock': 'E_INPUT_TYPE'}"
+ },
+ {
+  "label": "D1 bad run id + --fuel 0 (disclosed order difference) | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/44-ref-nolock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--fuel",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_RUN_ID",
+  "message": "Invalid run identity",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/44-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_RUN_ID",
+    "message": "Invalid run identity",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 bad run id + --fuel 0 (disclosed order difference) | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_RUN_ID', '')"
+ },
+ {
+  "label": "D1 bad run id + --fuel 0 (disclosed order difference) | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/45-nat-nolock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--fuel",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/45-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Positive fuel and depth1..256 required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 bad run id + --fuel 0 (disclosed order difference) | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 bad run id + --fuel 0 (disclosed order difference) | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/46-ref-lock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--fuel",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_RUN_ID",
+  "message": "Invalid run identity",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/46-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_RUN_ID",
+    "message": "Invalid run identity",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 bad run id + --fuel 0 (disclosed order difference) | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_RUN_ID', '')"
+ },
+ {
+  "label": "D1 bad run id + --fuel 0 (disclosed order difference) | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/47-nat-lock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "caps.json",
+   "--fuel",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive fuel and depth1..256 required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/47-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Positive fuel and depth1..256 required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 bad run id + --fuel 0 (disclosed order difference) | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 bad run id + --fuel 0 (disclosed order difference): codes (reference judges the run id before fuel, native fuel before the run id; disclosed in r1/r2)",
+  "verdict": "NOTE",
+  "detail": "{'ref/nolock': 'E_RUN_ID', 'nat/nolock': 'E_BUDGET', 'ref/lock': 'E_RUN_ID', 'nat/lock': 'E_BUDGET'}"
+ },
+ {
+  "label": "D1 --timeout 0 + missing grant | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/48-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--timeout",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive deadline required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/48-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Positive deadline required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --timeout 0 + missing grant | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --timeout 0 + missing grant | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/49-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--timeout",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive deadline required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/49-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Positive deadline required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --timeout 0 + missing grant | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --timeout 0 + missing grant | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/50-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--timeout",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive deadline required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/50-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Positive deadline required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --timeout 0 + missing grant | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --timeout 0 + missing grant | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/51-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--timeout",
+   "0",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Positive deadline required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/51-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Positive deadline required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --timeout 0 + missing grant | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --timeout 0 + missing grant: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_BUDGET', 'nat/nolock': 'E_BUDGET', 'ref/lock': 'E_BUDGET', 'nat/lock': 'E_BUDGET'}"
+ },
+ {
+  "label": "D1 --max-calls -1 + missing grant | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/52-ref-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--max-calls",
+   "-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Nonnegative integer budgets required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/52-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Nonnegative integer budgets required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --max-calls -1 + missing grant | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --max-calls -1 + missing grant | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/53-nat-nolock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--max-calls",
+   "-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Nonnegative integer budgets required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/53-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Nonnegative integer budgets required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --max-calls -1 + missing grant | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --max-calls -1 + missing grant | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/54-ref-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--max-calls",
+   "-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Nonnegative integer budgets required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/54-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Nonnegative integer budgets required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 --max-calls -1 + missing grant | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --max-calls -1 + missing grant | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/55-nat-lock/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--max-calls",
+   "-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Nonnegative integer budgets required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/55-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_BUDGET",
+    "column": 0,
+    "line": 0,
+    "message": "Nonnegative integer budgets required",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 --max-calls -1 + missing grant | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 --max-calls -1 + missing grant: one code on both engines with and without lock",
+  "verdict": "PASS",
+  "detail": "{'ref/nolock': 'E_BUDGET', 'nat/nolock': 'E_BUDGET', 'ref/lock': 'E_BUDGET', 'nat/lock': 'E_BUDGET'}"
+ },
+ {
+  "label": "D1 everything at once | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/56-ref-nolock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--fuel",
+   "0",
+   "--timeout",
+   "0",
+   "--max-calls",
+   "-1",
+   "--entry",
+   "nope",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Nonnegative integer budgets required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/56-ref-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Nonnegative integer budgets required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 everything at once | ref no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 everything at once | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/57-nat-nolock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--fuel",
+   "0",
+   "--timeout",
+   "0",
+   "--max-calls",
+   "-1",
+   "--entry",
+   "nope",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ENTRY",
+  "message": "Unknown general entry",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/57-nat-nolock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_ENTRY",
+    "column": 0,
+    "line": 0,
+    "message": "Unknown general entry",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 everything at once | nat no lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_ENTRY', '')"
+ },
+ {
+  "label": "D1 everything at once | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/58-ref-lock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--fuel",
+   "0",
+   "--timeout",
+   "0",
+   "--max-calls",
+   "-1",
+   "--entry",
+   "nope",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_BUDGET",
+  "message": "Nonnegative integer budgets required",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/58-ref-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_BUDGET",
+    "message": "Nonnegative integer budgets required",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D1 everything at once | ref lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_BUDGET', '')"
+ },
+ {
+  "label": "D1 everything at once | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": 1}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/59-nat-lock/s.sqlite",
+   "--run-id",
+   "bad id",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--fuel",
+   "0",
+   "--timeout",
+   "0",
+   "--max-calls",
+   "-1",
+   "--entry",
+   "nope",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ENTRY",
+  "message": "Unknown general entry",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/59-nat-lock/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_ENTRY",
+    "column": 0,
+    "line": 0,
+    "message": "Unknown general entry",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D1 everything at once | nat lock: a diagnostic (not E_LOCK_REQUIRED, not a traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_ENTRY', '')"
+ },
+ {
+  "label": "D1 everything at once: one code on both engines with and without lock",
+  "verdict": "FAIL",
+  "detail": "{'ref/nolock': 'E_BUDGET', 'nat/nolock': 'E_ENTRY', 'ref/lock': 'E_BUDGET', 'nat/lock': 'E_ENTRY'}"
+ },
+ {
+  "label": "D2 zeroed lock_hash + missing grant | ref",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/zeroed.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/z-ref/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_INVALID",
+  "message": "Lockfile hash does not match its content",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.08,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/z-ref/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_LOCK_INVALID",
+    "message": "Lockfile hash does not match its content",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D2 zeroed lock_hash + missing grant | nat",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/zeroed.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/z-nat/s.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/nocaps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_INVALID",
+  "message": "Lockfile hash does not match its content",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/z-nat/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_LOCK_INVALID",
+    "column": 0,
+    "line": 0,
+    "message": "Lockfile hash does not match its content",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D2 zeroed lock + missing grant: E_LOCK_INVALID on both (the lock is judged first)",
+  "verdict": "PASS",
+  "detail": "{'ref': 'E_LOCK_INVALID', 'nat': 'E_LOCK_INVALID'}"
+ },
+ {
+  "label": "D3 --store without --run-id | ref",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/half-ref/s.sqlite",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ARGUMENT",
+  "message": "Provide both --store and --run-id for durable execution",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/half-ref/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_ARGUMENT",
+    "message": "Provide both --store and --run-id for durable execution",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D3 --run-id without --store | ref",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ARGUMENT",
+  "message": "Provide both --store and --run-id for durable execution",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/half-ref/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_ARGUMENT",
+    "message": "Provide both --store and --run-id for durable execution",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "D3 --store without --run-id | nat",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/half-nat/s.sqlite",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ARGUMENT",
+  "message": "Provide both --store and --run-id for durable execution",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/half-nat/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_ARGUMENT",
+    "column": 0,
+    "line": 0,
+    "message": "Provide both --store and --run-id for durable execution",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D3 --run-id without --store | nat",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_ARGUMENT",
+  "message": "Provide both --store and --run-id for durable execution",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/order/half-nat/s.sqlite",
+  "sha_before": null,
+  "sha_after": null,
+  "bytes_unchanged": true,
+  "store_exists_after": false,
+  "sidecars_after": [],
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "store_exists_after": false,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_ARGUMENT",
+    "column": 0,
+    "line": 0,
+    "message": "Provide both --store and --run-id for durable execution",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "D3 half-specified durable options (reference E_ARGUMENT; native?)",
+  "verdict": "NOTE",
+  "detail": "{'ref store-only': (1, 'E_ARGUMENT'), 'ref runid-only': (1, 'E_ARGUMENT'), 'nat store-only': (1, 'E_ARGUMENT'), 'nat runid-only': (1, 'E_ARGUMENT')}"
+ },
+ {
+  "label": "E1 store path is a directory | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/dir-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_LOCK_REQUIRED",
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E1 ref no lock: diagnostic, nothing created in or beside the directory",
+  "verdict": "PASS",
+  "detail": "('E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', ['store.sqlite'], '')"
+ },
+ {
+  "label": "E1 store path is a directory | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/dir-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "[Errno 21] Is a directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/dir-ref/store.sqlite'",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "[Errno 21] Is a directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/dir-ref/store.sqlite'",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E1 ref lock: diagnostic, nothing created in or beside the directory",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', \"[Errno 21] Is a directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/dir-ref/store.sqlite'\", ['store.sqlite'], '')"
+ },
+ {
+  "label": "E1 store path is a directory | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/dir-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_LOCK_REQUIRED",
+    "column": 0,
+    "line": 0,
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E1 nat no lock: diagnostic, nothing created in or beside the directory",
+  "verdict": "PASS",
+  "detail": "('E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', ['store.sqlite'], '')"
+ },
+ {
+  "label": "E1 store path is a directory | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/dir-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "Is a directory (os error 21)",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_HOST_IO",
+    "column": 0,
+    "line": 0,
+    "message": "Is a directory (os error 21)",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E1 nat lock: diagnostic, nothing created in or beside the directory",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'Is a directory (os error 21)', ['store.sqlite'], '')"
+ },
+ {
+  "label": "E2 store parent missing | ref no lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/noparent-ref/missing/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.07,
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_LOCK_REQUIRED",
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E2 ref no lock: a diagnostic, no traceback/panic",
+  "verdict": "PASS",
+  "detail": "('E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', '')"
+ },
+ {
+  "label": "E2 store parent missing | ref lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/noparent-ref/missing/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "[Errno 2] No such file or directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/noparent-ref/missing/store.sqlite'",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "[Errno 2] No such file or directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/noparent-ref/missing/store.sqlite'",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E2 ref lock: a diagnostic, no traceback/panic",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', \"[Errno 2] No such file or directory: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/noparent-ref/missing/store.sqlite'\", '')"
+ },
+ {
+  "label": "E2 store parent missing | nat no lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/noparent-nat/missing/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_LOCK_REQUIRED",
+    "column": 0,
+    "line": 0,
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E2 nat no lock: a diagnostic, no traceback/panic",
+  "verdict": "PASS",
+  "detail": "('E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created', '')"
+ },
+ {
+  "label": "E2 store parent missing | nat lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/noparent-nat/missing/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "No such file or directory (os error 2)",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "dir_before": [],
+  "dir_after": [],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_HOST_IO",
+    "column": 0,
+    "line": 0,
+    "message": "No such file or directory (os error 2)",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E2 nat lock: a diagnostic, no traceback/panic",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'No such file or directory (os error 2)', '')"
+ },
+ {
+  "label": "E3 0-byte file, lockless new identity | ref",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-ref/store.sqlite",
+  "sha_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sha_after": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "code": "E_LOCK_REQUIRED",
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_LOCK_REQUIRED",
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E3 ref: file still 0 bytes",
+  "verdict": "PASS",
+  "detail": "0"
+ },
+ {
+  "label": "E3 0-byte file, new identity with lock (SQLite treats an empty file as a new database) | ref",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "complete",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-ref/store.sqlite",
+  "sha_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sha_after": "43d44a08258656056df52178bb34872b67d0553c3e85526a58e5c64ba01c5668",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "stdout_json": {
+   "status": "complete",
+   "run_id": "job",
+   "result": {
+    "$opaque": "Artifact<Text>",
+    "id": "sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"
+   },
+   "semantics": "primordial-general-1"
+  }
+ },
+ {
+  "label": "E3 ref with lock: outcome",
+  "verdict": "NOTE",
+  "detail": "(0, None, 'complete', 102400)"
+ },
+ {
+  "label": "E3 the other engine resumes the identity minted in the formerly empty file | ref->other",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "complete",
+  "stderr": "",
+  "seconds": 0.02,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-ref/store.sqlite",
+  "sha_before": "43d44a08258656056df52178bb34872b67d0553c3e85526a58e5c64ba01c5668",
+  "sha_after": "43d44a08258656056df52178bb34872b67d0553c3e85526a58e5c64ba01c5668",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "complete",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "result": {
+    "$opaque": "Artifact<Text>",
+    "id": "sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"
+   },
+   "run_id": "job",
+   "semantics": "primordial-general-1",
+   "status": "complete"
+  }
+ },
+ {
+  "label": "E3 ref: identical artifact across engines",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "E3 0-byte file, lockless new identity | nat",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-nat/store.sqlite",
+  "sha_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sha_after": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "code": "E_LOCK_REQUIRED",
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_LOCK_REQUIRED",
+    "column": 0,
+    "line": 0,
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E3 nat: file still 0 bytes",
+  "verdict": "PASS",
+  "detail": "0"
+ },
+ {
+  "label": "E3 0-byte file, new identity with lock (SQLite treats an empty file as a new database) | nat",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "complete",
+  "stderr": "",
+  "seconds": 0.02,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-nat/store.sqlite",
+  "sha_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sha_after": "a4458473b3a5e189d56556c9eaa662fe475f7902e9e94d9f44b9494672420154",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "stdout_json": {
+   "result": {
+    "$opaque": "Artifact<Text>",
+    "id": "sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"
+   },
+   "run_id": "job",
+   "semantics": "primordial-general-1",
+   "status": "complete"
+  }
+ },
+ {
+  "label": "E3 nat with lock: outcome",
+  "verdict": "NOTE",
+  "detail": "(0, None, 'complete', 102400)"
+ },
+ {
+  "label": "E3 the other engine resumes the identity minted in the formerly empty file | nat->other",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "complete",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/empty-nat/store.sqlite",
+  "sha_before": "a4458473b3a5e189d56556c9eaa662fe475f7902e9e94d9f44b9494672420154",
+  "sha_after": "a4458473b3a5e189d56556c9eaa662fe475f7902e9e94d9f44b9494672420154",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "complete",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "complete",
+   "run_id": "job",
+   "result": {
+    "$opaque": "Artifact<Text>",
+    "id": "sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"
+   },
+   "semantics": "primordial-general-1"
+  }
+ },
+ {
+  "label": "E3 nat: identical artifact across engines",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "E4 garbage file | ref lockless resume",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-ref/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "file is not a database",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E4 ref lockless resume: a diagnostic (no traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "E4 garbage file | ref with lock",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-ref/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "file is not a database",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E4 ref with lock: a diagnostic (no traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "E4 garbage file | ref runtime-inspect",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "runtime-inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-ref/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "file is not a database",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E4 ref runtime-inspect: a diagnostic (no traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "E4 garbage file | nat lockless resume",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-nat/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_HOST_IO",
+    "column": 0,
+    "line": 0,
+    "message": "file is not a database",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E4 nat lockless resume: a diagnostic (no traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "E4 garbage file | nat with lock",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-nat/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_HOST_IO",
+    "column": 0,
+    "line": 0,
+    "message": "file is not a database",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E4 nat with lock: a diagnostic (no traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "E4 garbage file | nat runtime-inspect",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "runtime-inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-nat/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_HOST_IO",
+    "column": 0,
+    "line": 0,
+    "message": "file is not a database",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E4 nat runtime-inspect: a diagnostic (no traceback/panic)",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "E4 garbage file | store-info",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-tools/store.sqlite",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-tools/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "file is not a database",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E4 store-info: a decision (diagnostic or rc 0), no traceback",
+  "verdict": "PASS",
+  "detail": "(1, 'E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "E4 garbage file | migrate",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-tools/store.sqlite",
+   "--to",
+   "meta-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-tools/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "file is not a database",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E4 migrate: a decision (diagnostic or rc 0), no traceback",
+  "verdict": "PASS",
+  "detail": "(1, 'E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "E4 garbage file | trace",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "trace",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-tools/store.sqlite",
+   "--json"
+  ],
+  "returncode": 2,
+  "code": null,
+  "message": null,
+  "status": null,
+  "stderr": "usage: __main__.py trace [-h] --store STORE --run-id RUN_ID [--source SOURCE]\n                         [--root ROOT] [--show-bodies] [--show-receipts]\n                         [--json]\n__main__.py trace: error: the following arguments are required: --run-id\n",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-tools/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": null
+ },
+ {
+  "label": "E4 trace: a decision (diagnostic or rc 0), no traceback",
+  "verdict": "FAIL",
+  "detail": "(2, None, '', 'D [--source SOURCE]\\n                         [--root ROOT] [--show-bodies] [--show-receipts]\\n                         [--json]\\n__main__.py trace: error: the following arguments are required: --run-id\\n')"
+ },
+ {
+  "label": "E4 garbage file | legacy inspect",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-tools/store.sqlite",
+   "--run-id",
+   "job",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/garbage-tools/store.sqlite",
+  "sha_before": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "sha_after": "3d9f4726a44d708be33ae18b612e0058df4f83dba440aae99e57da879db3e3a7",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "file is not a database",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E4 legacy inspect: a decision (diagnostic or rc 0), no traceback",
+  "verdict": "PASS",
+  "detail": "(1, 'E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "E5 foreign SQLite db, lockless new identity | ref",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-ref/store.sqlite",
+  "sha_before": "c5f3a7eed9bf32ef0ca375a5c48167cf572e7b1bd9d4a05d66521d5ae4e279e3",
+  "sha_after": "c5f3a7eed9bf32ef0ca375a5c48167cf572e7b1bd9d4a05d66521d5ae4e279e3",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "code": "E_LOCK_REQUIRED",
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_LOCK_REQUIRED",
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E5 foreign SQLite db, new identity with lock | ref",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-ref/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-ref/store.sqlite",
+  "sha_before": "c5f3a7eed9bf32ef0ca375a5c48167cf572e7b1bd9d4a05d66521d5ae4e279e3",
+  "sha_after": "c5f3a7eed9bf32ef0ca375a5c48167cf572e7b1bd9d4a05d66521d5ae4e279e3",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SCHEMA",
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E5 ref with lock: outcome on a foreign database (record: does the engine adopt a database it did not create?)",
+  "verdict": "NOTE",
+  "detail": "(1, 'E_STORE_SCHEMA', 'error', 'bytes_unchanged', True, 'tables', ['foo'], 'user_version', 0, 'foo rows', [('keep me',)])"
+ },
+ {
+  "label": "E5 ref: the foreign table and its row survive whatever the engine decided",
+  "verdict": "PASS",
+  "detail": "[('keep me',)]"
+ },
+ {
+  "label": "E5 foreign SQLite db, lockless new identity | nat",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-nat/store.sqlite",
+  "sha_before": "c5f3a7eed9bf32ef0ca375a5c48167cf572e7b1bd9d4a05d66521d5ae4e279e3",
+  "sha_after": "c5f3a7eed9bf32ef0ca375a5c48167cf572e7b1bd9d4a05d66521d5ae4e279e3",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "code": "E_LOCK_REQUIRED",
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_LOCK_REQUIRED",
+    "column": 0,
+    "line": 0,
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E5 foreign SQLite db, new identity with lock | nat",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-nat/store.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-nat/store.sqlite",
+  "sha_before": "c5f3a7eed9bf32ef0ca375a5c48167cf572e7b1bd9d4a05d66521d5ae4e279e3",
+  "sha_after": "c5f3a7eed9bf32ef0ca375a5c48167cf572e7b1bd9d4a05d66521d5ae4e279e3",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "store.sqlite"
+  ],
+  "dir_after": [
+   "store.sqlite"
+  ],
+  "dir_unchanged": true,
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_STORE_SCHEMA",
+    "column": 0,
+    "line": 0,
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E5 nat with lock: outcome on a foreign database (record: does the engine adopt a database it did not create?)",
+  "verdict": "NOTE",
+  "detail": "(1, 'E_STORE_SCHEMA', 'error', 'bytes_unchanged', True, 'tables', ['foo'], 'user_version', 0, 'foo rows', [('keep me',)])"
+ },
+ {
+  "label": "E5 nat: the foreign table and its row survive whatever the engine decided",
+  "verdict": "PASS",
+  "detail": "[('keep me',)]"
+ },
+ {
+  "label": "E5 store-info on the foreign db adopted/refused by the reference",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-ref/store.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "unknown",
+  "stderr": "",
+  "seconds": 0.06,
+  "expected": {
+   "returncode": 0
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "user_version": 0,
+   "tables": [
+    "foo"
+   ],
+   "rows": {
+    "foo": 1
+   },
+   "migrations": [],
+   "declared": {},
+   "status": "unknown",
+   "format": null,
+   "semantics": null,
+   "logical_sha256": "6737ffe0b7eef426c0a08877a191c8263a70eacbaf66c6ed74620bde9197c38e",
+   "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/foreign-ref/store.sqlite",
+   "file_sha256": "c5f3a7eed9bf32ef0ca375a5c48167cf572e7b1bd9d4a05d66521d5ae4e279e3"
+  }
+ },
+ {
+  "label": "E5 store-info",
+  "verdict": "NOTE",
+  "detail": "{'status': 'unknown', 'tables': ['foo'], 'user_version': 0, 'format': None, 'semantics': None}"
+ },
+ {
+  "label": "E6 legacy schema-1 store, lockless new identity | ref",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/legacy-ref/seed.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/legacy-ref/seed.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "seed.sqlite"
+  ],
+  "dir_after": [
+   "seed.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "code": "E_LOCK_REQUIRED",
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_LOCK_REQUIRED",
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E6 legacy schema-1 store, new identity with lock | ref",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/legacy-ref/seed.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/legacy-ref/seed.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "seed.sqlite"
+  ],
+  "dir_after": [
+   "seed.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_STORE_SCHEMA",
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E6 ref: seed bytes intact",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "E6 legacy schema-1 store, lockless new identity | nat",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/legacy-nat/seed.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_LOCK_REQUIRED",
+  "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/legacy-nat/seed.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "seed.sqlite"
+  ],
+  "dir_after": [
+   "seed.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "code": "E_LOCK_REQUIRED",
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_LOCK_REQUIRED",
+    "column": 0,
+    "line": 0,
+    "message": "A new durable run identity requires --lock with a verified lockfile; run job does not exist in this store and nothing was created",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E6 legacy schema-1 store, new identity with lock | nat",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/legacy-nat/seed.sqlite",
+   "--run-id",
+   "job",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_STORE_SCHEMA",
+  "message": "General programs require a schema2 store; legacy stores are unchanged",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/legacy-nat/seed.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "dir_before": [
+   "seed.sqlite"
+  ],
+  "dir_after": [
+   "seed.sqlite"
+  ],
+  "dir_unchanged": true,
+  "expected": {
+   "returncode": 1,
+   "code": "E_STORE_SCHEMA",
+   "bytes_unchanged": true,
+   "dir_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_STORE_SCHEMA",
+    "column": 0,
+    "line": 0,
+    "message": "General programs require a schema2 store; legacy stores are unchanged",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E6 nat: seed bytes intact",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "E7 mint (lock)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--lock",
+   "/private/tmp/durable_policy_revalidation_r3/pkg/primordial.lock",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+   "--run-id",
+   "r1",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "complete",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+  "sha_before": null,
+  "sha_after": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "complete"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "complete",
+   "run_id": "r1",
+   "result": {
+    "$opaque": "Artifact<Text>",
+    "id": "sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"
+   },
+   "semantics": "primordial-general-1"
+  }
+ },
+ {
+  "label": "E7 garbage hot -journal present | ref lockless resume",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+   "--run-id",
+   "r1",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "attempt to write a readonly database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+  "sha_before": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "sha_after": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite-journal"
+  ],
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "attempt to write a readonly database",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": "main.prm",
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E7 ref lockless resume: outcome, journal still present?",
+  "verdict": "NOTE",
+  "detail": "(1, 'E_HOST_IO', 'attempt to write a readonly database', 'error', True)"
+ },
+ {
+  "label": "E7 ref: no traceback/panic",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "E7 garbage hot -journal present | ref runtime-inspect",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "runtime-inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+   "--run-id",
+   "r1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "attempt to write a readonly database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+  "sha_before": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "sha_after": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite-journal"
+  ],
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "attempt to write a readonly database",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "E7 ref runtime-inspect: outcome, journal still present?",
+  "verdict": "NOTE",
+  "detail": "(1, 'E_HOST_IO', 'attempt to write a readonly database', True)"
+ },
+ {
+  "label": "E7 ref inspect: no traceback/panic",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "E7 garbage hot -journal present | nat lockless resume",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+   "--run-id",
+   "r1",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "attempt to write a readonly database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+  "sha_before": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "sha_after": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite-journal"
+  ],
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_HOST_IO",
+    "column": 0,
+    "line": 0,
+    "message": "attempt to write a readonly database",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E7 nat lockless resume: outcome, journal still present?",
+  "verdict": "NOTE",
+  "detail": "(1, 'E_HOST_IO', 'attempt to write a readonly database', 'error', True)"
+ },
+ {
+  "label": "E7 nat: no traceback/panic",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "E7 garbage hot -journal present | nat runtime-inspect",
+  "cmd": [
+   "/private/tmp/durable_policy_revalidation_r3/main-native",
+   "runtime-inspect",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+   "--run-id",
+   "r1",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "attempt to write a readonly database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.01,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+  "sha_before": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "sha_after": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite-journal"
+  ],
+  "stdout_json": {
+   "diagnostic": {
+    "code": "E_HOST_IO",
+    "column": 0,
+    "line": 0,
+    "message": "attempt to write a readonly database",
+    "module": null,
+    "schema": "primordial-diagnostic-1",
+    "severity": "error",
+    "source": null,
+    "span": null
+   },
+   "status": "error"
+  }
+ },
+ {
+  "label": "E7 nat runtime-inspect: outcome, journal still present?",
+  "verdict": "NOTE",
+  "detail": "(1, 'E_HOST_IO', 'attempt to write a readonly database', True)"
+ },
+ {
+  "label": "E7 nat inspect: no traceback/panic",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "E7 journal removed: ref resume",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "run",
+   "main.prm",
+   "--inputs",
+   "{\"text\": \"a\"}",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+   "--run-id",
+   "r1",
+   "--capabilities",
+   "caps.json",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "complete",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/odd/hotjournal/s.sqlite",
+  "sha_before": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "sha_after": "dae6a87b77b7384696d756d404664eb66fdc6b2c048c97c476cf7370037cb6e0",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "complete"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "complete",
+   "run_id": "r1",
+   "result": {
+    "$opaque": "Artifact<Text>",
+    "id": "sha256:cb2a450cfbf0f71b873d95ddd16d244359404e9b223f39ad2b669aaf5ab2d890"
+   },
+   "semantics": "primordial-general-1"
+  }
+ },
+ {
+  "label": "E7 identical after",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "F1 APFS: is \"\\ufb01le.sqlite\" (ligature) the same file as \"file.sqlite\"?",
+  "verdict": "NOTE",
+  "detail": "True"
+ },
+ {
+  "label": "F1 ligature-fi backup name (casefold expands \\ufb01 -> fi)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/ligature/file.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/ligature/\ufb01le.sqlite-journal",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/ligature/file.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F1 outcome (refusal is the design's own over-refusal, documented in scrutiny r1 as the \u00df case)",
+  "verdict": "NOTE",
+  "detail": "(1, 'E_MIGRATION_BACKUP', 'Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name', (True, ('bffc5f60461f', False, ['file.sqlite'])))"
+ },
+ {
+  "label": "F1 seed intact, no store_meta, decision not traceback",
+  "verdict": "PASS",
+  "detail": "('E_MIGRATION_BACKUP', '')"
+ },
+ {
+  "label": "F2 APFS: is \"\\u212a.sqlite\" (Kelvin sign) the same file as \"k.sqlite\"?",
+  "verdict": "NOTE",
+  "detail": "True"
+ },
+ {
+  "label": "F2 Kelvin-sign backup name",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/kelvin/k.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/kelvin/\u212a.sqlite-journal",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/kelvin/k.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F2 outcome",
+  "verdict": "NOTE",
+  "detail": "(1, 'E_MIGRATION_BACKUP', 'Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name', (True, ('bffc5f60461f', False, ['k.sqlite'])))"
+ },
+ {
+  "label": "F2 refused as a sidecar (casefold K->k) with the seed intact",
+  "verdict": "PASS",
+  "detail": "('E_MIGRATION_BACKUP', 'Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name')"
+ },
+ {
+  "label": "F3 fullwidth-hyphen \"journal\" suffix is not a sidecar: migrates with a backup",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/fullwidth/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/fullwidth/s.sqlite\uff0djournal",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/fullwidth/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "1db76abbd9f08e2c9df859f72680ae8f841a53a4b8e32fee4618c85c3d0b0f4d",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/fullwidth/s.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "8d670544d9652b60619f3782d88876ecbcb31544cbbe11f7c6cac4ed105f7bb7",
+   "backup": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/fullwidth/s.sqlite\uff0djournal",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/fullwidth/s.sqlite\uff0djournal",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-29T08:15:25+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "F3 backup exists with the seed bytes and the receipt names it",
+  "verdict": "FAIL",
+  "detail": "(True, '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/fullwidth/s.sqlite\uff0djournal', '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f')"
+ },
+ {
+  "label": "F4 \"-journal \" with a trailing space is a different name: migrates",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/trailing/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/trailing/s.sqlite-journal ",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/trailing/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "7911d03c2fc5db384ee41d3cb177ad21ad07b6ee2d0a724ce145e69bf44c2478",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/trailing/s.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "cab6025c5f69fb289bcb5b222b3c538736b628c410e32499392566dcf7ad96be",
+   "backup": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/trailing/s.sqlite-journal ",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/trailing/s.sqlite-journal ",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-29T08:15:25+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "F4 backup exists under the trailing-space name with the seed bytes",
+  "verdict": "FAIL",
+  "detail": "['s.sqlite', 's.sqlite-journal ']"
+ },
+ {
+  "label": "F5 backup path is an existing non-SQLite file",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foreignfile/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foreignfile/notes.txt",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "file is not a database",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foreignfile/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "file is not a database",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F5 refused with a diagnostic, seed intact, the foreign file untouched",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'file is not a database', '')"
+ },
+ {
+  "label": "F6 backup path is an existing directory",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foreigndir/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foreigndir/adir",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "Store does not exist: /private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foreigndir/adir",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foreigndir/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "Store does not exist: /private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foreigndir/adir",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F6 refused with a diagnostic, seed intact, directory untouched",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', 'Store does not exist: /private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foreigndir/adir', '')"
+ },
+ {
+  "label": "F7 backup directory does not exist",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/noparent/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/noparent/nowhere/b.sqlite",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup directory does not exist",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/noparent/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup directory does not exist",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F7 seed intact, nothing created",
+  "verdict": "PASS",
+  "detail": "(True, ('bffc5f60461f', False, ['s.sqlite']))"
+ },
+ {
+  "label": "F8 backup is a hard link to the store",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/hardlink/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/hardlink/twin.sqlite",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup path is the store itself; a backup must be a separate file",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/hardlink/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup path is the store itself; a backup must be a separate file",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F8 message names the store itself; seed intact",
+  "verdict": "PASS",
+  "detail": "Backup path is the store itself; a backup must be a separate file"
+ },
+ {
+  "label": "F9 backup name longer than NAME_MAX",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/longname/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/longname/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.sqlite",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_HOST_IO",
+  "message": "[Errno 63] File name too long: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/longname/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.sqlite'",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/longname/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_HOST_IO",
+    "message": "[Errno 63] File name too long: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/longname/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.sqlite'",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F9 a diagnostic (no traceback), seed intact, nothing created",
+  "verdict": "PASS",
+  "detail": "('E_HOST_IO', \"[Errno 63] File name too long: '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/longname/bbbbbbbbbbb\", '')"
+ },
+ {
+  "label": "F10 backup path is another valid SQLite database",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/otherdb/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/otherdb/other.sqlite",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "A backup already exists at /private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/otherdb/other.sqlite and does not match the store",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/otherdb/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "A backup already exists at /private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/otherdb/other.sqlite and does not match the store",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F10 the other database is untouched, seed intact",
+  "verdict": "PASS",
+  "detail": "A backup already exists at /private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/otherdb/other.sqlite and does not match the store"
+ },
+ {
+  "label": "F11 NFD + upper-case spelling of the store name with -WAL",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/nfdcase/\u00c9tude.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/nfdcase/e\u0301TUDE.SQLITE-WAL",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/nfdcase/\u00c9tude.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F11 refused as a sidecar before any write",
+  "verdict": "PASS",
+  "detail": "('Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name', (True, ('bffc5f60461f', False, ['\u00c9tude.sqlite'])))"
+ },
+ {
+  "label": "F12 backup path is a (dangling) symbolic link",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/symlink/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/symlink/link.sqlite",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup path is a symbolic link",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/symlink/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup path is a symbolic link",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F12 symlink refused, nothing created at the target",
+  "verdict": "PASS",
+  "detail": "Backup path is a symbolic link"
+ },
+ {
+  "label": "F13 store given as Store.sqlite, backup store.sqlite-shm",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foldedstore/STORE.SQLITE",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foldedstore/store.sqlite-shm",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/foldedstore/Store.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F13 refused as a sidecar",
+  "verdict": "PASS",
+  "detail": "('Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name', (True, ('bffc5f60461f', False, ['Store.sqlite'])))"
+ },
+ {
+  "label": "F14 control: plain backup name",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/backup.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "296639952e99b056e44d55290250a0cec111c648aa2c843a108a23c3b1900003",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/s.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "b8ecb38ddac949a29df841f6b3770534dcd2ad576c6e3a50838d28b29e37c590",
+   "backup": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/backup.sqlite",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/backup.sqlite",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-29T08:15:26+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "F14 backup has the seed bytes; store now known with store_meta",
+  "verdict": "FAIL",
+  "detail": "('9b7015b5821a', '296639952e99')"
+ },
+ {
+  "label": "F14 store-info after",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "store-info",
+   "--store",
+   "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/s.sqlite",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "known",
+  "stderr": "",
+  "seconds": 0.07,
+  "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/s.sqlite",
+  "sha_before": "296639952e99b056e44d55290250a0cec111c648aa2c843a108a23c3b1900003",
+  "sha_after": "296639952e99b056e44d55290250a0cec111c648aa2c843a108a23c3b1900003",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "user_version": 1,
+   "tables": [
+    "artifacts",
+    "effects",
+    "outbox",
+    "runs",
+    "steps",
+    "store_meta",
+    "store_migrations"
+   ],
+   "rows": {
+    "artifacts": 2,
+    "effects": 1,
+    "outbox": 0,
+    "runs": 1,
+    "steps": 4,
+    "store_meta": 4,
+    "store_migrations": 1
+   },
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/backup.sqlite",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-29T08:15:26+00:00"
+    }
+   ],
+   "declared": {
+    "schema": "1",
+    "format": "primordial-core-1",
+    "semantics": "0.1.0",
+    "migrated_by": "0.1.0"
+   },
+   "status": "known",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "logical_sha256": "b8ecb38ddac949a29df841f6b3770534dcd2ad576c6e3a50838d28b29e37c590",
+   "store": "/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/s.sqlite",
+   "file_sha256": "296639952e99b056e44d55290250a0cec111c648aa2c843a108a23c3b1900003"
+  }
+ },
+ {
+  "label": "F14 store-info",
+  "verdict": "NOTE",
+  "detail": "{'status': 'known', 'format': 'primordial-core-1', 'semantics': '0.1.0', 'migrations': [{'name': 'meta-1', 'format': 'primordial-core-1', 'pre_logical_sha256': '2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e', 'backup': '/private/tmp/durable_policy_revalidation_r3/r3_args_sidecar/sidecar/control/backup.sqlite', 'backup_sha256': '9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f', 'tool_version': '0.1.0', 'applied_at': '2026-10-29T08:15:26+00:00'}]}"
+ }
+]

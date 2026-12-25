@@ -1,0 +1,138 @@
+{
+  "project_id": "20261026T083243Z-execute-the-full-language-roadmap-md-as-requested-by-darkfire-on",
+  "decisions": [
+    {
+      "item_id": "att-interop_scrutiny-7d328b",
+      "action": "patch",
+      "justification": "Collected transport tests pass, but Python/MCP source scrutiny cannot accept script-alias identity binding. Parent confirmed path/argv mismatch by source review, not exploitation. Repair bounded configuration consistency with harmless local regressions, preserve original evidence and failed scrutiny, then fresh independent four-ABI revalidation. Postpone pending editor/proof/live work until registry integration is stable; no capability or evidence requirement removed.",
+      "patch": {
+        "add_items": [],
+        "add": [
+          {
+            "id": "interop_repair_1",
+            "type": "work",
+            "targets": [],
+            "skill": "primordial-implementation",
+            "depends_on": [
+              "interop",
+              "editor"
+            ],
+            "body": "Read implementation guide and both interop audit reports. Targetless integration repair under original interop ownership; scope and four ABI contracts unchanged. Source review found direct script arguments retain aliases while file hashes bind resolved paths; resolve this configuration consistency gap before invocation and replay. Own interop.py, scoped interop tests/fixtures and design/report only; no unrelated code, contracts, validator evidence or runtime cursors. You are not alone; do not revert others. Record design before code. Bind the path actually invoked to the registered file identity, including direct script arguments, relative paths and explicit dependency aliases; canonicalize or validate recorded bindings with clear semantics. Verify unchanged registrations still work and alias/path drift cannot silently choose an unregistered script. Use harmless local temporary fixtures and ordinary regression assertions; no external security testing or exploit development. Existing filesystem-owner verification-to-exec race remains an explicit trusted-host limit; do not claim OS sandboxing or atomic executable snapshots. Preserve intent-before-call, retained uncertainty/no retry, current grants, all four transport schemas and budgets. Identity format changes require explicit compatibility/version policy; never rewrite an old journal or silently start another run. Native backend descriptor portability is separate future work, do not broaden this repair. Keep source-inferred finding labeled as such until actual benign observations establish more; preserve prior evidence and interruption limitation. Full current130+new language tests and122 legacy; real loopback fixture needs normal escalation, no skips. Report exact cases and actual end_node then stop. No commit."
+          },
+          {
+            "id": "interop_scrutiny_r2",
+            "type": "validate",
+            "targets": [
+              "VAL-E-ABI-PYTHON",
+              "VAL-E-ABI-RUST",
+              "VAL-E-ABI-MCP",
+              "VAL-E-ABI-HTTP"
+            ],
+            "body": "Independent scrutiny validation of VAL-E-ABI-PYTHON, VAL-E-ABI-RUST, VAL-E-ABI-MCP, VAL-E-ABI-HTTP. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Revalidate stable repaired registry path binding. Read both original reports and repair design; prior source-inferred gap was not an observed exploit. Independently verify configuration path/identity consistency with benign local fixtures, all original four ABI obligations and regression effects. Preserve earlier evidence. No unrelated security investigation. Record compatibility and remaining trusted-filesystem limitations honestly.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "interop_repair_1"
+            ]
+          },
+          {
+            "id": "interop_surface_r2",
+            "type": "validate",
+            "targets": [
+              "VAL-E-ABI-PYTHON",
+              "VAL-E-ABI-RUST",
+              "VAL-E-ABI-MCP",
+              "VAL-E-ABI-HTTP"
+            ],
+            "body": "Independent surface validation of VAL-E-ABI-PYTHON, VAL-E-ABI-RUST, VAL-E-ABI-MCP, VAL-E-ABI-HTTP. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Revalidate stable repaired registry path binding. Read both original reports and repair design; prior source-inferred gap was not an observed exploit. Independently verify configuration path/identity consistency with benign local fixtures, all original four ABI obligations and regression effects. Preserve earlier evidence. No unrelated security investigation. Record compatibility and remaining trusted-filesystem limitations honestly.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "interop_repair_1"
+            ]
+          },
+          {
+            "id": "interop_gate_r1",
+            "type": "gate",
+            "targets": [
+              "VAL-E-ABI-PYTHON",
+              "VAL-E-ABI-RUST",
+              "VAL-E-ABI-MCP",
+              "VAL-E-ABI-HTTP"
+            ],
+            "body": "",
+            "skill": null,
+            "depends_on": [
+              "interop_scrutiny_r2",
+              "interop_surface_r2"
+            ]
+          },
+          {
+            "id": "editor_scrutiny_r1",
+            "type": "validate",
+            "targets": [
+              "VAL-F-FORMAT",
+              "VAL-F-LSP",
+              "VAL-F-DIAGNOSTICS"
+            ],
+            "body": "Independent scrutiny validation of VAL-F-FORMAT, VAL-F-LSP, VAL-F-DIAGNOSTICS. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Validate after interop path-binding repair is accepted, using one stable shared CLI/diagnostic snapshot; rerun current core/runtime regressions.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "editor",
+              "interop_gate_r1"
+            ]
+          },
+          {
+            "id": "editor_surface_r1",
+            "type": "validate",
+            "targets": [
+              "VAL-F-FORMAT",
+              "VAL-F-LSP",
+              "VAL-F-DIAGNOSTICS"
+            ],
+            "body": "Independent surface validation of VAL-F-FORMAT, VAL-F-LSP, VAL-F-DIAGNOSTICS. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Validate after interop path-binding repair is accepted, using one stable shared CLI/diagnostic snapshot; rerun current core/runtime regressions.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "editor",
+              "interop_gate_r1"
+            ]
+          },
+          {
+            "id": "proofs_r1",
+            "type": "work",
+            "targets": [
+              "VAL-D-PURE",
+              "VAL-D-AUTHORITY",
+              "VAL-D-CONTRACTS"
+            ],
+            "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/proofs/, primordial/contracts.py, contract_cli.py, tests/test_contracts*.py and design/verification.md. Compare proof assistant integration costs using authoritative docs, install pinned real toolchain locally with normal permissions, execute proofs of mapped pure operational semantics preservation/progress and authority admission/delegation. No sorry/admitted custom axioms or proof-source-only pass; inspect theorem axioms. Map actual core subset and limits to compiler/runtime. Separately host-approved manifest binds spec/program hash; implementation edits cannot self-approve. Refinements and optional finite/terminating obligations with application-linked success/failure and general recursion explicitly outside total proofs. Coordinate CLI through extension; no proprietary API. Shared-runtime stabilization dependency added after interop source-review finding; all original scope remains. Read relevant ops/decisions readiness notes.",
+            "skill": "primordial-implementation",
+            "depends_on": [
+              "applications_gate",
+              "interop_gate_r1"
+            ]
+          },
+          {
+            "id": "live_r1",
+            "type": "work",
+            "targets": [
+              "VAL-E-LIVE"
+            ],
+            "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/live-trials/, tests/test_provider_live.py (opt-in) and design/live.md; runtime fixes only if parent approves ownership. Execute small synthetic real subscription provider workflow through Primordial, prove forced interruption/restart and bounded authority/provenance. Observe actual CLI support/auth; no paid API, secrets inspection, bypass flags or public message. Keep pending uncertain external effect uncertain where provider cannot reconcile. Record receipt identities, actual interruption window, prompts/results sanitized and mock/live distinction. Missing auth is a real gate; still complete reproducible trial harness before reporting. Shared-runtime stabilization dependency added after interop source-review finding; all original scope remains. Read relevant ops/decisions readiness notes.",
+            "skill": "primordial-implementation",
+            "depends_on": [
+              "applications_gate",
+              "interop_gate_r1"
+            ]
+          }
+        ],
+        "supersede": {
+          "interop_gate": "interop_gate_r1",
+          "editor_scrutiny": "editor_scrutiny_r1",
+          "editor_surface": "editor_surface_r1",
+          "proofs": "proofs_r1",
+          "live": "live_r1"
+        },
+        "cancel": []
+      }
+    }
+  ]
+}

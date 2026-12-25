@@ -1,0 +1,364 @@
+diff --git a/language/SPEC-v1.md b/language/SPEC-v1.md
+index 6cf0fe6..10dda57 100644
+--- a/language/SPEC-v1.md
++++ b/language/SPEC-v1.md
+@@ -45,6 +45,25 @@ is unchanged so every engine keeps reading the store. Unknown versions, unknown
+ semantics or unknown migration names reject before any write; an interrupted migration
+ rolls back and the next attempt completes with exactly one receipt.
+ 
++`primordial trace --store S --run-id R [--source FILE [--root R]] [--show-bodies]
++[--show-receipts] [--json]` is the read-only view of one run: the store is opened with
++`mode=ro` (`immutable=1` for a WAL-mode store without a live WAL index, so no side file
++is created; the output reports the mode and any side file SQLite had to create) and no
++row is written, nothing evaluated or replayed. Status is derived
++from rows: a recorded result is `complete` (with the Outcome tag as `ok`/`error`), an
++intent without a receipt is `uncertain`, a trailing `checkpoint` is `paused`, and
++anything else is `error` (the run stopped on a diagnostic or interruption; journals
++hold no diagnostic text). Calls are listed in journal order with op, address, input
++hash and a result summary; unreceipted intents are marked `UNCERTAIN`. Artifact,
++outbox and reconciliation text and run inputs are hidden unless `--show-bodies`;
++provider receipts and unreceipted intents have environment/argv-like, host-path and
++credential-like fields redacted and URL queries stripped unless `--show-receipts`.
++Source mapping requires the loaded program's closure hash to equal the run identity;
++otherwise `source does not match this run` and no positions are given. Schema-1 stores
++are traced by step with the same rules. The legacy `primordial inspect` reads schema-1
++stores only and rejects a schema-2 store with E_STORE_SCHEMA; `primordial runtime-inspect
++--store S --run-id R` dumps one schema-2 run.
++
+ Expressions: literals (`true`, `false`, integers, strings, `unit`), immutable names,
+ exact named records `Entry { title: "x", hits: 1 }`, union constructor `Found<I64>(3)`,
+ function calls with explicit generic arguments, lists, projection, list indexing,
+@@ -81,7 +100,15 @@ Evaluation `rho; H; budget |- e => v`: evaluate operands/arguments/record fields
+ left-to-right, invoke functions under parameter bindings and fresh local scope,
+ select exactly one branch, and evaluate only selected match arm. Boolean &&/||
+ short circuit. Each expression and call consumes fuel; exhaustion and recursion
+-limits produce E_BUDGET/E_RECURSION rather than unbounded host execution.
++limits produce E_BUDGET/E_RECURSION rather than unbounded host execution. The
++entry invocation is depth0 and each nested call adds one; a call deeper than the
++bound (default256) is E_RECURSION at the callee's declaration, so an entry task may
++stand on256 nested function frames: `count(255)` recursing to `count(0)` completes
++and `count(256)` does not. Hosts may lower the bound to1..256 (`depth_limit`,
++`--depth-limit` on both engines); other values are E_BUDGET. Every engine reports the
++language bound before any host stack limit: the reference raises its interpreter
++recursion limit for the duration of one evaluation by a bound derived from the
++program's expression nesting and restores it afterwards.
+ 
+ I64 is signed64 [-9223372036854775808,9223372036854775807]. Arithmetic is checked;
+ overflow is E_OVERFLOW, division by zero E_DIV_ZERO. Quotient truncates toward0,
+@@ -109,6 +136,61 @@ cannot revoke aliases and makes no eviction or memory-savings claim. v0.1 bindin
+ unchanged. Host validates transitive evidence at each use. General source values
+ cannot fabricate artifact lineage or authority.
+ 
++## Builtin functions and host operations
++
++Every general program sees these names without an import, and user declarations
++cannot shadow them (E_DUPLICATE). Pure builtins run in every engine and need no grant.
++Host operations must appear in the calling task's `effects [...]` (E_EFFECT_MISSING
++otherwise), are admitted against the host's grants at run time and are journaled by
++the durable runtime; outside a durable run (`run` without `--store`) the first one
++fails E_HOST_REQUIRED. Generic builtins take an explicit type argument
++(`list_len<I64>(xs)`), as do the Outcome constructors `Ok<T>(value)` and `Err<T>(text)`.
++
++| Pure builtin | Signature | Behavior |
++|---|---|---|
++| text_len | Text → I64 | Unicode scalar count |
++| text_concat | Text × Text → Text | concatenation; a result over 16 Mi scalars is E_VALUE_LIMIT |
++| text_contains | Text × Text → Bool | `text_contains(haystack, needle)` substring test |
++| text_split | Text × Text → List<Text> | split on a nonempty separator (empty separator is E_ARGUMENT) |
++| text_join | List<Text> × Text → Text | join with the separator |
++| i64_text | I64 → Text | decimal rendering |
++| parse_i64 | Text → Outcome<I64> | accepts `-?(0|[1-9][0-9]*)` within I64 (so `-0` is 0); otherwise Err "Invalid I64 text" or Err "I64 overflow" |
++| list_len<T> | List<T> → I64 | length |
++| list_push<T> | List<T> × T → List<T> | new list with the element appended |
++| list_concat<T> | List<T> × List<T> → List<T> | concatenation; over 1000000 items is E_VALUE_LIMIT |
++| list_get<T> | List<T> × I64 → Outcome<T> | element or Err "List index out of bounds" (the index expression `xs[i]` fails E_BOUNDS instead) |
++| state_join | State × State → State | conservative composition, tables below |
++| state_available | State → Bool | true exactly for Known, Resident, Allowed |
++
++| Host operation | Signature | Required effects | Behavior |
++|---|---|---|---|
++| remember | Text → Artifact<Text> | store.write | stores the text; the handle is its content hash |
++| artifact_text | Artifact<Text> → Text | store.read | loads the text after integrity and source-chain checks |
++| derive | Artifact<Text> → Artifact<Text> | store.read, store.write, model.call | model job through the configured provider adapter (`--provider stub`, the offline extractive stub, by default); the intent is journaled before the call and a call without a receipt stays uncertain |
++| compact | Artifact<Text> → Recovery<Text> | store.read | recovery handle; nothing is evicted or deleted |
++| recover | Recovery<Text> → Outcome<Artifact<Text>> | store.read | Err carries the diagnostic code when the artifact cannot be loaded intact |
++| publish | Artifact<Text> → Receipt | store.read, outbox.write | appends the text to the local SQLite outbox in the same transaction as its receipt |
++| checkpoint | → Unit | none | pauses the run: the CLI prints `"status": "paused"` and exits 0; the identical invocation resumes after it and on replay it returns Unit; unjoined children are E_CHILD_UNJOINED |
++| read_text | Text → Outcome<Text> | file.read | reads the host file resource of that name (capabilities `files` under `root`); Err "E_FILE_READ" when it cannot be read, Err "E_LIMIT" over 1 MiB |
++| state_get | Text → Outcome<Text> | state.read | value under the key or Err "E_STATE_MISSING" |
++| state_version | Text → I64 | state.read | current version of the key; 0 when absent |
++| state_put | Text × Text × I64 → I64 | state.write | `state_put(key, value, expected_version)` writes only when the current version equals the expectation and returns the new version; otherwise runtime E_VERSION_CONFLICT |
++| spawn_derive | Artifact<Text> → Child<Artifact<Text>> | store.read, store.write, model.call, task.spawn | starts a structured child derivation under the host's child grants |
++| await_derive | Child<Artifact<Text>> → Outcome<Artifact<Text>> | task.join | joins the child once; Err carries the child's diagnostic code |
++| cancel_child | Child<Artifact<Text>> → Unit | task.cancel | durable cancellation of the child |
++| mailbox_version | Text → I64 | mailbox.read | version of the named mailbox |
++| mailbox_send | Text × Text × Artifact<Text> × I64 → I64 | mailbox.send, store.read | `mailbox_send(mailbox, message_id, artifact, expected_version)` returns the sequence number; identical id and evidence deduplicate, conflicting evidence, stale versions and full capacity reject |
++| mailbox_receive | Text × I64 → Outcome<Artifact<Text>> | mailbox.receive, store.read | `mailbox_receive(mailbox, expected_version)` consumes the next message or returns Err "E_MAILBOX_EMPTY" |
++
++`Artifact<T>`, `Recovery<T>`, `Child<T>` and `Receipt` are opaque host handles: source
++cannot construct them and program input JSON cannot carry them (E_INPUT_OPAQUE). For
++`state.*`, `mailbox.*` and `file.read` the grant resource is the operation's first
++argument; every other effect is admitted on the resource `default`. `--allow` grants
++every resource of the named effects; `--capabilities FILE` lists resources per effect,
++fixes mailbox capacities (a mailbox without one is E_SCOPE) and maps file resources.
++Typed foreign endpoints registered through `--foreign-registry` are additional host
++operations whose names and signatures come from that host file, not from this table.
++
+ ## Orthogonal absence
+ 
+ Knowledge: Known / Unknown / Invalid. Storage: Resident / Recoverable / Missing.
+@@ -183,8 +265,16 @@ inventory, not a measured claim of equality with Go.
+ | E_LOCK_MISMATCH / E_LOCK_MISSING / E_LOCK_ESCAPE | A locked module changed, vanished or escaped the root; review the change, then `primordial lock FILE --update` only if it is intended |
+ | E_STORE_SCHEMA / E_STORE_SEMANTICS on `migrate` | The store's version or declared semantics is not one this implementation knows; nothing was changed. Inspect with `primordial store-info` |
+ | E_INPUT_OPAQUE | Obtain the artifact/child through a granted host operation, not fabricated JSON |
++| E_HOST_REQUIRED | The task calls a host operation but the run has no host: pass `--store` and `--run-id` with grants, or keep the entry pure |
++| E_PERMISSION "Host has not granted: ..." / "Host did not grant X on R" | Grant the named effect (`--allow`) or the named resource in the capabilities file; declared effects are requirements, not grants |
++| E_RUN_MISMATCH | The same run ID was invoked with different source, inputs, entry or adapter; use a new run ID for a new request |
+ 
+ Public walkthrough: check `examples/general/collections.prm`, run with
+ `--inputs '{"input":[1,2,3]}'`, then change one input to `true` to observe
+-E_INPUT_TYPE; restore I64 input and the same source runs again. Native build and
+-editor instructions are supplied by their later roadmap owners.
++E_INPUT_TYPE; restore I64 input and the same source runs again. Durable runs, grants
++and the native build (`primordial compile`, the compiled binary's options and exit
++statuses) are described in the README sections "Durable general programs" and
++"Compile a general program to a native executable". `primordial fmt FILE` prints the
++canonical formatting of a module (`--check` reports E_FORMAT when the file differs,
++`--write` rewrites it) and `primordial lsp` serves the editor protocol over framed
++stdin/stdout; see [design/editor.md](design/editor.md).
+diff --git a/language/design/core-api.md b/language/design/core-api.md
+index 1646f68..17b3009 100644
+--- a/language/design/core-api.md
++++ b/language/design/core-api.md
+@@ -17,6 +17,13 @@ Import from `primordial.general`. Semantic identity is `primordial-general-1`.
+   entry parameter names. Entry cannot be generic. `host(op, args, address, effects)`
+   receives copied values and returns a checked value. Effects are callee-declared
+   requirements, not authority. Host policy must independently admit each operation.
++  `depth_limit` is reached before any host stack bound: `evaluate` raises the CPython
++  recursion limit for its own duration by `host_recursion_frames(program, depth_limit)`
++  (8 host frames per language frame plus 3 per nested expression, measured on 3.11 and
++  3.15, plus slack for values and host callbacks) and restores it afterwards, so
++  `E_RECURSION` carries the callee's declaration span and `Function recursion limit
++  exceeded` on every supported interpreter. The host-stack fallback message remains
++  only for an unaccounted host path and is covered by no shipped program.
+ - `validate_value(value, type, program, token=None, depth=0, allow_opaque=True)`:
+   recursive exact schema check. Entry inputs pass `allow_opaque=False` transitively;
+   host returns pass true and still require host integrity validation.
+diff --git a/language/primordial/__main__.py b/language/primordial/__main__.py
+index f0acf79..f4a4873 100644
+--- a/language/primordial/__main__.py
++++ b/language/primordial/__main__.py
+@@ -30,6 +30,7 @@ def main(argv=None):
+     contract_cli=optional_module('contract_cli')
+     distribution_cli=optional_module('distribution_cli')
+     migration_cli=optional_module('migration_cli')
++    trace_cli=optional_module('trace_cli')
+     parser=argparse.ArgumentParser(description='Primordial — typed programs and durable agent workflows')
+     parser.add_argument('--version',action='version',version=VERSION)
+     commands=parser.add_subparsers(dest='command',required=True)
+@@ -56,6 +57,7 @@ def main(argv=None):
+             inputs.add_argument('--inputs',default='{}',help='JSON object of typed entry parameters')
+             inputs.add_argument('--input-file',type=Path)
+             command.add_argument('--fuel',type=int,default=100000)
++            command.add_argument('--depth-limit',type=int,default=256,help='Function recursion bound 1..256, reached before any host stack limit')
+             if runtime_cli: runtime_cli.configure_run(command)
+         if name=='compile':
+             command.add_argument('--output',required=True,type=Path)
+@@ -66,6 +68,7 @@ def main(argv=None):
+     if contract_cli: contract_cli.register_contracts(commands)
+     if distribution_cli: distribution_cli.register_distribution(commands)
+     if migration_cli: migration_cli.register_migration(commands)
++    if trace_cli: trace_cli.register_trace(commands)
+     args=parser.parse_args(argv)
+     source=None
+     program=None
+@@ -84,6 +87,7 @@ def main(argv=None):
+             if args.json: print(json.dumps(result,ensure_ascii=True))
+             elif not args.write and not args.check: print(result['source'],end='')
+             return 0
++        if trace_cli and args.command=='trace': return trace_cli.dispatch_trace(args)
+         result=contract_cli.dispatch_contracts(args) if contract_cli else None
+         if result is None: result=runtime_cli.dispatch_runtime(args) if runtime_cli else None
+         if result is None: result=distribution_cli.dispatch_distribution(args) if distribution_cli else None
+@@ -122,10 +126,10 @@ def main(argv=None):
+                     if bool(args.store)!=bool(args.run_id): raise Diagnostic('E_ARGUMENT','Provide both --store and --run-id for durable execution')
+                     if args.store:
+                         if not general_runtime or not runtime_cli: raise Diagnostic('E_HOST_REQUIRED','General durable runtime unavailable')
+-                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=args.fuel,**({"foreign_registry":registry} if registry is not None else {}))
++                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=args.fuel,depth_limit=args.depth_limit,**({"foreign_registry":registry} if registry is not None else {}))
+                     else:
+                         if args.stop_after is not None: raise Diagnostic('E_ARGUMENT','--stop-after is a legacy workflow option')
+-                        value=evaluate(program,entry=args.entry,inputs=inputs,budget=args.fuel)
++                        value=evaluate(program,entry=args.entry,inputs=inputs,budget=args.fuel,depth_limit=args.depth_limit)
+                         result={'status':'complete','value':value,'semantics':SEMANTICS,'closure_hash':program.closure_hash}
+             elif args.command=='lock' or getattr(args,'lock',None):
+                 raise Diagnostic('E_ARGUMENT','Lockfiles apply to general module programs, not v0.1 workflows')
+diff --git a/language/primordial/general/evaluator.py b/language/primordial/general/evaluator.py
+index 8c31ea0..fa9f7e3 100644
+--- a/language/primordial/general/evaluator.py
++++ b/language/primordial/general/evaluator.py
+@@ -1,8 +1,43 @@
+ """Reference evaluation with checked integers and explicit host-effect boundary."""
+ import copy
++from contextlib import contextmanager
+ import re
++import sys
+ from .model import *
+ 
++# Host frames the reference spends per language construct, measured on CPython 3.11 and 3.15
++# (reports/native_repair_1.md): one function frame costs 8 host frames plus 2 per nested
++# expression, 3 where a list comprehension sits between (3.11 call/list arguments).
++HOST_FRAMES_PER_NESTING=3
++HOST_FRAMES_PER_CALL=8
++HOST_FRAMES_SLACK=2048  # value validation/copy (nesting<=128), intrinsics and host callbacks below the deepest frame
++
++def expression_nesting(program):
++    """Deepest expression chain in any function body, found without host recursion."""
++    deepest=0
++    for d in program.functions.values():
++        stack=[(d.body,1)] if getattr(d,'body',None) is not None else []
++        while stack:
++            e,n=stack.pop()
++            if n>deepest: deepest=n
++            for part in list(e.args)+(e.value if type(e.value) is list else []):
++                for x in (part if type(part) is tuple else (part,)):
++                    if isinstance(x,Expr): stack.append((x,n+1))
++    return deepest
++
++def host_recursion_frames(program,depth_limit):
++    """Host frames that depth_limit language frames of this program can need, so the language bound fires first."""
++    return (depth_limit+1)*(HOST_FRAMES_PER_NESTING*expression_nesting(program)+HOST_FRAMES_PER_CALL)+HOST_FRAMES_SLACK
++
++@contextmanager
++def host_stack(frames):
++    """Raise the host recursion limit for one evaluation so E_RECURSION reports the language bound; restore it after."""
++    old=sys.getrecursionlimit();depth=0;frame=sys._getframe()
++    while frame is not None: depth+=1;frame=frame.f_back
++    sys.setrecursionlimit(max(old,depth+frames))
++    try: yield
++    finally: sys.setrecursionlimit(old)
++
+ def tagged(ty,tag,*values): return {'$type':str(ty),'tag':tag,'values':list(values)}
+ 
+ def validate_value(value,ty,program,token=None,depth=0,allow_opaque=True):
+@@ -155,7 +190,8 @@ def evaluate(program,entry='main',inputs=None,host=None,budget=100000,depth_limi
+     if type(inputs) is not dict or set(inputs)!={n for n,_ in d.members}: fail('E_INPUT','Input object must match entry parameter names exactly',d.token)
+     for n,t in d.members: validate_value(inputs[n],t,program,d.token,allow_opaque=False)
+     ev=Evaluator(program,host,budget,depth_limit)
+-    try: result=ev.invoke(name,[copy.deepcopy(inputs[n]) for n,_ in d.members],(),f'entry:{name}',0)
+-    except RecursionError: fail('E_RECURSION','Host stack bound reached before language recursion limit',d.token)
++    with host_stack(host_recursion_frames(program,depth_limit)):
++        try: result=ev.invoke(name,[copy.deepcopy(inputs[n]) for n,_ in d.members],(),f'entry:{name}',0)
++        except RecursionError: fail('E_RECURSION','Host stack bound reached before language recursion limit',d.token)
+     validate_value(result,d.result,program,d.token)
+     return result
+diff --git a/language/primordial/general_runtime.py b/language/primordial/general_runtime.py
+index c6f9ada..441bb45 100644
+--- a/language/primordial/general_runtime.py
++++ b/language/primordial/general_runtime.py
+@@ -512,7 +512,8 @@ class DurableHost:
+ 
+ 
+ def execute_general(program, inputs, path, run_id, capabilities, *, entry="main", adapter=None,
+-                    budget=None, cancellation=None, fault=None, child_grants=None, fuel=100000, foreign_registry=None):
++                    budget=None, cancellation=None, fault=None, child_grants=None, fuel=100000, depth_limit=256,
++                    foreign_registry=None):
+     from .general import evaluate
+     adapter = adapter or OfflineProvider()
+     if not isinstance(adapter.identity, str) or not adapter.identity:
+@@ -537,7 +538,7 @@ def execute_general(program, inputs, path, run_id, capabilities, *, entry="main"
+         host = DurableHost(store, run_id, identity, capabilities, adapter, budget, cancellation,
+                            fault=fault, child_grants=child_grants, foreign_registry=foreign_registry)
+         try:
+-            result = evaluate(program, entry=entry, inputs=inputs, host=host, budget=fuel)
++            result = evaluate(program, entry=entry, inputs=inputs, host=host, budget=fuel, depth_limit=depth_limit)
+             host.finish(result)
+             return {"status": "complete", "run_id": run_id, "result": result, "semantics": SEMANTICS}
+         except Pause:
+diff --git a/language/tests/test_general_core.py b/language/tests/test_general_core.py
+index d0ad980..6956340 100644
+--- a/language/tests/test_general_core.py
++++ b/language/tests/test_general_core.py
+@@ -84,6 +84,43 @@ class GeneralCoreTests(unittest.TestCase):
+         s=source('f(1)',prefix='fn f(x:I64)->I64{return f(x);}')
+         self.rejects(s,'E_BUDGET',budget=10)
+         self.rejects(s,'E_RECURSION',depth_limit=5)
++    def test_depth_bound_reached_before_host_stack(self):
++        count='fn count(n: I64) -> I64 { return if n == 0 { return 0; } else { return 1 + count(n - 1); }; }'
++        plain=source('count(n)',params='n: I64',prefix=count)
++        # A body nested far deeper than any shipped program: the host bound must scale with the program, not a constant.
++        nested=source('count(n)',params='n: I64',prefix='fn count(n: I64) -> I64 { return if n == 0 { return 0; } else { return '+'1+('*400+'count(n - 1)'+')'*400+' - 399; }; }')
++        before=sys.getrecursionlimit()
++        for s in (plain,nested):
++            with self.subTest(nested=s is nested):
++                declared=check_source(s).functions['main::count'].token
++                self.assertEqual(self.value(s,{'n':255},budget=10**8),255)
++                self.assertEqual(self.value(s,{'n':255},budget=10**8,depth_limit=256),255)
++                with self.assertRaises(Diagnostic) as got:self.value(s,{'n':256},budget=10**8)
++                self.assertEqual((got.exception.code,got.exception.message),('E_RECURSION','Function recursion limit exceeded'))
++                self.assertEqual((got.exception.line,got.exception.column),(declared.line,declared.column))
++                for limit in (1,2,100):
++                    self.assertEqual(self.value(s,{'n':limit-1},budget=10**8,depth_limit=limit),limit-1)
++                    with self.assertRaises(Diagnostic) as got:self.value(s,{'n':limit},budget=10**8,depth_limit=limit)
++                    self.assertEqual(got.exception.message,'Function recursion limit exceeded')
++                self.assertEqual(sys.getrecursionlimit(),before)
++        for bad in (0,257,'256'):self.rejects(plain,'E_BUDGET',{'n':1},depth_limit=bad)
++        self.assertEqual(sys.getrecursionlimit(),before)
++    def test_cli_depth_limit_pure_and_durable(self):
++        env=dict(os.environ,PYTHONPATH=str(ROOT/'language'))
++        with tempfile.TemporaryDirectory() as td:
++            path=Path(td)/'main.prm';path.write_text(source('count(n)',params='n: I64',prefix='fn count(n: I64) -> I64 { return if n == 0 { return 0; } else { return 1 + count(n - 1); }; }'))
++            def run(*extra):
++                p=subprocess.run([sys.executable,'-m','primordial','run',str(path),'--json',*extra],cwd=ROOT,env=env,capture_output=True,text=True)
++                self.assertFalse(p.stderr,p.stderr);out=json.loads(p.stdout);self.assertEqual(p.returncode,0 if out['status']=='complete' else 1,p.stdout);return out
++            self.assertEqual(run('--inputs','{"n":255}')['value'],255)
++            self.assertEqual(run('--inputs','{"n":256}')['diagnostic']['message'],'Function recursion limit exceeded')
++            self.assertEqual(run('--inputs','{"n":9}','--depth-limit','10')['value'],9)
++            self.assertEqual(run('--inputs','{"n":10}','--depth-limit','10')['diagnostic']['code'],'E_RECURSION')
++            for bad in ('0','257'):self.assertEqual(run('--inputs','{"n":1}','--depth-limit',bad)['diagnostic']['code'],'E_BUDGET')
++            db=str(Path(td)/'run.sqlite')
++            self.assertEqual(run('--inputs','{"n":9}','--depth-limit','10','--store',db,'--run-id','ok')['result'],9)
++            self.assertEqual(run('--inputs','{"n":10}','--depth-limit','10','--store',db,'--run-id','deep')['diagnostic']['code'],'E_RECURSION')
++            self.assertEqual(run('--inputs','{"n":255}','--store',db,'--run-id','full')['result'],255)
+     def test_unicode_and_string_literals(self):
+         self.assertEqual(self.value(source('text_len("a🜂é")')),3)
+         self.assertEqual(self.value(source('text_join(text_split("a|🜂", "|"), ",")','Text')),'a,🜂')
+diff --git a/language/tests/test_native_execution.py b/language/tests/test_native_execution.py
+index 799e859..9942602 100644
+--- a/language/tests/test_native_execution.py
++++ b/language/tests/test_native_execution.py
+@@ -45,6 +45,8 @@ task ops(xs:List<I64>)->Outcome<I64> effects[]{let items=list_concat<I64>(xs,lis
+ task state(a:State,b:State)->State effects[]{return state_join(a,b);}
+ task available(a:State)->Bool effects[]{return state_available(a);}
+ task opaque(x:List<Artifact<Text>>)->I64 effects[]{return 0;}
++fn count(n:I64)->I64{return if n==0{return 0;}else{return 1+count(n-1);};}
++task depth(n:I64)->I64 effects[]{return count(n);}
+ '''
+ 
+ class NativeExecutionTests(unittest.TestCase):
+@@ -86,14 +88,18 @@ class NativeExecutionTests(unittest.TestCase):
+             self.assertEqual(self.compare(entry,depth_limit=8)['diagnostic']['code'],'E_RECURSION')
+             self.assertEqual(self.compare(entry,fuel=12)['diagnostic']['code'],'E_BUDGET')
+     def test_deep_recursion_language_and_reference_host_bounds(self):
+-        native=self.run_native('deep')
+-        self.assertEqual(native['diagnostic']['code'],'E_RECURSION')
++        # Both engines stop at the language bound with one code, span and message; the reference may not fall back to its host stack.
++        native=self.compare('deep')
+         self.assertEqual(native['diagnostic']['message'],'Function recursion limit exceeded')
+-        try:evaluate(self.program,entry='deep')
+-        except Diagnostic as error:
+-            self.assertEqual(error.code,'E_RECURSION')
+-            self.assertIn(error.message,['Function recursion limit exceeded','Host stack bound reached before language recursion limit'])
+-        else:self.fail('Unbounded recursion must fail')
++        with self.assertRaises(Diagnostic) as got:evaluate(self.program,entry='deep')
++        self.assertEqual((got.exception.code,got.exception.message),('E_RECURSION','Function recursion limit exceeded'))
++        # Exact boundary: the entry is depth 0 and count(0) sits at depth n+1, so n=255 completes and n=256 exceeds 256 on both engines.
++        self.assertEqual(self.compare('depth',{'n':255})['value'],255)
++        self.assertEqual(self.compare('depth',{'n':256})['diagnostic']['message'],'Function recursion limit exceeded')
++        for limit in (1,2,100,256):
++            self.assertEqual(self.compare('depth',{'n':limit-1},depth_limit=limit)['value'],limit-1)
++            self.assertEqual(self.compare('depth',{'n':limit},depth_limit=limit)['diagnostic']['code'],'E_RECURSION')
++        for bad in (0,257):self.assertEqual(self.compare('depth',{'n':1},depth_limit=bad)['diagnostic']['code'],'E_BUDGET')
+     def test_lists_and_short_circuit(self):
+         for xs in [[],[2],[1,2,3]]:self.assertEqual(self.compare('lists',{'xs':xs})['value'],sum(xs))
+         for x in [True,False]:self.assertEqual(self.compare('short',{'x':x})['value'],x)

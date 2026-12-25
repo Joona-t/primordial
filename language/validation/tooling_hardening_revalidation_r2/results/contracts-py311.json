@@ -1,0 +1,882 @@
+{
+ "interpreter": "Python 3.11.17",
+ "lean_sha256": "d1d9c26a539f54fe839d2aa7760bf1ac1dd76a30b26e2c9684bebf2900038fcf",
+ "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+ "checks": [
+  {
+   "name": "init-authority",
+   "ok": true,
+   "detail": "{\"status\": \"authority_created\", \"directory\": \"/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/authority\"}\n"
+  },
+  {
+   "name": "program type-checks",
+   "ok": true,
+   "detail": "(None, None)"
+  },
+  {
+   "name": "A prove three_unused_params_const (2 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve three_unused_params_const",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check three_unused_params_const at {\"a\": 1, \"b\": -9223372036854775808, \"c\": 9223372036854775807} -> 42 covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 42, True)"
+  },
+  {
+   "name": "A prove chain_of_three_unused_lets (3 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve chain_of_three_unused_lets",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check chain_of_three_unused_lets at {\"x\": -1} -> -1 covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, -1, True)"
+  },
+  {
+   "name": "A prove param_consumed_only_by_unused_let (2 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve param_consumed_only_by_unused_let",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check param_consumed_only_by_unused_let at {\"x\": 3, \"y\": 5} -> 3 covered=False",
+   "ok": true,
+   "detail": "('contract_checked', None, 3, False)"
+  },
+  {
+   "name": "A prove unused_let_holding_imported_call (3 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve unused_let_holding_imported_call",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check unused_let_holding_imported_call at {\"x\": 5} -> 5 covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 5, True)"
+  },
+  {
+   "name": "A prove constant_err_unused_param (2 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve constant_err_unused_param",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check constant_err_unused_param at {\"x\": 9223372036854775807} -> {\"$type\": \"Outcome<I64>\", \"tag\": \"Err\", \"values\": [\"no\"]} covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['no']}, True)"
+  },
+  {
+   "name": "A prove text_param_unused_bool_passthrough (4 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve text_param_unused_bool_passthrough",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check text_param_unused_bool_passthrough at {\"t\": \"\", \"f\": false} -> false covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, False, True)"
+  },
+  {
+   "name": "A prove unused_let_that_cannot_overflow_in_domain (3 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve unused_let_that_cannot_overflow_in_domain",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check unused_let_that_cannot_overflow_in_domain at {\"x\": 5} -> 5 covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 5, True)"
+  },
+  {
+   "name": "A prove if_identical_bool_arms (3 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve if_identical_bool_arms",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check if_identical_bool_arms at {\"x\": 0} -> true covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, True, True)"
+  },
+  {
+   "name": "A prove x_eq_x_with_unused_y (2 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve x_eq_x_with_unused_y",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check x_eq_x_with_unused_y at {\"x\": -9223372036854775808, \"y\": 7} -> true covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, True, True)"
+  },
+  {
+   "name": "A prove unused_let_inside_one_if_arm (2 cases): proved, admitted axioms only, proof_sha256 == sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, 'axioms=propext', '')"
+  },
+  {
+   "name": "A approve unused_let_inside_one_if_arm",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "A check unused_let_inside_one_if_arm at {\"x\": 1, \"y\": 0} -> 1 covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 1, True)"
+  },
+  {
+   "name": "A semantics: an unused let that overflows is an error in the runtime AND the model refuses the obligation (strict lets agree)",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'E_OVERFLOW')"
+  },
+  {
+   "name": "A semantics control: the same function at x=5 evaluates to 5 through `run --entry`",
+   "ok": true,
+   "detail": "('complete', None, 5)"
+  },
+  {
+   "name": "B prove three_unused_params_wrong_const -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-s3en5gyk/Obligation.lean:58:2')"
+  },
+  {
+   "name": "B approve three_unused_params_wrong_const -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove chain_unused_wrong_expected -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-3iev0130/Obligation.lean:58:1')"
+  },
+  {
+   "name": "B approve chain_unused_wrong_expected -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove unused_let_param_wrong_param -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-o12m27zo/Obligation.lean:58:1')"
+  },
+  {
+   "name": "B approve unused_let_param_wrong_param -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove imported_call_result_not_returned -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-mit_lqoe/Obligation.lean:59:1')"
+  },
+  {
+   "name": "B approve imported_call_result_not_returned -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove constant_err_vs_ok -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-pr35tn2x/Obligation.lean:58:1')"
+  },
+  {
+   "name": "B approve constant_err_vs_ok -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove constant_err_wrong_text -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-2n7jnjib/Obligation.lean:58:1')"
+  },
+  {
+   "name": "B approve constant_err_wrong_text -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove text_unused_wrong_bool -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-h1o0878w/Obligation.lean:58:2')"
+  },
+  {
+   "name": "B approve text_unused_wrong_bool -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove unused_let_overflows_at_max -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-ci6hd8lg/Obligation.lean:58:1')"
+  },
+  {
+   "name": "B approve unused_let_overflows_at_max -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove if_identical_arms_wrong_const -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-zslx4r03/Obligation.lean:58:1')"
+  },
+  {
+   "name": "B approve if_identical_arms_wrong_const -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove x_eq_x_wrong_predicate -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-hoklqe6b/Obligation.lean:58:1')"
+  },
+  {
+   "name": "B approve x_eq_x_wrong_predicate -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B prove nested_if_wrong_const -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-1uphiq8k/Obligation.lean:58:1')"
+  },
+  {
+   "name": "B approve nested_if_wrong_const -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B constant_err_output_refinement_violated_ok_branch: an Err value satisfies an ok-only output refinement -> proved (refinement applies to Ok only)",
+   "ok": true,
+   "detail": "('proved', None, '')"
+  },
+  {
+   "name": "B prove lean_injection_in_err_text_is_data -> E_CONTRACT_PROOF with a decide verdict, no linter text, no --output written",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-r8l2p530/Obligation.lean:58:1')"
+  },
+  {
+   "name": "B approve lean_injection_in_err_text_is_data -> E_CONTRACT_PROOF, no approval file",
+   "ok": true,
+   "detail": "('error', 'E_CONTRACT_PROOF')"
+  },
+  {
+   "name": "B authority listing unchanged by the false approvals",
+   "ok": true,
+   "detail": "['ok-chain_of_three_unused_lets.json', 'ok-constant_err_unused_param.json', 'ok-if_identical_bool_arms.json', 'ok-param_consumed_only_by_unused_let.json', 'ok-text_param_unused_bool_passthrough.json', 'ok-three_unused_params_const.json', 'ok-unused_let_holding_imported_call.json', 'ok-unused_let_inside_one_if_arm.json', 'ok-unused_let_that_cannot_overflow_in_domain.json', 'ok-x_eq_x_with_unused_y.json', 'signing.key']"
+  },
+  {
+   "name": "B injected Err text is Char-encoded data: no `sorry` token, one theorem obligation_, one #print axioms",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C ContractModel.lean carries no linter option (the option lives in the generated text)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C three_unused_params_const: HEAD→tree diff is exactly [+set_option linter.unusedVariables false]",
+   "ok": true,
+   "detail": "['+set_option linter.unusedVariables false']"
+  },
+  {
+   "name": "C three_unused_params_const: header is the byte-identical model; option follows `namespace PrimordialContract` and precedes every generated def/theorem",
+   "ok": true,
+   "detail": "(2, ['', 'namespace PrimordialContract', 'set_option linter.unusedVariables false'])"
+  },
+  {
+   "name": "C three_unused_params_const: tree text under -DwarningAsError=true -> exit 0, 2 obligations, admitted axioms",
+   "ok": true,
+   "detail": "(0, \"'PrimordialContract.obligation_1' depends on axioms: [propext]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n\")"
+  },
+  {
+   "name": "C three_unused_params_const: HEAD text under -DwarningAsError=true -> exit 1 on the unused-variable lint only, no decide failure",
+   "ok": true,
+   "detail": "(1, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-71f5ef25-flag/Obligation.lean:54:8: error: Variable name `v1` is not explicitly referenced.\\n\\nHint: The binding can be ')"
+  },
+  {
+   "name": "C three_unused_params_const: HEAD text without the flag -> exit 0 with the lint as a warning (the kernel always accepted it)",
+   "ok": true,
+   "detail": "(0, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-71f5ef25-noflag/Obligation.lean:54:8: warning: Variable name `v1` is not explicitly referenced.\\n\\nHint: The binding can')"
+  },
+  {
+   "name": "C param_consumed_only_by_unused_let: HEAD→tree diff is exactly [+set_option linter.unusedVariables false]",
+   "ok": true,
+   "detail": "['+set_option linter.unusedVariables false']"
+  },
+  {
+   "name": "C param_consumed_only_by_unused_let: header is the byte-identical model; option follows `namespace PrimordialContract` and precedes every generated def/theorem",
+   "ok": true,
+   "detail": "(2, ['', 'namespace PrimordialContract', 'set_option linter.unusedVariables false'])"
+  },
+  {
+   "name": "C param_consumed_only_by_unused_let: tree text under -DwarningAsError=true -> exit 0, 2 obligations, admitted axioms",
+   "ok": true,
+   "detail": "(0, \"'PrimordialContract.obligation_1' depends on axioms: [propext]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n\")"
+  },
+  {
+   "name": "C param_consumed_only_by_unused_let: HEAD text under -DwarningAsError=true -> exit 1 on the unused-variable lint only, no decide failure",
+   "ok": true,
+   "detail": "(1, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-2203d53b-flag/Obligation.lean:54:46: error: Variable name `v3` is not explicitly referenced.\\n\\nHint: The binding can be')"
+  },
+  {
+   "name": "C param_consumed_only_by_unused_let: HEAD text without the flag -> exit 0 with the lint as a warning (the kernel always accepted it)",
+   "ok": true,
+   "detail": "(0, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-2203d53b-noflag/Obligation.lean:54:46: warning: Variable name `v3` is not explicitly referenced.\\n\\nHint: The binding ca')"
+  },
+  {
+   "name": "C constant_err_unused_param: HEAD→tree diff is exactly [+set_option linter.unusedVariables false]",
+   "ok": true,
+   "detail": "['+set_option linter.unusedVariables false']"
+  },
+  {
+   "name": "C constant_err_unused_param: header is the byte-identical model; option follows `namespace PrimordialContract` and precedes every generated def/theorem",
+   "ok": true,
+   "detail": "(2, ['', 'namespace PrimordialContract', 'set_option linter.unusedVariables false'])"
+  },
+  {
+   "name": "C constant_err_unused_param: tree text under -DwarningAsError=true -> exit 0, 2 obligations, admitted axioms",
+   "ok": true,
+   "detail": "(0, \"'PrimordialContract.obligation_1' depends on axioms: [propext]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n\")"
+  },
+  {
+   "name": "C constant_err_unused_param: HEAD text under -DwarningAsError=true -> exit 1 on the unused-variable lint only, no decide failure",
+   "ok": true,
+   "detail": "(1, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-31d12eef-flag/Obligation.lean:54:8: error: Variable name `v1` is not explicitly referenced.\\n\\nHint: The binding can be ')"
+  },
+  {
+   "name": "C constant_err_unused_param: HEAD text without the flag -> exit 0 with the lint as a warning (the kernel always accepted it)",
+   "ok": true,
+   "detail": "(0, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-31d12eef-noflag/Obligation.lean:54:8: warning: Variable name `v1` is not explicitly referenced.\\n\\nHint: The binding can')"
+  },
+  {
+   "name": "C text_param_unused_bool_passthrough: HEAD→tree diff is exactly [+set_option linter.unusedVariables false]",
+   "ok": true,
+   "detail": "['+set_option linter.unusedVariables false']"
+  },
+  {
+   "name": "C text_param_unused_bool_passthrough: header is the byte-identical model; option follows `namespace PrimordialContract` and precedes every generated def/theorem",
+   "ok": true,
+   "detail": "(2, ['', 'namespace PrimordialContract', 'set_option linter.unusedVariables false'])"
+  },
+  {
+   "name": "C text_param_unused_bool_passthrough: tree text under -DwarningAsError=true -> exit 0, 4 obligations, admitted axioms",
+   "ok": true,
+   "detail": "(0, \" [propext]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n'PrimordialContract.obligation_3' depends on axioms: [propext]\\n'PrimordialContract.obligation_4' depends on axioms: [propext]\\n\")"
+  },
+  {
+   "name": "C text_param_unused_bool_passthrough: HEAD text under -DwarningAsError=true -> exit 1 on the unused-variable lint only, no decide failure",
+   "ok": true,
+   "detail": "(1, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-661cba82-flag/Obligation.lean:54:9: error: Variable name `v1` is not explicitly referenced.\\n\\nHint: The binding can be ')"
+  },
+  {
+   "name": "C text_param_unused_bool_passthrough: HEAD text without the flag -> exit 0 with the lint as a warning (the kernel always accepted it)",
+   "ok": true,
+   "detail": "(0, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-661cba82-noflag/Obligation.lean:54:9: warning: Variable name `v1` is not explicitly referenced.\\n\\nHint: The binding can')"
+  },
+  {
+   "name": "C unused_let_inside_one_if_arm: HEAD→tree diff is exactly [+set_option linter.unusedVariables false]",
+   "ok": true,
+   "detail": "['+set_option linter.unusedVariables false']"
+  },
+  {
+   "name": "C unused_let_inside_one_if_arm: header is the byte-identical model; option follows `namespace PrimordialContract` and precedes every generated def/theorem",
+   "ok": true,
+   "detail": "(2, ['', 'namespace PrimordialContract', 'set_option linter.unusedVariables false'])"
+  },
+  {
+   "name": "C unused_let_inside_one_if_arm: tree text under -DwarningAsError=true -> exit 0, 2 obligations, admitted axioms",
+   "ok": true,
+   "detail": "(0, \"'PrimordialContract.obligation_1' depends on axioms: [propext]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n\")"
+  },
+  {
+   "name": "C unused_let_inside_one_if_arm: HEAD text under -DwarningAsError=true -> exit 1 on the unused-variable lint only, no decide failure",
+   "ok": true,
+   "detail": "(1, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-6f084f40-flag/Obligation.lean:54:140: error: Variable name `v5` is not explicitly referenced.\\n\\nHint: The binding can b')"
+  },
+  {
+   "name": "C unused_let_inside_one_if_arm: HEAD text without the flag -> exit 0 with the lint as a warning (the kernel always accepted it)",
+   "ok": true,
+   "detail": "(0, '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/lean-6f084f40-noflag/Obligation.lean:54:140: warning: Variable name `v5` is not explicitly referenced.\\n\\nHint: The binding c')"
+  },
+  {
+   "name": "C false three_unused_params_wrong_const: tree and HEAD texts fail with and without the flag, every output names decide, tree output never names a linter",
+   "ok": true,
+   "detail": "{('tree', True): (1, False), ('tree', False): (1, False), ('head', True): (1, True), ('head', False): (1, True)}"
+  },
+  {
+   "name": "C false unused_let_overflows_at_max: tree and HEAD texts fail with and without the flag, every output names decide, tree output never names a linter",
+   "ok": true,
+   "detail": "{('tree', True): (1, False), ('tree', False): (1, False), ('head', True): (1, True), ('head', False): (1, True)}"
+  },
+  {
+   "name": "C false constant_err_vs_ok: tree and HEAD texts fail with and without the flag, every output names decide, tree output never names a linter",
+   "ok": true,
+   "detail": "{('tree', True): (1, False), ('tree', False): (1, False), ('head', True): (1, True), ('head', False): (1, True)}"
+  },
+  {
+   "name": "C false text_unused_wrong_bool: tree and HEAD texts fail with and without the flag, every output names decide, tree output never names a linter",
+   "ok": true,
+   "detail": "{('tree', True): (1, False), ('tree', False): (1, False), ('head', True): (1, True), ('head', False): (1, True)}"
+  },
+  {
+   "name": "C false lean_injection_in_err_text_is_data: tree and HEAD texts fail with and without the flag, every output names decide, tree output never names a linter",
+   "ok": true,
+   "detail": "{('tree', True): (1, False), ('tree', False): (1, False), ('head', True): (1, True), ('head', False): (1, True)}"
+  },
+  {
+   "name": "C run_lean accepts the generated text",
+   "ok": true,
+   "detail": "{'ok': True, 'cases': 2}"
+  },
+  {
+   "name": "C option flipped to true -> E_CONTRACT_PROOF naming the linter promoted to an error (not a kernel verdict)",
+   "ok": true,
+   "detail": "{'ok': False, 'code': 'E_CONTRACT_PROOF', 'message': 'Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-x1nj3azd/Obligation.lean:55:8: error: Variable name `v1` is not explicitly referenced.\\n\\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to sil'}"
+  },
+  {
+   "name": "C option line deleted -> the same linter message",
+   "ok": true,
+   "detail": "{'ok': False, 'code': 'E_CONTRACT_PROOF', 'message': 'Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-mxqlvf5x/Obligation.lean:54:8: error: Variable name `v1` is not explicitly referenced.\\n\\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to sil'}"
+  },
+  {
+   "name": "C `by sorry` -> E_CONTRACT_PROOF or E_PROOF_AXIOM (sorryAx), never accepted",
+   "ok": true,
+   "detail": "{'ok': False, 'code': 'E_CONTRACT_PROOF', 'message': \"Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-p27s9ozy/Obligation.lean:58:8: error: declaration uses `sorry`\\n'PrimordialContract.obligation_1' depends on axioms: [propext, sorryAx]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n\"}"
+  },
+  {
+   "name": "C a custom axiom used by an obligation -> E_PROOF_AXIOM",
+   "ok": true,
+   "detail": "({'ok': True, 'cases': 2}, {'ok': False, 'code': 'E_PROOF_AXIOM', 'message': 'Unexpected theorem axiom: propext, cheat'})"
+  },
+  {
+   "name": "C an extra obligation line -> E_CONTRACT_PROOF (count mismatch)",
+   "ok": true,
+   "detail": "{'ok': False, 'code': 'E_CONTRACT_PROOF', 'message': \"Lean rejected the finite obligation: 'PrimordialContract.obligation_999' does not depend on any axioms\\n'PrimordialContract.obligation_1' depends on axioms: [propext]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-xesom_85/Obligation.lean:64:8: error: `PrimordialContract.obligation_999` has\"}"
+  },
+  {
+   "name": "C `set_option warningAsError false` substituted plus a sorry -> refused (axiom guard is the second wall)",
+   "ok": true,
+   "detail": "{'ok': False, 'code': 'E_PROOF_AXIOM', 'message': 'Unexpected theorem axiom: propext, sorryAx'}"
+  },
+  {
+   "name": "C the Lean command line still carries -DwarningAsError=true (wrapper-recorded), exactly --version then the obligation",
+   "ok": true,
+   "detail": "['--version', '-DwarningAsError=true /private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/tmp/primordial-proof-hyspy7z3/Obligation.lean']"
+  },
+  {
+   "name": "D inventory-reserve: proved, 35 cases, proof_sha256 = 98c6c71c…e331 = sha256(--output)",
+   "ok": true,
+   "detail": "('proved', None, '98c6c71cf67dff98f2b4fda501c520c965b7fad6ec930e76a0b49e9e4365e331')"
+  },
+  {
+   "name": "D diff against the committed proofs_r2 obligation is exactly the option line",
+   "ok": true,
+   "detail": "['+set_option linter.unusedVariables false']"
+  },
+  {
+   "name": "D approve inventory-v1",
+   "ok": true,
+   "detail": "(None, '')"
+  },
+  {
+   "name": "D check inventory stock=5 amount=2 -> Ok 3 covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [3]})"
+  },
+  {
+   "name": "D check inventory stock=3 amount=2 -> Ok 1 covered=False",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [1]})"
+  },
+  {
+   "name": "D check inventory stock=2 amount=0 -> Err quantity must be positive covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['quantity must be positive']})"
+  },
+  {
+   "name": "D check inventory stock=1 amount=2 -> Err insufficient stock covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['insufficient stock']})"
+  },
+  {
+   "name": "D check inventory stock=0 amount=9223372036854775807 -> Err insufficient stock covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['insufficient stock']})"
+  },
+  {
+   "name": "D check inventory stock=9223372036854775807 amount=1 -> Ok 9223372036854775806 covered=True",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [9223372036854775806]})"
+  },
+  {
+   "name": "D boundary: stock=-3 violates the input refinement -> E_REFINEMENT",
+   "ok": true,
+   "detail": "('E_REFINEMENT', 'Input violates refinement: stock')"
+  },
+  {
+   "name": "D boundary: a missing input -> schema diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Unexpected or missing contract fields')"
+  },
+  {
+   "name": "D boundary: a mistyped input -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_INPUT_TYPE', 'Runtime value does not match I64')"
+  },
+  {
+   "name": "D boundary: a non-finite JSON number -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_INPUT_TYPE', 'Runtime value does not match I64')"
+  },
+  {
+   "name": "D boundary: an output refinement the true result violates on a domain point is refused (E_CONTRACT_PROOF or E_REFINEMENT), no approval possible",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r2/contracts/contra')"
+  },
+  {
+   "name": "D wrong implementation (42 -> 43) under the approval -> E_CONTRACT_APPROVAL program_hash mismatch (before any proof or evaluation)",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current program_hash')"
+  },
+  {
+   "name": "D an imported module edited (entry file identical) -> E_CONTRACT_APPROVAL program_hash mismatch (closure, not file hash)",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current program_hash')"
+  },
+  {
+   "name": "D contract edited (a domain value) -> E_CONTRACT_APPROVAL spec_hash mismatch",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current spec_hash')"
+  },
+  {
+   "name": "D contract edited (the expected constant) -> E_CONTRACT_APPROVAL spec_hash mismatch",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current spec_hash')"
+  },
+  {
+   "name": "D contract edited (whitespace only) -> E_CONTRACT_APPROVAL spec_hash mismatch",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current spec_hash')"
+  },
+  {
+   "name": "D re-approve under the same name after a spec edit -> refused (O_EXCL), approval bytes unchanged",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 17] File exists: '/private/tmp/tooling_hardening_revalidation_r2/contracts/contracts-py311/au\")"
+  },
+  {
+   "name": "D another program (same function text, same spec bytes) under the approval -> E_CONTRACT_APPROVAL program_hash",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current program_hash')"
+  },
+  {
+   "name": "D payload edited, old signature kept -> Approval signature mismatch",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval signature mismatch')"
+  },
+  {
+   "name": "D zero signature -> Approval signature mismatch",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval signature mismatch')"
+  },
+  {
+   "name": "D an approval signed by a different authority, copied in -> signature mismatch",
+   "ok": true,
+   "detail": "('approved', 'E_CONTRACT_APPROVAL', 'Approval signature mismatch')"
+  },
+  {
+   "name": "D approval name '../escape' -> E_CONTRACT_AUTHORITY, nothing written outside the authority",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "D approval name 'a/b' -> E_CONTRACT_AUTHORITY, nothing written outside the authority",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "D approval name 'name.json' -> E_CONTRACT_AUTHORITY, nothing written outside the authority",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "D approval name '' -> E_CONTRACT_AUTHORITY, nothing written outside the authority",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "D approval name 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' -> E_CONTRACT_AUTHORITY, nothing written outside the authority",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "D approval name 'ünï' -> E_CONTRACT_AUTHORITY, nothing written outside the authority",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "D an authority inside the implementation root cannot approve (host authority stays outside implementation edits)",
+   "ok": true,
+   "detail": "(None, 'E_CONTRACT_AUTHORITY')"
+  },
+  {
+   "name": "D a symlinked approval file -> E_CONTRACT_AUTHORITY",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval must not be a symlink')"
+  },
+  {
+   "name": "D proof-bearing check without --lean -> E_PROOF_TOOL (no silent skip of the proof)",
+   "ok": true,
+   "detail": "('E_PROOF_TOOL', 'Proof-bearing check requires explicit pinned Lean path')"
+  },
+  {
+   "name": "D a Lean reporting another version -> E_PROOF_TOOL",
+   "ok": true,
+   "detail": "('E_PROOF_TOOL', 'Lean 4.35.0 is required')"
+  },
+  {
+   "name": "E SIGINT while Lean runs: exit nonzero, no approval, no temp dir left",
+   "ok": false,
+   "detail": "(True, 0, [])"
+  },
+  {
+   "name": "E SIGKILL while Lean runs: no approval file (earlier O2: a temp dir may remain; recorded)",
+   "ok": true,
+   "detail": "(True, -9, ['primordial-proof-kp7gw6d0'])"
+  },
+  {
+   "name": "E 3 racing approves on one name: exactly one approved, the others refused, no traceback",
+   "ok": true,
+   "detail": "[(0, 'approved', None), (1, 'error', 'E_HOST_IO'), (1, 'error', 'E_HOST_IO')]"
+  },
+  {
+   "name": "E the surviving approval checks: x=11,y=7 -> 11 covered",
+   "ok": true,
+   "detail": "('contract_checked', None)"
+  },
+  {
+   "name": "F approve: source is a loop -> E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F approve: root is a loop -> E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F approve: spec is a loop -> E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F approve: authority-dir is a loop -> E_CONTRACT_AUTHORITY/E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F approve: lean is a loop -> E_HOST_IO/E_PROOF_TOOL, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F prove: lean is a loop -> E_HOST_IO/E_PROOF_TOOL, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F prove: source inside a loop directory -> E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F prove: spec inside a loop directory -> E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F prove: --output is a loop -> E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 17] File exists: '/private/tmp/tooling_hardening_revalidation_r2/contract\")"
+  },
+  {
+   "name": "F prove: --output inside a loop directory -> E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_re\")"
+  },
+  {
+   "name": "F check: source is a loop -> E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F check: authority-dir is a loop -> E_CONTRACT_AUTHORITY/E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F check: lean is a loop -> E_HOST_IO/E_PROOF_TOOL, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/contrac\")"
+  },
+  {
+   "name": "F no approval written by the loop cases",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "F imported module is a loop -> E_IMPORT/E_HOST_IO, no traceback",
+   "ok": true,
+   "detail": "('E_IMPORT', 'Missing or escaping module')"
+  },
+  {
+   "name": "F signing.key is a loop -> E_CONTRACT_AUTHORITY/E_HOST_IO, no approval",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Signing key must be a private regular file (0600)')"
+  },
+  {
+   "name": "F approval file is a loop -> E_CONTRACT_AUTHORITY",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval must not be a symlink')"
+  },
+  {
+   "name": "F init-authority at a loop / inside a loop directory -> E_HOST_IO, nothing created",
+   "ok": true,
+   "detail": "('E_HOST_IO', 'E_HOST_IO')"
+  },
+  {
+   "name": "F control after the loop cases: the real approval still checks",
+   "ok": true,
+   "detail": "('contract_checked', None)"
+  }
+ ],
+ "observations": {
+  "A semantics: unused let overflowing at MAX — prove (status/code), check under a stale approval (status/code/message)": [
+   "error",
+   "E_CONTRACT_PROOF",
+   "error",
+   "E_CONTRACT_APPROVAL",
+   "Approval does not match current spec_hash"
+  ],
+  "A semantics: runtime `run --entry overflow_unused_let` at MAX": [
+   "error",
+   "E_OVERFLOW",
+   "Checked I64 arithmetic overflow"
+  ],
+  "C HEAD commit / HEAD contracts.py sha / tree contracts.py sha": [
+   "8f8b89b",
+   "2a003830c5f57fa8",
+   "1798ad775241fcfa"
+  ],
+  "C git diff HEAD contracts.py: added / removed lines": [
+   [
+    "+# SPDX-License-Identifier: Apache-2.0",
+    "+from .general.checker import resolve_existing",
+    "+    # A symlink loop is OSError(ELOOP) on every supported Python here (RuntimeError before 3.13 otherwise).",
+    "+    root = resolve_existing(root)",
+    "+    source = resolve_existing(source)",
+    "+    spec_path = resolve_existing(spec_path)",
+    "+    # Generated binders may legitimately be unused (constant expected term, ignored parameter, unused let).",
+    "+    # Only the unusedVariables linter is silenced, inside the hashed source; -DwarningAsError stays on the",
+    "+    # command line for every other warning, and the kernel verdict on each `decide` is untouched.",
+    "+             'set_option linter.unusedVariables false',",
+    "+    lean = resolve_existing(lean)",
+    "+        # Lean's linter notes name themselves; a lint promoted by -DwarningAsError is not a kernel verdict.",
+    "+        what = ('Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): '",
+    "+                if 'linter can be disabled' in output else 'Lean rejected the finite obligation: ')",
+    "+        error('E_CONTRACT_PROOF', what + output[:12000])",
+    "+    directory = resolve_existing(directory)"
+   ],
+   [
+    "-    root = Path(root).resolve(strict=True)",
+    "-    source = Path(source).resolve(strict=True)",
+    "-    spec_path = Path(spec_path).resolve(strict=True)",
+    "-    lean = Path(lean).resolve(strict=True)",
+    "-        error('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: ' + output[:12000])",
+    "-    directory = Path(directory).resolve(strict=True)"
+   ]
+  ],
+  "D init-authority inside the source root, then approve from it": [
+   "authority_created",
+   null,
+   "error",
+   "E_CONTRACT_AUTHORITY",
+   "Authority directory must be outside and separate from implementation root"
+  ],
+  "D a Lean impostor that prints 4 axiom lines (count mismatch) for a 1-case FALSE obligation": [
+   "error",
+   "E_CONTRACT_PROOF"
+  ],
+  "D a Lean impostor printing exactly one admitted axiom line for a 1-case FALSE obligation: the host-chosen --lean is trusted (its sha256 is recorded)": [
+   "proved",
+   null,
+   "30f450de532e35ef",
+   true
+  ],
+  "E SIGINT during Lean: exit, approval file, leftover primordial-proof-* dirs in TMPDIR, stderr tail": [
+   0,
+   true,
+   [],
+   ""
+  ],
+  "E SIGKILL during Lean: exit, approval file, leftover primordial-proof-* dirs in TMPDIR, stderr tail": [
+   -9,
+   false,
+   [
+    "primordial-proof-kp7gw6d0"
+   ],
+   ""
+  ],
+  "E O2 leftover after SIGKILL": [
+   "primordial-proof-kp7gw6d0"
+  ]
+ },
+ "head_commit": "8f8b89b",
+ "head_contracts_sha256": "2a003830c5f57fa8ea1ce6198d12839e38bd39e8ac9addeec8217054ab38e4e0",
+ "tree_contracts_sha256": "1798ad775241fcfad83831c2c51ce038d3b1bd8115617af4b1d8294e1fa5236d",
+ "summary": {
+  "checks": 157,
+  "failed": [
+   "E SIGINT while Lean runs: exit nonzero, no approval, no temp dir left"
+  ]
+ }
+}

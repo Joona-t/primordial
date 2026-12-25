@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "~/Documents/primordial/language/primordial/__main__.py", line 173, in <module>
+    if __name__=='__main__': raise SystemExit(main())
+                                              ^^^^^^
+  File "~/Documents/primordial/language/primordial/__main__.py", line 119, in main
+    program=locked_load(args.file,args.lock,root=args.root,intrinsics=intrinsics)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/lockfile.py", line 166, in locked_load
+    document = verify_lock(lock_path, path, root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/lockfile.py", line 158, in verify_lock
+    raw = stream.read(entry['bytes'] + 1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+MemoryError

@@ -1,0 +1,45 @@
+## after (binary sha256 a914095d5a831ba6..., a914095d5a831ba6fb92255608cbca32c4b0216b4840b7cbc055987e280e1bb2)
+### N4: --max-calls -1 on a fresh path, lock / no lock, both engines
+N4 reference lock --max-calls -1: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+    message='Nonnegative integer budgets required'
+    store exists after: False
+N4 reference no lock --max-calls -1: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+    message='Nonnegative integer budgets required'
+    store exists after: False
+N4 native lock --max-calls -1: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+    message='Nonnegative integer budgets required'
+    store exists after: False
+N4 native no lock --max-calls -1: rc=1 code=E_BUDGET status=error bytes_unchanged=True exists=False sidecars=[]
+    message='Nonnegative integer budgets required'
+    store exists after: False
+### N5: non-UTF-8 TEXT store_meta.semantics
+N5g mint (reference, lock): rc=0 code=None status=complete bytes_unchanged=False exists=True sidecars=[]
+N5g migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+    typeof(value) after tamper: [('text', 'FF00FE')]
+N5g reference run (resume): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed"
+N5g reference run (new id, lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed"
+N5g reference runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed"
+N5g native run (resume): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed"
+N5g native run (new id, lock): rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed"
+N5g native runtime-inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed"
+N5g store-info: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+N5g migrate again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics this implementation does not know: {'invalid_utf8_hex': 'ff00fe'}"
+    g_runs: [('r1',)]
+N5l migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+N5l legacy run: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics b'\\xff\\x00\\xfe'; this engine is 0.1.0. Nothing was changed"
+N5l legacy inspect: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics b'\\xff\\x00\\xfe'; this engine is 0.1.0. Nothing was changed"
+N5l store-info: rc=0 code=None status=unknown bytes_unchanged=True exists=True sidecars=[]
+N5l migrate again: rc=1 code=E_STORE_SEMANTICS status=error bytes_unchanged=True exists=True sidecars=[]
+    message="Store declares semantics this implementation does not know: {'invalid_utf8_hex': 'ff00fe'}"
+N5k migrate meta-1: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+N5k store-info (undecodable key and migrations.backup): rc=0 code=None status=known bytes_unchanged=True exists=True sidecars=[]
+N5k legacy inspect (semantics still valid): rc=0 code=None status=None bytes_unchanged=True exists=True sidecars=[]

@@ -1,0 +1,36 @@
+module example;
+import utilities;
+
+record Entry { title: Text, hits: I64 }
+
+union Result<T> { Found(T), Absent(Text) }
+
+union Item { Product(Text, I64), Note(Text) }
+
+fn identity<T>(value: T) -> T {
+  return value;
+}
+
+fn hits(entry: Entry) -> I64 {
+  return entry.hits;
+}
+
+fn cents(item: Item) -> I64 {
+  return match item {
+    Product(name, price) => price,
+    Note(text) => 0
+  };
+}
+
+fn sign(n: I64) -> I64 {
+  return if n < 0 {
+    return -1;
+  } else {
+    return 1;
+  };
+}
+
+task main(input: List<I64>) -> I64 effects [] {
+  let first: I64 = input[0];
+  return identity<I64>(first);
+}

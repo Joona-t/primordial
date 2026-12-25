@@ -1,0 +1,39 @@
+cli_malformed_r3 interpreter ~/Documents/primordial/.venv/bin/python (3.15.2; decoder iterative) copy /private/tmp/licensing_closeout_revalidation_r3/cli-r3-py315
+[system-configuration-0.5.1/deep-array-1000] PASS exit 1 stdout-lines 1 stderr 0B status=error code=E_PACKAGE_INPUT msg=Notice resource record is not a JSON object: system-configuration-0.5.1/SOURCE.json outside=[] victims_ok=True bundle=88 summary_json=None expected=refused:not a JSON object 
+[rust-std-1.99.1/deep-array-1000] PASS exit 1 stdout-lines 1 stderr 0B status=error code=E_PACKAGE_INPUT msg=Notice resource record is not a JSON object: rust-std-1.99.1/SOURCE.json outside=[] victims_ok=True bundle=116 summary_json=None expected=refused:not a JSON object 
+[system-configuration-0.5.1/deep-array-100000] PASS exit 1 stdout-lines 1 stderr 0B status=error code=E_PACKAGE_INPUT msg=Notice resource record is not a JSON object: system-configuration-0.5.1/SOURCE.json outside=[] victims_ok=True bundle=88 summary_json=None expected=refused:not a JSON object 
+[rust-std-1.99.1/deep-array-100000] PASS exit 1 stdout-lines 1 stderr 0B status=error code=E_PACKAGE_INPUT msg=Notice resource record is not a JSON object: rust-std-1.99.1/SOURCE.json outside=[] victims_ok=True bundle=116 summary_json=None expected=refused:not a JSON object 
+[system-configuration-0.5.1/deep-object-chain-1000] PASS exit 0 stdout-lines 1 stderr 0B status=incomplete code=None msg= outside=[] victims_ok=True bundle=118 summary_json=True expected=benign:incomplete 
+[rust-std-1.99.1/deep-object-chain-1000] PASS exit 0 stdout-lines 1 stderr 0B status=incomplete code=None msg= outside=[] victims_ok=True bundle=118 summary_json=True expected=benign:incomplete 
+[system-configuration-0.5.1/deep-object-chain-100000] PASS exit 0 stdout-lines 1 stderr 0B status=incomplete code=None msg= outside=[] victims_ok=True bundle=118 summary_json=True expected=benign:incomplete 
+[rust-std-1.99.1/deep-object-chain-100000] PASS exit 0 stdout-lines 1 stderr 0B status=incomplete code=None msg= outside=[] victims_ok=True bundle=118 summary_json=True expected=benign:incomplete 
+[system-configuration-0.5.1/deep-value-under-schema-1000] PASS exit 0 stdout-lines 1 stderr 0B status=incomplete code=None msg= outside=[] victims_ok=True bundle=118 summary_json=True expected=benign:incomplete 
+[rust-std-1.99.1/deep-value-under-schema-1000] PASS exit 0 stdout-lines 1 stderr 0B status=incomplete code=None msg= outside=[] victims_ok=True bundle=118 summary_json=True expected=benign:incomplete 
+[system-configuration-0.5.1/deep-ref-extra-key-1000] PASS exit 0 stdout-lines 1 stderr 0B status=complete code=None msg= outside=[] victims_ok=True bundle=119 summary_json=False expected=benign:complete 
+[rust-std-1.99.1/deep-ref-extra-key-1000] PASS exit 0 stdout-lines 1 stderr 0B status=complete code=None msg= outside=[] victims_ok=True bundle=119 summary_json=False expected=benign:complete 
+[system-configuration-0.5.1/deep-ref-extra-key-100000] FAIL exit 1 stdout-lines 1 stderr 0B status=error code=E_HOST_IO msg=[Errno 28] No space left on device outside=[] victims_ok=True bundle=119 summary_json=False expected=benign:complete 
+[rust-std-1.99.1/deep-ref-extra-key-100000] FAIL exit 1 stdout-lines 1 stderr 0B status=error code=E_HOST_IO msg=[Errno 28] No space left on device outside=[] victims_ok=True bundle=119 summary_json=False expected=benign:complete 
+[system-configuration-0.5.1/deep-files-item-extra-key-1000] PASS exit 0 stdout-lines 1 stderr 0B status=complete code=None msg= outside=[] victims_ok=True bundle=119 summary_json=True expected=benign:complete 
+[rust-std-1.99.1/deep-files-item-extra-key-1000] PASS exit 0 stdout-lines 1 stderr 0B status=complete code=None msg= outside=[] victims_ok=True bundle=119 summary_json=True expected=benign:complete 
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/validation/licensing_closeout_revalidation_r3/probes/cli_malformed_r3.py", line 272, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "~/Documents/primordial/language/validation/licensing_closeout_revalidation_r3/probes/cli_malformed_r3.py", line 254, in main
+    run(name, CRATE if kind == 'crate' else STD, payload, expectation)
+  File "~/Documents/primordial/language/validation/licensing_closeout_revalidation_r3/probes/cli_malformed_r3.py", line 186, in run
+    rec.write_bytes(payload(kind))
+                    ^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/validation/licensing_closeout_revalidation_r3/probes/cli_malformed_r3.py", line 95, in <lambda>
+    ('deep-notes-1000', ('crate', 'std'), lambda kind: json.dumps({**json.loads(originals[kind]), 'notes': [json.loads(deep_list(1000))]}).encode() if not recursive else originals[kind].replace(b'"notes": [', b'"notes": [' + deep_list(1000).encode() + b', ', 1), deep_expect('refused:notes[0] is not a string')),
+                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string

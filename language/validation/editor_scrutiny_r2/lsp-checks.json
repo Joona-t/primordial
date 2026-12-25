@@ -1,0 +1,398 @@
+[
+  {
+    "label": "lifecycle_exit",
+    "actual": [
+      0,
+      ""
+    ],
+    "expected": [
+      0,
+      ""
+    ],
+    "matched": true
+  },
+  {
+    "label": "initialize_utf16",
+    "actual": "utf-16",
+    "expected": "utf-16",
+    "matched": true
+  },
+  {
+    "label": "hover_before",
+    "actual": "I64",
+    "expected": "I64",
+    "matched": true
+  },
+  {
+    "label": "hover_while_invalid",
+    "actual": null,
+    "expected": null,
+    "matched": true
+  },
+  {
+    "label": "hover_after",
+    "actual": "I64",
+    "expected": "I64",
+    "matched": true
+  },
+  {
+    "label": "diagnostic_lifecycle",
+    "actual": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "expected": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "matched": true
+  },
+  {
+    "label": "unsupported_request",
+    "actual": -32601,
+    "expected": -32601,
+    "matched": true
+  },
+  {
+    "label": "unicode_range",
+    "actual": {
+      "start": {
+        "line": 0,
+        "character": 101
+      },
+      "end": {
+        "line": 0,
+        "character": 108
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 0,
+        "character": 101
+      },
+      "end": {
+        "line": 0,
+        "character": 108
+      }
+    },
+    "matched": true
+  },
+  {
+    "label": "unicode_scalar_span",
+    "actual": {
+      "start": {
+        "line": 1,
+        "column": 100,
+        "offset": 99
+      },
+      "end": {
+        "line": 1,
+        "column": 107,
+        "offset": 106
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 1,
+        "column": 100,
+        "offset": 99
+      },
+      "end": {
+        "line": 1,
+        "column": 107,
+        "offset": 106
+      }
+    },
+    "matched": true
+  },
+  {
+    "label": "CLI_LSP_correspondence",
+    "actual": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_TYPE",
+      "line": 1,
+      "column": 100,
+      "module": "main",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 100,
+          "offset": 99
+        },
+        "end": {
+          "line": 1,
+          "column": 107,
+          "offset": 106
+        }
+      },
+      "severity": "error"
+    },
+    "expected": {
+      "schema": "primordial-diagnostic-1",
+      "code": "E_TYPE",
+      "line": 1,
+      "column": 100,
+      "module": "main",
+      "span": {
+        "start": {
+          "line": 1,
+          "column": 100,
+          "offset": 99
+        },
+        "end": {
+          "line": 1,
+          "column": 107,
+          "offset": 106
+        }
+      },
+      "severity": "error"
+    },
+    "matched": true
+  },
+  {
+    "label": "incremental_versions",
+    "actual": [
+      1,
+      2
+    ],
+    "expected": [
+      1,
+      2
+    ],
+    "matched": true
+  },
+  {
+    "label": "invalid_change_logs",
+    "actual": 2,
+    "expected": 2,
+    "matched": true
+  },
+  {
+    "label": "incremental_hover",
+    "actual": "I64",
+    "expected": "I64",
+    "matched": true
+  },
+  {
+    "label": "overlay_does_not_write",
+    "actual": "module main; fn plus(x:I64)->I64{return x+1;} task main()->I64 effects[]{let text=\"\ud80c\udc80\ud83d\udf02\";return plus(text_len(text));}",
+    "expected": "module main; fn plus(x:I64)->I64{return x+1;} task main()->I64 effects[]{let text=\"\ud80c\udc80\ud83d\udf02\";return plus(text_len(text));}",
+    "matched": true
+  },
+  {
+    "label": "import_error_uri",
+    "actual": [
+      "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-p2lqlhw5/dep.prm"
+    ],
+    "expected": [
+      "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-p2lqlhw5/dep.prm"
+    ],
+    "matched": true
+  },
+  {
+    "label": "import_error_code",
+    "actual": "E_TYPE",
+    "expected": "E_TYPE",
+    "matched": true
+  },
+  {
+    "label": "import_invalid_hover",
+    "actual": null,
+    "expected": null,
+    "matched": true
+  },
+  {
+    "label": "close_restores_import",
+    "actual": "I64",
+    "expected": "I64",
+    "matched": true
+  },
+  {
+    "label": "import_disk_unchanged",
+    "actual": "module dep; fn value()->I64{return 7;}",
+    "expected": "module dep; fn value()->I64{return 7;}",
+    "matched": true
+  },
+  {
+    "label": "closed_import_anchor",
+    "actual": {
+      "start": {
+        "line": 0,
+        "character": 0
+      },
+      "end": {
+        "line": 0,
+        "character": 0
+      }
+    },
+    "expected": {
+      "start": {
+        "line": 0,
+        "character": 0
+      },
+      "end": {
+        "line": 0,
+        "character": 0
+      }
+    },
+    "matched": true
+  },
+  {
+    "label": "closed_import_source",
+    "actual": "file:///private/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-p2lqlhw5/dep.prm",
+    "expected": "file:///private/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-p2lqlhw5/dep.prm",
+    "matched": true
+  },
+  {
+    "label": "closed_import_real_offset",
+    "actual": 27,
+    "expected": 27,
+    "matched": true
+  },
+  {
+    "label": "missing_does_not_poison_hover",
+    "actual": "I64",
+    "expected": "I64",
+    "matched": true
+  },
+  {
+    "label": "missing_does_not_poison_diagnostics",
+    "actual": 0,
+    "expected": 0,
+    "matched": true
+  },
+  {
+    "label": "directory_does_not_poison_hover",
+    "actual": "I64",
+    "expected": "I64",
+    "matched": true
+  },
+  {
+    "label": "directory_does_not_poison_diagnostics",
+    "actual": 0,
+    "expected": 0,
+    "matched": true
+  },
+  {
+    "label": "root_rejections_logged",
+    "actual": 3,
+    "expected": 3,
+    "matched": true
+  },
+  {
+    "label": "root_rejections_leave_hover",
+    "actual": "I64",
+    "expected": "I64",
+    "matched": true
+  },
+  {
+    "label": "legacy_lifecycle",
+    "actual": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "expected": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "matched": true
+  },
+  {
+    "label": "framing_duplicate",
+    "actual": [
+      1,
+      -32700
+    ],
+    "expected": [
+      1,
+      -32700
+    ],
+    "matched": true
+  },
+  {
+    "label": "framing_truncated",
+    "actual": [
+      1,
+      -32700
+    ],
+    "expected": [
+      1,
+      -32700
+    ],
+    "matched": true
+  },
+  {
+    "label": "framing_oversize",
+    "actual": [
+      1,
+      -32700
+    ],
+    "expected": [
+      1,
+      -32700
+    ],
+    "matched": true
+  },
+  {
+    "label": "framing_invalid_length",
+    "actual": [
+      1,
+      -32700
+    ],
+    "expected": [
+      1,
+      -32700
+    ],
+    "matched": true
+  },
+  {
+    "label": "framing_lf_header",
+    "actual": [
+      1,
+      -32700
+    ],
+    "expected": [
+      1,
+      -32700
+    ],
+    "matched": true
+  },
+  {
+    "label": "protocol_codes",
+    "actual": [
+      -32700,
+      -32002,
+      -32600,
+      -32602,
+      -32601
+    ],
+    "expected": [
+      -32700,
+      -32002,
+      -32600,
+      -32602,
+      -32601
+    ],
+    "matched": true
+  },
+  {
+    "label": "protocol_exit",
+    "actual": 0,
+    "expected": 0,
+    "matched": true
+  },
+  {
+    "label": "exit_requires_shutdown",
+    "actual": 1,
+    "expected": 1,
+    "matched": true
+  }
+]

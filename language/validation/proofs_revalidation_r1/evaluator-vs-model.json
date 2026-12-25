@@ -1,0 +1,508 @@
+[
+ {
+  "probe": "shadow_rhs_sees_outer",
+  "entry": "main",
+  "inputs": {
+   "x": 7
+  },
+  "result": {
+   "value": 7
+  }
+ },
+ {
+  "probe": "shadow_nested",
+  "entry": "main",
+  "inputs": {
+   "x": 7
+  },
+  "result": {
+   "value": 7
+  }
+ },
+ {
+  "probe": "callee_fresh_env_typecheck",
+  "entry": "main",
+  "inputs": {
+   "x": 7
+  },
+  "result": {
+   "diagnostic": "E_UNBOUND",
+   "message": "Unknown binding secret"
+  }
+ },
+ {
+  "probe": "loop_default_limits",
+  "entry": "main",
+  "inputs": {
+   "v": 0
+  },
+  "result": {
+   "diagnostic": "E_RECURSION",
+   "message": "Function recursion limit exceeded"
+  }
+ },
+ {
+  "probe": "loop_small_budget",
+  "entry": "main",
+  "inputs": {
+   "v": 0
+  },
+  "budget": 20,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "loop_depth_vs_budget_depth5",
+  "entry": "main",
+  "inputs": {
+   "v": 0
+  },
+  "budget": 100000,
+  "depth_limit": 5,
+  "result": {
+   "diagnostic": "E_RECURSION",
+   "message": "Function recursion limit exceeded"
+  }
+ },
+ {
+  "probe": "fuel_identity_budget_1",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 1,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_identity_budget_2",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 2,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_identity_budget_3",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 3,
+  "result": {
+   "value": 1
+  }
+ },
+ {
+  "probe": "fuel_identity_budget_4",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 4,
+  "result": {
+   "value": 1
+  }
+ },
+ {
+  "probe": "fuel_identity_budget_5",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 5,
+  "result": {
+   "value": 1
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_3",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 3,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_4",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 4,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_5",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 5,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_6",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 6,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_7",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 7,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_8",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 8,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_9",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 9,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_10",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 10,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_11",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 11,
+  "result": {
+   "value": 1
+  }
+ },
+ {
+  "probe": "fuel_call_chain_budget_12",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 12,
+  "result": {
+   "value": 1
+  }
+ },
+ {
+  "probe": "literal_i64_max",
+  "entry": "main",
+  "inputs": {
+   "x": 0
+  },
+  "result": {
+   "value": 9223372036854775807
+  }
+ },
+ {
+  "probe": "literal_i64_max_plus_1",
+  "entry": "main",
+  "inputs": {
+   "x": 0
+  },
+  "result": {
+   "diagnostic": "E_OVERFLOW",
+   "message": "Integer literal outside I64"
+  }
+ },
+ {
+  "probe": "literal_i64_min_as_unary",
+  "entry": "main",
+  "inputs": {
+   "x": 0
+  },
+  "result": {
+   "value": -9223372036854775808
+  }
+ },
+ {
+  "probe": "add_overflow",
+  "entry": "main",
+  "inputs": {
+   "x": 9223372036854775807
+  },
+  "result": {
+   "diagnostic": "E_OVERFLOW",
+   "message": "Checked I64 arithmetic overflow"
+  }
+ },
+ {
+  "probe": "neg_min_overflow",
+  "entry": "main",
+  "inputs": {
+   "x": -9223372036854775808
+  },
+  "result": {
+   "diagnostic": "E_OVERFLOW",
+   "message": "Checked I64 arithmetic overflow"
+  }
+ },
+ {
+  "probe": "mul_overflow",
+  "entry": "main",
+  "inputs": {
+   "x": 4294967296
+  },
+  "result": {
+   "diagnostic": "E_OVERFLOW",
+   "message": "Checked I64 arithmetic overflow"
+  }
+ },
+ {
+  "probe": "sub_no_overflow_min",
+  "entry": "main",
+  "inputs": {
+   "x": -9223372036854775808
+  },
+  "result": {
+   "value": -9223372036854775808
+  }
+ },
+ {
+  "probe": "and_short_circuit",
+  "entry": "main",
+  "inputs": {
+   "x": 9223372036854775807
+  },
+  "result": {
+   "value": false
+  }
+ },
+ {
+  "probe": "or_short_circuit",
+  "entry": "main",
+  "inputs": {
+   "x": 9223372036854775807
+  },
+  "result": {
+   "value": true
+  }
+ },
+ {
+  "probe": "and_rhs_evaluated_when_true",
+  "entry": "main",
+  "inputs": {
+   "x": 9223372036854775807
+  },
+  "result": {
+   "diagnostic": "E_OVERFLOW",
+   "message": "Checked I64 arithmetic overflow"
+  }
+ },
+ {
+  "probe": "unused_let_faults",
+  "entry": "main",
+  "inputs": {
+   "x": 9223372036854775807
+  },
+  "result": {
+   "diagnostic": "E_OVERFLOW",
+   "message": "Checked I64 arithmetic overflow"
+  }
+ },
+ {
+  "probe": "unused_arg_faults",
+  "entry": "main",
+  "inputs": {
+   "x": 9223372036854775807
+  },
+  "result": {
+   "diagnostic": "E_OVERFLOW",
+   "message": "Checked I64 arithmetic overflow"
+  }
+ },
+ {
+  "probe": "eq_text",
+  "entry": "main",
+  "inputs": {
+   "x": "a"
+  },
+  "result": {
+   "value": true
+  }
+ },
+ {
+  "probe": "eq_bool",
+  "entry": "main",
+  "inputs": {
+   "x": false
+  },
+  "result": {
+   "value": false
+  }
+ },
+ {
+  "probe": "eq_outcome",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "result": {
+   "diagnostic": "E_TYPE",
+   "message": "Comparison requires scalar operands"
+  }
+ },
+ {
+  "probe": "lt_text_checker",
+  "entry": "main",
+  "inputs": {
+   "x": "a"
+  },
+  "result": {
+   "value": true
+  }
+ },
+ {
+  "probe": "text_len_astral",
+  "entry": "main",
+  "inputs": {
+   "x": "\ud83d\udf02\u00e9"
+  },
+  "result": {
+   "value": 2
+  }
+ },
+ {
+  "probe": "if_non_bool_condition",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "result": {
+   "diagnostic": "E_TYPE",
+   "message": "Expected Bool, received I64"
+  }
+ },
+ {
+  "probe": "div_trunc",
+  "entry": "main",
+  "inputs": {
+   "x": -7
+  },
+  "result": {
+   "value": -3
+  }
+ },
+ {
+  "probe": "mod_trunc",
+  "entry": "main",
+  "inputs": {
+   "x": -7
+  },
+  "result": {
+   "value": -1
+  }
+ },
+ {
+  "probe": "let_shadows_function_name",
+  "entry": "main",
+  "inputs": {
+   "x": 5
+  },
+  "result": {
+   "value": 5
+  }
+ },
+ {
+  "probe": "callee_ignores_arg_but_arg_faults",
+  "entry": "main",
+  "inputs": {
+   "x": 9223372036854775807
+  },
+  "result": {
+   "diagnostic": "E_OVERFLOW",
+   "message": "Checked I64 arithmetic overflow"
+  }
+ },
+ {
+  "probe": "arm_binding_not_visible_outside",
+  "entry": "main",
+  "inputs": {
+   "x": true
+  },
+  "result": {
+   "diagnostic": "E_UNBOUND",
+   "message": "Unknown binding inner"
+  }
+ },
+ {
+  "probe": "fuel_call_chain3_budget_14",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 14,
+  "result": {
+   "diagnostic": "E_BUDGET",
+   "message": "Evaluation fuel exhausted"
+  }
+ },
+ {
+  "probe": "fuel_call_chain3_budget_15",
+  "entry": "main",
+  "inputs": {
+   "x": 1
+  },
+  "budget": 15,
+  "result": {
+   "value": 1
+  }
+ }
+]

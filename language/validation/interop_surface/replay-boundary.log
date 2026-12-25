@@ -1,0 +1,290 @@
+[
+  {
+    "transport": "python",
+    "check": "foreign-attestation-cannot-promote-or-clear-uncertainty",
+    "passed": true,
+    "response": {
+      "args": [
+        "reconcile",
+        "--store",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/python-crash-after-response.db",
+        "--run-id",
+        "same",
+        "--address",
+        "entry:crash::main/crash:107:0",
+        "--receipt",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/python-foreign-receipt.json",
+        "--attest"
+      ],
+      "rc": 1,
+      "body": {
+        "status": "error",
+        "diagnostic": {
+          "schema": "primordial-diagnostic-1",
+          "code": "E_RECONCILE_UNSUPPORTED",
+          "message": "Foreign ABI has no authoritative reconciliation adapter",
+          "severity": "error",
+          "line": 0,
+          "column": 0,
+          "module": null,
+          "source": null,
+          "span": null
+        }
+      },
+      "stderr": ""
+    }
+  },
+  {
+    "transport": "python",
+    "check": "forged-cached-value-rejected",
+    "passed": true,
+    "response": {
+      "args": [
+        "run",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/main.prm",
+        "--store",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/python-corrupt-replay.db",
+        "--run-id",
+        "same",
+        "--foreign-registry",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/python-success.registry.json",
+        "--capabilities",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/caps.json",
+        "--inputs",
+        "{\"x\":21}"
+      ],
+      "rc": 1,
+      "body": {
+        "status": "error",
+        "diagnostic": {
+          "schema": "primordial-diagnostic-1",
+          "code": "E_FOREIGN_VALUE",
+          "message": "Foreign observation does not match I64",
+          "severity": "error",
+          "line": 0,
+          "column": 0,
+          "module": null,
+          "source": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/main.prm",
+          "span": null
+        }
+      },
+      "stderr": ""
+    }
+  },
+  {
+    "transport": "rust",
+    "check": "foreign-attestation-cannot-promote-or-clear-uncertainty",
+    "passed": true,
+    "response": {
+      "args": [
+        "reconcile",
+        "--store",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/rust-crash-after-response.db",
+        "--run-id",
+        "same",
+        "--address",
+        "entry:crash::main/crash:107:0",
+        "--receipt",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/rust-foreign-receipt.json",
+        "--attest"
+      ],
+      "rc": 1,
+      "body": {
+        "status": "error",
+        "diagnostic": {
+          "schema": "primordial-diagnostic-1",
+          "code": "E_RECONCILE_UNSUPPORTED",
+          "message": "Foreign ABI has no authoritative reconciliation adapter",
+          "severity": "error",
+          "line": 0,
+          "column": 0,
+          "module": null,
+          "source": null,
+          "span": null
+        }
+      },
+      "stderr": ""
+    }
+  },
+  {
+    "transport": "rust",
+    "check": "forged-cached-value-rejected",
+    "passed": true,
+    "response": {
+      "args": [
+        "run",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/main.prm",
+        "--store",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/rust-corrupt-replay.db",
+        "--run-id",
+        "same",
+        "--foreign-registry",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/rust-success.registry.json",
+        "--capabilities",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/caps.json",
+        "--inputs",
+        "{\"x\":21}"
+      ],
+      "rc": 1,
+      "body": {
+        "status": "error",
+        "diagnostic": {
+          "schema": "primordial-diagnostic-1",
+          "code": "E_FOREIGN_VALUE",
+          "message": "Foreign observation does not match I64",
+          "severity": "error",
+          "line": 0,
+          "column": 0,
+          "module": null,
+          "source": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/main.prm",
+          "span": null
+        }
+      },
+      "stderr": ""
+    }
+  },
+  {
+    "transport": "mcp",
+    "check": "foreign-attestation-cannot-promote-or-clear-uncertainty",
+    "passed": true,
+    "response": {
+      "args": [
+        "reconcile",
+        "--store",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/mcp-crash-after-response.db",
+        "--run-id",
+        "same",
+        "--address",
+        "entry:crash::main/crash:107:0",
+        "--receipt",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/mcp-foreign-receipt.json",
+        "--attest"
+      ],
+      "rc": 1,
+      "body": {
+        "status": "error",
+        "diagnostic": {
+          "schema": "primordial-diagnostic-1",
+          "code": "E_RECONCILE_UNSUPPORTED",
+          "message": "Foreign ABI has no authoritative reconciliation adapter",
+          "severity": "error",
+          "line": 0,
+          "column": 0,
+          "module": null,
+          "source": null,
+          "span": null
+        }
+      },
+      "stderr": ""
+    }
+  },
+  {
+    "transport": "mcp",
+    "check": "forged-cached-value-rejected",
+    "passed": true,
+    "response": {
+      "args": [
+        "run",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/main.prm",
+        "--store",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/mcp-corrupt-replay.db",
+        "--run-id",
+        "same",
+        "--foreign-registry",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/mcp-success.registry.json",
+        "--capabilities",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/caps.json",
+        "--inputs",
+        "{\"x\":21}"
+      ],
+      "rc": 1,
+      "body": {
+        "status": "error",
+        "diagnostic": {
+          "schema": "primordial-diagnostic-1",
+          "code": "E_FOREIGN_VALUE",
+          "message": "Foreign observation does not match I64",
+          "severity": "error",
+          "line": 0,
+          "column": 0,
+          "module": null,
+          "source": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/main.prm",
+          "span": null
+        }
+      },
+      "stderr": ""
+    }
+  },
+  {
+    "transport": "http",
+    "check": "foreign-attestation-cannot-promote-or-clear-uncertainty",
+    "passed": true,
+    "response": {
+      "args": [
+        "reconcile",
+        "--store",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/http-crash-after-response.db",
+        "--run-id",
+        "same",
+        "--address",
+        "entry:crash::main/crash:107:0",
+        "--receipt",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/http-foreign-receipt.json",
+        "--attest"
+      ],
+      "rc": 1,
+      "body": {
+        "status": "error",
+        "diagnostic": {
+          "schema": "primordial-diagnostic-1",
+          "code": "E_RECONCILE_UNSUPPORTED",
+          "message": "Foreign ABI has no authoritative reconciliation adapter",
+          "severity": "error",
+          "line": 0,
+          "column": 0,
+          "module": null,
+          "source": null,
+          "span": null
+        }
+      },
+      "stderr": ""
+    }
+  },
+  {
+    "transport": "http",
+    "check": "forged-cached-value-rejected",
+    "passed": true,
+    "response": {
+      "args": [
+        "run",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/main.prm",
+        "--store",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/http-corrupt-replay.db",
+        "--run-id",
+        "same",
+        "--foreign-registry",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/http-success.registry.json",
+        "--capabilities",
+        "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/caps.json",
+        "--inputs",
+        "{\"x\":21}"
+      ],
+      "rc": 1,
+      "body": {
+        "status": "error",
+        "diagnostic": {
+          "schema": "primordial-diagnostic-1",
+          "code": "E_FOREIGN_VALUE",
+          "message": "Foreign observation does not match I64",
+          "severity": "error",
+          "line": 0,
+          "column": 0,
+          "module": null,
+          "source": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-interop-audit-zns5ghlv/main.prm",
+          "span": null
+        }
+      },
+      "stderr": ""
+    }
+  }
+]

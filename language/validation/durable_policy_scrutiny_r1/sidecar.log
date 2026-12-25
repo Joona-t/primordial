@@ -1,0 +1,104 @@
+[PASS] E1 --backup <store>-journal (absolute): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E1 --backup <store>-journal (absolute): no file created beside the store []
+[PASS] E1 --backup <store>-journal (absolute): store still equals the seed fixture 
+[PASS] E1 --backup ./s.sqlite-journal (relative, cwd): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E1 --backup ./s.sqlite-journal (relative, cwd): no file created beside the store []
+[PASS] E1 --backup ./s.sqlite-journal (relative, cwd): store still equals the seed fixture 
+[PASS] E1 --backup s.sqlite-journal (bare relative): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] E1 --backup s.sqlite-journal (bare relative): no file created beside the store []
+[FAIL] E1 --backup s.sqlite-journal (bare relative): store still equals the seed fixture 
+[PASS] E1 --backup via ../ component -journal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E1 --backup via ../ component -journal: no file created beside the store []
+[PASS] E1 --backup via ../ component -journal: store still equals the seed fixture 
+[PASS] E1 --backup <store>-wal (absolute): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E1 --backup <store>-wal (absolute): no file created beside the store []
+[PASS] E1 --backup <store>-wal (absolute): store still equals the seed fixture 
+[PASS] E1 --backup ./s.sqlite-wal (relative, cwd): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E1 --backup ./s.sqlite-wal (relative, cwd): no file created beside the store []
+[PASS] E1 --backup ./s.sqlite-wal (relative, cwd): store still equals the seed fixture 
+[PASS] E1 --backup s.sqlite-wal (bare relative): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] E1 --backup s.sqlite-wal (bare relative): no file created beside the store []
+[FAIL] E1 --backup s.sqlite-wal (bare relative): store still equals the seed fixture 
+[PASS] E1 --backup via ../ component -wal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E1 --backup via ../ component -wal: no file created beside the store []
+[PASS] E1 --backup via ../ component -wal: store still equals the seed fixture 
+[PASS] E1 --backup <store>-shm (absolute): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E1 --backup <store>-shm (absolute): no file created beside the store []
+[PASS] E1 --backup <store>-shm (absolute): store still equals the seed fixture 
+[PASS] E1 --backup ./s.sqlite-shm (relative, cwd): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E1 --backup ./s.sqlite-shm (relative, cwd): no file created beside the store []
+[PASS] E1 --backup ./s.sqlite-shm (relative, cwd): store still equals the seed fixture 
+[PASS] E1 --backup s.sqlite-shm (bare relative): rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=False sidecars=[]
+[PASS] E1 --backup s.sqlite-shm (bare relative): no file created beside the store []
+[FAIL] E1 --backup s.sqlite-shm (bare relative): store still equals the seed fixture 
+[PASS] E1 --backup via ../ component -shm: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E1 --backup via ../ component -shm: no file created beside the store []
+[PASS] E1 --backup via ../ component -shm: store still equals the seed fixture 
+[PASS] E2 backup through symlinked directory -journal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E2 backup through symlinked directory -journal: no file created beside the store []
+[PASS] E2 backup through symlinked directory -journal: store still equals the seed fixture 
+[PASS] E2 store given via symlink, backup at REAL store -journal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E2 store given via symlink, backup at REAL store -journal: no file created beside the store []
+[PASS] E2 store given via symlink, backup at REAL store -journal: store still equals the seed fixture 
+[FAIL] E2 store given via symlink, backup at LINK name -journal (not a sidecar of the real file): rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=['/private/tmp/durable_policy_scrutiny_r1/sidecar/storelink.sqlite-journal']
+[FAIL] E2 store given via symlink, backup at LINK name -journal (not a sidecar of the real file): no file created beside the store ['storelink.sqlite-journal']
+[FAIL] E2 store given via symlink, backup at LINK name -journal (not a sidecar of the real file): store still equals the seed fixture 
+   (E2 link-name-journal) code: None status: migrated
+[FAIL] E3 case-variant spelling S.SQLITE-journal: rc=0 code=None status=unchanged bytes_unchanged=True exists=True sidecars=[]
+[PASS] E3 case-variant spelling S.SQLITE-journal: no file created beside the store []
+[FAIL] E3 case-variant spelling S.SQLITE-journal: store still equals the seed fixture 
+   E3 S.SQLITE-journal: code=None status=unchanged files_now=['dirlink', 's.sqlite', 'storelink.sqlite', 'storelink.sqlite-journal']
+[FAIL] E3 case-variant spelling s.sqlite-JOURNAL: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+[PASS] E3 case-variant spelling s.sqlite-JOURNAL: no file created beside the store []
+[FAIL] E3 case-variant spelling s.sqlite-JOURNAL: store still equals the seed fixture 
+   E3 s.sqlite-JOURNAL: code=E_MIGRATION_BACKUP status=error files_now=['dirlink', 's.sqlite', 'storelink.sqlite', 'storelink.sqlite-journal']
+[FAIL] E3 case-variant spelling s.sqlite-Journal: rc=0 code=None status=unchanged bytes_unchanged=True exists=True sidecars=[]
+[PASS] E3 case-variant spelling s.sqlite-Journal: no file created beside the store []
+[FAIL] E3 case-variant spelling s.sqlite-Journal: store still equals the seed fixture 
+   E3 s.sqlite-Journal: code=None status=unchanged files_now=['dirlink', 's.sqlite', 'storelink.sqlite', 'storelink.sqlite-journal']
+[FAIL] E3 case-variant spelling S.sqlite-wal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+[PASS] E3 case-variant spelling S.sqlite-wal: no file created beside the store []
+[FAIL] E3 case-variant spelling S.sqlite-wal: store still equals the seed fixture 
+   E3 S.sqlite-wal: code=E_MIGRATION_BACKUP status=error files_now=['dirlink', 's.sqlite', 'storelink.sqlite', 'storelink.sqlite-journal']
+[FAIL] E3 case-variant spelling s.SQLITE-shm: rc=0 code=None status=unchanged bytes_unchanged=True exists=True sidecars=[]
+[PASS] E3 case-variant spelling s.SQLITE-shm: no file created beside the store []
+[FAIL] E3 case-variant spelling s.SQLITE-shm: store still equals the seed fixture 
+   E3 s.SQLITE-shm: code=None status=unchanged files_now=['dirlink', 's.sqlite', 'storelink.sqlite', 'storelink.sqlite-journal']
+[FAIL] E4 NFD-spelled store name + -journal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=False exists=True sidecars=[]
+[PASS] E4 NFD-spelled store name + -journal: no file created beside the store []
+[FAIL] E4 NFD-spelled store name + -journal: store still equals the seed fixture 
+   E4 code: E_MIGRATION_BACKUP status: error files: ['café.sqlite', 'dirlink', 's.sqlite', 'storelink.sqlite', 'storelink.sqlite-journal']
+[PASS] E5 control: --backup t.sqlite-journal2 (not a sidecar) migrates: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] E5 backup exists after commit with recorded sha 
+[FAIL] E5 backup equals seed fixture bytes 
+[PASS] E5 control: default backup name: rc=0 code=None status=migrated bytes_unchanged=False exists=True sidecars=[]
+[PASS] E5 default backup present 
+   WAL store sidecars while a reader holds it: ['/private/tmp/durable_policy_scrutiny_r1/sidecar/w.sqlite-wal', '/private/tmp/durable_policy_scrutiny_r1/sidecar/w.sqlite-shm']
+[PASS] E6 WAL store with live -wal/-shm: --backup w.sqlite-shm: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_scrutiny_r1/sidecar/w.sqlite-wal', '/private/tmp/durable_policy_scrutiny_r1/sidecar/w.sqlite-shm']
+[PASS] E6 WAL store with live -wal/-shm: --backup w.sqlite-wal: rc=1 code=E_MIGRATION_BACKUP status=error bytes_unchanged=True exists=True sidecars=['/private/tmp/durable_policy_scrutiny_r1/sidecar/w.sqlite-wal', '/private/tmp/durable_policy_scrutiny_r1/sidecar/w.sqlite-shm']
+[FAIL] E7 --backup is an existing directory: rc=1 code=E_HOST_IO status=error bytes_unchanged=True exists=True sidecars=[]
+[PASS] E7 --backup is an existing directory: no file created beside the store []
+[PASS] E7 --backup is an existing directory: store still equals the seed fixture 
+   E7 code: E_HOST_IO
+
+73 records, 53 PASS, 20 FAIL -> ~/Documents/primordial/language/validation/durable_policy_scrutiny_r1/sidecar_results.json
+  FAIL: E1 --backup s.sqlite-journal (bare relative): store still equals the seed fixture
+  FAIL: E1 --backup s.sqlite-wal (bare relative): store still equals the seed fixture
+  FAIL: E1 --backup s.sqlite-shm (bare relative): store still equals the seed fixture
+  FAIL: E2 store given via symlink, backup at LINK name -journal (not a sidecar of the real file)
+  FAIL: E2 store given via symlink, backup at LINK name -journal (not a sidecar of the real file): no file created beside the store
+  FAIL: E2 store given via symlink, backup at LINK name -journal (not a sidecar of the real file): store still equals the seed fixture
+  FAIL: E3 case-variant spelling S.SQLITE-journal
+  FAIL: E3 case-variant spelling S.SQLITE-journal: store still equals the seed fixture
+  FAIL: E3 case-variant spelling s.sqlite-JOURNAL
+  FAIL: E3 case-variant spelling s.sqlite-JOURNAL: store still equals the seed fixture
+  FAIL: E3 case-variant spelling s.sqlite-Journal
+  FAIL: E3 case-variant spelling s.sqlite-Journal: store still equals the seed fixture
+  FAIL: E3 case-variant spelling S.sqlite-wal
+  FAIL: E3 case-variant spelling S.sqlite-wal: store still equals the seed fixture
+  FAIL: E3 case-variant spelling s.SQLITE-shm
+  FAIL: E3 case-variant spelling s.SQLITE-shm: store still equals the seed fixture
+  FAIL: E4 NFD-spelled store name + -journal
+  FAIL: E4 NFD-spelled store name + -journal: store still equals the seed fixture
+  FAIL: E5 backup equals seed fixture bytes
+  FAIL: E7 --backup is an existing directory

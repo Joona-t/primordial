@@ -1,0 +1,43 @@
+module t5;
+
+fn amount_of(answer: Text) -> I64 {
+  return match parse_i64(answer) {
+    Ok(value) => value,
+    Err(reason) => 0
+  };
+}
+
+task seed(key: Text, start: I64) -> I64 effects [state.read, state.write] {
+  let version = state_version(key);
+  return if version == 0 {
+    return state_put(key, i64_text(start), 0);
+  } else {
+    return version;
+  };
+}
+
+task apply_one(key: Text, id: Text, line: Text) -> I64 effects [store.read, store.write, model.call, state.read, state.write] {
+  let header = text_concat(text_concat("#item: ", id), "\nYou keep a budget. Reply with the total amount of the expense line below in integer cents, digits only, with a leading minus for a refund. No other text.\n\n");
+  let answer = artifact_text(derive(remember(text_concat(header, line))));
+  let amount = amount_of(answer);
+  let version = state_version(key);
+  let current = match state_get(key) {
+    Ok(text) => amount_of(text),
+    Err(reason) => 0
+  };
+  return state_put(key, i64_text(current - amount), version);
+}
+
+task apply_from(key: Text, ids: List<Text>, lines: List<Text>, i: I64) -> I64 effects [store.read, store.write, model.call, state.read, state.write] {
+  return if i == list_len<Text>(ids) {
+    return state_version(key);
+  } else {
+    let version = apply_one(key, ids[i], lines[i]);
+    return apply_from(key, ids, lines, i + 1);
+  };
+}
+
+task main(key: Text, start: I64, ids: List<Text>, lines: List<Text>) -> I64 effects [store.read, store.write, model.call, state.read, state.write] {
+  let seeded = seed(key, start);
+  return apply_from(key, ids, lines, 0);
+}

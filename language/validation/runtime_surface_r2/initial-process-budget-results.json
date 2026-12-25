@@ -1,0 +1,113 @@
+{
+  "tmp": "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5",
+  "results": [
+    {
+      "name": "calls",
+      "passed": false,
+      "error": "AssertionError({'case': 'calls', 'caps': {'calls': 1, 'committed_output_bytes': 64, 'provider_read_bytes': 4096}, 'commands': [['/opt/homebrew/opt/python@3.15/bin/python3.15', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/host.py', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/calls', 'A', '1', '64', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/source.prm', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/provider_fixture.py'], ['/opt/homebrew/opt/python@3.15/bin/python3.15', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/host.py', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/calls', 'B', '1', '64', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/source.prm', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/provider_fixture.py'], ['/opt/homebrew/opt/python@3.15/bin/python3.15', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/host.py', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/calls', 'REPLAY', '1', '64', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/source.prm', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/provider_fixture.py']], 'host_pids': [70482, 70483], 'A': {'rc': 0, 'stdout': '{\"pid\": 70482, \"result\": {\"status\": \"complete\", \"run_id\": \"same\", \"result\": 2, \"semantics\": \"primordial-general-1\"}}\\n', 'stderr': ''}, 'B': {'rc': 0, 'stdout': '{\"pid\": 70483, \"result\": {\"status\": \"complete\", \"run_id\": \"same\", \"result\": 2, \"semantics\": \"primordial-general-1\"}}\\n', 'stderr': ''}, 'midway': {'intents': 1, 'committed_results': 0, 'committed_utf8_bytes': 0, 'pending': ['entry:budget::main/budget:146:0/child']}, 'final': {'intents': 1, 'committed_results': 0, 'committed_utf8_bytes': 0, 'pending': ['entry:budget::main/budget:146:0/child']}, 'providers': [{'pid': 70484, 'parent': 70483, 'prompt': 'shared evidence', 'label': 'B'}], 'replay': {'rc': 0, 'stdout': '{\"pid\": 70485, \"result\": {\"status\": \"complete\", \"run_id\": \"same\", \"result\": 2, \"semantics\": \"primordial-general-1\"}}\\n', 'stderr': ''}, 'after_replay': {'intents': 1, 'committed_results': 0, 'committed_utf8_bytes': 0, 'pending': ['entry:budget::main/budget:146:0/child']}, 'provider_count_after_replay': 1})",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/runtime_surface_r2/process_budgets.py\", line 100, in <module>\n    try:results.append({'name':name,'passed':True,'evidence':run_case(name,calls,cap)})\n                                                             ~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/runtime_surface_r2/process_budgets.py\", line 90, in run_case\n    assert final['intents']==1 and len(providers)==1 and final['committed_results']==1 and not final['pending'],evidence\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'case': 'calls', 'caps': {'calls': 1, 'committed_output_bytes': 64, 'provider_read_bytes': 4096}, 'commands': [['/opt/homebrew/opt/python@3.15/bin/python3.15', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/host.py', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/calls', 'A', '1', '64', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/source.prm', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/provider_fixture.py'], ['/opt/homebrew/opt/python@3.15/bin/python3.15', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/host.py', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/calls', 'B', '1', '64', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/source.prm', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/provider_fixture.py'], ['/opt/homebrew/opt/python@3.15/bin/python3.15', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/host.py', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/calls', 'REPLAY', '1', '64', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/source.prm', '/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/provider_fixture.py']], 'host_pids': [70482, 70483], 'A': {'rc': 0, 'stdout': '{\"pid\": 70482, \"result\": {\"status\": \"complete\", \"run_id\": \"same\", \"result\": 2, \"semantics\": \"primordial-general-1\"}}\\n', 'stderr': ''}, 'B': {'rc': 0, 'stdout': '{\"pid\": 70483, \"result\": {\"status\": \"complete\", \"run_id\": \"same\", \"result\": 2, \"semantics\": \"primordial-general-1\"}}\\n', 'stderr': ''}, 'midway': {'intents': 1, 'committed_results': 0, 'committed_utf8_bytes': 0, 'pending': ['entry:budget::main/budget:146:0/child']}, 'final': {'intents': 1, 'committed_results': 0, 'committed_utf8_bytes': 0, 'pending': ['entry:budget::main/budget:146:0/child']}, 'providers': [{'pid': 70484, 'parent': 70483, 'prompt': 'shared evidence', 'label': 'B'}], 'replay': {'rc': 0, 'stdout': '{\"pid\": 70485, \"result\": {\"status\": \"complete\", \"run_id\": \"same\", \"result\": 2, \"semantics\": \"primordial-general-1\"}}\\n', 'stderr': ''}, 'after_replay': {'intents': 1, 'committed_results': 0, 'committed_utf8_bytes': 0, 'pending': ['entry:budget::main/budget:146:0/child']}, 'provider_count_after_replay': 1}\n"
+    },
+    {
+      "name": "output",
+      "passed": true,
+      "evidence": {
+        "case": "output",
+        "caps": {
+          "calls": 2,
+          "committed_output_bytes": 8,
+          "provider_read_bytes": 4096
+        },
+        "commands": [
+          [
+            "/opt/homebrew/opt/python@3.15/bin/python3.15",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/host.py",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/output",
+            "A",
+            "2",
+            "8",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/source.prm",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/provider_fixture.py"
+          ],
+          [
+            "/opt/homebrew/opt/python@3.15/bin/python3.15",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/host.py",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/output",
+            "B",
+            "2",
+            "8",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/source.prm",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/provider_fixture.py"
+          ],
+          [
+            "/opt/homebrew/opt/python@3.15/bin/python3.15",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/host.py",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/output",
+            "REPLAY",
+            "2",
+            "8",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/source.prm",
+            "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-r2-process-budgets-kihd5dt5/provider_fixture.py"
+          ]
+        ],
+        "host_pids": [
+          70486,
+          70487
+        ],
+        "A": {
+          "rc": 0,
+          "stdout": "{\"pid\": 70486, \"result\": {\"status\": \"complete\", \"run_id\": \"same\", \"result\": 2, \"semantics\": \"primordial-general-1\"}}\n",
+          "stderr": ""
+        },
+        "B": {
+          "rc": 0,
+          "stdout": "{\"pid\": 70487, \"result\": {\"status\": \"complete\", \"run_id\": \"same\", \"result\": 2, \"semantics\": \"primordial-general-1\"}}\n",
+          "stderr": ""
+        },
+        "midway": {
+          "intents": 2,
+          "committed_results": 1,
+          "committed_utf8_bytes": 8,
+          "pending": [
+            "entry:budget::main/budget:146:0/child"
+          ]
+        },
+        "final": {
+          "intents": 2,
+          "committed_results": 1,
+          "committed_utf8_bytes": 8,
+          "pending": [
+            "entry:budget::main/budget:146:0/child"
+          ]
+        },
+        "providers": [
+          {
+            "pid": 70489,
+            "parent": 70486,
+            "prompt": "shared evidence",
+            "label": "A"
+          },
+          {
+            "pid": 70488,
+            "parent": 70487,
+            "prompt": "shared evidence",
+            "label": "B"
+          }
+        ],
+        "replay": {
+          "rc": 0,
+          "stdout": "{\"pid\": 70490, \"result\": {\"status\": \"complete\", \"run_id\": \"same\", \"result\": 2, \"semantics\": \"primordial-general-1\"}}\n",
+          "stderr": ""
+        },
+        "after_replay": {
+          "intents": 2,
+          "committed_results": 1,
+          "committed_utf8_bytes": 8,
+          "pending": [
+            "entry:budget::main/budget:146:0/child"
+          ]
+        },
+        "provider_count_after_replay": 2
+      }
+    }
+  ]
+}

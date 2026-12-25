@@ -1,0 +1,43 @@
+== A1 (warm, hash neutrality of the artifact report): normal compile of x.prm, expect C2's 1013ea38 08:05:27
+exit=0
+compiled binary 1013ea38fd6888a7 closure 5c09772af4a76b4a runtime 5f04b06c3f026619 cleared []
+IDENTICAL TO C2 (message-format flag is hash-neutral)
+== A3 (warm): compile y.prm (7) with CARGO_BUILD_TARGET=aarch64-apple-darwin 08:05:28
+exit=0
+compiled binary 792861da9bf6a78f closure fb8daaabbf9708d5 runtime 5f04b06c3f026619 cleared ['CARGO_BUILD_TARGET']
+-- a3y computes:
+{"closure_hash":"fb8daaabbf9708d561b450dfd2f15a86c40842df9736d42b030d59d3c6f23f9c","semantics":"primordial-general-1","status":"complete","value":7}
+-- cmp a3y c5y (clean y):
+IDENTICAL TO THE CLEAN HOST BUILD OF y (variable cleared, host default)
+== AX1 (warm): .cargo/config.toml above the target root with [build] target = host; release/ holds x; compile y.prm (7) 08:05:28
+exit=0
+compiled binary 355d4aec1e7ef5a1 closure fb8daaabbf9708d5 runtime 5f04b06c3f026619 cleared []
+-- ax1y computes:
+{"closure_hash":"fb8daaabbf9708d561b450dfd2f15a86c40842df9736d42b030d59d3c6f23f9c","semantics":"primordial-general-1","status":"complete","value":7}
+-- cmp ax1y c2x (stale x?):
+ax1y c2x differ: char 217, line 2
+NOT the previous program's binary
+355d4aec1e7ef5a1f3b7dbacc51069f10e4ca0750853450b23e11987549ad9c3  ax1y
+355d4aec1e7ef5a1f3b7dbacc51069f10e4ca0750853450b23e11987549ad9c3  target/aarch64-apple-darwin/release/primordial-program
+== A-C1 (fresh target, cold): CARGO_BUILD_TARGET=aarch64-apple-darwin from the start, compile x.prm 08:05:29
+exit=0
+compiled binary 1013ea38fd6888a7 closure 5c09772af4a76b4a runtime 5f04b06c3f026619 cleared ['CARGO_BUILD_TARGET']
+{"closure_hash":"5c09772af4a76b4a6ebc666f3c9706f44cf5ec09bb3501271108d2491da2440a","semantics":"primordial-general-1","status":"complete","value":42}
+CACHEDIR.TAG
+debug
+program-build
+release
+== A-DECOY (same target): plant a decoy at target/release/primordial-program? it is x's real binary now; config [build] target = host; compile y.prm (7) 08:05:49
+1013ea38fd6888a722a313b5c6c30202cbe7b1af55dad9bf0c10b95c731a2e0e  target/release/primordial-program
+exit=0
+compiled binary 355d4aec1e7ef5a1 closure fb8daaabbf9708d5 runtime 5f04b06c3f026619 cleared []
+-- adecoy computes:
+{"closure_hash":"fb8daaabbf9708d561b450dfd2f15a86c40842df9736d42b030d59d3c6f23f9c","semantics":"primordial-general-1","status":"complete","value":7}
+-- cmp adecoy ac1x:
+adecoy ac1x differ: char 217, line 2
+NOT the previous program's binary
+1013ea38fd6888a722a313b5c6c30202cbe7b1af55dad9bf0c10b95c731a2e0e  target/release/primordial-program
+355d4aec1e7ef5a1f3b7dbacc51069f10e4ca0750853450b23e11987549ad9c3  target/aarch64-apple-darwin/release/primordial-program
+done 08:06:02
+790M	/private/tmp/compile_hardening_r1_repair_2/after/target
+/dev/disk3s5   228Gi   193Gi    10Gi    95%    1.9M  107M    2%   /System/Volumes/Data

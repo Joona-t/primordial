@@ -1,0 +1,1 @@
+The E_VERSION_CONFLICT message says 'state changed while reading' in one place and 'version conflict' in another. Pick one phrasing for the contract and the diagnostics registry.

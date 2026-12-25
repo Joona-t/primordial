@@ -5,5 +5,52 @@ __pycache__/
 .venv/
 out/
 .hypothesis/
+tools/.hypothesis/
+primordial.local.json
+language/primordial.local.json
 .mutmut-cache
 GPD/state.json.bak
+language/out/
+language/*.sqlite*
+
+# Local orchestration state (not language source)
+.zenith-data/
+.codex/
+.agents/
+# Runtime-created workspace pointers
+.claude/
+/AGENTS.md
+
+# Reproducible validator scratch inputs and local stores (reports/scripts retained)
+language/validation/**/*.sqlite*
+language/validation/**/*.prm
+language/validation/**/fixtures/
+
+# Regenerable synchronization markers and oversized raw-wire payloads stay local
+language/validation/**/cas-gates/
+language/validation/**/read-gates/
+language/reports/**/invalid-text-size-input.bin
+language/validation/**/atomic-size-input.bin
+language/validation/**/payload-size-input.bin
+
+# Live-trial journals remain local; sanitized logical evidence is retained
+language/live-trials/evidence/**/*.sqlite*
+
+# Local package builds under language/ (test_distribution builds in a temp dir)
+language/build/
+language/dist/
+language/*.egg-info/
+language/primordial/native_src/target/
+
+# Benchmark run-1 generated inputs (11 MB, regenerable from seed 26026 by language/benchmarks/run.py; hashes kept in inputs.sha256)
+language/reports/benchmarks_r1/run-1/inputs/
+# Round-2 benchmark protocol-run generated inputs (11 MB each, regenerable from seed 26026 by language/benchmarks/run.py; hashes kept in inputs.sha256 beside each)
+language/reports/boundary_r1/protocol-run/inputs/
+language/reports/boundary_r1_repair_1/protocol-run/inputs/
+language/reports/boundary_r1_repair_2/protocol-run/inputs/
+language/reports/boundary_r1_repair_3/protocol-run/inputs/
+# Round-3 native_perf protocol-run generated inputs (11 MB each, regenerable from seed 26026 by language/benchmarks/run.py; hashes kept in inputs.sha256 beside each)
+language/reports/native_perf_r1_iter1/protocol-run/inputs/
+language/reports/native_perf_r1_iter1_repair_1/protocol-run/inputs/
+language/reports/native_perf_r1_iter1_repair_3/protocol-run/inputs/
+language/reports/n5_lock_repair_2026-10-29/protocol-run/inputs/

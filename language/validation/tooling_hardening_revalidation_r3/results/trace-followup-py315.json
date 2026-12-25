@@ -1,0 +1,145 @@
+{
+ "checks": [
+  {
+   "name": "C1 coerce-lead-space: SQLite INTEGER affinity stored an integer ([('integer', 0), ('integer', 1), ('integer', 2), ('integer', 3)]); traced exit 0 in 4 views, no traceback",
+   "ok": true,
+   "detail": "{'json': (0, False), 'text': (0, False), 'json+source': (0, False), 'text+source': (0, False)}"
+  },
+  {
+   "name": "C1 coerce-neg-zero: SQLite INTEGER affinity stored an integer ([('integer', 0), ('integer', 1), ('integer', 2), ('integer', 3)]); traced exit 0 in 4 views, no traceback",
+   "ok": true,
+   "detail": "{'json': (0, False), 'text': (0, False), 'json+source': (0, False), 'text+source': (0, False)}"
+  },
+  {
+   "name": "C1 effects.state=7: TEXT affinity stored text ([('text', '7')]); E_JOURNAL \"state is not pending or complete\"",
+   "ok": true,
+   "detail": "([('text', '7')], {'schema': 'primordial-diagnostic-1', 'code': 'E_JOURNAL', 'message': 'Malformed effect: state is not pending or complete', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None})"
+  },
+  {
+   "name": "C1 effects.state=1.5: TEXT affinity stored text ([('text', '1.5')]); E_JOURNAL \"state is not pending or complete\"",
+   "ok": true,
+   "detail": "([('text', '1.5')], {'schema': 'primordial-diagnostic-1', 'code': 'E_JOURNAL', 'message': 'Malformed effect: state is not pending or complete', 'severity': 'error', 'line': 0, 'column': 0, 'module': None, 'source': None, 'span': None})"
+  },
+  {
+   "name": "B3 9 receipts / 8 declared, json: without --source the run traces (exit 0, no traceback)",
+   "ok": true,
+   "detail": "(0, 'paused')"
+  },
+  {
+   "name": "B3 9 receipts / 8 declared, text: without --source the run traces (exit 0, no traceback)",
+   "ok": true,
+   "detail": "(0, None)"
+  },
+  {
+   "name": "B3 9 receipts / 8 declared, json+source: Python traceback (IndexError) \u2014 a defect",
+   "ok": true,
+   "detail": "(1, 'IndexError: tuple index out of range', 'File \"~/Documents/primordial/language/primordial/trace.py\", line 624, in trace_legacy')"
+  },
+  {
+   "name": "B3 9 receipts / 8 declared, text+source: Python traceback (IndexError) \u2014 a defect",
+   "ok": true,
+   "detail": "(1, 'IndexError: tuple index out of range', 'File \"~/Documents/primordial/language/primordial/trace.py\", line 624, in trace_legacy')"
+  },
+  {
+   "name": "B4 control: NULL refused by an ordinary connection before the schema rewrite?",
+   "ok": false,
+   "detail": "applied after rewrite (expected)"
+  },
+  {
+   "name": "B4 control: NOT NULL refuses NULL on the untouched schema",
+   "ok": true,
+   "detail": "NOT NULL constraint failed: artifacts.body"
+  },
+  {
+   "name": "B4 legacy artifacts.body NULL, json: Python traceback (TypeError len(None)) \u2014 a defect",
+   "ok": true,
+   "detail": "(1, \"TypeError: object of type 'NoneType' has no len()\", 'File \"~/Documents/primordial/language/primordial/trace.py\", line 308, in describe_artifact')"
+  },
+  {
+   "name": "B4 legacy artifacts.body NULL, text: Python traceback (TypeError len(None)) \u2014 a defect",
+   "ok": true,
+   "detail": "(1, \"TypeError: object of type 'NoneType' has no len()\", 'File \"~/Documents/primordial/language/primordial/trace.py\", line 308, in describe_artifact')"
+  },
+  {
+   "name": "B4 legacy artifacts.body NULL, json+source: Python traceback (TypeError len(None)) \u2014 a defect",
+   "ok": true,
+   "detail": "(1, \"TypeError: object of type 'NoneType' has no len()\", 'File \"~/Documents/primordial/language/primordial/trace.py\", line 308, in describe_artifact')"
+  },
+  {
+   "name": "B4 legacy artifacts.body NULL, text+source: Python traceback (TypeError len(None)) \u2014 a defect",
+   "ok": true,
+   "detail": "(1, \"TypeError: object of type 'NoneType' has no len()\", 'File \"~/Documents/primordial/language/primordial/trace.py\", line 308, in describe_artifact')"
+  },
+  {
+   "name": "B4 general artifacts.body NULL (referenced from g_outbox), json: Python traceback \u2014 a defect",
+   "ok": true,
+   "detail": "(1, \"TypeError: object of type 'NoneType' has no len()\", 'File \"~/Documents/primordial/language/primordial/trace.py\", line 308, in describe_artifact')"
+  },
+  {
+   "name": "B4 general artifacts.body NULL (referenced from g_outbox), text: Python traceback \u2014 a defect",
+   "ok": true,
+   "detail": "(1, \"TypeError: object of type 'NoneType' has no len()\", 'File \"~/Documents/primordial/language/primordial/trace.py\", line 308, in describe_artifact')"
+  },
+  {
+   "name": "B4 sibling: general artifacts.body BLOB referenced from g_outbox -> integrity not-text, bytes 2, exit 0",
+   "ok": true,
+   "detail": "[{'id': 'sha256:r3art', 'integrity': 'not-text', 'bytes': 2}]"
+  },
+  {
+   "name": "O3 the passphrase word split by a separator or case (pass_phrase, pass-phrase, passPhrase, \"pass phrase\") is visible by default",
+   "ok": true,
+   "detail": "['PassPhrase', 'pass phrase', 'pass-phrase', 'passPhrase', 'pass_phrase', 'totp']"
+  },
+  {
+   "name": "O3 the whole-word spellings passphrase/PassPhrase/otp/jwt/assertion/client_assertion are hidden",
+   "ok": false,
+   "detail": "['assertion', 'client_assertion', 'json_web_token', 'jwt', 'one_time_password', 'otp', 'passphrase']"
+  },
+  {
+   "name": "O3 the text view agrees with the JSON view on the leaked spellings",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "I --show-receipts: intent endpoint equals the stored descriptor byte-for-byte (every credential present); projected keys adapter/endpoint/idempotency_key/kind",
+   "ok": true,
+   "detail": "['adapter', 'endpoint', 'idempotency_key', 'kind']"
+  }
+ ],
+ "observations": {
+  "B3 exactly 8 receipts (= declared) with --source": [
+   0,
+   false,
+   "",
+   "complete"
+  ],
+  "B3 10 receipts with --source": [
+   1,
+   true,
+   "IndexError: tuple index out of range",
+   null
+  ],
+  "redaction by key spelling": {
+   "visible": [
+    "PassPhrase",
+    "pass phrase",
+    "pass-phrase",
+    "passPhrase",
+    "pass_phrase",
+    "totp"
+   ],
+   "hidden": [
+    "assertion",
+    "client_assertion",
+    "json_web_token",
+    "jwt",
+    "one_time_password",
+    "otp",
+    "passphrase"
+   ]
+  },
+  "intent keys not projected": [
+   "operation"
+  ]
+ }
+}

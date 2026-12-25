@@ -1,0 +1,56 @@
+test_archives_contain_only_the_allowlisted_implementation (test_distribution.DistributionTests.test_archives_contain_only_the_allowlisted_implementation) ... ok
+test_installed_compile_produces_a_binary_that_runs_without_python (test_distribution.DistributionTests.test_installed_compile_produces_a_binary_that_runs_without_python) ... ok
+test_installed_durable_run_commits_once_and_inspects (test_distribution.DistributionTests.test_installed_durable_run_commits_once_and_inspects) ... FAIL
+test_installed_entry_point_runs_without_the_checkout (test_distribution.DistributionTests.test_installed_entry_point_runs_without_the_checkout) ... FAIL
+test_license_expression_selection_keeps_and_components (test_distribution.DistributionTests.test_license_expression_selection_keeps_and_components) ... ERROR
+test_notice_bundle_covers_the_resolved_graph (test_distribution.DistributionTests.test_notice_bundle_covers_the_resolved_graph) ... ok
+
+======================================================================
+ERROR: test_license_expression_selection_keeps_and_components (test_distribution.DistributionTests.test_license_expression_selection_keeps_and_components)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_distribution.py", line 181, in test_license_expression_selection_keeps_and_components
+    parse_license_expression('MIT OR')
+  File "~/Documents/primordial/language/primordial/notices.py", line 117, in parse_license_expression
+    tree = disjunction()
+           ^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/notices.py", line 114, in disjunction
+    parts.append(conjunction())
+                 ^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/notices.py", line 104, in conjunction
+    parts = [atom()]
+             ^^^^^^
+  File "~/Documents/primordial/language/primordial/notices.py", line 93, in atom
+    token = take()
+            ^^^^^^
+  File "~/Documents/primordial/language/primordial/notices.py", line 90, in take
+    return tokens[position[0] - 1]
+           ~~~~~~^^^^^^^^^^^^^^^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_installed_durable_run_commits_once_and_inspects (test_distribution.DistributionTests.test_installed_durable_run_commits_once_and_inspects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_distribution.py", line 130, in test_installed_durable_run_commits_once_and_inspects
+    inspected = json.loads(self.cli('inspect', '--store', str(store), '--run-id', 'add-1', '--json').stdout)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_distribution.py", line 73, in cli
+    self.assertEqual(expect, process.returncode, process.stdout + process.stderr)
+AssertionError: 0 != 1 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_STORE_SCHEMA", "message": "Store schema is not Primordial Core v1", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+
+
+======================================================================
+FAIL: test_installed_entry_point_runs_without_the_checkout (test_distribution.DistributionTests.test_installed_entry_point_runs_without_the_checkout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_distribution.py", line 106, in test_installed_entry_point_runs_without_the_checkout
+    self.assertTrue(probe.stdout.strip().startswith(str(self.venv.resolve())), probe.stdout)
+AssertionError: False is not true : /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-dist-df7rtb8b/venv/lib/python3.11/site-packages/primordial/__init__.py
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 11.928s
+
+FAILED (failures=2, errors=1)
+exit=1

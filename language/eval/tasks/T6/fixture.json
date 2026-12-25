@@ -1,0 +1,10 @@
+{
+ "docs": [
+  {"id": "d1", "text": "The lockfile pins the module closure: every module's bytes and sha256, verified before any effect, before a store is opened and before Cargo runs. An escape wins over a matching hash. A new durable identity needs --lock."},
+  {"id": "d2", "text": "Benchmarks are published last. Any edit under native_src or the emitter re-stales the published identity; the guard fails the suite until a fresh protocol run republishes, or a committed pending declaration pins the stale tree."},
+  {"id": "d3", "text": "A model call journals an intent before the call and commits the artifact with its receipt after. Without a receipt, a later run re-issues the call once the holder is gone; a live holder's call is never duplicated."},
+  {"id": "d4", "text": "Foreign calls stay at-most-once. An intent without an observation refuses on restart with E_EFFECT_UNCERTAIN; an operator may attest an observed receipt, nothing is retried."},
+  {"id": "d5", "text": "Typed model calls validate the answer at the boundary. A rejected answer is journaled with its text and re-issued up to twice; after that the program sees Err(E_MODEL_SHAPE). Nothing is coerced."},
+  {"id": "d6", "text": "The fault-window matrix is generated from the effect table: every journaled operation times every phase the runtime can be interrupted at, asserted as interrupt, restart, replay on both engines."}
+ ]
+}

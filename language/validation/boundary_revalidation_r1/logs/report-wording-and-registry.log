@@ -1,0 +1,18 @@
+== report.md gate/wording/load/identity lines
+5:**No parity claim is made.** Ratios below are candidate/baseline CPU seconds with 95% paired bootstrap intervals (1000 resamples, seed 26026). The roadmap figure of a geometric-mean CPU ratio at most 1.25x and no unexp
+27:- runtime sources SHA-256: `874ea8f0b0eeef56b7e5d469754d72743c3a5c9d3f81f193fef767980076e82c`; path remap: `{"/private/tmp/boundary_r1_repair_1/scratch/root-targets/root-a/program-build": "/primordial-build/program", 
+30:| workload | closure hash | binary SHA-256 (timed root) | roots agreeing |
+33:| ints | `9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59` | `9296588027dc42955d3d0d735c6d125046e6c5e116dea1447248755e5aaacc0c` | 3/3 |
+46:| bench-ints | `62b804cf4f79cfe3452ae26452b4e0e1f1de24a91ca45ff01cd307d8ced566e5` | `rustc --crate-name bench_ints --edition=2021 src/bin/ints.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-in
+52:Goldens were computed independently in `goldens.py` from the generated inputs before any candidate ran. Every case, timed or not, was checked for both candidates; durable stores were additionally checked by direct SQL
+154:- Geometric mean CPU ratio over valid compute cases (`ints-n1000`, `ints-n10000`, `ints-n100000`, `lists-n1000`, `lists-n10000`, `lists-n100000`, `text-n1000`, `text-n10000`, `text-n100000`): **13.243 [13.120, 13.367
+158:- Geometric means cover valid timed compute cases (ints, lists, text) only; durable cases are aggregated separately because they are dominated by SQLite durability work, not language execution. Failed cases are liste
+162:**VAL-C-BENCH: FAIL.** Measured compute geometric-mean CPU ratio 13.243 [13.120, 13.367] and measured-kernel ratio 170.943 [167.676, 174.595] stand beside the roadmap figure of 1.25x, which is provisional and unratif
+166:- compute geometric-mean CPU ratio 13.243 is above the provisional 1.25x
+171:- Other agents were running builds and tests on this machine concurrently while these timings were taken; the machine was not quiet. Timings are reported as taken and none were deleted.
+179:- Each clean build root compiled its workloads into its own fresh Cargo target directory under the scratch directory (--fresh-root-targets); only the checkout used the shared cache named by PRIMORDIAL_CARGO_TARGET_DI
+== registry
+valid JSON; codes: 154
+{'E_LIMIT': True, 'E_ENCODING': True, 'E_FILE_READ': True, 'E_LOCK_REQUIRED': True, 'E_CAPABILITY': False, 'E_INPUT': True, 'E_HOST_IO': True}
+/dev/disk3s5   228Gi   189Gi    14Gi    93%    1.8M  150M    1%   /System/Volumes/Data
+ 8:55  up  6:40, 1 user, load averages: 14.85 9.17 5.93

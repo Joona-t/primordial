@@ -1,0 +1,90 @@
+== A. D1: --backup equal to the store path (claimed now: E_MIGRATION_BACKUP, bytes unchanged, no backup)
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_MIGRATION_BACKUP", "message": "Backup path is the store itself; a backup must be a separate file", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+
+exit=0
+self.sqlite: OK
+self.sqlite
+artifacts     effects     outbox     runs     steps
+== A2. D1 spellings: relative, ./, dir/../, through a symlinked directory, absolute with trailing components
+sub/s.sqlite                             -> error E_MIGRATION_BACKUP
+./sub/s.sqlite                           -> error E_MIGRATION_BACKUP
+sub/../sub/s.sqlite                      -> error E_MIGRATION_BACKUP
+sublink/s.sqlite                         -> error E_MIGRATION_BACKUP
+/private/tmp/fgates_revalidation_r1/migration/sub/s.sqlite -> error E_MIGRATION_BACKUP
+/private/tmp/fgates_revalidation_r1/migration/sub/./s.sqlite -> error E_MIGRATION_BACKUP
+/private/tmp/fgates_revalidation_r1/migration/sublink/../sub/s.sqlite -> error E_MIGRATION_BACKUP
+(cwd=sub) s.sqlite                       -> error E_MIGRATION_BACKUP
+sub/s.sqlite: OK
+s.sqlite
+artifacts     effects     outbox     runs     steps
+== B. D1: --backup is a hard link to the store
+50691947 hl2-backup.bak
+50691947 hl2.sqlite
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_MIGRATION_BACKUP", "message": "Backup path is the store itself; a backup must be a separate file", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+
+exit=0
+hl2.sqlite: OK
+artifacts     effects     outbox     runs     steps
+hl2-backup.bak
+hl2.sha
+hl2.sqlite
+== B2. D1: hard link in another directory, store given through a symlinked dir
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_MIGRATION_BACKUP", "message": "Backup path is the store itself; a backup must be a separate file", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+
+exit=0
+hl3dir/s.sqlite: OK
+hl3dir:
+s.sqlite
+
+other:
+copy.bak
+== B3. D1: a real separate backup still works (created), and a hard link to the backup afterwards is 'reused'
+{"status": "migrated", "store": "real.sqlite", "migration": "meta-1", "format": "primordial-core-1", "semantics": "0.1.0", "user_version": 1, "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca420
+artifacts     effects     outbox     runs     steps
+artifacts   effects   outbox   runs   steps   store_meta   store_migrations
+== B4. --backup pointing at the store's -journal / -wal names and at a directory
+{"status": "migrated", "store": "j.sqlite", "migration": "meta-1", "format": "primordial-core-1", "semantics": "0.1.0", "user_version": 1, "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f
+j.sqlite: FAILED
+shasum: WARNING: 1 computed checksum did NOT match
+j.sqlite
+{"status": "unchanged", "store": "j.sqlite", "migration": "meta-1", "format": "primordial-core-1", "logical_sha256": "72014a7a570cfa1dcfeeba566a56438d63d9204a33b1944c56b52051d0167d0b", "migrations": [{"name": "meta-1", "format": "primordial-core-1", 
+j.sqlite: FAILED
+shasum: WARNING: 1 computed checksum did NOT match
+{"status": "unchanged", "store": "j.sqlite", "migration": "meta-1", "format": "primordial-core-1", "logical_sha256": "72014a7a570cfa1dcfeeba566a56438d63d9204a33b1944c56b52051d0167d0b", "migrations": [{"name": "meta-1", "format": "primordial-core-1", 
+j.sqlite: FAILED
+shasum: WARNING: 1 computed checksum did NOT match
+artifacts   effects   outbox   runs   steps   store_meta   store_migrations
+== B5. two stores that are copies: --backup naming the OTHER store (equal logical hash) is a legitimate reuse per the repair's boundary note
+{"status": "migrated", "store": "twin-a.sqlite", "migration": "meta-1", "format": "primordial-core-1", "semantics": "0.1.0", "user_version": 1, "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca4
+artifacts     effects     outbox     runs     steps
+(twin-b tables above: unchanged legacy set means it was only read)
+== C. --backup is a symlink to the store
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_MIGRATION_BACKUP", "message": "Backup path is a symbolic link", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+artifacts     effects     outbox     runs     steps
+== D. pre-existing differing backup at the default path, fresh copy
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_MIGRATION_BACKUP", "message": "A backup already exists at pre2.sqlite.pre-meta-1.bak and does not match the store", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+pre2.sqlite: OK
+artifacts     effects     outbox     runs     steps
+== E. new run add-9 on the migrated general store: native binary first, reference second, results compared
+native exit=0
+ref exit=0
+native complete {"$type": "Outcome<inventory::Snapshot>", "tag": "Err", "values": ["version conflict"]}
+ref    complete {"$type": "Outcome<inventory::Snapshot>", "tag": "Err", "values": ["version conflict"]}
+results equal: True
+== F. committed fixture sha vs its receipt claim vs my own seed-built store
+bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380  ~/Documents/primordial/language/tests/fixtures/stores/seed-5e709ec-remembrance-paused.sqlite
+bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380  seed-store.sqlite
+  "sha256": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+exit=0
+== G. backup written at the store's SQLite sidecar name j2.sqlite-journal, then a write transaction on the store
+{"status": "migrated", "store": "j2.sqlite", "migration": "meta-1", "format": "primordial-core-1", "semantics": "0.1.0", "user_version": 1, "pre_logical_sha256"
+shasum: j2.sqlite-journal: No such file or directory
+-rw-------@ 1 joona  wheel  61440 Oct 27 04:31 j2.sqlite
+{"status": "paused", "run_id": "remembrance", "completed_steps": 7, "total_steps": 8, "result": null}
+
+-- after the write:
+-rw-------@ 1 joona  wheel  61440 Oct 27 04:31 j2.sqlite
+shasum: j2.sqlite-journal: No such file or directory
+store-info status: known migrations backup field: ['j2.sqlite-journal']

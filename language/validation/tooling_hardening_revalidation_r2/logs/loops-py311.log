@@ -1,0 +1,71 @@
+this interpreter: non-strict Path.resolve on a loop -> strict RuntimeError
+PASS  [providers] library claude(executable=loop): OSError 62 [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py31
+PASS  [providers] run --provider claude, PATH holds only a self-loop `claude` (store created: False): exit=1 code=E_PROVIDER_CONFIG traceback=False 
+PASS  [providers] run --provider claude, PATH is itself a loop directory (store created: False): exit=1 code=E_PROVIDER_CONFIG traceback=False 
+PASS  [providers] run --provider claude, PATH `claude` is a symlink into a loop (store created: False): exit=1 code=E_PROVIDER_CONFIG traceback=False 
+PASS  [interop] control: check with a good registry: exit=0 code=None traceback=False 
+PASS  [interop] --foreign-registry is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [interop] --foreign-registry inside a loop directory: exit=1 code=E_HOST_IO traceback=False 
+PASS  [interop] dependency is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] dependency inside a loop directory: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] direct python script is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] direct python script inside a loop directory: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] python argv[0] (interpreter) is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] python argv[0] bare name through a PATH holding only a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] rust transport argv[0] is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] mcp transport argv[0] is a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] mcp transport argv[0] inside a loop directory: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] control run r1 with a registered dependency and alias -> complete: exit=0 code=None traceback=False 
+PASS  [interop] run after the registered dependency became a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] run after the registered alias became a loop: exit=1 code=E_FOREIGN_CONFIG traceback=False 
+PASS  [interop] library verify_files after loop: E_FOREIGN_IDENTITY 
+PASS  [interop] fmt --foreign-registry is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [interop] lock --foreign-registry is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [interop] run --foreign-registry is a loop (no store created): exit=1 code=E_HOST_IO traceback=False 
+PASS  [trace] trace --store is a loop (JSON): exit=1 code=E_HOST_IO traceback=False 
+PASS  [trace] trace --store is a loop (text): exit=1 code=E_HOST_IO traceback=False  at 0:0: Store does not exist: /private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop
+PASS  [trace] trace --store inside a loop directory: exit=1 code=E_HOST_IO traceback=False 
+PASS  [trace] trace --source is a loop: exit=1 code=E_IMPORT traceback=False 
+PASS  [trace] trace --root is a loop: exit=1 code=E_IMPORT traceback=False 
+PASS  [trace] trace --source inside a loop directory: exit=1 code=E_IMPORT traceback=False 
+PASS  [trace] control: --store through a plain (non-loop) symlink traces: exit=0 code=None traceback=False 
+PASS  [L1] runtime-inspect --store is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [L1] runtime-inspect --store inside a loop directory: exit=1 code=E_HOST_IO traceback=False 
+PASS  [L1] inspect --store is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [L1] inspect --store inside a loop directory: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] store-info --store is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] migrate --store is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] migrate --backup is a loop (real store): exit=1 code=E_MIGRATION_BACKUP traceback=False 
+PASS  [cli] reconcile --store is a loop: exit=1 code=E_RECEIPT traceback=False 
+PASS  [cli] reconcile --receipt is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] check <file> is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] check --root is a loop: exit=1 code=E_IMPORT traceback=False 
+PASS  [cli] check --lock is a loop: exit=1 code=E_LOCK_MISSING traceback=False 
+PASS  [cli] run --lock is a loop: exit=1 code=E_LOCK_MISSING traceback=False 
+PASS  [cli] run --input-file is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] run --capabilities is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] run --store is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] run --store inside a loop directory: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] lock --output is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] lock <file> is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] fmt <file> is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] verify <file> is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [cli] compile <file> is a loop: exit=1 code=E_HOST_IO traceback=False 
+PASS  [L1] capabilities root is a loop directory, program reads a file -> exit 0, Err(E_FILE_READ), equal to the absent-root control: True: exit=0 code=None traceback=False 
+PASS  [L1] control: real root, real file -> complete with Ok("hello"): True: exit=0 code=None traceback=False 
+PASS  [L1] file resource is a loop under a real root -> exit 0 and Err: True: exit=0 code=None traceback=False 
+PASS  [L1] file resource inside a loop subdirectory -> exit 0 and Err: True: exit=0 code=None traceback=False 
+PASS  [L1] file resource is an absolute loop outside the root -> exit 0 and Err: True: exit=0 code=None traceback=False 
+PASS  [lsp] didOpen loop document: logMessage, no diagnostics for it, server keeps serving: exit=0 replies=5 traceback=False ["textDocument/didOpen: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'"] 
+PASS  [lsp] hover on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving: exit=0 replies=5 traceback=False ({'code': -32602, 'message': "[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'"}, []) 
+PASS  [lsp] definition on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving: exit=0 replies=5 traceback=False ({'code': -32602, 'message': "[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'"}, []) 
+PASS  [lsp] completion on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving: exit=0 replies=5 traceback=False ({'code': -32602, 'message': "[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'"}, []) 
+PASS  [lsp] formatting on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving: exit=0 replies=5 traceback=False ({'code': -32602, 'message': "[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'"}, []) 
+PASS  [lsp] didChange on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving: exit=0 replies=5 traceback=False (None, ["textDocument/didChange: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'"]) 
+PASS  [lsp] didClose on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving: exit=0 replies=5 traceback=False (None, ["textDocument/didClose: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'"]) 
+PASS  [lsp] didOpen a document whose directory is a loop: logMessage, server keeps serving: exit=0 replies=5 traceback=False ["textDocument/didOpen: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/ldir/x.prm'"] 
+PASS  [lsp] open document imports a module that is a loop: E_IMPORT/E_HOST_IO published, server keeps serving: exit=0 replies=6 traceback=False {'file:///private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/importer.prm': ['E_IMPORT'], 'file:///private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/main.prm': []} 
+PASS  [lsp] initialize with a loop rootUri: strict interpreter -> -32602 then -32002; tolerant -> result: exit=1 replies=3 traceback=False {1: {'code': -32602, 'message': "[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/ldir'"}, 2: {'code': -32002, 'message': "(-32002, 'Server not initialize 
+PASS  [lsp] --root is a loop: strict -> E_HOST_IO text diagnostic, no server; tolerant -> serves: exit=1 replies=0 traceback=False (1, "E_HOST_IO at 0:0: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_reval", []) E_HOST_IO at 0:0: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/ldir'
+PASS  [lsp] lsp --foreign-registry is a loop: E_HOST_IO before the server starts: exit=1 replies=0 traceback=False (1, "E_HOST_IO at 0:0: [Errno 62] Too many levels of symbolic links: '/private/tmp/to") 0: [Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'
+SUMMARY {'cases': 69, 'failed': []}

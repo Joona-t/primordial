@@ -1,0 +1,929 @@
+{
+ "interpreter": "Python 3.11.17",
+ "cases": [
+  {
+   "area": "providers",
+   "name": "library LocalCLIProvider.claude(executable=loop)",
+   "exit": 0,
+   "code": "OSError 62 [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation",
+   "traceback": false,
+   "ok": true,
+   "expected": [
+    "OSError ELOOP"
+   ]
+  },
+  {
+   "exit": 1,
+   "code": "E_PROVIDER_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PROVIDER_CONFIG\", \"message\": \"Claude CLI is not installed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"~/Documents/primordial/language/apps/inventory.prm\", \"span\": null}}\n",
+   "area": "providers",
+   "name": "run --provider claude, PATH holds only a self-loop `claude` (store created: False)",
+   "expected": [
+    "E_PROVIDER_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_PROVIDER_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PROVIDER_CONFIG\", \"message\": \"Claude CLI is not installed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"~/Documents/primordial/language/apps/inventory.prm\", \"span\": null}}\n",
+   "area": "providers",
+   "name": "run --provider claude, PATH is itself a loop directory (store created: False)",
+   "expected": [
+    "E_PROVIDER_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_PROVIDER_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PROVIDER_CONFIG\", \"message\": \"Claude CLI is not installed\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"~/Documents/primordial/language/apps/inventory.prm\", \"span\": null}}\n",
+   "area": "providers",
+   "name": "run --provider claude, PATH `claude` is a symlink into a loop (store created: False)",
+   "expected": [
+    "E_PROVIDER_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 0,
+   "code": null,
+   "status": "checked",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"checked\", \"module\": \"main\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"4d9ca100935fed4a28b96d4bfa3a8e43ce383155ce925e71fb3db826a0ff6fa2\", \"functions\": [\"main::main\"], \"modules\": [\"main\"]}\n",
+   "area": "interop",
+   "name": "control: check with a good registry",
+   "expected": "exit 0",
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/pr",
+   "area": "interop",
+   "name": "--foreign-registry is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loopdir/r.json'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"sou",
+   "area": "interop",
+   "name": "--foreign-registry inside a loop directory",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Dependency path cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/main.p",
+   "area": "interop",
+   "name": "dependency is a loop",
+   "expected": [
+    "E_FOREIGN_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Dependency path cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/main.p",
+   "area": "interop",
+   "name": "dependency inside a loop directory",
+   "expected": [
+    "E_FOREIGN_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Direct script path cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/mai",
+   "area": "interop",
+   "name": "direct python script is a loop",
+   "expected": [
+    "E_FOREIGN_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Direct script path cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/mai",
+   "area": "interop",
+   "name": "direct python script inside a loop directory",
+   "expected": [
+    "E_FOREIGN_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Executable unavailable\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/main.prm\", \"span\":",
+   "area": "interop",
+   "name": "python argv[0] (interpreter) is a loop",
+   "expected": [
+    "E_FOREIGN_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Executable unavailable\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/main.prm\", \"span\":",
+   "area": "interop",
+   "name": "python argv[0] bare name through a PATH holding only a loop",
+   "expected": [
+    "E_FOREIGN_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Executable unavailable\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/main.prm\", \"span\":",
+   "area": "interop",
+   "name": "rust transport argv[0] is a loop",
+   "expected": [
+    "E_FOREIGN_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Executable unavailable\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/main.prm\", \"span\":",
+   "area": "interop",
+   "name": "mcp transport argv[0] is a loop",
+   "expected": [
+    "E_FOREIGN_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Executable unavailable\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/main.prm\", \"span\":",
+   "area": "interop",
+   "name": "mcp transport argv[0] inside a loop directory",
+   "expected": [
+    "E_FOREIGN_CONFIG"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 0,
+   "code": null,
+   "status": "complete",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"complete\", \"run_id\": \"r1\", \"result\": \"observed:a\", \"semantics\": \"primordial-general-1\"}\n",
+   "area": "interop",
+   "name": "control run r1 with a registered dependency and alias -> complete",
+   "expected": "exit 0",
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Dependency path cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/main.p",
+   "area": "interop",
+   "name": "run after the registered dependency became a loop",
+   "expected": [
+    "E_FOREIGN_CONFIG",
+    "E_FOREIGN_IDENTITY"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_FOREIGN_CONFIG",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FOREIGN_CONFIG\", \"message\": \"Dependency path cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/interop/main.p",
+   "area": "interop",
+   "name": "run after the registered alias became a loop",
+   "expected": [
+    "E_FOREIGN_CONFIG",
+    "E_FOREIGN_IDENTITY"
+   ],
+   "ok": true
+  },
+  {
+   "area": "interop",
+   "name": "library verify_files after the dependency became a loop",
+   "exit": 0,
+   "code": "E_FOREIGN_IDENTITY",
+   "traceback": false,
+   "ok": true,
+   "expected": [
+    "E_FOREIGN_IDENTITY"
+   ]
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/pr",
+   "area": "interop",
+   "name": "fmt --foreign-registry is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/pr",
+   "area": "interop",
+   "name": "lock --foreign-registry is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/pr",
+   "area": "interop",
+   "name": "run --foreign-registry is a loop (no store created)",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"Store does not exist: /private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "trace",
+   "name": "trace --store is a loop (JSON)",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": null,
+   "traceback": false,
+   "stderr_tail": "E_HOST_IO at 0:0: Store does not exist: /private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop",
+   "stdout_head": "",
+   "area": "trace",
+   "name": "trace --store is a loop (text)",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"Store does not exist: /private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loopdir/apps.sqlite\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": n",
+   "area": "trace",
+   "name": "trace --store inside a loop directory",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_IMPORT",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_IMPORT\", \"message\": \"Entry source or package root cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "trace",
+   "name": "trace --source is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_IMPORT"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_IMPORT",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_IMPORT\", \"message\": \"Entry source or package root cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "trace",
+   "name": "trace --root is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_IMPORT"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_IMPORT",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_IMPORT\", \"message\": \"Entry source or package root cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "trace",
+   "name": "trace --source inside a loop directory",
+   "expected": [
+    "E_HOST_IO",
+    "E_IMPORT"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 0,
+   "code": null,
+   "status": "complete",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"complete\", \"status_reason\": \"g_runs.result is recorded\", \"outcome\": \"ok\", \"run\": {\"id\": \"add-1\", \"identity\": {\"semantics\": \"primordial-general-1\", \"closure_hash\": \"cd7de5532921c04e3431d33cfff7c1243b99d1883dc80dc31d3221457e6287af\", \"entry\": \"main\", \"adapter\": \"extractive-stub-v1\", \"inputs",
+   "area": "trace",
+   "name": "control: --store through a plain (non-loop) symlink traces",
+   "expected": "exit 0",
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "L1",
+   "name": "runtime-inspect --store is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loopdir/a.sqlite'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\":",
+   "area": "L1",
+   "name": "runtime-inspect --store inside a loop directory",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "L1",
+   "name": "inspect --store is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loopdir/a.sqlite'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\":",
+   "area": "L1",
+   "name": "inspect --store inside a loop directory",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"Store does not exist: /private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "cli",
+   "name": "store-info --store is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"Store does not exist: /private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "cli",
+   "name": "migrate --store is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_MIGRATION_BACKUP\", \"message\": \"Backup path is a symbolic link\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "cli",
+   "name": "migrate --backup is a loop (real store)",
+   "expected": "any E_ code",
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_RECEIPT",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_RECEIPT\", \"message\": \"Incomplete reconciliation evidence\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null, \"span\": null}}\n",
+   "area": "cli",
+   "name": "reconcile --store is a loop",
+   "expected": "any E_ code",
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": null",
+   "area": "cli",
+   "name": "reconcile --receipt is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/pr",
+   "area": "cli",
+   "name": "check <file> is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_IMPORT"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_IMPORT",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_IMPORT\", \"message\": \"Entry source or package root cannot be resolved\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"~/Documents/primordial/language/apps/inventory.prm\", \"span\": nu",
+   "area": "cli",
+   "name": "check --root is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_IMPORT"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_LOCK_MISSING",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISSING\", \"message\": \"Lockfile cannot be read: [Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, ",
+   "area": "cli",
+   "name": "check --lock is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_LOCK_MISSING"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_LOCK_MISSING",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_LOCK_MISSING\", \"message\": \"Lockfile cannot be read: [Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, ",
+   "area": "cli",
+   "name": "run --lock is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_LOCK_MISSING"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/Us",
+   "area": "cli",
+   "name": "run --input-file is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/Us",
+   "area": "cli",
+   "name": "run --capabilities is a loop",
+   "expected": [
+    "E_CONFIG",
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/Us",
+   "area": "cli",
+   "name": "run --store is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loopdir/s.sqlite'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"s",
+   "area": "cli",
+   "name": "run --store inside a loop directory",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"Lockfile path is a symbolic link\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"~/Documents/primordial/language/apps/inventory.prm\", \"span\": null}}\n",
+   "area": "cli",
+   "name": "lock --output is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_LOCK_MISMATCH",
+    "E_LOCK_MISSING"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/pr",
+   "area": "cli",
+   "name": "lock <file> is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_IMPORT"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/pr",
+   "area": "cli",
+   "name": "fmt <file> is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_IMPORT"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/pr",
+   "area": "cli",
+   "name": "verify <file> is a loop",
+   "expected": [
+    "E_HOST_IO"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 1,
+   "code": "E_HOST_IO",
+   "status": "error",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_HOST_IO\", \"message\": \"[Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/pr",
+   "area": "cli",
+   "name": "compile <file> is a loop",
+   "expected": [
+    "E_HOST_IO",
+    "E_IMPORT"
+   ],
+   "ok": true
+  },
+  {
+   "exit": 0,
+   "code": null,
+   "status": "complete",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"complete\", \"run_id\": \"c-5\", \"result\": {\"$type\": \"Outcome<Text>\", \"tag\": \"Err\", \"values\": [\"E_FILE_READ\"]}, \"semantics\": \"primordial-general-1\"}\n",
+   "area": "L1",
+   "name": "capabilities root is a loop directory, program reads a file -> exit 0, Err(E_FILE_READ), equal to the absent-root control: True",
+   "expected": "exit 0",
+   "ok": true
+  },
+  {
+   "exit": 0,
+   "code": null,
+   "status": "complete",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"complete\", \"run_id\": \"c-7\", \"result\": {\"$type\": \"Outcome<Text>\", \"tag\": \"Ok\", \"values\": [\"hello\"]}, \"semantics\": \"primordial-general-1\"}\n",
+   "area": "L1",
+   "name": "control: real root, real file -> complete with Ok(\"hello\"): True",
+   "expected": "exit 0",
+   "ok": true
+  },
+  {
+   "exit": 0,
+   "code": null,
+   "status": "complete",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"complete\", \"run_id\": \"c-8\", \"result\": {\"$type\": \"Outcome<Text>\", \"tag\": \"Err\", \"values\": [\"E_FILE_READ\"]}, \"semantics\": \"primordial-general-1\"}\n",
+   "area": "L1",
+   "name": "file resource is a loop under a real root -> exit 0 and Err: True",
+   "expected": "exit 0",
+   "ok": true
+  },
+  {
+   "exit": 0,
+   "code": null,
+   "status": "complete",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"complete\", \"run_id\": \"c-9\", \"result\": {\"$type\": \"Outcome<Text>\", \"tag\": \"Err\", \"values\": [\"E_FILE_READ\"]}, \"semantics\": \"primordial-general-1\"}\n",
+   "area": "L1",
+   "name": "file resource inside a loop subdirectory -> exit 0 and Err: True",
+   "expected": "exit 0",
+   "ok": true
+  },
+  {
+   "exit": 0,
+   "code": null,
+   "status": "complete",
+   "traceback": false,
+   "stderr_tail": "",
+   "stdout_head": "{\"status\": \"complete\", \"run_id\": \"c-10\", \"result\": {\"$type\": \"Outcome<Text>\", \"tag\": \"Err\", \"values\": [\"E_FILE_READ\"]}, \"semantics\": \"primordial-general-1\"}\n",
+   "area": "L1",
+   "name": "file resource is an absolute loop outside the root -> exit 0 and Err: True",
+   "expected": "exit 0",
+   "ok": true
+  },
+  {
+   "area": "lsp",
+   "name": "didOpen loop document: logMessage, no diagnostics for it, server keeps serving",
+   "exit": 0,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "[\"textDocument/didOpen: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'\"]",
+   "replies": 5
+  },
+  {
+   "area": "lsp",
+   "name": "hover on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving",
+   "exit": 0,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "({'code': -32602, 'message': \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'\"}, [])",
+   "replies": 5
+  },
+  {
+   "area": "lsp",
+   "name": "definition on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving",
+   "exit": 0,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "({'code': -32602, 'message': \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'\"}, [])",
+   "replies": 5
+  },
+  {
+   "area": "lsp",
+   "name": "completion on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving",
+   "exit": 0,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "({'code': -32602, 'message': \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'\"}, [])",
+   "replies": 5
+  },
+  {
+   "area": "lsp",
+   "name": "formatting on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving",
+   "exit": 0,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "({'code': -32602, 'message': \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'\"}, [])",
+   "replies": 5
+  },
+  {
+   "area": "lsp",
+   "name": "didChange on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving",
+   "exit": 0,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "(None, [\"textDocument/didChange: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'\"])",
+   "replies": 5
+  },
+  {
+   "area": "lsp",
+   "name": "didClose on a loop URI never opened: -32602 error (notification: logMessage), server keeps serving",
+   "exit": 0,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "(None, [\"textDocument/didClose: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/loop.prm'\"])",
+   "replies": 5
+  },
+  {
+   "area": "lsp",
+   "name": "didOpen a document whose directory is a loop: logMessage, server keeps serving",
+   "exit": 0,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "[\"textDocument/didOpen: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/ldir/x.prm'\"]",
+   "replies": 5
+  },
+  {
+   "area": "lsp",
+   "name": "open document imports a module that is a loop: E_IMPORT/E_HOST_IO published, server keeps serving",
+   "exit": 0,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "{'file:///private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/importer.prm': ['E_IMPORT'], 'file:///private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/main.prm': []}",
+   "replies": 6
+  },
+  {
+   "area": "lsp",
+   "name": "initialize with a loop rootUri: strict interpreter -> -32602 then -32002; tolerant -> result",
+   "exit": 1,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "",
+   "ok": true,
+   "detail": "{1: {'code': -32602, 'message': \"[Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/ldir'\"}, 2: {'code': -32002, 'message': \"(-32002, 'Server not initialized')\"}, 3: {'code': -32002, 'message': \"(-32002, 'Server not initialized')\"}}",
+   "replies": 3
+  },
+  {
+   "area": "lsp",
+   "name": "--root is a loop: strict -> E_HOST_IO text diagnostic, no server; tolerant -> serves",
+   "exit": 1,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "E_HOST_IO at 0:0: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/lsp/ldir'\n",
+   "ok": true,
+   "detail": "(1, \"E_HOST_IO at 0:0: [Errno 62] Symlink loop: '/private/tmp/tooling_hardening_reval\", [])",
+   "replies": 0
+  },
+  {
+   "area": "lsp",
+   "name": "lsp --foreign-registry is a loop: E_HOST_IO before the server starts",
+   "exit": 1,
+   "code": null,
+   "traceback": false,
+   "stderr_tail": "E_HOST_IO at 0:0: [Errno 62] Too many levels of symbolic links: '/private/tmp/tooling_hardening_revalidation_r2/loops/loops-py311/loop'\n",
+   "ok": true,
+   "detail": "(1, \"E_HOST_IO at 0:0: [Errno 62] Too many levels of symbolic links: '/private/tmp/to\")",
+   "replies": 0
+  }
+ ],
+ "loop_resolve_behaviour": "strict RuntimeError",
+ "summary": {
+  "cases": 69,
+  "failed": []
+ }
+}

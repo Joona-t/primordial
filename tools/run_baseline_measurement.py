@@ -27,7 +27,6 @@ import json
 import os
 import sys
 import time
-from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,25 +36,15 @@ if str(_tools_dir) not in sys.path:
     sys.path.insert(0, str(_tools_dir))
 
 from baseline_measurement import (
-    TaskSpec,
     bootstrap_ci,
-    collect_metrics,
-    compute_detection_rate,
-    compute_false_positive_rate,
 )
 from openclaw_adapter import (
-    OpenClawAdapter,
-    compute_provenance_depth,
-    compute_reversibility_score,
     group_events_by_task,
     parse_ledger_events,
     process_ledger,
     run_openclaw_analysis,
-    validate_chamber,
 )
 from structured_logging_baseline import (
-    SchemaValidator,
-    StructuredLoggingSession,
     process_ledger_with_logging,
 )
 
@@ -420,7 +409,7 @@ def detect_cursor_patterns(ledger_path: str) -> dict:
     They represent structural state loss at the queue worker layer.
     """
     events = parse_ledger_events(ledger_path)
-    task_groups = group_events_by_task(events)
+    group_events_by_task(events)
 
     cursor_resets = []
     has_completed_task = False

@@ -17,7 +17,6 @@ This module provides both:
 """
 
 import hashlib
-import json
 import re
 from collections import Counter
 

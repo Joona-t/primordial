@@ -1,0 +1,36 @@
+module t3;
+
+fn dest_of(answer: Text) -> Text {
+  return if text_contains(answer, "design") {
+    return "design";
+  } else {
+    return if text_contains(answer, "ops") {
+      return "ops";
+    } else {
+      return if text_contains(answer, "ideas") {
+        return "ideas";
+      } else {
+        return "archive";
+      };
+    };
+  };
+}
+
+task file_one(file: Text, body: Text) -> Text effects [store.read, store.write, model.call, foreign.call] {
+  let header = text_concat(text_concat("#item: ", file), "\nYou file notes into folders. Reply with exactly one word, the folder for the note below: design (decisions and contracts), ops (operations and checklists), ideas (unplanned ideas) or archive (superseded records). No other text.\n\n");
+  let answer = artifact_text(derive(remember(text_concat(header, body))));
+  return foreign_move_note(file, dest_of(answer));
+}
+
+task file_from(files: List<Text>, texts: List<Text>, i: I64) -> I64 effects [store.read, store.write, model.call, foreign.call] {
+  return if i == list_len<Text>(files) {
+    return i;
+  } else {
+    let moved = file_one(files[i], texts[i]);
+    return file_from(files, texts, i + 1);
+  };
+}
+
+task main(files: List<Text>, texts: List<Text>) -> I64 effects [store.read, store.write, model.call, foreign.call] {
+  return file_from(files, texts, 0);
+}

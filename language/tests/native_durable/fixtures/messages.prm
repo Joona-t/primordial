@@ -1,0 +1,7 @@
+module messages;
+task main(text: Text, message: Text, send_version: I64, receive_version: I64) -> Outcome<Artifact<Text>> effects [store.read, store.write, mailbox.send, mailbox.receive] {
+  let source = remember(text);
+  let sent = mailbox_send("jobs", message, source, send_version);
+  let pause = checkpoint();
+  return mailbox_receive("jobs", receive_version);
+}

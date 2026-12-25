@@ -1,0 +1,10 @@
+### TCB demonstration: a MOCK lean binary (prints version 4.35.0 and fabricated axiom lines). Any 'proved' here is NOT proof evidence.
+## prove tricky_wrong_proof (spec wrong at x=7, domain [0,1,2,3]) with mock lean
+{"toolchain": "Lean (version 4.35.0, FAKE-validator-mock, commit 0000000, Release)", "lean_sha256": "92c9380aa5a61b2c2b617d93da67672fc066ac29e3b93e7221daac1eb897c8ae", "proof_sha256": "1b4ad9ab2d4d1dd84d1c5d60599cd7a8d0f72078e77c3d919b7f00703c4c58ca", "cases": 4, "axiom_output": "'PrimordialContract.obligation_1' depends on axioms: [propext]\n'PrimordialContract.obligation_2' depends on axioms: [propext]\n'PrimordialContract.obligation_3' depends on axioms: [propext]\n'PrimordialContract.obligation_4' depends on axioms: [propext]\n", "scope": "exact finite input product only", "status": "prove
+exit=0
+## mock lean that prints FEWER axiom lines than obligations (regex count check)
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_CONTRACT_PROOF", "message": "Lean rejected the finite obligation: 'PrimordialContract.obligation_1' depends on axioms: [propext]\n'PrimordialContract.obligation_2' depends on axioms: [propext]\n'PrimordialContract.obl
+exit=0
+## mock lean reporting a sorryAx axiom
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PROOF_AXIOM", "message": "Unexpected theorem axiom: propext, sorryAx", "severity": "error", "line": 0, "column": 0, "module": null, "source": "/private/tmp/proofs_scrutiny_r1/cli/root/shop.prm", "span": null}}
+exit=0

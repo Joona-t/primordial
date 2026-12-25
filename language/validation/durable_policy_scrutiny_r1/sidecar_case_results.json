@@ -1,0 +1,734 @@
+[
+ {
+  "label": "F0 filesystem is case-insensitive (APFS default)",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "F0 filesystem is Unicode-normalization-insensitive",
+  "verdict": "PASS",
+  "detail": ""
+ },
+ {
+  "label": "F1a --backup S.SQLITE-journal (case variant of the store name)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1a/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1a/S.SQLITE-journal",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1a/S.SQLITE-journal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1a/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "10d166510890f2f5a7768a577a3a5f4a8f0c263979585674e82397ea3f0060b8",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1a/S.SQLITE-journal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F1a --backup S.SQLITE-journal (case variant of the store name): store bytes unchanged and no receipt row",
+  "verdict": "FAIL",
+  "detail": "{'migrated': True, 'backup_exists': False}"
+ },
+ {
+  "label": "F1b --backup s.sqlite-JOURNAL (case variant of the suffix)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1b/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1b/s.sqlite-JOURNAL",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1b/s.sqlite-JOURNAL is missing or changed; the recorded receipt names a backup that cannot be trusted",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1b/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "804adb48c85705264154d1ee6c37ee64e379bfef986c7a700494d0526e0a823a",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1b/s.sqlite-JOURNAL is missing or changed; the recorded receipt names a backup that cannot be trusted",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F1b --backup s.sqlite-JOURNAL (case variant of the suffix): store bytes unchanged and no receipt row",
+  "verdict": "FAIL",
+  "detail": "{'migrated': True, 'backup_exists': False}"
+ },
+ {
+  "label": "F1c --backup s.sqlite-Journal",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1c/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1c/s.sqlite-Journal",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1c/s.sqlite-Journal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1c/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "cedff575fc6be42306004494b490033bdc8be81e8882feccd5663157170bf33c",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1c/s.sqlite-Journal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F1c --backup s.sqlite-Journal: store bytes unchanged and no receipt row",
+  "verdict": "FAIL",
+  "detail": "{'migrated': True, 'backup_exists': False}"
+ },
+ {
+  "label": "F1d --backup S.sqlite-wal",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1d/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1d/S.sqlite-wal",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1d/S.sqlite-wal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1d/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "8f78d3ed1197f964bba14f6a01ad9672dda4faa89600f7301481f9e7fb8a7bdc",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1d/S.sqlite-wal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F1d --backup S.sqlite-wal: store bytes unchanged and no receipt row",
+  "verdict": "FAIL",
+  "detail": "{'migrated': True, 'backup_exists': False}"
+ },
+ {
+  "label": "F1e --backup s.sqlite-WAL",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1e/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1e/s.sqlite-WAL",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1e/s.sqlite-WAL is missing or changed; the recorded receipt names a backup that cannot be trusted",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1e/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "3d84127758add0fda91f178267e70109e3dca14772724ed712a29f97cccca280",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1e/s.sqlite-WAL is missing or changed; the recorded receipt names a backup that cannot be trusted",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F1e --backup s.sqlite-WAL: store bytes unchanged and no receipt row",
+  "verdict": "FAIL",
+  "detail": "{'migrated': True, 'backup_exists': False}"
+ },
+ {
+  "label": "F1f --backup s.SQLITE-shm",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1f/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1f/s.SQLITE-shm",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1f/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "61a2ebfc17d08047b7869ce4a7a1f0c17f053a4aabd00f6196c31ecd7476f237",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1f/s.sqlite-shm"
+  ],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1f/s.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "b8557f1423f65d94f79481c6e99f24d928fdc2f9d10daffcebc492973ef24c25",
+   "backup": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1f/s.SQLITE-shm",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1f/s.SQLITE-shm",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T03:59:36+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "F1f --backup s.SQLITE-shm: store bytes unchanged and no receipt row",
+  "verdict": "FAIL",
+  "detail": "{'migrated': True, 'backup_exists': True}"
+ },
+ {
+  "label": "F1g --backup s.sqlite-SHM",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1g/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1g/s.sqlite-SHM",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1g/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "f609a811ee73a732fce9183c6cb6425fbb0883293bfbc909f6df3ee11ca897a6",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1g/s.sqlite-shm"
+  ],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1g/s.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "b4d2284a6a1f102aff0132f93c5e280f137f29ad84453f1b604a99557623a698",
+   "backup": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1g/s.sqlite-SHM",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F1g/s.sqlite-SHM",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T03:59:36+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "F1g --backup s.sqlite-SHM: store bytes unchanged and no receipt row",
+  "verdict": "FAIL",
+  "detail": "{'migrated': True, 'backup_exists': True}"
+ },
+ {
+  "label": "F2a NFD-spelled store + -journal",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2a/caf\u00e9.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2a/cafe\u0301.sqlite-journal",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2a/cafe\u0301.sqlite-journal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2a/caf\u00e9.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "b7fa7dfe7e66430c18e27b3fb75670939640ac93a8a593367bbc9253b9357669",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2a/cafe\u0301.sqlite-journal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F2a NFD-spelled store + -journal: store bytes unchanged and no receipt row",
+  "verdict": "FAIL",
+  "detail": "{'migrated': True, 'backup_exists': False}"
+ },
+ {
+  "label": "F2b NFD-spelled store + -wal",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2b/caf\u00e9.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2b/cafe\u0301.sqlite-wal",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2b/cafe\u0301.sqlite-wal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2b/caf\u00e9.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "1549b60fc6d5b7c30779abd66b84ef89a34a820b52d41d34c46fc912f8bd4d44",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "FAIL",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "The store was migrated but its backup at /private/tmp/durable_policy_scrutiny_r1/sidecar_case/F2b/cafe\u0301.sqlite-wal is missing or changed; the recorded receipt names a backup that cannot be trusted",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F2b NFD-spelled store + -wal: store bytes unchanged and no receipt row",
+  "verdict": "FAIL",
+  "detail": "{'migrated': True, 'backup_exists': False}"
+ },
+ {
+  "label": "F3a exact -journal (control: refused)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F3a/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F3a/s.sqlite-journal",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F3a/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F3a exact -journal (control: refused): store bytes unchanged and no receipt row",
+  "verdict": "PASS",
+  "detail": "{'migrated': False, 'backup_exists': False}"
+ },
+ {
+  "label": "F3b exact -wal (control: refused)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F3b/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F3b/s.sqlite-wal",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F3b/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F3b exact -wal (control: refused): store bytes unchanged and no receipt row",
+  "verdict": "PASS",
+  "detail": "{'migrated': False, 'backup_exists': False}"
+ },
+ {
+  "label": "F3c exact -shm (control: refused)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F3c/s.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F3c/s.sqlite-shm",
+   "--json"
+  ],
+  "returncode": 1,
+  "code": "E_MIGRATION_BACKUP",
+  "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+  "status": "error",
+  "stderr": "",
+  "seconds": 0.05,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F3c/s.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "bytes_unchanged": true,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 1,
+   "code": "E_MIGRATION_BACKUP",
+   "bytes_unchanged": true
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "error",
+   "diagnostic": {
+    "schema": "primordial-diagnostic-1",
+    "code": "E_MIGRATION_BACKUP",
+    "message": "Backup path is an SQLite sidecar of the store (-journal/-wal/-shm); choose another name",
+    "severity": "error",
+    "line": 0,
+    "column": 0,
+    "module": null,
+    "source": null,
+    "span": null
+   }
+  }
+ },
+ {
+  "label": "F3c exact -shm (control: refused): store bytes unchanged and no receipt row",
+  "verdict": "PASS",
+  "detail": "{'migrated': False, 'backup_exists': False}"
+ },
+ {
+  "label": "F4 store via symlink, --backup link.sqlite-journal (SQLite journals the REAL name)",
+  "cmd": [
+   "~/.local/bin/python3.11",
+   "-m",
+   "primordial",
+   "migrate",
+   "--store",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F4/link.sqlite",
+   "--to",
+   "meta-1",
+   "--backup",
+   "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F4/link.sqlite-journal",
+   "--json"
+  ],
+  "returncode": 0,
+  "code": null,
+  "message": null,
+  "status": "migrated",
+  "stderr": "",
+  "seconds": 0.06,
+  "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F4/real.sqlite",
+  "sha_before": "bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380",
+  "sha_after": "1f80b8c26e03118a3ecab002ddbbca4988178b98588db7cdf8d6f21f78f77dfb",
+  "bytes_unchanged": false,
+  "store_exists_after": true,
+  "sidecars_after": [],
+  "expected": {
+   "returncode": 0,
+   "status": "migrated"
+  },
+  "verdict": "PASS",
+  "stdout_json": {
+   "status": "migrated",
+   "store": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F4/link.sqlite",
+   "migration": "meta-1",
+   "format": "primordial-core-1",
+   "semantics": "0.1.0",
+   "user_version": 1,
+   "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+   "post_logical_sha256": "2a002011867d23782a2abd1d2730f8791fd84883a1717158856e388224670902",
+   "backup": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F4/link.sqlite-journal",
+   "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+   "backup_status": "created",
+   "migrations": [
+    {
+     "name": "meta-1",
+     "format": "primordial-core-1",
+     "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e",
+     "backup": "/private/tmp/durable_policy_scrutiny_r1/sidecar_case/F4/link.sqlite-journal",
+     "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f",
+     "tool_version": "0.1.0",
+     "applied_at": "2026-10-27T03:59:37+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "label": "F4 the backup exists after commit and has the recorded hash",
+  "verdict": "PASS",
+  "detail": ""
+ }
+]

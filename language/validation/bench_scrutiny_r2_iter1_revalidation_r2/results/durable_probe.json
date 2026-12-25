@@ -1,0 +1,1772 @@
+{
+ "summary": {
+  "cases": 26,
+  "equal": 24,
+  "unequal": [
+   "kill-native-then-resume-native",
+   "kill-native-then-resume-reference"
+  ],
+  "notes": {
+   "compile": {
+    "durable": "d10b0db469d5d8f5693b45d1dd97e40f090eaac0cb909310d709ec7762c6061c",
+    "pause": "d7e6467f0218fad49a4cd60708ad371ab8bf31c44896febe62e7ebd65eda7246"
+   },
+   "locks": {
+    "durable": {
+     "status": "created",
+     "lockfile": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/locks/durable.lock",
+     "lock_hash": "452bef8f8fb8e067aed8cdddf8f00075ebc214054d7dd50b946f2e5d8b2e03c8",
+     "closure_hash": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+     "modules": [
+      "durable"
+     ],
+     "added": [
+      "durable"
+     ],
+     "removed": [],
+     "changed": []
+    },
+    "pause": {
+     "status": "created",
+     "lockfile": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/locks/pause.lock",
+     "lock_hash": "6df44ff7d16aefabcac66710793e9f5f2df47488197063c2212a460fee39ea51",
+     "closure_hash": "371d6be298b63fe16cfde1a8f63a977162833a96ecc274e8bd6051e8bee1c649",
+     "modules": [
+      "pause"
+     ],
+     "added": [
+      "pause"
+     ],
+     "removed": [],
+     "changed": []
+    }
+   },
+   "kills": [
+    {
+     "victim": "native",
+     "delay": 0.05,
+     "exit": -9,
+     "g_events_after_kill": "err: attempt to write a readonly database",
+     "stdout": "",
+     "stderr": ""
+    },
+    {
+     "victim": "native",
+     "delay": 0.08,
+     "exit": -9,
+     "g_events_after_kill": 171,
+     "stdout": "",
+     "stderr": ""
+    },
+    {
+     "victim": "reference",
+     "delay": 0.12,
+     "exit": -9,
+     "g_events_after_kill": 191,
+     "stdout": "",
+     "stderr": ""
+    }
+   ],
+   "stores": {
+    "dur10-ref": {
+     "logical_sha256": "42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a",
+     "dump_sha256": "2f3494332f9f351d44d48a455aebaeb9effd61e51ddafa9c51475f286bf19b33",
+     "tables": {
+      "artifacts": 20,
+      "g_children": 0,
+      "g_events": 50,
+      "g_intents": 10,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 10,
+      "g_provider_receipts": 10,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/dur10-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "dur10-nat": {
+     "logical_sha256": "42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a",
+     "dump_sha256": "2f3494332f9f351d44d48a455aebaeb9effd61e51ddafa9c51475f286bf19b33",
+     "tables": {
+      "artifacts": 20,
+      "g_children": 0,
+      "g_events": 50,
+      "g_intents": 10,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 10,
+      "g_provider_receipts": 10,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/dur10-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "dur10-ref-replayed": {
+     "logical_sha256": "42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a",
+     "dump_sha256": "2f3494332f9f351d44d48a455aebaeb9effd61e51ddafa9c51475f286bf19b33",
+     "tables": {
+      "artifacts": 20,
+      "g_children": 0,
+      "g_events": 50,
+      "g_intents": 10,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 10,
+      "g_provider_receipts": 10,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/dur10-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "dur10-nat-replayed": {
+     "logical_sha256": "42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a",
+     "dump_sha256": "2f3494332f9f351d44d48a455aebaeb9effd61e51ddafa9c51475f286bf19b33",
+     "tables": {
+      "artifacts": 20,
+      "g_children": 0,
+      "g_events": 50,
+      "g_intents": 10,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 10,
+      "g_provider_receipts": 10,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/dur10-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "dur100-ref": {
+     "logical_sha256": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dump_sha256": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "tables": {
+      "artifacts": 200,
+      "g_children": 0,
+      "g_events": 500,
+      "g_intents": 100,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 100,
+      "g_provider_receipts": 100,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/dur100-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "dur100-nat": {
+     "logical_sha256": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dump_sha256": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "tables": {
+      "artifacts": 200,
+      "g_children": 0,
+      "g_events": 500,
+      "g_intents": 100,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 100,
+      "g_provider_receipts": 100,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/dur100-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "dur100-ref-replayed": {
+     "logical_sha256": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dump_sha256": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "tables": {
+      "artifacts": 200,
+      "g_children": 0,
+      "g_events": 500,
+      "g_intents": 100,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 100,
+      "g_provider_receipts": 100,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/dur100-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "dur100-nat-replayed": {
+     "logical_sha256": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dump_sha256": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "tables": {
+      "artifacts": 200,
+      "g_children": 0,
+      "g_events": 500,
+      "g_intents": 100,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 100,
+      "g_provider_receipts": 100,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/dur100-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-nat-nat-after1": {
+     "logical_sha256": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+     "dump_sha256": "e157a5bc786f4c5704129646eb8b48bd68bff6cd23379431476ddefc31769113",
+     "tables": {
+      "artifacts": 2,
+      "g_children": 0,
+      "g_events": 3,
+      "g_intents": 1,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 0,
+      "g_provider_receipts": 1,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-nat-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-nat-nat-after2": {
+     "logical_sha256": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "dump_sha256": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "tables": {
+      "artifacts": 4,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 2,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 2,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-nat-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-nat-nat-after3": {
+     "logical_sha256": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "dump_sha256": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "tables": {
+      "artifacts": 4,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 2,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 2,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-nat-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-ref-ref-after1": {
+     "logical_sha256": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+     "dump_sha256": "e157a5bc786f4c5704129646eb8b48bd68bff6cd23379431476ddefc31769113",
+     "tables": {
+      "artifacts": 2,
+      "g_children": 0,
+      "g_events": 3,
+      "g_intents": 1,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 0,
+      "g_provider_receipts": 1,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-ref-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-ref-ref-after2": {
+     "logical_sha256": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "dump_sha256": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "tables": {
+      "artifacts": 4,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 2,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 2,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-ref-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-ref-ref-after3": {
+     "logical_sha256": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "dump_sha256": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "tables": {
+      "artifacts": 4,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 2,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 2,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-ref-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-nat-ref-after1": {
+     "logical_sha256": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+     "dump_sha256": "e157a5bc786f4c5704129646eb8b48bd68bff6cd23379431476ddefc31769113",
+     "tables": {
+      "artifacts": 2,
+      "g_children": 0,
+      "g_events": 3,
+      "g_intents": 1,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 0,
+      "g_provider_receipts": 1,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-nat-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-nat-ref-after2": {
+     "logical_sha256": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "dump_sha256": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "tables": {
+      "artifacts": 4,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 2,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 2,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-nat-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-nat-ref-after3": {
+     "logical_sha256": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "dump_sha256": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "tables": {
+      "artifacts": 4,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 2,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 2,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-nat-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-ref-nat-after1": {
+     "logical_sha256": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+     "dump_sha256": "e157a5bc786f4c5704129646eb8b48bd68bff6cd23379431476ddefc31769113",
+     "tables": {
+      "artifacts": 2,
+      "g_children": 0,
+      "g_events": 3,
+      "g_intents": 1,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 0,
+      "g_provider_receipts": 1,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-ref-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-ref-nat-after2": {
+     "logical_sha256": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "dump_sha256": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "tables": {
+      "artifacts": 4,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 2,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 2,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-ref-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "pause-ref-nat-after3": {
+     "logical_sha256": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "dump_sha256": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "tables": {
+      "artifacts": 4,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 2,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 2,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/pause-ref-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "kill-native-resume-native": {
+     "logical_sha256": "989b85b97c3e42029db2f0e2277f8b73e96f28aaa9f2de193046ae4077d35cad",
+     "dump_sha256": "126d311b08b2a775760b9dd7256c4f82848ef1fd7a1fe66bf052455f65583d25",
+     "tables": {
+      "artifacts": 69,
+      "g_children": 0,
+      "g_events": 171,
+      "g_intents": 35,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 34,
+      "g_provider_receipts": 34,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/kill-native-resume-native.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "kill-native-resume-reference": {
+     "logical_sha256": "989b85b97c3e42029db2f0e2277f8b73e96f28aaa9f2de193046ae4077d35cad",
+     "dump_sha256": "126d311b08b2a775760b9dd7256c4f82848ef1fd7a1fe66bf052455f65583d25",
+     "tables": {
+      "artifacts": 69,
+      "g_children": 0,
+      "g_events": 171,
+      "g_intents": 35,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 34,
+      "g_provider_receipts": 34,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/kill-native-resume-reference.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "kill-reference-resume-native": {
+     "logical_sha256": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dump_sha256": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "tables": {
+      "artifacts": 200,
+      "g_children": 0,
+      "g_events": 500,
+      "g_intents": 100,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 100,
+      "g_provider_receipts": 100,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/kill-reference-resume-native.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "kill-reference-resume-reference": {
+     "logical_sha256": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dump_sha256": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "tables": {
+      "artifacts": 200,
+      "g_children": 0,
+      "g_events": 500,
+      "g_intents": 100,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 100,
+      "g_provider_receipts": 100,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/kill-reference-resume-reference.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "budget3-ref": {
+     "logical_sha256": "48392ff24b6b2779f443f588b2d07378093afad64ce16fe6796f8d4ce3095d17",
+     "dump_sha256": "5db27a1c2e4465c0e4dbf6c478ef5b2380da1bd14e2c96dfe5628b9d62c268e5",
+     "tables": {
+      "artifacts": 7,
+      "g_children": 0,
+      "g_events": 16,
+      "g_intents": 3,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 3,
+      "g_provider_receipts": 3,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/budget3-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "budget3-nat": {
+     "logical_sha256": "48392ff24b6b2779f443f588b2d07378093afad64ce16fe6796f8d4ce3095d17",
+     "dump_sha256": "5db27a1c2e4465c0e4dbf6c478ef5b2380da1bd14e2c96dfe5628b9d62c268e5",
+     "tables": {
+      "artifacts": 7,
+      "g_children": 0,
+      "g_events": 16,
+      "g_intents": 3,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 3,
+      "g_provider_receipts": 3,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/budget3-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "budget1-ref": {
+     "logical_sha256": "2c67b3690641a6a7134d9450e6f8993c9572bbe5f1e3fec369a152ef918e19af",
+     "dump_sha256": "debb30bb25fe3c3048c8980c81daf1443cacbdb227684df1c7a7b03880f26468",
+     "tables": {
+      "artifacts": 3,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 1,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 1,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/budget1-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "budget1-nat": {
+     "logical_sha256": "2c67b3690641a6a7134d9450e6f8993c9572bbe5f1e3fec369a152ef918e19af",
+     "dump_sha256": "debb30bb25fe3c3048c8980c81daf1443cacbdb227684df1c7a7b03880f26468",
+     "tables": {
+      "artifacts": 3,
+      "g_children": 0,
+      "g_events": 6,
+      "g_intents": 1,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 1,
+      "g_provider_receipts": 1,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/budget1-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "budget0-ref": {
+     "logical_sha256": "fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272",
+     "dump_sha256": "ac9847f8c5d6074e62a80757eb133d7a14984249daac2d136f5b2779b5d18a6c",
+     "tables": {
+      "artifacts": 1,
+      "g_children": 0,
+      "g_events": 1,
+      "g_intents": 0,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 0,
+      "g_provider_receipts": 0,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/budget0-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "budget0-nat": {
+     "logical_sha256": "fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272",
+     "dump_sha256": "ac9847f8c5d6074e62a80757eb133d7a14984249daac2d136f5b2779b5d18a6c",
+     "tables": {
+      "artifacts": 1,
+      "g_children": 0,
+      "g_events": 1,
+      "g_intents": 0,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 0,
+      "g_provider_receipts": 0,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/budget0-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "grant-no-outbox-write-ref": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/grant-no-outbox-write-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "grant-no-outbox-write-nat": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/grant-no-outbox-write-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "grant-other-scope-model-call-ref": {
+     "logical_sha256": "fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272",
+     "dump_sha256": "ac9847f8c5d6074e62a80757eb133d7a14984249daac2d136f5b2779b5d18a6c",
+     "tables": {
+      "artifacts": 1,
+      "g_children": 0,
+      "g_events": 1,
+      "g_intents": 0,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 0,
+      "g_provider_receipts": 0,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/grant-other-scope-model-call-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "grant-other-scope-model-call-nat": {
+     "logical_sha256": "fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272",
+     "dump_sha256": "ac9847f8c5d6074e62a80757eb133d7a14984249daac2d136f5b2779b5d18a6c",
+     "tables": {
+      "artifacts": 1,
+      "g_children": 0,
+      "g_events": 1,
+      "g_intents": 0,
+      "g_mailboxes": 0,
+      "g_messages": 0,
+      "g_outbox": 0,
+      "g_provider_receipts": 0,
+      "g_reconciliations": 0,
+      "g_runs": 1,
+      "g_state": 0
+     },
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/grant-other-scope-model-call-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": "primordial-general-2",
+      "declared_semantics": null,
+      "semantics": "primordial-general-1",
+      "status": "known",
+      "invalid_utf8_hex": null
+     }
+    },
+    "grant-empty-grants-ref": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/grant-empty-grants-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "grant-empty-grants-nat": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/grant-empty-grants-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "grant-malformed-grants-ref": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/grant-malformed-grants-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "grant-malformed-grants-nat": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/grant-malformed-grants-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "allow-allow-no-model-call-ref": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/allow-allow-no-model-call-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "allow-allow-no-model-call-nat": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/allow-allow-no-model-call-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "allow-allow-none-ref": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/allow-allow-none-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "allow-allow-none-nat": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/allow-allow-none-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "allow-allow-unknown-ref": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/allow-allow-unknown-ref.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    },
+    "allow-allow-unknown-nat": {
+     "logical_sha256": null,
+     "dump_sha256": null,
+     "tables": {},
+     "file": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r2/parity/stores/allow-allow-unknown-nat.sqlite",
+     "store_info": {
+      "schema": null,
+      "format": null,
+      "declared_semantics": null,
+      "semantics": null,
+      "status": "error",
+      "invalid_utf8_hex": null
+     }
+    }
+   }
+  }
+ },
+ "records": [
+  {
+   "id": "durable-n10-fresh",
+   "equal": true,
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": {\"$type\": \"Outcome<List<Artifact<Text>>>\", \"tag\": \"Ok\", \"values\": [[{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:5633b57e6c6b3286ae0b32b6d8c42952b7559f7456b323ddfeca31fbfb69d0d5\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:6bf684337df4675c9787a55274b418a9cef02177b6fc4fc06f4cef7f7b762cbe\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:70866142687b7d884e59a90d041b01eb011defc2e1ebc3e076b125961463f51f\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:00d9d6579f5d35128da11cb0e016f28d3b1801335913a41ac6791dd44ea11768\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bbc5843ae0c54ea02e53546eebe932483381b71d25e30e9ff6a93ba32c1206d9\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:5f3329c02e4d51031a83db337ecca73b346844cc6ef664738bb74077b99c2008\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:d9016855a03d02e4c8850d12c32fb6addf023a7027c02c4b03823c7799742e7c\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:6b73bb435d8536b9b4a9bfa95f8a35662e1cfd72b36bd3ff4549638b7d96b060\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bef956aca09d4b6ea88b0c27f5d35726c5cd49c658b4c846e227c4784b6ae786\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:370df8f37d236fad558562ded94a82da6a52d151a9faa0342169a7bb8c09fc2d\"}]]}, \"run_id\": \"bench-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "seconds": 0.064
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": {\"$type\": \"Outcome<List<Artifact<Text>>>\", \"tag\": \"Ok\", \"values\": [[{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:5633b57e6c6b3286ae0b32b6d8c42952b7559f7456b323ddfeca31fbfb69d0d5\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:6bf684337df4675c9787a55274b418a9cef02177b6fc4fc06f4cef7f7b762cbe\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:70866142687b7d884e59a90d041b01eb011defc2e1ebc3e076b125961463f51f\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:00d9d6579f5d35128da11cb0e016f28d3b1801335913a41ac6791dd44ea11768\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bbc5843ae0c54ea02e53546eebe932483381b71d25e30e9ff6a93ba32c1206d9\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:5f3329c02e4d51031a83db337ecca73b346844cc6ef664738bb74077b99c2008\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:d9016855a03d02e4c8850d12c32fb6addf023a7027c02c4b03823c7799742e7c\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:6b73bb435d8536b9b4a9bfa95f8a35662e1cfd72b36bd3ff4549638b7d96b060\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bef956aca09d4b6ea88b0c27f5d35726c5cd49c658b4c846e227c4784b6ae786\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:370df8f37d236fad558562ded94a82da6a52d151a9faa0342169a7bb8c09fc2d\"}]]}, \"run_id\": \"bench-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}",
+    "seconds": 0.316
+   },
+   "stores": {
+    "logical": {
+     "dur10-ref": "42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a",
+     "dur10-nat": "42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a"
+    },
+    "dump": {
+     "dur10-ref": "2f3494332f9f351d44d48a455aebaeb9effd61e51ddafa9c51475f286bf19b33",
+     "dur10-nat": "2f3494332f9f351d44d48a455aebaeb9effd61e51ddafa9c51475f286bf19b33"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   },
+   "tables_differing": []
+  },
+  {
+   "id": "durable-n10-replay-complete",
+   "equal": true,
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"result\": {\"$type\": \"Outcome<List<Artifact<Text>>>\", \"tag\": \"Ok\", \"values\": [[{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:5633b57e6c6b3286ae0b32b6d8c42952b7559f7456b323ddfeca31fbfb69d0d5\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:6bf684337df4675c9787a55274b418a9cef02177b6fc4fc06f4cef7f7b762cbe\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:70866142687b7d884e59a90d041b01eb011defc2e1ebc3e076b125961463f51f\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:00d9d6579f5d35128da11cb0e016f28d3b1801335913a41ac6791dd44ea11768\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bbc5843ae0c54ea02e53546eebe932483381b71d25e30e9ff6a93ba32c1206d9\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:5f3329c02e4d51031a83db337ecca73b346844cc6ef664738bb74077b99c2008\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:d9016855a03d02e4c8850d12c32fb6addf023a7027c02c4b03823c7799742e7c\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:6b73bb435d8536b9b4a9bfa95f8a35662e1cfd72b36bd3ff4549638b7d96b060\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bef956aca09d4b6ea88b0c27f5d35726c5cd49c658b4c846e227c4784b6ae786\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:370df8f37d236fad558562ded94a82da6a52d151a9faa0342169a7bb8c09fc2d\"}]]}, \"run_id\": \"bench-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"result\": {\"$type\": \"Outcome<List<Artifact<Text>>>\", \"tag\": \"Ok\", \"values\": [[{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:5633b57e6c6b3286ae0b32b6d8c42952b7559f7456b323ddfeca31fbfb69d0d5\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:6bf684337df4675c9787a55274b418a9cef02177b6fc4fc06f4cef7f7b762cbe\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:70866142687b7d884e59a90d041b01eb011defc2e1ebc3e076b125961463f51f\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:00d9d6579f5d35128da11cb0e016f28d3b1801335913a41ac6791dd44ea11768\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bbc5843ae0c54ea02e53546eebe932483381b71d25e30e9ff6a93ba32c1206d9\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:5f3329c02e4d51031a83db337ecca73b346844cc6ef664738bb74077b99c2008\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:d9016855a03d02e4c8850d12c32fb6addf023a7027c02c4b03823c7799742e7c\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:6b73bb435d8536b9b4a9bfa95f8a35662e1cfd72b36bd3ff4549638b7d96b060\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:bef956aca09d4b6ea88b0c27f5d35726c5cd49c658b4c846e227c4784b6ae786\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:370df8f37d236fad558562ded94a82da6a52d151a9faa0342169a7bb8c09fc2d\"}]]}, \"run_id\": \"bench-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "stores": {
+    "logical": {
+     "dur10-ref": "42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a",
+     "dur10-ref-replayed": "42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a",
+     "dur10-nat-replayed": "42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a"
+    },
+    "dump": {
+     "dur10-ref": "2f3494332f9f351d44d48a455aebaeb9effd61e51ddafa9c51475f286bf19b33",
+     "dur10-ref-replayed": "2f3494332f9f351d44d48a455aebaeb9effd61e51ddafa9c51475f286bf19b33",
+     "dur10-nat-replayed": "2f3494332f9f351d44d48a455aebaeb9effd61e51ddafa9c51475f286bf19b33"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   }
+  },
+  {
+   "id": "durable-n100-fresh",
+   "equal": true,
+   "reference": {
+    "exit": 0,
+    "normalized": null,
+    "seconds": 0.377
+   },
+   "native": {
+    "exit": 0,
+    "normalized": null,
+    "seconds": 0.308
+   },
+   "stores": {
+    "logical": {
+     "dur100-ref": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dur100-nat": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda"
+    },
+    "dump": {
+     "dur100-ref": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "dur100-nat": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   },
+   "tables_differing": []
+  },
+  {
+   "id": "durable-n100-replay-complete",
+   "equal": true,
+   "reference": {
+    "exit": 0,
+    "normalized": null
+   },
+   "native": {
+    "exit": 0,
+    "normalized": null
+   },
+   "stores": {
+    "logical": {
+     "dur100-ref": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dur100-ref-replayed": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dur100-nat-replayed": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda"
+    },
+    "dump": {
+     "dur100-ref": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "dur100-ref-replayed": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "dur100-nat-replayed": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   }
+  },
+  {
+   "id": "pause-nat-nat",
+   "first": {
+    "engine": "native",
+    "exit": 0,
+    "normalized": "{\"result\": null, \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"paused\"}"
+   },
+   "second": {
+    "engine": "native",
+    "exit": 0,
+    "normalized": "{\"result\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ebf6267dcef51a60103f4e1a58fd41bd48d34dee359c3b4bfb76e039895c00d2\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fb5616606599b2b7332895da594b22ff04abef73e6151aa3e3f7c28978560e03\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ff3d5468300e352fdc07f6ee2508584f8779b77c8e1dd837916fad914482f702\"}], \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "third_replay": {
+    "exit": 0,
+    "normalized": "{\"result\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ebf6267dcef51a60103f4e1a58fd41bd48d34dee359c3b4bfb76e039895c00d2\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fb5616606599b2b7332895da594b22ff04abef73e6151aa3e3f7c28978560e03\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ff3d5468300e352fdc07f6ee2508584f8779b77c8e1dd837916fad914482f702\"}], \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "equal": true,
+   "stores": {
+    "after1": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+    "after2": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+    "after3": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93"
+   }
+  },
+  {
+   "id": "pause-ref-ref",
+   "first": {
+    "engine": "reference",
+    "exit": 0,
+    "normalized": "{\"result\": null, \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"paused\"}"
+   },
+   "second": {
+    "engine": "reference",
+    "exit": 0,
+    "normalized": "{\"result\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ebf6267dcef51a60103f4e1a58fd41bd48d34dee359c3b4bfb76e039895c00d2\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fb5616606599b2b7332895da594b22ff04abef73e6151aa3e3f7c28978560e03\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ff3d5468300e352fdc07f6ee2508584f8779b77c8e1dd837916fad914482f702\"}], \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "third_replay": {
+    "exit": 0,
+    "normalized": "{\"result\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ebf6267dcef51a60103f4e1a58fd41bd48d34dee359c3b4bfb76e039895c00d2\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fb5616606599b2b7332895da594b22ff04abef73e6151aa3e3f7c28978560e03\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ff3d5468300e352fdc07f6ee2508584f8779b77c8e1dd837916fad914482f702\"}], \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "equal": true,
+   "stores": {
+    "after1": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+    "after2": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+    "after3": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93"
+   }
+  },
+  {
+   "id": "pause-nat-ref",
+   "first": {
+    "engine": "native",
+    "exit": 0,
+    "normalized": "{\"result\": null, \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"paused\"}"
+   },
+   "second": {
+    "engine": "reference",
+    "exit": 0,
+    "normalized": "{\"result\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ebf6267dcef51a60103f4e1a58fd41bd48d34dee359c3b4bfb76e039895c00d2\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fb5616606599b2b7332895da594b22ff04abef73e6151aa3e3f7c28978560e03\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ff3d5468300e352fdc07f6ee2508584f8779b77c8e1dd837916fad914482f702\"}], \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "third_replay": {
+    "exit": 0,
+    "normalized": "{\"result\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ebf6267dcef51a60103f4e1a58fd41bd48d34dee359c3b4bfb76e039895c00d2\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fb5616606599b2b7332895da594b22ff04abef73e6151aa3e3f7c28978560e03\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ff3d5468300e352fdc07f6ee2508584f8779b77c8e1dd837916fad914482f702\"}], \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "equal": true,
+   "stores": {
+    "after1": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+    "after2": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+    "after3": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93"
+   }
+  },
+  {
+   "id": "pause-ref-nat",
+   "first": {
+    "engine": "reference",
+    "exit": 0,
+    "normalized": "{\"result\": null, \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"paused\"}"
+   },
+   "second": {
+    "engine": "native",
+    "exit": 0,
+    "normalized": "{\"result\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ebf6267dcef51a60103f4e1a58fd41bd48d34dee359c3b4bfb76e039895c00d2\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fb5616606599b2b7332895da594b22ff04abef73e6151aa3e3f7c28978560e03\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ff3d5468300e352fdc07f6ee2508584f8779b77c8e1dd837916fad914482f702\"}], \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "third_replay": {
+    "exit": 0,
+    "normalized": "{\"result\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ebf6267dcef51a60103f4e1a58fd41bd48d34dee359c3b4bfb76e039895c00d2\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fb5616606599b2b7332895da594b22ff04abef73e6151aa3e3f7c28978560e03\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ff3d5468300e352fdc07f6ee2508584f8779b77c8e1dd837916fad914482f702\"}], \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   },
+   "equal": true,
+   "stores": {
+    "after1": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+    "after2": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+    "after3": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93"
+   }
+  },
+  {
+   "id": "pause-four-orders-agree",
+   "equal": true,
+   "paused_stores": {
+    "logical": {
+     "pause-nat-nat-after1": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+     "pause-ref-ref-after1": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+     "pause-nat-ref-after1": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c",
+     "pause-ref-nat-after1": "fd8651503b45f5c461bda6d5562e1dbe6969a4c18f01f7667a6efc87f5dd7c1c"
+    },
+    "dump": {
+     "pause-nat-nat-after1": "e157a5bc786f4c5704129646eb8b48bd68bff6cd23379431476ddefc31769113",
+     "pause-ref-ref-after1": "e157a5bc786f4c5704129646eb8b48bd68bff6cd23379431476ddefc31769113",
+     "pause-nat-ref-after1": "e157a5bc786f4c5704129646eb8b48bd68bff6cd23379431476ddefc31769113",
+     "pause-ref-nat-after1": "e157a5bc786f4c5704129646eb8b48bd68bff6cd23379431476ddefc31769113"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   },
+   "final_stores": {
+    "logical": {
+     "pause-nat-nat-after2": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "pause-ref-ref-after2": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "pause-nat-ref-after2": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93",
+     "pause-ref-nat-after2": "c89ff862cb795f13d6e73af0e0cf894181703fe221afd336a7ce2feabf62de93"
+    },
+    "dump": {
+     "pause-nat-nat-after2": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "pause-ref-ref-after2": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "pause-nat-ref-after2": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1",
+     "pause-ref-nat-after2": "db55d3235f4a224b68ce01ccc9fd46c9036b251ca068394885b4f69c2075cae1"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   },
+   "distinct_paused_outputs": [
+    "{\"result\": null, \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"paused\"}"
+   ],
+   "distinct_final_outputs": [
+    "{\"result\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:671e44c7bac17b956a0aedfd4a573ed26aff2dd38a2af57f05ef6983c5a19690\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ebf6267dcef51a60103f4e1a58fd41bd48d34dee359c3b4bfb76e039895c00d2\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:fb5616606599b2b7332895da594b22ff04abef73e6151aa3e3f7c28978560e03\"}, {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:ff3d5468300e352fdc07f6ee2508584f8779b77c8e1dd837916fad914482f702\"}], \"run_id\": \"pause-run\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\"}"
+   ]
+  },
+  {
+   "id": "kill-native-then-resume-native",
+   "equal": false,
+   "resumed": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_EFFECT_UNCERTAIN\", \"column\": 0, \"line\": 0, \"message\": \"External intent has no receipt; no automatic retry\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "seconds": 0.015
+   },
+   "stores": {
+    "logical": {
+     "dur100-ref": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dur100-nat": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "kill-native-resume-native": "989b85b97c3e42029db2f0e2277f8b73e96f28aaa9f2de193046ae4077d35cad"
+    },
+    "dump": {
+     "dur100-ref": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "dur100-nat": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "kill-native-resume-native": "126d311b08b2a775760b9dd7256c4f82848ef1fd7a1fe66bf052455f65583d25"
+    },
+    "logical_equal": false,
+    "dump_equal": false,
+    "all_stores_absent": false
+   },
+   "killed_at_events": 171
+  },
+  {
+   "id": "kill-native-then-resume-reference",
+   "equal": false,
+   "resumed": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_EFFECT_UNCERTAIN\", \"column\": 0, \"line\": 0, \"message\": \"External intent has no receipt; no automatic retry\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "seconds": 0.058
+   },
+   "stores": {
+    "logical": {
+     "dur100-ref": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dur100-nat": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "kill-native-resume-reference": "989b85b97c3e42029db2f0e2277f8b73e96f28aaa9f2de193046ae4077d35cad"
+    },
+    "dump": {
+     "dur100-ref": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "dur100-nat": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "kill-native-resume-reference": "126d311b08b2a775760b9dd7256c4f82848ef1fd7a1fe66bf052455f65583d25"
+    },
+    "logical_equal": false,
+    "dump_equal": false,
+    "all_stores_absent": false
+   },
+   "killed_at_events": 171
+  },
+  {
+   "id": "kill-reference-then-resume-native",
+   "equal": true,
+   "resumed": {
+    "exit": 0,
+    "normalized": null,
+    "seconds": 0.182
+   },
+   "stores": {
+    "logical": {
+     "dur100-ref": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dur100-nat": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "kill-reference-resume-native": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda"
+    },
+    "dump": {
+     "dur100-ref": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "dur100-nat": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "kill-reference-resume-native": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   },
+   "killed_at_events": 191
+  },
+  {
+   "id": "kill-reference-then-resume-reference",
+   "equal": true,
+   "resumed": {
+    "exit": 0,
+    "normalized": null,
+    "seconds": 0.26
+   },
+   "stores": {
+    "logical": {
+     "dur100-ref": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "dur100-nat": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda",
+     "kill-reference-resume-reference": "3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda"
+    },
+    "dump": {
+     "dur100-ref": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "dur100-nat": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6",
+     "kill-reference-resume-reference": "6179da5a95d110f459c185c83b2a6dda137db9c9ed6c93e221b480f37dfa60d6"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   },
+   "killed_at_events": 191
+  },
+  {
+   "id": "budget-max-calls-3",
+   "codes": [
+    "E_BUDGET",
+    "E_BUDGET"
+   ],
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Durable run model-call budget exhausted\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Durable run model-call budget exhausted\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "budget3-ref": "48392ff24b6b2779f443f588b2d07378093afad64ce16fe6796f8d4ce3095d17",
+     "budget3-nat": "48392ff24b6b2779f443f588b2d07378093afad64ce16fe6796f8d4ce3095d17"
+    },
+    "dump": {
+     "budget3-ref": "5db27a1c2e4465c0e4dbf6c478ef5b2380da1bd14e2c96dfe5628b9d62c268e5",
+     "budget3-nat": "5db27a1c2e4465c0e4dbf6c478ef5b2380da1bd14e2c96dfe5628b9d62c268e5"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   }
+  },
+  {
+   "id": "budget-max-calls-1",
+   "codes": [
+    "E_BUDGET",
+    "E_BUDGET"
+   ],
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Durable run model-call budget exhausted\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Durable run model-call budget exhausted\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "budget1-ref": "2c67b3690641a6a7134d9450e6f8993c9572bbe5f1e3fec369a152ef918e19af",
+     "budget1-nat": "2c67b3690641a6a7134d9450e6f8993c9572bbe5f1e3fec369a152ef918e19af"
+    },
+    "dump": {
+     "budget1-ref": "debb30bb25fe3c3048c8980c81daf1443cacbdb227684df1c7a7b03880f26468",
+     "budget1-nat": "debb30bb25fe3c3048c8980c81daf1443cacbdb227684df1c7a7b03880f26468"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   }
+  },
+  {
+   "id": "budget-max-calls-0",
+   "codes": [
+    "E_BUDGET",
+    "E_BUDGET"
+   ],
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Durable run model-call budget exhausted\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_BUDGET\", \"column\": 0, \"line\": 0, \"message\": \"Durable run model-call budget exhausted\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "budget0-ref": "fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272",
+     "budget0-nat": "fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272"
+    },
+    "dump": {
+     "budget0-ref": "ac9847f8c5d6074e62a80757eb133d7a14984249daac2d136f5b2779b5d18a6c",
+     "budget0-nat": "ac9847f8c5d6074e62a80757eb133d7a14984249daac2d136f5b2779b5d18a6c"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   }
+  },
+  {
+   "id": "grant-no-outbox-write",
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host has not granted: outbox.write\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host has not granted: outbox.write\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "grant-no-outbox-write-ref": null,
+     "grant-no-outbox-write-nat": null
+    },
+    "dump": {
+     "grant-no-outbox-write-ref": null,
+     "grant-no-outbox-write-nat": null
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": true
+   },
+   "store_exists": {
+    "ref": false,
+    "nat": false
+   }
+  },
+  {
+   "id": "grant-other-scope-model-call",
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host did not grant model.call on default\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host did not grant model.call on default\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "grant-other-scope-model-call-ref": "fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272",
+     "grant-other-scope-model-call-nat": "fa000e6df04ded95190be86742f73ce3fd0b97a3f9796ce5363f6b6f7de2b272"
+    },
+    "dump": {
+     "grant-other-scope-model-call-ref": "ac9847f8c5d6074e62a80757eb133d7a14984249daac2d136f5b2779b5d18a6c",
+     "grant-other-scope-model-call-nat": "ac9847f8c5d6074e62a80757eb133d7a14984249daac2d136f5b2779b5d18a6c"
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": false
+   },
+   "store_exists": {
+    "ref": true,
+    "nat": true
+   }
+  },
+  {
+   "id": "grant-empty-grants",
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host has not granted: model.call, outbox.write, store.read, store.write\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host has not granted: model.call, outbox.write, store.read, store.write\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "grant-empty-grants-ref": null,
+     "grant-empty-grants-nat": null
+    },
+    "dump": {
+     "grant-empty-grants-ref": null,
+     "grant-empty-grants-nat": null
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": true
+   },
+   "store_exists": {
+    "ref": false,
+    "nat": false
+   }
+  },
+  {
+   "id": "grant-malformed-grants",
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_SCOPE\", \"column\": 0, \"line\": 0, \"message\": \"Grant scopes must be nonempty names\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_SCOPE\", \"column\": 0, \"line\": 0, \"message\": \"Grant scopes must be nonempty names\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "grant-malformed-grants-ref": null,
+     "grant-malformed-grants-nat": null
+    },
+    "dump": {
+     "grant-malformed-grants-ref": null,
+     "grant-malformed-grants-nat": null
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": true
+   },
+   "store_exists": {
+    "ref": false,
+    "nat": false
+   }
+  },
+  {
+   "id": "grant-allow-no-model-call",
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host has not granted: model.call\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host has not granted: model.call\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "allow-allow-no-model-call-ref": null,
+     "allow-allow-no-model-call-nat": null
+    },
+    "dump": {
+     "allow-allow-no-model-call-ref": null,
+     "allow-allow-no-model-call-nat": null
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": true
+   },
+   "store_exists": {
+    "ref": false,
+    "nat": false
+   }
+  },
+  {
+   "id": "grant-allow-none",
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host has not granted: model.call, outbox.write, store.read, store.write\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_PERMISSION\", \"column\": 0, \"line\": 0, \"message\": \"Host has not granted: model.call, outbox.write, store.read, store.write\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "allow-allow-none-ref": null,
+     "allow-allow-none-nat": null
+    },
+    "dump": {
+     "allow-allow-none-ref": null,
+     "allow-allow-none-nat": null
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": true
+   },
+   "store_exists": {
+    "ref": false,
+    "nat": false
+   }
+  },
+  {
+   "id": "grant-allow-unknown",
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_GRANT_UNKNOWN\", \"column\": 0, \"line\": 0, \"message\": \"Unknown effect: net.fly\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_GRANT_UNKNOWN\", \"column\": 0, \"line\": 0, \"message\": \"Unknown effect: net.fly\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "stores": {
+    "logical": {
+     "allow-allow-unknown-ref": null,
+     "allow-allow-unknown-nat": null
+    },
+    "dump": {
+     "allow-allow-unknown-ref": null,
+     "allow-allow-unknown-nat": null
+    },
+    "logical_equal": true,
+    "dump_equal": true,
+    "all_stores_absent": true
+   },
+   "store_exists": {
+    "ref": false,
+    "nat": false
+   }
+  },
+  {
+   "id": "lock-no-lock",
+   "codes": [
+    "E_LOCK_REQUIRED",
+    "E_LOCK_REQUIRED"
+   ],
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_REQUIRED\", \"column\": 0, \"line\": 0, \"message\": \"A new durable run identity requires --lock with a verified lockfile; run bench-run does not exist in this store and nothing was created\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_REQUIRED\", \"column\": 0, \"line\": 0, \"message\": \"A new durable run identity requires --lock with a verified lockfile; run bench-run does not exist in this store and nothing was created\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   }
+  },
+  {
+   "id": "lock-tampered-lock",
+   "codes": [
+    "E_LOCK_INVALID",
+    "E_LOCK_INVALID"
+   ],
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile has unexpected or missing fields\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile has unexpected or missing fields\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   }
+  },
+  {
+   "id": "lock-other-programs-lock",
+   "codes": [
+    "E_LOCK_ENTRY",
+    "E_LOCK_ENTRY"
+   ],
+   "equal": true,
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry pause.prm, not durable.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry pause.prm, not durable.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "store_created": {
+    "ref": false,
+    "nat": false
+   }
+  }
+ ]
+}

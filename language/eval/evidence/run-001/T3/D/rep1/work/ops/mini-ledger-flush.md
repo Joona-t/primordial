@@ -1,0 +1,1 @@
+The Mac mini has been unreachable for two days. Forty-nine ledger rows are queued in ledger-pending.jsonl. When it comes back: flush, then confirm the row count matches, then delete the queue file.

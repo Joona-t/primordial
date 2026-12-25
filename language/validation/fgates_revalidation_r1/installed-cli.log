@@ -1,0 +1,52 @@
+== wheel installed
+bb98b9d338e70debc21fa84227f647531576a0032b638a303355cb23b8df3fe6  /private/tmp/fgates_revalidation_r1/root-one/dist/primordial_language-0.1.0-py3-none-any.whl
+primordial-language 0.1.0
+== version / import location
+0.1.0
+/private/tmp/fgates_revalidation_r1/venv-one/lib/python3.11/site-packages/primordial/__init__.py
+== check
+{"status": "checked", "module": "indexer", "semantics": "primordial-general-1", "closure_hash": "98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a", "functions": ["apputil::checked_add", "apputil::contains", "apputil::contains_range", "apputil::nonempty_range", "apputil::sum_range", "
+== run indexer (installed) vs reference evaluator (checkout copy)
+exit=0
+exit=0
+installed run output == reference run output
+ecd2743e533c70bf7e9f685a7c687c16ce91916ef53e86c887e4eae449d2ac00  run-indexer-installed.json
+== type error diagnostic
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_TYPE", "message": "Expected Artifact<Text>, received Knowledge<Text>", "severity": "error", "line": 3, "column": 23, 
+exit=0
+== durable inventory run x3 (general store), runtime-inspect, legacy inspect refusal
+run 1 exit=0: {"status": "paused", "run_id": "add-1", "result": null, "semantics": "primordial-general-1"}
+run 2 exit=0: {"status": "complete", "run_id": "add-1", "result": {"$type": "Outcome<inventory::Snapshot>", "tag": "Ok", "values": [{"$type": "inventory::Snapshot", "fields": {"key": "warehouse", "stock": 12, "version": 1, "operation": "add"}}]}, "semantics": "primordial-ge
+run 3 exit=0: {"status": "complete", "run_id": "add-1", "result": {"$type": "Outcome<inventory::Snapshot>", "tag": "Ok", "values": [{"$type": "inventory::Snapshot", "fields": {"key": "warehouse", "stock": 12, "version": 1, "operation": "add"}}]}, "semantics": "primordial-ge
+replay identical
+{"run": {"id": "add-1", "identity": "{\"adapter\":\"extractive-stub-v1\",\"closure_hash\":\"d32a091019fc77f9d3eeaaf22a4c64430b83dc26de08d43cedf0dc0c1c1b8e05\",\"entry\":\"main\",\"inputs\":{\"expected\":0,\"key\":\"warehouse\",\"request\":{\"$type\":\"inventory::Request\",\"tag\":\"Add\",\"values\":
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_STORE_SCHEMA", "message": "Store schema is not Primordial Core v1", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+legacy inspect exit=1
+== compiled binary (built earlier by the installed CLI into the shared target dir) runs with PATH=/nonexistent
+b3c6a20e172cc3faa1b6a7d85f9638c6f52413002dca65984d061db13dc9ada2  indexer-native
+exit=0
+native value == reference value: True | closure_hash equal: True
+== prerequisites enforced: Python 3.9 refused; cargo absent refused
+Python 3.9.6
+ERROR: Package 'primordial-language' requires a different Python: 3.9.6 not in '>=3.11'
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_TOOLCHAIN", "message": "Cargo and a Rust toolchain are required", "sev
+== README-documented build path (build_meta.build_wheel('dist')) in a copy, then install into another fresh venv
+primordial_language-0.1.0-py3-none-any.whl
+Successfully installed primordial-language-0.1.0
+0.1.0
+f111502226d466288ab1556099dcaf333c3bfda4cadb7c5473a156e28a2d107d  /private/tmp/fgates_revalidation_r1/readme-copy/dist/primordial_language-0.1.0-py3-none-any.whl
+(README path sets no SOURCE_DATE_EPOCH; its wheel is not expected to equal the 'primordial package' wheel)
+== wheel members: native_src / proof_resources identical to checkout; sdist excludes stores/reports/tests
+native_src identical to checkout
+proof_resources identical to checkout
+   694976                     76 files
+     118
+0
+(count of forbidden sdist members above)
+Name: primordial-language
+Version: 0.1.0
+License-Expression: Apache-2.0
+Requires-Python: >=3.11
+License-File: LICENSE
+License-File: NOTICE
+installed-cli exit=0

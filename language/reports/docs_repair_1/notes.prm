@@ -1,0 +1,15 @@
+module notes;
+
+fn render(title: Text, body: Text) -> Text {
+  return text_concat(text_concat(title, ": "), body);
+}
+
+task main(title: Text, body: Text) -> Text effects [] {
+  return render(title, body);
+}
+
+task persist(title: Text, body: Text) -> Receipt effects [store.read, store.write, outbox.write] {
+  let evidence: Artifact<Text> = remember(render(title, body));
+  let paused: Unit = checkpoint();
+  return publish(evidence);
+}

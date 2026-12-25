@@ -1,0 +1,65 @@
+== package
+exit 1
+error None
+/private/tmp/licensing_closeout_r1/cli-selftest.sh:10: no matches found: /private/tmp/licensing_closeout_r1/cli/dist/*.whl
+pip exit 1
+== which primordial
+primordial not found
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'primordial'
+installed resources: 
+== untampered run
+/private/tmp/licensing_closeout_r1/cli-selftest.sh:17: command not found: primordial
+exit 127
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+cp: /system-configuration-0.5.1/SOURCE.json: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/system-configuration-0.5.1/SOURCE.json'
+== tampered run (relative escape)
+/private/tmp/licensing_closeout_r1/cli-selftest.sh:29: command not found: primordial
+exit 127
+bundle-tampered exists: no
+stray planted copies under unrelated-cwd or cli root: <S>/planted.txt
+== tampered run (absolute path)
+cp: /private/tmp/licensing_closeout_r1/cli/SOURCE.json.orig: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/system-configuration-0.5.1/SOURCE.json'
+/private/tmp/licensing_closeout_r1/cli-selftest.sh:41: command not found: primordial
+exit 127
+planted-abs.txt exists: no
+== restore and rerun
+cp: /private/tmp/licensing_closeout_r1/cli/SOURCE.json.orig: No such file or directory
+cmp: /private/tmp/licensing_closeout_r1/cli/SOURCE.json.orig: No such file or directory
+/private/tmp/licensing_closeout_r1/cli-selftest.sh:46: command not found: primordial
+exit 127
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+exit 0

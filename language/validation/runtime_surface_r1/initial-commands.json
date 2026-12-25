@@ -1,0 +1,1379 @@
+[
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/legacy.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/legacy.db",
+      "--run-id",
+      "retained",
+      "--inputs",
+      "{}",
+      "--allow",
+      "store.read,store.write,outbox.write",
+      "--json"
+    ],
+    "returncode": 2,
+    "stdout": "",
+    "stderr": "usage: python3.15 -m primordial [-h] [--version]\n                                {check,run,inspect,compile,verify} ...\npython3.15 -m primordial: error: unrecognized arguments: --inputs {}\n"
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/identity.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/identity.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"x\": \"north\"}",
+      "--allow",
+      "store.read,store.write",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": \"north\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/identity.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/identity.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"x\": \"south\"}",
+      "--allow",
+      "store.read,store.write",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_RUN_MISMATCH\", \"message\": \"Run source/modules/inputs/entry/semantics/adapter differ\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/identity.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/identity.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"x\": \"north\"}",
+      "--allow",
+      "store.read,store.write",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_RUN_MISMATCH\", \"message\": \"Run source/modules/inputs/entry/semantics/adapter differ\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/identity.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/identity.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"x\": \"north\"}",
+      "--allow",
+      "store.read,store.write",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_RUN_MISMATCH\", \"message\": \"Run source/modules/inputs/entry/semantics/adapter differ\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/provider-success.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"snow \\u03a9\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--timeout",
+      "3",
+      "--max-output-bytes",
+      "1024",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": \"fixture:snow \\u03a9\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/provider-success.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:f894591d258a947fd6f1d3f3d4eb642db85639f25947f574a955af070077d98f\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"snow \\\\u03a9\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": \"\\\"fixture:snow \\\\u03a9\\\"\"}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"a1ce166a5b88d9cc2c5f0009f0a600f68c26fa04a7f169cf75e23cf42c9a6953\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:6bece67dc295eda77e019bcf7aab5e91c29f6493853a47b1ed925ae5e7d43004\\\"}\"}, {\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"op\": \"derive\", \"input_hash\": \"460db8966c490e7d64031e9761d4ba748d5dcda3053eb7094f68548944a5fd29\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:05f96a1e4a51e4d90c0d74c418b08be1581d28ff15349edd9666268c39ae3a53\\\"}\"}, {\"run\": \"audit\", \"address\": \"entry:audit::main/audit:149:0\", \"op\": \"publish\", \"input_hash\": \"5b91eafe0fc0de7e69ea0d02cc8be71f659c5c28a5201c4749de06d50c16c2e5\", \"result\": \"{\\\"$opaque\\\":\\\"Receipt\\\",\\\"id\\\":\\\"0bcb32ac93e7f85be66c13449be6b088d14caf652d802c028ca06e1c0edb5121\\\"}\"}, {\"run\": \"audit\", \"address\": \"entry:audit::main/audit:168:0\", \"op\": \"artifact_text\", \"input_hash\": \"5b91eafe0fc0de7e69ea0d02cc8be71f659c5c28a5201c4749de06d50c16c2e5\", \"result\": \"\\\"fixture:snow \\\\u03a9\\\"\"}], \"intents\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:f894591d258a947fd6f1d3f3d4eb642db85639f25947f574a955af070077d98f\\\",\\\"address\\\":\\\"entry:audit::main/audit:132:0\\\",\\\"idempotency_key\\\":\\\"470b7ec1d6870af39480a7947ffb273180c65288f0ad8d3c2a053f479cdac78d\\\",\\\"input_hash\\\":\\\"460db8966c490e7d64031e9761d4ba748d5dcda3053eb7094f68548944a5fd29\\\",\\\"program\\\":{\\\"adapter\\\":\\\"claude-subscription-cli-v1:f894591d258a947fd6f1d3f3d4eb642db85639f25947f574a955af070077d98f\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"snow \\\\u03a9\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"audit\\\",\\\"source\\\":\\\"sha256:6bece67dc295eda77e019bcf7aab5e91c29f6493853a47b1ed925ae5e7d43004\\\"}\"}], \"provider_receipts\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"body\": \"{\\\"session_id\\\":\\\"local-fixture-session\\\",\\\"subtype\\\":\\\"success\\\"}\"}], \"reconciliations\": [], \"outbox\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:149:0\", \"artifact\": \"sha256:05f96a1e4a51e4d90c0d74c418b08be1581d28ff15349edd9666268c39ae3a53\", \"text\": \"fixture:snow \\u03a9\"}], \"children\": [], \"uncertain\": [], \"provider_uncertain\": []}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/provider-success.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"snow \\u03a9\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--timeout",
+      "3",
+      "--max-output-bytes",
+      "1024",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": \"fixture:snow \\u03a9\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/provider-hang.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"snow \\u03a9\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--timeout",
+      "0.25",
+      "--max-output-bytes",
+      "1024",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_EFFECT_UNCERTAIN\", \"message\": \"External call lacks a committed valid receipt; intent retained\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/provider-hang.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:cf9e2971be1f0a8960bca085be7873a751d9d243db9269997919da49ab9bec19\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"snow \\\\u03a9\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": null}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"a1ce166a5b88d9cc2c5f0009f0a600f68c26fa04a7f169cf75e23cf42c9a6953\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:6bece67dc295eda77e019bcf7aab5e91c29f6493853a47b1ed925ae5e7d43004\\\"}\"}], \"intents\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:cf9e2971be1f0a8960bca085be7873a751d9d243db9269997919da49ab9bec19\\\",\\\"address\\\":\\\"entry:audit::main/audit:132:0\\\",\\\"idempotency_key\\\":\\\"4a5051daff3b77ade2b6f224a45c528b3e937c6e9ffab4752f0f64fb64ef35e5\\\",\\\"input_hash\\\":\\\"460db8966c490e7d64031e9761d4ba748d5dcda3053eb7094f68548944a5fd29\\\",\\\"program\\\":{\\\"adapter\\\":\\\"claude-subscription-cli-v1:cf9e2971be1f0a8960bca085be7873a751d9d243db9269997919da49ab9bec19\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"snow \\\\u03a9\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"audit\\\",\\\"source\\\":\\\"sha256:6bece67dc295eda77e019bcf7aab5e91c29f6493853a47b1ed925ae5e7d43004\\\"}\"}], \"provider_receipts\": [], \"reconciliations\": [], \"outbox\": [], \"children\": [], \"uncertain\": [\"entry:audit::main/audit:132:0\"], \"provider_uncertain\": [\"entry:audit::main/audit:132:0\"]}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/provider-hang.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"snow \\u03a9\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--timeout",
+      "0.25",
+      "--max-output-bytes",
+      "1024",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_EFFECT_UNCERTAIN\", \"message\": \"External intent has no receipt; no automatic retry\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-11.json"
+    ],
+    "returncode": 77,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-before-intent.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:a3d5261a37598d2c8a34cc87a93fca44cdc495d599dc077c875c37b47fbd0b0d\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": null}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"faf0a47619383794269838f468f5a3264d5a7f0ac193b96b4fd00c153947d97a\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"intents\": [], \"provider_receipts\": [], \"reconciliations\": [], \"outbox\": [], \"children\": [], \"uncertain\": [], \"provider_uncertain\": []}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-before-intent.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"crash witness\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": \"fixture:crash witness\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-14.json"
+    ],
+    "returncode": 77,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-intent.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:64a8001188eaaf20afb100ec0cb3e10a0914b7223ed7a0cbb6090190cab8abb5\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": null}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"faf0a47619383794269838f468f5a3264d5a7f0ac193b96b4fd00c153947d97a\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"intents\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:64a8001188eaaf20afb100ec0cb3e10a0914b7223ed7a0cbb6090190cab8abb5\\\",\\\"address\\\":\\\"entry:audit::main/audit:132:0\\\",\\\"idempotency_key\\\":\\\"41af0ff19ec6c8600145809706aff7f2b2db05ab443a7184b9f8ed86cd14dfef\\\",\\\"input_hash\\\":\\\"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\\\",\\\"program\\\":{\\\"adapter\\\":\\\"claude-subscription-cli-v1:64a8001188eaaf20afb100ec0cb3e10a0914b7223ed7a0cbb6090190cab8abb5\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"audit\\\",\\\"source\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"provider_receipts\": [], \"reconciliations\": [], \"outbox\": [], \"children\": [], \"uncertain\": [\"entry:audit::main/audit:132:0\"], \"provider_uncertain\": [\"entry:audit::main/audit:132:0\"]}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-intent.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"crash witness\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_EFFECT_UNCERTAIN\", \"message\": \"External intent has no receipt; no automatic retry\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-17.json"
+    ],
+    "returncode": 77,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-response.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:a2f52603f5b94ecee6afd338c8031efe40dc1bb613574706989f9bc269176ff5\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": null}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"faf0a47619383794269838f468f5a3264d5a7f0ac193b96b4fd00c153947d97a\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"intents\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:a2f52603f5b94ecee6afd338c8031efe40dc1bb613574706989f9bc269176ff5\\\",\\\"address\\\":\\\"entry:audit::main/audit:132:0\\\",\\\"idempotency_key\\\":\\\"61508ff5332d568d2d21a8dc854d692a29d8d1023ea5c56f7080fb5c842320ef\\\",\\\"input_hash\\\":\\\"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\\\",\\\"program\\\":{\\\"adapter\\\":\\\"claude-subscription-cli-v1:a2f52603f5b94ecee6afd338c8031efe40dc1bb613574706989f9bc269176ff5\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"audit\\\",\\\"source\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"provider_receipts\": [], \"reconciliations\": [], \"outbox\": [], \"children\": [], \"uncertain\": [\"entry:audit::main/audit:132:0\"], \"provider_uncertain\": [\"entry:audit::main/audit:132:0\"]}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-response.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"crash witness\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_EFFECT_UNCERTAIN\", \"message\": \"External intent has no receipt; no automatic retry\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-20.json"
+    ],
+    "returncode": 77,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-before-model-commit.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:4b5a4721890a8be05435452cd208dcc8d158059b09ee8babf8c81dbc6fa3bd31\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": null}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"faf0a47619383794269838f468f5a3264d5a7f0ac193b96b4fd00c153947d97a\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"intents\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:4b5a4721890a8be05435452cd208dcc8d158059b09ee8babf8c81dbc6fa3bd31\\\",\\\"address\\\":\\\"entry:audit::main/audit:132:0\\\",\\\"idempotency_key\\\":\\\"819649a27012b23dd3b89b0219e5667630ea5ad417948e76283c531ded08f243\\\",\\\"input_hash\\\":\\\"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\\\",\\\"program\\\":{\\\"adapter\\\":\\\"claude-subscription-cli-v1:4b5a4721890a8be05435452cd208dcc8d158059b09ee8babf8c81dbc6fa3bd31\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"audit\\\",\\\"source\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"provider_receipts\": [], \"reconciliations\": [], \"outbox\": [], \"children\": [], \"uncertain\": [\"entry:audit::main/audit:132:0\"], \"provider_uncertain\": [\"entry:audit::main/audit:132:0\"]}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-before-model-commit.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"crash witness\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_EFFECT_UNCERTAIN\", \"message\": \"External intent has no receipt; no automatic retry\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-23.json"
+    ],
+    "returncode": 77,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-model-commit.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:e970c3ea36b859d71e19cb9409530598dd139ce32e15e5d7daa938770e234f63\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": null}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"faf0a47619383794269838f468f5a3264d5a7f0ac193b96b4fd00c153947d97a\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}, {\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"op\": \"derive\", \"input_hash\": \"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:7520551228ec6ed566531eb65c7671723a04fcaba4861174066eed87e9b69d51\\\"}\"}], \"intents\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:e970c3ea36b859d71e19cb9409530598dd139ce32e15e5d7daa938770e234f63\\\",\\\"address\\\":\\\"entry:audit::main/audit:132:0\\\",\\\"idempotency_key\\\":\\\"5863804dd71eb01030ea4398911c2c06eef8a6056a3c416551b2d382a63dc5d0\\\",\\\"input_hash\\\":\\\"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\\\",\\\"program\\\":{\\\"adapter\\\":\\\"claude-subscription-cli-v1:e970c3ea36b859d71e19cb9409530598dd139ce32e15e5d7daa938770e234f63\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"audit\\\",\\\"source\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"provider_receipts\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"body\": \"{\\\"session_id\\\":\\\"local-fixture-session\\\",\\\"subtype\\\":\\\"success\\\"}\"}], \"reconciliations\": [], \"outbox\": [], \"children\": [], \"uncertain\": [], \"provider_uncertain\": []}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-model-commit.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"crash witness\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": \"fixture:crash witness\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-26.json"
+    ],
+    "returncode": 77,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-before-publication-commit.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:4aeff013b8e72865d87ca37c39a0dff8b1c29264f32fe6cbbeb9d916379c89bf\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": null}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"faf0a47619383794269838f468f5a3264d5a7f0ac193b96b4fd00c153947d97a\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}, {\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"op\": \"derive\", \"input_hash\": \"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:7520551228ec6ed566531eb65c7671723a04fcaba4861174066eed87e9b69d51\\\"}\"}], \"intents\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:4aeff013b8e72865d87ca37c39a0dff8b1c29264f32fe6cbbeb9d916379c89bf\\\",\\\"address\\\":\\\"entry:audit::main/audit:132:0\\\",\\\"idempotency_key\\\":\\\"22831e09027f5d9443a958278fb9030ef8ae2cbdca961b3f53431db531c23213\\\",\\\"input_hash\\\":\\\"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\\\",\\\"program\\\":{\\\"adapter\\\":\\\"claude-subscription-cli-v1:4aeff013b8e72865d87ca37c39a0dff8b1c29264f32fe6cbbeb9d916379c89bf\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"audit\\\",\\\"source\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"provider_receipts\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"body\": \"{\\\"session_id\\\":\\\"local-fixture-session\\\",\\\"subtype\\\":\\\"success\\\"}\"}], \"reconciliations\": [], \"outbox\": [], \"children\": [], \"uncertain\": [], \"provider_uncertain\": []}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-before-publication-commit.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"crash witness\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": \"fixture:crash witness\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-29.json"
+    ],
+    "returncode": 77,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-publication-commit.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:42e1d41bd85eb760bbced39a17b42ed7ed8dee2790267201bb0a50365f20c3ac\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": null}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"faf0a47619383794269838f468f5a3264d5a7f0ac193b96b4fd00c153947d97a\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}, {\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"op\": \"derive\", \"input_hash\": \"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:7520551228ec6ed566531eb65c7671723a04fcaba4861174066eed87e9b69d51\\\"}\"}, {\"run\": \"audit\", \"address\": \"entry:audit::main/audit:149:0\", \"op\": \"publish\", \"input_hash\": \"83e308e7b1521ee4a915b1ef6f43891e8370042ef47dca7df65b2af0ae863f17\", \"result\": \"{\\\"$opaque\\\":\\\"Receipt\\\",\\\"id\\\":\\\"586e5120f8caa3c989a09fd285ff4330ba04dc9e422b65f7502b7234439bc996\\\"}\"}], \"intents\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:42e1d41bd85eb760bbced39a17b42ed7ed8dee2790267201bb0a50365f20c3ac\\\",\\\"address\\\":\\\"entry:audit::main/audit:132:0\\\",\\\"idempotency_key\\\":\\\"d0d56ad29833268f5284ef239027564d745f7ac462373b2d6054239f9fc1f885\\\",\\\"input_hash\\\":\\\"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\\\",\\\"program\\\":{\\\"adapter\\\":\\\"claude-subscription-cli-v1:42e1d41bd85eb760bbced39a17b42ed7ed8dee2790267201bb0a50365f20c3ac\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"audit\\\",\\\"source\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"provider_receipts\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"body\": \"{\\\"session_id\\\":\\\"local-fixture-session\\\",\\\"subtype\\\":\\\"success\\\"}\"}], \"reconciliations\": [], \"outbox\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:149:0\", \"artifact\": \"sha256:7520551228ec6ed566531eb65c7671723a04fcaba4861174066eed87e9b69d51\", \"text\": \"fixture:crash witness\"}], \"children\": [], \"uncertain\": [], \"provider_uncertain\": []}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/model.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-publication-commit.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"text\": \"crash witness\"}",
+      "--allow",
+      "store.read,store.write,model.call,outbox.write",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": \"fixture:crash witness\", \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branches.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branch-True.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"left\": true}",
+      "--allow",
+      "store.read,store.write,outbox.write",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": 5, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branches.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branch-True.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"left\": true}",
+      "--allow",
+      "store.read,store.write,outbox.write",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": 5, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branches.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branch-True.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"left\": false}",
+      "--allow",
+      "store.read,store.write,outbox.write",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_RUN_MISMATCH\", \"message\": \"Run source/modules/inputs/entry/semantics/adapter differ\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branches.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branch-False.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"left\": false}",
+      "--allow",
+      "store.read,store.write,outbox.write",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": 7, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branches.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branch-False.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"left\": false}",
+      "--allow",
+      "store.read,store.write,outbox.write",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": 7, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branches.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/branch-False.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"left\": true}",
+      "--allow",
+      "store.read,store.write,outbox.write",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_RUN_MISMATCH\", \"message\": \"Run source/modules/inputs/entry/semantics/adapter differ\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "runtime-inspect",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-response.db",
+      "--run-id",
+      "audit",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"run\": {\"id\": \"audit\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:a2f52603f5b94ecee6afd338c8031efe40dc1bb613574706989f9bc269176ff5\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\", \"result\": null}, \"events\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:110:0\", \"op\": \"remember\", \"input_hash\": \"faf0a47619383794269838f468f5a3264d5a7f0ac193b96b4fd00c153947d97a\", \"result\": \"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"intents\": [{\"run\": \"audit\", \"address\": \"entry:audit::main/audit:132:0\", \"identity\": \"{\\\"adapter\\\":\\\"claude-subscription-cli-v1:a2f52603f5b94ecee6afd338c8031efe40dc1bb613574706989f9bc269176ff5\\\",\\\"address\\\":\\\"entry:audit::main/audit:132:0\\\",\\\"idempotency_key\\\":\\\"61508ff5332d568d2d21a8dc854d692a29d8d1023ea5c56f7080fb5c842320ef\\\",\\\"input_hash\\\":\\\"90c1ae94f32b7d9fc01239697de1942d6d9210e05f03d1a0f6e59944a543d71e\\\",\\\"program\\\":{\\\"adapter\\\":\\\"claude-subscription-cli-v1:a2f52603f5b94ecee6afd338c8031efe40dc1bb613574706989f9bc269176ff5\\\",\\\"closure_hash\\\":\\\"0ddc65eb5e7b99fe57026d1706f3c6a2f6f5ce5ce6bfa7c59d02c9b2b9de1003\\\",\\\"entry\\\":\\\"main\\\",\\\"inputs\\\":{\\\"text\\\":\\\"crash witness\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"audit\\\",\\\"source\\\":\\\"sha256:f78dddfe2e5fa0d0ed91510d6d3594fb9820a31674b1da3bb4f6855ccda4cfe3\\\"}\"}], \"provider_receipts\": [], \"reconciliations\": [], \"outbox\": [], \"children\": [], \"uncertain\": [\"entry:audit::main/audit:132:0\"], \"provider_uncertain\": [\"entry:audit::main/audit:132:0\"]}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "reconcile",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-response.db",
+      "--run-id",
+      "audit",
+      "--address",
+      "entry:audit::main/audit:132:0",
+      "--receipt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/receipt.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_RECEIPT_UNVERIFIED\", \"message\": \"Provider lookup unsupported; explicit host attestation required\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "reconcile",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-response.db",
+      "--run-id",
+      "audit",
+      "--address",
+      "entry:audit::main/audit:132:0",
+      "--receipt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/receipt.json",
+      "--attest",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_RECEIPT_IDENTITY\", \"message\": \"Receipt does not bind this original intent\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "reconcile",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-response.db",
+      "--run-id",
+      "audit",
+      "--address",
+      "entry:audit::main/audit:132:0",
+      "--receipt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/receipt.json",
+      "--attest",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_ATTESTATION\", \"message\": \"Attestation needs named operator, observation statement and matching output digest\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "reconcile",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash-after-response.db",
+      "--run-id",
+      "audit",
+      "--address",
+      "entry:audit::main/audit:132:0",
+      "--receipt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/receipt.json",
+      "--attest",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_ATTESTATION\", \"message\": \"Attestation needs named operator, observation statement and matching output digest\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"name\": \"doc\"}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/cap.json",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": {\"$type\": \"Outcome<Text>\", \"tag\": \"Ok\", \"values\": [\"authorized document\"]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"name\": \"doc\"}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PERMISSION\", \"message\": \"Host did not grant file.read on doc\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope-escape.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"name\": \"doc\"}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_SCOPE\", \"message\": \"File resource escapes host root\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope-.._outside.txt.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"name\": \"doc\"}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_SCOPE\", \"message\": \"Parent traversal is not an admitted file resource\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope-unknown.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{\"name\": \"outside.txt\"}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_PERMISSION\", \"message\": \"Host did not grant file.read on outside.txt\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "compile",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope.prm",
+      "--output",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/scope.native",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_NATIVE_UNAVAILABLE\", \"message\": \"General native backend is not installed yet\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/parallel.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/parallel.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{}",
+      "--allow",
+      "store.read,store.write,model.call,task.spawn,task.join,task.cancel",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": 2, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/parallel.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/parallel.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{}",
+      "--allow",
+      "store.read,store.write,model.call,task.spawn,task.join,task.cancel",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": 2, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-51.json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/cancel.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/child-cancel.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{}",
+      "--allow",
+      "store.read,store.write,model.call,task.spawn,task.join,task.cancel",
+      "--provider",
+      "claude",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-53.json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_DIV_ZERO\", \"message\": \"Division by zero\", \"line\": 1, \"column\": 169, \"module\": \"child\"}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-54.json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_CHILD_UNJOINED\", \"message\": \"Task returned without joining/cancelling child\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/parallel.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/budget.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{}",
+      "--allow",
+      "store.read,store.write,model.call,task.spawn,task.join,task.cancel",
+      "--provider",
+      "claude",
+      "--max-calls",
+      "1",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": 2, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/parallel.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/budget.db",
+      "--run-id",
+      "audit",
+      "--inputs",
+      "{}",
+      "--allow",
+      "store.read,store.write,model.call,task.spawn,task.join,task.cancel",
+      "--provider",
+      "claude",
+      "--max-calls",
+      "1",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": 2, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-57.json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"audit\", \"result\": 2, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/crash_driver.py",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/driver-58.json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_DELEGATION\", \"message\": \"Child cannot widen host authority\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/send.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "first",
+      "--inputs",
+      "{\"text\": \"first body\", \"id\": \"id-z\", \"version\": 0}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"first\", \"result\": 0, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/send.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "second",
+      "--inputs",
+      "{\"text\": \"second body\", \"id\": \"id-a\", \"version\": 1}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"second\", \"result\": 1, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/send.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "duplicate",
+      "--inputs",
+      "{\"text\": \"first body\", \"id\": \"id-z\", \"version\": 0}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"duplicate\", \"result\": 0, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/send.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "conflict",
+      "--inputs",
+      "{\"text\": \"changed body\", \"id\": \"id-z\", \"version\": 2}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_MESSAGE_CONFLICT\", \"message\": \"Message identity already names different evidence\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/send.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "overflow",
+      "--inputs",
+      "{\"text\": \"third body\", \"id\": \"id-three\", \"version\": 2}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_BACKPRESSURE\", \"message\": \"Mailbox is full\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/recv.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "stale",
+      "--inputs",
+      "{\"version\": 1}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_VERSION_CONFLICT\", \"message\": \"Mailbox version differs from expected version\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/recv.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "receiver-one",
+      "--inputs",
+      "{\"version\": 2}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"receiver-one\", \"result\": {\"$type\": \"Outcome<Artifact<Text>>\", \"tag\": \"Ok\", \"values\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:7e82e8ce1ac34fd126668e8aca55bf16bee2e95319e3929caa5037d3d1e923d4\"}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/send.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "consumed-duplicate",
+      "--inputs",
+      "{\"text\": \"first body\", \"id\": \"id-z\", \"version\": 0}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"consumed-duplicate\", \"result\": 0, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/recv.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "race-a",
+      "--inputs",
+      "{\"version\": 3}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"race-a\", \"result\": {\"$type\": \"Outcome<Artifact<Text>>\", \"tag\": \"Ok\", \"values\": [{\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:a5429b0043d631a1cc0a4937c8d512da36e51761101d8ce82ff9e0fa531921fb\"}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/recv.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "race-b",
+      "--inputs",
+      "{\"version\": 3}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_VERSION_CONFLICT\", \"message\": \"Mailbox version differs from expected version\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/recv.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox.db",
+      "--run-id",
+      "empty",
+      "--inputs",
+      "{\"version\": 4}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"empty\", \"result\": {\"$type\": \"Outcome<Artifact<Text>>\", \"tag\": \"Err\", \"values\": [\"E_MAILBOX_EMPTY\"]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/recv.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox-corrupt.db",
+      "--run-id",
+      "receiver-one",
+      "--inputs",
+      "{\"version\": 2}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_INTEGRITY\", \"message\": \"Invalid artifact envelope: sha256:7e82e8ce1ac34fd126668e8aca55bf16bee2e95319e3929caa5037d3d1e923d4\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/recv.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mailbox-dangling.db",
+      "--run-id",
+      "dangling",
+      "--inputs",
+      "{\"version\": 4}",
+      "--capabilities",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/primordial-runtime-audit-zba0te9o/mail-cap.json",
+      "--json"
+    ],
+    "returncode": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"code\": \"E_INTEGRITY\", \"message\": \"Mailbox evidence fingerprint mismatch\", \"line\": 0, \"column\": 0}}\n",
+    "stderr": ""
+  }
+]

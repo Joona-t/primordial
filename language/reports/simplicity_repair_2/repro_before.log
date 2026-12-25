@@ -1,0 +1,16 @@
+--- bytes_2pow70
+exit=1
+    raw = stream.read(entry['bytes'] + 1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OverflowError: cannot fit 'int' into an index-sized integer
+--- bytes_2pow62
+exit=1
+    raw = stream.read(entry['bytes'] + 1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+MemoryError
+--- bytes_2pow40
+exit=1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_MISMATCH", "message": "Locked module data has changed", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+--- bytes_neg1
+exit=1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_MISMATCH", "message": "Locked module data has changed", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}

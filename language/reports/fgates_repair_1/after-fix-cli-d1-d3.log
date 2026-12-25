@@ -1,0 +1,28 @@
+== D1 repro (before fix, from the first run this session; see receipt) and after-fix CLI checks ==
+$ primordial migrate --store self.sqlite --backup self.sqlite --to meta-1 --json
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_MIGRATION_BACKUP", "message": "Backup path is the store itself; a backup must be a separate file", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+$ primordial migrate --store hl2.sqlite --backup hl2-backup.bak --to meta-1 --json
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_MIGRATION_BACKUP", "message": "Backup path is the store itself; a backup must be a separate file", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380  self.sqlite
+bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380  hl2.sqlite
+bffc5f60461f4f9e13da14244064e1f21992b08c48120e69c012fc7083f85380  hl2-backup.bak
+50464976 hl2-backup.bak
+50464976 hl2.sqlite
+
+== D3 after fix ==
+lrwxr-xr-x@ 1 joona  wheel  8 Oct 27 02:46 data.prm -> data.prm
+$ ~/.local/bin/python3.11 -m primordial check main.prm --json
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_IMPORT", "message": "Missing or escaping module", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+exit=1
+$ ~/.local/bin/python3.11 -m primordial run main.prm --lock primordial.lock --inputs '{"x":1}' --store loop.sqlite --run-id r1 --json
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_MISSING", "message": "Locked module data is missing at data.prm", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+exit=1
+$ ~/Documents/primordial/.venv/bin/python -m primordial check main.prm --json
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_IMPORT", "message": "Missing or escaping module", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+exit=1
+$ ~/Documents/primordial/.venv/bin/python -m primordial run main.prm --lock primordial.lock --inputs '{"x":1}' --store loop.sqlite --run-id r1 --json
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_MISSING", "message": "Locked module data is missing at data.prm", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+exit=1
+ls: loop.sqlite: No such file or directory

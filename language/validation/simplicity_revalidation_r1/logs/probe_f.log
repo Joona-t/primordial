@@ -1,0 +1,173 @@
+[PASS] F1/readme_lock_notes: expected=created observed=created
+[PASS] F1/readme_lock_modules: expected=['notes'] observed=notes
+[PASS] F1/readme_run_1_paused: expected=paused observed=paused
+[PASS] F1/readme_run_2_complete: expected=complete observed=complete
+[PASS] F1/readme_run_3_replay_without_lock: expected=complete observed=complete
+[PASS] F1/readme_replay_same_receipt: expected=identical result observed=same
+[PASS] F1/readme_second_id_without_lock: expected=E_LOCK_REQUIRED observed=E_LOCK_REQUIRED
+[PASS] F1/readme_fresh_store_without_lock: expected=E_LOCK_REQUIRED observed=E_LOCK_REQUIRED
+[PASS] F1/readme_fresh_store_no_file: expected=no file in fresh/ observed=[]
+[PASS] F1/readme_no_grants_text: expected=E_PERMISSION "Host has not granted: outbox.write, store.read, store.write" observed=E_PERMISSION "Host has not granted: outbox.write, store.read, store.write"
+[PASS] F1/readme_no_grants_no_file: expected=no n2.sqlite observed=[]
+[PASS] F1/readme_edit_after_lock: expected=E_LOCK_MISMATCH "Locked module notes has changed" observed=E_LOCK_MISMATCH "Locked module notes has changed"
+[PASS] F1/readme_lock_update: expected=updated observed=updated
+[PASS] F1/readme_run_after_update: expected=paused observed=paused
+[PASS] F1/spec_row_host_required_before: expected=E_HOST_REQUIRED observed=E_HOST_REQUIRED
+[PASS] F1/spec_row_host_required_repaired: expected=paused observed=paused
+[PASS] F1/spec_has_lock_required_row: expected=row present observed=present
+[PASS] F1/public_docs_name_E_LOCK_REQUIRED: expected=README, SPEC-v1, apps/README observed=['README', 'SPEC-v1', 'apps/README']
+[PASS] F1/apps_readme_command_count: expected=8 primordial commands (2 lock, 1 indexer, 3 inventory, 2 worker) observed=8
+[PASS] F1/apps_inventory.prm: expected=created observed=created
+[PASS] F1/apps_worker.prm: expected=created observed=created
+[PASS] F1/apps_indexer_without_store: expected=complete, no lock observed=complete
+[PASS] F1/apps_inventory_add_1: expected=paused observed=paused
+[PASS] F1/apps_inventory_add_2: expected=complete observed=complete
+[PASS] F1/apps_inventory_add_snapshot: expected=stock 12, version 1, add observed={"$type": "Outcome<inventory::Snapshot>", "tag": "Ok", "values": [{"$type": "inventory::Snapshot", "fields": {"key": "warehouse", "stock": 12, "version": 1, "operation": "add"}}]}
+[PASS] F1/apps_inventory_reserve_1: expected=paused observed=paused
+[PASS] F1/apps_inventory_reserve_2: expected=complete observed=complete
+[PASS] F1/apps_inventory_reserve_snapshot: expected=stock 7, version 2 observed={"$type": "Outcome<inventory::Snapshot>", "tag": "Ok", "values": [{"$type": "inventory::Snapshot", "fields": {"key": "warehouse", "stock": 7, "version": 2, "operation": "reserve"}}]}
+[PASS] F1/apps_inventory_read: expected=complete or paused observed=complete
+[PASS] F1/apps_worker_enqueue: expected=complete observed=complete
+[PASS] F1/apps_worker_enqueue_sequence_0: expected=0 observed={"$type": "Outcome<I64>", "tag": "Ok", "values": [0]}
+[PASS] F1/apps_worker_1: expected=paused observed=paused
+[PASS] F1/apps_worker_2: expected=paused observed=paused
+[PASS] F1/apps_worker_3: expected=complete observed=complete
+[PASS] F1/apps_worker_receipt: expected=WorkReceipt observed={"$type": "Outcome<worker::WorkReceipt>", "tag": "Ok", "values": [{"$type": "worker::WorkReceipt", "fields": {"job": "sum-1", "status": "complete", "source": {"$opaque": "Artifact<Text>", "id": "sha25
+[PASS] F1/apps_inventory_without_lock: expected=E_LOCK_REQUIRED observed=E_LOCK_REQUIRED
+[PASS] F1/apps_inventory_without_lock_no_store: expected=no nolock.sqlite observed=[]
+[PASS] F1/apps_default_lock_first: expected=created observed=created
+[PASS] F1/apps_default_lock_second_collides: expected=E_LOCK_EXISTS observed=E_LOCK_EXISTS
+[PASS] F2/spec_example_checks: expected=checked observed=checked
+[PASS] F2/spec_example_fmt_check: expected=changed false observed=False
+[PASS] F2/spec_example_uses_Absent: expected=Absent(Text), no Missing observed=Absent
+[PASS] F2/spec_Missing_still_reserved: expected=E_DUPLICATE observed=E_DUPLICATE
+[PASS] F2/spec_example_runs: expected=7 observed=7
+[PASS] F4/compile_no_notices_accepted: expected=compiled observed=compiled
+[PASS] F4/compile_no_notices_null: expected=notices null observed=None
+[PASS] F4/compile_no_notices_no_bundle: expected=no notes-native.notices/ observed=False
+[PASS] F4/compile_default_writes_bundle: expected=notes-native-2.notices/ exists observed=True
+[PASS] F3/native_new_id_without_lock: expected=E_LOCK_REQUIRED observed=E_LOCK_REQUIRED
+[PASS] F3/native_new_id_without_lock_no_file: expected=native/ empty observed=[]
+[PASS] F3/engines_agree_lock_required_message: expected=same code and message observed={'native': ('E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run native-1 does not exist in this store and nothing was created'), 'ref': ('E_LOCK_REQUIRED', 'A new durable run identity requires --lock with a verified lockfile; run native-1 does not exist in this store and nothing was created')}
+[PASS] F3/native_new_id_with_lock_paused: expected=paused observed=paused
+[PASS] F3/native_resume_without_lock: expected=complete observed=complete
+[PASS] F3/reference_replays_native_store_without_lock: expected=complete observed=complete
+[PASS] F3/cross_engine_same_result: expected=same Receipt observed={'native': {'$opaque': 'Receipt', 'id': '3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336'}, 'ref': {'$opaque': 'Receipt', 'id': '3d1d2dc8ad0e7bd8525828bd8e40cd2ab484c57f24385a381b7f4b93ba690336'}}
+[PASS] F3/native_second_id_without_lock: expected=E_LOCK_REQUIRED observed=E_LOCK_REQUIRED
+[PASS] F3/reference_mints_ref-1: expected=paused observed=paused
+[PASS] F3/native_resumes_reference_identity: expected=complete observed=complete
+[PASS] F3/native_bad_run_id_before_policy: expected=E_RUN_ID observed=E_RUN_ID
+[PASS] F3/native_fuel_0_before_policy: expected=E_BUDGET observed=E_BUDGET
+[PASS] F3/native_arg_errors_no_file: expected=no native/x.sqlite observed=False
+[PASS] F3/tamper_other_closure_rehashed_native: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] F3/tamper_other_closure_rehashed_reference: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] F3/tamper_other_closure_rehashed_agree: expected=same code (and message) observed={'native': ('E_LOCK_MISMATCH', 'Closure hash differs from lock'), 'ref': ('E_LOCK_MISMATCH', 'Closure hash differs from lock')}
+[PASS] F3/tamper_module_hash_edited_not_rehashed_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_module_hash_edited_not_rehashed_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_module_hash_edited_not_rehashed_agree: expected=same code (and message) observed={'native': ('E_LOCK_INVALID', 'Lockfile hash does not match its content'), 'ref': ('E_LOCK_INVALID', 'Lockfile hash does not match its content')}
+[PASS] F3/tamper_wrong_schema_native: expected=E_LOCK_SCHEMA observed=E_LOCK_SCHEMA
+[PASS] F3/tamper_wrong_schema_reference: expected=E_LOCK_SCHEMA observed=E_LOCK_SCHEMA
+[PASS] F3/tamper_wrong_schema_agree: expected=same code (and message) observed={'native': ('E_LOCK_SCHEMA', 'Unsupported lockfile schema'), 'ref': ('E_LOCK_SCHEMA', 'Unsupported lockfile schema')}
+[PASS] F3/tamper_extra_field_rehashed_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_extra_field_rehashed_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_extra_field_rehashed_agree: expected=same code (and message) observed={'native': ('E_LOCK_INVALID', 'Lockfile has unexpected or missing fields'), 'ref': ('E_LOCK_INVALID', 'Lockfile has unexpected or missing fields')}
+[PASS] F3/tamper_wrong_entry_rehashed_native: expected=E_LOCK_COLLISION|E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] F3/tamper_wrong_entry_rehashed_reference: expected=E_LOCK_COLLISION|E_LOCK_MISMATCH observed=E_LOCK_COLLISION
+[INFO] F3/tamper_wrong_entry_rehashed_agree: expected=both refuse; codes may differ (path collision is a source-level check the binary cannot make) observed={'native': ('E_LOCK_MISMATCH', 'Closure hash differs from lock'), 'ref': ('E_LOCK_COLLISION', 'Locked modules notes and other resolve to one file')}
+[PASS] F3/tamper_empty_modules_rehashed_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_empty_modules_rehashed_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_empty_modules_rehashed_agree: expected=same code (and message) observed={'native': ('E_LOCK_INVALID', 'Lockfile lists no modules'), 'ref': ('E_LOCK_INVALID', 'Lockfile lists no modules')}
+[PASS] F3/tamper_bytes_as_string_rehashed_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_bytes_as_string_rehashed_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_bytes_as_string_rehashed_agree: expected=same code (and message) observed={'native': ('E_LOCK_INVALID', 'Malformed lock entry for notes'), 'ref': ('E_LOCK_INVALID', 'Malformed lock entry for notes')}
+[PASS] F3/tamper_not_an_object_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_not_an_object_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/tamper_not_an_object_agree: expected=same code (and message) observed={'native': ('E_LOCK_INVALID', 'Lockfile must be a JSON object'), 'ref': ('E_LOCK_INVALID', 'Lockfile must be a JSON object')}
+[PASS] F3/tamper_no_store_created: expected=no native/t.sqlite observed=False
+[PASS] F3/absent_lock_native: expected=E_LOCK_MISSING observed=E_LOCK_MISSING
+[PASS] F3/absent_lock_reference: expected=E_LOCK_MISSING observed=E_LOCK_MISSING
+[PASS] F3/empty_lock_native: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/empty_lock_reference: expected=E_LOCK_INVALID observed=E_LOCK_INVALID
+[PASS] F3/dir_lock_native: expected=E_LOCK_INVALID|E_LOCK_MISSING observed=E_LOCK_MISSING
+[PASS] F3/dir_lock_reference: expected=E_LOCK_INVALID|E_LOCK_MISSING observed=E_LOCK_MISSING
+[PASS] F3/dir_lock_agree: expected=same code observed=('E_LOCK_MISSING', 'E_LOCK_MISSING')
+[PASS] F3/symlink_lock_native: expected=paused observed=paused
+[PASS] F3/symlink_lock_reference: expected=paused observed=paused
+[PASS] F3/big_lock_both: expected=E_LOCK_INVALID "Lockfile exceeds 4 MiB" on both observed={'native': ('E_LOCK_INVALID', 'Lockfile exceeds 4 MiB'), 'ref': ('E_LOCK_INVALID', 'Lockfile exceeds 4 MiB')}
+[PASS] F3/native_runtime_inspect_lock: expected=E_ARGUMENT observed=E_ARGUMENT
+[PASS] F3/reference_runtime_inspect_lock: expected=argparse exit 2 observed=exit=2
+[PASS] F3/native_runtime_inspect_ok: expected=complete|json observed=json
+[PASS] F3/compile_with_tampered_lock: expected=E_LOCK_MISMATCH observed=E_LOCK_MISMATCH
+[PASS] F3/compile_with_tampered_lock_no_binary: expected=never-built absent observed=False
+[PASS] F5/binary_option_names: expected=all documented in README compile section observed={'count': 23, 'undocumented': []}
+[PASS] F5/reference_only_options_named: expected=--root and --stop-after named as reference-only observed=['--root', '--stop-after']
+[PASS] F5/binary_accepts_--child-grants: expected=not E_ARGUMENT 'Unknown ... option' observed=(None, None)
+[PASS] F5/binary_accepts_--fault-config: expected=not E_ARGUMENT 'Unknown ... option' observed=(None, None)
+[PASS] F5/binary_accepts_--provider-executable: expected=not E_ARGUMENT 'Unknown ... option' observed=(None, None)
+[PASS] F5/binary_accepts_--timing: expected=not E_ARGUMENT 'Unknown ... option' observed=(None, None)
+[PASS] F5/binary_rejects_root: expected=E_ARGUMENT "Unknown or incomplete option --root" observed=('E_ARGUMENT', 'Unknown or incomplete option --root')
+[PASS] F6/doc_primordial_reconcile: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_contract_approve: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_contract_check: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_contract_init-authority: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_contract_prove: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md', 'design/contracts.md']
+[PASS] F6/doc_--address: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_--approval-name: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_--authority-dir: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_--epoch: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_--lean: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_--spec: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md']
+[PASS] F6/doc_primordial_fmt: expected=in a public document (README/SPEC-v1/apps/README) observed=['README.md', 'SPEC-v1.md', 'design/editor.md']
+[PASS] F6/add_argument_without_help: expected=only --version observed=["~/Documents/primordial/language/primordial/__main__.py:37:    parser.add_argument('--version',action='version',version=VERSION)"]
+[PASS] F6/top_help_describes_every_subcommand: expected=17 described observed=17
+[PASS] F7/fmt_check_collections.prm: expected=changed false observed=False
+[PASS] F7/fmt_fixed_point_collections.prm: expected=fmt output equals file observed=equal
+[PASS] F7/fmt_check_apputil.prm: expected=changed false observed=False
+[PASS] F7/fmt_fixed_point_apputil.prm: expected=fmt output equals file observed=equal
+[PASS] F7/fmt_check_indexer.prm: expected=changed false observed=False
+[PASS] F7/fmt_fixed_point_indexer.prm: expected=fmt output equals file observed=equal
+[PASS] F7/fmt_check_inventory.prm: expected=changed false observed=False
+[PASS] F7/fmt_fixed_point_inventory.prm: expected=fmt output equals file observed=equal
+[PASS] F7/fmt_check_worker.prm: expected=changed false observed=False
+[PASS] F7/fmt_fixed_point_worker.prm: expected=fmt output equals file observed=equal
+[PASS] F7/fmt_check_remembrance.prm: expected=changed false observed=False
+[PASS] F7/fmt_fixed_point_remembrance.prm: expected=fmt output equals file observed=equal
+[PASS] F7/fmt_check_readme_notes: expected=changed false observed=False
+[INFO] F7/fmt_check_workload_durable.prm: expected=observation (receipt: not canonical) observed=E_FORMAT
+[INFO] F7/fmt_check_workload_ints.prm: expected=observation (receipt: not canonical) observed=E_FORMAT
+[INFO] F7/fmt_check_workload_lists.prm: expected=observation (receipt: not canonical) observed=E_FORMAT
+[INFO] F7/fmt_check_workload_text.prm: expected=observation (receipt: not canonical) observed=E_FORMAT
+[PASS] F8/tc_list: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_record_ctor: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_record_decl: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_union_decl: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_params: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_call_args: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_match_arms: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_type_args: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_effects: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_type_params: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_pattern_bindings: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_union_ctor_args: expected=E_PARSE observed=E_PARSE
+[PASS] F8/tc_import_list_na: expected=E_TYPE observed=E_TYPE
+[PASS] F8/lit_007: expected=E_PARSE observed=E_PARSE
+[PASS] F8/lit_neg007: expected=E_PARSE observed=E_PARSE
+[PASS] F8/lit_00: expected=E_PARSE observed=E_PARSE
+[PASS] F8/lit_neg00: expected=E_PARSE observed=E_PARSE
+[PASS] F8/lit_0123456789: expected=E_PARSE observed=E_PARSE
+[PASS] F8/lit_0: expected=checked observed=checked
+[PASS] F8/lit_neg0: expected=checked observed=checked
+[PASS] F8/lit_10neg1: expected=checked observed=checked
+[PASS] F8/lit_9223372036854775807: expected=checked observed=checked
+[PASS] F8/lit_9223372036854775808: expected=E_OVERFLOW|E_PARSE observed=E_OVERFLOW
+[PASS] F8/lit_00000000000000000001: expected=E_PARSE observed=E_PARSE
+[PASS] F8/leading_zero_message: expected=Integer literal has a leading zero observed=Integer literal has a leading zero
+[PASS] F8/parse_i64_007: expected=-1 observed=-1
+[PASS] F8/parse_i64_0: expected=0 observed=0
+[PASS] F8/parse_i64_-0: expected=0 observed=0
+[PASS] F8/parse_i64_12: expected=12 observed=12
+[PASS] F8/block_arm_evaluates: expected=2 observed=2
+[PASS] F8/spec_documents_block_arm: expected=SPEC-v1 names `=> { let …; return …; }` observed=True
+[PASS] F8/spec_documents_trailing_comma_rule: expected=SPEC-v1 says no trailing comma (E_PARSE) observed=True
+[PASS] F8/block_arm_fmt_canonical: expected=changed false observed=False
+{"PASS": 167, "INFO": 5}

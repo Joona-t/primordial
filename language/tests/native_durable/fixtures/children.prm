@@ -1,0 +1,8 @@
+module children;
+task main(text: Text) -> Outcome<Artifact<Text>> effects [store.read, store.write, model.call, task.spawn, task.join] {
+  let source = remember(text);
+  let child = spawn_derive(source);
+  let result = await_derive(child);
+  let pause = checkpoint();
+  return result;
+}

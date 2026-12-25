@@ -1,0 +1,35 @@
+module t6;
+
+fn prompt_for(id: Text, text: Text) -> Text {
+  return text_concat(text_concat(text_concat("#item: ", id), "\nSummarise the design note below in one sentence. Plain text, no preamble.\n\n"), text);
+}
+
+task spawn_all(ids: List<Text>, texts: List<Text>, i: I64, children: List<Child<Artifact<Text>>>) -> List<Child<Artifact<Text>>> effects [store.read, store.write, model.call, task.spawn] {
+  return if i == list_len<Text>(ids) {
+    return children;
+  } else {
+    let child = spawn_derive(remember(prompt_for(ids[i], texts[i])));
+    return spawn_all(ids, texts, i + 1, list_push<Child<Artifact<Text>>>(children, child));
+  };
+}
+
+task collect(ids: List<Text>, children: List<Child<Artifact<Text>>>, i: I64, summaries: List<Text>) -> List<Text> effects [store.read, store.write, outbox.write, task.join] {
+  return if i == list_len<Text>(ids) {
+    return summaries;
+  } else {
+    let summary = match await_derive(children[i]) {
+      Ok(answer) => artifact_text(answer),
+      Err(reason) => text_concat("error: ", reason)
+    };
+    let receipt = publish(remember(text_concat(text_concat(ids[i], "\t"), summary)));
+    return collect(ids, children, i + 1, list_push<Text>(summaries, summary));
+  };
+}
+
+task main(ids: List<Text>, texts: List<Text>) -> Receipt effects [store.read, store.write, model.call, outbox.write, task.spawn, task.join] {
+  let children = spawn_all(ids, texts, 0, []);
+  let summaries = collect(ids, children, 0, []);
+  let merge = remember(text_concat("#item: merged\nMerge the sentences below into one short paragraph. Plain text, no preamble.\n\n", text_join(summaries, "\n")));
+  let merged = artifact_text(derive(merge));
+  return publish(remember(text_concat("merged\t", merged)));
+}

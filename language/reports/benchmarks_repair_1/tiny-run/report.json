@@ -1,0 +1,6088 @@
+{
+ "aggregates": {
+  "compute_geomean_cpu_ratio": {
+   "cases": [
+    "ints-n8",
+    "ints-n32",
+    "lists-n8",
+    "lists-n32",
+    "text-n4",
+    "text-n16"
+   ],
+   "high": 2.3407941529742704,
+   "low": 2.1285396435233883,
+   "point": 2.2293847509829496,
+   "resamples": 1000,
+   "seed": 26026
+  },
+  "compute_geomean_kernel_cpu_ratio": {
+   "cases": [
+    "ints-n8",
+    "ints-n32",
+    "lists-n8",
+    "lists-n32",
+    "text-n4",
+    "text-n16"
+   ],
+   "high": Infinity,
+   "low": 39.19721351435142,
+   "point": 50.70058919339334,
+   "resamples": 1000,
+   "seed": 26026
+  },
+  "durable_geomean_cpu_ratio": {
+   "cases": [
+    "durable-n2",
+    "durable-n4"
+   ],
+   "high": 1.2372978047132632,
+   "low": 1.1474129874417587,
+   "point": 1.1911458682104787,
+   "resamples": 1000,
+   "seed": 26026
+  },
+  "durable_geomean_kernel_cpu_ratio": {
+   "cases": [
+    "durable-n2",
+    "durable-n4"
+   ],
+   "high": 1.0960527118701766,
+   "low": 0.9502161702590386,
+   "point": 1.0192006500558513,
+   "resamples": 1000,
+   "seed": 26026
+  },
+  "note": "Geometric means cover valid timed compute cases (ints, lists, text) only; durable cases are aggregated separately because they are dominated by SQLite durability work, not language execution. Failed cases are listed, never aggregated. The kernel geometric means use the in-process measured kernel CPU of the same runs (pairs where both processes reported a timing line)."
+ },
+ "candidates": {
+  "primordial": {
+   "backend": "rust-aot-erased-1",
+   "cargo_target_dir": "/private/tmp/primordial-native-readiness/target",
+   "compile_command": "python -m primordial compile benchmarks/workloads/<family>.prm --json --output <bin>",
+   "durable_run_flags": [
+    "--store",
+    "<fresh sqlite>",
+    "--run-id",
+    "bench",
+    "--capabilities",
+    "workloads/capabilities.json",
+    "--max-calls",
+    "<events+1>"
+   ],
+   "identity_agrees": true,
+   "identity_note": "binary SHA-256 compared across checkout, root-a, root-b; timed binaries from root-a",
+   "path_remap": {
+    "/private/tmp/benchmarks_repair_1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+    "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+    "~/.cargo/registry/src": "/primordial-build/registry"
+   },
+   "roots": {
+    "checkout": "~/Documents/primordial/language",
+    "root-a": "/private/tmp/benchmarks_repair_1/scratch/roots/root-a/language",
+    "root-b": "/private/tmp/benchmarks_repair_1/scratch/roots/root-b/language"
+   },
+   "run_flags": [
+    "--json",
+    "--input-file",
+    "<file>",
+    "--fuel",
+    "1000000000000",
+    "--timing"
+   ],
+   "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+   "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)",
+   "workloads": {
+    "durable": {
+     "binary_sha256": "723bf74b0b0e850cf1168a7f4476769344f6af5e51ae069b8e3146a7c8da52fa",
+     "binary_sha256_by_root": {
+      "checkout": "723bf74b0b0e850cf1168a7f4476769344f6af5e51ae069b8e3146a7c8da52fa",
+      "root-a": "723bf74b0b0e850cf1168a7f4476769344f6af5e51ae069b8e3146a7c8da52fa",
+      "root-b": "723bf74b0b0e850cf1168a7f4476769344f6af5e51ae069b8e3146a7c8da52fa"
+     },
+     "closure_hash": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+     "generated_source_sha256": "88252b7814764f732098561e338dff8a6744313719a80692d7a2b544bbd0db36",
+     "identity_agrees": true,
+     "ir_sha256": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+     "receipts": {
+      "checkout": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "723bf74b0b0e850cf1168a7f4476769344f6af5e51ae069b8e3146a7c8da52fa",
+       "closure_hash": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "88252b7814764f732098561e338dff8a6744313719a80692d7a2b544bbd0db36",
+       "ir_sha256": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/checkout/durable",
+       "path_remap": {
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry",
+        "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-a": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "723bf74b0b0e850cf1168a7f4476769344f6af5e51ae069b8e3146a7c8da52fa",
+       "closure_hash": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "88252b7814764f732098561e338dff8a6744313719a80692d7a2b544bbd0db36",
+       "ir_sha256": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/root-a/durable",
+       "path_remap": {
+        "/private/tmp/benchmarks_repair_1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-b": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "723bf74b0b0e850cf1168a7f4476769344f6af5e51ae069b8e3146a7c8da52fa",
+       "closure_hash": "23b378b4cd84bfff954ecac66d88edef1209ab7a5f05e218ae4e573ccd821d1e",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "88252b7814764f732098561e338dff8a6744313719a80692d7a2b544bbd0db36",
+       "ir_sha256": "971a2aac9062c7a4e7654d89b63165dba567852789ebdcc7c2580036f690ee00",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/root-b/durable",
+       "path_remap": {
+        "/private/tmp/benchmarks_repair_1/scratch/roots/root-b/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      }
+     },
+     "source": "benchmarks/workloads/durable.prm",
+     "source_sha256": "e78eaf427fd6b72a5a19bd8956217a15db85b99c80ee394604749698a5dd0a01",
+     "timed_root": "root-a"
+    },
+    "ints": {
+     "binary_sha256": "af81fa956c670418005d7c45a16d9a46b213067db17b0b8ac5ea00981a8204c7",
+     "binary_sha256_by_root": {
+      "checkout": "af81fa956c670418005d7c45a16d9a46b213067db17b0b8ac5ea00981a8204c7",
+      "root-a": "af81fa956c670418005d7c45a16d9a46b213067db17b0b8ac5ea00981a8204c7",
+      "root-b": "af81fa956c670418005d7c45a16d9a46b213067db17b0b8ac5ea00981a8204c7"
+     },
+     "closure_hash": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+     "generated_source_sha256": "2b61374e2b30bfb7da0af4ec3b956e1d097b5c7edbaa2ca26118eb427ca8e307",
+     "identity_agrees": true,
+     "ir_sha256": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+     "receipts": {
+      "checkout": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "af81fa956c670418005d7c45a16d9a46b213067db17b0b8ac5ea00981a8204c7",
+       "closure_hash": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "2b61374e2b30bfb7da0af4ec3b956e1d097b5c7edbaa2ca26118eb427ca8e307",
+       "ir_sha256": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/checkout/ints",
+       "path_remap": {
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry",
+        "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-a": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "af81fa956c670418005d7c45a16d9a46b213067db17b0b8ac5ea00981a8204c7",
+       "closure_hash": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "2b61374e2b30bfb7da0af4ec3b956e1d097b5c7edbaa2ca26118eb427ca8e307",
+       "ir_sha256": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/root-a/ints",
+       "path_remap": {
+        "/private/tmp/benchmarks_repair_1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-b": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "af81fa956c670418005d7c45a16d9a46b213067db17b0b8ac5ea00981a8204c7",
+       "closure_hash": "9eff99ec71aadb18fb87f2944e35f260eb6b74f3bd81f27dc8b4e693ec32bc59",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "2b61374e2b30bfb7da0af4ec3b956e1d097b5c7edbaa2ca26118eb427ca8e307",
+       "ir_sha256": "70bd103b5765b769f1075a8943164888c5ccacd6135c83cd5d861c291410fe77",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/root-b/ints",
+       "path_remap": {
+        "/private/tmp/benchmarks_repair_1/scratch/roots/root-b/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      }
+     },
+     "source": "benchmarks/workloads/ints.prm",
+     "source_sha256": "24c5baf89f88a616df6df0dc46bfd6c66e570ce6897d4078e939e7b23e2f0757",
+     "timed_root": "root-a"
+    },
+    "lists": {
+     "binary_sha256": "3ea895c046e3e6350813fe003a47ab83e879f0a3e3a6cd7d36c560fed1d6f30f",
+     "binary_sha256_by_root": {
+      "checkout": "3ea895c046e3e6350813fe003a47ab83e879f0a3e3a6cd7d36c560fed1d6f30f",
+      "root-a": "3ea895c046e3e6350813fe003a47ab83e879f0a3e3a6cd7d36c560fed1d6f30f",
+      "root-b": "3ea895c046e3e6350813fe003a47ab83e879f0a3e3a6cd7d36c560fed1d6f30f"
+     },
+     "closure_hash": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+     "generated_source_sha256": "b798514c3abc05c70b8d78ef8caa4f63c7362d5b30faa1ad491b5de84d85b0e3",
+     "identity_agrees": true,
+     "ir_sha256": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+     "receipts": {
+      "checkout": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "3ea895c046e3e6350813fe003a47ab83e879f0a3e3a6cd7d36c560fed1d6f30f",
+       "closure_hash": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "b798514c3abc05c70b8d78ef8caa4f63c7362d5b30faa1ad491b5de84d85b0e3",
+       "ir_sha256": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/checkout/lists",
+       "path_remap": {
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry",
+        "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-a": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "3ea895c046e3e6350813fe003a47ab83e879f0a3e3a6cd7d36c560fed1d6f30f",
+       "closure_hash": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "b798514c3abc05c70b8d78ef8caa4f63c7362d5b30faa1ad491b5de84d85b0e3",
+       "ir_sha256": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/root-a/lists",
+       "path_remap": {
+        "/private/tmp/benchmarks_repair_1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-b": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "3ea895c046e3e6350813fe003a47ab83e879f0a3e3a6cd7d36c560fed1d6f30f",
+       "closure_hash": "fe6f6309d8927bd3c10ddde0ae1169f59929e4e76bc6a4dc7b192902fef795a5",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "b798514c3abc05c70b8d78ef8caa4f63c7362d5b30faa1ad491b5de84d85b0e3",
+       "ir_sha256": "aaa7a7951ae13d17162c98b45e31a9359f65cf9e6960cc461f631d358d8410f6",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/root-b/lists",
+       "path_remap": {
+        "/private/tmp/benchmarks_repair_1/scratch/roots/root-b/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      }
+     },
+     "source": "benchmarks/workloads/lists.prm",
+     "source_sha256": "5fcb8334e6e682bdea35d3829e81be24c62614b589072d1854815c8ea29699d5",
+     "timed_root": "root-a"
+    },
+    "text": {
+     "binary_sha256": "b71e7eba277df6558ac18f1872472bd315ca71ab5063cce97e7c2d840de30d5b",
+     "binary_sha256_by_root": {
+      "checkout": "b71e7eba277df6558ac18f1872472bd315ca71ab5063cce97e7c2d840de30d5b",
+      "root-a": "b71e7eba277df6558ac18f1872472bd315ca71ab5063cce97e7c2d840de30d5b",
+      "root-b": "b71e7eba277df6558ac18f1872472bd315ca71ab5063cce97e7c2d840de30d5b"
+     },
+     "closure_hash": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+     "generated_source_sha256": "97a2c2dbaafa1b863d8bf7567806ef0e031dd055164102a159d13e8a285752be",
+     "identity_agrees": true,
+     "ir_sha256": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+     "receipts": {
+      "checkout": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "b71e7eba277df6558ac18f1872472bd315ca71ab5063cce97e7c2d840de30d5b",
+       "closure_hash": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "97a2c2dbaafa1b863d8bf7567806ef0e031dd055164102a159d13e8a285752be",
+       "ir_sha256": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/checkout/text",
+       "path_remap": {
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry",
+        "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-a": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "b71e7eba277df6558ac18f1872472bd315ca71ab5063cce97e7c2d840de30d5b",
+       "closure_hash": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "97a2c2dbaafa1b863d8bf7567806ef0e031dd055164102a159d13e8a285752be",
+       "ir_sha256": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/root-a/text",
+       "path_remap": {
+        "/private/tmp/benchmarks_repair_1/scratch/roots/root-a/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      },
+      "root-b": {
+       "backend": "rust-aot-erased-1",
+       "binary_sha256": "b71e7eba277df6558ac18f1872472bd315ca71ab5063cce97e7c2d840de30d5b",
+       "closure_hash": "2f9407a0ee1e9f41ee6d52e521425f5487a36ff532127cf792a195896d13fd25",
+       "format": "primordial-ir-1",
+       "generated_source_sha256": "97a2c2dbaafa1b863d8bf7567806ef0e031dd055164102a159d13e8a285752be",
+       "ir_sha256": "19281b1e29a07fa3401b197c237123bbf70198a88c23826ffadecaa5c17d75bd",
+       "output": "/private/tmp/benchmarks_repair_1/scratch/bin/root-b/text",
+       "path_remap": {
+        "/private/tmp/benchmarks_repair_1/scratch/roots/root-b/language/primordial/native_src": "/primordial-build/native_src",
+        "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+        "~/.cargo/registry/src": "/primordial-build/registry"
+       },
+       "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398",
+       "semantics": "primordial-general-1",
+       "status": "compiled",
+       "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+      }
+     },
+     "source": "benchmarks/workloads/text.prm",
+     "source_sha256": "141034480a897deb76efbce1ffe6b48f587f09fe358327b118080c199b67b3e3",
+     "timed_root": "root-a"
+    }
+   }
+  },
+  "rust": {
+   "binaries": {
+    "bench-durable": {
+     "rustc_flags": "rustc --crate-name bench_durable --edition=2021 src/bin/durable.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=c9990c21f79d69e8 -C extra-filename=-a985f19671013340 --out-dir /private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps --extern libc=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib",
+     "sha256": "f9f52c30ee5dd9fc260d8302afc8265012be620d8275bac55325c19826020cf6",
+     "size": 711584
+    },
+    "bench-ints": {
+     "rustc_flags": "rustc --crate-name bench_ints --edition=2021 src/bin/ints.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=87bed1da77ba6fd5 -C extra-filename=-8dac4ea10e3be917 --out-dir /private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps --extern libc=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib",
+     "sha256": "d16181f3163804941b1862eb738dd538c4c68979509c3422e53a4eb85a8cf6f1",
+     "size": 543920
+    },
+    "bench-lists": {
+     "rustc_flags": "rustc --crate-name bench_lists --edition=2021 src/bin/lists.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=ca26bc7daeb95109 -C extra-filename=-194a1612c9fd367c --out-dir /private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps --extern libc=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib",
+     "sha256": "b5b92ee2627c61c45e2496c24e3d53bc58833fec08ff285276c638f01620e875",
+     "size": 544560
+    },
+    "bench-text": {
+     "rustc_flags": "rustc --crate-name bench_text --edition=2021 src/bin/text.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=b9463d1198f5b9d7 -C extra-filename=-828685d41efc5b51 --out-dir /private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps -C strip=debuginfo -L dependency=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps --extern libc=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/liblibc-e45a0b3f70217a4f.rlib --extern rusqlite=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/librusqlite-7c2821e8a43a7bde.rlib --extern serde_json=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/libserde_json-1ed3bf2fc2fc4aee.rlib --extern sha2=/private/tmp/benchmarks_repair_1/scratch/baseline-target/release/deps/libsha2-def78ca8e24f9f14.rlib",
+     "sha256": "ea14c96a9793a6861f9069fc3d4a2a288a8ddfb1366be593b9044c9d71ebbe78",
+     "size": 560640
+    }
+   },
+   "build_command": "cargo build --release --offline --locked -v",
+   "cargo_lock_sha256": "f5e779b717138a1b7b2249e558f5d7c5966e5ec9bac91c3f2634a3d95665d956",
+   "cargo_toml_sha256": "af3be661d99afaf132c6ecd212041a84fe0e40dbce81a2db43653e3eea87cb35",
+   "dependencies": [
+    "ahash 0.8.12",
+    "bitflags 2.13.0",
+    "block-buffer 0.10.4",
+    "cfg-if 1.0.4",
+    "cpufeatures 0.2.17",
+    "crypto-common 0.1.7",
+    "digest 0.10.7",
+    "fallible-iterator 0.3.0",
+    "fallible-streaming-iterator 0.1.9",
+    "generic-array 0.14.7",
+    "hashbrown 0.14.5",
+    "hashlink 0.9.1",
+    "itoa 1.0.18",
+    "libc 0.2.186",
+    "libsqlite3-sys 0.30.1",
+    "memchr 2.8.2",
+    "once_cell 1.21.4",
+    "pkg-config 0.3.33",
+    "primordial-bench-baseline 0.1.0",
+    "proc-macro2 1.0.106",
+    "quote 1.0.45",
+    "rusqlite 0.32.1",
+    "serde 1.0.228",
+    "serde_core 1.0.228",
+    "serde_derive 1.0.228",
+    "serde_json 1.0.150",
+    "sha2 0.10.9",
+    "smallvec 1.15.1",
+    "syn 2.0.118",
+    "typenum 1.20.0",
+    "unicode-ident 1.0.24",
+    "vcpkg 0.2.15",
+    "version_check 0.9.5",
+    "zerocopy 0.8.48",
+    "zerocopy-derive 0.8.48",
+    "zmij 1.0.21"
+   ],
+   "durable_run_flags": [
+    "--store",
+    "<fresh sqlite>",
+    "--run-id",
+    "bench",
+    "--capabilities",
+    "workloads/capabilities.json",
+    "--max-calls",
+    "<events+1>"
+   ],
+   "edition": "2021",
+   "profile": "release (opt-level=3, debug=0, incremental=false; see Cargo.toml) built --release --offline --locked",
+   "run_flags": [
+    "--json",
+    "--input-file",
+    "<file>",
+    "--timing"
+   ],
+   "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew); binary: rustc; commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67; commit-date: 2026-10-13; host: aarch64-apple-darwin; release: 1.99.1; LLVM version: 23.1.3",
+   "source_sha256": {
+    "src/bin/durable.rs": "137a0a962650a456916035b8f889187fc9cda8575ab5e04c8dc09ca3c7a9459b",
+    "src/bin/ints.rs": "51a8b440e2ace350fcc96caee83124076f1fa8f503e6c39d5aaba43e2aa55592",
+    "src/bin/lists.rs": "048210436c2bd3199664cf12064492bf5c08a6d19f08b69fda5a56077f832189",
+    "src/bin/text.rs": "fa015d76a62ffdb38a12c27440ecab0eb2aa1634fccb083672968fdfc5797d5d",
+    "src/common.rs": "306715dfd4ea77a66be072bfb2fbbaa6423f58f8a20c62a6c431c67cb9cf3ee3"
+   }
+  }
+ },
+ "cases": [
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.011189,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.064597,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.004998,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": 2431070909678
+   },
+   "id": "ints-n8",
+   "input_path": "inputs/ints-n8.json",
+   "input_sha256": "d18962796e58a540f738ef10d87ad8ea8983c03f4f4f59f2f167fa83446725c6",
+   "inputs": {
+    "values": [
+     -241442936454,
+     -392536294599,
+     -386875085105,
+     662404052369,
+     -11827088404,
+     933004505013,
+     1095875587258,
+     772468169600
+    ]
+   },
+   "name": "n8",
+   "size": 8,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.0032359999999999997,
+      "mean": 0.0030475,
+      "min": 0.002859,
+      "n": 2,
+      "p50": 0.002859,
+      "p95": 0.0032359999999999997,
+      "variance": 7.10644999999999e-08
+     },
+     "cpu_sys": {
+      "max": 0.001212,
+      "mean": 0.0011615,
+      "min": 0.001111,
+      "n": 2,
+      "p50": 0.001111,
+      "p95": 0.001212,
+      "variance": 5.100499999999996e-09
+     },
+     "cpu_user": {
+      "max": 0.0020239999999999998,
+      "mean": 0.0018859999999999999,
+      "min": 0.001748,
+      "n": 2,
+      "p50": 0.001748,
+      "p95": 0.0020239999999999998,
+      "variance": 3.808799999999994e-08
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.00030999999999999995,
+      "mean": 0.00015499999999999997,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.00030999999999999995,
+      "variance": 4.8049999999999984e-08
+     },
+     "kernel_cpu": {
+      "max": 2.8999999999999946e-05,
+      "mean": 2.5499999999999915e-05,
+      "min": 2.1999999999999884e-05,
+      "n": 2,
+      "p50": 2.1999999999999884e-05,
+      "p95": 2.8999999999999946e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.4500000000000432e-11
+     },
+     "kernel_wall": {
+      "max": 2.8042e-05,
+      "mean": 2.45625e-05,
+      "min": 2.1083e-05,
+      "n": 2,
+      "p50": 2.1083e-05,
+      "p95": 2.8042e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.4213840499999994e-11
+     },
+     "rss": {
+      "max": 7241728,
+      "mean": 7225344.0,
+      "min": 7208960,
+      "n": 2,
+      "p50": 7208960,
+      "p95": 7241728,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0032359999999999997,
+       "cpu_sys": 0.001212,
+       "cpu_user": 0.0020239999999999998,
+       "exit": 0,
+       "kernel_cpu": 2.8999999999999946e-05,
+       "kernel_wall": 2.8042e-05,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7241728,
+       "startup_cpu_inproc": 0.00305,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004292542
+      },
+      {
+       "cpu": 0.002859,
+       "cpu_sys": 0.001111,
+       "cpu_user": 0.001748,
+       "exit": 0,
+       "kernel_cpu": 2.1999999999999884e-05,
+       "kernel_wall": 2.1083e-05,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7208960,
+       "startup_cpu_inproc": 0.002677,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.003939834
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.00305,
+      "mean": 0.0028635,
+      "min": 0.002677,
+      "n": 2,
+      "p50": 0.002677,
+      "p95": 0.00305,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 6.956450000000003e-08
+     },
+     "wall": {
+      "max": 0.004292542,
+      "mean": 0.004116188,
+      "min": 0.003939834,
+      "n": 2,
+      "p50": 0.003939834,
+      "p95": 0.004292542,
+      "variance": 6.220146663200007e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0034679999999999997,
+       "cpu_sys": 0.001354,
+       "cpu_user": 0.002114,
+       "exit": 0,
+       "kernel_cpu": 2.599999999999998e-05,
+       "kernel_wall": 2.5875e-05,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7241728,
+       "startup_cpu_inproc": 0.003277,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004588916
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.250347705146036,
+      "low": 1.7913533834586466,
+      "pairs": 2,
+      "point": 2.0088991430454843,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "unmeasurable",
+      "high": Infinity,
+      "low": 22.000000000001734,
+      "pairs": 2,
+      "point": 51.00000000000412,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 35.406565656565654,
+      "low": 18.06598114824336,
+      "pairs": 2,
+      "point": 25.07656967840735,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.7142857142857144,
+      "low": 3.697478991596639,
+      "pairs": 2,
+      "point": 3.7058823529411766,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.6799733868206055,
+      "low": 1.3911636903689988,
+      "pairs": 2,
+      "point": 1.5281456839930894,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001596,
+      "mean": 0.0015170000000000001,
+      "min": 0.001438,
+      "n": 2,
+      "p50": 0.001438,
+      "p95": 0.001596,
+      "variance": 1.2481999999999989e-08
+     },
+     "cpu_sys": {
+      "max": 0.000891,
+      "mean": 0.0008415,
+      "min": 0.000792,
+      "n": 2,
+      "p50": 0.000792,
+      "p95": 0.000891,
+      "variance": 4.900500000000002e-09
+     },
+     "cpu_user": {
+      "max": 0.000705,
+      "mean": 0.0006755,
+      "min": 0.000646,
+      "n": 2,
+      "p50": 0.000646,
+      "p95": 0.000705,
+      "variance": 1.7405000000000014e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.00020800000000000007,
+      "mean": 0.0001290000000000001,
+      "min": 5.000000000000013e-05,
+      "n": 2,
+      "p50": 5.000000000000013e-05,
+      "p95": 0.00020800000000000007,
+      "variance": 1.248199999999999e-08
+     },
+     "kernel_cpu": {
+      "max": 9.999999999999159e-07,
+      "mean": 4.999999999999579e-07,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 9.999999999999159e-07,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.999999999999159e-13
+     },
+     "kernel_wall": {
+      "max": 1.167e-06,
+      "mean": 9.795000000000001e-07,
+      "min": 7.92e-07,
+      "n": 2,
+      "p50": 7.92e-07,
+      "p95": 1.167e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 7.031250000000001e-14
+     },
+     "rss": {
+      "max": 1949696,
+      "mean": 1949696.0,
+      "min": 1949696,
+      "n": 2,
+      "p50": 1949696,
+      "p95": 1949696,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001438,
+       "cpu_sys": 0.000792,
+       "cpu_user": 0.000646,
+       "exit": 0,
+       "kernel_cpu": 0.0,
+       "kernel_wall": 7.92e-07,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001354,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002555125
+      },
+      {
+       "cpu": 0.001596,
+       "cpu_sys": 0.000891,
+       "cpu_user": 0.000705,
+       "exit": 0,
+       "kernel_cpu": 9.999999999999159e-07,
+       "kernel_wall": 1.167e-06,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001502,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002832042
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.001502,
+      "mean": 0.001428,
+      "min": 0.001354,
+      "n": 2,
+      "p50": 0.001354,
+      "p95": 0.001502,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.095200000000002e-08
+     },
+     "wall": {
+      "max": 0.002832042,
+      "mean": 0.0026935835,
+      "min": 0.002555125,
+      "n": 2,
+      "p50": 0.002555125,
+      "p95": 0.002832042,
+      "variance": 3.834151244449994e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0017759999999999998,
+       "cpu_sys": 0.001001,
+       "cpu_user": 0.000775,
+       "exit": 0,
+       "kernel_cpu": 9.999999999999159e-07,
+       "kernel_wall": 1.375e-06,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1933312,
+       "startup_cpu_inproc": 0.001677,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.00288025
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0042179999999999995,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "rust": {
+     "cpu": 0.0017429999999999998,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": -3201933494590
+   },
+   "id": "ints-n32",
+   "input_path": "inputs/ints-n32.json",
+   "input_sha256": "6ede0bc0ace961dfe481f93ffcb23f73c177f44fe67f2ae324c3d504e47a76c8",
+   "inputs": {
+    "values": [
+     -241442936454,
+     -392536294599,
+     -386875085105,
+     662404052369,
+     -11827088404,
+     933004505013,
+     1095875587258,
+     772468169600,
+     -390261779989,
+     -228665476189,
+     -779757284277,
+     579789991691,
+     -741954484195,
+     43818523217,
+     283695129942,
+     -184845162303,
+     -394253625788,
+     -631148518745,
+     118262976497,
+     -112786056943,
+     825067504125,
+     -656531765992,
+     -199377640986,
+     -597283668714,
+     -217832425528,
+     43252710295,
+     -775799580949,
+     349757582448,
+     744157791358,
+     -981527814049,
+     -1052450996154,
+     -676330333040
+    ]
+   },
+   "name": "n32",
+   "size": 32,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003215,
+      "mean": 0.0030619999999999996,
+      "min": 0.0029089999999999997,
+      "n": 2,
+      "p50": 0.0029089999999999997,
+      "p95": 0.003215,
+      "variance": 4.681800000000009e-08
+     },
+     "cpu_sys": {
+      "max": 0.0013139999999999998,
+      "mean": 0.0012274999999999999,
+      "min": 0.0011409999999999999,
+      "n": 2,
+      "p50": 0.0011409999999999999,
+      "p95": 0.0013139999999999998,
+      "variance": 1.4964499999999995e-08
+     },
+     "cpu_user": {
+      "max": 0.001901,
+      "mean": 0.0018344999999999998,
+      "min": 0.0017679999999999998,
+      "n": 2,
+      "p50": 0.0017679999999999998,
+      "p95": 0.001901,
+      "variance": 8.844500000000012e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.0002890000000000002,
+      "mean": 0.0001445000000000001,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.0002890000000000002,
+      "variance": 4.176050000000006e-08
+     },
+     "kernel_cpu": {
+      "max": 4.6000000000000034e-05,
+      "mean": 4.450000000000005e-05,
+      "min": 4.300000000000007e-05,
+      "n": 2,
+      "p50": 4.300000000000007e-05,
+      "p95": 4.6000000000000034e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.499999999999893e-12
+     },
+     "kernel_wall": {
+      "max": 4.5334e-05,
+      "mean": 4.35625e-05,
+      "min": 4.1791e-05,
+      "n": 2,
+      "p50": 4.1791e-05,
+      "p95": 4.5334e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 6.276424500000011e-12
+     },
+     "rss": {
+      "max": 7307264,
+      "mean": 7290880.0,
+      "min": 7274496,
+      "n": 2,
+      "p50": 7274496,
+      "p95": 7307264,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.003215,
+       "cpu_sys": 0.0013139999999999998,
+       "cpu_user": 0.001901,
+       "exit": 0,
+       "kernel_cpu": 4.6000000000000034e-05,
+       "kernel_wall": 4.5334e-05,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7307264,
+       "startup_cpu_inproc": 0.003011,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004397167
+      },
+      {
+       "cpu": 0.0029089999999999997,
+       "cpu_sys": 0.0011409999999999999,
+       "cpu_user": 0.0017679999999999998,
+       "exit": 0,
+       "kernel_cpu": 4.300000000000007e-05,
+       "kernel_wall": 4.1791e-05,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7274496,
+       "startup_cpu_inproc": 0.002708,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.003909875
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.003011,
+      "mean": 0.0028595,
+      "min": 0.002708,
+      "n": 2,
+      "p50": 0.002708,
+      "p95": 0.003011,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.5904499999999966e-08
+     },
+     "wall": {
+      "max": 0.004397167,
+      "mean": 0.004153521,
+      "min": 0.003909875,
+      "n": 2,
+      "p50": 0.003909875,
+      "p95": 0.004397167,
+      "variance": 1.1872674663199972e-07
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0028919999999999996,
+       "cpu_sys": 0.0010739999999999999,
+       "cpu_user": 0.001818,
+       "exit": 0,
+       "kernel_cpu": 4.700000000000017e-05,
+       "kernel_wall": 4.6417e-05,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7274496,
+       "startup_cpu_inproc": 0.002696,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.0039055
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.431921331316188,
+      "low": 1.7890528905289054,
+      "pairs": 2,
+      "point": 2.077340569877883,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "unmeasurable",
+      "high": Infinity,
+      "low": 46.0000000000039,
+      "pairs": 2,
+      "point": 89.00000000000759,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 57.31226295828066,
+      "low": 34.59519867549669,
+      "pairs": 2,
+      "point": 43.58429214607304,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.7478991596638656,
+      "low": 3.73109243697479,
+      "pairs": 2,
+      "point": 3.7394957983193278,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.8014716034209042,
+      "low": 1.572651796922733,
+      "pairs": 2,
+      "point": 1.6860099832719107,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.0016259999999999998,
+      "mean": 0.0014739999999999998,
+      "min": 0.0013219999999999998,
+      "n": 2,
+      "p50": 0.0013219999999999998,
+      "p95": 0.0016259999999999998,
+      "variance": 4.6208000000000006e-08
+     },
+     "cpu_sys": {
+      "max": 0.0009249999999999999,
+      "mean": 0.0008215,
+      "min": 0.000718,
+      "n": 2,
+      "p50": 0.000718,
+      "p95": 0.0009249999999999999,
+      "variance": 2.1424499999999988e-08
+     },
+     "cpu_user": {
+      "max": 0.000701,
+      "mean": 0.0006525,
+      "min": 0.0006039999999999999,
+      "n": 2,
+      "p50": 0.0006039999999999999,
+      "p95": 0.000701,
+      "variance": 4.7045000000000075e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.00023799999999999993,
+      "mean": 0.00011899999999999997,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.00023799999999999993,
+      "variance": 2.8321999999999984e-08
+     },
+     "kernel_cpu": {
+      "max": 9.999999999999159e-07,
+      "mean": 4.999999999999579e-07,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 9.999999999999159e-07,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.999999999999159e-13
+     },
+     "kernel_wall": {
+      "max": 1.208e-06,
+      "mean": 9.995e-07,
+      "min": 7.91e-07,
+      "n": 2,
+      "p50": 7.91e-07,
+      "p95": 1.208e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 8.694449999999995e-14
+     },
+     "rss": {
+      "max": 1949696,
+      "mean": 1949696.0,
+      "min": 1949696,
+      "n": 2,
+      "p50": 1949696,
+      "p95": 1949696,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0013219999999999998,
+       "cpu_sys": 0.000718,
+       "cpu_user": 0.0006039999999999999,
+       "exit": 0,
+       "kernel_cpu": 9.999999999999159e-07,
+       "kernel_wall": 7.91e-07,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001239,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002440875
+      },
+      {
+       "cpu": 0.0016259999999999998,
+       "cpu_sys": 0.0009249999999999999,
+       "cpu_user": 0.000701,
+       "exit": 0,
+       "kernel_cpu": 0.0,
+       "kernel_wall": 1.208e-06,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.00153,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002486167
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.00153,
+      "mean": 0.0013844999999999999,
+      "min": 0.001239,
+      "n": 2,
+      "p50": 0.001239,
+      "p95": 0.00153,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.234049999999994e-08
+     },
+     "wall": {
+      "max": 0.002486167,
+      "mean": 0.0024635209999999998,
+      "min": 0.002440875,
+      "n": 2,
+      "p50": 0.002440875,
+      "p95": 0.002486167,
+      "variance": 1.0256826320000074e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001506,
+       "cpu_sys": 0.000837,
+       "cpu_user": 0.000669,
+       "exit": 0,
+       "kernel_cpu": 9.999999999999159e-07,
+       "kernel_wall": 1.5e-06,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001413,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002668583
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003541,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.038861,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001753,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": 0
+   },
+   "id": "ints-startup",
+   "input_path": "inputs/ints-startup.json",
+   "input_sha256": "8138e5e9bb95f27b029fa5e119d99c2e9a6b7f44c8a07faada29f295b76297d3",
+   "inputs": {
+    "values": []
+   },
+   "name": "startup",
+   "size": 0,
+   "startup": true,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003104,
+      "mean": 0.003015,
+      "min": 0.0029259999999999998,
+      "n": 2,
+      "p50": 0.0029259999999999998,
+      "p95": 0.003104,
+      "variance": 1.5842000000000037e-08
+     },
+     "cpu_sys": {
+      "max": 0.001199,
+      "mean": 0.001163,
+      "min": 0.001127,
+      "n": 2,
+      "p50": 0.001127,
+      "p95": 0.001199,
+      "variance": 2.592000000000001e-09
+     },
+     "cpu_user": {
+      "max": 0.001905,
+      "mean": 0.001852,
+      "min": 0.0017989999999999998,
+      "n": 2,
+      "p50": 0.0017989999999999998,
+      "p95": 0.001905,
+      "variance": 5.61800000000002e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.0001780000000000002,
+      "mean": 8.90000000000001e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.0001780000000000002,
+      "variance": 1.5842000000000037e-08
+     },
+     "kernel_cpu": {
+      "max": 1.299999999999999e-05,
+      "mean": 1.2499999999999924e-05,
+      "min": 1.1999999999999858e-05,
+      "n": 2,
+      "p50": 1.1999999999999858e-05,
+      "p95": 1.299999999999999e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 5.000000000001328e-13
+     },
+     "kernel_wall": {
+      "max": 1.3e-05,
+      "mean": 1.2375e-05,
+      "min": 1.175e-05,
+      "n": 2,
+      "p50": 1.175e-05,
+      "p95": 1.3e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 7.812499999999998e-13
+     },
+     "rss": {
+      "max": 7143424,
+      "mean": 7143424.0,
+      "min": 7143424,
+      "n": 2,
+      "p50": 7143424,
+      "p95": 7143424,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0029259999999999998,
+       "cpu_sys": 0.001127,
+       "cpu_user": 0.0017989999999999998,
+       "exit": 0,
+       "kernel_cpu": 1.299999999999999e-05,
+       "kernel_wall": 1.3e-05,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7143424,
+       "startup_cpu_inproc": 0.002761,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004131166
+      },
+      {
+       "cpu": 0.003104,
+       "cpu_sys": 0.001199,
+       "cpu_user": 0.001905,
+       "exit": 0,
+       "kernel_cpu": 1.1999999999999858e-05,
+       "kernel_wall": 1.175e-05,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7143424,
+       "startup_cpu_inproc": 0.002934,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004216833
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.002934,
+      "mean": 0.0028475,
+      "min": 0.002761,
+      "n": 2,
+      "p50": 0.002761,
+      "p95": 0.002934,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.4964499999999995e-08
+     },
+     "wall": {
+      "max": 0.004216833,
+      "mean": 0.0041739995,
+      "min": 0.004131166,
+      "n": 2,
+      "p50": 0.004131166,
+      "p95": 0.004216833,
+      "variance": 3.6694174444999437e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0031479999999999998,
+       "cpu_sys": 0.001223,
+       "cpu_user": 0.0019249999999999998,
+       "exit": 0,
+       "kernel_cpu": 1.299999999999999e-05,
+       "kernel_wall": 1.2666e-05,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7143424,
+       "startup_cpu_inproc": 0.002974,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004401458
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.2363112391930837,
+      "low": 1.9891230455472466,
+      "pairs": 2,
+      "point": 2.1091290661070303,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "unmeasurable",
+      "high": Infinity,
+      "low": 12.999999999998264,
+      "pairs": 2,
+      "point": 24.99999999999653,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 14.192139737991265,
+      "low": 12.827510917030567,
+      "pairs": 2,
+      "point": 13.509825327510915,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.694915254237288,
+      "low": 3.694915254237288,
+      "pairs": 2,
+      "point": 3.694915254237288,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.7225040981045165,
+      "low": 1.6164467928260977,
+      "pairs": 2,
+      "point": 1.668334868502701,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001471,
+      "mean": 0.0014295,
+      "min": 0.001388,
+      "n": 2,
+      "p50": 0.001388,
+      "p95": 0.001471,
+      "variance": 3.4445000000000143e-09
+     },
+     "cpu_sys": {
+      "max": 0.000829,
+      "mean": 0.0008005,
+      "min": 0.000772,
+      "n": 2,
+      "p50": 0.000772,
+      "p95": 0.000829,
+      "variance": 1.6244999999999987e-09
+     },
+     "cpu_user": {
+      "max": 0.000642,
+      "mean": 0.000629,
+      "min": 0.000616,
+      "n": 2,
+      "p50": 0.000616,
+      "p95": 0.000642,
+      "variance": 3.379999999999995e-10
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 8.300000000000017e-05,
+      "mean": 4.150000000000009e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 8.300000000000017e-05,
+      "variance": 3.4445000000000143e-09
+     },
+     "kernel_cpu": {
+      "max": 1.0000000000001327e-06,
+      "mean": 5.000000000000664e-07,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 1.0000000000001327e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 5.000000000001328e-13
+     },
+     "kernel_wall": {
+      "max": 9.16e-07,
+      "mean": 9.16e-07,
+      "min": 9.16e-07,
+      "n": 2,
+      "p50": 9.16e-07,
+      "p95": 9.16e-07,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 0.0
+     },
+     "rss": {
+      "max": 1933312,
+      "mean": 1933312.0,
+      "min": 1933312,
+      "n": 2,
+      "p50": 1933312,
+      "p95": 1933312,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001471,
+       "cpu_sys": 0.000829,
+       "cpu_user": 0.000642,
+       "exit": 0,
+       "kernel_cpu": 1.0000000000001327e-06,
+       "kernel_wall": 9.16e-07,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1933312,
+       "startup_cpu_inproc": 0.001372,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002555708
+      },
+      {
+       "cpu": 0.001388,
+       "cpu_sys": 0.000772,
+       "cpu_user": 0.000616,
+       "exit": 0,
+       "kernel_cpu": 0.0,
+       "kernel_wall": 9.16e-07,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1933312,
+       "startup_cpu_inproc": 0.001298,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002448083
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.001372,
+      "mean": 0.0013349999999999998,
+      "min": 0.001298,
+      "n": 2,
+      "p50": 0.001298,
+      "p95": 0.001372,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.738000000000005e-09
+     },
+     "wall": {
+      "max": 0.002555708,
+      "mean": 0.0025018955000000002,
+      "min": 0.002448083,
+      "n": 2,
+      "p50": 0.002448083,
+      "p95": 0.002555708,
+      "variance": 5.7915703124999615e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.00147,
+       "cpu_sys": 0.0008089999999999999,
+       "cpu_user": 0.000661,
+       "exit": 0,
+       "kernel_cpu": 0.0,
+       "kernel_wall": 9.17e-07,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1933312,
+       "startup_cpu_inproc": 0.001377,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002543333
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.010877,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.06498999999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.006149,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 6,
+     "total": -542270986590
+    }
+   },
+   "id": "lists-n8",
+   "input_path": "inputs/lists-n8.json",
+   "input_sha256": "47ca6ae48c1ef94696b1f4564ae3c7c3fab5e765093604e32452aca3f3afc3a9",
+   "inputs": {
+    "values": [
+     -302001699508,
+     -439992002505,
+     713422685804,
+     980600795698,
+     849909486039,
+     -589755716069,
+     -530228499706,
+     -543173059511
+    ]
+   },
+   "name": "n8",
+   "size": 8,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.00313,
+      "mean": 0.0031019999999999997,
+      "min": 0.0030739999999999995,
+      "n": 2,
+      "p50": 0.0030739999999999995,
+      "p95": 0.00313,
+      "variance": 1.5680000000000277e-09
+     },
+     "cpu_sys": {
+      "max": 0.001162,
+      "mean": 0.001134,
+      "min": 0.001106,
+      "n": 2,
+      "p50": 0.001106,
+      "p95": 0.001162,
+      "variance": 1.5680000000000033e-09
+     },
+     "cpu_user": {
+      "max": 0.0019679999999999997,
+      "mean": 0.0019679999999999997,
+      "min": 0.0019679999999999997,
+      "n": 2,
+      "p50": 0.0019679999999999997,
+      "p95": 0.0019679999999999997,
+      "variance": 0.0
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 9.30000000000002e-05,
+      "mean": 6.499999999999995e-05,
+      "min": 3.699999999999971e-05,
+      "n": 2,
+      "p50": 3.699999999999971e-05,
+      "p95": 9.30000000000002e-05,
+      "variance": 1.5680000000000277e-09
+     },
+     "kernel_cpu": {
+      "max": 4.100000000000024e-05,
+      "mean": 4.100000000000002e-05,
+      "min": 4.0999999999999804e-05,
+      "n": 2,
+      "p50": 4.0999999999999804e-05,
+      "p95": 4.100000000000024e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 9.4039548065783e-38
+     },
+     "kernel_wall": {
+      "max": 4.1167e-05,
+      "mean": 4.0875000000000004e-05,
+      "min": 4.0583e-05,
+      "n": 2,
+      "p50": 4.0583e-05,
+      "p95": 4.1167e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.7052799999999989e-13
+     },
+     "rss": {
+      "max": 7684096,
+      "mean": 7684096.0,
+      "min": 7684096,
+      "n": 2,
+      "p50": 7684096,
+      "p95": 7684096,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0030739999999999995,
+       "cpu_sys": 0.001106,
+       "cpu_user": 0.0019679999999999997,
+       "exit": 0,
+       "kernel_cpu": 4.0999999999999804e-05,
+       "kernel_wall": 4.1167e-05,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7684096,
+       "startup_cpu_inproc": 0.002879,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004221167
+      },
+      {
+       "cpu": 0.00313,
+       "cpu_sys": 0.001162,
+       "cpu_user": 0.0019679999999999997,
+       "exit": 0,
+       "kernel_cpu": 4.100000000000024e-05,
+       "kernel_wall": 4.0583e-05,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7684096,
+       "startup_cpu_inproc": 0.002927,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004178541
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.002927,
+      "mean": 0.002903,
+      "min": 0.002879,
+      "n": 2,
+      "p50": 0.002879,
+      "p95": 0.002927,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.1519999999999935e-09
+     },
+     "wall": {
+      "max": 0.004221167,
+      "mean": 0.004199853999999999,
+      "min": 0.004178541,
+      "n": 2,
+      "p50": 0.004178541,
+      "p95": 0.004221167,
+      "variance": 9.084879379999831e-10
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0031739999999999997,
+       "cpu_sys": 0.001179,
+       "cpu_user": 0.001995,
+       "exit": 0,
+       "kernel_cpu": 4.49999999999999e-05,
+       "kernel_wall": 4.4375e-05,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7684096,
+       "startup_cpu_inproc": 0.00295,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004291334
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.0377604166666665,
+      "low": 1.9692504804612425,
+      "pairs": 2,
+      "point": 2.0032289312237648,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 41.00000000000369,
+      "low": 40.999999999994365,
+      "pairs": 2,
+      "point": 40.99999999999903,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 30.444861215303828,
+      "low": 27.444666666666667,
+      "pairs": 2,
+      "point": 28.856336039534067,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.908333333333333,
+      "low": 3.908333333333333,
+      "pairs": 2,
+      "point": 3.908333333333333,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.774641624440506,
+      "low": 1.7116014903846346,
+      "pairs": 2,
+      "point": 1.74239170659095,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.0015609999999999999,
+      "mean": 0.0015485,
+      "min": 0.001536,
+      "n": 2,
+      "p50": 0.001536,
+      "p95": 0.0015609999999999999,
+      "variance": 3.1249999999999623e-10
+     },
+     "cpu_sys": {
+      "max": 0.0009329999999999999,
+      "mean": 0.0009109999999999999,
+      "min": 0.0008889999999999999,
+      "n": 2,
+      "p50": 0.0008889999999999999,
+      "p95": 0.0009329999999999999,
+      "variance": 9.679999999999993e-10
+     },
+     "cpu_user": {
+      "max": 0.000672,
+      "mean": 0.0006375,
+      "min": 0.000603,
+      "n": 2,
+      "p50": 0.000603,
+      "p95": 0.000672,
+      "variance": 2.380499999999996e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.0002149999999999999,
+      "mean": 0.0002025,
+      "min": 0.00019000000000000006,
+      "n": 2,
+      "p50": 0.00019000000000000006,
+      "p95": 0.0002149999999999999,
+      "variance": 3.1249999999999623e-10
+     },
+     "kernel_cpu": {
+      "max": 1.0000000000001327e-06,
+      "mean": 1.0000000000000243e-06,
+      "min": 9.999999999999159e-07,
+      "n": 2,
+      "p50": 9.999999999999159e-07,
+      "p95": 1.0000000000001327e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.350988701644575e-38
+     },
+     "kernel_wall": {
+      "max": 1.5e-06,
+      "mean": 1.4165e-06,
+      "min": 1.333e-06,
+      "n": 2,
+      "p50": 1.333e-06,
+      "p95": 1.5e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.3944500000000009e-14
+     },
+     "rss": {
+      "max": 1966080,
+      "mean": 1966080.0,
+      "min": 1966080,
+      "n": 2,
+      "p50": 1966080,
+      "p95": 1966080,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0015609999999999999,
+       "cpu_sys": 0.0008889999999999999,
+       "cpu_user": 0.000672,
+       "exit": 0,
+       "kernel_cpu": 1.0000000000001327e-06,
+       "kernel_wall": 1.5e-06,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "startup_cpu_inproc": 0.001462,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002466209
+      },
+      {
+       "cpu": 0.001536,
+       "cpu_sys": 0.0009329999999999999,
+       "cpu_user": 0.000603,
+       "exit": 0,
+       "kernel_cpu": 9.999999999999159e-07,
+       "kernel_wall": 1.333e-06,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "startup_cpu_inproc": 0.001265,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002354583
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.001462,
+      "mean": 0.0013635000000000001,
+      "min": 0.001265,
+      "n": 2,
+      "p50": 0.001265,
+      "p95": 0.001462,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.940449999999998e-08
+     },
+     "wall": {
+      "max": 0.002466209,
+      "mean": 0.002410396,
+      "min": 0.002354583,
+      "n": 2,
+      "p50": 0.002354583,
+      "p95": 0.002466209,
+      "variance": 6.230181938000009e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001426,
+       "cpu_sys": 0.000793,
+       "cpu_user": 0.000633,
+       "exit": 0,
+       "kernel_cpu": 1.0000000000001327e-06,
+       "kernel_wall": 1.542e-06,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001328,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002540833
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.004412,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "rust": {
+     "cpu": 0.0018439999999999997,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 23,
+     "total": 639530536019
+    }
+   },
+   "id": "lists-n32",
+   "input_path": "inputs/lists-n32.json",
+   "input_sha256": "bc20a08336549a98d730725389667b5f790990f873bd2ac98c2c35986396496d",
+   "inputs": {
+    "values": [
+     -302001699508,
+     -439992002505,
+     713422685804,
+     980600795698,
+     849909486039,
+     -589755716069,
+     -530228499706,
+     -543173059511,
+     -155986800000,
+     -523835088615,
+     -205828981521,
+     -61233545733,
+     832501578416,
+     298313808661,
+     -1078563107723,
+     906751092656,
+     -76797831076,
+     -410100285542,
+     472528657656,
+     885157367261,
+     -352404424739,
+     -1026388134141,
+     -160749723841,
+     90627250579,
+     840713433944,
+     -993367567748,
+     -498320012615,
+     -40549309798,
+     -675007604671,
+     -435578936319,
+     412004784067,
+     610691313482
+    ]
+   },
+   "name": "n32",
+   "size": 32,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003292,
+      "mean": 0.0031785,
+      "min": 0.0030649999999999996,
+      "n": 2,
+      "p50": 0.0030649999999999996,
+      "p95": 0.003292,
+      "variance": 2.5764500000000045e-08
+     },
+     "cpu_sys": {
+      "max": 0.001258,
+      "mean": 0.0011725,
+      "min": 0.0010869999999999999,
+      "n": 2,
+      "p50": 0.0010869999999999999,
+      "p95": 0.001258,
+      "variance": 1.4620500000000025e-08
+     },
+     "cpu_user": {
+      "max": 0.002034,
+      "mean": 0.002006,
+      "min": 0.0019779999999999997,
+      "n": 2,
+      "p50": 0.0019779999999999997,
+      "p95": 0.002034,
+      "variance": 1.5680000000000033e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.000255,
+      "mean": 0.00014149999999999992,
+      "min": 2.7999999999999813e-05,
+      "n": 2,
+      "p50": 2.7999999999999813e-05,
+      "p95": 0.000255,
+      "variance": 2.5764500000000045e-08
+     },
+     "kernel_cpu": {
+      "max": 9.30000000000002e-05,
+      "mean": 9.000000000000024e-05,
+      "min": 8.700000000000027e-05,
+      "n": 2,
+      "p50": 8.700000000000027e-05,
+      "p95": 9.30000000000002e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.7999999999999573e-11
+     },
+     "kernel_wall": {
+      "max": 9.325e-05,
+      "mean": 9.0146e-05,
+      "min": 8.7042e-05,
+      "n": 2,
+      "p50": 8.7042e-05,
+      "p95": 9.325e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.9269632000000035e-11
+     },
+     "rss": {
+      "max": 7733248,
+      "mean": 7725056.0,
+      "min": 7716864,
+      "n": 2,
+      "p50": 7716864,
+      "p95": 7733248,
+      "variance": 134217728.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0030649999999999996,
+       "cpu_sys": 0.0010869999999999999,
+       "cpu_user": 0.0019779999999999997,
+       "exit": 0,
+       "kernel_cpu": 9.30000000000002e-05,
+       "kernel_wall": 9.325e-05,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7733248,
+       "startup_cpu_inproc": 0.002799,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004063583
+      },
+      {
+       "cpu": 0.003292,
+       "cpu_sys": 0.001258,
+       "cpu_user": 0.002034,
+       "exit": 0,
+       "kernel_cpu": 8.700000000000027e-05,
+       "kernel_wall": 8.7042e-05,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7716864,
+       "startup_cpu_inproc": 0.003038,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004337458
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.003038,
+      "mean": 0.0029185,
+      "min": 0.002799,
+      "n": 2,
+      "p50": 0.002799,
+      "p95": 0.003038,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.8560500000000013e-08
+     },
+     "wall": {
+      "max": 0.004337458,
+      "mean": 0.0042005205,
+      "min": 0.004063583,
+      "n": 2,
+      "p50": 0.004063583,
+      "p95": 0.004337458,
+      "variance": 3.750375781249995e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.003144,
+       "cpu_sys": 0.001139,
+       "cpu_user": 0.002005,
+       "exit": 0,
+       "kernel_cpu": 9.000000000000024e-05,
+       "kernel_wall": 8.9334e-05,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7733248,
+       "startup_cpu_inproc": 0.002891,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004324291
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.0392548236859613,
+      "low": 2.017156862745098,
+      "pairs": 2,
+      "point": 2.027751196172249,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 43.500000000003794,
+      "low": 31.000000000000433,
+      "pairs": 2,
+      "point": 36.00000000000156,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 62.166666666666664,
+      "low": 38.68533333333333,
+      "pairs": 2,
+      "point": 48.077866666666665,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.933333333333333,
+      "low": 3.925,
+      "pairs": 2,
+      "point": 3.9291666666666667,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.7324136840238558,
+      "low": 1.6330812460916966,
+      "pairs": 2,
+      "point": 1.682900841346154,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.0016319999999999998,
+      "mean": 0.0015674999999999999,
+      "min": 0.001503,
+      "n": 2,
+      "p50": 0.001503,
+      "p95": 0.0016319999999999998,
+      "variance": 8.32049999999997e-09
+     },
+     "cpu_sys": {
+      "max": 0.000935,
+      "mean": 0.000897,
+      "min": 0.000859,
+      "n": 2,
+      "p50": 0.000859,
+      "p95": 0.000935,
+      "variance": 2.8880000000000004e-09
+     },
+     "cpu_user": {
+      "max": 0.0006969999999999999,
+      "mean": 0.0006704999999999999,
+      "min": 0.0006439999999999999,
+      "n": 2,
+      "p50": 0.0006439999999999999,
+      "p95": 0.0006969999999999999,
+      "variance": 1.4044999999999994e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.0002859999999999998,
+      "mean": 0.0002214999999999999,
+      "min": 0.00015700000000000002,
+      "n": 2,
+      "p50": 0.00015700000000000002,
+      "p95": 0.0002859999999999998,
+      "variance": 8.32049999999997e-09
+     },
+     "kernel_cpu": {
+      "max": 2.9999999999999645e-06,
+      "mean": 2.499999999999898e-06,
+      "min": 1.9999999999998318e-06,
+      "n": 2,
+      "p50": 1.9999999999998318e-06,
+      "p95": 2.9999999999999645e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 5.000000000001328e-13
+     },
+     "kernel_wall": {
+      "max": 2.25e-06,
+      "mean": 1.875e-06,
+      "min": 1.5e-06,
+      "n": 2,
+      "p50": 1.5e-06,
+      "p95": 2.25e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.8125000000000004e-13
+     },
+     "rss": {
+      "max": 1966080,
+      "mean": 1966080.0,
+      "min": 1966080,
+      "n": 2,
+      "p50": 1966080,
+      "p95": 1966080,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001503,
+       "cpu_sys": 0.000859,
+       "cpu_user": 0.0006439999999999999,
+       "exit": 0,
+       "kernel_cpu": 2.9999999999999645e-06,
+       "kernel_wall": 1.5e-06,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "startup_cpu_inproc": 0.001407,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002488292
+      },
+      {
+       "cpu": 0.0016319999999999998,
+       "cpu_sys": 0.000935,
+       "cpu_user": 0.0006969999999999999,
+       "exit": 0,
+       "kernel_cpu": 1.9999999999998318e-06,
+       "kernel_wall": 2.25e-06,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "startup_cpu_inproc": 0.00143,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002503708
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.00143,
+      "mean": 0.0014185,
+      "min": 0.001407,
+      "n": 2,
+      "p50": 0.001407,
+      "p95": 0.00143,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.645000000000004e-10
+     },
+     "wall": {
+      "max": 0.002503708,
+      "mean": 0.002496,
+      "min": 0.002488292,
+      "n": 2,
+      "p50": 0.002488292,
+      "p95": 0.002503708,
+      "variance": 1.1882652799999796e-10
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001361,
+       "cpu_sys": 0.00074,
+       "cpu_user": 0.000621,
+       "exit": 0,
+       "kernel_cpu": 2.0000000000000486e-06,
+       "kernel_wall": 1.75e-06,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1966080,
+       "startup_cpu_inproc": 0.001263,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002279916
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0036109999999999996,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.040464,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0016389999999999998,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 0,
+     "total": 0
+    }
+   },
+   "id": "lists-startup",
+   "input_path": "inputs/lists-startup.json",
+   "input_sha256": "8138e5e9bb95f27b029fa5e119d99c2e9a6b7f44c8a07faada29f295b76297d3",
+   "inputs": {
+    "values": []
+   },
+   "name": "startup",
+   "size": 0,
+   "startup": true,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003332,
+      "mean": 0.0031845,
+      "min": 0.0030369999999999998,
+      "n": 2,
+      "p50": 0.0030369999999999998,
+      "p95": 0.003332,
+      "variance": 4.351250000000003e-08
+     },
+     "cpu_sys": {
+      "max": 0.001284,
+      "mean": 0.0012065,
+      "min": 0.001129,
+      "n": 2,
+      "p50": 0.001129,
+      "p95": 0.001284,
+      "variance": 1.2012499999999996e-08
+     },
+     "cpu_user": {
+      "max": 0.002048,
+      "mean": 0.0019779999999999997,
+      "min": 0.001908,
+      "n": 2,
+      "p50": 0.001908,
+      "p95": 0.002048,
+      "variance": 9.799999999999992e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.0002950000000000001,
+      "mean": 0.00014750000000000006,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.0002950000000000001,
+      "variance": 4.351250000000003e-08
+     },
+     "kernel_cpu": {
+      "max": 4.7999999999999866e-05,
+      "mean": 3.349999999999989e-05,
+      "min": 1.899999999999992e-05,
+      "n": 2,
+      "p50": 1.899999999999992e-05,
+      "p95": 4.7999999999999866e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.2049999999999844e-10
+     },
+     "kernel_wall": {
+      "max": 6.1042e-05,
+      "mean": 3.97085e-05,
+      "min": 1.8375e-05,
+      "n": 2,
+      "p50": 1.8375e-05,
+      "p95": 6.1042e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 9.102364445000002e-10
+     },
+     "rss": {
+      "max": 7618560,
+      "mean": 7602176.0,
+      "min": 7585792,
+      "n": 2,
+      "p50": 7585792,
+      "p95": 7618560,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.003332,
+       "cpu_sys": 0.001284,
+       "cpu_user": 0.002048,
+       "exit": 0,
+       "kernel_cpu": 1.899999999999992e-05,
+       "kernel_wall": 1.8375e-05,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 7585792,
+       "startup_cpu_inproc": 0.003143,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004572792
+      },
+      {
+       "cpu": 0.0030369999999999998,
+       "cpu_sys": 0.001129,
+       "cpu_user": 0.001908,
+       "exit": 0,
+       "kernel_cpu": 4.7999999999999866e-05,
+       "kernel_wall": 6.1042e-05,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 7618560,
+       "startup_cpu_inproc": 0.002821,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004178042
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.003143,
+      "mean": 0.0029820000000000003,
+      "min": 0.002821,
+      "n": 2,
+      "p50": 0.002821,
+      "p95": 0.003143,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 5.1841999999999936e-08
+     },
+     "wall": {
+      "max": 0.004572792,
+      "mean": 0.0043754169999999995,
+      "min": 0.004178042,
+      "n": 2,
+      "p50": 0.004178042,
+      "p95": 0.004572792,
+      "variance": 7.791378125000005e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.003058,
+       "cpu_sys": 0.001139,
+       "cpu_user": 0.001919,
+       "exit": 0,
+       "kernel_cpu": 1.7000000000000088e-05,
+       "kernel_wall": 1.8209e-05,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 7585792,
+       "startup_cpu_inproc": 0.002876,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004275916
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.475482912332838,
+      "low": 2.0506414584740043,
+      "pairs": 2,
+      "point": 2.252918287937743,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "unmeasurable",
+      "high": Infinity,
+      "low": 23.99999999999935,
+      "pairs": 2,
+      "point": 33.499999999999076,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 50.489660876757654,
+      "low": 22.058823529411764,
+      "pairs": 2,
+      "point": 38.89177277179236,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.907563025210084,
+      "low": 3.8907563025210083,
+      "pairs": 2,
+      "point": 3.899159663865546,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.8763058932143406,
+      "low": 1.5758269519520935,
+      "pairs": 2,
+      "point": 1.719741815693477,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001481,
+      "mean": 0.0014134999999999998,
+      "min": 0.001346,
+      "n": 2,
+      "p50": 0.001346,
+      "p95": 0.001481,
+      "variance": 9.11249999999999e-09
+     },
+     "cpu_sys": {
+      "max": 0.0008259999999999999,
+      "mean": 0.0007875,
+      "min": 0.000749,
+      "n": 2,
+      "p50": 0.000749,
+      "p95": 0.0008259999999999999,
+      "variance": 2.964499999999994e-09
+     },
+     "cpu_user": {
+      "max": 0.000655,
+      "mean": 0.000626,
+      "min": 0.000597,
+      "n": 2,
+      "p50": 0.000597,
+      "p95": 0.000655,
+      "variance": 1.6820000000000002e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.00013499999999999992,
+      "mean": 6.749999999999996e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.00013499999999999992,
+      "variance": 9.11249999999999e-09
+     },
+     "kernel_cpu": {
+      "max": 2.0000000000000486e-06,
+      "mean": 1.0000000000000243e-06,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 2.0000000000000486e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.0000000000000973e-12
+     },
+     "kernel_wall": {
+      "max": 1.209e-06,
+      "mean": 1.021e-06,
+      "min": 8.33e-07,
+      "n": 2,
+      "p50": 8.33e-07,
+      "p95": 1.209e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 7.0688e-14
+     },
+     "rss": {
+      "max": 1949696,
+      "mean": 1949696.0,
+      "min": 1949696,
+      "n": 2,
+      "p50": 1949696,
+      "p95": 1949696,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001346,
+       "cpu_sys": 0.000749,
+       "cpu_user": 0.000597,
+       "exit": 0,
+       "kernel_cpu": 0.0,
+       "kernel_wall": 8.33e-07,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001261,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002437125
+      },
+      {
+       "cpu": 0.001481,
+       "cpu_sys": 0.0008259999999999999,
+       "cpu_user": 0.000655,
+       "exit": 0,
+       "kernel_cpu": 2.0000000000000486e-06,
+       "kernel_wall": 1.209e-06,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001384,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002651333
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.001384,
+      "mean": 0.0013224999999999999,
+      "min": 0.001261,
+      "n": 2,
+      "p50": 0.001261,
+      "p95": 0.001384,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 7.564500000000008e-09
+     },
+     "wall": {
+      "max": 0.002651333,
+      "mean": 0.0025442290000000003,
+      "min": 0.002437125,
+      "n": 2,
+      "p50": 0.002437125,
+      "p95": 0.002651333,
+      "variance": 2.2942533632000004e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001589,
+       "cpu_sys": 0.000899,
+       "cpu_user": 0.00069,
+       "exit": 0,
+       "kernel_cpu": 2.0000000000000486e-06,
+       "kernel_wall": 1.125e-06,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001485,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002549833
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.012261000000000001,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.055485,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.004613,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "",
+     "longest": 12,
+     "matches": 0,
+     "records": 4,
+     "scalars": 127,
+     "tokens": 25
+    }
+   },
+   "id": "text-n4",
+   "input_path": "inputs/text-n4.json",
+   "input_sha256": "b3b0928be8adfc139340b0ae40a06c465c37c171041dcda6768f6bc95a2da353",
+   "inputs": {
+    "ids": [
+     "rec-000000",
+     "rec-000001",
+     "rec-000002",
+     "rec-000003"
+    ],
+    "query": "🜂",
+    "texts": [
+     "Москва\r\nКиїв\tКиїв\tमुम्बई\t京都",
+     "Ærø Ωμέγα Ⅷ",
+     "ten anvil stone ﬁord\r\nproof",
+     "façade\r\nКиїв straße ten 😀\tλόγος\nΩμέγα\nⅧ  stone\r\nﬁord 日本語 Ωμέγα"
+    ]
+   },
+   "name": "n4",
+   "size": 4,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.0038009999999999997,
+      "mean": 0.0037935,
+      "min": 0.003786,
+      "n": 2,
+      "p50": 0.003786,
+      "p95": 0.0038009999999999997,
+      "variance": 1.1249999999999734e-10
+     },
+     "cpu_sys": {
+      "max": 0.001359,
+      "mean": 0.001328,
+      "min": 0.001297,
+      "n": 2,
+      "p50": 0.001297,
+      "p95": 0.001359,
+      "variance": 1.9219999999999994e-09
+     },
+     "cpu_user": {
+      "max": 0.0025039999999999997,
+      "mean": 0.0024655,
+      "min": 0.002427,
+      "n": 2,
+      "p50": 0.002427,
+      "p95": 0.0025039999999999997,
+      "variance": 2.9644999999999854e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.00038000000000000013,
+      "mean": 0.0003725000000000002,
+      "min": 0.0003650000000000003,
+      "n": 2,
+      "p50": 0.0003650000000000003,
+      "p95": 0.00038000000000000013,
+      "variance": 1.1249999999999734e-10
+     },
+     "kernel_cpu": {
+      "max": 0.00014300000000000033,
+      "mean": 0.00014250000000000027,
+      "min": 0.0001420000000000002,
+      "n": 2,
+      "p50": 0.0001420000000000002,
+      "p95": 0.00014300000000000033,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 5.000000000001328e-13
+     },
+     "kernel_wall": {
+      "max": 0.000143,
+      "mean": 0.0001425415,
+      "min": 0.000142083,
+      "n": 2,
+      "p50": 0.000142083,
+      "p95": 0.000143,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.2044450000001696e-13
+     },
+     "rss": {
+      "max": 8601600,
+      "mean": 8577024.0,
+      "min": 8552448,
+      "n": 2,
+      "p50": 8552448,
+      "p95": 8601600,
+      "variance": 1207959552.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0038009999999999997,
+       "cpu_sys": 0.001297,
+       "cpu_user": 0.0025039999999999997,
+       "exit": 0,
+       "kernel_cpu": 0.00014300000000000033,
+       "kernel_wall": 0.000142083,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 8552448,
+       "startup_cpu_inproc": 0.003462,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004884417
+      },
+      {
+       "cpu": 0.003786,
+       "cpu_sys": 0.001359,
+       "cpu_user": 0.002427,
+       "exit": 0,
+       "kernel_cpu": 0.0001420000000000002,
+       "kernel_wall": 0.000143,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 8601600,
+       "startup_cpu_inproc": 0.003433,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.00474775
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.003462,
+      "mean": 0.0034475,
+      "min": 0.003433,
+      "n": 2,
+      "p50": 0.003433,
+      "p95": 0.003462,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.2049999999999844e-10
+     },
+     "wall": {
+      "max": 0.004884417,
+      "mean": 0.0048160835,
+      "min": 0.00474775,
+      "n": 2,
+      "p50": 0.00474775,
+      "p95": 0.004884417,
+      "variance": 9.338934444500005e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0035359999999999996,
+       "cpu_sys": 0.001156,
+       "cpu_user": 0.0023799999999999997,
+       "exit": 0,
+       "kernel_cpu": 0.00014999999999999996,
+       "kernel_wall": 0.000150083,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 8585216,
+       "startup_cpu_inproc": 0.003196,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004663
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.7805413313825893,
+      "low": 2.577263444520082,
+      "pairs": 2,
+      "point": 2.67524682651622,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 47.66666666666734,
+      "low": 47.33333333333396,
+      "pairs": 2,
+      "point": 47.500000000000654,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 43.71784615384615,
+      "low": 38.9964548677393,
+      "pairs": 2,
+      "point": 41.21483302009542,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 4.411764705882353,
+      "low": 4.38655462184874,
+      "pairs": 2,
+      "point": 4.399159663865547,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 2.067952520747617,
+      "low": 1.8942696124881553,
+      "pairs": 2,
+      "point": 1.9785349523132458,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.0014689999999999998,
+      "mean": 0.001418,
+      "min": 0.001367,
+      "n": 2,
+      "p50": 0.001367,
+      "p95": 0.0014689999999999998,
+      "variance": 5.201999999999988e-09
+     },
+     "cpu_sys": {
+      "max": 0.000806,
+      "mean": 0.0007775,
+      "min": 0.000749,
+      "n": 2,
+      "p50": 0.000749,
+      "p95": 0.000806,
+      "variance": 1.6244999999999987e-09
+     },
+     "cpu_user": {
+      "max": 0.000663,
+      "mean": 0.0006405,
+      "min": 0.000618,
+      "n": 2,
+      "p50": 0.000618,
+      "p95": 0.000663,
+      "variance": 1.0125000000000004e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 0.0,
+      "variance": 0.0
+     },
+     "kernel_cpu": {
+      "max": 2.9999999999999645e-06,
+      "mean": 2.9999999999999645e-06,
+      "min": 2.9999999999999645e-06,
+      "n": 2,
+      "p50": 2.9999999999999645e-06,
+      "p95": 2.9999999999999645e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 0.0
+     },
+     "kernel_wall": {
+      "max": 3.667e-06,
+      "mean": 3.4585e-06,
+      "min": 3.25e-06,
+      "n": 2,
+      "p50": 3.25e-06,
+      "p95": 3.667e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 8.694449999999999e-14
+     },
+     "rss": {
+      "max": 1949696,
+      "mean": 1949696.0,
+      "min": 1949696,
+      "n": 2,
+      "p50": 1949696,
+      "p95": 1949696,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001367,
+       "cpu_sys": 0.000749,
+       "cpu_user": 0.000618,
+       "exit": 0,
+       "kernel_cpu": 2.9999999999999645e-06,
+       "kernel_wall": 3.25e-06,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001274,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002361958
+      },
+      {
+       "cpu": 0.0014689999999999998,
+       "cpu_sys": 0.000806,
+       "cpu_user": 0.000663,
+       "exit": 0,
+       "kernel_cpu": 2.9999999999999645e-06,
+       "kernel_wall": 3.667e-06,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001376,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002506375
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.001376,
+      "mean": 0.001325,
+      "min": 0.001274,
+      "n": 2,
+      "p50": 0.001274,
+      "p95": 0.001376,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 5.20200000000001e-09
+     },
+     "wall": {
+      "max": 0.002506375,
+      "mean": 0.0024341665,
+      "min": 0.002361958,
+      "n": 2,
+      "p50": 0.002361958,
+      "p95": 0.002506375,
+      "variance": 1.0428134944499998e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0014949999999999998,
+       "cpu_sys": 0.000824,
+       "cpu_user": 0.0006709999999999999,
+       "exit": 0,
+       "kernel_cpu": 4.000000000000097e-06,
+       "kernel_wall": 3.625e-06,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001398,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002547167
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.005057,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "rust": {
+     "cpu": 0.001792,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "rec-000005",
+     "longest": 12,
+     "matches": 4,
+     "records": 16,
+     "scalars": 506,
+     "tokens": 108
+    }
+   },
+   "id": "text-n16",
+   "input_path": "inputs/text-n16.json",
+   "input_sha256": "671f05e41ef10112d916e90fe5651c075a8462d4130f45a667f7f6b5d1d08462",
+   "inputs": {
+    "ids": [
+     "rec-000000",
+     "rec-000001",
+     "rec-000002",
+     "rec-000003",
+     "rec-000004",
+     "rec-000005",
+     "rec-000006",
+     "rec-000007",
+     "rec-000008",
+     "rec-000009",
+     "rec-000010",
+     "rec-000011",
+     "rec-000012",
+     "rec-000013",
+     "rec-000014",
+     "rec-000015"
+    ],
+    "query": "🜂",
+    "texts": [
+     "Москва\r\nКиїв\tКиїв\tमुम्बई\t京都",
+     "Ærø Ωμέγα Ⅷ",
+     "ten anvil stone ﬁord\r\nproof",
+     "façade\r\nКиїв straße ten 😀\tλόγος\nΩμέγα\nⅧ  stone\r\nﬁord 日本語 Ωμέγα",
+     "Ærø 🧭\t0",
+     "Київ café quiet\na x²\nx² 🜂 quiet",
+     "quiet  🜂 a\tember ﬁord Ærø forge façade",
+     "Ærø a\n日本語\nx²\nx²",
+     "ten ledger 😀",
+     "façade\nember\nforge\tétoile  straße\n-7  café\tnaïve\t日本語",
+     "ember x²  ten\ta\tΩμέγα  🧭\n🜂",
+     "ﬁord\tten quiet\t10 Ωμέγα",
+     "Ærø\t🧭 😀 京都 Київ ten 10 ten\r\nМосква",
+     "-7 forge stone  मुम्बई\nλόγος\r\n東京 10\tमुम्बई\tКиїв straße\nproof\tnaïve",
+     "étoile étoile étoile\n🜂 मुम्बई\nx²  10",
+     "0  straße\tcafé\r\nКиїв\tﬁord 京都 façade"
+    ]
+   },
+   "name": "n16",
+   "size": 16,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.004124,
+      "mean": 0.004065,
+      "min": 0.004006,
+      "n": 2,
+      "p50": 0.004006,
+      "p95": 0.004124,
+      "variance": 6.9620000000000055e-09
+     },
+     "cpu_sys": {
+      "max": 0.001298,
+      "mean": 0.0012894999999999998,
+      "min": 0.001281,
+      "n": 2,
+      "p50": 0.001281,
+      "p95": 0.001298,
+      "variance": 1.444999999999978e-10
+     },
+     "cpu_user": {
+      "max": 0.002826,
+      "mean": 0.0027755,
+      "min": 0.002725,
+      "n": 2,
+      "p50": 0.002725,
+      "p95": 0.002826,
+      "variance": 5.100499999999996e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.0007030000000000005,
+      "mean": 0.0006440000000000005,
+      "min": 0.0005850000000000005,
+      "n": 2,
+      "p50": 0.0005850000000000005,
+      "p95": 0.0007030000000000005,
+      "variance": 6.9620000000000055e-09
+     },
+     "kernel_cpu": {
+      "max": 0.0004370000000000003,
+      "mean": 0.0004270000000000001,
+      "min": 0.00041699999999999984,
+      "n": 2,
+      "p50": 0.00041699999999999984,
+      "p95": 0.0004370000000000003,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.0000000000000973e-10
+     },
+     "kernel_wall": {
+      "max": 0.000466584,
+      "mean": 0.0004397715,
+      "min": 0.000412959,
+      "n": 2,
+      "p50": 0.000412959,
+      "p95": 0.000466584,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.437820312499998e-09
+     },
+     "rss": {
+      "max": 8732672,
+      "mean": 8732672.0,
+      "min": 8732672,
+      "n": 2,
+      "p50": 8732672,
+      "p95": 8732672,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.004124,
+       "cpu_sys": 0.001298,
+       "cpu_user": 0.002826,
+       "exit": 0,
+       "kernel_cpu": 0.00041699999999999984,
+       "kernel_wall": 0.000412959,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 8732672,
+       "startup_cpu_inproc": 0.003495,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.005461583
+      },
+      {
+       "cpu": 0.004006,
+       "cpu_sys": 0.001281,
+       "cpu_user": 0.002725,
+       "exit": 0,
+       "kernel_cpu": 0.0004370000000000003,
+       "kernel_wall": 0.000466584,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 8732672,
+       "startup_cpu_inproc": 0.003338,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.005190875
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.003495,
+      "mean": 0.0034165,
+      "min": 0.003338,
+      "n": 2,
+      "p50": 0.003338,
+      "p95": 0.003495,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.2324500000000004e-08
+     },
+     "wall": {
+      "max": 0.005461583,
+      "mean": 0.005326229,
+      "min": 0.005190875,
+      "n": 2,
+      "p50": 0.005190875,
+      "p95": 0.005461583,
+      "variance": 3.6641410631999924e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.004033999999999999,
+       "cpu_sys": 0.001272,
+       "cpu_user": 0.0027619999999999997,
+       "exit": 0,
+       "kernel_cpu": 0.00039000000000000016,
+       "kernel_wall": 0.000390917,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 8617984,
+       "startup_cpu_inproc": 0.003454,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.005114916
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.7864864864864867,
+      "low": 2.6303348653972423,
+      "pairs": 2,
+      "point": 2.7072927072927073,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 59.57142857142802,
+      "low": 48.55555555555617,
+      "pairs": 2,
+      "point": 53.375000000000156,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 60.20438709677419,
+      "low": 57.61950606948514,
+      "pairs": 2,
+      "point": 58.962458939465044,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 4.4789915966386555,
+      "low": 4.4789915966386555,
+      "pairs": 2,
+      "point": 4.4789915966386555,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 2.131730471241299,
+      "low": 1.9923080702126075,
+      "pairs": 2,
+      "point": 2.0614335752298016,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001523,
+      "mean": 0.0015015,
+      "min": 0.00148,
+      "n": 2,
+      "p50": 0.00148,
+      "p95": 0.001523,
+      "variance": 9.24500000000003e-10
+     },
+     "cpu_sys": {
+      "max": 0.000833,
+      "mean": 0.0008324999999999999,
+      "min": 0.000832,
+      "n": 2,
+      "p50": 0.000832,
+      "p95": 0.000833,
+      "variance": 5.000000000000243e-13
+     },
+     "cpu_user": {
+      "max": 0.00069,
+      "mean": 0.0006689999999999999,
+      "min": 0.0006479999999999999,
+      "n": 2,
+      "p50": 0.0006479999999999999,
+      "p95": 0.00069,
+      "variance": 8.820000000000019e-10
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 4.6000000000000034e-05,
+      "mean": 2.45e-05,
+      "min": 2.9999999999999645e-06,
+      "n": 2,
+      "p50": 2.9999999999999645e-06,
+      "p95": 4.6000000000000034e-05,
+      "variance": 9.24500000000003e-10
+     },
+     "kernel_cpu": {
+      "max": 8.999999999999894e-06,
+      "mean": 7.999999999999978e-06,
+      "min": 7.000000000000062e-06,
+      "n": 2,
+      "p50": 7.000000000000062e-06,
+      "p95": 8.999999999999894e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.9999999999996635e-12
+     },
+     "kernel_wall": {
+      "max": 7.75e-06,
+      "mean": 7.4585e-06,
+      "min": 7.167e-06,
+      "n": 2,
+      "p50": 7.167e-06,
+      "p95": 7.75e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.699445000000001e-13
+     },
+     "rss": {
+      "max": 1949696,
+      "mean": 1949696.0,
+      "min": 1949696,
+      "n": 2,
+      "p50": 1949696,
+      "p95": 1949696,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.00148,
+       "cpu_sys": 0.000832,
+       "cpu_user": 0.0006479999999999999,
+       "exit": 0,
+       "kernel_cpu": 7.000000000000062e-06,
+       "kernel_wall": 7.167e-06,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001367,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002562042
+      },
+      {
+       "cpu": 0.001523,
+       "cpu_sys": 0.000833,
+       "cpu_user": 0.00069,
+       "exit": 0,
+       "kernel_cpu": 8.999999999999894e-06,
+       "kernel_wall": 7.75e-06,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001417,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002605458
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.001417,
+      "mean": 0.001392,
+      "min": 0.001367,
+      "n": 2,
+      "p50": 0.001367,
+      "p95": 0.001417,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.2500000000000066e-09
+     },
+     "wall": {
+      "max": 0.002605458,
+      "mean": 0.00258375,
+      "min": 0.002562042,
+      "n": 2,
+      "p50": 0.002562042,
+      "p95": 0.002605458,
+      "variance": 9.42474528000005e-10
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.001608,
+       "cpu_sys": 0.000922,
+       "cpu_user": 0.000686,
+       "exit": 0,
+       "kernel_cpu": 7.999999999999978e-06,
+       "kernel_wall": 8.833e-06,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1949696,
+       "startup_cpu_inproc": 0.001435,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002763375
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.004340999999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.043167,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0019229999999999998,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "",
+     "longest": 0,
+     "matches": 0,
+     "records": 0,
+     "scalars": 0,
+     "tokens": 0
+    }
+   },
+   "id": "text-startup",
+   "input_path": "inputs/text-startup.json",
+   "input_sha256": "3d1d6716db63b77a9994489bb46201144e2044ce3a813b4bca0ebc9fd0815d2d",
+   "inputs": {
+    "ids": [],
+    "query": "🜂",
+    "texts": []
+   },
+   "name": "startup",
+   "size": 0,
+   "startup": true,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.003495,
+      "mean": 0.0034579999999999997,
+      "min": 0.0034209999999999996,
+      "n": 2,
+      "p50": 0.0034209999999999996,
+      "p95": 0.003495,
+      "variance": 2.738000000000021e-09
+     },
+     "cpu_sys": {
+      "max": 0.001205,
+      "mean": 0.00117,
+      "min": 0.001135,
+      "n": 2,
+      "p50": 0.001135,
+      "p95": 0.001205,
+      "variance": 2.449999999999998e-09
+     },
+     "cpu_user": {
+      "max": 0.00229,
+      "mean": 0.002288,
+      "min": 0.002286,
+      "n": 2,
+      "p50": 0.002286,
+      "p95": 0.00229,
+      "variance": 8.00000000000039e-12
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 7.400000000000028e-05,
+      "mean": 3.700000000000014e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 7.400000000000028e-05,
+      "variance": 2.738000000000021e-09
+     },
+     "kernel_cpu": {
+      "max": 2.9999999999999645e-05,
+      "mean": 2.5499999999999915e-05,
+      "min": 2.1000000000000185e-05,
+      "n": 2,
+      "p50": 2.1000000000000185e-05,
+      "p95": 2.9999999999999645e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.0499999999995136e-11
+     },
+     "kernel_wall": {
+      "max": 2.9334e-05,
+      "mean": 2.5083499999999998e-05,
+      "min": 2.0833e-05,
+      "n": 2,
+      "p50": 2.0833e-05,
+      "p95": 2.9334e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 3.613350050000002e-11
+     },
+     "rss": {
+      "max": 8388608,
+      "mean": 8388608.0,
+      "min": 8388608,
+      "n": 2,
+      "p50": 8388608,
+      "p95": 8388608,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.0034209999999999996,
+       "cpu_sys": 0.001135,
+       "cpu_user": 0.002286,
+       "exit": 0,
+       "kernel_cpu": 2.9999999999999645e-05,
+       "kernel_wall": 2.9334e-05,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 8388608,
+       "startup_cpu_inproc": 0.003197,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004589042
+      },
+      {
+       "cpu": 0.003495,
+       "cpu_sys": 0.001205,
+       "cpu_user": 0.00229,
+       "exit": 0,
+       "kernel_cpu": 2.1000000000000185e-05,
+       "kernel_wall": 2.0833e-05,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 8388608,
+       "startup_cpu_inproc": 0.003292,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.00451375
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.003292,
+      "mean": 0.0032445,
+      "min": 0.003197,
+      "n": 2,
+      "p50": 0.003197,
+      "p95": 0.003292,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.512499999999962e-09
+     },
+     "wall": {
+      "max": 0.004589042,
+      "mean": 0.004551396,
+      "min": 0.00451375,
+      "n": 2,
+      "p50": 0.00451375,
+      "p95": 0.004589042,
+      "variance": 2.8344426319999526e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.003646,
+       "cpu_sys": 0.001273,
+       "cpu_user": 0.002373,
+       "exit": 0,
+       "kernel_cpu": 2.1999999999999884e-05,
+       "kernel_wall": 2.2458e-05,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 8388608,
+       "startup_cpu_inproc": 0.003427,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.004823208
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 2.3161814488828703,
+      "low": 2.31610337972167,
+      "pairs": 2,
+      "point": 2.3161419959812455,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 14.999999999999458,
+      "low": 7.000000000000145,
+      "pairs": 2,
+      "point": 10.199999999999939,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 19.556,
+      "low": 11.904571428571428,
+      "pairs": 2,
+      "point": 15.435999999999998,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 4.338983050847458,
+      "low": 4.338983050847458,
+      "pairs": 2,
+      "point": 4.338983050847458,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.8552512955106482,
+      "low": 1.7755234819495496,
+      "pairs": 2,
+      "point": 1.8148416488062606,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.001509,
+      "mean": 0.001493,
+      "min": 0.001477,
+      "n": 2,
+      "p50": 0.001477,
+      "p95": 0.001509,
+      "variance": 5.119999999999971e-10
+     },
+     "cpu_sys": {
+      "max": 0.000847,
+      "mean": 0.0008359999999999999,
+      "min": 0.000825,
+      "n": 2,
+      "p50": 0.000825,
+      "p95": 0.000847,
+      "variance": 2.4199999999999984e-10
+     },
+     "cpu_user": {
+      "max": 0.0006619999999999999,
+      "mean": 0.000657,
+      "min": 0.000652,
+      "n": 2,
+      "p50": 0.000652,
+      "p95": 0.0006619999999999999,
+      "variance": 4.999999999999918e-11
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 3.199999999999991e-05,
+      "mean": 1.5999999999999955e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 3.199999999999991e-05,
+      "variance": 5.119999999999971e-10
+     },
+     "kernel_cpu": {
+      "max": 2.9999999999999645e-06,
+      "mean": 2.5000000000000066e-06,
+      "min": 2.0000000000000486e-06,
+      "n": 2,
+      "p50": 2.0000000000000486e-06,
+      "p95": 2.9999999999999645e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.999999999999159e-13
+     },
+     "kernel_wall": {
+      "max": 1.75e-06,
+      "mean": 1.6250000000000001e-06,
+      "min": 1.5e-06,
+      "n": 2,
+      "p50": 1.5e-06,
+      "p95": 1.75e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 3.124999999999998e-14
+     },
+     "rss": {
+      "max": 1933312,
+      "mean": 1933312.0,
+      "min": 1933312,
+      "n": 2,
+      "p50": 1933312,
+      "p95": 1933312,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.001477,
+       "cpu_sys": 0.000825,
+       "cpu_user": 0.000652,
+       "exit": 0,
+       "kernel_cpu": 2.0000000000000486e-06,
+       "kernel_wall": 1.5e-06,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "matches golden",
+       "rss": 1933312,
+       "startup_cpu_inproc": 0.001379,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002473542
+      },
+      {
+       "cpu": 0.001509,
+       "cpu_sys": 0.000847,
+       "cpu_user": 0.0006619999999999999,
+       "exit": 0,
+       "kernel_cpu": 2.9999999999999645e-06,
+       "kernel_wall": 1.75e-06,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "matches golden",
+       "rss": 1933312,
+       "startup_cpu_inproc": 0.001409,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.002542208
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.001409,
+      "mean": 0.001394,
+      "min": 0.001379,
+      "n": 2,
+      "p50": 0.001379,
+      "p95": 0.001409,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.500000000000024e-10
+     },
+     "wall": {
+      "max": 0.002542208,
+      "mean": 0.0025078749999999997,
+      "min": 0.002473542,
+      "n": 2,
+      "p50": 0.002473542,
+      "p95": 0.002542208,
+      "variance": 2.3575097779999847e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0014919999999999998,
+       "cpu_sys": 0.0008179999999999999,
+       "cpu_user": 0.000674,
+       "exit": 0,
+       "kernel_cpu": 2.0000000000000486e-06,
+       "kernel_wall": 1.459e-06,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "matches golden",
+       "rss": 1916928,
+       "startup_cpu_inproc": 0.001393,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.00255675
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.014372,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "reference": {
+     "cpu": 0.056838999999999994,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.01643,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 4,
+     "events": 10,
+     "intents": 2,
+     "outbox_texts": [
+      "event 0: I ledger ember quiet forge straße étoile stone lantern ﬁord ember ember 10 Ωμέγα café -7 Київ 😀 ledger quiet x² Москва मुम्बई café 東京 river x² a straße -7 0 Ærø naïve anvil forge Москва 0 ten मुम्बई ten straße x² Ⅷ -7 naïve proof ",
+      "event 1: -7 café Київ Ⅷ -7 -7 Ærø 10 I façade Москва café Москва ember 京都 ledger straße Ωμέγα -7 東京 straße 🜂 a ledger x² 10 façade straße ledger Ωμέγα"
+     ]
+    },
+    "value": [
+     "sha256:5633b57e6c6b3286ae0b32b6d8c42952b7559f7456b323ddfeca31fbfb69d0d5",
+     "sha256:6bf684337df4675c9787a55274b418a9cef02177b6fc4fc06f4cef7f7b762cbe"
+    ]
+   },
+   "id": "durable-n2",
+   "input_path": "inputs/durable-n2.json",
+   "input_sha256": "1904992349a6073e0a3ec8a5516a4b6ba35ff403f0454180d6cdba335223977d",
+   "inputs": {
+    "events": [
+     "event 0: I ledger ember quiet forge straße étoile stone lantern ﬁord ember ember 10 Ωμέγα café -7 Київ 😀 ledger quiet x² Москва मुम्बई café 東京 river x² a straße -7 0 Ærø naïve anvil forge Москва 0 ten मुम्बई ten straße x² Ⅷ -7 naïve proof 日本語",
+     "event 1: -7 café Київ Ⅷ -7 -7 Ærø 10 I façade Москва café Москва ember 京都 ledger straße Ωμέγα -7 東京 straße 🜂 a ledger x² 10 façade straße ledger Ωμέγα"
+    ]
+   },
+   "name": "n2",
+   "size": 2,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.007529,
+      "mean": 0.007466499999999999,
+      "min": 0.007403999999999999,
+      "n": 2,
+      "p50": 0.007403999999999999,
+      "p95": 0.007529,
+      "variance": 7.812500000000124e-09
+     },
+     "cpu_sys": {
+      "max": 0.00402,
+      "mean": 0.003974999999999999,
+      "min": 0.0039299999999999995,
+      "n": 2,
+      "p50": 0.0039299999999999995,
+      "p95": 0.00402,
+      "variance": 4.05000000000006e-09
+     },
+     "cpu_user": {
+      "max": 0.003509,
+      "mean": 0.0034915,
+      "min": 0.0034739999999999997,
+      "n": 2,
+      "p50": 0.0034739999999999997,
+      "p95": 0.003509,
+      "variance": 6.125000000000108e-10
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.0027750000000000006,
+      "mean": 0.0027125,
+      "min": 0.0026499999999999996,
+      "n": 2,
+      "p50": 0.0026499999999999996,
+      "p95": 0.0027750000000000006,
+      "variance": 7.812500000000122e-09
+     },
+     "kernel_cpu": {
+      "max": 0.0026980000000000007,
+      "mean": 0.0026585000000000003,
+      "min": 0.002619,
+      "n": 2,
+      "p50": 0.002619,
+      "p95": 0.0026980000000000007,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 3.1205000000000746e-09
+     },
+     "kernel_wall": {
+      "max": 0.003124916,
+      "mean": 0.003073083,
+      "min": 0.00302125,
+      "n": 2,
+      "p50": 0.00302125,
+      "p95": 0.003124916,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 5.373319778000009e-09
+     },
+     "rss": {
+      "max": 9371648,
+      "mean": 9347072.0,
+      "min": 9322496,
+      "n": 2,
+      "p50": 9322496,
+      "p95": 9371648,
+      "variance": 1207959552.0
+     },
+     "samples": [
+      {
+       "cpu": 0.007403999999999999,
+       "cpu_sys": 0.0039299999999999995,
+       "cpu_user": 0.0034739999999999997,
+       "exit": 0,
+       "kernel_cpu": 0.002619,
+       "kernel_wall": 0.00302125,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 9371648,
+       "startup_cpu_inproc": 0.004411,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.009756333
+      },
+      {
+       "cpu": 0.007529,
+       "cpu_sys": 0.00402,
+       "cpu_user": 0.003509,
+       "exit": 0,
+       "kernel_cpu": 0.0026980000000000007,
+       "kernel_wall": 0.003124916,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 9322496,
+       "startup_cpu_inproc": 0.004441,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.010062334
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.004441,
+      "mean": 0.004425999999999999,
+      "min": 0.004411,
+      "n": 2,
+      "p50": 0.004411,
+      "p95": 0.004441,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 4.4999999999998935e-10
+     },
+     "wall": {
+      "max": 0.010062334,
+      "mean": 0.009909333499999999,
+      "min": 0.009756333,
+      "n": 2,
+      "p50": 0.009756333,
+      "p95": 0.010062334,
+      "variance": 4.6818306000499525e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.007462,
+       "cpu_sys": 0.0039829999999999996,
+       "cpu_user": 0.003479,
+       "exit": 0,
+       "kernel_cpu": 0.002790999999999999,
+       "kernel_wall": 0.00318925,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 9207808,
+       "startup_cpu_inproc": 0.004303,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.009870167
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 1.2579782790309106,
+      "low": 1.1715189873417722,
+      "pairs": 2,
+      "point": 1.2135717188134902,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "inconclusive",
+      "high": 1.0954120990661795,
+      "low": 0.9407327586206896,
+      "pairs": 2,
+      "point": 1.0133409567371832,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "inconclusive",
+      "high": 1.106132456993299,
+      "low": 0.9610337972166999,
+      "pairs": 2,
+      "point": 1.0297098276999876,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 2.933333333333333,
+      "low": 2.9030612244897958,
+      "pairs": 2,
+      "point": 2.918158567774936,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.1971428472851207,
+      "low": 1.1187226219871718,
+      "pairs": 2,
+      "point": 1.157210023047078,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.006319999999999999,
+      "mean": 0.0061525,
+      "min": 0.005985,
+      "n": 2,
+      "p50": 0.005985,
+      "p95": 0.006319999999999999,
+      "variance": 5.611249999999978e-08
+     },
+     "cpu_sys": {
+      "max": 0.004481,
+      "mean": 0.004366999999999999,
+      "min": 0.004253,
+      "n": 2,
+      "p50": 0.004253,
+      "p95": 0.004481,
+      "variance": 2.599199999999998e-08
+     },
+     "cpu_user": {
+      "max": 0.001839,
+      "mean": 0.0017854999999999998,
+      "min": 0.0017319999999999998,
+      "n": 2,
+      "p50": 0.0017319999999999998,
+      "p95": 0.001839,
+      "variance": 5.724500000000012e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.002783999999999999,
+      "mean": 0.0026164999999999995,
+      "min": 0.002449,
+      "n": 2,
+      "p50": 0.002449,
+      "p95": 0.002783999999999999,
+      "variance": 5.611249999999979e-08
+     },
+     "kernel_cpu": {
+      "max": 0.002784,
+      "mean": 0.0026235,
+      "min": 0.0024630000000000003,
+      "n": 2,
+      "p50": 0.0024630000000000003,
+      "p95": 0.002784,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 5.1520499999999895e-08
+     },
+     "kernel_wall": {
+      "max": 0.00314375,
+      "mean": 0.0029844165,
+      "min": 0.002825083,
+      "n": 2,
+      "p50": 0.002825083,
+      "p95": 0.00314375,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 5.077432844449997e-08
+     },
+     "rss": {
+      "max": 3211264,
+      "mean": 3203072.0,
+      "min": 3194880,
+      "n": 2,
+      "p50": 3194880,
+      "p95": 3211264,
+      "variance": 134217728.0
+     },
+     "samples": [
+      {
+       "cpu": 0.006319999999999999,
+       "cpu_sys": 0.004481,
+       "cpu_user": 0.001839,
+       "exit": 0,
+       "kernel_cpu": 0.002784,
+       "kernel_wall": 0.00314375,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 3194880,
+       "startup_cpu_inproc": 0.003275,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.008720958
+      },
+      {
+       "cpu": 0.005985,
+       "cpu_sys": 0.004253,
+       "cpu_user": 0.0017319999999999998,
+       "exit": 0,
+       "kernel_cpu": 0.0024630000000000003,
+       "kernel_wall": 0.002825083,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 3211264,
+       "startup_cpu_inproc": 0.003277,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.008405291
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.003277,
+      "mean": 0.0032760000000000003,
+      "min": 0.003275,
+      "n": 2,
+      "p50": 0.003275,
+      "p95": 0.003277,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.9999999999996635e-12
+     },
+     "wall": {
+      "max": 0.008720958,
+      "mean": 0.0085631245,
+      "min": 0.008405291,
+      "n": 2,
+      "p50": 0.008405291,
+      "p95": 0.008720958,
+      "variance": 4.9822827444499574e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.0060079999999999995,
+       "cpu_sys": 0.004246,
+       "cpu_user": 0.001762,
+       "exit": 0,
+       "kernel_cpu": 0.002387,
+       "kernel_wall": 0.002757083,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 3211264,
+       "startup_cpu_inproc": 0.003388,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.008408166
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.011771,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "rust": {
+     "cpu": 0.009427999999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 8,
+     "events": 20,
+     "intents": 4,
+     "outbox_texts": [
+      "event 0: I ledger ember quiet forge straße étoile stone lantern ﬁord ember ember 10 Ωμέγα café -7 Київ 😀 ledger quiet x² Москва मुम्बई café 東京 river x² a straße -7 0 Ærø naïve anvil forge Москва 0 ten मुम्बई ten straße x² Ⅷ -7 naïve proof ",
+      "event 1: -7 café Київ Ⅷ -7 -7 Ærø 10 I façade Москва café Москва ember 京都 ledger straße Ωμέγα -7 東京 straße 🜂 a ledger x² 10 façade straße ledger Ωμέγα",
+      "event 2: ﬁord stone lantern ember ledger I étoile stone 🜂 naïve straße étoile forge forge 🜂 anvil 日本語 Ⅷ -7 -7",
+      "event 3: river 10 Київ river λόγος quiet 10 Ⅷ 日本語 ﬁord -7 stone ledger I café ten river quiet 京都 京都 anvil 🧭 ledger anvil 10 ten stone 0 Ⅷ Київ proof anvil 10 😀 Ærø 京都 I Ærø étoile ﬁord"
+     ]
+    },
+    "value": [
+     "sha256:5633b57e6c6b3286ae0b32b6d8c42952b7559f7456b323ddfeca31fbfb69d0d5",
+     "sha256:6bf684337df4675c9787a55274b418a9cef02177b6fc4fc06f4cef7f7b762cbe",
+     "sha256:70866142687b7d884e59a90d041b01eb011defc2e1ebc3e076b125961463f51f",
+     "sha256:00d9d6579f5d35128da11cb0e016f28d3b1801335913a41ac6791dd44ea11768"
+    ]
+   },
+   "id": "durable-n4",
+   "input_path": "inputs/durable-n4.json",
+   "input_sha256": "df2d16c1b85fca0ae77f61b0ea9f9f23c6376e22d3cfec5cc679cde7baa33349",
+   "inputs": {
+    "events": [
+     "event 0: I ledger ember quiet forge straße étoile stone lantern ﬁord ember ember 10 Ωμέγα café -7 Київ 😀 ledger quiet x² Москва मुम्बई café 東京 river x² a straße -7 0 Ærø naïve anvil forge Москва 0 ten मुम्बई ten straße x² Ⅷ -7 naïve proof 日本語",
+     "event 1: -7 café Київ Ⅷ -7 -7 Ærø 10 I façade Москва café Москва ember 京都 ledger straße Ωμέγα -7 東京 straße 🜂 a ledger x² 10 façade straße ledger Ωμέγα",
+     "event 2: ﬁord stone lantern ember ledger I étoile stone 🜂 naïve straße étoile forge forge 🜂 anvil 日本語 Ⅷ -7 -7",
+     "event 3: river 10 Київ river λόγος quiet 10 Ⅷ 日本語 ﬁord -7 stone ledger I café ten river quiet 京都 京都 anvil 🧭 ledger anvil 10 ten stone 0 Ⅷ Київ proof anvil 10 😀 Ærø 京都 I Ærø étoile ﬁord"
+    ]
+   },
+   "name": "n4",
+   "size": 4,
+   "startup": false,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.010119,
+      "mean": 0.009988499999999999,
+      "min": 0.009857999999999999,
+      "n": 2,
+      "p50": 0.009857999999999999,
+      "p95": 0.010119,
+      "variance": 3.4060500000000214e-08
+     },
+     "cpu_sys": {
+      "max": 0.00603,
+      "mean": 0.0058575,
+      "min": 0.005685,
+      "n": 2,
+      "p50": 0.005685,
+      "p95": 0.00603,
+      "variance": 5.951249999999994e-08
+     },
+     "cpu_user": {
+      "max": 0.004173,
+      "mean": 0.004130999999999999,
+      "min": 0.004089,
+      "n": 2,
+      "p50": 0.004089,
+      "p95": 0.004173,
+      "variance": 3.5279999999999895e-09
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.005365,
+      "mean": 0.0052345,
+      "min": 0.005103999999999999,
+      "n": 2,
+      "p50": 0.005103999999999999,
+      "p95": 0.005365,
+      "variance": 3.4060500000000214e-08
+     },
+     "kernel_cpu": {
+      "max": 0.005274000000000001,
+      "mean": 0.0051675,
+      "min": 0.0050609999999999995,
+      "n": 2,
+      "p50": 0.0050609999999999995,
+      "p95": 0.005274000000000001,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.2684500000000295e-08
+     },
+     "kernel_wall": {
+      "max": 0.00617525,
+      "mean": 0.0060555625,
+      "min": 0.005935875,
+      "n": 2,
+      "p50": 0.005935875,
+      "p95": 0.00617525,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.8650195312500002e-08
+     },
+     "rss": {
+      "max": 9486336,
+      "mean": 9347072.0,
+      "min": 9207808,
+      "n": 2,
+      "p50": 9207808,
+      "p95": 9486336,
+      "variance": 38788923392.0
+     },
+     "samples": [
+      {
+       "cpu": 0.009857999999999999,
+       "cpu_sys": 0.005685,
+       "cpu_user": 0.004173,
+       "exit": 0,
+       "kernel_cpu": 0.0050609999999999995,
+       "kernel_wall": 0.005935875,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 9207808,
+       "startup_cpu_inproc": 0.004357,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.012693584
+      },
+      {
+       "cpu": 0.010119,
+       "cpu_sys": 0.00603,
+       "cpu_user": 0.004089,
+       "exit": 0,
+       "kernel_cpu": 0.005274000000000001,
+       "kernel_wall": 0.00617525,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 9486336,
+       "startup_cpu_inproc": 0.004409,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.013112834
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.004409,
+      "mean": 0.004383,
+      "min": 0.004357,
+      "n": 2,
+      "p50": 0.004357,
+      "p95": 0.004409,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.351999999999998e-09
+     },
+     "wall": {
+      "max": 0.013112834,
+      "mean": 0.012903209,
+      "min": 0.012693584,
+      "n": 2,
+      "p50": 0.012693584,
+      "p95": 0.013112834,
+      "variance": 8.788528124999979e-08
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.010137,
+       "cpu_sys": 0.0058709999999999995,
+       "cpu_user": 0.004266,
+       "exit": 0,
+       "kernel_cpu": 0.005293000000000001,
+       "kernel_wall": 0.006185667,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 9306112,
+       "startup_cpu_inproc": 0.004444,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.013023708
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 1.2169573060733614,
+      "low": 1.1238030095759233,
+      "pairs": 2,
+      "point": 1.169134429683385,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "inconclusive",
+      "high": 1.0966936993137866,
+      "low": 0.9597951830077753,
+      "pairs": 2,
+      "point": 1.025094227335846,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "inconclusive",
+      "high": 1.1191862440814662,
+      "low": 0.9879267680533439,
+      "pairs": 2,
+      "point": 1.050761922502271,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 2.838235294117647,
+      "low": 2.782178217821782,
+      "pairs": 2,
+      "point": 2.810344827586207,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.182064057991735,
+      "low": 1.091545618711841,
+      "pairs": 2,
+      "point": 1.1357375377093215,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.008772,
+      "mean": 0.008543499999999999,
+      "min": 0.008315,
+      "n": 2,
+      "p50": 0.008315,
+      "p95": 0.008772,
+      "variance": 1.0442450000000037e-07
+     },
+     "cpu_sys": {
+      "max": 0.006534,
+      "mean": 0.0062889999999999995,
+      "min": 0.006044,
+      "n": 2,
+      "p50": 0.006044,
+      "p95": 0.006534,
+      "variance": 1.2005e-07
+     },
+     "cpu_user": {
+      "max": 0.002271,
+      "mean": 0.0022545,
+      "min": 0.002238,
+      "n": 2,
+      "p50": 0.002238,
+      "p95": 0.002271,
+      "variance": 5.445000000000014e-10
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 0.005236,
+      "mean": 0.0050075,
+      "min": 0.004778999999999999,
+      "n": 2,
+      "p50": 0.004778999999999999,
+      "p95": 0.005236,
+      "variance": 1.0442450000000037e-07
+     },
+     "kernel_cpu": {
+      "max": 0.005273,
+      "mean": 0.005041,
+      "min": 0.004809000000000001,
+      "n": 2,
+      "p50": 0.004809000000000001,
+      "p95": 0.005273,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.076479999999996e-07
+     },
+     "kernel_wall": {
+      "max": 0.006008416,
+      "mean": 0.0057630205,
+      "min": 0.005517625,
+      "n": 2,
+      "p50": 0.005517625,
+      "p95": 0.006008416,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.204379028405e-07
+     },
+     "rss": {
+      "max": 3342336,
+      "mean": 3325952.0,
+      "min": 3309568,
+      "n": 2,
+      "p50": 3309568,
+      "p95": 3342336,
+      "variance": 536870912.0
+     },
+     "samples": [
+      {
+       "cpu": 0.008772,
+       "cpu_sys": 0.006534,
+       "cpu_user": 0.002238,
+       "exit": 0,
+       "kernel_cpu": 0.005273,
+       "kernel_wall": 0.006008416,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 3309568,
+       "startup_cpu_inproc": 0.003259,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.011629
+      },
+      {
+       "cpu": 0.008315,
+       "cpu_sys": 0.006044,
+       "cpu_user": 0.002271,
+       "exit": 0,
+       "kernel_cpu": 0.004809000000000001,
+       "kernel_wall": 0.005517625,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 3342336,
+       "startup_cpu_inproc": 0.003271,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.011093167
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.003271,
+      "mean": 0.003265,
+      "min": 0.003259,
+      "n": 2,
+      "p50": 0.003259,
+      "p95": 0.003271,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 7.199999999999829e-11
+     },
+     "wall": {
+      "max": 0.011629,
+      "mean": 0.0113610835,
+      "min": 0.011093167,
+      "n": 2,
+      "p50": 0.011093167,
+      "p95": 0.011629,
+      "variance": 1.4355850194450064e-07
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.008291999999999999,
+       "cpu_sys": 0.006003,
+       "cpu_user": 0.002289,
+       "exit": 0,
+       "kernel_cpu": 0.0046289999999999994,
+       "kernel_wall": 0.005380166,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 3325952,
+       "startup_cpu_inproc": 0.003431,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.011031041
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.005414,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "reference": {
+     "cpu": 0.04367599999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.004158,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 0,
+     "events": 0,
+     "intents": 0,
+     "outbox_texts": []
+    },
+    "value": []
+   },
+   "id": "durable-startup",
+   "input_path": "inputs/durable-startup.json",
+   "input_sha256": "24de1c4a19c43ad41b013f13dcd858c17b0daa7f33a53f19913e5b11366d1c2e",
+   "inputs": {
+    "events": []
+   },
+   "name": "startup",
+   "size": 0,
+   "startup": true,
+   "timed": true,
+   "timing": {
+    "primordial": {
+     "cpu": {
+      "max": 0.004763999999999999,
+      "mean": 0.004758999999999999,
+      "min": 0.0047539999999999995,
+      "n": 2,
+      "p50": 0.0047539999999999995,
+      "p95": 0.004763999999999999,
+      "variance": 4.9999999999995924e-11
+     },
+     "cpu_sys": {
+      "max": 0.002087,
+      "mean": 0.0020705,
+      "min": 0.002054,
+      "n": 2,
+      "p50": 0.002054,
+      "p95": 0.002087,
+      "variance": 5.445000000000014e-10
+     },
+     "cpu_user": {
+      "max": 0.0026999999999999997,
+      "mean": 0.0026885,
+      "min": 0.0026769999999999997,
+      "n": 2,
+      "p50": 0.0026769999999999997,
+      "p95": 0.0026999999999999997,
+      "variance": 2.645000000000004e-10
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 9.999999999999593e-06,
+      "mean": 4.999999999999796e-06,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 9.999999999999593e-06,
+      "variance": 4.9999999999995924e-11
+     },
+     "kernel_cpu": {
+      "max": 1.600000000000039e-05,
+      "mean": 1.5999999999999955e-05,
+      "min": 1.599999999999952e-05,
+      "n": 2,
+      "p50": 1.599999999999952e-05,
+      "p95": 1.600000000000039e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 3.76158192263132e-37
+     },
+     "kernel_wall": {
+      "max": 1.5666e-05,
+      "mean": 1.55625e-05,
+      "min": 1.5459e-05,
+      "n": 2,
+      "p50": 1.5459e-05,
+      "p95": 1.5666e-05,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.1424499999999974e-14
+     },
+     "rss": {
+      "max": 8732672,
+      "mean": 8724480.0,
+      "min": 8716288,
+      "n": 2,
+      "p50": 8716288,
+      "p95": 8732672,
+      "variance": 134217728.0
+     },
+     "samples": [
+      {
+       "cpu": 0.004763999999999999,
+       "cpu_sys": 0.002087,
+       "cpu_user": 0.0026769999999999997,
+       "exit": 0,
+       "kernel_cpu": 1.600000000000039e-05,
+       "kernel_wall": 1.5459e-05,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 8716288,
+       "startup_cpu_inproc": 0.004403,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.006740209
+      },
+      {
+       "cpu": 0.0047539999999999995,
+       "cpu_sys": 0.002054,
+       "cpu_user": 0.0026999999999999997,
+       "exit": 0,
+       "kernel_cpu": 1.599999999999952e-05,
+       "kernel_wall": 1.5666e-05,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 8732672,
+       "startup_cpu_inproc": 0.004405,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.006808875
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.004405,
+      "mean": 0.004404,
+      "min": 0.004403,
+      "n": 2,
+      "p50": 0.004403,
+      "p95": 0.004405,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 2.000000000000531e-12
+     },
+     "wall": {
+      "max": 0.006808875,
+      "mean": 0.006774542,
+      "min": 0.006740209,
+      "n": 2,
+      "p50": 0.006740209,
+      "p95": 0.006808875,
+      "variance": 2.3575097780000145e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.004863,
+       "cpu_sys": 0.002128,
+       "cpu_user": 0.002735,
+       "exit": 0,
+       "kernel_cpu": 1.6999999999999654e-05,
+       "kernel_wall": 1.6584e-05,
+       "measured": false,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 8732672,
+       "startup_cpu_inproc": 0.00451,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.007057625
+      }
+     ]
+    },
+    "ratio": {
+     "cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 1.3472850678733028,
+      "low": 1.3294183445190155,
+      "pairs": 2,
+      "point": 1.33830146231721,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "kernel_cpu": {
+      "classification": "provisional meaningful difference",
+      "high": 8.000000000000433,
+      "low": 7.999999999999132,
+      "pairs": 2,
+      "point": 7.999999999999783,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "kernel_wall": {
+      "classification": "provisional meaningful difference",
+      "high": 10.306,
+      "low": 9.896399241945673,
+      "pairs": 2,
+      "point": 10.095686020110282,
+      "resamples": 1000,
+      "seed": 26026,
+      "source": "measured in-process (--timing)"
+     },
+     "rss": {
+      "classification": "provisional meaningful difference",
+      "high": 3.0632183908045976,
+      "low": 3.057471264367816,
+      "pairs": 2,
+      "point": 3.060344827586207,
+      "resamples": 1000,
+      "seed": 26026
+     },
+     "wall": {
+      "classification": "provisional meaningful difference",
+      "high": 1.2303861266400455,
+      "low": 1.2223094874786824,
+      "pairs": 2,
+      "point": 1.2263140436027107,
+      "resamples": 1000,
+      "seed": 26026
+     }
+    },
+    "rust": {
+     "cpu": {
+      "max": 0.0035759999999999998,
+      "mean": 0.003556,
+      "min": 0.003536,
+      "n": 2,
+      "p50": 0.003536,
+      "p95": 0.0035759999999999998,
+      "variance": 7.999999999999869e-10
+     },
+     "cpu_sys": {
+      "max": 0.002456,
+      "mean": 0.002451,
+      "min": 0.002446,
+      "n": 2,
+      "p50": 0.002446,
+      "p95": 0.002456,
+      "variance": 5.000000000000026e-11
+     },
+     "cpu_user": {
+      "max": 0.00112,
+      "mean": 0.001105,
+      "min": 0.00109,
+      "n": 2,
+      "p50": 0.00109,
+      "p95": 0.00112,
+      "variance": 4.4999999999999586e-10
+     },
+     "derived_kernel_cpu": {
+      "derived_from": "full-process cpu minus this candidate's startup-case p50 cpu; derived, kept as a cross-check of the measured kernel_cpu",
+      "max": 3.999999999999967e-05,
+      "mean": 1.9999999999999836e-05,
+      "min": 0.0,
+      "n": 2,
+      "p50": 0.0,
+      "p95": 3.999999999999967e-05,
+      "variance": 7.999999999999869e-10
+     },
+     "kernel_cpu": {
+      "max": 2.0000000000002655e-06,
+      "mean": 2.0000000000000486e-06,
+      "min": 1.9999999999998318e-06,
+      "n": 2,
+      "p50": 1.9999999999998318e-06,
+      "p95": 2.0000000000002655e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 9.4039548065783e-38
+     },
+     "kernel_wall": {
+      "max": 1.583e-06,
+      "mean": 1.5415e-06,
+      "min": 1.5e-06,
+      "n": 2,
+      "p50": 1.5e-06,
+      "p95": 1.583e-06,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 3.4444999999999904e-15
+     },
+     "rss": {
+      "max": 2850816,
+      "mean": 2850816.0,
+      "min": 2850816,
+      "n": 2,
+      "p50": 2850816,
+      "p95": 2850816,
+      "variance": 0.0
+     },
+     "samples": [
+      {
+       "cpu": 0.003536,
+       "cpu_sys": 0.002446,
+       "cpu_user": 0.00109,
+       "exit": 0,
+       "kernel_cpu": 2.0000000000002655e-06,
+       "kernel_wall": 1.5e-06,
+       "measured": true,
+       "ok": true,
+       "order": 0,
+       "over_rss_budget": false,
+       "pair": 1,
+       "reason": "store facts match",
+       "rss": 2850816,
+       "startup_cpu_inproc": 0.003292,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.005478125
+      },
+      {
+       "cpu": 0.0035759999999999998,
+       "cpu_sys": 0.002456,
+       "cpu_user": 0.00112,
+       "exit": 0,
+       "kernel_cpu": 1.9999999999998318e-06,
+       "kernel_wall": 1.583e-06,
+       "measured": true,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 2,
+       "reason": "store facts match",
+       "rss": 2850816,
+       "startup_cpu_inproc": 0.00335,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.0055705
+      }
+     ],
+     "startup_cpu_inproc": {
+      "max": 0.00335,
+      "mean": 0.003321,
+      "min": 0.003292,
+      "n": 2,
+      "p50": 0.003292,
+      "p95": 0.00335,
+      "source": "measured in-process (--timing: CLOCK_PROCESS_CPUTIME_ID / monotonic clock)",
+      "unmeasured_runs": 0,
+      "variance": 1.6820000000000188e-09
+     },
+     "wall": {
+      "max": 0.0055705,
+      "mean": 0.0055243125,
+      "min": 0.005478125,
+      "n": 2,
+      "p50": 0.005478125,
+      "p95": 0.0055705,
+      "variance": 4.266570312499961e-09
+     },
+     "warmup_samples": [
+      {
+       "cpu": 0.003571,
+       "cpu_sys": 0.002451,
+       "cpu_user": 0.00112,
+       "exit": 0,
+       "kernel_cpu": 1.9999999999998318e-06,
+       "kernel_wall": 1.458e-06,
+       "measured": false,
+       "ok": true,
+       "order": 1,
+       "over_rss_budget": false,
+       "pair": 0,
+       "reason": "store facts match",
+       "rss": 2850816,
+       "startup_cpu_inproc": 0.003344,
+       "timed_out": false,
+       "timing_measured": true,
+       "wall": 0.005918958
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003753,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.038152,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001693,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": 0
+   },
+   "id": "ints-empty",
+   "input_path": "inputs/ints-empty.json",
+   "input_sha256": "8138e5e9bb95f27b029fa5e119d99c2e9a6b7f44c8a07faada29f295b76297d3",
+   "inputs": {
+    "values": []
+   },
+   "name": "empty",
+   "size": 0,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0035389999999999996,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.037561,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001673,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": -1099511627785
+   },
+   "id": "ints-negative",
+   "input_path": "inputs/ints-negative.json",
+   "input_sha256": "e1f1b391e38489d0c5c08eed207825e80d7a6fa47be753955109d0ade7c129c6",
+   "inputs": {
+    "values": [
+     -5,
+     -1,
+     -1099511627776,
+     -3
+    ]
+   },
+   "name": "negative",
+   "size": 4,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0034579999999999997,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.037176999999999995,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001674,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "code": "E_OVERFLOW",
+    "status": "error"
+   },
+   "id": "ints-overflow-max",
+   "input_path": "inputs/ints-overflow-max.json",
+   "input_sha256": "2829bff19a715a054b6077b9ef08859cea354a15b472353d8f7fc26130d3ae1a",
+   "inputs": {
+    "values": [
+     9223372036854775807,
+     1
+    ]
+   },
+   "name": "overflow-max",
+   "size": 2,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003492,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.037476,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0014,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "code": "E_OVERFLOW",
+    "status": "error"
+   },
+   "id": "ints-overflow-min",
+   "input_path": "inputs/ints-overflow-min.json",
+   "input_sha256": "5c2d1760e03d4601d1f502eb749ca36c60765c8679c3a2fea4ccd02a0d9f3b8f",
+   "inputs": {
+    "values": [
+     -9223372036854775808,
+     -1
+    ]
+   },
+   "name": "overflow-min",
+   "size": 2,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0035249999999999995,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.038658,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001691,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "ints",
+   "golden": {
+    "status": "complete",
+    "value": -1
+   },
+   "id": "ints-boundary-exact",
+   "input_path": "inputs/ints-boundary-exact.json",
+   "input_sha256": "bf0a145c6c9cf8830da61ce76ff0e53c793535d7454e3b2ae3c97c3481804799",
+   "inputs": {
+    "values": [
+     9223372036854775806,
+     1,
+     -1,
+     -9223372036854775807
+    ]
+   },
+   "name": "boundary-exact",
+   "size": 4,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003637,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.038260999999999996,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001794,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 0,
+     "total": 0
+    }
+   },
+   "id": "lists-empty",
+   "input_path": "inputs/lists-empty.json",
+   "input_sha256": "8138e5e9bb95f27b029fa5e119d99c2e9a6b7f44c8a07faada29f295b76297d3",
+   "inputs": {
+    "values": []
+   },
+   "name": "empty",
+   "size": 0,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0034799999999999996,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.038044999999999995,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0017299999999999998,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "kept": 3,
+     "total": -35
+    }
+   },
+   "id": "lists-negative",
+   "input_path": "inputs/lists-negative.json",
+   "input_sha256": "b0d49aca78b36788f970a6ee78cf8fee619d639887368b9f4be81b6bba449429",
+   "inputs": {
+    "values": [
+     -3,
+     -4,
+     -5,
+     -6,
+     -7
+    ]
+   },
+   "name": "negative",
+   "size": 5,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003648,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.037838,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0017649999999999999,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "code": "E_OVERFLOW",
+    "status": "error"
+   },
+   "id": "lists-overflow-map",
+   "input_path": "inputs/lists-overflow-map.json",
+   "input_sha256": "39c9869bf8393a2d9614e9cbb41e5f85e3dc5cb9bcfa979e43b991b777f9c544",
+   "inputs": {
+    "values": [
+     9223372036854775807
+    ]
+   },
+   "name": "overflow-map",
+   "size": 1,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0036969999999999998,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.038355,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0016389999999999998,
+     "exit": 1,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "lists",
+   "golden": {
+    "code": "E_OVERFLOW",
+    "status": "error"
+   },
+   "id": "lists-overflow-reduce",
+   "input_path": "inputs/lists-overflow-reduce.json",
+   "input_sha256": "18ccf1ea2769ac8f0b242ac28adf590fe2a854add31aa43364f2cfb20749056a",
+   "inputs": {
+    "values": [
+     4611686018427387904,
+     4611686018427387904,
+     4611686018427387904
+    ]
+   },
+   "name": "overflow-reduce",
+   "size": 3,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.003908,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.040588,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001647,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "",
+     "longest": 0,
+     "matches": 0,
+     "records": 0,
+     "scalars": 0,
+     "tokens": 0
+    }
+   },
+   "id": "text-empty",
+   "input_path": "inputs/text-empty.json",
+   "input_sha256": "cd6979f697ecdf0e84ddcd6d80961477317d9c1a6ba85445ecfc0e90c106f77e",
+   "inputs": {
+    "ids": [],
+    "query": "forge",
+    "texts": []
+   },
+   "name": "empty",
+   "size": 0,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0041259999999999995,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.041106,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.0015929999999999998,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "",
+     "longest": 0,
+     "matches": 0,
+     "records": 3,
+     "scalars": 9,
+     "tokens": 0
+    }
+   },
+   "id": "text-whitespace",
+   "input_path": "inputs/text-whitespace.json",
+   "input_sha256": "dee42b33684ec5db4e7edf999817a03adcfe6f4d203571975a96f428db2f493c",
+   "inputs": {
+    "ids": [
+     "w1",
+     "w2",
+     "w3"
+    ],
+    "query": "forge",
+    "texts": [
+     "",
+     "  \t\n",
+     "\r\n\u000b\f "
+    ]
+   },
+   "name": "whitespace",
+   "size": 3,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.0040219999999999995,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    },
+    "reference": {
+     "cpu": 0.040932,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.001692,
+     "exit": 0,
+     "ok": true,
+     "reason": "matches golden"
+    }
+   },
+   "failure_reasons": [],
+   "family": "text",
+   "golden": {
+    "status": "complete",
+    "value": {
+     "first_match": "u4",
+     "longest": 3,
+     "matches": 1,
+     "records": 4,
+     "scalars": 37,
+     "tokens": 9
+    }
+   },
+   "id": "text-unicode",
+   "input_path": "inputs/text-unicode.json",
+   "input_sha256": "930a777af25baf09d7e8bfb917436a1b116b37038aa292138907d529861e381d",
+   "inputs": {
+    "ids": [
+     "u1",
+     "u2",
+     "u3",
+     "u4"
+    ],
+    "query": "forge",
+    "texts": [
+     " forge",
+     "a🜂b 🜂",
+     "é é",
+     "forge, forgery forge"
+    ]
+   },
+   "name": "unicode",
+   "size": 4,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.005268999999999999,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "reference": {
+     "cpu": 0.040676000000000004,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.003831,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 0,
+     "events": 0,
+     "intents": 0,
+     "outbox_texts": []
+    },
+    "value": []
+   },
+   "id": "durable-empty",
+   "input_path": "inputs/durable-empty.json",
+   "input_sha256": "24de1c4a19c43ad41b013f13dcd858c17b0daa7f33a53f19913e5b11366d1c2e",
+   "inputs": {
+    "events": []
+   },
+   "name": "empty",
+   "size": 0,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  },
+  {
+   "correctness": {
+    "primordial": {
+     "cpu": 0.006567,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    },
+    "reference": {
+     "cpu": 0.042442999999999995,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match",
+     "role": "supplemental agreement, never timed"
+    },
+    "rust": {
+     "cpu": 0.005053,
+     "exit": 0,
+     "ok": true,
+     "reason": "store facts match"
+    }
+   },
+   "failure_reasons": [],
+   "family": "durable",
+   "golden": {
+    "status": "complete",
+    "store": {
+     "artifacts": 2,
+     "events": 5,
+     "intents": 1,
+     "outbox_texts": [
+      "𝔘𝔫𝔦𝔠𝔬𝔡𝔢 \"quoted\" back\\slash  tab\t newline\n 🜂 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     ]
+    },
+    "value": [
+     "sha256:ace5156698105849ff87e95a998a143f99cb149f7208e30f6118362e3b7f018f"
+    ]
+   },
+   "id": "durable-unicode",
+   "input_path": "inputs/durable-unicode.json",
+   "input_sha256": "fb416bf07ed1be46e0128502ce352d9da81e1603d6917109fad2c69f8e49b895",
+   "inputs": {
+    "events": [
+     "𝔘𝔫𝔦𝔠𝔬𝔡𝔢 \"quoted\" back\\slash  tab\t newline\n 🜂 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   },
+   "name": "unicode",
+   "size": 1,
+   "startup": false,
+   "timed": false,
+   "valid": true
+  }
+ ],
+ "claims": {
+  "parity_claimed": false,
+  "roadmap_threshold": {
+   "geometric_mean_cpu_ratio_max": 1.25,
+   "status": "provisional and unratified by the owner",
+   "unexplained_per_case_max": 2.0
+  },
+  "statement": "This report presents measured ratios with bootstrap intervals. It does not claim Rust parity."
+ },
+ "configuration": {
+  "cache_policy": "warm OS cache; fresh writable SQLite per durable run; no cold-cache control",
+  "evidence_dir": "~/Documents/primordial/language/reports/benchmarks_repair_1/tiny-run",
+  "families": [
+   "ints",
+   "lists",
+   "text",
+   "durable"
+  ],
+  "fuel": "1000000000000",
+  "pairs": 2,
+  "reference_checked": true,
+  "roots": 2,
+  "rss_budget_bytes": 536870912,
+  "scratch_dir": "/private/tmp/benchmarks_repair_1/scratch",
+  "timeout_seconds": 60,
+  "warmups": 1
+ },
+ "failures": [],
+ "finished": "2026-10-27T02:02:42+00:00",
+ "generated": "2026-10-27T02:02:42+00:00",
+ "host": {
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27) (Homebrew)",
+  "cores": 10,
+  "cpu": "Apple M4",
+  "description": "macOS-27.0.1-arm64-arm-64bit",
+  "kernel": "Darwin Mac.home 27.0.0",
+  "memory_bytes": 17179869184,
+  "notes": [
+   "Other agents were running concurrently on this host during the whole run (stated limitation).",
+   "Measured with a fresh process per run; CPU and peak RSS from wait4; wall from perf_counter_ns."
+  ],
+  "os": "ProductName:  macOS; ProductVersion:  27.0.1; BuildVersion:  26A434",
+  "python": "3.11.17 (~/.local/bin/python3.11)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew); binary: rustc; commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67; commit-date: 2026-10-13; host: aarch64-apple-darwin; release: 1.99.1; LLVM version: 23.1.3",
+  "sqlite": "3.53.1"
+ },
+ "limitations": [
+  "Other agents were running builds and tests on this machine concurrently while these timings were taken; the machine was not quiet. Timings are reported as taken and none were deleted.",
+  "Cache policy: warm OS cache (the same input files are read repeatedly); a fresh writable SQLite store per durable run; no cold-cache control is claimed.",
+  "The 512 MiB memory budget is not enforced by the operating system in this harness (macOS does not honour RLIMIT_AS reliably); peak RSS is recorded for every run and runs above the budget are flagged.",
+  "The 60 s timeout is enforced by a harness watchdog (SIGKILL) and reported as a failed run.",
+  "Kernel CPU and wall are measured in-process: both candidates run with `--timing` and report CLOCK_PROCESS_CPUTIME_ID and monotonic-clock deltas around the kernel (typed input decoding, evaluation, result validation and encoding; for durable runs after the store is open and before the run result is finalized) on stderr. Process start-up, IR verification, host JSON parsing and output printing are outside the kernel. The derived figure (full-process CPU minus the candidate's startup-case p50) is kept beside it as a cross-check and labelled derived.",
+  "Both Primordial engines refuse a host input file above 1 MiB (E_LIMIT); cases whose input exceeds that bound fail correctness at the host boundary and are reported as failed, not worked around.",
+  "Primordial threads iteration through range recursion (the language has no loops) and journals every durable operation with a model-call intent whose identity embeds the full run inputs; the Rust baselines loop and store an input hash in the intent row. Hashing, admission, closure validation, transaction shape, `synchronous=FULL` and receipts are the same. This structural difference is disclosed, not corrected.",
+  "The two clean build roots share the Cargo target cache named by PRIMORDIAL_CARGO_TARGET_DIR (the staged runtime crate is identical for every root); they do not use separate fresh target directories.",
+  "No model or network wait is measured anywhere: the derive adapter is the in-process offline extractive stub."
+ ],
+ "mode": "tiny",
+ "protocol": "ops/evaluation-protocol.md revision 1",
+ "schema": "primordial-benchmark-report-2",
+ "seed": 26026,
+ "started": "2026-10-27T01:58:19+00:00"
+}

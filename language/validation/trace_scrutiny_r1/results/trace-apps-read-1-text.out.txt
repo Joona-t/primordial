@@ -1,0 +1,21 @@
+$ primordial trace --store /private/tmp/trace_scrutiny_r1/stores/apps.sqlite --run-id read-1
+exit=0 seconds=0.04
+--- stdout ---
+run read-1  store /private/tmp/trace_scrutiny_r1/stores/apps.sqlite  (schema 2, primordial-general-2, mode=ro, sha256 dbe776a064914a85…)
+status: complete (ok) — g_runs.result is recorded
+identity: semantics=primordial-general-1  closure_hash=d32a091019fc77f9…  entry=main  adapter=extractive-stub-v1
+inputs: keys=['expected', 'key', 'request'] sha256=9d90bb33800a7e58…
+result: Outcome<inventory::Snapshot>::Ok(inventory::Snapshot {key: Text(chars=9, sha256=ae1fd358c761…), operation: Text(chars=4, sha256=3316348dbadf…), stock: I64 10, version: I64 3})
+calls (3 journaled, 0 uncertain):
+    0  state_version    entry:inventory::main/inventory:1608:0  in=b0b6a5947ea7…  -> I64 3
+    1  state_get        entry:inventory::main/inventory:1732:0  in=b0b6a5947ea7…  -> Outcome<Text>::Ok(Text(chars=2, sha256=4a44dc153642…))
+    2  state_version    entry:inventory::main/inventory:1766:0  in=b0b6a5947ea7…  -> I64 3
+artifacts (0 referenced; hidden (artifact, outbox and reconciliation text and run inputs may hold user data; pass --show-bodies)):
+outbox (0):
+children (0):
+provider receipts (0; environment/argv-like fields redacted (pass --show-receipts)):
+source: not provided (pass --source FILE [--root R] to map addresses)
+note: The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.
+note: This trace read one run with a read-only connection; it replayed nothing and wrote nothing.
+
+--- stderr ---

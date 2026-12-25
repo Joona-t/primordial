@@ -1,0 +1,23 @@
+phase=before python=~/Documents/primordial/.venv/bin/python (3.15.1) recursionlimit=1000
+== baseline (copy untampered)
+[baseline] exit 0; stdout: {"status": "complete", "output": "/private/tmp/licensing_closeout_r1_repair_3/work-before-python/bundle-baseline", "target": "aarch64-apple-darwin", "packages": 116, "unresolved": [], "caveats": [{"package": "rust-std", "caveat": "Repository COPYRIGHT and license texts at the matching tag; not the generated per-compone
+[baseline] stderr bytes: 0 
+[baseline] bundle dir: exists (119 entries; rust-std dir: yes; system-configuration dir: yes)
+== std record deep JSON array 1000
+[std-json-deep-1000] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is not a JSON object: rust-std-1.99.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[std-json-deep-1000] stderr bytes: 0 
+[std-json-deep-1000] bundle dir: exists (116 entries; rust-std dir: no; system-configuration dir: yes)
+== crate record deep JSON object value 1000 (schema matches)
+[crate-json-deep-object-1000] exit 0; stdout: {"status": "incomplete", "output": "/private/tmp/licensing_closeout_r1_repair_3/work-before-python/bundle-crate-json-deep-object-1000", "target": "aarch64-apple-darwin", "packages": 116, "unresolved": [{"package": "system-configuration@0.5.1", "reason": "no license/notice file found in crate source"}], "caveats": [{"pa
+[crate-json-deep-object-1000] stderr bytes: 0 
+[crate-json-deep-object-1000] bundle dir: exists (118 entries; rust-std dir: yes; system-configuration dir: no)
+== crate record deep JSON array 100000
+[crate-json-deep-100000] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is not a JSON object: system-configuration-0.5.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[crate-json-deep-100000] stderr bytes: 0 
+[crate-json-deep-100000] bundle dir: exists (88 entries; rust-std dir: no; system-configuration dir: no)
+== crate record: full matching record with deep repository value
+[crate-json-deep-repository-1000] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is malformed (repository is not a string): system-configuration-0.5.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[crate-json-deep-repository-1000] stderr bytes: 0 
+[crate-json-deep-repository-1000] bundle dir: exists (88 entries; rust-std dir: no; system-configuration dir: no)
+== restored identical: yes
+== files written outside bundle dirs and pkg: 

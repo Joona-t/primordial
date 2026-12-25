@@ -1,0 +1,34 @@
+{
+  "VAL-B-SEMANTICS": {
+    "match": true,
+    "text": "# VAL-B-SEMANTICS: Versioned evaluation and typing rules\n\nSurface: specification/CLI.\nNeeds: none.\nBehavior: Before implementation, publish evaluation order, value and type rules, errors, recursion/budgets and explicit Outcome success/failure elimination; unchecked outcome consumption rejects.\nEvidence: Versioned rules and independent golden cases including short circuit, checked I64 limits/negative division, lexical scope and Outcome branches; semantics maps to implementation. See ops/surface-catalog.md.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n"
+  },
+  "VAL-B-FUNCTIONS": {
+    "match": true,
+    "text": "# VAL-B-FUNCTIONS: Typed functions and I64 semantics\n\nSurface: CLI.\nNeeds: none.\nBehavior: Explicit typed functions with lexical immutable scopes, checked signed 64-bit arithmetic and defined evaluation order execute variable runtime inputs; wrong arity/type/unbound names fail before running.\nEvidence: Independent success/error fixtures for limits, overflow, negative division/remainder, short circuit and recursion budget; CLI outputs/exit codes.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nOracle: VAL-B-SEMANTICS and ops/surface-catalog.md; independently computed fixtures supplement implementation agreement.\n"
+  },
+  "VAL-B-DATA": {
+    "match": true,
+    "text": "# VAL-B-DATA: Nominal records and tagged unions\n\nSurface: CLI.\nNeeds: none.\nBehavior: Records require exact fields/types; tagged unions validate payloads; projection rejects absent fields and wrong nominal types.\nEvidence: Positive/nested records and unions plus missing/extra/duplicate field and constructor payload rejection.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n"
+  },
+  "VAL-B-MATCH": {
+    "match": true,
+    "text": "# VAL-B-MATCH: Exhaustive pattern matching\n\nSurface: CLI.\nNeeds: VAL-B-DATA.\nBehavior: Every union/list case is handled; duplicate/unreachable/missing arms and incompatible result types are rejected.\nEvidence: Parameterized nested generic matches and per-error diagnostics before effects.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nExplicit Outcome success and failure paths are exercised; implicit unwrap or unchecked success use is rejected.\n"
+  },
+  "VAL-B-GENERICS": {
+    "match": true,
+    "text": "# VAL-B-GENERICS: Lists and first-order generics\n\nSurface: CLI.\nNeeds: VAL-B-FUNCTIONS.\nBehavior: Homogeneous lists, annotated empty lists, generic substitution and multiple instantiations work with no implicit casts.\nEvidence: List/record nested generic cases, empty/mixed lists, wrong type args and bounds errors.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n"
+  },
+  "VAL-B-MODULES": {
+    "match": true,
+    "text": "# VAL-B-MODULES: Closed and pinned modules\n\nSurface: CLI.\nNeeds: none.\nBehavior: Logical modules resolve under host package root with deterministic exports; missing/cyclic/escaping imports reject and imported edits invalidate replay/build identity.\nEvidence: Temporary multi-module fixture including symlink escape and changed import on resume; exact content hashes.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n"
+  },
+  "VAL-B-ABSENCE": {
+    "match": true,
+    "text": "# VAL-B-ABSENCE: Orthogonal state and composition\n\nSurface: library.\nNeeds: VAL-B-DATA.\nBehavior: Knowledge, storage and access state are distinct typed axes; composition/propagation is specified and executable; unknown/withheld cannot be implicitly consumed as present.\nEvidence: Published truth/composition table independently tested, state combinations and negative coercion cases.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nThe typed axes and composition are reachable from ordinary Primordial programs, in the reference executor; a host-library-only demo does not pass. Native preservation is separately mandatory under VAL-C-PARITY.\n"
+  },
+  "VAL-X-SIMPLICITY": {
+    "match": true,
+    "text": "# VAL-X-SIMPLICITY: Small-core discipline\n\nSurface: specification.\nNeeds: none.\nBehavior: Syntax/concept inventory and teaching guide match parser and public surface; each core addition identifies blocked program, why a library cannot supply it, negative case and effect/evidence interaction. One syntax/error path; no aliases/casts/macros added for convenience.\nEvidence: Inventory-to-parser audit, feature records and agent repair trial; report concept count without claiming measurable equality with Go.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n"
+  }
+}

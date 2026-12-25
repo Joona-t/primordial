@@ -1,0 +1,19 @@
+lazy && at MAX: rhs overflow unreached -> proved                               observed=proved                         OK
+      evaluator: 9223372036854775807 -> False; 0 -> False
+lazy || at MAX: rhs overflow unreached -> proved                               observed=proved                         OK
+      evaluator: 9223372036854775807 -> True; 0 -> True
+eager && at MAX: rhs overflow faults -> decide rejects                         observed=E_CONTRACT_PROOF  decide-false OK
+      evaluator: 9223372036854775807 -> E_OVERFLOW
+eager && at 0: (0+1==0) false -> proved                                        observed=proved                         OK
+      evaluator: 0 -> False
+argument strictness at MAX: unused-at-runtime arg x+1 faults -> decide rejects observed=E_CONTRACT_PROOF  decide-false OK
+      evaluator: 9223372036854775807 -> E_OVERFLOW
+argument strictness at 1: proved                                               observed=proved                         OK
+      evaluator: 1 -> 1; 2 -> 2
+let strictness at MAX: dead binding faults -> decide rejects                   observed=E_CONTRACT_PROOF  decide-false OK
+      evaluator: 9223372036854775807 -> E_OVERFLOW
+let strictness at 1: proved                                                    observed=proved                         OK
+      evaluator: 1 -> 1
+branch laziness at MAX: untaken arm overflow unreached -> proved               observed=proved                         OK
+      evaluator: 9223372036854775807 -> 9223372036854775807; 0 -> 0
+mismatches: []

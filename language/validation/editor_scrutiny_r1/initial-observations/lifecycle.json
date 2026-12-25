@@ -1,0 +1,282 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "messages": [
+    {
+      "jsonrpc": "2.0",
+      "method": "initialize",
+      "params": {},
+      "id": 1
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm",
+          "text": "module main; fn plus(x:I64)->I64{return x+1;} task main()->I64 effects[]{let text=\"\ud80c\udc80\ud83d\udf02\";return plus(text_len(text));}",
+          "version": 1,
+          "languageId": "primordial"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/hover",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm"
+        },
+        "position": {
+          "line": 0,
+          "character": 96
+        }
+      },
+      "id": 2
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/didChange",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm",
+          "version": 2
+        },
+        "contentChanges": [
+          {
+            "text": "module main; fn plus(x:I64)->I64{return x+1;} task main()->I64 effects[]{let text=\"\ud80c\udc80\ud83d\udf02\";return plus(\"wrong\");}"
+          }
+        ]
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/hover",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm"
+        },
+        "position": {
+          "line": 0,
+          "character": 96
+        }
+      },
+      "id": 3
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/didChange",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm",
+          "version": 3
+        },
+        "contentChanges": [
+          {
+            "text": "module main; fn plus(x:I64)->I64{return x+1;} task main()->I64 effects[]{let text=\"\ud80c\udc80\ud83d\udf02\";return plus(text_len(text));}"
+          }
+        ]
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/hover",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm"
+        },
+        "position": {
+          "line": 0,
+          "character": 96
+        }
+      },
+      "id": 4
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/didClose",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "unknown/request",
+      "params": {},
+      "id": 5
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "shutdown",
+      "params": {},
+      "id": 6
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "exit",
+      "params": {}
+    }
+  ],
+  "replies": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "positionEncoding": "utf-16",
+          "textDocumentSync": {
+            "openClose": true,
+            "change": 2
+          },
+          "hoverProvider": true,
+          "completionProvider": {},
+          "definitionProvider": true,
+          "documentFormattingProvider": true
+        },
+        "serverInfo": {
+          "name": "primordial",
+          "version": "1"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/publishDiagnostics",
+      "params": {
+        "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm",
+        "version": 1,
+        "diagnostics": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "contents": {
+          "kind": "plaintext",
+          "value": "I64"
+        },
+        "range": {
+          "start": {
+            "line": 0,
+            "character": 96
+          },
+          "end": {
+            "line": 0,
+            "character": 100
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/publishDiagnostics",
+      "params": {
+        "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm",
+        "version": 2,
+        "diagnostics": [
+          {
+            "range": {
+              "start": {
+                "line": 0,
+                "character": 101
+              },
+              "end": {
+                "line": 0,
+                "character": 108
+              }
+            },
+            "severity": 1,
+            "code": "E_TYPE",
+            "source": "primordial",
+            "message": "Expected I64, received Text",
+            "data": {
+              "schema": "primordial-diagnostic-1",
+              "code": "E_TYPE",
+              "message": "Expected I64, received Text",
+              "severity": "error",
+              "line": 1,
+              "column": 100,
+              "module": "main",
+              "source": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm",
+              "span": {
+                "start": {
+                  "line": 1,
+                  "column": 100,
+                  "offset": 99
+                },
+                "end": {
+                  "line": 1,
+                  "column": 107,
+                  "offset": 106
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": null
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/publishDiagnostics",
+      "params": {
+        "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm",
+        "version": 3,
+        "diagnostics": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "contents": {
+          "kind": "plaintext",
+          "value": "I64"
+        },
+        "range": {
+          "start": {
+            "line": 0,
+            "character": 96
+          },
+          "end": {
+            "line": 0,
+            "character": 100
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/publishDiagnostics",
+      "params": {
+        "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-6wvh4m65/main.prm",
+        "diagnostics": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "error": {
+        "code": -32601,
+        "message": "(-32601, 'Method not found')"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": null
+    }
+  ]
+}

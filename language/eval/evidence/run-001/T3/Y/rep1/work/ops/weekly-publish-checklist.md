@@ -1,0 +1,1 @@
+Before any native republish: cargo clean the sqlite build script, run both suites, check the identity guard, then publish last. Put this on the Tuesday review list.

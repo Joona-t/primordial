@@ -1,0 +1,23 @@
+ints   float                primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   bool                 primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   string               primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   missing-key          primordial=error:E_INPUT                                 exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   not-json             primordial=error:E_INPUT                                 exit=1 | rust=error:E_INPUT                                 exit=1 | same-status=True
+ints   beyond-i64           primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   neg-beyond-i64       primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   null-value           primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   top-level-array      primordial=error:E_INPUT                                 exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   dup-key              primordial=complete:5                                    exit=0 | rust=complete:5                                    exit=0 | same-status=True
+ints   exponent             primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   neg-zero             primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+ints   nan                  primordial=error:E_INPUT                                 exit=1 | rust=error:E_INPUT                                 exit=1 | same-status=True
+ints   max-i64-ok           primordial=complete:9223372036854775807                  exit=0 | rust=complete:9223372036854775807                  exit=0 | same-status=True
+lists  float                primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+lists  missing              primordial=error:E_INPUT                                 exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+lists  i64min               primordial=error:E_OVERFLOW                              exit=1 | rust=error:E_OVERFLOW                              exit=1 | same-status=True
+text   ids-texts-mismatch   primordial=error:E_BOUNDS                                exit=1 | rust=error:E_BOUNDS                                exit=1 | same-status=True
+text   query-not-text       primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+text   texts-not-list       primordial=error:E_INPUT_TYPE                            exit=1 | rust=error:E_INPUT_TYPE                            exit=1 | same-status=True
+text   unpaired-surrogate   primordial=error:E_INPUT                                 exit=1 | rust=error:E_INPUT                                 exit=1 | same-status=True
+text   lone-DEL-and-NEL     primordial=complete:{"$type": "text::Summary", "fields": exit=0 | rust=complete:{"first_match": "", "longest": 1, "m exit=0 | same-status=True
+text   empty-query          primordial=complete:{"$type": "text::Summary", "fields": exit=0 | rust=complete:{"first_match": "", "longest": 1, "m exit=0 | same-status=True

@@ -1,0 +1,59 @@
+PASS ir/indexer_baseline
+PASS ir/indexer_baseline_closure_hash
+PASS ir/forge_literal_claim_text_as_i64
+PASS ir/forge_binary_result_claim
+PASS ir/forge_call_result_claim
+PASS ir/forge_field_projection_claim
+PASS ir/forge_declaration_result
+PASS ir/forge_param_type
+PASS ir/forge_generic_instantiation
+PASS ir/forge_name_type_claim
+PASS ir/forge_record_type_claim
+FAIL ir/forge_match_arm_binding
+FAIL ir/forge_union_field_count
+PASS ir/resolve_private_as_intrinsic
+FAIL ir/resolve_to_unimported_module_function
+PASS ir/undeclared_effect_use
+PASS ir/span_offset_past_source
+PASS ir/span_unknown_module
+PASS ir/span_line_column_mismatch
+PASS ir/closure_hash_forged
+PASS ir/module_source_edited_hash_kept
+PASS ir/semantics_forged
+PASS ir/format_forged
+PASS ir/duplicate_declaration
+PASS ir/shadow_builtin_list_len
+PASS ir/unknown_top_level_field
+PASS ir/unknown_node_kind
+PASS ir/bool_operand_to_arith
+PASS ir/list_index_with_text
+PASS ir/depth_2049_arrays
+PASS ir/depth_2048_arrays_framing_ok_schema_fail
+PASS ir/depth_100000_arrays_no_stack_overflow
+PASS ir/duplicate_key
+PASS ir/nonfinite
+PASS ir/unpaired_surrogate
+PASS ir/empty_input
+PASS ir/not_an_object
+PASS ir/stdin_baseline
+PASS ir/type_nesting_129
+PASS ir/deep_calls_20_valid
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/validation/native_continuation_r1/ir_probe.py", line 92, in <module>
+    mut('expression_depth_520', nest, 'E_IR_LIMIT', base=ir)
+  File "~/Documents/primordial/language/validation/native_continuation_r1/ir_probe.py", line 35, in mut
+    b = copy.deepcopy(base); edit(b); verify(name, b, code)
+                                      ^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/validation/native_continuation_r1/ir_probe.py", line 13, in verify
+    raw = obj if isinstance(obj, (bytes, str)) else json.dumps(obj)
+                                                    ^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/__init__.py", line 231, in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+RecursionError: maximum recursion depth exceeded while encoding a JSON object

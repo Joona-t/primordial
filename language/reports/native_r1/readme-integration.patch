@@ -1,0 +1,87 @@
+diff --git a/language/README.md b/language/README.md
+index 7e6499c..c4b24b7 100644
+--- a/language/README.md
++++ b/language/README.md
+@@ -18,11 +18,11 @@ Python/Rust IR checkers are implemented; the Rust checker does not execute progr
+ General compact creates a non-consuming recovery handle; v0.1 compact consumes its
+ source binding. Neither establishes measured LLM context-memory savings.
+ 
+-**Still open:** three complete roadmap applications, checked Python/Rust/MCP/HTTP
+-interop, general native execution/IR verification and comparable Rust performance,
+-mechanized proofs and approved contracts, live-provider crash/recovery validation,
+-formatter/LSP/package ecosystem, full release/first-use evidence and owner licensing.
+-No full-language completion, Rust-performance or formal-soundness claim is made.
++**Roadmap status:** see [mission.md](mission.md) and task receipts for current independent
++acceptance. The general native implementation below has worker conformance evidence;
++its independent audit, comparable Rust performance, installed distribution and final
++release gates remain separate. No full-language completion, Rust-performance or
++formal-soundness claim is made.
+ 
+ ## Run a general program
+ 
+@@ -39,9 +39,48 @@ The result is6; change the runtime list to change the result. Supplying `true` a
+ list member rejects with E_INPUT_TYPE. See [SPEC-v1.md](SPEC-v1.md) for the grammar,
+ checked Outcome examples and diagnostic repair guide, and
+ [feature records](design/core-feature-records.md) for each core addition's rationale.
+-General `compile` currently rejects E_NATIVE_UNAVAILABLE; it does not emit a fake
+-native executable. Durable general programs additionally use a host-selected store,
+-run ID and grants; see [runtime design](design/runtime.md) for those boundaries.
++Durable general programs additionally use a host-selected store, run ID and grants;
++see [runtime design](design/runtime.md) for those boundaries.
++
++## Build a general native executable
++
++Compilation requires Cargo/Rust and the dependency versions in
++`primordial/native_src/Cargo.lock` available in the local Cargo cache. Builds run
++with `--offline --locked`; dependency acquisition is a separate host setup step.
++The implementation currently targets Unix hosts; actual receipts are from macOS
++arm64 with Rust1.93.1. Linux/installed-package validation remains a later gate.
++
++```sh
++export PYTHONPATH=language
++mkdir -p language/out
++python3 -m primordial compile language/examples/general/collections.prm \
++  --output language/out/collections --emit-ir language/out/collections.json --json
++python3 -m primordial verify language/out/collections.json --json
++language/out/collections --inputs '{"input":[1,2,3]}' --json
++```
++
++The compiler independently checks the expanded IR in Rust before emitting direct
++Rust functions and linking a CPU executable. `--emit-rust PATH` preserves generated
++source. Output files must not already exist. Compilation reports binary/IR/source/
++runtime hashes and the actual compiler version. The default Cargo cache is under
++the platform temporary directory; `PRIMORDIAL_CARGO_TARGET_DIR` selects another.
++Build checks require at least1GiB free disk reserve before and after Cargo runs.
++
++Native runtime arguments include `--entry`, `--inputs`/`--input-file`, `--fuel`,
++`--depth-limit`, and the reference durable options `--store`, `--run-id`,
++`--capabilities`/`--allow`, `--provider`, `--max-calls`, `--max-output-bytes`, and
++`--timeout`. The executable also supports `runtime-inspect` and explicit host
++`reconcile --attest`. Python is not required for native execution. System libraries
++and explicitly configured external endpoints remain dependencies.
++
++Native foreign execution requires an explicit registry2 manifest; see
++[native registry decision](../ops/decisions/native-registry-v2.md). Existing registry1
++reference journals remain supported by the reference runtime; native refuses them
++before store mutation. Source closure hashes and logical source locations survive
++relocation. User-selected endpoint paths/bytes remain identity-bound, so moving an
++endpoint requires a new admitted identity instead of silently resuming its old run.
++Read [native design](design/native.md) for the TCB, erased generic calling convention,
++rejected-input boundary, and exact source/fuel/replay rules.
+ 
+ ## Run the v0.1 example
+ 
+@@ -104,9 +143,10 @@ python3 -m unittest discover -s language/tests -v
+ python3 language/bench.py --rounds 30
+ ```
+ 
+-Native conformance tests compile the standalone checker with `rustc`. They skip if
+-Rust is absent; release verification must require Rust and must not count that skip
+-as native validation. Test subprocesses include process death, independent restart,
++General native conformance tests require Cargo/Rust and compile actual executables;
++missing prerequisites fail. Older v0.1 checker tests can skip when rustc is absent;
++such a skip never establishes native validation. The live subscription test is
++explicitly opt-in and is reported separately from the offline suite. Test subprocesses include process death, independent restart,
+ concurrent runners, and fault injection around the transaction boundary.
+ 
+ The benchmark reports the Python reference implementation only. See

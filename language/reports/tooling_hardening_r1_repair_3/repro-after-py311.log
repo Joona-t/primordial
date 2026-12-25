@@ -1,0 +1,48 @@
+label repro-after-py311 python 3.11.17
+CASE LI0-steps.step-text | UPDATE steps SET step='a' WHERE run='remembrance' AND step=3 
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed step receipt: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed step receipt: step is not a non-negative integer", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed step receipt: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+CASE LI1-steps.step-blob | UPDATE steps SET step=X'00' WHERE run='remembrance' AND step=3 
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed step receipt: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed step receipt: step is not a non-negative integer", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed step receipt: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+CASE LI2-effects.step-text | UPDATE effects SET step='a' WHERE run='remembrance' 
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed effect: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed effect: step is not a non-negative integer", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed effect: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+CASE LI3-outbox.step-text | INSERT INTO outbox VALUES ('remembrance','a','sha256:593c4def3eed5b7f71b15bdece25c6bc4892529c908d5eccd2e875597d3e981a','t') 
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed outbox entry: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed outbox entry: step is not a non-negative integer", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed outbox entry: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+CASE LI4-steps.step-real | UPDATE steps SET step=1.5 WHERE run='remembrance' AND step=3 
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed step receipt: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed step receipt: step is not a non-negative integer", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed step receipt: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+CASE L-effects.state-blob-past-check | UPDATE effects SET state=X'00' WHERE run='remembrance' | PRAGMA ignore_check_constraints=ON
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed effect: state is not text", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed effect: state is not text", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed effect: state is not text", "stderr_last": "", "traceback": false}
+CASE sibling-steps.step-negative | UPDATE steps SET step=-1 WHERE run='remembrance' AND step=3 
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed step receipt: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed step receipt: step is not a non-negative integer", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed step receipt: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+CASE sibling-effects.step-real | UPDATE effects SET step=1.5 WHERE run='remembrance' 
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed effect: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed effect: step is not a non-negative integer", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed effect: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+CASE sibling-effects.state-text-outside-set | UPDATE effects SET state='done' WHERE run='remembrance' | PRAGMA ignore_check_constraints=ON
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed effect: state is not pending or complete", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed effect: state is not pending or complete", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed effect: state is not pending or complete", "stderr_last": "", "traceback": false}
+CASE sibling-outbox.step-blob | INSERT INTO outbox VALUES ('remembrance',X'00','sha256:593c4def3eed5b7f71b15bdece25c6bc4892529c908d5eccd2e875597d3e981a','t') 
+    json         {"code": "E_JOURNAL", "exit": 1, "message": "Malformed outbox entry: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+    text         {"exit": 1, "stderr_last": "E_JOURNAL at 0:0: Malformed outbox entry: step is not a non-negative integer", "traceback": false}
+    json+source  {"code": "E_JOURNAL", "exit": 1, "message": "Malformed outbox entry: step is not a non-negative integer", "stderr_last": "", "traceback": false}
+CONTROL effects.state BLOB without the pragma:
+    refused by SQLite: CHECK constraint failed: state IN ('pending','complete')
+CONTROL untampered fixture:
+    json         {"effects": [null, "complete", null, null], "exit": 0, "status": "paused", "stderr_last": "", "traceback": false}
+    text         {"effects": ["1  Artifact<Text>   step 1  -> Artifact<Text> sha256:c226a9d800380c0af48956637a3"], "exit": 0, "status_line": "status: paused \u2014 the last receipted step returned Unit, which only checkpoint does", "stderr_last": "", "traceback": false}
+    json+source  {"effects": [null, "complete", null, null], "exit": 0, "status": "paused", "stderr_last": "", "traceback": false}
+TRACEBACKS 0 of 30 tampered views

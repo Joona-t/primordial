@@ -1,0 +1,29 @@
+which primordial: /private/tmp/licensing_closeout_revalidation_r1/cli/venv/bin/primordial
+== unlocked
+exit 1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_REQUIRED", "message": "A new durable run identity requires --lock with a verified lockfile; run add-1 does not exist in this store and nothing was created", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/inventory.prm", "span": null}}
+
+store exists: no
+== lock
+{"status": "created", "lockfile": "apps/primordial.lock", "lock_hash": "5a9b7de3fa8625681ff19df5b299f022c95d95bf2c78ded14b6247bdfd314939", "closure_hash": "cd7de5532921c04e3431d33cfff7c1243b99d1883dc80dc31d3221457e6287af", "modules": ["apputil", "inventory"], "added": ["apputil", "inventory"], "removed": [], "changed": []}
+exit 0
+== locked run 1
+exit 0
+{"status": "paused", "run_id": "add-1", "result": null, "semantics": "primordial-general-1"}
+
+== locked run 2
+exit 0
+{"status": "complete", "run_id": "add-1", "result": {"$type": "Outcome<inventory::Snapshot>", "tag": "Ok", "values": [{"$type": "inventory::Snapshot", "fields": {"key": "warehouse", "stock": 12, "version": 1, "operation": "add"}}]}, "semantics": "primordial-general-1"}
+
+== locked run 3
+exit 0
+run2 == run3
+== tampered lockfile (flip one hash char)
+exit 1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_INVALID", "message": "Lockfile hash does not match its content", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/inventory.prm", "span": null}}
+
+store2 exists: no
+== resume existing identity without --lock
+exit 0
+{"status": "complete", "run_id": "add-1", "result": {"$type": "Outcome<inventory::Snapshot>", "tag": "Ok", "values": [{"$type": "inventory::Snapshot", "fields": {"key": "warehouse", "stock": 12, "version": 1, "operation": "add"}}]}, "semantics": "primordial-general-1"}
+

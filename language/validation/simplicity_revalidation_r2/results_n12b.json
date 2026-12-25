@@ -1,0 +1,155 @@
+[
+ {
+  "section": "fresh-fmt-retry",
+  "name": "paren_after_keywords",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    9,
+    9
+   ]
+  },
+  "verdict": "PASS",
+  "note": "`(` after `if`, `return`, `match`, `=>` is spaced: a keyword is not a callable",
+  "formatted": "module probe;\n\ntask main(x: I64, b: Bool, xs: List<I64>) -> I64 effects [] {\n  let y: I64 = (x);\n  return if (b) {\n    return (y);\n  } else {\n    return match (xs) {\n      [] => 0,\n      [h, ..t] => (h)\n    };\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12b/fresh-fmt-retry/paren_after_keywords.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(x: I64, b: Bool, xs: List<I64>) -> I64 effects [] {\\n  let y: I64 = (x);\\n  return if (b) {\\n    return (y);\\n  } else {\\n    return match (xs) {\\n      [] => 0,\\n      [h, ..t] => (h)\\n    };\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(x: I64, b: Bool, xs: List<I64>) -> I64 effects [] {\n  let y: I64 = (x);\n  return if (b) {\n    return (y);\n  } else {\n    return match (xs) {\n      [] => 0,\n      [h, ..t] => (h)\n    };\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.074
+  }
+ },
+ {
+  "section": "fresh-fmt-retry",
+  "name": "unary_after_binary_and_arrow",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -3,
+    -3
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\ntask main(xs: List<I64>, y: I64) -> I64 effects [] {\n  return match xs {\n    [] => -(y),\n    [h, ..t] => h - -(y) * -(y)\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12b/fresh-fmt-retry/unary_after_binary_and_arrow.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\ntask main(xs: List<I64>, y: I64) -> I64 effects [] {\\n  return match xs {\\n    [] => -(y),\\n    [h, ..t] => h - -(y) * -(y)\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\ntask main(xs: List<I64>, y: I64) -> I64 effects [] {\n  return match xs {\n    [] => -(y),\n    [h, ..t] => h - -(y) * -(y)\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.106
+  }
+ },
+ {
+  "section": "fresh-fmt-retry",
+  "name": "unary_after_arrow_union",
+  "expected": "canonical: changed false, fixed point, checks; spaced twin E_FORMAT and formats to the canonical bytes",
+  "observed": {
+   "check": "changed=False",
+   "fixed_point": true,
+   "formatted_checks": "checked",
+   "fmt_returns_input_bytes": true,
+   "spaced_check": "E_FORMAT",
+   "spaced_formats_to_canonical": true,
+   "values": [
+    -3,
+    -3
+   ]
+  },
+  "verdict": "PASS",
+  "note": "",
+  "formatted": "module probe;\n\nunion U { A, B(I64) }\n\ntask main(u: U) -> I64 effects [] {\n  return match u {\n    A() => -(1),\n    B(v) => -(v)\n  };\n}\n",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "fmt",
+    "/private/tmp/simplicity_r1/reval_r2/n12b/fresh-fmt-retry/unary_after_arrow_union.prm",
+    "--check",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"module probe;\\n\\nunion U { A, B(I64) }\\n\\ntask main(u: U) -> I64 effects [] {\\n  return match u {\\n    A() => -(1),\\n    B(v) => -(v)\\n  };\\n}\\n\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "formatted",
+    "changed": false,
+    "source": "module probe;\n\nunion U { A, B(I64) }\n\ntask main(u: U) -> I64 effects [] {\n  return match u {\n    A() => -(1),\n    B(v) => -(v)\n  };\n}\n"
+   },
+   "code": null,
+   "message": null,
+   "status": "formatted",
+   "seconds": 0.052
+  }
+ },
+ {
+  "section": "fresh-fmt-retry",
+  "name": "comment_inside_nested_list_observation_trailing_whitespace",
+  "expected": "observation: does the canonical rendering carry trailing whitespace?",
+  "observed": {
+   "lines_with_trailing_whitespace": [
+    4
+   ],
+   "text": "module probe;\n\ntask main() -> I64 effects [] {\n  let xs: List<List<I64>> = [[1], \n  # one\n  [2]];\n  return list_len<List<I64>>(xs);\n}\n"
+  },
+  "verdict": "FAIL",
+  "note": "a canonical form with trailing whitespace would be one `fmt --check` demands while SPEC-v1 lists trailing whitespace among the things it removes"
+ },
+ {
+  "section": "fresh-fmt-retry",
+  "name": "comment_after_unary_observation_trailing_whitespace",
+  "expected": "observation: does the canonical rendering carry trailing whitespace?",
+  "observed": {
+   "lines_with_trailing_whitespace": [],
+   "text": "module probe;\n\ntask main(x: I64) -> I64 effects [] {\n  return -\n  # why\n  (x);\n}\n"
+  },
+  "verdict": "INFO",
+  "note": "a canonical form with trailing whitespace would be one `fmt --check` demands while SPEC-v1 lists trailing whitespace among the things it removes"
+ }
+]

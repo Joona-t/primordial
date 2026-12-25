@@ -1,0 +1,130 @@
+{
+  "project_id": "20261026T083243Z-execute-the-full-language-roadmap-md-as-requested-by-darkfire-on",
+  "decisions": [
+    {
+      "item_id": "att-runtime_scrutiny_r1-14c519",
+      "action": "patch",
+      "justification": "R1 current child grants bypassed by saved await, R2 aggregate durable call budget admits two concurrent hosts beyond limit. Repair actual runtime invariants, retain audit evidence and unchanged scope, then fresh core/runtime validation at one stable snapshot. Sole original work owners retained; explicit targetless integration repair and replacement pending gate/validators avoid mutating cleared history.",
+      "patch": {
+        "add_items": [],
+        "add": [
+          {
+            "id": "runtime_repair_1",
+            "type": "work",
+            "targets": [],
+            "skill": "primordial-implementation",
+            "depends_on": [
+              "runtime",
+              "core_repair_1"
+            ],
+            "body": "Read ops/guides/implementation.md, language/design/runtime.md and both runtime validation r1 reports. Targetless integration repair under original runtime target ownership; acceptance unchanged. Own general_runtime.py/concurrency.py as necessary, tests/test_runtime_v1.py, runtime design/receipt docs only. You are not alone; do not edit core files, validator artifacts, contracts or runtime cursors. Research/plan before changes. R1: source task spawn_derive/await_derive completed under full child grants must not replay stale Ok when child model.call revoked. Synchronously readmit delegated operation at receipt use; retain fresh narrow Err behavior, handle lifetime, source closure and uncertainty. Cover pending/failed/cancelled/repeated await paths, no new provider calls on denied resume. R2: two independent hosts/processes for same run/store with calls1 currently admit two different child events because usage snapshot local. Enforce aggregate durable call admission atomically with intent insertion or a justified crash-safe durable owner protocol; a process-local lock is insufficient. Preserve pre-intent accounting and replay/uncertain no retry. Inspect analogous output/deadline accounting and fix only evidenced shared-accounting flaws; report unproven limits without invented claims. Reuse exact independent reproductions as references without changing them, add product regression expectations of denial/atmost1 launch. Test actual independent runners/processes, crash/restart, legacy/general stores and full89+new suite plus122. Preserve all earlier source/adapter/input IDs and journals; any new bookkeeping schema must be compatible/explicit and documented for native port. No freshstore workaround, newrun bypass, weaker budgets or stale receipt acceptance. Finish report and actual MCP end_node. No commits. Targetless label does not permit partial repair."
+          },
+          {
+            "id": "core_scrutiny_r2",
+            "type": "validate",
+            "targets": [
+              "VAL-B-SEMANTICS",
+              "VAL-B-FUNCTIONS",
+              "VAL-B-DATA",
+              "VAL-B-MATCH",
+              "VAL-B-GENERICS",
+              "VAL-B-MODULES",
+              "VAL-B-ABSENCE",
+              "VAL-X-SIMPLICITY"
+            ],
+            "body": "Independent scrutiny validation of VAL-B-SEMANTICS, VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-MATCH, VAL-B-GENERICS, VAL-B-MODULES, VAL-B-ABSENCE, VAL-X-SIMPLICITY. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Validate stable post-core-and-runtime-repair snapshot. Reread exact current contracts including reference/native allocation. Preserve earlier failures; independently rerun assigned-area exact defect probes with intended rejection/at-most-one admission expectations. Review all original target evidence and relevant new regression results; bounded audit, no unrelated scope growth.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "runtime_repair_1"
+            ]
+          },
+          {
+            "id": "core_surface_r2",
+            "type": "validate",
+            "targets": [
+              "VAL-B-SEMANTICS",
+              "VAL-B-FUNCTIONS",
+              "VAL-B-DATA",
+              "VAL-B-MATCH",
+              "VAL-B-GENERICS",
+              "VAL-B-MODULES",
+              "VAL-B-ABSENCE",
+              "VAL-X-SIMPLICITY"
+            ],
+            "body": "Independent surface validation of VAL-B-SEMANTICS, VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-MATCH, VAL-B-GENERICS, VAL-B-MODULES, VAL-B-ABSENCE, VAL-X-SIMPLICITY. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Validate stable post-core-and-runtime-repair snapshot. Reread exact current contracts including reference/native allocation. Preserve earlier failures; independently rerun assigned-area exact defect probes with intended rejection/at-most-one admission expectations. Review all original target evidence and relevant new regression results; bounded audit, no unrelated scope growth.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "runtime_repair_1"
+            ]
+          },
+          {
+            "id": "runtime_scrutiny_r2",
+            "type": "validate",
+            "targets": [
+              "VAL-E-COMPAT",
+              "VAL-E-REPLAY",
+              "VAL-E-PROVIDER",
+              "VAL-E-RECONCILE",
+              "VAL-E-SCOPES",
+              "VAL-E-CONCURRENCY",
+              "VAL-E-MAILBOX"
+            ],
+            "body": "Independent scrutiny validation of VAL-E-COMPAT, VAL-E-REPLAY, VAL-E-PROVIDER, VAL-E-RECONCILE, VAL-E-SCOPES, VAL-E-CONCURRENCY, VAL-E-MAILBOX. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Validate stable post-core-and-runtime-repair snapshot. Reread exact current contracts including reference/native allocation. Preserve earlier failures; independently rerun assigned-area exact defect probes with intended rejection/at-most-one admission expectations. Review all original target evidence and relevant new regression results; bounded audit, no unrelated scope growth.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "runtime_repair_1"
+            ]
+          },
+          {
+            "id": "runtime_surface_r2",
+            "type": "validate",
+            "targets": [
+              "VAL-E-COMPAT",
+              "VAL-E-REPLAY",
+              "VAL-E-PROVIDER",
+              "VAL-E-RECONCILE",
+              "VAL-E-SCOPES",
+              "VAL-E-CONCURRENCY",
+              "VAL-E-MAILBOX"
+            ],
+            "body": "Independent surface validation of VAL-E-COMPAT, VAL-E-REPLAY, VAL-E-PROVIDER, VAL-E-RECONCILE, VAL-E-SCOPES, VAL-E-CONCURRENCY, VAL-E-MAILBOX. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Validate stable post-core-and-runtime-repair snapshot. Reread exact current contracts including reference/native allocation. Preserve earlier failures; independently rerun assigned-area exact defect probes with intended rejection/at-most-one admission expectations. Review all original target evidence and relevant new regression results; bounded audit, no unrelated scope growth.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "runtime_repair_1"
+            ]
+          },
+          {
+            "id": "runtime_gate_r2",
+            "type": "gate",
+            "targets": [
+              "VAL-E-COMPAT",
+              "VAL-E-REPLAY",
+              "VAL-E-PROVIDER",
+              "VAL-E-RECONCILE",
+              "VAL-E-SCOPES",
+              "VAL-E-CONCURRENCY",
+              "VAL-E-MAILBOX"
+            ],
+            "body": "",
+            "skill": null,
+            "depends_on": [
+              "runtime_scrutiny_r2",
+              "runtime_surface_r2"
+            ]
+          }
+        ],
+        "supersede": {
+          "core_scrutiny_r1": "core_scrutiny_r2",
+          "core_surface_r1": "core_surface_r2",
+          "runtime_gate": "runtime_gate_r2"
+        },
+        "cancel": []
+      }
+    },
+    {
+      "item_id": "att-runtime_surface_r1-eb45d4",
+      "action": "continue",
+      "justification": "Surface independently confirms R1 and fails prerequisite chain. Companion runtime_repair_1 patch covers both concrete defects and requires fresh independent validation; no failed target is accepted."
+    }
+  ]
+}

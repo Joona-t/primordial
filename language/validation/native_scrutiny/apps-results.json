@@ -1,0 +1,4473 @@
+{
+  "checks": [
+    {
+      "name": "indexer/native/0",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [],
+              "postings": [],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [],
+                    "term": "x"
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [],
+                    "term": ""
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [],
+              "postings": [],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "x",
+                    "documents": []
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "",
+                    "documents": []
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "indexer/reference/0",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [],
+              "postings": [],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "x",
+                    "documents": []
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "",
+                    "documents": []
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [],
+              "postings": [],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "x",
+                    "documents": []
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "",
+                    "documents": []
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "indexer/native/3",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "a",
+                    "text": "new blue"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "b",
+                    "text": "blue\u00a0green \ud83d\udf02"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d",
+                    "text": "new\r\n\ud83d\udf02"
+                  }
+                }
+              ],
+              "postings": [
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "a",
+                      "d"
+                    ],
+                    "term": "new"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "a"
+                    ],
+                    "term": "blue"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "b"
+                    ],
+                    "term": "blue\u00a0green"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "b",
+                      "d"
+                    ],
+                    "term": "\ud83d\udf02"
+                  }
+                }
+              ],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [
+                      "a",
+                      "d"
+                    ],
+                    "term": "new"
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [
+                      "a"
+                    ],
+                    "term": "blue"
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [
+                      "b"
+                    ],
+                    "term": "blue\u00a0green"
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [
+                      "b",
+                      "d"
+                    ],
+                    "term": "\ud83d\udf02"
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [],
+                    "term": "RED"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "a",
+                    "text": "new blue"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "b",
+                    "text": "blue\u00a0green \ud83d\udf02"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d",
+                    "text": "new\r\n\ud83d\udf02"
+                  }
+                }
+              ],
+              "postings": [
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "new",
+                    "documents": [
+                      "a",
+                      "d"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "blue",
+                    "documents": [
+                      "a"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "blue\u00a0green",
+                    "documents": [
+                      "b"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "\ud83d\udf02",
+                    "documents": [
+                      "b",
+                      "d"
+                    ]
+                  }
+                }
+              ],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "new",
+                    "documents": [
+                      "a",
+                      "d"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "blue",
+                    "documents": [
+                      "a"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "blue\u00a0green",
+                    "documents": [
+                      "b"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "\ud83d\udf02",
+                    "documents": [
+                      "b",
+                      "d"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "RED",
+                    "documents": []
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "indexer/reference/3",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "a",
+                    "text": "new blue"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "b",
+                    "text": "blue\u00a0green \ud83d\udf02"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d",
+                    "text": "new\r\n\ud83d\udf02"
+                  }
+                }
+              ],
+              "postings": [
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "new",
+                    "documents": [
+                      "a",
+                      "d"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "blue",
+                    "documents": [
+                      "a"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "blue\u00a0green",
+                    "documents": [
+                      "b"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "\ud83d\udf02",
+                    "documents": [
+                      "b",
+                      "d"
+                    ]
+                  }
+                }
+              ],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "new",
+                    "documents": [
+                      "a",
+                      "d"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "blue",
+                    "documents": [
+                      "a"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "blue\u00a0green",
+                    "documents": [
+                      "b"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "\ud83d\udf02",
+                    "documents": [
+                      "b",
+                      "d"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "RED",
+                    "documents": []
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "a",
+                    "text": "new blue"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "b",
+                    "text": "blue\u00a0green \ud83d\udf02"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d",
+                    "text": "new\r\n\ud83d\udf02"
+                  }
+                }
+              ],
+              "postings": [
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "new",
+                    "documents": [
+                      "a",
+                      "d"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "blue",
+                    "documents": [
+                      "a"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "blue\u00a0green",
+                    "documents": [
+                      "b"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "\ud83d\udf02",
+                    "documents": [
+                      "b",
+                      "d"
+                    ]
+                  }
+                }
+              ],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "new",
+                    "documents": [
+                      "a",
+                      "d"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "blue",
+                    "documents": [
+                      "a"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "blue\u00a0green",
+                    "documents": [
+                      "b"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "\ud83d\udf02",
+                    "documents": [
+                      "b",
+                      "d"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "RED",
+                    "documents": []
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "indexer/native/33",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d0",
+                    "text": "x 0"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d1",
+                    "text": "x 1"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d2",
+                    "text": "x 2"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d3",
+                    "text": "x 3"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d4",
+                    "text": "x 4"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d5",
+                    "text": "x 5"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d6",
+                    "text": "x 6"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d7",
+                    "text": "x 7"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d8",
+                    "text": "x 8"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d9",
+                    "text": "x 9"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d10",
+                    "text": "x 10"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d11",
+                    "text": "x 11"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d12",
+                    "text": "x 12"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d13",
+                    "text": "x 13"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d14",
+                    "text": "x 14"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d15",
+                    "text": "x 15"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d16",
+                    "text": "x 16"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d17",
+                    "text": "x 17"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d18",
+                    "text": "x 18"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d19",
+                    "text": "x 19"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d20",
+                    "text": "x 20"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d21",
+                    "text": "x 21"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d22",
+                    "text": "x 22"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d23",
+                    "text": "x 23"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d24",
+                    "text": "x 24"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d25",
+                    "text": "x 25"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d26",
+                    "text": "x 26"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d27",
+                    "text": "x 27"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d28",
+                    "text": "x 28"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d29",
+                    "text": "x 29"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d30",
+                    "text": "x 30"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d31",
+                    "text": "x 31"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d32",
+                    "text": "x 32"
+                  }
+                }
+              ],
+              "postings": [
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d0",
+                      "d1",
+                      "d2",
+                      "d3",
+                      "d4",
+                      "d5",
+                      "d6",
+                      "d7",
+                      "d8",
+                      "d9",
+                      "d10",
+                      "d11",
+                      "d12",
+                      "d13",
+                      "d14",
+                      "d15",
+                      "d16",
+                      "d17",
+                      "d18",
+                      "d19",
+                      "d20",
+                      "d21",
+                      "d22",
+                      "d23",
+                      "d24",
+                      "d25",
+                      "d26",
+                      "d27",
+                      "d28",
+                      "d29",
+                      "d30",
+                      "d31",
+                      "d32"
+                    ],
+                    "term": "x"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d0"
+                    ],
+                    "term": "0"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d1"
+                    ],
+                    "term": "1"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d2"
+                    ],
+                    "term": "2"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d3"
+                    ],
+                    "term": "3"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d4"
+                    ],
+                    "term": "4"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d5"
+                    ],
+                    "term": "5"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d6"
+                    ],
+                    "term": "6"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d7"
+                    ],
+                    "term": "7"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d8"
+                    ],
+                    "term": "8"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d9"
+                    ],
+                    "term": "9"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d10"
+                    ],
+                    "term": "10"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d11"
+                    ],
+                    "term": "11"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d12"
+                    ],
+                    "term": "12"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d13"
+                    ],
+                    "term": "13"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d14"
+                    ],
+                    "term": "14"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d15"
+                    ],
+                    "term": "15"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d16"
+                    ],
+                    "term": "16"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d17"
+                    ],
+                    "term": "17"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d18"
+                    ],
+                    "term": "18"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d19"
+                    ],
+                    "term": "19"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d20"
+                    ],
+                    "term": "20"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d21"
+                    ],
+                    "term": "21"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d22"
+                    ],
+                    "term": "22"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d23"
+                    ],
+                    "term": "23"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d24"
+                    ],
+                    "term": "24"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d25"
+                    ],
+                    "term": "25"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d26"
+                    ],
+                    "term": "26"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d27"
+                    ],
+                    "term": "27"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d28"
+                    ],
+                    "term": "28"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d29"
+                    ],
+                    "term": "29"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d30"
+                    ],
+                    "term": "30"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d31"
+                    ],
+                    "term": "31"
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "documents": [
+                      "d32"
+                    ],
+                    "term": "32"
+                  }
+                }
+              ],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [
+                      "d0"
+                    ],
+                    "term": "0"
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [
+                      "d32"
+                    ],
+                    "term": "32"
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "documents": [
+                      "d0",
+                      "d1",
+                      "d2",
+                      "d3",
+                      "d4",
+                      "d5",
+                      "d6",
+                      "d7",
+                      "d8",
+                      "d9",
+                      "d10",
+                      "d11",
+                      "d12",
+                      "d13",
+                      "d14",
+                      "d15",
+                      "d16",
+                      "d17",
+                      "d18",
+                      "d19",
+                      "d20",
+                      "d21",
+                      "d22",
+                      "d23",
+                      "d24",
+                      "d25",
+                      "d26",
+                      "d27",
+                      "d28",
+                      "d29",
+                      "d30",
+                      "d31",
+                      "d32"
+                    ],
+                    "term": "x"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d0",
+                    "text": "x 0"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d1",
+                    "text": "x 1"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d2",
+                    "text": "x 2"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d3",
+                    "text": "x 3"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d4",
+                    "text": "x 4"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d5",
+                    "text": "x 5"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d6",
+                    "text": "x 6"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d7",
+                    "text": "x 7"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d8",
+                    "text": "x 8"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d9",
+                    "text": "x 9"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d10",
+                    "text": "x 10"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d11",
+                    "text": "x 11"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d12",
+                    "text": "x 12"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d13",
+                    "text": "x 13"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d14",
+                    "text": "x 14"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d15",
+                    "text": "x 15"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d16",
+                    "text": "x 16"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d17",
+                    "text": "x 17"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d18",
+                    "text": "x 18"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d19",
+                    "text": "x 19"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d20",
+                    "text": "x 20"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d21",
+                    "text": "x 21"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d22",
+                    "text": "x 22"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d23",
+                    "text": "x 23"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d24",
+                    "text": "x 24"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d25",
+                    "text": "x 25"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d26",
+                    "text": "x 26"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d27",
+                    "text": "x 27"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d28",
+                    "text": "x 28"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d29",
+                    "text": "x 29"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d30",
+                    "text": "x 30"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d31",
+                    "text": "x 31"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d32",
+                    "text": "x 32"
+                  }
+                }
+              ],
+              "postings": [
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "x",
+                    "documents": [
+                      "d0",
+                      "d1",
+                      "d2",
+                      "d3",
+                      "d4",
+                      "d5",
+                      "d6",
+                      "d7",
+                      "d8",
+                      "d9",
+                      "d10",
+                      "d11",
+                      "d12",
+                      "d13",
+                      "d14",
+                      "d15",
+                      "d16",
+                      "d17",
+                      "d18",
+                      "d19",
+                      "d20",
+                      "d21",
+                      "d22",
+                      "d23",
+                      "d24",
+                      "d25",
+                      "d26",
+                      "d27",
+                      "d28",
+                      "d29",
+                      "d30",
+                      "d31",
+                      "d32"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "0",
+                    "documents": [
+                      "d0"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "1",
+                    "documents": [
+                      "d1"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "2",
+                    "documents": [
+                      "d2"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "3",
+                    "documents": [
+                      "d3"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "4",
+                    "documents": [
+                      "d4"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "5",
+                    "documents": [
+                      "d5"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "6",
+                    "documents": [
+                      "d6"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "7",
+                    "documents": [
+                      "d7"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "8",
+                    "documents": [
+                      "d8"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "9",
+                    "documents": [
+                      "d9"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "10",
+                    "documents": [
+                      "d10"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "11",
+                    "documents": [
+                      "d11"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "12",
+                    "documents": [
+                      "d12"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "13",
+                    "documents": [
+                      "d13"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "14",
+                    "documents": [
+                      "d14"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "15",
+                    "documents": [
+                      "d15"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "16",
+                    "documents": [
+                      "d16"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "17",
+                    "documents": [
+                      "d17"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "18",
+                    "documents": [
+                      "d18"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "19",
+                    "documents": [
+                      "d19"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "20",
+                    "documents": [
+                      "d20"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "21",
+                    "documents": [
+                      "d21"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "22",
+                    "documents": [
+                      "d22"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "23",
+                    "documents": [
+                      "d23"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "24",
+                    "documents": [
+                      "d24"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "25",
+                    "documents": [
+                      "d25"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "26",
+                    "documents": [
+                      "d26"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "27",
+                    "documents": [
+                      "d27"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "28",
+                    "documents": [
+                      "d28"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "29",
+                    "documents": [
+                      "d29"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "30",
+                    "documents": [
+                      "d30"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "31",
+                    "documents": [
+                      "d31"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "32",
+                    "documents": [
+                      "d32"
+                    ]
+                  }
+                }
+              ],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "0",
+                    "documents": [
+                      "d0"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "32",
+                    "documents": [
+                      "d32"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "x",
+                    "documents": [
+                      "d0",
+                      "d1",
+                      "d2",
+                      "d3",
+                      "d4",
+                      "d5",
+                      "d6",
+                      "d7",
+                      "d8",
+                      "d9",
+                      "d10",
+                      "d11",
+                      "d12",
+                      "d13",
+                      "d14",
+                      "d15",
+                      "d16",
+                      "d17",
+                      "d18",
+                      "d19",
+                      "d20",
+                      "d21",
+                      "d22",
+                      "d23",
+                      "d24",
+                      "d25",
+                      "d26",
+                      "d27",
+                      "d28",
+                      "d29",
+                      "d30",
+                      "d31",
+                      "d32"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "indexer/reference/33",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d0",
+                    "text": "x 0"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d1",
+                    "text": "x 1"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d2",
+                    "text": "x 2"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d3",
+                    "text": "x 3"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d4",
+                    "text": "x 4"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d5",
+                    "text": "x 5"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d6",
+                    "text": "x 6"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d7",
+                    "text": "x 7"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d8",
+                    "text": "x 8"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d9",
+                    "text": "x 9"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d10",
+                    "text": "x 10"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d11",
+                    "text": "x 11"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d12",
+                    "text": "x 12"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d13",
+                    "text": "x 13"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d14",
+                    "text": "x 14"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d15",
+                    "text": "x 15"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d16",
+                    "text": "x 16"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d17",
+                    "text": "x 17"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d18",
+                    "text": "x 18"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d19",
+                    "text": "x 19"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d20",
+                    "text": "x 20"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d21",
+                    "text": "x 21"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d22",
+                    "text": "x 22"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d23",
+                    "text": "x 23"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d24",
+                    "text": "x 24"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d25",
+                    "text": "x 25"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d26",
+                    "text": "x 26"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d27",
+                    "text": "x 27"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d28",
+                    "text": "x 28"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d29",
+                    "text": "x 29"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d30",
+                    "text": "x 30"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d31",
+                    "text": "x 31"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d32",
+                    "text": "x 32"
+                  }
+                }
+              ],
+              "postings": [
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "x",
+                    "documents": [
+                      "d0",
+                      "d1",
+                      "d2",
+                      "d3",
+                      "d4",
+                      "d5",
+                      "d6",
+                      "d7",
+                      "d8",
+                      "d9",
+                      "d10",
+                      "d11",
+                      "d12",
+                      "d13",
+                      "d14",
+                      "d15",
+                      "d16",
+                      "d17",
+                      "d18",
+                      "d19",
+                      "d20",
+                      "d21",
+                      "d22",
+                      "d23",
+                      "d24",
+                      "d25",
+                      "d26",
+                      "d27",
+                      "d28",
+                      "d29",
+                      "d30",
+                      "d31",
+                      "d32"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "0",
+                    "documents": [
+                      "d0"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "1",
+                    "documents": [
+                      "d1"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "2",
+                    "documents": [
+                      "d2"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "3",
+                    "documents": [
+                      "d3"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "4",
+                    "documents": [
+                      "d4"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "5",
+                    "documents": [
+                      "d5"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "6",
+                    "documents": [
+                      "d6"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "7",
+                    "documents": [
+                      "d7"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "8",
+                    "documents": [
+                      "d8"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "9",
+                    "documents": [
+                      "d9"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "10",
+                    "documents": [
+                      "d10"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "11",
+                    "documents": [
+                      "d11"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "12",
+                    "documents": [
+                      "d12"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "13",
+                    "documents": [
+                      "d13"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "14",
+                    "documents": [
+                      "d14"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "15",
+                    "documents": [
+                      "d15"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "16",
+                    "documents": [
+                      "d16"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "17",
+                    "documents": [
+                      "d17"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "18",
+                    "documents": [
+                      "d18"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "19",
+                    "documents": [
+                      "d19"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "20",
+                    "documents": [
+                      "d20"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "21",
+                    "documents": [
+                      "d21"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "22",
+                    "documents": [
+                      "d22"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "23",
+                    "documents": [
+                      "d23"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "24",
+                    "documents": [
+                      "d24"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "25",
+                    "documents": [
+                      "d25"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "26",
+                    "documents": [
+                      "d26"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "27",
+                    "documents": [
+                      "d27"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "28",
+                    "documents": [
+                      "d28"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "29",
+                    "documents": [
+                      "d29"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "30",
+                    "documents": [
+                      "d30"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "31",
+                    "documents": [
+                      "d31"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "32",
+                    "documents": [
+                      "d32"
+                    ]
+                  }
+                }
+              ],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "0",
+                    "documents": [
+                      "d0"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "32",
+                    "documents": [
+                      "d32"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "x",
+                    "documents": [
+                      "d0",
+                      "d1",
+                      "d2",
+                      "d3",
+                      "d4",
+                      "d5",
+                      "d6",
+                      "d7",
+                      "d8",
+                      "d9",
+                      "d10",
+                      "d11",
+                      "d12",
+                      "d13",
+                      "d14",
+                      "d15",
+                      "d16",
+                      "d17",
+                      "d18",
+                      "d19",
+                      "d20",
+                      "d21",
+                      "d22",
+                      "d23",
+                      "d24",
+                      "d25",
+                      "d26",
+                      "d27",
+                      "d28",
+                      "d29",
+                      "d30",
+                      "d31",
+                      "d32"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "indexer::Index",
+            "fields": {
+              "documents": [
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d0",
+                    "text": "x 0"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d1",
+                    "text": "x 1"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d2",
+                    "text": "x 2"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d3",
+                    "text": "x 3"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d4",
+                    "text": "x 4"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d5",
+                    "text": "x 5"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d6",
+                    "text": "x 6"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d7",
+                    "text": "x 7"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d8",
+                    "text": "x 8"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d9",
+                    "text": "x 9"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d10",
+                    "text": "x 10"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d11",
+                    "text": "x 11"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d12",
+                    "text": "x 12"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d13",
+                    "text": "x 13"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d14",
+                    "text": "x 14"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d15",
+                    "text": "x 15"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d16",
+                    "text": "x 16"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d17",
+                    "text": "x 17"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d18",
+                    "text": "x 18"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d19",
+                    "text": "x 19"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d20",
+                    "text": "x 20"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d21",
+                    "text": "x 21"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d22",
+                    "text": "x 22"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d23",
+                    "text": "x 23"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d24",
+                    "text": "x 24"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d25",
+                    "text": "x 25"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d26",
+                    "text": "x 26"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d27",
+                    "text": "x 27"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d28",
+                    "text": "x 28"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d29",
+                    "text": "x 29"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d30",
+                    "text": "x 30"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d31",
+                    "text": "x 31"
+                  }
+                },
+                {
+                  "$type": "indexer::Document",
+                  "fields": {
+                    "id": "d32",
+                    "text": "x 32"
+                  }
+                }
+              ],
+              "postings": [
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "x",
+                    "documents": [
+                      "d0",
+                      "d1",
+                      "d2",
+                      "d3",
+                      "d4",
+                      "d5",
+                      "d6",
+                      "d7",
+                      "d8",
+                      "d9",
+                      "d10",
+                      "d11",
+                      "d12",
+                      "d13",
+                      "d14",
+                      "d15",
+                      "d16",
+                      "d17",
+                      "d18",
+                      "d19",
+                      "d20",
+                      "d21",
+                      "d22",
+                      "d23",
+                      "d24",
+                      "d25",
+                      "d26",
+                      "d27",
+                      "d28",
+                      "d29",
+                      "d30",
+                      "d31",
+                      "d32"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "0",
+                    "documents": [
+                      "d0"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "1",
+                    "documents": [
+                      "d1"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "2",
+                    "documents": [
+                      "d2"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "3",
+                    "documents": [
+                      "d3"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "4",
+                    "documents": [
+                      "d4"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "5",
+                    "documents": [
+                      "d5"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "6",
+                    "documents": [
+                      "d6"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "7",
+                    "documents": [
+                      "d7"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "8",
+                    "documents": [
+                      "d8"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "9",
+                    "documents": [
+                      "d9"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "10",
+                    "documents": [
+                      "d10"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "11",
+                    "documents": [
+                      "d11"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "12",
+                    "documents": [
+                      "d12"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "13",
+                    "documents": [
+                      "d13"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "14",
+                    "documents": [
+                      "d14"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "15",
+                    "documents": [
+                      "d15"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "16",
+                    "documents": [
+                      "d16"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "17",
+                    "documents": [
+                      "d17"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "18",
+                    "documents": [
+                      "d18"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "19",
+                    "documents": [
+                      "d19"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "20",
+                    "documents": [
+                      "d20"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "21",
+                    "documents": [
+                      "d21"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "22",
+                    "documents": [
+                      "d22"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "23",
+                    "documents": [
+                      "d23"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "24",
+                    "documents": [
+                      "d24"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "25",
+                    "documents": [
+                      "d25"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "26",
+                    "documents": [
+                      "d26"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "27",
+                    "documents": [
+                      "d27"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "28",
+                    "documents": [
+                      "d28"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "29",
+                    "documents": [
+                      "d29"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "30",
+                    "documents": [
+                      "d30"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "31",
+                    "documents": [
+                      "d31"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::Posting",
+                  "fields": {
+                    "term": "32",
+                    "documents": [
+                      "d32"
+                    ]
+                  }
+                }
+              ],
+              "queries": [
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "0",
+                    "documents": [
+                      "d0"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "32",
+                    "documents": [
+                      "d32"
+                    ]
+                  }
+                },
+                {
+                  "$type": "indexer::QueryResult",
+                  "fields": {
+                    "term": "x",
+                    "documents": [
+                      "d0",
+                      "d1",
+                      "d2",
+                      "d3",
+                      "d4",
+                      "d5",
+                      "d6",
+                      "d7",
+                      "d8",
+                      "d9",
+                      "d10",
+                      "d11",
+                      "d12",
+                      "d13",
+                      "d14",
+                      "d15",
+                      "d16",
+                      "d17",
+                      "d18",
+                      "d19",
+                      "d20",
+                      "d21",
+                      "d22",
+                      "d23",
+                      "d24",
+                      "d25",
+                      "d26",
+                      "d27",
+                      "d28",
+                      "d29",
+                      "d30",
+                      "d31",
+                      "d32"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "indexer-negative/nativedocument ids must be nonempty and unique",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Err",
+        "values": [
+          "document ids must be nonempty and unique"
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Err",
+        "values": [
+          "document ids must be nonempty and unique"
+        ]
+      }
+    },
+    {
+      "name": "indexer-negative/referencedocument ids must be nonempty and unique",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Err",
+        "values": [
+          "document ids must be nonempty and unique"
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Err",
+        "values": [
+          "document ids must be nonempty and unique"
+        ]
+      }
+    },
+    {
+      "name": "indexer-negative/nativemissing document id",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Err",
+        "values": [
+          "missing document id"
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Err",
+        "values": [
+          "missing document id"
+        ]
+      }
+    },
+    {
+      "name": "indexer-negative/referencemissing document id",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Err",
+        "values": [
+          "missing document id"
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<indexer::Index>",
+        "tag": "Err",
+        "values": [
+          "missing document id"
+        ]
+      }
+    },
+    {
+      "name": "nativeadd/pause",
+      "passed": true,
+      "got": "paused",
+      "expected": "paused"
+    },
+    {
+      "name": "nativeadd/result",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "sku\ud83d\udf02",
+              "stock": 11,
+              "version": 1,
+              "operation": "add"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "sku\ud83d\udf02",
+              "stock": 11,
+              "version": 1,
+              "operation": "add"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "nativereserve/pause",
+      "passed": true,
+      "got": "paused",
+      "expected": "paused"
+    },
+    {
+      "name": "nativereserve/result",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "sku\ud83d\udf02",
+              "stock": 7,
+              "version": 2,
+              "operation": "reserve"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "sku\ud83d\udf02",
+              "stock": 7,
+              "version": 2,
+              "operation": "reserve"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "native/inventory-state",
+      "passed": true,
+      "got": [
+        [
+          "7",
+          2
+        ]
+      ],
+      "expected": [
+        [
+          "7",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "native/insufficient",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Err",
+        "values": [
+          "insufficient stock"
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Err",
+        "values": [
+          "insufficient stock"
+        ]
+      }
+    },
+    {
+      "name": "native/enqueue",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<I64>",
+        "tag": "Ok",
+        "values": [
+          0
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<I64>",
+        "tag": "Ok",
+        "values": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "native/receivepause",
+      "passed": true,
+      "got": "paused",
+      "expected": "paused"
+    },
+    {
+      "name": "native/publishpause",
+      "passed": true,
+      "got": "paused",
+      "expected": "paused"
+    },
+    {
+      "name": "native/jobstatus",
+      "passed": false,
+      "got": [
+        "Ok",
+        "j\ud83d\udf02",
+        "rejected"
+      ],
+      "expected": [
+        "Ok",
+        "j\ud83d\udf02",
+        "complete"
+      ]
+    },
+    {
+      "name": "native/replay",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "j\ud83d\udf02",
+              "status": "rejected",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:95e76c5694e0f953a1f82e2f408d640d83808847bab6de3d174cd7d3ed7a3bb6"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:71b2e39dfeb8cd5c0bcfb4de991f85db6771fa01cbdb249c765b7876312f2ff6"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "0034ce3eb9311e66ac0076a836c535f8c9bd076576c9de6547e141d72f6e0281"
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "j\ud83d\udf02",
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:71b2e39dfeb8cd5c0bcfb4de991f85db6771fa01cbdb249c765b7876312f2ff6"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "0034ce3eb9311e66ac0076a836c535f8c9bd076576c9de6547e141d72f6e0281"
+              },
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:95e76c5694e0f953a1f82e2f408d640d83808847bab6de3d174cd7d3ed7a3bb6"
+              },
+              "status": "rejected"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "native/published",
+      "passed": false,
+      "got": [
+        [
+          "error:Invalid I64 text"
+        ]
+      ],
+      "expected": [
+        [
+          "j\ud83d\udf02:16"
+        ]
+      ]
+    },
+    {
+      "name": "native/oneconsume",
+      "passed": true,
+      "got": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "name": "referenceadd/pause",
+      "passed": true,
+      "got": "paused",
+      "expected": "paused"
+    },
+    {
+      "name": "referenceadd/result",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "sku\ud83d\udf02",
+              "operation": "add",
+              "stock": 11,
+              "version": 1
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "sku\ud83d\udf02",
+              "stock": 11,
+              "version": 1,
+              "operation": "add"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "referencereserve/pause",
+      "passed": true,
+      "got": "paused",
+      "expected": "paused"
+    },
+    {
+      "name": "referencereserve/result",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "sku\ud83d\udf02",
+              "operation": "reserve",
+              "stock": 7,
+              "version": 2
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "sku\ud83d\udf02",
+              "stock": 7,
+              "version": 2,
+              "operation": "reserve"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reference/inventory-state",
+      "passed": true,
+      "got": [
+        [
+          "7",
+          2
+        ]
+      ],
+      "expected": [
+        [
+          "7",
+          2
+        ]
+      ]
+    },
+    {
+      "name": "reference/insufficient",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Err",
+        "values": [
+          "insufficient stock"
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Err",
+        "values": [
+          "insufficient stock"
+        ]
+      }
+    },
+    {
+      "name": "reference/enqueue",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<I64>",
+        "tag": "Ok",
+        "values": [
+          0
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<I64>",
+        "tag": "Ok",
+        "values": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "reference/receivepause",
+      "passed": true,
+      "got": "paused",
+      "expected": "paused"
+    },
+    {
+      "name": "reference/publishpause",
+      "passed": true,
+      "got": "paused",
+      "expected": "paused"
+    },
+    {
+      "name": "reference/jobstatus",
+      "passed": false,
+      "got": [
+        "Ok",
+        "j\ud83d\udf02",
+        "rejected"
+      ],
+      "expected": [
+        "Ok",
+        "j\ud83d\udf02",
+        "complete"
+      ]
+    },
+    {
+      "name": "reference/replay",
+      "passed": true,
+      "got": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "j\ud83d\udf02",
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:71b2e39dfeb8cd5c0bcfb4de991f85db6771fa01cbdb249c765b7876312f2ff6"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "0034ce3eb9311e66ac0076a836c535f8c9bd076576c9de6547e141d72f6e0281"
+              },
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:95e76c5694e0f953a1f82e2f408d640d83808847bab6de3d174cd7d3ed7a3bb6"
+              },
+              "status": "rejected"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "$type": "Outcome<worker::WorkReceipt>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "worker::WorkReceipt",
+            "fields": {
+              "job": "j\ud83d\udf02",
+              "status": "rejected",
+              "source": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:95e76c5694e0f953a1f82e2f408d640d83808847bab6de3d174cd7d3ed7a3bb6"
+              },
+              "output": {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:71b2e39dfeb8cd5c0bcfb4de991f85db6771fa01cbdb249c765b7876312f2ff6"
+              },
+              "publication": {
+                "$opaque": "Receipt",
+                "id": "0034ce3eb9311e66ac0076a836c535f8c9bd076576c9de6547e141d72f6e0281"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reference/published",
+      "passed": false,
+      "got": [
+        [
+          "error:Invalid I64 text"
+        ]
+      ],
+      "expected": [
+        [
+          "j\ud83d\udf02:16"
+        ]
+      ]
+    },
+    {
+      "name": "reference/oneconsume",
+      "passed": true,
+      "got": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/indexer.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--output",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/indexer",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/native-scrutiny-apps-2n4q3gqd/indexer\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"01e46122d3bb72740b82089e2ac2ce5306b07027543bb12993a9bdba98600d4a\", \"ir_sha256\": \"c770f77d00032e2a64923bf47aa6c96a8ede7bfa901303b0d5129d56ace68594\", \"generated_source_sha256\": \"a447f809d6c6847212958bafec7612f686b95843d29e68bb1515a65d14b42818\", \"runtime_sources_sha256\": \"6bd38499d4e707f6d3eba0b510f04a30305ab319c7fd56a87f74c7e6fce2f549\", \"toolchain\": \"rustc 1.93.1 (01f6ddf75 2026-02-11)\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--output",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"d32a091019fc77f9d3eeaaf22a4c64430b83dc26de08d43cedf0dc0c1c1b8e05\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"f9f3defdac9fc59721e1278aa4723c8bcf2d0ab5214ecca3d747ae590099dc85\", \"ir_sha256\": \"569709d3d05e48d9cbfeec900b7169430031a23405bcc5ebb122e8289ba06a46\", \"generated_source_sha256\": \"4f7bed0e97d8becb96ff6c81d98d202546d8397a4f1b6c3f47e78fcfba0d889d\", \"runtime_sources_sha256\": \"6bd38499d4e707f6d3eba0b510f04a30305ab319c7fd56a87f74c7e6fce2f549\", \"toolchain\": \"rustc 1.93.1 (01f6ddf75 2026-02-11)\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "compile",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--output",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"compiled\", \"output\": \"/private/tmp/native-scrutiny-apps-2n4q3gqd/worker\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"3748bb83b2c523460857053d93aba8b805700b6c41c1eb8e0bf6b5ab8f203945\", \"semantics\": \"primordial-general-1\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"e23a898deda39ad3bbb7198e4ecb7d05663caf9f8e39ec2e35b9a6b4ba48d6d3\", \"ir_sha256\": \"db858bf6970a25b37a1fd2bfe3b37c073c0f1902d5206b0c82f9919b3099909d\", \"generated_source_sha256\": \"116d67eb5254cbb6e12e2e0a9aabeb722879ab0a6cc46ab60337d5baf89012bf\", \"runtime_sources_sha256\": \"6bd38499d4e707f6d3eba0b510f04a30305ab319c7fd56a87f74c7e6fce2f549\", \"toolchain\": \"rustc 1.93.1 (01f6ddf75 2026-02-11)\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/indexer",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [], \"edits\": [], \"queries\": [\"x\", \"\"]}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"closure_hash\":\"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":{\"$type\":\"Outcome<indexer::Index>\",\"tag\":\"Ok\",\"values\":[{\"$type\":\"indexer::Index\",\"fields\":{\"documents\":[],\"postings\":[],\"queries\":[{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[],\"term\":\"x\"}},{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[],\"term\":\"\"}}]}}]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/indexer.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [], \"edits\": [], \"queries\": [\"x\", \"\"]}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"value\": {\"$type\": \"Outcome<indexer::Index>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"indexer::Index\", \"fields\": {\"documents\": [], \"postings\": [], \"queries\": [{\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"x\", \"documents\": []}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"\", \"documents\": []}}]}}]}, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/indexer",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"a\", \"text\": \"red red\\tblue\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"b\", \"text\": \"blue\\u00a0green \\ud83d\\udf02\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"c\", \"text\": \"\\u00e9 red\"}}], \"edits\": [{\"$type\": \"indexer::Edit\", \"tag\": \"Upsert\", \"values\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"a\", \"text\": \"new blue\"}}]}, {\"$type\": \"indexer::Edit\", \"tag\": \"Delete\", \"values\": [\"c\"]}, {\"$type\": \"indexer::Edit\", \"tag\": \"Upsert\", \"values\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d\", \"text\": \"new\\r\\n\\ud83d\\udf02\"}}]}], \"queries\": [\"new\", \"blue\", \"blue\\u00a0green\", \"\\ud83d\\udf02\", \"RED\"]}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"closure_hash\":\"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":{\"$type\":\"Outcome<indexer::Index>\",\"tag\":\"Ok\",\"values\":[{\"$type\":\"indexer::Index\",\"fields\":{\"documents\":[{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"a\",\"text\":\"new blue\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"b\",\"text\":\"blue\u00a0green \ud83d\udf02\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d\",\"text\":\"new\\r\\n\ud83d\udf02\"}}],\"postings\":[{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"a\",\"d\"],\"term\":\"new\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"a\"],\"term\":\"blue\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"b\"],\"term\":\"blue\u00a0green\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"b\",\"d\"],\"term\":\"\ud83d\udf02\"}}],\"queries\":[{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[\"a\",\"d\"],\"term\":\"new\"}},{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[\"a\"],\"term\":\"blue\"}},{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[\"b\"],\"term\":\"blue\u00a0green\"}},{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[\"b\",\"d\"],\"term\":\"\ud83d\udf02\"}},{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[],\"term\":\"RED\"}}]}}]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/indexer.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"a\", \"text\": \"red red\\tblue\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"b\", \"text\": \"blue\\u00a0green \\ud83d\\udf02\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"c\", \"text\": \"\\u00e9 red\"}}], \"edits\": [{\"$type\": \"indexer::Edit\", \"tag\": \"Upsert\", \"values\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"a\", \"text\": \"new blue\"}}]}, {\"$type\": \"indexer::Edit\", \"tag\": \"Delete\", \"values\": [\"c\"]}, {\"$type\": \"indexer::Edit\", \"tag\": \"Upsert\", \"values\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d\", \"text\": \"new\\r\\n\\ud83d\\udf02\"}}]}], \"queries\": [\"new\", \"blue\", \"blue\\u00a0green\", \"\\ud83d\\udf02\", \"RED\"]}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"value\": {\"$type\": \"Outcome<indexer::Index>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"indexer::Index\", \"fields\": {\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"a\", \"text\": \"new blue\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"b\", \"text\": \"blue\\u00a0green \\ud83d\\udf02\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d\", \"text\": \"new\\r\\n\\ud83d\\udf02\"}}], \"postings\": [{\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"new\", \"documents\": [\"a\", \"d\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"blue\", \"documents\": [\"a\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"blue\\u00a0green\", \"documents\": [\"b\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"\\ud83d\\udf02\", \"documents\": [\"b\", \"d\"]}}], \"queries\": [{\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"new\", \"documents\": [\"a\", \"d\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"blue\", \"documents\": [\"a\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"blue\\u00a0green\", \"documents\": [\"b\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"\\ud83d\\udf02\", \"documents\": [\"b\", \"d\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"RED\", \"documents\": []}}]}}]}, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/indexer",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d0\", \"text\": \"x 0\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d1\", \"text\": \"x 1\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d2\", \"text\": \"x 2\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d3\", \"text\": \"x 3\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d4\", \"text\": \"x 4\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d5\", \"text\": \"x 5\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d6\", \"text\": \"x 6\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d7\", \"text\": \"x 7\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d8\", \"text\": \"x 8\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d9\", \"text\": \"x 9\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d10\", \"text\": \"x 10\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d11\", \"text\": \"x 11\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d12\", \"text\": \"x 12\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d13\", \"text\": \"x 13\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d14\", \"text\": \"x 14\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d15\", \"text\": \"x 15\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d16\", \"text\": \"x 16\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d17\", \"text\": \"x 17\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d18\", \"text\": \"x 18\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d19\", \"text\": \"x 19\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d20\", \"text\": \"x 20\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d21\", \"text\": \"x 21\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d22\", \"text\": \"x 22\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d23\", \"text\": \"x 23\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d24\", \"text\": \"x 24\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d25\", \"text\": \"x 25\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d26\", \"text\": \"x 26\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d27\", \"text\": \"x 27\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d28\", \"text\": \"x 28\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d29\", \"text\": \"x 29\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d30\", \"text\": \"x 30\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d31\", \"text\": \"x 31\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d32\", \"text\": \"x 32\"}}], \"edits\": [], \"queries\": [\"0\", \"32\", \"x\"]}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"closure_hash\":\"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":{\"$type\":\"Outcome<indexer::Index>\",\"tag\":\"Ok\",\"values\":[{\"$type\":\"indexer::Index\",\"fields\":{\"documents\":[{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d0\",\"text\":\"x 0\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d1\",\"text\":\"x 1\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d2\",\"text\":\"x 2\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d3\",\"text\":\"x 3\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d4\",\"text\":\"x 4\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d5\",\"text\":\"x 5\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d6\",\"text\":\"x 6\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d7\",\"text\":\"x 7\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d8\",\"text\":\"x 8\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d9\",\"text\":\"x 9\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d10\",\"text\":\"x 10\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d11\",\"text\":\"x 11\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d12\",\"text\":\"x 12\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d13\",\"text\":\"x 13\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d14\",\"text\":\"x 14\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d15\",\"text\":\"x 15\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d16\",\"text\":\"x 16\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d17\",\"text\":\"x 17\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d18\",\"text\":\"x 18\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d19\",\"text\":\"x 19\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d20\",\"text\":\"x 20\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d21\",\"text\":\"x 21\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d22\",\"text\":\"x 22\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d23\",\"text\":\"x 23\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d24\",\"text\":\"x 24\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d25\",\"text\":\"x 25\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d26\",\"text\":\"x 26\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d27\",\"text\":\"x 27\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d28\",\"text\":\"x 28\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d29\",\"text\":\"x 29\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d30\",\"text\":\"x 30\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d31\",\"text\":\"x 31\"}},{\"$type\":\"indexer::Document\",\"fields\":{\"id\":\"d32\",\"text\":\"x 32\"}}],\"postings\":[{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d0\",\"d1\",\"d2\",\"d3\",\"d4\",\"d5\",\"d6\",\"d7\",\"d8\",\"d9\",\"d10\",\"d11\",\"d12\",\"d13\",\"d14\",\"d15\",\"d16\",\"d17\",\"d18\",\"d19\",\"d20\",\"d21\",\"d22\",\"d23\",\"d24\",\"d25\",\"d26\",\"d27\",\"d28\",\"d29\",\"d30\",\"d31\",\"d32\"],\"term\":\"x\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d0\"],\"term\":\"0\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d1\"],\"term\":\"1\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d2\"],\"term\":\"2\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d3\"],\"term\":\"3\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d4\"],\"term\":\"4\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d5\"],\"term\":\"5\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d6\"],\"term\":\"6\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d7\"],\"term\":\"7\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d8\"],\"term\":\"8\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d9\"],\"term\":\"9\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d10\"],\"term\":\"10\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d11\"],\"term\":\"11\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d12\"],\"term\":\"12\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d13\"],\"term\":\"13\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d14\"],\"term\":\"14\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d15\"],\"term\":\"15\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d16\"],\"term\":\"16\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d17\"],\"term\":\"17\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d18\"],\"term\":\"18\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d19\"],\"term\":\"19\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d20\"],\"term\":\"20\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d21\"],\"term\":\"21\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d22\"],\"term\":\"22\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d23\"],\"term\":\"23\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d24\"],\"term\":\"24\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d25\"],\"term\":\"25\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d26\"],\"term\":\"26\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d27\"],\"term\":\"27\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d28\"],\"term\":\"28\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d29\"],\"term\":\"29\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d30\"],\"term\":\"30\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d31\"],\"term\":\"31\"}},{\"$type\":\"indexer::Posting\",\"fields\":{\"documents\":[\"d32\"],\"term\":\"32\"}}],\"queries\":[{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[\"d0\"],\"term\":\"0\"}},{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[\"d32\"],\"term\":\"32\"}},{\"$type\":\"indexer::QueryResult\",\"fields\":{\"documents\":[\"d0\",\"d1\",\"d2\",\"d3\",\"d4\",\"d5\",\"d6\",\"d7\",\"d8\",\"d9\",\"d10\",\"d11\",\"d12\",\"d13\",\"d14\",\"d15\",\"d16\",\"d17\",\"d18\",\"d19\",\"d20\",\"d21\",\"d22\",\"d23\",\"d24\",\"d25\",\"d26\",\"d27\",\"d28\",\"d29\",\"d30\",\"d31\",\"d32\"],\"term\":\"x\"}}]}}]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/indexer.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d0\", \"text\": \"x 0\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d1\", \"text\": \"x 1\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d2\", \"text\": \"x 2\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d3\", \"text\": \"x 3\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d4\", \"text\": \"x 4\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d5\", \"text\": \"x 5\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d6\", \"text\": \"x 6\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d7\", \"text\": \"x 7\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d8\", \"text\": \"x 8\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d9\", \"text\": \"x 9\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d10\", \"text\": \"x 10\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d11\", \"text\": \"x 11\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d12\", \"text\": \"x 12\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d13\", \"text\": \"x 13\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d14\", \"text\": \"x 14\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d15\", \"text\": \"x 15\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d16\", \"text\": \"x 16\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d17\", \"text\": \"x 17\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d18\", \"text\": \"x 18\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d19\", \"text\": \"x 19\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d20\", \"text\": \"x 20\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d21\", \"text\": \"x 21\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d22\", \"text\": \"x 22\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d23\", \"text\": \"x 23\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d24\", \"text\": \"x 24\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d25\", \"text\": \"x 25\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d26\", \"text\": \"x 26\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d27\", \"text\": \"x 27\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d28\", \"text\": \"x 28\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d29\", \"text\": \"x 29\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d30\", \"text\": \"x 30\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d31\", \"text\": \"x 31\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d32\", \"text\": \"x 32\"}}], \"edits\": [], \"queries\": [\"0\", \"32\", \"x\"]}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"value\": {\"$type\": \"Outcome<indexer::Index>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"indexer::Index\", \"fields\": {\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d0\", \"text\": \"x 0\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d1\", \"text\": \"x 1\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d2\", \"text\": \"x 2\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d3\", \"text\": \"x 3\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d4\", \"text\": \"x 4\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d5\", \"text\": \"x 5\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d6\", \"text\": \"x 6\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d7\", \"text\": \"x 7\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d8\", \"text\": \"x 8\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d9\", \"text\": \"x 9\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d10\", \"text\": \"x 10\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d11\", \"text\": \"x 11\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d12\", \"text\": \"x 12\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d13\", \"text\": \"x 13\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d14\", \"text\": \"x 14\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d15\", \"text\": \"x 15\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d16\", \"text\": \"x 16\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d17\", \"text\": \"x 17\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d18\", \"text\": \"x 18\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d19\", \"text\": \"x 19\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d20\", \"text\": \"x 20\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d21\", \"text\": \"x 21\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d22\", \"text\": \"x 22\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d23\", \"text\": \"x 23\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d24\", \"text\": \"x 24\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d25\", \"text\": \"x 25\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d26\", \"text\": \"x 26\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d27\", \"text\": \"x 27\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d28\", \"text\": \"x 28\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d29\", \"text\": \"x 29\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d30\", \"text\": \"x 30\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d31\", \"text\": \"x 31\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"d32\", \"text\": \"x 32\"}}], \"postings\": [{\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"x\", \"documents\": [\"d0\", \"d1\", \"d2\", \"d3\", \"d4\", \"d5\", \"d6\", \"d7\", \"d8\", \"d9\", \"d10\", \"d11\", \"d12\", \"d13\", \"d14\", \"d15\", \"d16\", \"d17\", \"d18\", \"d19\", \"d20\", \"d21\", \"d22\", \"d23\", \"d24\", \"d25\", \"d26\", \"d27\", \"d28\", \"d29\", \"d30\", \"d31\", \"d32\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"0\", \"documents\": [\"d0\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"1\", \"documents\": [\"d1\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"2\", \"documents\": [\"d2\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"3\", \"documents\": [\"d3\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"4\", \"documents\": [\"d4\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"5\", \"documents\": [\"d5\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"6\", \"documents\": [\"d6\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"7\", \"documents\": [\"d7\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"8\", \"documents\": [\"d8\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"9\", \"documents\": [\"d9\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"10\", \"documents\": [\"d10\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"11\", \"documents\": [\"d11\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"12\", \"documents\": [\"d12\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"13\", \"documents\": [\"d13\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"14\", \"documents\": [\"d14\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"15\", \"documents\": [\"d15\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"16\", \"documents\": [\"d16\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"17\", \"documents\": [\"d17\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"18\", \"documents\": [\"d18\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"19\", \"documents\": [\"d19\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"20\", \"documents\": [\"d20\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"21\", \"documents\": [\"d21\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"22\", \"documents\": [\"d22\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"23\", \"documents\": [\"d23\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"24\", \"documents\": [\"d24\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"25\", \"documents\": [\"d25\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"26\", \"documents\": [\"d26\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"27\", \"documents\": [\"d27\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"28\", \"documents\": [\"d28\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"29\", \"documents\": [\"d29\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"30\", \"documents\": [\"d30\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"31\", \"documents\": [\"d31\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"32\", \"documents\": [\"d32\"]}}], \"queries\": [{\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"0\", \"documents\": [\"d0\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"32\", \"documents\": [\"d32\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"x\", \"documents\": [\"d0\", \"d1\", \"d2\", \"d3\", \"d4\", \"d5\", \"d6\", \"d7\", \"d8\", \"d9\", \"d10\", \"d11\", \"d12\", \"d13\", \"d14\", \"d15\", \"d16\", \"d17\", \"d18\", \"d19\", \"d20\", \"d21\", \"d22\", \"d23\", \"d24\", \"d25\", \"d26\", \"d27\", \"d28\", \"d29\", \"d30\", \"d31\", \"d32\"]}}]}}]}, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/indexer",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"\", \"text\": \"\"}}], \"edits\": [], \"queries\": []}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"closure_hash\":\"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":{\"$type\":\"Outcome<indexer::Index>\",\"tag\":\"Err\",\"values\":[\"document ids must be nonempty and unique\"]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/indexer.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"\", \"text\": \"\"}}], \"edits\": [], \"queries\": []}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"value\": {\"$type\": \"Outcome<indexer::Index>\", \"tag\": \"Err\", \"values\": [\"document ids must be nonempty and unique\"]}, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/indexer",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [], \"edits\": [{\"$type\": \"indexer::Edit\", \"tag\": \"Delete\", \"values\": [\"absent\"]}], \"queries\": []}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"closure_hash\":\"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\",\"value\":{\"$type\":\"Outcome<indexer::Index>\",\"tag\":\"Err\",\"values\":[\"missing document id\"]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/indexer.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"documents\": [], \"edits\": [{\"$type\": \"indexer::Edit\", \"tag\": \"Delete\", \"values\": [\"absent\"]}], \"queries\": []}",
+        "--fuel",
+        "1000000",
+        "--json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"value\": {\"$type\": \"Outcome<indexer::Index>\", \"tag\": \"Err\", \"values\": [\"missing document id\"]}, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [11]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-native.sqlite",
+        "--run-id",
+        "add",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":null,\"run_id\":\"add\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [11]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-native.sqlite",
+        "--run-id",
+        "add",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"add\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"sku\\ud83d\\udf02\", \"stock\": 11, \"version\": 1, \"operation\": \"add\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 1, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Reserve\", \"values\": [4]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-native.sqlite",
+        "--run-id",
+        "reserve",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":null,\"run_id\":\"reserve\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 1, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Reserve\", \"values\": [4]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-native.sqlite",
+        "--run-id",
+        "reserve",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"reserve\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"sku\\ud83d\\udf02\", \"stock\": 7, \"version\": 2, \"operation\": \"reserve\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 2, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Reserve\", \"values\": [8]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-native.sqlite",
+        "--run-id",
+        "fail",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":{\"$type\":\"Outcome<inventory::Snapshot>\",\"tag\":\"Err\",\"values\":[\"insufficient stock\"]},\"run_id\":\"fail\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker",
+        "--entry",
+        "enqueue",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"id\": \"j\\ud83d\\udf02\", \"operation\": \"sum\", \"payload\": \"-7 3 20\", \"expected\": 0}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-native.sqlite",
+        "--run-id",
+        "enqueue",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":{\"$type\":\"Outcome<I64>\",\"tag\":\"Ok\",\"values\":[0]},\"run_id\":\"enqueue\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"expected\": 1}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-native.sqlite",
+        "--run-id",
+        "r",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":null,\"run_id\":\"r\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"expected\": 1}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-native.sqlite",
+        "--run-id",
+        "r",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"paused\", \"run_id\": \"r\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"expected\": 1}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-native.sqlite",
+        "--run-id",
+        "r",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":{\"$type\":\"Outcome<worker::WorkReceipt>\",\"tag\":\"Ok\",\"values\":[{\"$type\":\"worker::WorkReceipt\",\"fields\":{\"job\":\"j\ud83d\udf02\",\"output\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:71b2e39dfeb8cd5c0bcfb4de991f85db6771fa01cbdb249c765b7876312f2ff6\"},\"publication\":{\"$opaque\":\"Receipt\",\"id\":\"0034ce3eb9311e66ac0076a836c535f8c9bd076576c9de6547e141d72f6e0281\"},\"source\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:95e76c5694e0f953a1f82e2f408d640d83808847bab6de3d174cd7d3ed7a3bb6\"},\"status\":\"rejected\"}}]},\"run_id\":\"r\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"expected\": 1}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-native.sqlite",
+        "--run-id",
+        "r",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"r\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"j\\ud83d\\udf02\", \"status\": \"rejected\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:95e76c5694e0f953a1f82e2f408d640d83808847bab6de3d174cd7d3ed7a3bb6\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:71b2e39dfeb8cd5c0bcfb4de991f85db6771fa01cbdb249c765b7876312f2ff6\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"0034ce3eb9311e66ac0076a836c535f8c9bd076576c9de6547e141d72f6e0281\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [11]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-reference.sqlite",
+        "--run-id",
+        "add",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"paused\", \"run_id\": \"add\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [11]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-reference.sqlite",
+        "--run-id",
+        "add",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":{\"$type\":\"Outcome<inventory::Snapshot>\",\"tag\":\"Ok\",\"values\":[{\"$type\":\"inventory::Snapshot\",\"fields\":{\"key\":\"sku\ud83d\udf02\",\"operation\":\"add\",\"stock\":11,\"version\":1}}]},\"run_id\":\"add\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 1, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Reserve\", \"values\": [4]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-reference.sqlite",
+        "--run-id",
+        "reserve",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"paused\", \"run_id\": \"reserve\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 1, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Reserve\", \"values\": [4]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-reference.sqlite",
+        "--run-id",
+        "reserve",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":{\"$type\":\"Outcome<inventory::Snapshot>\",\"tag\":\"Ok\",\"values\":[{\"$type\":\"inventory::Snapshot\",\"fields\":{\"key\":\"sku\ud83d\udf02\",\"operation\":\"reserve\",\"stock\":7,\"version\":2}}]},\"run_id\":\"reserve\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"key\": \"sku\\ud83d\\udf02\", \"expected\": 2, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Reserve\", \"values\": [8]}}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/inventory-reference.sqlite",
+        "--run-id",
+        "fail",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"fail\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Err\", \"values\": [\"insufficient stock\"]}, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "enqueue",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"id\": \"j\\ud83d\\udf02\", \"operation\": \"sum\", \"payload\": \"-7 3 20\", \"expected\": 0}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-reference.sqlite",
+        "--run-id",
+        "enqueue",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"enqueue\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"expected\": 1}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-reference.sqlite",
+        "--run-id",
+        "r",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"paused\", \"run_id\": \"r\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"expected\": 1}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-reference.sqlite",
+        "--run-id",
+        "r",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":null,\"run_id\":\"r\",\"semantics\":\"primordial-general-1\",\"status\":\"paused\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "-m",
+        "primordial",
+        "run",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+        "--root",
+        "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"expected\": 1}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-reference.sqlite",
+        "--run-id",
+        "r",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"status\": \"complete\", \"run_id\": \"r\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"j\\ud83d\\udf02\", \"status\": \"rejected\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:95e76c5694e0f953a1f82e2f408d640d83808847bab6de3d174cd7d3ed7a3bb6\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:71b2e39dfeb8cd5c0bcfb4de991f85db6771fa01cbdb249c765b7876312f2ff6\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"0034ce3eb9311e66ac0076a836c535f8c9bd076576c9de6547e141d72f6e0281\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker",
+        "--entry",
+        "main",
+        "--inputs",
+        "{\"queue\": \"jobs\", \"expected\": 1}",
+        "--fuel",
+        "1000000",
+        "--json",
+        "--store",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/worker-reference.sqlite",
+        "--run-id",
+        "r",
+        "--capabilities",
+        "/private/tmp/native-scrutiny-apps-2n4q3gqd/caps.json"
+      ],
+      "rc": 0,
+      "stdout": "{\"result\":{\"$type\":\"Outcome<worker::WorkReceipt>\",\"tag\":\"Ok\",\"values\":[{\"$type\":\"worker::WorkReceipt\",\"fields\":{\"job\":\"j\ud83d\udf02\",\"output\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:71b2e39dfeb8cd5c0bcfb4de991f85db6771fa01cbdb249c765b7876312f2ff6\"},\"publication\":{\"$opaque\":\"Receipt\",\"id\":\"0034ce3eb9311e66ac0076a836c535f8c9bd076576c9de6547e141d72f6e0281\"},\"source\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:95e76c5694e0f953a1f82e2f408d640d83808847bab6de3d174cd7d3ed7a3bb6\"},\"status\":\"rejected\"}}]},\"run_id\":\"r\",\"semantics\":\"primordial-general-1\",\"status\":\"complete\"}\n",
+      "stderr": ""
+    }
+  ]
+}

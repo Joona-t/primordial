@@ -1,0 +1,27 @@
+== C1: fresh target, CARGO_BUILD_TARGET=aarch64-apple-darwin, compile x.prm 08:00:55
+exit=1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "[Errno 2] No such file or directory: '/private/tmp/compile_hardening_r1_repair_2/before/target/debug/primordial-native-checker'", "severity": "error", "line": 0, "column": 0, "module": null, "source": "x.prm", "span": null}}
+c1.err
+c1.json
+CACHEDIR.TAG
+aarch64-apple-darwin
+debug
+CACHEDIR.TAG
+debug
+== C2: normal compile of x.prm (42) 08:01:02
+exit=0
+compiled binary 1013ea38fd6888a7 closure 5c09772af4a76b4a runtime 5f04b06c3f026619
+{"closure_hash":"5c09772af4a76b4a6ebc666f3c9706f44cf5ec09bb3501271108d2491da2440a","semantics":"primordial-general-1","status":"complete","value":42}
+== C3: compile y.prm (7) with CARGO_BUILD_TARGET=aarch64-apple-darwin 08:01:22
+exit=0
+compiled binary 1013ea38fd6888a7 closure fb8daaabbf9708d5 cleared []
+-- c3y computes:
+{"closure_hash":"5c09772af4a76b4a6ebc666f3c9706f44cf5ec09bb3501271108d2491da2440a","semantics":"primordial-general-1","status":"complete","value":42}
+-- cmp c3y c2x:
+IDENTICAL TO THE PREVIOUS PROGRAM'S BINARY (stale artifact)
+-rwxr-xr-x@ 1 joona  wheel  4414400 Oct 27 10:01 /private/tmp/compile_hardening_r1_repair_2/before/target/aarch64-apple-darwin/release/primordial-program
+-rwxr-xr-x@ 1 joona  wheel  4414880 Oct 27 10:01 /private/tmp/compile_hardening_r1_repair_2/before/target/release/primordial-program
+-- reference run of y.prm
+{"status": "complete", "value": 7, "semantics": "primordial-general-1", "closure_hash": "fb8daaabbf9708d561b450dfd2f15a86c40842df9736d42b030d59d3c6f23f9c"}
+done 08:01:35
+1.0G	/private/tmp/compile_hardening_r1_repair_2/before/target

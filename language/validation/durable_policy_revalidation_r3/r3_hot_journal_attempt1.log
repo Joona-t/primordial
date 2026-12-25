@@ -1,0 +1,9 @@
+# H attempt 1 (retained failed attempt; the original log file was overwritten by the second run and this is the validator's transcript of it)
+# The snapshot script used `UPDATE g_runs SET identity = identity || '' WHERE id='r1'` inside BEGIN IMMEDIATE. SQLite optimises a
+# no-change UPDATE away, so no -journal was created and the script died at os.path.getsize('src/s.sqlite-journal'):
+#   Traceback (most recent call last): File "<stdin>", line 4, in <module> ... FileNotFoundError: 's.sqlite-journal'
+# Every per-case copy was therefore missing and the eight invocations ran against a NON-EXISTENT store path; their answers
+# (reference/native lockless resume E_LOCK_REQUIRED "run r1 does not exist in this store and nothing was created";
+# locked resume E_HOST_IO "No such file or directory"; runtime-inspect E_HOST_IO "unable to open database file";
+# store-info E_HOST_IO "Store does not exist") say nothing about hot journals and were not used. A diagnostic check by hand
+# (journal_mode delete, synchronous 2) showed the journal appears only after a CHANGING update; run 2 (r3_hot_journal_run2.log) uses one.

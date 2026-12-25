@@ -1,0 +1,48 @@
+P0 control: no config, clean environment
+p0     exit=0 hash=21ccf5be396ac8ac cleared=[] incremental_entries=2
+P1 CARGO_INCREMENTAL=1
+p1     exit=0 hash=21ccf5be396ac8ac cleared=['CARGO_INCREMENTAL'] incremental_entries=2
+P2 CARGO_BUILD_INCREMENTAL=true
+p2     exit=0 hash=21ccf5be396ac8ac cleared=['CARGO_BUILD_INCREMENTAL'] incremental_entries=2
+P3 CARGO_PROFILE_RELEASE_INCREMENTAL=true
+p3     exit=0 hash=21ccf5be396ac8ac cleared=['CARGO_PROFILE_RELEASE_INCREMENTAL'] incremental_entries=2
+P4 [build] incremental = true (+ profile table, rustflags, target-dir) in .cargo/config.toml above the target root, clean environment
+p4     exit=0 hash=21ccf5be396ac8ac cleared=[] incremental_entries=2
+P5 ONLY [build] incremental = true above the target root
+p5     exit=0 hash=21ccf5be396ac8ac cleared=[] incremental_entries=2
+P6 CARGO_HOME config.toml with [build] incremental = true (root B's CARGO_HOME), clean environment
+p6     exit=0 hash=21ccf5be396ac8ac cleared=[] incremental_entries=2
+P7 config [env] table setting CARGO_INCREMENTAL/CARGO_BUILD_INCREMENTAL plus [build] incremental
+p7     exit=0 hash=21ccf5be396ac8ac cleared=[] incremental_entries=2
+P8 CARGO_INCREMENTAL=1 under Python 3.15
+p8 exit=0 21ccf5be396ac8ac ['CARGO_INCREMENTAL']
+P9 case variant Cargo_Incremental=1 (not a Cargo variable; expect: not cleared, hash unchanged)
+p9     exit=0 hash=21ccf5be396ac8ac cleared=[] incremental_entries=2
+P10 CARGO_INCREMENTAL=1 CARGO_BUILD_INCREMENTAL=true CARGO_PROFILE_RELEASE_INCREMENTAL=true together
+p10    exit=0 hash=21ccf5be396ac8ac cleared=['CARGO_BUILD_INCREMENTAL', 'CARGO_INCREMENTAL', 'CARGO_PROFILE_RELEASE_INCREMENTAL'] incremental_entries=2
+release/incremental entries now: 2
+P11 negative control: the same Cargo build run by hand WITHOUT the backend's clearing and without --config build.incremental=false, CARGO_INCREMENTAL=1 (detection power of this probe)
+cargo exit=0
+p11 by-hand incremental binary hash: 13ca6b900fdd39cd   release/incremental entries now: 2
+P12 backend compile again after the by-hand incremental build poisoned the target (control must return)
+p12    exit=0 hash=21ccf5be396ac8ac cleared=[] incremental_entries=2
+P13 restore root A config for the record
+hashes:
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p0
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p1
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p2
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p3
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p4
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p5
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p6
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p7
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p8
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p9
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p10
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/d11/p12
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/rootA/tiny
+21ccf5be396ac8ac /private/tmp/compile_hardening_revalidation_r3/x/y/z/rootB/out/tiny
+p0 runs:
+{"closure_hash":"7d44f07a550ba80a727aa7be041704d6d3e3b99ba58b9b5db6cbbbe0e9a45926","semantics":"primordial-general-1","status":"complete","value":42}
+
+errs:

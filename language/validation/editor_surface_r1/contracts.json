@@ -1,0 +1,14 @@
+{
+  "VAL-F-FORMAT": {
+    "same": true,
+    "text": "# VAL-F-FORMAT: Canonical formatter\n\nSurface: CLI.\nNeeds: VAL-B-MODULES.\nBehavior: Single canonical formatting is idempotent and preserves semantics/comments; malformed input yields checker diagnostics.\nEvidence: Formatting corpus twice, check/evaluate before-after and errors; exact output fixtures.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n"
+  },
+  "VAL-F-LSP": {
+    "same": true,
+    "text": "# VAL-F-LSP: Real stdio language tooling\n\nSurface: protocol.\nNeeds: VAL-F-FORMAT.\nBehavior: LSP initialization/open/change/close diagnostics and source-position help use the actual parser/typechecker with correct framing and Unicode position handling.\nEvidence: Raw JSON-RPC subprocess session with changed document errors cleared, source-span and malformed protocol tests.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nSupported operations: initialize/initialized, textDocument/didOpen,didChange,didClose, hover, publishDiagnostics, shutdown/exit. Unsupported requests return protocol errors. UTF-16 client positions map to source spans; see surface catalog.\n"
+  },
+  "VAL-F-DIAGNOSTICS": {
+    "same": true,
+    "text": "# VAL-F-DIAGNOSTICS: Stable diagnostic API\n\nSurface: CLI/LSP.\nNeeds: VAL-B-SEMANTICS.\nBehavior: Documented codes/schema/version and source spans are stable across supported syntax/type/effect/runtime errors, structured CLI and LSP views map coherently.\nEvidence: Independent malformed/Unicode source, type/authority/runtime fixtures; field/code assertions and CLI/LSP correspondence.\nFail: Missing required evidence or undisclosed scope reduction is not a pass.\n"
+  }
+}

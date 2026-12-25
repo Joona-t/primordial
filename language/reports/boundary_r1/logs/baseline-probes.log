@@ -1,0 +1,33 @@
+== duplicate --timing on each baseline
+{"diagnostic":{"code":"E_ARGUMENT","message":"Duplicate option"},"status":"error"}
+exit 1
+{"diagnostic":{"code":"E_ARGUMENT","message":"Duplicate option"},"status":"error"}
+exit 1
+{"diagnostic":{"code":"E_ARGUMENT","message":"Duplicate option"},"status":"error"}
+exit 1
+{"diagnostic":{"code":"E_ARGUMENT","message":"Duplicate option"},"status":"error"}
+exit 1
+== duplicate valued option
+{"diagnostic":{"code":"E_ARGUMENT","message":"Duplicate option"},"status":"error"}
+exit 1
+== --timing with a value
+{"diagnostic":{"code":"E_ARGUMENT","message":"Unknown or incomplete option yes"},"status":"error"}
+exit 1
+== single --timing still works (stderr shown)
+{"timing":{"kernel_cpu_seconds":9.999999999999159e-7,"kernel_wall_seconds":8.33e-7,"schema":"primordial-timing-1","startup_cpu_seconds":0.001206}}
+{"baseline":"rust-baseline-1","status":"complete","value":6}
+exit 0
+== durable: no model.call grant
+{"diagnostic":{"code":"E_PERMISSION","message":"Host has not granted: model.call"},"status":"error"}
+exit 1
+ls: s1.sqlite: No such file or directory
+== durable: wrong resource on store.read
+{"diagnostic":{"code":"E_PERMISSION","message":"Host did not grant store.read on default"},"status":"error"}
+exit 1
+-rw-r--r--@ 1 joona  wheel  53248 Oct 27 05:13 s2.sqlite
+== durable: star grants
+{"baseline":"rust-baseline-1","status":"complete","value":{"tag":"Ok","values":[["sha256:2c0f72d75e1432bb9b0eb0f0d2a1099636487dd4f0db58c7aaa379591bef475a","sha256:7d90b1713487ba8e3576c17310428e16af30392c8cbb536dcf8ea17ed241ca0d"]]}}
+exit 0
+== durable: protocol capabilities
+{"baseline":"rust-baseline-1","status":"complete","value":{"tag":"Ok","values":[["sha256:2c0f72d75e1432bb9b0eb0f0d2a1099636487dd4f0db58c7aaa379591bef475a","sha256:7d90b1713487ba8e3576c17310428e16af30392c8cbb536dcf8ea17ed241ca0d"]]}}
+exit 0

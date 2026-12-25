@@ -1,0 +1,43 @@
+== P1: CARGO_PROFILE_RELEASE_OPT_LEVEL=1 in root A environment (no rustc-flag variable set)
+exit=0
+P1 status compiled binary 85f977fc3162d0f4 same_as_two_root_baseline False cleared [] notices complete 52f19d9ee9c3b379
+== P1b: CARGO_PROFILE_RELEASE_DEBUG=2 in root A environment (debuginfo through the profile, not rustflags)
+exit=0
+P1b status compiled binary 0a263dced69233f5 same_as_two_root_baseline False cleared [] notices complete 52f19d9ee9c3b379
+indexer-p1 strings: registry=0 rootA=0 home=0
+indexer-p1b strings: registry=0 rootA=0 home=0
+== P2: .cargo/config.toml in the operator cwd (root B work dir) with [profile.release] opt-level=1 and rustflags in both config channels
+exit=0
+P2 status compiled binary 85f977fc3162d0f4 same_as_two_root_baseline False cleared [] notices complete 52f19d9ee9c3b379
+indexer-p2 strings: registry=0 rootB=0 home=0
+== P2b: .cargo/config.toml with rustflags only (no profile change): the channel must beat both config channels
+exit=0
+P2b status compiled binary f2cdf989fd85203b same_as_two_root_baseline True cleared [] notices complete 52f19d9ee9c3b379
+indexer-p2b strings: registry=0 rootB=0 home=0
+== P3: Python 3.15 compile in root B environment (interpreter independence)
+exit=0
+P3 status compiled binary f2cdf989fd85203b same_as_two_root_baseline True cleared ['RUSTFLAGS'] notices complete 52f19d9ee9c3b379
+== P4: incomplete bundle: remove the license files of one crate from root B's CARGO_HOME registry copy
+crate dir /private/tmp/compile_hardening_scrutiny_r1/deeper/other/rootB/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ahash-0.8.12
+LICENSE-APACHE
+LICENSE-MIT
+(no license files left in crate)
+exit=0
+P4 status compiled binary f2cdf989fd85203b same_as_two_root_baseline True cleared [] notices incomplete a2c85d420bc68844
+{"path": "/private/tmp/compile_hardening_scrutiny_r1/deeper/other/rootB/out/indexer-inc.notices", "status": "incomplete", "sha256": "a2c85d420bc6884437ef6ea1d54030ed5cb4c1ac84d0e7adddca289e3a269514", "packages": 116, "unresolved": 1}
+-- human (non-JSON) output of the same compile, to see whether the incomplete status is visible
+exit=0
+19:  "notices": {
+20-    "path": "/private/tmp/compile_hardening_scrutiny_r1/deeper/other/rootB/out/indexer-inc2.notices",
+21-    "status": "incomplete",
+22-    "sha256": "a2c85d420bc6884437ef6ea1d54030ed5cb4c1ac84d0e7adddca289e3a269514",
+23-    "packages": 116,
+24-    "unresolved": 1
+25-  },
+bundle status incomplete unresolved [{'package': 'ahash@0.8.12', 'reason': 'no license/notice file found in crate source'}]
+17:Status: **incomplete**. Each crate directory beside this file holds the verbatim license and
+162:## Unresolved items
+-- restore the license files
+2
+done 03:57:28
+/dev/disk3s5   228Gi   181Gi    21Gi    90%    1.7M  224M    1%   /System/Volumes/Data

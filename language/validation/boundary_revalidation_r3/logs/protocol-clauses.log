@@ -1,0 +1,15 @@
+cases 30 timed 16 untimed 14
+timed ids: ['durable-n10', 'durable-n100', 'durable-n1000', 'durable-startup', 'ints-n1000', 'ints-n10000', 'ints-n100000', 'ints-startup', 'lists-n1000', 'lists-n10000', 'lists-n100000', 'lists-startup', 'text-n1000', 'text-n10000', 'text-n100000', 'text-startup']
+untimed ids: ['durable-empty', 'durable-unicode', 'ints-boundary-exact', 'ints-empty', 'ints-negative', 'ints-overflow-max', 'ints-overflow-min', 'lists-empty', 'lists-negative', 'lists-overflow-map', 'lists-overflow-reduce', 'text-empty', 'text-unicode', 'text-whitespace']
+valid: 30 failures: []
+input sha (report == disk == manifest): 30 / 30 bad: []
+seed 26026 protocol ops/evaluation-protocol.md revision 1 mode protocol
+configuration: {'pairs': 20, 'warmups': 3, 'timeout_seconds': 60, 'rss_budget_bytes': 536870912, 'roots': 2, 'fresh_root_targets': True, 'cache_policy': 'warm OS cache; fresh writable SQLite per durable run; no cold-cache control', 'reference_checked': True}
+rust deps pinned: 36 rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew); binary: rust edition 2021
+startup cases: ['ints-startup', 'lists-startup', 'text-startup', 'durable-startup']
+samples 818 timeouts 0 over-budget flags 0 not ok 0
+gate: FAIL parity_claimed False threshold 1.25
+compute geomean point/low/high: 13.396482295176128 13.288612508629315 13.510108905797393
+kernel geomean: 173.69069921669885 durable: 2.9338881779427974
+host load start/end: [2.0751953125, 2.31640625, 3.255859375] [3.388671875, 3.2724609375, 3.43017578125]
+limitations count: 9

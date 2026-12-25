@@ -1,0 +1,117 @@
+{
+  "checks": [
+    {
+      "name": "synthetic-binding-reject",
+      "got": "E_RECEIPT_IDENTITY",
+      "expected": "E_RECEIPT_IDENTITY",
+      "passed": true
+    },
+    {
+      "name": "synthetic-callback-integration",
+      "got": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "synthetic-confirmed-marker",
+      "got": [],
+      "expected": [],
+      "passed": true
+    }
+  ],
+  "commands": [
+    {
+      "request": {
+        "action": "inspect",
+        "store": "/private/tmp/native-scrutiny-durable-ihps3kxt/after_response.sqlite",
+        "run_id": "r"
+      },
+      "rc": 0,
+      "stdout": "{\"children\":[],\"events\":[{\"address\":\"entry:audit::flow/audit:103:0\",\"input_hash\":\"56a95c27b3ba6834d86518777412c091709eb29f238df4e84fa0cd6f7c546616\",\"op\":\"remember\",\"result\":\"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"}\",\"run\":\"r\"},{\"address\":\"entry:audit::flow/audit:124:0\",\"input_hash\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"op\":\"checkpoint\",\"result\":\"null\",\"run\":\"r\"}],\"intents\":[{\"address\":\"entry:audit::flow/audit:143:0\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"address\\\":\\\"entry:audit::flow/audit:143:0\\\",\\\"idempotency_key\\\":\\\"8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e\\\",\\\"input_hash\\\":\\\"f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee\\\",\\\"program\\\":{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"r\\\",\\\"source\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"}\",\"run\":\"r\"}],\"outbox\":[],\"provider_receipts\":[],\"provider_uncertain\":[\"entry:audit::flow/audit:143:0\"],\"reconciliations\":[],\"run\":{\"id\":\"r\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\",\"result\":null},\"uncertain\":[\"entry:audit::flow/audit:143:0\"]}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "action": "reconcile-fixture",
+        "store": "/private/tmp/native-scrutiny-durable-ihps3kxt/after_response.sqlite",
+        "run_id": "r",
+        "address": "entry:audit::flow/audit:143:0",
+        "receipt": {
+          "receipt_id": "synthetic-authoritative-integration",
+          "intent": {
+            "adapter": "extractive-stub-v1",
+            "address": "entry:audit::flow/audit:143:0",
+            "idempotency_key": "8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e",
+            "input_hash": "f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee",
+            "program": {
+              "adapter": "extractive-stub-v1",
+              "closure_hash": "00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd",
+              "entry": "flow",
+              "inputs": {
+                "text": "fault\ud83d\udf02"
+              },
+              "semantics": "primordial-general-1"
+            },
+            "run_id": "wrong",
+            "source": "sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf"
+          },
+          "text": "synthetic-provider-result",
+          "evidence": {
+            "fixture": "synthetic-provider-lookup",
+            "receipt": "test-record"
+          }
+        }
+      },
+      "rc": 1,
+      "stdout": "{\"code\":\"E_RECEIPT_IDENTITY\",\"message\":\"Receipt does not bind this original intent\",\"status\":\"error\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "action": "reconcile-fixture",
+        "store": "/private/tmp/native-scrutiny-durable-ihps3kxt/after_response.sqlite",
+        "run_id": "r",
+        "address": "entry:audit::flow/audit:143:0",
+        "receipt": {
+          "receipt_id": "synthetic-authoritative-integration",
+          "intent": {
+            "adapter": "extractive-stub-v1",
+            "address": "entry:audit::flow/audit:143:0",
+            "idempotency_key": "8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e",
+            "input_hash": "f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee",
+            "program": {
+              "adapter": "extractive-stub-v1",
+              "closure_hash": "00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd",
+              "entry": "flow",
+              "inputs": {
+                "text": "fault\ud83d\udf02"
+              },
+              "semantics": "primordial-general-1"
+            },
+            "run_id": "r",
+            "source": "sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf"
+          },
+          "text": "synthetic-provider-result",
+          "evidence": {
+            "fixture": "synthetic-provider-lookup",
+            "receipt": "test-record"
+          }
+        }
+      },
+      "rc": 0,
+      "stdout": "{\"address\":\"entry:audit::flow/audit:143:0\",\"authority_kind\":\"provider-receipt\",\"provider_verified\":true,\"result\":{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:63078c8894b24f8096f04f03fc13d5850d4db9a701f31c323aae4029ebd984ce\"},\"run_id\":\"r\",\"status\":\"reconciled\"}\n",
+      "stderr": ""
+    },
+    {
+      "request": {
+        "action": "inspect",
+        "store": "/private/tmp/native-scrutiny-durable-ihps3kxt/after_response.sqlite",
+        "run_id": "r"
+      },
+      "rc": 0,
+      "stdout": "{\"children\":[],\"events\":[{\"address\":\"entry:audit::flow/audit:103:0\",\"input_hash\":\"56a95c27b3ba6834d86518777412c091709eb29f238df4e84fa0cd6f7c546616\",\"op\":\"remember\",\"result\":\"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"}\",\"run\":\"r\"},{\"address\":\"entry:audit::flow/audit:124:0\",\"input_hash\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"op\":\"checkpoint\",\"result\":\"null\",\"run\":\"r\"},{\"address\":\"entry:audit::flow/audit:143:0\",\"input_hash\":\"f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee\",\"op\":\"derive\",\"result\":\"{\\\"$opaque\\\":\\\"Artifact<Text>\\\",\\\"id\\\":\\\"sha256:63078c8894b24f8096f04f03fc13d5850d4db9a701f31c323aae4029ebd984ce\\\"}\",\"run\":\"r\"}],\"intents\":[{\"address\":\"entry:audit::flow/audit:143:0\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"address\\\":\\\"entry:audit::flow/audit:143:0\\\",\\\"idempotency_key\\\":\\\"8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e\\\",\\\"input_hash\\\":\\\"f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee\\\",\\\"program\\\":{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"r\\\",\\\"source\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"}\",\"run\":\"r\"}],\"outbox\":[],\"provider_receipts\":[],\"provider_uncertain\":[],\"reconciliations\":[{\"address\":\"entry:audit::flow/audit:143:0\",\"evidence\":\"{\\\"authority\\\":\\\"synthetic-test-provider\\\",\\\"authority_kind\\\":\\\"provider-receipt\\\",\\\"provider_verified\\\":true,\\\"receipt\\\":{\\\"evidence\\\":{\\\"fixture\\\":\\\"synthetic-provider-lookup\\\",\\\"receipt\\\":\\\"test-record\\\"},\\\"intent\\\":{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"address\\\":\\\"entry:audit::flow/audit:143:0\\\",\\\"idempotency_key\\\":\\\"8b87d8067769732334628bc51e34e2e3774ebb7ff93a708bd8994b6c70bec09e\\\",\\\"input_hash\\\":\\\"f3347c3e5dbe454cd8adae17447024a7b79a53455086d7f6454a72209fc794ee\\\",\\\"program\\\":{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"},\\\"run_id\\\":\\\"r\\\",\\\"source\\\":\\\"sha256:5da2ed221288cbf98378fce882ad7e183185851a5d6d373e0665c824b0ddefaf\\\"},\\\"receipt_id\\\":\\\"synthetic-authoritative-integration\\\",\\\"text\\\":\\\"synthetic-provider-result\\\"}}\",\"receipt_id\":\"synthetic-authoritative-integration\",\"run\":\"r\"}],\"run\":{\"id\":\"r\",\"identity\":\"{\\\"adapter\\\":\\\"extractive-stub-v1\\\",\\\"closure_hash\\\":\\\"00fcee802b0935ada849ed1aa56d229a70257b408de80d31a202a31f4ca71ffd\\\",\\\"entry\\\":\\\"flow\\\",\\\"inputs\\\":{\\\"text\\\":\\\"fault\\\\ud83d\\\\udf02\\\"},\\\"semantics\\\":\\\"primordial-general-1\\\"}\",\"result\":null},\"uncertain\":[]}\n",
+      "stderr": ""
+    }
+  ],
+  "limitation": "Trusted callback is an explicit test fixture; this demonstrates the authority classification mechanism, not real provider confirmation."
+}

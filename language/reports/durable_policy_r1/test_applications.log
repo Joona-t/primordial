@@ -1,0 +1,48 @@
+test_application_invalid_request_inputs (language.tests.test_applications.ApplicationTests.test_application_invalid_request_inputs) ... ok
+test_index_empty_unicode_case_and_dedup (language.tests.test_applications.ApplicationTests.test_index_empty_unicode_case_and_dedup) ... ok
+test_index_exact_updates_postings_queries_and_restart (language.tests.test_applications.ApplicationTests.test_index_exact_updates_postings_queries_and_restart) ... ok
+test_index_invalid_ids_delete_and_ordered_edits (language.tests.test_applications.ApplicationTests.test_index_invalid_ids_delete_and_ordered_edits) ... ok
+test_index_large_list_has_bounded_recursion (language.tests.test_applications.ApplicationTests.test_index_large_list_has_bounded_recursion) ... ok
+test_service_cli_mutations_read_domain_and_replay (language.tests.test_applications.ApplicationTests.test_service_cli_mutations_read_domain_and_replay) ... FAIL
+test_service_competing_cas_never_loses_update (language.tests.test_applications.ApplicationTests.test_service_competing_cas_never_loses_update) ... ok
+test_service_detects_change_between_version_and_data (language.tests.test_applications.ApplicationTests.test_service_detects_change_between_version_and_data) ... ok
+test_service_invalid_state_and_scope (language.tests.test_applications.ApplicationTests.test_service_invalid_state_and_scope) ... ok
+test_service_process_crashes_before_and_after_commit (language.tests.test_applications.ApplicationTests.test_service_process_crashes_before_and_after_commit) ... ok
+test_worker_cli_success_checkpoints_provenance_pair (language.tests.test_applications.ApplicationTests.test_worker_cli_success_checkpoints_provenance_pair) ... ERROR
+test_worker_errors_empty_count_and_overflow (language.tests.test_applications.ApplicationTests.test_worker_errors_empty_count_and_overflow) ... ok
+test_worker_identity_backpressure_conflict_and_changed_input (language.tests.test_applications.ApplicationTests.test_worker_identity_backpressure_conflict_and_changed_input) ... ok
+test_worker_malformed_envelope_from_another_producer (language.tests.test_applications.ApplicationTests.test_worker_malformed_envelope_from_another_producer) ... ok
+test_worker_missing_evidence_stops_before_publish (language.tests.test_applications.ApplicationTests.test_worker_missing_evidence_stops_before_publish) ... ok
+test_worker_publication_process_crashes_and_restart (language.tests.test_applications.ApplicationTests.test_worker_publication_process_crashes_and_restart) ... ok
+test_worker_receive_process_crashes_and_large_sum (language.tests.test_applications.ApplicationTests.test_worker_receive_process_crashes_and_large_sum) ... ok
+
+======================================================================
+ERROR: test_worker_cli_success_checkpoints_provenance_pair (language.tests.test_applications.ApplicationTests.test_worker_cli_success_checkpoints_provenance_pair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_applications.py", line 178, in test_worker_cli_success_checkpoints_provenance_pair
+    self.assertEqual(unwrapped(self.cli('worker',send,'send','enqueue')[1]['result']),0)
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'result'
+
+======================================================================
+FAIL: test_service_cli_mutations_read_domain_and_replay (language.tests.test_applications.ApplicationTests.test_service_cli_mutations_read_domain_and_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_applications.py", line 124, in test_service_cli_mutations_read_domain_and_replay
+    code,a=self.cli('inventory',add,'add');self.assertEqual((code,a['status']),(0,'paused'))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, 'error') != (0, 'paused')
+
+First differing element 0:
+1
+0
+
+- (1, 'error')
++ (0, 'paused')
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.015s
+
+FAILED (failures=1, errors=1)
+exit=1

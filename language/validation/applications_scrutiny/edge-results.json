@@ -1,0 +1,540 @@
+[
+  {
+    "label": "index_fuel_failure",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/indexer.prm",
+      "--inputs",
+      "{\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-a\", \"text\": \"red red blue\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-b\", \"text\": \"blue \\ud83d\\udf02\"}}], \"edits\": [{\"$type\": \"indexer::Edit\", \"tag\": \"Upsert\", \"values\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-a\", \"text\": \"green \\ud83d\\udf02\"}}]}, {\"$type\": \"indexer::Edit\", \"tag\": \"Delete\", \"values\": [\"doc-b\"]}, {\"$type\": \"indexer::Edit\", \"tag\": \"Upsert\", \"values\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-c\", \"text\": \"green red\"}}]}], \"queries\": [\"green\", \"blue\", \"\\ud83d\\udf02\", \"red\"]}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_BUDGET\", \"message\": \"Evaluation fuel exhausted\", \"severity\": \"error\", \"line\": 147, \"column\": 30, \"module\": \"indexer\", \"source\": \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/indexer.prm\", \"span\": {\"start\": {\"line\": 147, \"column\": 30, \"offset\": 6393}, \"end\": {\"line\": 147, \"column\": 39, \"offset\": 6402}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "index_fuel_error",
+    "actual": [
+      1,
+      "E_BUDGET"
+    ],
+    "expected": [
+      1,
+      "E_BUDGET"
+    ],
+    "matched": true
+  },
+  {
+    "label": "index_retry_after_failure",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/indexer.prm",
+      "--inputs",
+      "{\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-a\", \"text\": \"red red blue\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-b\", \"text\": \"blue \\ud83d\\udf02\"}}], \"edits\": [{\"$type\": \"indexer::Edit\", \"tag\": \"Upsert\", \"values\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-a\", \"text\": \"green \\ud83d\\udf02\"}}]}, {\"$type\": \"indexer::Edit\", \"tag\": \"Delete\", \"values\": [\"doc-b\"]}, {\"$type\": \"indexer::Edit\", \"tag\": \"Upsert\", \"values\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-c\", \"text\": \"green red\"}}]}], \"queries\": [\"green\", \"blue\", \"\\ud83d\\udf02\", \"red\"]}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": {\"$type\": \"Outcome<indexer::Index>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"indexer::Index\", \"fields\": {\"documents\": [{\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-a\", \"text\": \"green \\ud83d\\udf02\"}}, {\"$type\": \"indexer::Document\", \"fields\": {\"id\": \"doc-c\", \"text\": \"green red\"}}], \"postings\": [{\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"green\", \"documents\": [\"doc-a\", \"doc-c\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"\\ud83d\\udf02\", \"documents\": [\"doc-a\"]}}, {\"$type\": \"indexer::Posting\", \"fields\": {\"term\": \"red\", \"documents\": [\"doc-c\"]}}], \"queries\": [{\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"green\", \"documents\": [\"doc-a\", \"doc-c\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"blue\", \"documents\": []}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"\\ud83d\\udf02\", \"documents\": [\"doc-a\"]}}, {\"$type\": \"indexer::QueryResult\", \"fields\": {\"term\": \"red\", \"documents\": [\"doc-c\"]}}]}}]}, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "index_retry_status",
+    "actual": [
+      0,
+      "Ok"
+    ],
+    "expected": [
+      0,
+      "Ok"
+    ],
+    "matched": true
+  },
+  {
+    "label": "fixture_exact_queries",
+    "actual": [
+      [
+        "doc-a",
+        "doc-c"
+      ],
+      [],
+      [
+        "doc-a"
+      ],
+      [
+        "doc-c"
+      ]
+    ],
+    "expected": [
+      [
+        "doc-a",
+        "doc-c"
+      ],
+      [],
+      [
+        "doc-a"
+      ],
+      [
+        "doc-c"
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "maxstock_0",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [9223372036854775807]}}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/overflow.sqlite",
+      "--run-id",
+      "max",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"max\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "maxstock_1",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [9223372036854775807]}}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/overflow.sqlite",
+      "--run-id",
+      "max",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"max\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 9223372036854775807, \"version\": 1, \"operation\": \"add\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "maxstock_exact",
+    "actual": 9223372036854775807,
+    "expected": 9223372036854775807,
+    "matched": true
+  },
+  {
+    "label": "overflow_0",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 1, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [1]}}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/overflow.sqlite",
+      "--run-id",
+      "overflow",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"overflow\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Err\", \"values\": [\"integer overflow\"]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "stock_overflow",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "integer overflow"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "integer overflow"
+      ]
+    },
+    "matched": true
+  },
+  {
+    "label": "reserve_all_0",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 1, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Reserve\", \"values\": [9223372036854775807]}}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/overflow.sqlite",
+      "--run-id",
+      "reserve",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"reserve\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "reserve_all_1",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 1, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Reserve\", \"values\": [9223372036854775807]}}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/overflow.sqlite",
+      "--run-id",
+      "reserve",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"reserve\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 0, \"version\": 2, \"operation\": \"reserve\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "reserve_exact",
+    "actual": 0,
+    "expected": 0,
+    "matched": true
+  },
+  {
+    "label": "old_request_after_new_write",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/inventory.prm",
+      "--inputs",
+      "{\"key\": \"warehouse\", \"expected\": 0, \"request\": {\"$type\": \"inventory::Request\", \"tag\": \"Add\", \"values\": [9223372036854775807]}}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/overflow.sqlite",
+      "--run-id",
+      "max",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"max\", \"result\": {\"$type\": \"Outcome<inventory::Snapshot>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"inventory::Snapshot\", \"fields\": {\"key\": \"warehouse\", \"stock\": 9223372036854775807, \"version\": 1, \"operation\": \"add\"}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "old_response_frozen",
+    "actual": {
+      "status": "complete",
+      "run_id": "max",
+      "result": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "warehouse",
+              "stock": 9223372036854775807,
+              "version": 1,
+              "operation": "add"
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "expected": {
+      "status": "complete",
+      "run_id": "max",
+      "result": {
+        "$type": "Outcome<inventory::Snapshot>",
+        "tag": "Ok",
+        "values": [
+          {
+            "$type": "inventory::Snapshot",
+            "fields": {
+              "key": "warehouse",
+              "stock": 9223372036854775807,
+              "version": 1,
+              "operation": "add"
+            }
+          }
+        ]
+      },
+      "semantics": "primordial-general-1"
+    },
+    "matched": true
+  },
+  {
+    "label": "replay_no_stale_overwrite",
+    "actual": [
+      [
+        "0",
+        2
+      ]
+    ],
+    "expected": [
+      [
+        "0",
+        2
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "replay_no_extra_write",
+    "actual": 2,
+    "expected": 2,
+    "matched": true
+  },
+  {
+    "label": "send_0",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"id\": \"edge\", \"operation\": \"sum\", \"payload\": \"4,7\", \"expected\": 0}",
+      "--entry",
+      "enqueue",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/worker.sqlite",
+      "--run-id",
+      "send",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"send\", \"result\": {\"$type\": \"Outcome<I64>\", \"tag\": \"Ok\", \"values\": [0]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_bool_expected",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": true}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/worker.sqlite",
+      "--run-id",
+      "invalid",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_INPUT_TYPE\", \"message\": \"Runtime value does not match I64\", \"severity\": \"error\", \"line\": 48, \"column\": 1, \"module\": \"worker\", \"source\": \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm\", \"span\": {\"start\": {\"line\": 48, \"column\": 1, \"offset\": 2018}, \"end\": {\"line\": 48, \"column\": 5, \"offset\": 2022}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "typed_worker_rejection",
+    "actual": [
+      1,
+      "E_INPUT_TYPE"
+    ],
+    "expected": [
+      1,
+      "E_INPUT_TYPE"
+    ],
+    "matched": true
+  },
+  {
+    "label": "invalid_worker_did_not_consume",
+    "actual": [
+      [
+        0
+      ]
+    ],
+    "expected": [
+      [
+        0
+      ]
+    ],
+    "matched": true
+  },
+  {
+    "label": "worker_0",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/worker.sqlite",
+      "--run-id",
+      "work",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"work\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_1",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/worker.sqlite",
+      "--run-id",
+      "work",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"paused\", \"run_id\": \"work\", \"result\": null, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "worker_2",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/worker.prm",
+      "--inputs",
+      "{\"queue\": \"jobs\", \"expected\": 1}",
+      "--entry",
+      "main",
+      "--fuel",
+      "5000000",
+      "--json",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/app-edges-s18kf9lc/worker.sqlite",
+      "--run-id",
+      "work",
+      "--capabilities",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/apps/fixtures/capabilities.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"work\", \"result\": {\"$type\": \"Outcome<worker::WorkReceipt>\", \"tag\": \"Ok\", \"values\": [{\"$type\": \"worker::WorkReceipt\", \"fields\": {\"job\": \"edge\", \"status\": \"complete\", \"source\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:d9e3ac532f8c1adaf85954fda6a6796c60bef0ccd6c4d4e74e8c738eddd87984\"}, \"output\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:8e7837bdca0c20d8f52b0f5786a4c871a0e2afa8e22cca30ccc8113b49a8d18f\"}, \"publication\": {\"$opaque\": \"Receipt\", \"id\": \"a0e1f937e87c1be7ecb61f467fc6607d3d26b685c85d7283db9cbefb95bb1619\"}}}]}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "source_output_root_limit",
+    "actual": [
+      [],
+      []
+    ],
+    "expected": [
+      [],
+      []
+    ],
+    "matched": true
+  },
+  {
+    "label": "source_output_content",
+    "actual": [
+      "edge\nsum\n4,7",
+      "edge:11"
+    ],
+    "expected": [
+      "edge\nsum\n4,7",
+      "edge:11"
+    ],
+    "matched": true
+  },
+  {
+    "label": "receipt_binds_publication",
+    "actual": {
+      "$opaque": "Receipt",
+      "id": "a0e1f937e87c1be7ecb61f467fc6607d3d26b685c85d7283db9cbefb95bb1619"
+    },
+    "expected": {
+      "$opaque": "Receipt",
+      "id": "a0e1f937e87c1be7ecb61f467fc6607d3d26b685c85d7283db9cbefb95bb1619"
+    },
+    "matched": true
+  }
+]

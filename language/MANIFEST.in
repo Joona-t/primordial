@@ -1,0 +1,16 @@
+# Explicit sdist allowlist. Nothing outside language/ is reachable from here.
+include pyproject.toml README.md LICENSE NOTICE SPEC.md SPEC-v1.md
+include primordial/native_src/Cargo.toml primordial/native_src/Cargo.lock
+recursive-include primordial/native_src/src *.rs
+recursive-include primordial/proof_resources *.lean
+recursive-include primordial/notice_resources LICENSE-* COPYRIGHT SOURCE.json
+recursive-include apps *.prm *.json *.md
+recursive-include examples *.prm
+prune primordial/native_src/target
+prune out
+prune reports
+prune validation
+prune live-trials
+prune tests
+global-exclude *.pyc *.pyo *.sqlite *.sqlite-wal *.sqlite-shm .DS_Store
+global-exclude __pycache__/*

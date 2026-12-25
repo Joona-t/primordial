@@ -1,0 +1,211 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "messages": [
+    {
+      "jsonrpc": "2.0",
+      "method": "initialize",
+      "params": {},
+      "id": 1
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-kzua9lcf/main.prm",
+          "text": "module main; import dep; task main()->I64 effects[]{return dep::value();}",
+          "version": 1,
+          "languageId": "primordial"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/hover",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-kzua9lcf/main.prm"
+        },
+        "position": {
+          "line": 0,
+          "character": 59
+        }
+      },
+      "id": 2
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-kzua9lcf",
+          "text": "module absent; task main()->I64 effects[]{return 1;}",
+          "version": 1,
+          "languageId": "primordial"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/hover",
+      "params": {
+        "textDocument": {
+          "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-kzua9lcf/main.prm"
+        },
+        "position": {
+          "line": 0,
+          "character": 59
+        }
+      },
+      "id": 3
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "shutdown",
+      "params": {},
+      "id": 4
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "exit",
+      "params": {}
+    }
+  ],
+  "replies": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "positionEncoding": "utf-16",
+          "textDocumentSync": {
+            "openClose": true,
+            "change": 2
+          },
+          "hoverProvider": true,
+          "completionProvider": {},
+          "definitionProvider": true,
+          "documentFormattingProvider": true
+        },
+        "serverInfo": {
+          "name": "primordial",
+          "version": "1"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/publishDiagnostics",
+      "params": {
+        "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-kzua9lcf/main.prm",
+        "version": 1,
+        "diagnostics": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "contents": {
+          "kind": "plaintext",
+          "value": "I64"
+        },
+        "range": {
+          "start": {
+            "line": 0,
+            "character": 59
+          },
+          "end": {
+            "line": 0,
+            "character": 62
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/publishDiagnostics",
+      "params": {
+        "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-kzua9lcf/main.prm",
+        "version": 1,
+        "diagnostics": [
+          {
+            "range": {
+              "start": {
+                "line": 0,
+                "character": 0
+              },
+              "end": {
+                "line": 0,
+                "character": 0
+              }
+            },
+            "severity": 1,
+            "code": "E_IMPORT",
+            "source": "primordial",
+            "message": "Overlay module must be an existing file",
+            "data": {
+              "schema": "primordial-diagnostic-1",
+              "code": "E_IMPORT",
+              "message": "Overlay module must be an existing file",
+              "severity": "error",
+              "line": 0,
+              "column": 0,
+              "module": null,
+              "source": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-kzua9lcf/main.prm",
+              "span": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "textDocument/publishDiagnostics",
+      "params": {
+        "uri": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-kzua9lcf",
+        "version": 1,
+        "diagnostics": [
+          {
+            "range": {
+              "start": {
+                "line": 0,
+                "character": 0
+              },
+              "end": {
+                "line": 0,
+                "character": 0
+              }
+            },
+            "severity": 1,
+            "code": "E_IMPORT",
+            "source": "primordial",
+            "message": "Overlay module must be an existing file",
+            "data": {
+              "schema": "primordial-diagnostic-1",
+              "code": "E_IMPORT",
+              "message": "Overlay module must be an existing file",
+              "severity": "error",
+              "line": 0,
+              "column": 0,
+              "module": null,
+              "source": "file:///var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-lsp-scrutiny-kzua9lcf",
+              "span": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": null
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": null
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[build]
+rustflags = ["-Cdebuginfo=2", "--cap-lints=allow"]
+[profile.release]
+opt-level = 1
+debug = 1
+lto = "thin"
+codegen-units = 2
+strip = "symbols"
+overflow-checks = true

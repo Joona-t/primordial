@@ -1,0 +1,77 @@
+[
+ {
+  "file": "language/primordial/native_backend.py",
+  "line": 65,
+  "text": "environ = os.environ if environ is None else environ"
+ },
+ {
+  "file": "language/primordial/native_backend.py",
+  "line": 81,
+  "text": "override = os.environ.get('PRIMORDIAL_CARGO_TARGET_DIR')"
+ },
+ {
+  "file": "language/primordial/native_backend.py",
+  "line": 82,
+  "text": "return Path(override).expanduser().resolve() if override else Path(tempfile.gettempdir())/'primordial-native-cache'/str(os.getuid())/'target'"
+ },
+ {
+  "file": "language/primordial/native_backend.py",
+  "line": 300,
+  "text": "registry = Path(os.environ.get('CARGO_HOME') or Path.home()/'.cargo')/'registry'/'src'"
+ },
+ {
+  "file": "language/primordial/native_backend.py",
+  "line": 317,
+  "text": "home = Path.home()"
+ },
+ {
+  "file": "language/primordial/providers.py",
+  "line": 24,
+  "text": "return {key: os.environ[key] for key in ENV_ALLOWLIST if key in os.environ}"
+ },
+ {
+  "file": "language/primordial/packaging.py",
+  "line": 100,
+  "text": "env = {key: value for key, value in os.environ.items() if key not in {'PYTHONPATH', 'PYTHONHOME'}}"
+ },
+ {
+  "file": "language/primordial/contracts.py",
+  "line": 413,
+  "text": "env={k: v for k, v in os.environ.items() if k not in {'LEAN_PATH', 'LEAN_SRC_PATH'}})"
+ },
+ {
+  "file": "language/primordial/native_src/src/foreign.rs",
+  "line": 192,
+  "text": "Ok(std::env::current_dir()"
+ },
+ {
+  "file": "language/primordial/native_src/src/http.rs",
+  "line": 20,
+  "text": "let executable = std::env::current_exe()"
+ },
+ {
+  "file": "language/primordial/native_src/src/http.rs",
+  "line": 130,
+  "text": "let args = std::env::args().collect::<Vec<_>>();"
+ },
+ {
+  "file": "language/primordial/native_src/src/process.rs",
+  "line": 131,
+  "text": ".filter_map(|k| std::env::var(k).ok().map(|v| (k.to_string(), v)))"
+ },
+ {
+  "file": "language/primordial/native_src/src/process.rs",
+  "line": 138,
+  "text": "std::env::split_paths(&std::env::var_os(\"PATH\").unwrap_or_default())"
+ },
+ {
+  "file": "language/primordial/native_src/src/process.rs",
+  "line": 181,
+  "text": "let path = std::env::temp_dir()"
+ },
+ {
+  "file": "language/primordial/native_src/src/capabilities.rs",
+  "line": 94,
+  "text": "std::env::current_dir()"
+ }
+]

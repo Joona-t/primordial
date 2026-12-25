@@ -1,0 +1,9 @@
+# Keep source/evidence hashes stable across checkout newline settings.
+language/** text=auto eol=lf
+ops/** text=auto eol=lf
+
+# Stdio protocol captures contain byte-counted CRLF framing, not editable text.
+language/reports/**/*.bin binary
+language/validation/**/*.bin binary
+language/reports/**/lsp-input.txt binary
+language/reports/**/lsp-output.txt binary

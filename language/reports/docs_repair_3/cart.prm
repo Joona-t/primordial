@@ -1,0 +1,22 @@
+module cart;
+
+union Item { Product(Text, I64), Coupon(I64), Note(Text) }
+
+fn cents(item: Item) -> I64 {
+  return match item {
+    Product(name, price) => price,
+    Coupon(discount) => -discount,
+    Note(text) => 0
+  };
+}
+
+fn total(items: List<Item>) -> I64 {
+  return match items {
+    [] => 0,
+    [head, ..tail] => cents(head) + total(tail)
+  };
+}
+
+task main(items: List<Item>) -> I64 effects [] {
+  return total(items);
+}

@@ -1,0 +1,19 @@
+test_installed_durable_run_commits_once_and_inspects (language.tests.test_distribution.DistributionTests.test_installed_durable_run_commits_once_and_inspects) ... FAIL
+
+======================================================================
+FAIL: test_installed_durable_run_commits_once_and_inspects (language.tests.test_distribution.DistributionTests.test_installed_durable_run_commits_once_and_inspects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/spdx_headers_r1/noheaders/language/tests/test_distribution.py", line 143, in test_installed_durable_run_commits_once_and_inspects
+    first = json.loads(self.cli(*args).stdout)
+                       ^^^^^^^^^^^^^^^
+  File "/private/tmp/spdx_headers_r1/noheaders/language/tests/test_distribution.py", line 81, in cli
+    self.assertEqual(expect, process.returncode, process.stdout + process.stderr)
+AssertionError: 0 != 1 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_REQUIRED", "message": "A new durable run identity requires --lock with a verified lockfile; run add-1 does not exist in this store and nothing was created", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/inventory.prm", "span": null}}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 2.464s
+
+FAILED (failures=1)
+PYTHONPATH=$S/language $P -m unittest  -v  1.85s user 0.53s system 93% cpu 2.533 total

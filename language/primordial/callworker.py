@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The detached model-call worker (`--detached-calls`, 2026-11-05).
+
+One process per provider call, started by the runtime in its own session so it outlives the
+program: it claims the call by inserting a pending row in the results database beside the store (the primary key
+makes the claim exclusive, so a call is issued by exactly one worker), runs the provider, and
+replaces the row with the response or the provider's fault. The runtime, or the runtime that
+restarts after a kill, reads the row and commits the receipt from it; a program killed while
+its calls are in flight therefore loses none of them. The config file holds everything the
+worker needs, so it depends on no live process.
+
+    python -m primordial.callworker <config.json>
+
+Exit 0: a final row was written. Exit 3: another worker owned the call. Exit 4: bad config.
+"""
+import json
+import os
+import sqlite3
+import sys
+import uuid
+from pathlib import Path
+
+from .frontend import Diagnostic
+from .providers import provider_from_config, subscription_environment
+from .runtime import canonical
+
+
+def open_results(path):
+    """The results database next to the store (`<store>.calls/results.sqlite`): claims and
+    responses of detached calls. A side database, so the store's declared schema is unchanged."""
+    db = sqlite3.connect(path, isolation_level=None, timeout=10, check_same_thread=False)
+    db.execute("PRAGMA synchronous=FULL")
+    db.execute("CREATE TABLE IF NOT EXISTS call_results (run TEXT,address TEXT,body TEXT NOT NULL,PRIMARY KEY(run,address))")
+    return db
+
+
+def claim(db, run_id, key, holder):
+    """Insert the pending row; False when the key is already owned."""
+    try:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("INSERT INTO call_results VALUES (?,?,?)", (run_id, key, canonical({"pending": True, "holder": holder})))
+        db.execute("COMMIT")
+        return True
+    except sqlite3.IntegrityError:
+        db.execute("ROLLBACK")
+        return False
+
+
+def main(argv):
+    try:
+        config = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
+        run_id, key, provider = config["run_id"], config["key"], config["provider"]
+        adapter = provider_from_config(provider)
+    except (IndexError, KeyError, TypeError, ValueError, OSError, Diagnostic):
+        return 4
+    holder = {"pid": os.getpid(), "token": uuid.uuid4().hex}
+    db = open_results(config["results"])
+    try:
+        if not claim(db, run_id, key, holder):
+            return 3
+        # The provider learns which program it serves; a fault injector that kills "the program"
+        # kills that process, not this worker (eval shim, amendment 8).
+        env = dict(subscription_environment(), PRIMORDIAL_PROGRAM_PID=str(config["program_pid"]))
+        try:
+            result = adapter.derive(config["prompt"], schema=config.get("schema"), env=env)
+            body = {"text": result.text, "receipt": result.receipt, "holder": holder}
+        except Diagnostic as exc:
+            body = {"fault": exc.code, "message": exc.message, "holder": holder}
+        db.execute("UPDATE call_results SET body=? WHERE run=? AND address=?", (canonical(body), run_id, key))
+        return 0
+    finally:
+        db.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

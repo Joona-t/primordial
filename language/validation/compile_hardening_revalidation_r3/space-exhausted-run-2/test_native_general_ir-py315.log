@@ -1,0 +1,24 @@
+setUpClass (language.tests.test_native_general_ir.NativeIrTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (language.tests.test_native_general_ir.NativeIrTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_native_general_ir.py", line 32, in setUpClass
+    def setUpClass(cls):cls.checker=str(checker_binary())
+                                        ~~~~~~~~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 190, in checker_binary
+    built = cargo(['build', '--offline', '--locked', '--manifest-path', str(root/'Cargo.toml'),
+                   '--target-dir', str(target), '--bin', 'primordial-native-checker', ARTIFACT_REPORT], cwd=root)
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 132, in cargo
+    reserve()
+    ~~~~~~~^^
+  File "~/Documents/primordial/language/primordial/native_backend.py", line 120, in reserve
+    raise Diagnostic('E_NATIVE_SPACE', 'Native builds require at least 1 GiB free disk reserve')
+primordial.frontend.Diagnostic: Native builds require at least 1 GiB free disk reserve
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.008s
+
+FAILED (errors=1)
+$bin -m unittest language/tests/$t.py -v  0.08s user 0.02s system 92% cpu 0.103 total

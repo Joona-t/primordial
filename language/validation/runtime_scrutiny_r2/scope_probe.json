@@ -1,0 +1,33 @@
+{
+  "fresh_full": {
+    "status": "complete",
+    "run_id": "same",
+    "result": {
+      "$type": "Outcome<Artifact<Text>>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$opaque": "Artifact<Text>",
+          "id": "sha256:80e350e0ef77e19d72aee0d5df07f4eac183013f8211515c386e8d8c54ba15e1"
+        }
+      ]
+    },
+    "semantics": "primordial-general-1"
+  },
+  "fresh_narrow": {
+    "status": "complete",
+    "run_id": "same",
+    "result": {
+      "$type": "Outcome<Artifact<Text>>",
+      "tag": "Err",
+      "values": [
+        "E_PERMISSION"
+      ]
+    },
+    "semantics": "primordial-general-1"
+  },
+  "replay_narrow": {
+    "diagnostic": "E_PERMISSION"
+  },
+  "expected_replay": "reject or Err E_PERMISSION, never previous Ok with denied child authority"
+}

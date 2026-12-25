@@ -1,0 +1,2334 @@
+[
+ {
+  "section": "setup",
+  "name": "notes_lock_created",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "notes.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"889a9855a811fe9cac32b53305cac1d32db8c884a64083fab763ebf44d6cd63b\", \"closure_hash\": \"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\", \"modules\": [\"notes\"], \"added\": [\"notes\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "primordial.lock",
+    "lock_hash": "889a9855a811fe9cac32b53305cac1d32db8c884a64083fab763ebf44d6cd63b",
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "modules": [
+     "notes"
+    ],
+    "added": [
+     "notes"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.038
+  }
+ },
+ {
+  "section": "setup",
+  "name": "notes_compile_fresh_binary",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "notes.prm",
+    "--output",
+    "notes-native",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"notes-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a\", \"semantics\": \"primordial-general-1\", \"entry_path\": \"notes.prm\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"0d15e06bb554943c6b63c2aeda98873a3e541d4199076756995e89ac8fa9ae51\", \"ir_sha256\": \"ff189ebb583a33e1a70b283d0a3870a1941ae68040371c6621a3887fda19fb7d\", \"generated_source_sha256\": \"0167358be3d613fa1d921fdd294908ecddc1ff7d6b0554b11ea6052e07f2d6dc\", \"runtime_sources_sha256\": \"8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "notes-native",
+    "format": "primordial-ir-1",
+    "closure_hash": "a69abd9e4da2e3463b674f7986a237bae3ceb628b63c509becd1a200987daf8a",
+    "semantics": "primordial-general-1",
+    "entry_path": "notes.prm",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "0d15e06bb554943c6b63c2aeda98873a3e541d4199076756995e89ac8fa9ae51",
+    "ir_sha256": "ff189ebb583a33e1a70b283d0a3870a1941ae68040371c6621a3887fda19fb7d",
+    "generated_source_sha256": "0167358be3d613fa1d921fdd294908ecddc1ff7d6b0554b11ea6052e07f2d6dc",
+    "runtime_sources_sha256": "8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 1.073
+  },
+  "note": "1.1 s, shared cargo target"
+ },
+ {
+  "section": "P2-notes",
+  "name": "control_untampered_accepted",
+  "expected": "durable paused on both; check checked; compile compiled; pure run recorded",
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "paused",
+     null
+    ],
+    "native_durable": [
+     "paused",
+     null
+    ],
+    "ref_check": [
+     "checked",
+     null
+    ],
+    "ref_compile": [
+     "compiled",
+     null
+    ],
+    "ref_pure": [
+     "E_HOST_REQUIRED",
+     "remember requires a granted host runtime"
+    ],
+    "native_pure": [
+     "E_HOST_REQUIRED",
+     "remember requires a granted host runtime"
+    ],
+    "ref_durable_seconds": 0.04
+   },
+   "stores": [
+    "control_untampered-nat.sqlite",
+    "control_untampered-ref.sqlite"
+   ],
+   "binary_written": true
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow70",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_durable_seconds": 0.037
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "beyond u64: design/lockfile.md discloses E_LOCK_INVALID on both with different messages (serde parses it as a float)"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow70_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "beyond u64: design/lockfile.md discloses E_LOCK_INVALID on both with different messages (serde parses it as a float)"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow62",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.036
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r1 traceback; r2 P2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow62_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow64",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_durable_seconds": 0.036
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "u64 max + 1, beyond u64 (disclosed)"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow64_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "u64 max + 1, beyond u64 (disclosed)"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_u64_max",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.036
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r2 P2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_u64_max_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow63",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.037
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r2 P2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow63_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_i64_max",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.036
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r2 P2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_i64_max_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow40",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.037
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r2 P2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_2pow40_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_max_plus_1",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.037
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r2 P2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_max_plus_1_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_max",
+  "expected": {
+   "reference": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "native_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_check": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_compile": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "native_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_durable_seconds": 0.043
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "in range: content mismatch; r2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_max_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_zero",
+  "expected": {
+   "reference": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "native_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_check": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_compile": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "native_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_durable_seconds": 0.047
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "in range; r2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_zero_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_true_plus_1",
+  "expected": {
+   "reference": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "native_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_check": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_compile": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "native_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_durable_seconds": 0.039
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_true_plus_1_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_true_minus_1",
+  "expected": {
+   "reference": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "native_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_check": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_compile": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "native_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module notes has changed"
+    ],
+    "ref_durable_seconds": 0.042
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_true_minus_1_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module notes has changed"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_neg1",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.041
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r2 P2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_neg1_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_i64_min",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.041
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "r2 P2 native `paused`"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_i64_min_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_i64_min_minus_1",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_durable_seconds": 0.041
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "below i64, beyond u64 (disclosed)"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_i64_min_minus_1_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "below i64, beyond u64 (disclosed)"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_string",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.041
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_string_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_float_integral",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.04
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "JSON 123.0: not an int on the reference, as_i64 None on the binary; hash agreement depends on each canonical form's float spelling"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_float_integral_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_bool",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.04
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_bool_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_null",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.042
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_null_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_list",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for notes"
+    ],
+    "ref_durable_seconds": 0.041
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_list_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for notes"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_exponent_literal",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_durable_seconds": 0.039
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "text replaced after hashing: the hash statement fires on both"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_exponent_literal_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_4000_digits",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile is not valid JSON"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile is not valid JSON"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile is not valid JSON"
+    ],
+    "ref_durable_seconds": 0.041
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "beyond u64 (disclosed class): CPython parses the integer and the hash statement fires; serde overflows the float and says not valid JSON [prediction, recorded as observed]"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_4000_digits_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile is not valid JSON"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "beyond u64 (disclosed class): CPython parses the integer and the hash statement fires; serde overflows the float and says not valid JSON [prediction, recorded as observed]"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_5000_digits",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Lockfile is not valid JSON"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile is not valid JSON"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile is not valid JSON"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile is not valid JSON"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Lockfile is not valid JSON"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Lockfile is not valid JSON"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile is not valid JSON"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile is not valid JSON"
+    ],
+    "ref_durable_seconds": 0.041
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "beyond CPython's int-string digit limit"
+ },
+ {
+  "section": "P2-notes",
+  "name": "bytes_5000_digits_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Lockfile is not valid JSON"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile is not valid JSON"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-notes",
+  "name": "concurrent_2pow62_refusals_both_engines",
+  "expected": "4x E_LOCK_INVALID, no store, no traceback",
+  "observed": {
+   "codes": [
+    "E_LOCK_INVALID",
+    "E_LOCK_INVALID",
+    "E_LOCK_INVALID",
+    "E_LOCK_INVALID"
+   ],
+   "exits": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "stderr_tracebacks": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "stores": []
+  },
+  "verdict": "PASS"
+ },
+ {
+  "section": "setup",
+  "name": "package_lock_created",
+  "expected": "created",
+  "observed": "created",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "lock",
+    "main.prm",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"created\", \"lockfile\": \"primordial.lock\", \"lock_hash\": \"edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee\", \"closure_hash\": \"509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8\", \"modules\": [\"data\", \"main\", \"util\"], \"added\": [\"data\", \"main\", \"util\"], \"removed\": [], \"changed\": []}\n",
+   "stderr": "",
+   "json": {
+    "status": "created",
+    "lockfile": "primordial.lock",
+    "lock_hash": "edab432527034ddebffb00e73b7de901d9e76c3d18aa300818d906e41840ebee",
+    "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8",
+    "modules": [
+     "data",
+     "main",
+     "util"
+    ],
+    "added": [
+     "data",
+     "main",
+     "util"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   "code": null,
+   "message": null,
+   "status": "created",
+   "seconds": 0.04
+  }
+ },
+ {
+  "section": "setup",
+  "name": "package_compile_fresh_binary",
+  "expected": "compiled",
+  "observed": "compiled",
+  "verdict": "PASS",
+  "result": {
+   "argv": [
+    "~/.local/bin/python3.11",
+    "-m",
+    "primordial",
+    "compile",
+    "main.prm",
+    "--output",
+    "main-native",
+    "--no-notices",
+    "--json"
+   ],
+   "exit": 0,
+   "stdout": "{\"status\": \"compiled\", \"output\": \"main-native\", \"format\": \"primordial-ir-1\", \"closure_hash\": \"509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8\", \"semantics\": \"primordial-general-1\", \"entry_path\": \"main.prm\", \"backend\": \"rust-aot-erased-1\", \"binary_sha256\": \"df5d7df40d8cd67c3c742a81f1419ecca51a09f4caa1cf4f97d0ee08ee6412ea\", \"ir_sha256\": \"5c38b147ee8eb03c79fb3ebcf7b2d8a586eced5c91608e97bf8c2a2a2ad80469\", \"generated_source_sha256\": \"1a181702abf45952a18e0f1fc03e70162ea1730e1e87c324574891bd50c50b29\", \"runtime_sources_sha256\": \"8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135\", \"path_remap\": {\"/private/tmp/primordial-native-readiness/target/program-build\": \"/primordial-build/program\", \"~/.cargo/registry/src\": \"/primordial-build/registry\", \"~/Documents/primordial/language/primordial/native_src\": \"/primordial-build/native_src\"}, \"rustflags_channel\": \"CARGO_ENCODED_RUSTFLAGS\", \"cleared_environment\": [], \"release_profile\": {\"opt-level\": 3, \"debug\": 0, \"split-debuginfo\": \"off\", \"strip\": \"debuginfo\", \"debug-assertions\": false, \"overflow-checks\": false, \"lto\": false, \"panic\": \"unwind\", \"incremental\": false, \"codegen-units\": 16, \"rpath\": false}, \"notices\": null, \"toolchain\": \"rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)\"}\n",
+   "stderr": "",
+   "json": {
+    "status": "compiled",
+    "output": "main-native",
+    "format": "primordial-ir-1",
+    "closure_hash": "509ffaa9da755d143909107cd799fd4504672f9c3f1d7c8c368350ab2a7ab6c8",
+    "semantics": "primordial-general-1",
+    "entry_path": "main.prm",
+    "backend": "rust-aot-erased-1",
+    "binary_sha256": "df5d7df40d8cd67c3c742a81f1419ecca51a09f4caa1cf4f97d0ee08ee6412ea",
+    "ir_sha256": "5c38b147ee8eb03c79fb3ebcf7b2d8a586eced5c91608e97bf8c2a2a2ad80469",
+    "generated_source_sha256": "1a181702abf45952a18e0f1fc03e70162ea1730e1e87c324574891bd50c50b29",
+    "runtime_sources_sha256": "8a6d503e92f04a75a94c288c59016996a6615bffcead6b2357c2707eeb736135",
+    "path_remap": {
+     "/private/tmp/primordial-native-readiness/target/program-build": "/primordial-build/program",
+     "~/.cargo/registry/src": "/primordial-build/registry",
+     "~/Documents/primordial/language/primordial/native_src": "/primordial-build/native_src"
+    },
+    "rustflags_channel": "CARGO_ENCODED_RUSTFLAGS",
+    "cleared_environment": [],
+    "release_profile": {
+     "opt-level": 3,
+     "debug": 0,
+     "split-debuginfo": "off",
+     "strip": "debuginfo",
+     "debug-assertions": false,
+     "overflow-checks": false,
+     "lto": false,
+     "panic": "unwind",
+     "incremental": false,
+     "codegen-units": 16,
+     "rpath": false
+    },
+    "notices": null,
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+   },
+   "code": null,
+   "message": null,
+   "status": "compiled",
+   "seconds": 0.62
+  },
+  "note": "0.6 s"
+ },
+ {
+  "section": "P2-pkg",
+  "name": "control_untampered_accepted",
+  "expected": "durable paused on both; check checked; compile compiled; pure run recorded",
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "complete",
+     null
+    ],
+    "native_durable": [
+     "complete",
+     null
+    ],
+    "ref_check": [
+     "checked",
+     null
+    ],
+    "ref_compile": [
+     "compiled",
+     null
+    ],
+    "ref_pure": [
+     "complete",
+     null
+    ],
+    "native_pure": [
+     "complete",
+     null
+    ],
+    "ref_durable_seconds": 0.044
+   },
+   "stores": [
+    "control_untampered-nat.sqlite",
+    "control_untampered-ref.sqlite"
+   ],
+   "binary_written": true
+  },
+  "verdict": "FAIL",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_2pow70",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Lockfile hash does not match its content"
+    ],
+    "ref_durable_seconds": 0.04
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": "beyond u64 (disclosed)"
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_2pow70_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Lockfile hash does not match its content"
+   ]
+  },
+  "verdict": "INFO",
+  "note": "beyond u64 (disclosed)"
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_2pow62",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_durable_seconds": 0.04
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_2pow62_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_max_plus_1",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_durable_seconds": 0.045
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_max_plus_1_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_neg1",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_durable_seconds": 0.04
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_neg1_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_max",
+  "expected": {
+   "reference": [
+    "E_LOCK_MISMATCH",
+    "Locked module data has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module data has changed"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "native_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "ref_check": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "ref_compile": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "ref_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "native_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "ref_durable_seconds": 0.04
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_max_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module data has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module data has changed"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_u64_max",
+  "expected": {
+   "reference": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_durable": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_check": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_compile": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "native_pure": [
+     "E_LOCK_INVALID",
+     "Malformed lock entry for data"
+    ],
+    "ref_durable_seconds": 0.041
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_u64_max_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ],
+   "native": [
+    "E_LOCK_INVALID",
+    "Malformed lock entry for data"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_zero",
+  "expected": {
+   "reference": [
+    "E_LOCK_MISMATCH",
+    "Locked module data has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module data has changed"
+   ],
+   "paths": "ref: durable, check, compile, pure; native: durable, pure"
+  },
+  "observed": {
+   "observed": {
+    "ref_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "native_durable": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "ref_check": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "ref_compile": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "ref_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "native_pure": [
+     "E_LOCK_MISMATCH",
+     "Locked module data has changed"
+    ],
+    "ref_durable_seconds": 0.04
+   },
+   "stores": [],
+   "binary_written": false,
+   "every_refusal_exit1_json_no_stderr": true,
+   "stderr_tails": {}
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "P2-pkg",
+  "name": "data_bytes_zero_engines_agree",
+  "expected": "same code and message on both engines",
+  "observed": {
+   "ref": [
+    "E_LOCK_MISMATCH",
+    "Locked module data has changed"
+   ],
+   "native": [
+    "E_LOCK_MISMATCH",
+    "Locked module data has changed"
+   ]
+  },
+  "verdict": "PASS",
+  "note": ""
+ },
+ {
+  "section": "footprint",
+  "name": "scratch_bytes",
+  "expected": "observation",
+  "observed": "9428 KiB",
+  "verdict": "INFO"
+ }
+]

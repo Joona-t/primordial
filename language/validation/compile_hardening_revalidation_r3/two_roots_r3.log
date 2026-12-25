@@ -1,0 +1,42 @@
+snapshot at 2026-10-29T08:08:40Z
+language tree hash A: db89235daa7f33e5c9fd85905e7f8b2fce3fe2e7857bf9262d9199b740a0b533  -
+language tree hash B: db89235daa7f33e5c9fd85905e7f8b2fce3fe2e7857bf9262d9199b740a0b533  -
+runtime sources (native_src) hash A: 8395261a8801203eca82454d5422f25cb54b794a40996e186ca14c1d4be243ec  -
+copying cargo registry to root B CARGO_HOME
+367M	/private/tmp/compile_hardening_revalidation_r3/x/y/z/rootB/ch
+
+== ROOT A: cwd /private/tmp/compile_hardening_revalidation_r3/rootA (own .cargo/config.toml, also ancestor of target /private/tmp/compile_hardening_revalidation_r3/rootA/tgt/target), relative paths, no CARGO_HOME, TMPDIR /private/tmp/compile_hardening_revalidation_r3/rootA/tmp
+   env: RUSTFLAGS CARGO_BUILD_RUSTFLAGS CARGO_ENCODED_RUSTFLAGS (rival remap markers) CARGO_INCREMENTAL=1 CARGO_BUILD_INCREMENTAL=false CARGO_BUILD_TARGET=x86_64-unknown-linux-gnu (foreign) CARGO_PROFILE_RELEASE_{OPT_LEVEL=0,DEBUG=2,INCREMENTAL=true,LTO=fat}
+$A_ENV $PY -m primordial package --source language --output dist --json >  2>  0.64s user 0.15s system 97% cpu 0.811 total
+package exit=0
+$A_ENV $PY -m primordial compile language/apps/indexer.prm --output indexer    201.94s user 16.80s system 600% cpu 36.436 total
+compile exit=0
+$A_ENV $PY -m primordial compile tiny.prm --output tiny --json >  2>   0.79s user 0.35s system 119% cpu 0.953 total
+tiny compile exit=0
+A target listing:
+CACHEDIR.TAG
+debug
+program-build
+release
+(no decoy-target: config [build] target-dir did not win over --target-dir)
+A release/incremental entries: 0
+
+== ROOT B: cwd /private/tmp/compile_hardening_revalidation_r3/x/y/z/rootB/work (own .cargo/config.toml), absolute paths, CARGO_HOME=/private/tmp/compile_hardening_revalidation_r3/x/y/z/rootB/ch (config.toml), config above target at /private/tmp/compile_hardening_revalidation_r3/x/y/z/rootB/.cargo, target /private/tmp/compile_hardening_revalidation_r3/x/y/z/rootB/tgt, TMPDIR /private/tmp/compile_hardening_revalidation_r3/x/y/z/rootB/tmp
+   env: RUSTFLAGS CARGO_BUILD_RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS (markers) CARGO_INCREMENTAL=0 CARGO_BUILD_INCREMENTAL=true CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_PROFILE_RELEASE_{CODEGEN_UNITS=1,PANIC=abort,STRIP=symbols,OVERFLOW_CHECKS=true}
+$B_ENV $PY -m primordial package --source $B/language --output $B/out/dist  >  0.60s user 0.14s system 99% cpu 0.748 total
+package exit=0
+$B_ENV $PY -m primordial compile $B/language/apps/indexer.prm --output  --jso  139.51s user 15.16s system 549% cpu 28.158 total
+compile exit=0
+$B_ENV $PY -m primordial compile $B/work/tiny.prm --output $B/out/tiny --json  0.81s user 0.37s system 117% cpu 1.004 total
+tiny compile exit=0
+B target listing:
+CACHEDIR.TAG
+debug
+program-build
+release
+(no aarch64-apple-darwin dir in B target: CARGO_BUILD_TARGET was cleared)
+B release/incremental entries: 0
+done at 2026-10-29T08:09:53Z
+/dev/disk3s5   228Gi   179Gi    17Gi    92%    1.7M  177M    1%   /System/Volumes/Data
+555M	/private/tmp/compile_hardening_revalidation_r3/rootA/tgt/target
+683M	/private/tmp/compile_hardening_revalidation_r3/x/y/z/rootB/tgt

@@ -1,0 +1,228 @@
+PASS status apps/add-1 = complete/ok
+PASS journaled ops apps/add-1 equal g_events order
+PASS addresses apps/add-1 equal g_events
+PASS uncertain list apps/add-1
+PASS mode ro and file hash reported apps/add-1
+PASS text rendering apps/add-1 exit 0 and shows status
+PASS status apps/reserve-1 = complete/ok
+PASS journaled ops apps/reserve-1 equal g_events order
+PASS addresses apps/reserve-1 equal g_events
+PASS uncertain list apps/reserve-1
+PASS mode ro and file hash reported apps/reserve-1
+PASS text rendering apps/reserve-1 exit 0 and shows status
+PASS status apps/err-1 = complete/error
+PASS journaled ops apps/err-1 equal g_events order
+PASS addresses apps/err-1 equal g_events
+PASS uncertain list apps/err-1
+PASS mode ro and file hash reported apps/err-1
+PASS text rendering apps/err-1 exit 0 and shows status
+PASS status apps/bad-1 = error/None
+PASS journaled ops apps/bad-1 equal g_events order
+PASS addresses apps/bad-1 equal g_events
+PASS uncertain list apps/bad-1
+PASS mode ro and file hash reported apps/bad-1
+PASS text rendering apps/bad-1 exit 0 and shows status
+PASS status apps/pause-1 = paused/None
+PASS journaled ops apps/pause-1 equal g_events order
+PASS addresses apps/pause-1 equal g_events
+PASS uncertain list apps/pause-1
+PASS mode ro and file hash reported apps/pause-1
+PASS text rendering apps/pause-1 exit 0 and shows status
+PASS status apps/read-1 = complete/ok
+PASS journaled ops apps/read-1 equal g_events order
+PASS addresses apps/read-1 equal g_events
+PASS uncertain list apps/read-1
+PASS mode ro and file hash reported apps/read-1
+PASS text rendering apps/read-1 exit 0 and shows status
+PASS status apps/enqueue-1 = complete/ok
+PASS journaled ops apps/enqueue-1 equal g_events order
+PASS addresses apps/enqueue-1 equal g_events
+PASS uncertain list apps/enqueue-1
+PASS mode ro and file hash reported apps/enqueue-1
+PASS text rendering apps/enqueue-1 exit 0 and shows status
+PASS status apps/worker-1 = complete/ok
+PASS journaled ops apps/worker-1 equal g_events order
+PASS addresses apps/worker-1 equal g_events
+PASS uncertain list apps/worker-1
+PASS mode ro and file hash reported apps/worker-1
+PASS text rendering apps/worker-1 exit 0 and shows status
+PASS status apps/enqueue-2 = error/None
+PASS journaled ops apps/enqueue-2 equal g_events order
+PASS addresses apps/enqueue-2 equal g_events
+PASS uncertain list apps/enqueue-2
+PASS mode ro and file hash reported apps/enqueue-2
+PASS text rendering apps/enqueue-2 exit 0 and shows status
+PASS status apps/worker-2 = complete/error
+PASS journaled ops apps/worker-2 equal g_events order
+PASS addresses apps/worker-2 equal g_events
+PASS uncertain list apps/worker-2
+PASS mode ro and file hash reported apps/worker-2
+PASS text rendering apps/worker-2 exit 0 and shows status
+PASS status uncertain/lost = uncertain/None
+PASS journaled ops uncertain/lost equal g_events order
+PASS addresses uncertain/lost equal g_events
+PASS uncertain list uncertain/lost
+PASS mode ro and file hash reported uncertain/lost
+PASS text rendering uncertain/lost exit 0 and shows status
+PASS status uncertain/ok = complete/value
+PASS journaled ops uncertain/ok equal g_events order
+PASS addresses uncertain/ok equal g_events
+PASS uncertain list uncertain/ok
+PASS mode ro and file hash reported uncertain/ok
+PASS text rendering uncertain/ok exit 0 and shows status
+PASS status uncertain/ok2 = complete/value
+PASS journaled ops uncertain/ok2 equal g_events order
+PASS addresses uncertain/ok2 equal g_events
+PASS uncertain list uncertain/ok2
+PASS mode ro and file hash reported uncertain/ok2
+PASS text rendering uncertain/ok2 exit 0 and shows status
+PASS add-1 result Snapshot stock=12 version=1 (independently predicted)
+PASS read-1 result stock=10 version=3 after paused pause-1 committed (predicted)
+PASS err-1 Err reason shown as program diagnostic
+PASS worker-2 Err reason E_MAILBOX_EMPTY
+PASS bad-1 zero calls, no result, reason says no diagnostic in journal
+PASS enqueue-2 (E_VERSION_CONFLICT after remember) is error with one call
+PASS lost: exactly one UNCERTAIN derive with adapter scrutiny-adapter-v1, null result
+PASS lost: no provider receipts listed
+PASS store hashes unchanged after all traces
+PASS store mtime/size unchanged
+PASS no file created in stores dir (no -journal/-wal/-shm)
+PASS nonexistent store -> E_HOST_IO exit 1, not created
+PASS store in nonexistent directory -> E_HOST_IO, dir not created
+PASS unknown/injected run id on apps -> E_RUN_MISSING
+PASS unknown/injected run id on uncertain -> E_RUN_MISSING
+PASS unknown/injected run id on legacy -> E_RUN_MISSING
+PASS trace works on 0444 store in 0555 directory
+PASS WAL-mode store traced (status complete)
+PASS WAL-mode store bytes unchanged; -wal/-shm set unchanged
+PASS WAL-mode store in read-only directory: clean outcome (status or Diagnostic, no traceback)
+PASS store held EXCLUSIVE by another process: trace fails cleanly (no traceback) after wait
+PASS store held EXCLUSIVE: diagnostic code is a Diagnostic (E_HOST_IO wrapping sqlite error)
+PASS store hash unchanged after lock probe
+PASS store with a writer holding RESERVED lock: trace still reads
+PASS 20 SIGKILL interruptions of trace: store hash and listing unchanged
+PASS 8 concurrent traces all exit 0 with identical output
+PASS after tracing, a retry of the uncertain run still refuses E_EFFECT_UNCERTAIN and intent rows unchanged
+PASS artifact set apps/add-1 equals ids this run references
+PASS no other run artifact id in apps/add-1
+PASS no other run id in apps/add-1
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/add-1
+PASS artifact set apps/reserve-1 equals ids this run references
+PASS no other run artifact id in apps/reserve-1
+PASS no other run id in apps/reserve-1
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/reserve-1
+PASS artifact set apps/err-1 equals ids this run references
+PASS no other run artifact id in apps/err-1
+PASS no other run id in apps/err-1
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/err-1
+PASS artifact set apps/bad-1 equals ids this run references
+PASS no other run artifact id in apps/bad-1
+PASS no other run id in apps/bad-1
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/bad-1
+PASS artifact set apps/pause-1 equals ids this run references
+PASS no other run artifact id in apps/pause-1
+PASS no other run id in apps/pause-1
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/pause-1
+PASS artifact set apps/read-1 equals ids this run references
+PASS no other run artifact id in apps/read-1
+PASS no other run id in apps/read-1
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/read-1
+PASS artifact set apps/enqueue-1 equals ids this run references
+PASS no other run artifact id in apps/enqueue-1
+PASS no other run id in apps/enqueue-1
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/enqueue-1
+PASS artifact set apps/worker-1 equals ids this run references
+PASS no other run artifact id in apps/worker-1
+PASS no other run id in apps/worker-1
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/worker-1
+PASS artifact set apps/enqueue-2 equals ids this run references
+PASS no other run artifact id in apps/enqueue-2
+PASS no other run id in apps/enqueue-2
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/enqueue-2
+PASS artifact set apps/worker-2 equals ids this run references
+PASS no other run artifact id in apps/worker-2
+PASS no other run id in apps/worker-2
+PASS g_state/g_mailboxes/g_messages not mentioned in apps/worker-2
+PASS artifact set uncertain/lost equals ids this run references
+PASS no other run artifact id in uncertain/lost
+FAIL no other run id in uncertain/lost  :: ['ok']
+PASS g_state/g_mailboxes/g_messages not mentioned in uncertain/lost
+PASS artifact set uncertain/ok equals ids this run references
+PASS no other run artifact id in uncertain/ok
+PASS no other run id in uncertain/ok
+PASS g_state/g_mailboxes/g_messages not mentioned in uncertain/ok
+PASS artifact set uncertain/ok2 equals ids this run references
+PASS no other run artifact id in uncertain/ok2
+FAIL no other run id in uncertain/ok2  :: ['ok']
+PASS g_state/g_mailboxes/g_messages not mentioned in uncertain/ok2
+PASS shared state value "warehouse" absent from worker-1 trace
+PASS mailbox message payload hash absent from worker-1 trace
+PASS ok derived artifact absent from lost trace; ok2 text absent from ok trace
+PASS worker-1 default: envelope text, outbox text, input values absent
+PASS worker-1 default: artifacts have bytes+integrity ok and no text; outbox has bytes and no text
+PASS add-1 default: Snapshot.key Text summarized (no "warehouse")
+PASS lost default: input text "LOST-INPUT-TEXT" absent (intent body embeds program.inputs)
+PASS ok default: artifact text / result text absent
+PASS worker-1 --show-bodies: texts and inputs present
+PASS lost --show-bodies: input value shown
+PASS worker-1 text rendering hides bodies
+PASS artifact summary bytes/text_sha256 match actual body "sum-1:9"
+PASS ok default: argv and env values redacted
+PASS ok default: nested headers.Authorization redacted (case-insensitive key)
+PASS ok default: receipt fields outside the key set (url query token, Cookie, api-key, bearer) also hidden
+PASS ok default: usage kept and receipt sha256 equals sha256 of canonical stored body
+PASS ok --show-receipts: argv/env present and sha256 identical
+PASS --show-receipts does not reveal bodies/inputs
+PASS --show-bodies does not reveal receipt secrets
+PASS worker-1 --source worker.prm: matched
+PASS worker-1: every call line:column and stack equal independent offset computation and column starts the op name
+PASS add-1 --source inventory.prm: matched
+PASS add-1: every call line:column and stack equal independent offset computation and column starts the op name
+PASS err-1 --source inventory.prm: matched
+PASS err-1: every call line:column and stack equal independent offset computation and column starts the op name
+PASS pause-1 --source inventory.prm: matched
+PASS pause-1: every call line:column and stack equal independent offset computation and column starts the op name
+PASS enqueue-1 --source worker.prm: matched
+PASS enqueue-1: every call line:column and stack equal independent offset computation and column starts the op name
+PASS add-1 state_put mapped to inventory:32:17 called from inventory:50:30
+PASS wrong program source -> mismatch and no call carries source
+PASS edited source (trailing-comment) -> mismatch, no mapping
+PASS edited source (one-space-added) -> mismatch, no mapping
+PASS edited source (renamed-string) -> mismatch, no mapping
+PASS edited source (crlf) -> mismatch, no mapping
+PASS edited imported dependency (apputil) -> mismatch
+PASS byte-identical copy in another directory -> matched (identity is content, not path)
+PASS absent --source -> diagnostic exit 1 (E_IMPORT per loader)
+PASS binary file as --source -> clean diagnostic, exit 1
+FAIL exit code for trace-source-legacy-program-on-general  :: exit=1 stdout={"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PARSE", "message": "Expected 'module', found 'task'", "severity": "error", "line": 2, "column": 1, "module": null, "source": "~/Documents/primordial/language/examples/remembrance.prm", "span": {"start": {"l stderr=
+PASS v0.1 workflow source against general run -> clean outcome (mismatch or diagnostic)
+PASS source mapping traces left stores unchanged
+PASS legacy: schema 1 / primordial-core-1 / paused
+PASS legacy: call indexes equal steps table
+PASS legacy: result types from receipts
+PASS legacy: effect states shown where recorded
+PASS legacy default: remembrance text hidden, artifacts integrity ok
+PASS legacy --show-bodies: artifact text visible
+PASS legacy --source matched, 8 steps, ops remember/derive/compact/checkpoint on lines computed from the source
+PASS legacy wrong source legacy-5e709ec.prm -> mismatch, no mapping
+PASS legacy wrong source worker.prm (general) -> mismatch, no mapping
+PASS legacy edited source (one space in the remembered string) -> mismatch
+PASS legacy copy byte-identical to tracked fixture after all traces
+PASS tampered artifact body -> integrity hash-mismatch, store untouched
+PASS deleted artifact -> integrity missing
+PASS malformed event JSON -> E_JOURNAL
+PASS malformed identity JSON -> E_JOURNAL
+PASS user_version 7 -> E_STORE_SCHEMA
+PASS schema-2 store with a table dropped -> clean diagnostic exit 1, no traceback
+PASS empty file -> clean diagnostic exit 1
+PASS non-sqlite file -> clean diagnostic exit 1, bytes unchanged
+PASS store path with spaces, # and ? -> traced via URI without creating a stray file
+PASS complete run with an unreceipted intent: status complete, intent listed UNCERTAIN
+PASS unreceipted foreign intent: endpoint descriptor is printed by default (observation of what the default view exposes)
+PASS legacy pending effect without step -> uncertain with UNCERTAIN step 4
+PASS legacy store with user_version 3 -> E_STORE_SCHEMA
+FAIL inspect and trace agree on worker-1 event addresses  :: (None, ['status', 'diagnostic'])
+PASS final: all store hashes unchanged
+PASS final: stores dir listing unchanged
+
+222 PASS, 4 FAIL of 226

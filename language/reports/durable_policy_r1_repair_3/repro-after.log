@@ -1,0 +1,118 @@
+##### repro after; native main-native-after sha256 467a64986beebb71
+
+##### W1: WAL-mode store (switched by hand after migrate)
+[W0 nat mints r1 (lock)] rc=0 code=None status=complete msg=None bytes_unchanged=False files=['w.sqlite']
+[W0 migrate meta-1] rc=0 code=None status=migrated msg=None bytes_unchanged=False files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+W0 journal_mode -> wal files ['w.sqlite', 'w.sqlite.pre-meta-1.bak'] header bytes 18/19 = [2, 2]
+W0 Apple /usr/bin/sqlite3 -readonly on the WAL store without -shm: rc=1 out='' err='Parse error in 3rd command line argument: unable to open database file (14)' files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+[W1 ref resume (no lock)] rc=0 code=None status=complete msg=None bytes_unchanged=True files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+     identical artifact to r1: True
+[W1 nat resume (no lock)] rc=0 code=None status=complete msg=None bytes_unchanged=True files=['w.sqlite', 'w.sqlite-shm', 'w.sqlite-wal', 'w.sqlite.pre-meta-1.bak']
+     identical artifact to r1: True
+[W1 nat resume (lock)] rc=0 code=None status=complete msg=None bytes_unchanged=True files=['w.sqlite', 'w.sqlite-shm', 'w.sqlite-wal', 'w.sqlite.pre-meta-1.bak']
+     identical artifact to r1: True
+[W1 ref runtime-inspect] rc=0 code=None status=None msg=None bytes_unchanged=True files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+[W1 nat runtime-inspect] rc=0 code=None status=None msg=None bytes_unchanged=True files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+[W1 ref new id r2 (lock)] rc=0 code=None status=complete msg=None bytes_unchanged=False files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+     identical artifact to r1: True
+[W1 nat new id r3 (lock)] rc=0 code=None status=complete msg=None bytes_unchanged=False files=['w.sqlite', 'w.sqlite-shm', 'w.sqlite-wal', 'w.sqlite.pre-meta-1.bak']
+     identical artifact to r1: True
+[W1 ref resume r3 (no lock)] rc=0 code=None status=complete msg=None bytes_unchanged=True files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+     identical artifact to r1: True
+[W1 nat resume r2 (no lock)] rc=0 code=None status=complete msg=None bytes_unchanged=True files=['w.sqlite', 'w.sqlite-shm', 'w.sqlite-wal', 'w.sqlite.pre-meta-1.bak']
+     identical artifact to r1: True
+W1 g_runs after: ['r1', 'r2', 'r3'] journal_mode wal
+[W2 undecodable declaration | ref resume (no lock)] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+[W2 undecodable declaration | nat resume (no lock)] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['w.sqlite', 'w.sqlite-shm', 'w.sqlite-wal', 'w.sqlite.pre-meta-1.bak']
+[W2 undecodable declaration | ref runtime-inspect] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+[W2 undecodable declaration | nat runtime-inspect] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics b'\\xff\\x00\\xfe'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['w.sqlite', 'w.sqlite.pre-meta-1.bak']
+
+##### M1: valid-text declaration rendering (reference vs native runtime-inspect, same store)
+[M0 ref mints r1 (lock)] rc=0 code=None status=complete msg=None bytes_unchanged=False files=['m.sqlite']
+[M0 migrate meta-1] rc=0 code=None status=migrated msg=None bytes_unchanged=False files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 newline 0a | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\n'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 newline 0a | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\n'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 newline 0a | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\n'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 backslash 5c | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\\\'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 backslash 5c | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\\\'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 backslash 5c | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\\\'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 DEL 7f | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\x7f'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 DEL 7f | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\x7f'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 DEL 7f | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\x7f'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 NUL 00 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\x00'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 NUL 00 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\x00'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 NUL 00 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\x00'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 NEL U+0085 c285 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\x85'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 NEL U+0085 c285 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\x85'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 NEL U+0085 c285 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\x85'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 two quotes '' 2727 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg='Store declares semantics "\'\'"; this engine is primordial-general-1. Nothing was changed' bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 two quotes '' 2727 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg='Store declares semantics "\'\'"; this engine is primordial-general-1. Nothing was changed' bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 two quotes '' 2727 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg='Store declares semantics "\'\'"; this engine is primordial-general-1. Nothing was changed' bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 right value + NUL 7072696d6f726469616c2d67656e6572616c2d3100 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics 'primordial-general-1\\x00'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 right value + NUL 7072696d6f726469616c2d67656e6572616c2d3100 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics 'primordial-general-1\\x00'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 right value + NUL 7072696d6f726469616c2d67656e6572616c2d3100 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics 'primordial-general-1\\x00'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 backslashes and both quotes 5c5c2722 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg='Store declares semantics \'\\\\\\\\\\\'"\'; this engine is primordial-general-1. Nothing was changed' bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 backslashes and both quotes 5c5c2722 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg='Store declares semantics \'\\\\\\\\\\\'"\'; this engine is primordial-general-1. Nothing was changed' bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 backslashes and both quotes 5c5c2722 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg='Store declares semantics \'\\\\\\\\\\\'"\'; this engine is primordial-general-1. Nothing was changed' bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 tab CR 090d | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\t\\r'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 tab CR 090d | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\t\\r'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 tab CR 090d | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\\t\\r'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 NBSP U+00A0 c2a0 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\xa0'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 NBSP U+00A0 c2a0 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\xa0'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 NBSP U+00A0 c2a0 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\xa0'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 ZWSP U+200B e2808b | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\u200b'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 ZWSP U+200B e2808b | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\u200b'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 ZWSP U+200B e2808b | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\u200b'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 LINE SEP U+2028 e280a8 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\u2028'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 LINE SEP U+2028 e280a8 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\u2028'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 LINE SEP U+2028 e280a8 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\u2028'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 U+1FA89 (assigned after Unicode 14) f09faa89 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\U0001fa89'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 U+1FA89 (assigned after Unicode 14) f09faa89 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\U0001fa89'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 U+1FA89 (assigned after Unicode 14) f09faa89 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '\U0001fa89'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 emoji U+1F600 f09f9880 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '😀'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 emoji U+1F600 f09f9880 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '😀'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 emoji U+1F600 f09f9880 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics '😀'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+[M1 plain other-engine 6f746865722d656e67696e65 | ref] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics 'other-engine'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 plain other-engine 6f746865722d656e67696e65 | nat] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics 'other-engine'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 plain other-engine 6f746865722d656e67696e65 | ref 3.15] rc=1 code=E_STORE_SEMANTICS status=error msg="Store declares semantics 'other-engine'; this engine is primordial-general-1. Nothing was changed" bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+     -> codes E_STORE_SEMANTICS/E_STORE_SEMANTICS/E_STORE_SEMANTICS; messages IDENTICAL (ref 3.11 vs native vs ref 3.15)
+M1 summary: 15/15 cases with one message on reference 3.11, native and reference 3.15
+[M1 restored | ref resume (no lock)] rc=0 code=None status=complete msg=None bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+[M1 restored | nat resume (no lock)] rc=0 code=None status=complete msg=None bytes_unchanged=True files=['m.sqlite', 'm.sqlite.pre-meta-1.bak']
+
+##### T: --timeout 0 / -1 message text (fresh path, both engines, with and without lock)
+[T --timeout 0 | ref lock=True] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout 0 | ref lock=False] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout 0 | nat lock=True] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout 0 | nat lock=False] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout -1 | ref lock=True] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout -1 | ref lock=False] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout -1 | nat lock=True] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout -1 | nat lock=False] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout nan | ref lock=True] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout nan | ref lock=False] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout nan | nat lock=True] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout nan | nat lock=False] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout inf | ref lock=True] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout inf | ref lock=False] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout inf | nat lock=True] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout inf | nat lock=False] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout abc | ref lock=True] rc=2 code=None status=None msg=None bytes_unchanged=True files=[] stderr="                     [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --timeout: invalid float value: 'abc'"
+[T --timeout abc | ref lock=False] rc=2 code=None status=None msg=None bytes_unchanged=True files=[] stderr="                     [--max-output-bytes MAX_OUTPUT_BYTES]\n                       [--timeout TIMEOUT]\n                       file\n__main__.py run: error: argument --timeout: invalid float value: 'abc'"
+[T --timeout abc | nat lock=True] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+[T --timeout abc | nat lock=False] rc=1 code=E_BUDGET status=error msg='Positive deadline required' bytes_unchanged=True files=[]
+T files after: []

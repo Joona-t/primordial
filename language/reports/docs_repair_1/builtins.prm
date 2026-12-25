@@ -1,0 +1,10 @@
+module builtins;
+
+task main(raw: Text, items: List<I64>, index: I64) -> List<Text> effects [] {
+  let parsed: Text = match parse_i64(raw) { Ok(n) => i64_text(n * 2), Err(reason) => reason };
+  let got: Text = match list_get<I64>(items, index) { Ok(v) => i64_text(v), Err(reason) => reason };
+  let joined: Text = text_join(text_split("a,b,c", ","), "+");
+  let pushed: I64 = list_len<I64>(list_push<I64>(list_concat<I64>(items, items), 7));
+  let contains: Text = if text_contains("hello", "ell") { return "yes"; } else { return "no"; };
+  return [parsed, got, joined, i64_text(pushed), i64_text(text_len("🜂x")), contains];
+}

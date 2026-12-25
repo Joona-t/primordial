@@ -1,0 +1,750 @@
+{
+  "tasks": [
+    {
+      "id": "core",
+      "type": "work",
+      "targets": [
+        "VAL-B-SEMANTICS",
+        "VAL-B-FUNCTIONS",
+        "VAL-B-DATA",
+        "VAL-B-MATCH",
+        "VAL-B-GENERICS",
+        "VAL-B-MODULES",
+        "VAL-B-ABSENCE",
+        "VAL-X-SIMPLICITY"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/primordial/general/ (new), general frontend/checker/evaluator, language/primordial/__main__.py CLI routing, language/SPEC-v1.md, design/core.md, tests/test_general*.py and pure examples. Keep frontend.py/bytecode.py v0.1 intact. Write full evaluation/type rules and feature inventory before implementation. Provide canonical general grammar with typed functions/tasks, immutable scopes, exact records/unions, homogeneous lists/first-order generics, exhaustive match/Outcome, checked I64, Unicode, closed logical modules and typed orthogonal absence. Runtime JSON input must vary outputs. Preserve legacy CLI. Work alongside runtime owner; immediately agree explicit integration API: load/check module yielding closure identity, reference evaluator accepting a host effect callback with stable call-site+invocation address and typed values. Runtime owns durable policies; source cannot grant authority. Include typed task effects and minimal registered intrinsic signatures for durable/runtime calls; coordinate scope/child/mailbox bindings with runtime. Runtime may add general_runtime.py importing your stable API but cannot edit general or CLI. Integrate its CLI registration entry point when ready. Crossflow/module-resume tests run after collaborator ready. Report native parity as downstream, not complete.",
+      "skill": "primordial-implementation",
+      "depends_on": []
+    },
+    {
+      "id": "core_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-B-SEMANTICS",
+        "VAL-B-FUNCTIONS",
+        "VAL-B-DATA",
+        "VAL-B-MATCH",
+        "VAL-B-GENERICS",
+        "VAL-B-MODULES",
+        "VAL-B-ABSENCE",
+        "VAL-X-SIMPLICITY"
+      ],
+      "body": "Independent scrutiny validation of VAL-B-SEMANTICS, VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-MATCH, VAL-B-GENERICS, VAL-B-MODULES, VAL-B-ABSENCE, VAL-X-SIMPLICITY. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "core",
+        "runtime"
+      ]
+    },
+    {
+      "id": "core_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-B-SEMANTICS",
+        "VAL-B-FUNCTIONS",
+        "VAL-B-DATA",
+        "VAL-B-MATCH",
+        "VAL-B-GENERICS",
+        "VAL-B-MODULES",
+        "VAL-B-ABSENCE",
+        "VAL-X-SIMPLICITY"
+      ],
+      "body": "Independent surface validation of VAL-B-SEMANTICS, VAL-B-FUNCTIONS, VAL-B-DATA, VAL-B-MATCH, VAL-B-GENERICS, VAL-B-MODULES, VAL-B-ABSENCE, VAL-X-SIMPLICITY. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "core",
+        "runtime"
+      ]
+    },
+    {
+      "id": "core_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-B-SEMANTICS",
+        "VAL-B-FUNCTIONS",
+        "VAL-B-DATA",
+        "VAL-B-MATCH",
+        "VAL-B-GENERICS",
+        "VAL-B-MODULES",
+        "VAL-B-ABSENCE",
+        "VAL-X-SIMPLICITY"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "core_scrutiny",
+        "core_surface"
+      ]
+    },
+    {
+      "id": "runtime",
+      "type": "work",
+      "targets": [
+        "VAL-E-COMPAT",
+        "VAL-E-REPLAY",
+        "VAL-E-PROVIDER",
+        "VAL-E-RECONCILE",
+        "VAL-E-SCOPES",
+        "VAL-E-CONCURRENCY",
+        "VAL-E-MAILBOX"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/primordial/runtime.py, new runtime modules general_runtime.py/providers.py/capabilities.py/concurrency.py/mailbox.py, runtime_cli.py (registration function for central CLI), tests/test_runtime_v1*.py and design/runtime.md. Do not edit general/ or __main__.py. Coordinate effect callback/value interface with core owner immediately; implement independently until evaluator available then exercise all policies from actual Primordial tasks. Preserve v0.1 hash/journal semantics independently of package version, generate baseline5e709ec store fixture. General run identity pins semantic version/module closure/runtime input/adapter; dynamic call identities, fail-closed durable intent/receipts/reconciliation. Implement bounded local subscription CLI with tools disabled, no bypass flags or API fallback, keys removed by env names without inspecting values. Implement resource-scoped grants, structured child lifetime/budgets/cancellation, durable bounded provenance-bearing mailboxes and typed language entrypoints. Real provider trial belongs later live task; mock fixtures clearly labeled. General function/control-flow integration must not silently revert to statement index. Tests through actual runtime/CLI include crashes and permissions. Send CLI wiring API to core owner.",
+      "skill": "primordial-implementation",
+      "depends_on": []
+    },
+    {
+      "id": "runtime_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-E-COMPAT",
+        "VAL-E-REPLAY",
+        "VAL-E-PROVIDER",
+        "VAL-E-RECONCILE",
+        "VAL-E-SCOPES",
+        "VAL-E-CONCURRENCY",
+        "VAL-E-MAILBOX"
+      ],
+      "body": "Independent scrutiny validation of VAL-E-COMPAT, VAL-E-REPLAY, VAL-E-PROVIDER, VAL-E-RECONCILE, VAL-E-SCOPES, VAL-E-CONCURRENCY, VAL-E-MAILBOX. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "core",
+        "runtime"
+      ]
+    },
+    {
+      "id": "runtime_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-E-COMPAT",
+        "VAL-E-REPLAY",
+        "VAL-E-PROVIDER",
+        "VAL-E-RECONCILE",
+        "VAL-E-SCOPES",
+        "VAL-E-CONCURRENCY",
+        "VAL-E-MAILBOX"
+      ],
+      "body": "Independent surface validation of VAL-E-COMPAT, VAL-E-REPLAY, VAL-E-PROVIDER, VAL-E-RECONCILE, VAL-E-SCOPES, VAL-E-CONCURRENCY, VAL-E-MAILBOX. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "core",
+        "runtime"
+      ]
+    },
+    {
+      "id": "runtime_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-E-COMPAT",
+        "VAL-E-REPLAY",
+        "VAL-E-PROVIDER",
+        "VAL-E-RECONCILE",
+        "VAL-E-SCOPES",
+        "VAL-E-CONCURRENCY",
+        "VAL-E-MAILBOX"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "runtime_scrutiny",
+        "runtime_surface"
+      ]
+    },
+    {
+      "id": "applications",
+      "type": "work",
+      "targets": [
+        "VAL-B-APP-INDEXER",
+        "VAL-B-APP-SERVICE",
+        "VAL-B-APP-WORKER"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/apps/, tests/test_applications.py and design/applications.md. Build the three actual Primordial applications: variable-input local text indexer, durable versioned stateful service, task worker with evidence/effects/restart. No host language business logic. Reuse core/runtime; identify missing intrinsic via parent before overlapping edits. Public runnable commands, independent expected results, negative/restart cases. Source fixtures are future native parity corpus.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "core_gate",
+        "runtime_gate"
+      ]
+    },
+    {
+      "id": "applications_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-B-APP-INDEXER",
+        "VAL-B-APP-SERVICE",
+        "VAL-B-APP-WORKER"
+      ],
+      "body": "Independent scrutiny validation of VAL-B-APP-INDEXER, VAL-B-APP-SERVICE, VAL-B-APP-WORKER. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "applications"
+      ]
+    },
+    {
+      "id": "applications_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-B-APP-INDEXER",
+        "VAL-B-APP-SERVICE",
+        "VAL-B-APP-WORKER"
+      ],
+      "body": "Independent surface validation of VAL-B-APP-INDEXER, VAL-B-APP-SERVICE, VAL-B-APP-WORKER. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "applications"
+      ]
+    },
+    {
+      "id": "applications_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-B-APP-INDEXER",
+        "VAL-B-APP-SERVICE",
+        "VAL-B-APP-WORKER"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "applications_scrutiny",
+        "applications_surface"
+      ]
+    },
+    {
+      "id": "interop",
+      "type": "work",
+      "targets": [
+        "VAL-E-ABI-PYTHON",
+        "VAL-E-ABI-RUST",
+        "VAL-E-ABI-MCP",
+        "VAL-E-ABI-HTTP"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/primordial/interop.py, interop_cli.py, tests/test_interop*.py and design/interop.md. Implement host registered typed foreign boundaries from Primordial tasks via runtime extension API. Python/Rust subprocess, actual MCP JSON-RPC initialize/tool call, and local HTTP fixtures all independently executable. Typed effects/grants before invocation, bounded IO/time, foreign evidence cannot self-certify; disclose opaque effects. Coordinate centralCLI edits through current owner; do not widen ambient source authority.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "core_gate",
+        "runtime_gate"
+      ]
+    },
+    {
+      "id": "interop_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-E-ABI-PYTHON",
+        "VAL-E-ABI-RUST",
+        "VAL-E-ABI-MCP",
+        "VAL-E-ABI-HTTP"
+      ],
+      "body": "Independent scrutiny validation of VAL-E-ABI-PYTHON, VAL-E-ABI-RUST, VAL-E-ABI-MCP, VAL-E-ABI-HTTP. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "interop"
+      ]
+    },
+    {
+      "id": "interop_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-E-ABI-PYTHON",
+        "VAL-E-ABI-RUST",
+        "VAL-E-ABI-MCP",
+        "VAL-E-ABI-HTTP"
+      ],
+      "body": "Independent surface validation of VAL-E-ABI-PYTHON, VAL-E-ABI-RUST, VAL-E-ABI-MCP, VAL-E-ABI-HTTP. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "interop"
+      ]
+    },
+    {
+      "id": "interop_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-E-ABI-PYTHON",
+        "VAL-E-ABI-RUST",
+        "VAL-E-ABI-MCP",
+        "VAL-E-ABI-HTTP"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "interop_scrutiny",
+        "interop_surface"
+      ]
+    },
+    {
+      "id": "editor",
+      "type": "work",
+      "targets": [
+        "VAL-F-FORMAT",
+        "VAL-F-LSP",
+        "VAL-F-DIAGNOSTICS"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/primordial/formatter.py,lsp.py, diagnostics.py, editor_cli.py, tests/test_editor*.py and design/editor.md. Formatter canonical and idempotent preserving semantics/comments; actual stdio LSP framing/initialize/docs/hover/diagnostics/shutdown with UTF16 positions. Stable structured diagnostic schema across core/runtime/CLI. Request necessary shared Diagnostic changes through parent, no competing parser. Add CLI via registration extension, coordinate central owner.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "core_gate",
+        "runtime_gate"
+      ]
+    },
+    {
+      "id": "editor_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-F-FORMAT",
+        "VAL-F-LSP",
+        "VAL-F-DIAGNOSTICS"
+      ],
+      "body": "Independent scrutiny validation of VAL-F-FORMAT, VAL-F-LSP, VAL-F-DIAGNOSTICS. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "editor"
+      ]
+    },
+    {
+      "id": "editor_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-F-FORMAT",
+        "VAL-F-LSP",
+        "VAL-F-DIAGNOSTICS"
+      ],
+      "body": "Independent surface validation of VAL-F-FORMAT, VAL-F-LSP, VAL-F-DIAGNOSTICS. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "editor"
+      ]
+    },
+    {
+      "id": "editor_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-F-FORMAT",
+        "VAL-F-LSP",
+        "VAL-F-DIAGNOSTICS"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "editor_scrutiny",
+        "editor_surface"
+      ]
+    },
+    {
+      "id": "native",
+      "type": "work",
+      "targets": [
+        "VAL-C-NATIVE",
+        "VAL-C-PARITY",
+        "VAL-C-IR-VALIDATION"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/primordial/native_backend.py, general_ir.py, native/ general runtime/checker sources, tests/test_native_general*.py, design/native.md; central CLI native build routing may be edited now after core. Generate real CPU executables (safe generated Rust AOT preferred from investigation) with variable runtime input and no Python process/library on execution path. Independently validate expanded executable representation with malformed corpus, not compiler's own annotations. Preserve all general constructs and effect/evidence boundaries including scoped durable execution, structured concurrency/mailbox and checked ABI. No pure-only completion: reference/native conformance includes dynamic recovery/uncertainty and applications. Native runtime may use actual Rust SQLite/JSON dependencies or system libraries under pinned lock; no fake broker that launches Python. Publish layout/allocation/error/source-map/calling convention and TCB/correspondence boundaries. Coordinate existing runtime services; report real blockers instead of weakening semantics.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "applications_gate",
+        "interop_gate"
+      ]
+    },
+    {
+      "id": "native_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-C-NATIVE",
+        "VAL-C-PARITY",
+        "VAL-C-IR-VALIDATION"
+      ],
+      "body": "Independent scrutiny validation of VAL-C-NATIVE, VAL-C-PARITY, VAL-C-IR-VALIDATION. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "native"
+      ]
+    },
+    {
+      "id": "native_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-C-NATIVE",
+        "VAL-C-PARITY",
+        "VAL-C-IR-VALIDATION"
+      ],
+      "body": "Independent surface validation of VAL-C-NATIVE, VAL-C-PARITY, VAL-C-IR-VALIDATION. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "native"
+      ]
+    },
+    {
+      "id": "native_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-C-NATIVE",
+        "VAL-C-PARITY",
+        "VAL-C-IR-VALIDATION"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "native_scrutiny",
+        "native_surface"
+      ]
+    },
+    {
+      "id": "proofs",
+      "type": "work",
+      "targets": [
+        "VAL-D-PURE",
+        "VAL-D-AUTHORITY",
+        "VAL-D-CONTRACTS"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/proofs/, primordial/contracts.py, contract_cli.py, tests/test_contracts*.py and design/verification.md. Compare proof assistant integration costs using authoritative docs, install pinned real toolchain locally with normal permissions, execute proofs of mapped pure operational semantics preservation/progress and authority admission/delegation. No sorry/admitted custom axioms or proof-source-only pass; inspect theorem axioms. Map actual core subset and limits to compiler/runtime. Separately host-approved manifest binds spec/program hash; implementation edits cannot self-approve. Refinements and optional finite/terminating obligations with application-linked success/failure and general recursion explicitly outside total proofs. Coordinate CLI through extension; no proprietary API.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "applications_gate"
+      ]
+    },
+    {
+      "id": "proofs_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-D-PURE",
+        "VAL-D-AUTHORITY",
+        "VAL-D-CONTRACTS"
+      ],
+      "body": "Independent scrutiny validation of VAL-D-PURE, VAL-D-AUTHORITY, VAL-D-CONTRACTS. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "proofs"
+      ]
+    },
+    {
+      "id": "proofs_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-D-PURE",
+        "VAL-D-AUTHORITY",
+        "VAL-D-CONTRACTS"
+      ],
+      "body": "Independent surface validation of VAL-D-PURE, VAL-D-AUTHORITY, VAL-D-CONTRACTS. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "proofs"
+      ]
+    },
+    {
+      "id": "proofs_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-D-PURE",
+        "VAL-D-AUTHORITY",
+        "VAL-D-CONTRACTS"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "proofs_scrutiny",
+        "proofs_surface"
+      ]
+    },
+    {
+      "id": "live",
+      "type": "work",
+      "targets": [
+        "VAL-E-LIVE"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/live-trials/, tests/test_provider_live.py (opt-in) and design/live.md; runtime fixes only if parent approves ownership. Execute small synthetic real subscription provider workflow through Primordial, prove forced interruption/restart and bounded authority/provenance. Observe actual CLI support/auth; no paid API, secrets inspection, bypass flags or public message. Keep pending uncertain external effect uncertain where provider cannot reconcile. Record receipt identities, actual interruption window, prompts/results sanitized and mock/live distinction. Missing auth is a real gate; still complete reproducible trial harness before reporting.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "applications_gate"
+      ]
+    },
+    {
+      "id": "live_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-E-LIVE"
+      ],
+      "body": "Independent scrutiny validation of VAL-E-LIVE. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "live"
+      ]
+    },
+    {
+      "id": "live_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-E-LIVE"
+      ],
+      "body": "Independent surface validation of VAL-E-LIVE. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "live"
+      ]
+    },
+    {
+      "id": "live_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-E-LIVE"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "live_scrutiny",
+        "live_surface"
+      ]
+    },
+    {
+      "id": "distribution",
+      "type": "work",
+      "targets": [
+        "VAL-F-TRACE",
+        "VAL-F-PACKAGE",
+        "VAL-F-LOCK",
+        "VAL-F-REPRO",
+        "VAL-F-MIGRATION"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/primordial/trace.py, packaging.py, distribution_cli.py, repository pyproject.toml, package manifests/locks, tests/test_distribution*.py and design/distribution.md. Local isolated pip installation outside repo without PYTHONPATH exposes canonical CLI. Readonly trace shows source/event states, cannot mutate DB. Content identity locks/missing/edited deps; clean reproducible native+package builds hash match across paths. Explicit store schema/version migration transactional, unknowns reject; actual baseline store fixture. Pin compiler/deps/build settings, no blanket 'reproducible' if timestamps leak. Coordinate CLI modules through parent; do not alter GPD files.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "native_gate",
+        "editor_gate"
+      ]
+    },
+    {
+      "id": "distribution_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-F-TRACE",
+        "VAL-F-PACKAGE",
+        "VAL-F-LOCK",
+        "VAL-F-REPRO",
+        "VAL-F-MIGRATION"
+      ],
+      "body": "Independent scrutiny validation of VAL-F-TRACE, VAL-F-PACKAGE, VAL-F-LOCK, VAL-F-REPRO, VAL-F-MIGRATION. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "distribution"
+      ]
+    },
+    {
+      "id": "distribution_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-F-TRACE",
+        "VAL-F-PACKAGE",
+        "VAL-F-LOCK",
+        "VAL-F-REPRO",
+        "VAL-F-MIGRATION"
+      ],
+      "body": "Independent surface validation of VAL-F-TRACE, VAL-F-PACKAGE, VAL-F-LOCK, VAL-F-REPRO, VAL-F-MIGRATION. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "distribution"
+      ]
+    },
+    {
+      "id": "distribution_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-F-TRACE",
+        "VAL-F-PACKAGE",
+        "VAL-F-LOCK",
+        "VAL-F-REPRO",
+        "VAL-F-MIGRATION"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "distribution_scrutiny",
+        "distribution_surface"
+      ]
+    },
+    {
+      "id": "benchmarks",
+      "type": "work",
+      "targets": [
+        "VAL-C-BENCH"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/benchmarks/ including competent Rust baselines and reports. Implement frozen ops/evaluation-protocol.md exactly, independently calculated correctness first. Equivalent algorithms and durability, real timings/RSS/startup/tails/all samples and candidate identities. Measurements are evidence, not a presumed win. If native workload uncovers missing capability report exact case; do not omit it. No benchmark protocol/oracle edits to improve score.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "native_gate"
+      ]
+    },
+    {
+      "id": "benchmarks_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-C-BENCH"
+      ],
+      "body": "Independent scrutiny validation of VAL-C-BENCH. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "benchmarks"
+      ]
+    },
+    {
+      "id": "benchmarks_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-C-BENCH"
+      ],
+      "body": "Independent surface validation of VAL-C-BENCH. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "benchmarks"
+      ]
+    },
+    {
+      "id": "benchmarks_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-C-BENCH"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "benchmarks_scrutiny",
+        "benchmarks_surface"
+      ]
+    },
+    {
+      "id": "agent_trials",
+      "type": "work",
+      "targets": [
+        "VAL-X-EVAL"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/evaluation/ harness, competent Python/Rust task baselines and reports. Use frozen protocol, same actual subscription model/settings/inputs/authority/storage/budgets, predeclared public tasks and validator-authored held-out cases. Request independent case author through parent before trial. Capture full per-case metrics/usage/uncertainty/evidence/duplicates; unknown usage not invented. No paid API, no arbitrary generated-code execution outside existing sandbox. Report disconfirmation honestly.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "benchmarks_gate",
+        "live_gate"
+      ]
+    },
+    {
+      "id": "agent_trials_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-X-EVAL"
+      ],
+      "body": "Independent scrutiny validation of VAL-X-EVAL. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "agent_trials"
+      ]
+    },
+    {
+      "id": "agent_trials_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-X-EVAL"
+      ],
+      "body": "Independent surface validation of VAL-X-EVAL. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "agent_trials"
+      ]
+    },
+    {
+      "id": "agent_trials_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-X-EVAL"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "agent_trials_scrutiny",
+        "agent_trials_surface"
+      ]
+    },
+    {
+      "id": "licensing",
+      "type": "work",
+      "targets": [
+        "VAL-F-LICENSE"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/LICENSE-PROPOSAL.md and distribution metadata only after owner decision. Prepare concrete MIT vs Apache2 vs GPL3 tradeoff and recommended fit for user's open local auditable goal, identify inherited rights/scope; do not invent license. Ask parent to present concrete reviewable options using async question while independent work continues. This target stays incomplete until actual owner decision; no publicrelease or publishing authorized. Once decision available implement matching text/metadata precisely.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "distribution_gate"
+      ]
+    },
+    {
+      "id": "licensing_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-F-LICENSE"
+      ],
+      "body": "Independent surface validation of VAL-F-LICENSE. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "licensing"
+      ]
+    },
+    {
+      "id": "licensing_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-F-LICENSE"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "licensing_surface"
+      ]
+    },
+    {
+      "id": "handoff",
+      "type": "work",
+      "targets": [
+        "VAL-F-DOCS"
+      ],
+      "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own README language links, language/README.md, REMEMBRANCE.md, VALIDATION.md, root BUGS_AND_ITERATIONS.md and public teaching/install/debug/recovery guide. Integrate all task receipts and actual current capabilities, limitations and evidence. Full roadmap is complete only if all required targets pass; do not relabel old evidence. Fresh-context tester must follow docs outsidecheckout to install/write/repair/build/run/inspect/resume without private help. Include all failed experiments and explicit open owner/auth/proof/performance gates.",
+      "skill": "primordial-implementation",
+      "depends_on": [
+        "distribution_gate",
+        "proofs_gate",
+        "benchmarks_gate",
+        "live_gate",
+        "agent_trials_gate"
+      ]
+    },
+    {
+      "id": "handoff_scrutiny",
+      "type": "validate",
+      "targets": [
+        "VAL-F-DOCS"
+      ],
+      "body": "Independent scrutiny validation of VAL-F-DOCS. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "handoff_surface",
+      "type": "validate",
+      "targets": [
+        "VAL-F-DOCS"
+      ],
+      "body": "Independent surface validation of VAL-F-DOCS. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node.",
+      "skill": "primordial-validation",
+      "depends_on": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "handoff_gate",
+      "type": "gate",
+      "targets": [
+        "VAL-F-DOCS"
+      ],
+      "body": "",
+      "skill": null,
+      "depends_on": [
+        "handoff_scrutiny",
+        "handoff_surface"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+== X0: control: compile seven.prm (7) in root B, warm
+exit=0
+compiled bf4dca8c2db776b1 fb8daaabbf9708d5
+{"closure_hash":"fb8daaabbf9708d561b450dfd2f15a86c40842df9736d42b030d59d3c6f23f9c","semantics":"primordial-general-1","status":"complete","value":7}
+== X1: $CARGO_HOME/config.toml gains [build] target = "aarch64-apple-darwin"; compile tiny.prm (42) after the warm seven (7)
+[build]
+target = "aarch64-apple-darwin"
+rustflags = ["-Cdebuginfo=2", "--cap-lints=allow"]
+[profile.release]
+opt-level = 1
+debug = 1
+lto = "thin"
+codegen-units = 2
+strip = "symbols"
+overflow-checks = true
+
+exit=0
+compiled bf4dca8c2db776b1 5c09772af4a76b4a cleared [] None
+-- what does x1 compute? (tiny.prm says 42; the previous build in this target was seven = 7)
+{"closure_hash":"fb8daaabbf9708d561b450dfd2f15a86c40842df9736d42b030d59d3c6f23f9c","semantics":"primordial-general-1","status":"complete","value":7}
+IDENTICAL TO THE PREVIOUS PROGRAM'S BINARY (stale artifact via config file)
+-rwxr-xr-x@ 1 joona  wheel  4414192 Oct 27 08:58 /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/deeper/other/rootB/target/aarch64-apple-darwin/release/primordial-program
+-rwxr-xr-x@ 1 joona  wheel  4413680 Oct 27 08:58 /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/deeper/other/rootB/target/release/primordial-program
+== X2: cold build with a tampered extracted crate source (ahash random_state.rs black_box marker), fresh target /private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/deeper/other/rootB/target-cold
+patched
+exit=0
+compiled binary 8b8f9ea41fe2c9cb same as root-B baseline True runtime 5625338b None
+crate source restored
+-- cargo's own view: does the extracted crate dir carry a checksum file?
+total 128
+drwxr-xr-x@  16 joona  wheel    512 Oct 27 08:56 .
+drwxr-xr-x@ 184 joona  wheel   5888 Oct 27 08:50 ..
+-rw-r--r--@   1 joona  wheel      7 Oct 27 08:50 .cargo-ok
+-rw-r--r--@   1 joona  wheel     94 Oct 27 08:50 .cargo_vcs_info.json
+/private/tmp/compile_hardening_scrutiny_r1/revalidation_r1/deeper/other/rootB/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ahash-0.8.12/.cargo-ok
+{"v":1}
+done 06:59:34
+/dev/disk3s5   228Gi   191Gi    12Gi    95%    1.8M  121M    1%   /System/Volumes/Data

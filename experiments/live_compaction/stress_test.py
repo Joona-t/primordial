@@ -15,19 +15,11 @@ Each phase runs both A (raw) and B (instrumented) conditions.
 
 import sys
 import json
-import hashlib
 import random
-import string
-import time
 from pathlib import Path
-from dataclasses import dataclass, field, asdict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "tools"))
 
-from forge_nulls import AbsenceState, absent
-from forge_stage_output import create_v1_stage_artifact, create_v1_stage_summary
-from forge_chamber import create_chamber, register_stage, seal_chamber, validate_chamber
-from forge_trace_codec import encode_trace, verify_trace, trace_stats
 
 # ── Canary Generation ────────────────────────────────────────────────
 

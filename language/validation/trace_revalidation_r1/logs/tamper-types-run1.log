@@ -1,0 +1,15 @@
+case                                     exit traceback outcome leak
+g_runs.identity = []                     1    True      (no json) 
+g_runs.identity = "str"                  1    True      (no json) 
+g_runs.result = "str"                    0    False     trace status=complete 
+g_runs.result = 7                        0    False     trace status=complete 
+g_events.result = "str"                  0    False     trace status=complete 
+g_intents.identity = []                  1    True      (no json) 
+g_intents.identity = "str"               1    True      (no json) 
+g_intents.identity = {} (no keys)        0    False     trace status=uncertain 
+g_provider_receipts.body = "str"         0    False     trace status=complete 
+g_provider_receipts.body = [..]          0    False     trace status=complete 
+artifacts.body = "str"                   0    False     trace status=complete 
+legacy steps.result = 7                  0    False     trace status=undetermined 
+legacy steps.result = "str"              0    False     trace status=undetermined 
+tracebacks: 4 of 13

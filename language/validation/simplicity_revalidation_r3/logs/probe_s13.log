@@ -1,0 +1,13 @@
+[PASS] setup/control_lock_created: expected=created observed=created
+[PASS] setup/control_compiled: expected=compiled observed=compiled
+[PASS] S13/control_ordinary_files: expected={'reference': ('complete', None), 'native': ('complete', None)} observed={'ref': (None, None, 'complete', 0), 'native': (None, None, 'complete', 0)}
+[INFO] S13/control_ordinary_files_engines_agree: expected=observation: do the engines agree? observed=True
+[PASS] setup/symlink_lock_created: expected=created observed=created
+[PASS] setup/symlink_compiled: expected=compiled observed=compiled
+[PASS] S13/symlink_escape: expected={'reference': ('E_LOCK_ESCAPE', 'Locked module util escapes the package root'), 'native': ('complete', None)} observed={'ref': ('E_LOCK_ESCAPE', 'Locked module util escapes the package root', 'error', 1), 'native': (None, None, 'complete', 0)}
+[INFO] S13/symlink_escape_engines_agree: expected=observation: do the engines agree? observed=False
+[PASS] setup/collision_lock_created: expected=created observed=created
+[PASS] setup/collision_compiled: expected=compiled observed=compiled
+[FAIL] S13/inode_collision: expected={'reference': ('E_LOCK_COLLISION', 'Locked modules data and util resolve to one file'), 'native': ('E_LOCK_MISMATCH', 'Locked module util has changed')} observed={'ref': ('E_LOCK_COLLISION', 'Locked modules data and util resolve to one file', 'error', 1), 'native': (None, None, 'complete', 0)}
+[INFO] S13/inode_collision_engines_agree: expected=observation: do the engines agree? observed=False
+{"PASS": 8, "INFO": 3, "FAIL": 1}

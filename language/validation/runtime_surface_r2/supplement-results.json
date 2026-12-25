@@ -1,0 +1,148 @@
+[
+  {
+    "name": "revoked-child-model-authority-on-persisted-replay",
+    "targets": [
+      "SCOPES",
+      "CONCURRENCY"
+    ],
+    "passed": true,
+    "detail": {
+      "full": [
+        0,
+        {
+          "status": "complete",
+          "run_id": "audit",
+          "result": {
+            "$type": "Outcome<Artifact<Text>>",
+            "tag": "Ok",
+            "values": [
+              {
+                "$opaque": "Artifact<Text>",
+                "id": "sha256:bc3a9372f6dd88b15acfb27bd3e9038ea450dbf187e64672fe155580f5c69c0f"
+              }
+            ]
+          },
+          "semantics": "primordial-general-1"
+        }
+      ],
+      "fresh_narrowed": [
+        0,
+        {
+          "status": "complete",
+          "run_id": "audit",
+          "result": {
+            "$type": "Outcome<Artifact<Text>>",
+            "tag": "Err",
+            "values": [
+              "E_PERMISSION"
+            ]
+          },
+          "semantics": "primordial-general-1"
+        }
+      ],
+      "replay_narrowed": [
+        1,
+        {
+          "status": "error",
+          "diagnostic": {
+            "code": "E_PERMISSION",
+            "message": "Host did not grant model.call on default",
+            "line": 0,
+            "column": 0
+          }
+        }
+      ],
+      "expected": "Replay cannot expose previous Ok after child model.call authority is removed."
+    }
+  },
+  {
+    "name": "shared-output-budget-and-parent-deadline",
+    "targets": [
+      "CONCURRENCY"
+    ],
+    "passed": true,
+    "detail": {
+      "output_await_receipts": [
+        [
+          "{\"$type\":\"Outcome<Artifact<Text>>\",\"tag\":\"Ok\",\"values\":[{\"$opaque\":\"Artifact<Text>\",\"id\":\"sha256:b9512408b41e0ddbbb9429b83267fb35370906494b251805cd83970affd7245e\"}]}"
+        ],
+        [
+          "{\"$type\":\"Outcome<Artifact<Text>>\",\"tag\":\"Err\",\"values\":[\"E_EFFECT_UNCERTAIN\"]}"
+        ]
+      ],
+      "replay_launches": 0,
+      "deadline_result": [
+        0,
+        {
+          "status": "complete",
+          "run_id": "deadline",
+          "result": {
+            "$type": "Outcome<Artifact<Text>>",
+            "tag": "Err",
+            "values": [
+              "E_DEADLINE"
+            ]
+          },
+          "semantics": "primordial-general-1"
+        }
+      ],
+      "elapsed": 1.1293394999811426,
+      "observed_child_pids_reaped": [
+        70098,
+        70590
+      ]
+    }
+  },
+  {
+    "name": "persisted-semantic-version-drift",
+    "targets": [
+      "COMPAT"
+    ],
+    "passed": true,
+    "detail": [
+      1,
+      {
+        "status": "error",
+        "diagnostic": {
+          "code": "E_RUN_MISMATCH",
+          "message": "Run source/modules/inputs/entry/semantics/adapter differ",
+          "line": 0,
+          "column": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "provider-itself-observes-committed-intent-before-response",
+    "targets": [
+      "PROVIDER"
+    ],
+    "passed": true,
+    "detail": {
+      "intents": 1,
+      "derive_receipts": 0,
+      "stdin": "launch witness"
+    }
+  },
+  {
+    "name": "installed-cli-command-control-audit",
+    "targets": [
+      "PROVIDER"
+    ],
+    "passed": true,
+    "detail": {
+      "action": "help only, no model invocation or credential inspection",
+      "executable": "/Users/darkfire/.local/bin/claude",
+      "flags": [
+        "--safe-mode",
+        "--restricted",
+        "--tools",
+        "--strict-mcp-config",
+        "--mcp-config",
+        "--no-session-persistence",
+        "--output-format"
+      ],
+      "returncode": 0
+    }
+  }
+]

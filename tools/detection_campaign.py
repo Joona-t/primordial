@@ -19,14 +19,11 @@ Does NOT modify any existing forge tool code.
 
 from __future__ import annotations
 
-import copy
 import json
 import sys
-import time
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 # Ensure tools/ is importable
 _tools_dir = Path(__file__).parent
@@ -35,7 +32,6 @@ if str(_tools_dir) not in sys.path:
 
 from fault_injector import (
     FAULT_TYPES,
-    FAULT_DESCRIPTIONS,
     MOCKLM_DETECTION,
     FaultInjector,
     bootstrap_ci,
@@ -432,7 +428,7 @@ class DetectionCampaign:
         for detection in all_detections:
             # Try to match detection to an injection point
             det_path = detection.get("path", "")
-            det_code = detection.get("code", "")
+            detection.get("code", "")
 
             # Parse stage index from error path (e.g., "stages[3].artifact.refs[0]")
             matched = False

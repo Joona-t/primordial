@@ -27,10 +27,7 @@ Does NOT modify any existing forge tool code. Wraps their output.
 from __future__ import annotations
 
 import copy
-import hashlib
-import json
 import random
-from typing import Any
 
 # Ensure tools/ is importable
 import sys
@@ -41,13 +38,10 @@ if str(_tools_dir) not in sys.path:
     sys.path.insert(0, str(_tools_dir))
 
 from forge_chamber import (
-    ForgeChamberError,
     register_stage,
-    seal_chamber,
     validate_chamber,
 )
 from forge_nulls import (
-    TRANSITION_TABLE,
     V1_ABSENCE_STATES,
     validate_transition,
 )

@@ -1,0 +1,19 @@
+usage: __main__.py trace [-h] --store STORE --run-id RUN_ID [--source SOURCE]
+                         [--root ROOT] [--show-bodies] [--show-receipts]
+                         [--json]
+
+options:
+  -h, --help       show this help message and exit
+  --store STORE    Existing store; opened mode=ro (immutable=1 for a WAL store
+                   without a live index), never created, no row written
+  --run-id RUN_ID  The single run to trace; other runs are never read
+  --source SOURCE  Program source whose closure must match the run identity
+                   for address mapping
+  --root ROOT      Package root for --source imports
+  --show-bodies    Print artifact, outbox and reconciliation text and run
+                   inputs (may hold user data)
+  --show-receipts  Print provider receipts and unreceipted intents unredacted
+                   (environment/argv-like, host-path and credential-like
+                   fields, URL queries)
+  --json           Emit one machine-readable object instead of the text
+                   rendering

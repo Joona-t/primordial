@@ -1,0 +1,59 @@
+{
+  "documents": [
+    {
+      "$type": "indexer::Document",
+      "fields": {
+        "id": "doc-a",
+        "text": "red red blue"
+      }
+    },
+    {
+      "$type": "indexer::Document",
+      "fields": {
+        "id": "doc-b",
+        "text": "blue 🜂"
+      }
+    }
+  ],
+  "edits": [
+    {
+      "$type": "indexer::Edit",
+      "tag": "Upsert",
+      "values": [
+        {
+          "$type": "indexer::Document",
+          "fields": {
+            "id": "doc-a",
+            "text": "green 🜂"
+          }
+        }
+      ]
+    },
+    {
+      "$type": "indexer::Edit",
+      "tag": "Delete",
+      "values": [
+        "doc-b"
+      ]
+    },
+    {
+      "$type": "indexer::Edit",
+      "tag": "Upsert",
+      "values": [
+        {
+          "$type": "indexer::Document",
+          "fields": {
+            "id": "doc-c",
+            "text": "green red"
+          }
+        }
+      ]
+    }
+  ],
+  "queries": [
+    "green",
+    "blue",
+    "🜂",
+    "red"
+  ]
+}

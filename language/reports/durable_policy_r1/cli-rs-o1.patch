@@ -1,0 +1,16 @@
+--- language/primordial/native_src/src/cli.rs	2026-10-27 05:08:40
++++ /private/tmp/durable_policy_r1/patched-tree/language/primordial/native_src/src/cli.rs	2026-10-27 05:15:04
+@@ -326,6 +326,13 @@
+             "Provide both --store and --run-id for durable execution",
+         );
+     }
++    // Host budgets are validated before any store is opened, as in the reference
++    // (native_revalidation_r1 O1); `evaluate` checks them again when it starts.
++    let fuel = counter(&options, "--fuel", 100000)?;
++    let depth = integer(&options, "--depth-limit", 256)?;
++    if fuel == 0 || !(1..=256).contains(&depth) {
++        return fail("E_BUDGET", "Positive fuel and depth1..256 required");
++    }
+     let decl = program
+         .functions
+         .get(&name)

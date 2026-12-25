@@ -1,0 +1,28 @@
+[FAIL] doc_full_inventory_fixed: expected=checked observed=E_DUPLICATE Binding/declaration shadows builtin Missing
+[PASS] if_as_statement: expected=E_PARSE observed=E_PARSE Expected 'return', found 'if'
+[PASS] nullary_ctor_without_parens: expected=E_CALL|E_PARSE|E_TYPE|E_UNBOUND observed=E_UNBOUND Unknown binding Known
+[PASS] nullary_ctor_with_parens: expected=checked observed=checked 
+[INFO] tc_list: expected=? observed=checked 
+[INFO] tc_record_ctor: expected=? observed=checked 
+[INFO] tc_record_decl: expected=? observed=checked 
+[INFO] tc_union_decl: expected=? observed=checked 
+[INFO] tc_params: expected=? observed=checked 
+[INFO] tc_call_args: expected=? observed=E_PARSE Expected expression
+[INFO] tc_match_arms: expected=? observed=checked 
+[INFO] tc_type_args: expected=? observed=E_PARSE Expected ';', found ','
+[INFO] tc_effects: expected=? observed=E_PARSE Expected identifier
+[INFO] tc_type_params: expected=? observed=E_PARSE Expected identifier
+[INFO] tc_pattern_bindings: expected=? observed=E_PARSE Expected identifier
+[INFO] fmt_block_arm:
+module probe;
+task main() -> I64 effects [] {
+    return match Ok < I64 >(1) {
+        Ok(v) => {
+            let y: I64 = v + 1;
+            return y;
+        }, Err(e) => 0
+    };
+}
+
+[INFO] entry_fn_not_task: complete:4 
+TOTAL 17 {'PASS': 3, 'FAIL': 1, 'INFO': 13}

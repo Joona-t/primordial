@@ -1,0 +1,162 @@
+PASS  init-authority  {"status": "authority_created", "directory": "/private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/authority"}
+
+PASS  program type-checks  (None, None)
+PASS  A prove const_bool_unused_i64_param (3 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve const_bool_unused_i64_param  ('approved', None)
+PASS  A check const_bool_unused_i64_param at {"x": 1} -> true covered=True  ('contract_checked', None, True, True)
+PASS  A prove const_ok_outcome_unused_text_param_with_refinement (3 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve const_ok_outcome_unused_text_param_with_refinement  ('approved', None)
+PASS  A check const_ok_outcome_unused_text_param_with_refinement at {"x": "zz"} -> {"$type": "Outcome<I64>", "tag": "Ok", "values": [4]} covered=False  ('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [4]}, False)
+PASS  A prove first_param_unused (4 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve first_param_unused  ('approved', None)
+PASS  A check first_param_unused at {"a": 1, "b": -3} -> -3 covered=True  ('contract_checked', None, -3, True)
+PASS  A prove unused_let_beside_used_chain (3 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve unused_let_beside_used_chain  ('approved', None)
+PASS  A check unused_let_beside_used_chain at {"x": 9223372036854775806} -> 9223372036854775806 covered=True  ('contract_checked', None, 9223372036854775806, True)
+PASS  A prove three_dependent_unused_lets (2 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve three_dependent_unused_lets  ('approved', None)
+PASS  A check three_dependent_unused_lets at {"x": -7} -> -7 covered=True  ('contract_checked', None, -7, True)
+PASS  A prove imported_callee_ignores_both_params (2 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve imported_callee_ignores_both_params  ('approved', None)
+PASS  A check imported_callee_ignores_both_params at {"x": 2} -> 3 covered=True  ('contract_checked', None, 3, True)
+PASS  A prove unary_result_unused_bool_param (6 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve unary_result_unused_bool_param  ('approved', None)
+PASS  A check unary_result_unused_bool_param at {"x": -1, "flag": true} -> 1 covered=True  ('contract_checked', None, 1, True)
+PASS  A prove constant_expected_over_short_circuit (2 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve constant_expected_over_short_circuit  ('approved', None)
+PASS  A check constant_expected_over_short_circuit at {"a": false, "b": true} -> false covered=True  ('contract_checked', None, False, True)
+PASS  A prove unused_let_before_const_ok_text_refined (2 cases)  ('proved', None, 'axioms=Classical.choice,Quot.sound,propext', '')
+PASS  A approve unused_let_before_const_ok_text_refined  ('approved', None)
+PASS  A check unused_let_before_const_ok_text_refined at {"t": "x"} -> {"$type": "Outcome<Text>", "tag": "Ok", "values": ["ok"]} covered=True  ('contract_checked', None, {'$type': 'Outcome<Text>', 'tag': 'Ok', 'values': ['ok']}, True)
+PASS  A prove unused_let_before_comparison (2 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve unused_let_before_comparison  ('approved', None)
+PASS  A check unused_let_before_comparison at {"a": 1, "b": 2} -> true covered=True  ('contract_checked', None, True, True)
+PASS  A prove if_both_arms_same_constant (3 cases)  ('proved', None, 'axioms=propext', '')
+PASS  A approve if_both_arms_same_constant  ('approved', None)
+PASS  A check if_both_arms_same_constant at {"x": -5} -> 10 covered=True  ('contract_checked', None, 10, True)
+PASS  B prove const_bool_wrong: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-hjk6of4r/Obligation.lean:58:143: error: Tactic `decide` p')
+PASS  B approve const_bool_wrong: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove const_ok_wrong_value: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-3nv4im6l/Obligation.lean:58:173: error: Tactic `decide` p')
+PASS  B approve const_ok_wrong_value: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove const_ok_refinement_violated: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-ek6khzkk/Obligation.lean:58:173: error: Tactic `decide` p')
+PASS  B approve const_ok_refinement_violated: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove const_ok_vs_err: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-oi5068x2/Obligation.lean:58:173: error: Tactic `decide` p')
+PASS  B approve const_ok_vs_err: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove first_param_unused_wrong_input: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-8az3nrr7/Obligation.lean:58:197: error: Tactic `decide` p')
+PASS  B approve first_param_unused_wrong_input: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove used_chain_overflows_at_max: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-b0te1cba/Obligation.lean:58:197: error: Tactic `decide` p')
+PASS  B approve used_chain_overflows_at_max: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove three_lets_wrong_expected: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-dhd75ynl/Obligation.lean:58:145: error: Tactic `decide` p')
+PASS  B approve three_lets_wrong_expected: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove imported_callee_wrong_const: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-bsahondo/Obligation.lean:59:143: error: Tactic `decide` p')
+PASS  B approve imported_callee_wrong_const: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove unary_wrong_sign: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-v82x6h6j/Obligation.lean:58:185: error: Tactic `decide` p')
+PASS  B approve unary_wrong_sign: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove short_circuit_wrong_const: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-jqkju38z/Obligation.lean:58:176: error: Tactic `decide` p')
+PASS  B approve short_circuit_wrong_const: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove const_ok_text_wrong: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-c7mhr5fq/Obligation.lean:58:223: error: Tactic `decide` p')
+PASS  B approve const_ok_text_wrong: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove const_ok_text_refinement_violated: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-emq540a1/Obligation.lean:58:223: error: Tactic `decide` p')
+PASS  B approve const_ok_text_refinement_violated: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove comparison_wrong_at_equal: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-cpy4lr4s/Obligation.lean:58:197: error: Tactic `decide` p')
+PASS  B approve comparison_wrong_at_equal: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove if_const_wrong: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-7n49q81g/Obligation.lean:58:143: error: Tactic `decide` p')
+PASS  B approve if_const_wrong: refused, no approval file  E_CONTRACT_PROOF
+PASS  B prove text_injection_in_expected_is_data: E_CONTRACT_PROOF by decide, not a linter  ('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-9d6y_sfe/Obligation.lean:58:223: error: Tactic `decide` p')
+PASS  B approve text_injection_in_expected_is_data: refused, no approval file  E_CONTRACT_PROOF
+PASS  C ContractModel.lean carries no linter option  
+PASS  C diff HEAD->tree generator const_bool_unused_i64_param: exactly +set_option linter.unusedVariables false  ['+set_option linter.unusedVariables false']
+PASS  C option position const_bool_unused_i64_param: after the namespace line, before every generated def/theorem, header byte-identical above  (51, [])
+PASS  C direct Lean: HEAD text fails only on the linter const_bool_unused_i64_param  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run0/Obligation.lean:54:8: error: Variable name `v1` is not explicitly referenced.
+PASS  C direct Lean: tree text proves const_bool_unused_i64_param  'PrimordialContract.obligation_1' depends on axioms: [propext] 'PrimordialContract.obligation_2' depends on axioms: [propext] 'PrimordialContract.obligation_3' 
+PASS  C direct Lean: HEAD text without -DwarningAsError proves const_bool_unused_i64_param (the kernel always accepted it)  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run2/Obligation.lean:54:8: warning: Variable name `v1` is not explicitly reference
+PASS  C linter flipped back on refuses const_bool_unused_i64_param with the linter note  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run3/Obligation.lean:55:8: error: Variable name `v1` is not ex
+PASS  C run_lean on the flipped text says "linter promoted to an error (not a kernel verdict)" const_bool_unused_i64_param  Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T
+PASS  C CLI --output == library text and proof_sha256 == sha256(text) const_bool_unused_i64_param  e84804a53a50f3a9
+PASS  C diff HEAD->tree generator three_dependent_unused_lets: exactly +set_option linter.unusedVariables false  ['+set_option linter.unusedVariables false']
+PASS  C option position three_dependent_unused_lets: after the namespace line, before every generated def/theorem, header byte-identical above  (51, [])
+PASS  C direct Lean: HEAD text fails only on the linter three_dependent_unused_lets  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run5/Obligation.lean:54:239: error: Variable name `v8` is not explicitly reference
+PASS  C direct Lean: tree text proves three_dependent_unused_lets  'PrimordialContract.obligation_1' depends on axioms: [propext] 'PrimordialContract.obligation_2' depends on axioms: [propext] 
+PASS  C direct Lean: HEAD text without -DwarningAsError proves three_dependent_unused_lets (the kernel always accepted it)  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run7/Obligation.lean:54:239: warning: Variable name `v8` is not explicitly referen
+PASS  C linter flipped back on refuses three_dependent_unused_lets with the linter note  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run8/Obligation.lean:55:239: error: Variable name `v8` is not 
+PASS  C run_lean on the flipped text says "linter promoted to an error (not a kernel verdict)" three_dependent_unused_lets  Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T
+PASS  C CLI --output == library text and proof_sha256 == sha256(text) three_dependent_unused_lets  4832c5c705532d3e
+PASS  C diff HEAD->tree generator constant_expected_over_short_circuit: exactly +set_option linter.unusedVariables false  ['+set_option linter.unusedVariables false']
+PASS  C option position constant_expected_over_short_circuit: after the namespace line, before every generated def/theorem, header byte-identical above  (51, [])
+PASS  C direct Lean: HEAD text fails only on the linter constant_expected_over_short_circuit  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run10/Obligation.lean:55:14: error: Variable name `x0` is not explicitly reference
+PASS  C direct Lean: tree text proves constant_expected_over_short_circuit  'PrimordialContract.obligation_1' depends on axioms: [propext] 'PrimordialContract.obligation_2' depends on axioms: [propext] 
+PASS  C direct Lean: HEAD text without -DwarningAsError proves constant_expected_over_short_circuit (the kernel always accepted it)  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run12/Obligation.lean:55:14: warning: Variable name `x0` is not explicitly referen
+PASS  C linter flipped back on refuses constant_expected_over_short_circuit with the linter note  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run13/Obligation.lean:56:14: error: Variable name `x0` is not 
+PASS  C run_lean on the flipped text says "linter promoted to an error (not a kernel verdict)" constant_expected_over_short_circuit  Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T
+PASS  C CLI --output == library text and proof_sha256 == sha256(text) constant_expected_over_short_circuit  60b4c8079ffdb98f
+PASS  C diff HEAD->tree generator unused_let_before_const_ok_text_refined: exactly +set_option linter.unusedVariables false  ['+set_option linter.unusedVariables false']
+PASS  C option position unused_let_before_const_ok_text_refined: after the namespace line, before every generated def/theorem, header byte-identical above  (51, [])
+PASS  C direct Lean: HEAD text fails only on the linter unused_let_before_const_ok_text_refined  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run15/Obligation.lean:54:9: error: Variable name `v1` is not explicitly referenced
+PASS  C direct Lean: tree text proves unused_let_before_const_ok_text_refined  'PrimordialContract.obligation_1' depends on axioms: [propext, Classical.choice, Quot.sound] 'PrimordialContract.obligation_2' depends on axioms: [propext, Clas
+PASS  C direct Lean: HEAD text without -DwarningAsError proves unused_let_before_const_ok_text_refined (the kernel always accepted it)  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run17/Obligation.lean:54:9: warning: Variable name `v1` is not explicitly referenc
+PASS  C linter flipped back on refuses unused_let_before_const_ok_text_refined with the linter note  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run18/Obligation.lean:55:9: error: Variable name `v1` is not e
+PASS  C run_lean on the flipped text says "linter promoted to an error (not a kernel verdict)" unused_let_before_const_ok_text_refined  Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T
+PASS  C CLI --output == library text and proof_sha256 == sha256(text) unused_let_before_const_ok_text_refined  b6d7e5fef3830fc8
+PASS  C diff HEAD->tree generator if_both_arms_same_constant: exactly +set_option linter.unusedVariables false  ['+set_option linter.unusedVariables false']
+PASS  C option position if_both_arms_same_constant: after the namespace line, before every generated def/theorem, header byte-identical above  (51, [])
+PASS  C direct Lean: HEAD text fails only on the linter if_both_arms_same_constant  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run20/Obligation.lean:55:14: error: Variable name `x0` is not explicitly reference
+PASS  C direct Lean: tree text proves if_both_arms_same_constant  'PrimordialContract.obligation_1' depends on axioms: [propext] 'PrimordialContract.obligation_2' depends on axioms: [propext] 'PrimordialContract.obligation_3' 
+PASS  C direct Lean: HEAD text without -DwarningAsError proves if_both_arms_same_constant (the kernel always accepted it)  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run22/Obligation.lean:55:14: warning: Variable name `x0` is not explicitly referen
+PASS  C linter flipped back on refuses if_both_arms_same_constant with the linter note  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run23/Obligation.lean:56:14: error: Variable name `x0` is not 
+PASS  C run_lean on the flipped text says "linter promoted to an error (not a kernel verdict)" if_both_arms_same_constant  Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T
+PASS  C CLI --output == library text and proof_sha256 == sha256(text) if_both_arms_same_constant  4f867e9511633eee
+PASS  C false const_bool_wrong: tree and HEAD texts fail with and without -DwarningAsError, all four name decide; the tree text never mentions a linter  (1, 1, 1, 1, '/private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run26/Obligation.lean:58:143: error: Tacti')
+PASS  C false used_chain_overflows_at_max: tree and HEAD texts fail with and without -DwarningAsError, all four name decide; the tree text never mentions a linter  (1, 1, 1, 1, '/private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run30/Obligation.lean:58:197: error: Tacti')
+PASS  C false const_ok_vs_err: tree and HEAD texts fail with and without -DwarningAsError, all four name decide; the tree text never mentions a linter  (1, 1, 1, 1, '/private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run34/Obligation.lean:58:173: error: Tacti')
+PASS  C false const_ok_text_refinement_violated: tree and HEAD texts fail with and without -DwarningAsError, all four name decide; the tree text never mentions a linter  (1, 1, 1, 1, '/private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run38/Obligation.lean:58:223: error: Tacti')
+PASS  C false short_circuit_wrong_const: tree and HEAD texts fail with and without -DwarningAsError, all four name decide; the tree text never mentions a linter  (1, 1, 1, 1, '/private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run42/Obligation.lean:58:176: error: Tacti')
+PASS  C false text_injection_in_expected_is_data: tree and HEAD texts fail with and without -DwarningAsError, all four name decide; the tree text never mentions a linter  (1, 1, 1, 1, '/private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run46/Obligation.lean:58:223: error: Tacti')
+PASS  C injected Text in expected is Char.ofNat data: no `sorry` token, one obligation, one #print  (1, 1)
+PASS  C sorry under the option line is an error under -DwarningAsError  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run49/Obligation.lean:58:8: error: declara
+PASS  C (information) sorry WITHOUT -DwarningAsError compiles with sorryAx: why the flag must stay  /private/tmp/tooling_hardening_revalidation_r1/contracts/contracts-py315/lean/run50/Obligation.lean:58:8: warning: decla
+PASS  C run_lean refuses: sorry -> E_CONTRACT_PROOF  Lean rejected the finite obligation: /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-dqt_aa66/Obligation.lean:58:8: error:
+PASS  C run_lean refuses: custom axiom -> E_PROOF_AXIOM  Unexpected theorem axiom: cheat, propext
+PASS  C run_lean refuses: extra obligation line -> E_CONTRACT_PROOF  Lean rejected the finite obligation: 'PrimordialContract.obligation_999' does not depend on any axioms 'PrimordialContract.obligation_1' dep
+PASS  C run_lean refuses: option line deleted -> E_CONTRACT_PROOF  Lean rejected the generated source on a linter promoted to an error (not a kernel verdict): /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T
+PASS  C run_lean refuses: all warnings disabled instead (set_option warningAsError false) -> E_PROOF_AXIOM  Unexpected theorem axiom: propext, sorryAx
+PASS  D wrapper: prove through the wrapper proved; argv = --version then -DwarningAsError=true <Obligation.lean>  ['--version', '-DwarningAsError=true /var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-proof-dzb74c_y/Obligation.lean']
+PASS  D wrapper: lean_sha256 binds the invoked binary  51e999a470363e63
+PASS  D inventory reserve_stock: proved, 35 cases, proof_sha256 == sha256(--output)  ('proved', '98c6c71cf67dff98f2b4fda501c520c965b7fad6ec930e76a0b49e9e4365e331')
+PASS  D inventory proof_sha256 unchanged since the earlier validation (98c6c71c…e331; contracts.py and the model are byte-identical)  98c6c71cf67dff98f2b4fda501c520c965b7fad6ec930e76a0b49e9e4365e331
+PASS  D inventory obligation vs committed proofs_r2 record: exactly the option line  ['+set_option linter.unusedVariables false']
+PASS  D inventory approve  None
+PASS  D inventory check {'stock': 5, 'amount': 2} -> Ok [3] covered=True  (None, {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [3]})
+PASS  D inventory check {'stock': 3, 'amount': 2} -> Ok [1] covered=False  (None, {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [1]})
+PASS  D inventory check {'stock': 2, 'amount': 0} -> Err ['quantity must be positive'] covered=True  (None, {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['quantity must be positive']})
+PASS  D inventory check {'stock': 1, 'amount': 2} -> Err ['insufficient stock'] covered=True  (None, {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['insufficient stock']})
+PASS  D inventory check {'stock': -3, 'amount': 1} -> E_REFINEMENT  E_REFINEMENT
+PASS  D approval re-signed over the pre-change proof hash: E_CONTRACT_APPROVAL (proof identity)  ('E_CONTRACT_APPROVAL', 'Approved proof identity mismatch')
+PASS  D edited proof.cases with the old signature: E_CONTRACT_APPROVAL (signature)  ('E_CONTRACT_APPROVAL', 'Approval signature mismatch')
+PASS  D edited spec under the old approval: E_CONTRACT_APPROVAL (spec_hash)  ('E_CONTRACT_APPROVAL', 'Approval does not match current spec_hash')
+PASS  D edited spec cannot overwrite the approval name (E_HOST_IO, O_EXCL); original bytes unchanged  E_HOST_IO
+PASS  D the edited (false) spec cannot be approved under a new name either: E_CONTRACT_PROOF  E_CONTRACT_PROOF
+PASS  E SIGINT while the Lean child runs (128-case approve with an unused let): nonzero exit, no approval, no temp dir left  (4254, -2)
+PASS  E 4 parallel approves on one name: exactly one approved, the rest E_HOST_IO  ['approved', 'E_HOST_IO', 'E_HOST_IO', 'E_HOST_IO']
+PASS  E the race winner verifies  None
+PASS  F loop at source (approve): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at root (approve): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at spec (approve): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at authority-dir (approve): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at lean (approve): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at lean (prove): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at source (prove): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at spec (prove): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at source (check): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at authority-dir (check): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F loop at lean (check): E_HOST_IO, exit 1, empty stderr  ('E_HOST_IO', '')
+PASS  F no approval written by any loop case  
+PASS  F loop as a directory component of the source path: E_HOST_IO  ('E_HOST_IO', '')
+PASS  F imported module is a loop: clean diagnostic, no traceback  ('E_IMPORT', '')
+PASS  F prove --output is a loop: E_HOST_IO, loop untouched  ('E_HOST_IO', '')
+PASS  F prove --output inside a loop directory: clean diagnostic  ('E_HOST_IO', '')
+PASS  F signing.key is a loop: E_CONTRACT_AUTHORITY  ('E_CONTRACT_AUTHORITY', '')
+PASS  F approval file is a loop: E_CONTRACT_AUTHORITY  ('E_CONTRACT_AUTHORITY', '')
+PASS  F init-authority --authority-dir is a loop: clean diagnostic, nothing created  ('E_HOST_IO', '')
+PASS  F init-authority inside a loop directory: clean diagnostic  ('E_HOST_IO', '')
+PASS  F control approve after the loop cases  None
+SUMMARY {'checks': 160, 'failed': []}

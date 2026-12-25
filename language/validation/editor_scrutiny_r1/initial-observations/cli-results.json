@@ -1,0 +1,811 @@
+[
+  {
+    "label": "exact",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "# introductory \ud83d\udf02\nmodule main;\ntask main() -> I64 effects [] {\n    let x = 8;\n    # exact trailing text  \n    return x - 3;\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "check_requires_change",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--check",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_FORMAT\", \"message\": \"Source requires canonical formatting\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": null}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "write",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--write",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"formatted\", \"changed\": true, \"source\": \"# introductory \\ud83d\\udf02\\nmodule main;\\ntask main() -> I64 effects [] {\\n    let x = 8;\\n    # exact trailing text  \\n    return x - 3;\\n}\\n\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "check_canonical",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--check",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"# introductory \\ud83d\\udf02\\nmodule main;\\ntask main() -> I64 effects [] {\\n    let x = 8;\\n    # exact trailing text  \\n    return x - 3;\\n}\\n\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-before-0",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 11, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"dbb7b4c52512d969e2343db119e185a7116deeb5ca281c6796bfbaa839f00df5\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "format-0",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 0\ntask main() -> I64 effects [] {\n    return 1 + 2 * 5;\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "second-format-0",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 0\ntask main() -> I64 effects [] {\n    return 1 + 2 * 5;\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-after-0",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 11, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"676504680eda4e779f8dd26b7228bd636cc292fc682110ba562ad59e2f667678\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-before-1",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": -2, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"041902c95b3d281418d0aca97f6718aac656d269ab6ba87e1026eb3f913ebcfb\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "format-1",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 1\ntask main() -> I64 effects [] {\n    return - 11 / 4;\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "second-format-1",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 1\ntask main() -> I64 effects [] {\n    return - 11 / 4;\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-after-1",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": -2, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"d3b1b7a92f30eb50cb3a6535f794d31833450967f71398e2022d69bfbaa5fa05\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-before-2",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": -3, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"2173d94629a4a9c44952ad141c533ef0f2a22b21271e30d643aeca3473910b5a\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "format-2",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 2\ntask main() -> I64 effects [] {\n    return - 11 % 4;\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "second-format-2",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 2\ntask main() -> I64 effects [] {\n    return - 11 % 4;\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-after-2",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": -3, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"4698c735bceddc23e5a77442f7148c9535e1058056944cae293428d09851a9bb\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-before-3",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": false, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"1a856a95e42348559a9a129a89f478f130b961bd842ac05d045d51ac9ed81f59\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "format-3",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 3\ntask main() -> Bool effects [] {\n    return false && 1 / 0 == 0;\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "second-format-3",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 3\ntask main() -> Bool effects [] {\n    return false && 1 / 0 == 0;\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-after-3",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": false, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"2f9ce672d97f64844d21331196ed2695de9386dcd19d4d8796dc8f39f04e738d\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-before-4",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 19, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"f16bdde68991d81033287b6f40a8f2fcb060d49d8531ced699378a15c33f7591\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "format-4",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 4\ntask main() -> I64 effects [] {\n    return if true {\n        return 19;\n    } else {\n        return 1 / 0;\n    };\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "second-format-4",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 4\ntask main() -> I64 effects [] {\n    return if true {\n        return 19;\n    } else {\n        return 1 / 0;\n    };\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-after-4",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 19, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"217cafe7803415a398acceba2616478fe17e350712f254d304e3f339a480b2ec\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-before-5",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 12, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"aa32ffbd475ab24ff6e413bed664b245c143f0671ad02e338b32f1ae12201c0a\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "format-5",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 5\ntask main() -> I64 effects [] {\n    return match [5, 7] {\n        [] => 0, [h, ..tail] => h + tail[0]\n    };\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "second-format-5",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 5\ntask main() -> I64 effects [] {\n    return match [5, 7] {\n        [] => 0, [h, ..tail] => h + tail[0]\n    };\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-after-5",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 12, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"af138bb114c4d5b522c2ff75f47c443aa0b60c1e160c07a3c34524d5488bf3d7\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-before-6",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 3, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"e3592ff4c87b34f3e714711ffbdf310c29d1db692b6dab4182c8011a81d3b732\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "format-6",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 6\ntask main() -> I64 effects [] {\n    return match Err < I64 >(\"bad\") {\n        Ok(v) => v, Err(reason) => text_len(reason)\n    };\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "second-format-6",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 6\ntask main() -> I64 effects [] {\n    return match Err < I64 >(\"bad\") {\n        Ok(v) => v, Err(reason) => text_len(reason)\n    };\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-after-6",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 3, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"820ce84eada048c38cc107f1c2e4a9b43f2a80e5ba37d899f3c659d7a98767a2\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-before-7",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": \"#\\ud80c\\udc80\\na\\\"\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"e0d4f50d047ea9749457de0d22a8a82ae6c00b5b18f3bd88a7470d9e386ea66c\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "format-7",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 7\ntask main() -> Text effects [] {\n    return \"#\ud80c\udc80\\n\\u0061\\\"\";\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "second-format-7",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\n# case 7\ntask main() -> Text effects [] {\n    return \"#\ud80c\udc80\\n\\u0061\\\"\";\n}\n# eof\n",
+    "stderr": ""
+  },
+  {
+    "label": "eval-after-7",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": \"#\\ud80c\\udc80\\na\\\"\", \"semantics\": \"primordial-general-1\", \"closure_hash\": \"9d456b9b93dc05c2391507d8499431b2eb1e968b07954cbe71cc5bcc7cfc20ec\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-1",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module\n# note at boundary 1\nmain;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-second-1",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module\n# note at boundary 1\nmain;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-eval-1",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 9, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"e6d1413a3afa561562381f39edc8456bc8c8bea9d88eef65d1c5ae276355eb15\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-5",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box\n# note at boundary 5\n< T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-second-5",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box\n# note at boundary 5\n< T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-eval-5",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 9, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"6561fce44ced5cdd889e6e0a0058c1436e7a327ce17760a7ad36f547ef8c84fd\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-12",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box < T > {\n    value: T\n    # note at boundary 12\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-second-12",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box < T > {\n    value: T\n    # note at boundary 12\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-eval-12",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 9, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"f2d105e06e5af6235a6e3bd22b51e5d88b31004e017b481cdda65412321817b8\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-23",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T)\n# note at boundary 23\n-> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-second-23",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T)\n# note at boundary 23\n-> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-eval-23",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 9, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"4eed25a7ef96fbcedb9c62be35bfe5d3dd9662474f73e01c850366b1b3761ced\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-35",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() ->\n# note at boundary 35\nI64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-second-35",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() ->\n# note at boundary 35\nI64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-eval-35",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 9, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"c8b325315193d84c88936eab2a51bc4b8959812c943c0baac64daabf647a6241\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-81",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs)\n    # note at boundary 81\n    ;\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-second-81",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nrecord Box < T > {\n    value: T\n}\nfn id < T >(x: T) -> T {\n    return x;\n}\ntask main() -> I64 effects [] {\n    let xs: List < I64 >=[];\n    let b = Box < I64 > {\n        value: id < I64 >(9)\n    };\n    return b.value + list_len < I64 >(xs)\n    # note at boundary 81\n    ;\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "comment-eval-81",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 9, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"dd1ab1dc2767a49952751720d9e8b0b6d6b401bec442d7103735385eed66383a\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "import-format",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--root",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79"
+    ],
+    "exit": 0,
+    "stdout": "module main;\nimport dep;\ntask main() -> I64 effects [] {\n    return dep::calc < I64 >(27);\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "import-run",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--root",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"value\": 27, \"semantics\": \"primordial-general-1\", \"closure_hash\": \"fcb4306367773dd8ab120dae68d6be300cee5d5746bbc3155a2fbce12fa43384\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "legacy-before",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/legacy.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/old.sqlite",
+      "--run-id",
+      "old",
+      "--allow",
+      "store.write",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"old\", \"completed_steps\": 2, \"total_steps\": 2, \"result\": {\"type\": \"Artifact<Text>\", \"data\": \"sha256:50086a041335d8f6ec85e08ee2dc0b974d0ba9e54c224a18880f98b6463775bb\"}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "legacy-format",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/legacy.prm"
+    ],
+    "exit": 0,
+    "stdout": "task legacy effects [store.write] {\n    let a = remember(\"#\ud80c\udc80\\n\");\n    # retain legacy\n    return a;\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "legacy-after",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/legacy.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/new.sqlite",
+      "--run-id",
+      "new",
+      "--allow",
+      "store.write",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"new\", \"completed_steps\": 2, \"total_steps\": 2, \"result\": {\"type\": \"Artifact<Text>\", \"data\": \"sha256:50086a041335d8f6ec85e08ee2dc0b974d0ba9e54c224a18880f98b6463775bb\"}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "legacy-second",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/legacy.prm"
+    ],
+    "exit": 0,
+    "stdout": "task legacy effects [store.write] {\n    let a = remember(\"#\ud80c\udc80\\n\");\n    # retain legacy\n    return a;\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "pinned-before",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/pinned.sqlite",
+      "--run-id",
+      "pinned",
+      "--allow",
+      "store.write",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"pinned\", \"result\": {\"$opaque\": \"Artifact<Text>\", \"id\": \"sha256:17f23868ecd46c63d06fa8e8b544881b526a6d10ebac5ca36068699739f73e4b\"}, \"semantics\": \"primordial-general-1\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "pinned-format",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--write"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "pinned-resume",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/pinned.sqlite",
+      "--run-id",
+      "pinned",
+      "--allow",
+      "store.write",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_RUN_MISMATCH\", \"message\": \"Run source/modules/inputs/entry/semantics/adapter differ\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": null}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "syntax",
+    "command": [
+      "check",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"severity\": \"error\", \"line\": 1, \"column\": 48, \"module\": \"main\", \"source\": \"/private/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 48, \"offset\": 47}, \"end\": {\"line\": 1, \"column\": 48, \"offset\": 47}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "invalid-write-syntax",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--write",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected expression\", \"severity\": \"error\", \"line\": 1, \"column\": 48, \"module\": \"main\", \"source\": \"/private/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 48, \"offset\": 47}, \"end\": {\"line\": 1, \"column\": 48, \"offset\": 47}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "unicode_type",
+    "command": [
+      "check",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected I64, received Text\", \"severity\": \"error\", \"line\": 1, \"column\": 40, \"module\": \"main\", \"source\": \"/private/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 40, \"offset\": 39}, \"end\": {\"line\": 1, \"column\": 41, \"offset\": 40}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "invalid-write-unicode_type",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--write",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected I64, received Text\", \"severity\": \"error\", \"line\": 1, \"column\": 40, \"module\": \"main\", \"source\": \"/private/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 40, \"offset\": 39}, \"end\": {\"line\": 1, \"column\": 41, \"offset\": 40}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "effect",
+    "command": [
+      "check",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EFFECT_MISSING\", \"message\": \"Declare effects: store.write\", \"severity\": \"error\", \"line\": 1, \"column\": 59, \"module\": \"main\", \"source\": \"/private/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 59, \"offset\": 58}, \"end\": {\"line\": 1, \"column\": 67, \"offset\": 66}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "invalid-write-effect",
+    "command": [
+      "fmt",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--write",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EFFECT_MISSING\", \"message\": \"Declare effects: store.write\", \"severity\": \"error\", \"line\": 1, \"column\": 59, \"module\": \"main\", \"source\": \"/private/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 59, \"offset\": 58}, \"end\": {\"line\": 1, \"column\": 67, \"offset\": 66}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "runtime_div",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_DIV_ZERO\", \"message\": \"Division by zero\", \"severity\": \"error\", \"line\": 1, \"column\": 49, \"module\": \"main\", \"source\": \"/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 49, \"offset\": 48}, \"end\": {\"line\": 1, \"column\": 50, \"offset\": 49}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "runtime_overflow",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_OVERFLOW\", \"message\": \"Checked I64 arithmetic overflow\", \"severity\": \"error\", \"line\": 1, \"column\": 67, \"module\": \"main\", \"source\": \"/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 67, \"offset\": 66}, \"end\": {\"line\": 1, \"column\": 68, \"offset\": 67}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "authority",
+    "command": [
+      "run",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--store",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/denied.sqlite",
+      "--run-id",
+      "denied",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PERMISSION\", \"message\": \"Host has not granted: store.write\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": null}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "invalid_utf8",
+    "command": [
+      "check",
+      "/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_ENCODING\", \"message\": \"Source must be valid UTF-8\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"/var/folders/d0/16m836w11hvc99626whv5sdm0000gn/T/editor-cli-audit-h64xdx79/main.prm\", \"span\": null}}\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,16 @@
+[package]
+name = "primordial-native-durable-harness"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+primordial-native = { path = "../../primordial/native_src" }
+serde_json = "=1.0.150"
+
+[[bin]]
+name = "primordial-native-durable-harness"
+path = "harness.rs"
+
+[profile.dev]
+debug = 0
+incremental = false

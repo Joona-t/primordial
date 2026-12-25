@@ -1,0 +1,6 @@
+module pure_scope;
+fn identity(value: I64) -> I64 { return value; }
+fn choose(flag: Bool) -> Text { return if flag { return "yes"; } else { return "no"; }; }
+fn loop(value: I64) -> I64 { return loop(value); }
+fn binding(flag: Bool) -> Text { let local = flag; return choose(local); }
+fn main(flag: Bool) -> Text { return binding(flag); }

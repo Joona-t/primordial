@@ -1,0 +1,101 @@
+== 1. flipped Cargo.lock checksum in root-one; target/release/primordial-program already exists from the good build (stale-artifact test)
+-rwxr-xr-x@ 1 joona  wheel  5015008 Oct 27 04:24 /private/tmp/fgates_revalidation_r1/root-one/target/release/primordial-program
+flipped one hex digit of the first checksum
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_BUILD", "message": "error: checksum for `ahash v0.8.12` changed between lock files\n\nthis could be indicative of a few possible errors:\n\n    * the lock file is corrupt\n    * a replacement source in use (e.g., a mirror) returned a different checksum\n    * the source itself may be corrupt in one way or another\n\nunable to verify that `ahash v0.8.12` is the same as when the lockfile was generated\n\n", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/indexer.prm", "span": null}}
+exit=1
+ls: /private/tmp/fgates_revalidation_r1/root-one/tampered-out: No such file or directory
+== 2. empty CARGO_HOME (no registry at all)
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_BUILD", "message": "error: no matching package named `hyper` found\nlocation searched: crates.io index\nrequired by package `primordial-native v0.1.0 (/private/tmp/fgates_revalidation_r1/root-one/language/primordial/native_src)`\nnote: offline mode (via `--offline`) can sometimes cause surprising resolution failures\nhelp: if this error is too confusing you may wish to retry without `--offline`\n", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/indexer.prm", "span": null}}
+exit=1
+ls: /private/tmp/fgates_revalidation_r1/root-one/nohome-out: No such file or directory
+== 3. CARGO_HOME copy with one pinned crate (ahash 0.8.12) removed from src and cache
+/private/tmp/fgates_revalidation_r1/cargo-home-two/registry/cache/index.crates.io-1949cf8c6b5b557f/ahash-0.8.12.crate
+/private/tmp/fgates_revalidation_r1/cargo-home-two/registry/src/index.crates.io-1949cf8c6b5b557f/ahash-0.8.12
+{"status": "compiled", "output": "/private/tmp/fgates_revalidation_r1/root-two/missing-crate-out", "format": "primordial-ir-1", "closure_hash": "98f1eb35ebdb1cfe483ee115734ee8d1a0721581ba3aa4f15eb87b4bd352504a", "semantics": "primordial-general-1", "backend": "rust-aot-erased-1", "binary_sha256": "b3c6a20e172cc3faa1b6a7d85f9638c6f52413002dca65984d061db13dc9ada2", "ir_sha256": "c770f77d00032e2a64923bf47aa6c96a8ede7bfa901303b0d5129d56ace68594", "generated_source_sha256": "a447f809d6c6847212958bafec7612f686b95843d29e68bb1515a65d14b42818", "runtime_sources_sha256": "1c21b5f51caeb29125deeac8ff29d36924fc1bf27b8bec78cb30d4a42bec7398", "path_remap": {"/private/tmp/fgates_revalidation_r1/cargo-home-two/registry/src": "/primordial-build/registry", "/private/tmp/fgates_revalidation_r1/root-two/language/primordial/native_src": "/primordial-build/native_src", "/private/tmp/fgates_revalidation_r1/root-two/target/program-build": "/primordial-build/program"}, "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"}
+exit=0
+-rwxr-xr-x@ 1 joona  wheel  5015008 Oct 27 04:27 /private/tmp/fgates_revalidation_r1/root-two/missing-crate-out
+== 4. existing output path
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Native output already exists", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/indexer.prm", "span": null}}
+exit=1
+b3c6a20e172cc3faa1b6a7d85f9638c6f52413002dca65984d061db13dc9ada2  /private/tmp/fgates_revalidation_r1/root-one/indexer-native
+== 5. no cargo on PATH (installed CLI)
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_NATIVE_TOOLCHAIN", "message": "Cargo and a Rust toolchain are required", "severity": "error", "line": 0, "column": 0, "module": null, "source": "indexer.prm", "span": null}}
+exit=1
+ls: /private/tmp/fgates_revalidation_r1/work/no-cargo-out: No such file or directory
+== 6. edited NOTICE in root-two -> different wheel; package-compare names NOTICE
+{"status": "built", "output": "dist-edited", "epoch": 1792972800, "artifacts": {"primordial_language-0.1.0-py3-none-any.whl": {"sha256": "a1afd1a7a9eb7006c95fb21cce92bb3f4cb2ca1fca71a54deec10cd81e77e77e", "bytes": 218691, "members": 76}, "primordial_language-0.1.0.tar.gz": {"sha256": "6a0656428273a7e5ee4f498d3f4507bc4ebad96494fb29c92c143dfcc0a5059e", "bytes": 202281, "members": 118, "content_sha256": "f84fc5db379ac22cc98bba54e44f470cfe829feed25b4414e15b9aeceec55f1e"}}, "inputs_sha256": "0286328ef6173d151de475ca6a4fc564f653ad2a547ecaaea1b79e67d287d83b", "setuptools": "84.0.0", "interpreter": "3.11.17"}
+exit=0
+{"status": "different", "identical": false, "artifact_differences": [{"artifact": "primordial_language-0.1.0-py3-none-any.whl", "first": "bb98b9d338e70debc21fa84227f647531576a0032b638a303355cb23b8df3fe6", "second": "a1afd1a7a9eb7006c95fb21cce92bb3f4cb2ca1fca71a54deec10cd81e77e77e"}, {"artifact": "primordial_language-0.1.0.tar.gz", "first": "9f704e4913be1841d2a9f947e25899c06cf4c97ff0d43c1c0bace1f4ddc63790", "second": "6a0656428273a7e5ee4f498d3f4507bc4ebad96494fb29c92c143dfcc0a5059e"}], "input_differences": ["NOTICE"], "environment_differences": {}, "raw_sdist_identical": false}
+== 7. different --epoch -> different artifacts; compare reports environment difference
+{"status": "built", "output": "dist-epoch", "epoch": 1700000000, "artifacts": {"primordial_language-0.1.0-py3-none-any.whl": {"sha256": "cf30cf8c7ffea7fab2ef6870e2593ca7fbdc2fc0c449a2afdb8cd186ac74d366", "bytes": 218675, "members": 76}, "primordial_language-0.1.0.tar.gz": {"sha256": "22135094aa3cdefcfc2cb70b9819b8b4bfc0fb22dc0c035a866968ab89decd55", "bytes": 202280, "members": 118, "content_sha256": "326a34c9d3eafc8a658df35175b0d4c1eed32cea20abfb87e30f9e757ae49567"}}, "inputs_sha256": "152b5ac70e9272c1ab2db0e154a2208589d961f9b591f7f4f0abe79a7611dfaf", "setuptools": "84.0.0", "interpreter": "3.11.17"}
+exit=0
+{"status": "different", "identical": false, "artifact_differences": [{"artifact": "primordial_language-0.1.0-py3-none-any.whl", "first": "bb98b9d338e70debc21fa84227f647531576a0032b638a303355cb23b8df3fe6", "second": "cf30cf8c7ffea7fab2ef6870e2593ca7fbdc2fc0c449a2afdb8cd186ac74d366"}, {"artifact": "primordial_language-0.1.0.tar.gz", "first": "9f704e4913be1841d2a9f947e25899c06cf4c97ff0d43c1c0bace1f4ddc63790", "second": "22135094aa3cdefcfc2cb70b9819b8b4bfc0fb22dc0c035a866968ab89decd55"}], "input_differences": [], "environment_differences": {"epoch": [1792972800, 1700000000]}, "raw_sdist_identical": false}
+== 8. package output already exists / source missing LICENSE
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Package output already exists", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Missing package input: LICENSE", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+ls: /private/tmp/fgates_revalidation_r1/badsrc-out: No such file or directory
+== 9. D2 revalidation: symlink to a file and to a directory inside the source tree (claimed: E_PACKAGE_INPUT before any copy)
+lrwxr-xr-x@ 1 joona  wheel  43 Oct 27 04:27 /private/tmp/fgates_revalidation_r1/linksrc/apps/vendored -> /private/tmp/fgates_revalidation_r1/outside
+lrwxr-xr-x@ 1 joona  wheel  54 Oct 27 04:27 /private/tmp/fgates_revalidation_r1/linksrc/primordial/evil.py -> /private/tmp/fgates_revalidation_r1/outside/secret.txt
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Symbolic links are not package inputs: primordial/evil.py", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1
+ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Symbolic links are not package inputs: apps/vendored", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}}
+exit=1 (directory link alone)
+ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+== 10. D2 adversarial variants
+-- 10a dangling link examples/dangling.prm
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10b top-level NOTICE is a link
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10c relative link three levels deep (points inside tree)
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10d link under IGNORED name primordial/native_src/target (claimed: not an input, build proceeds)
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10e link under IGNORED pattern *.sqlite
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10f link named .DS_Store (ignored)
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10g link inside ignored dir __pycache__
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10h directory link named 'out' (ignored name)
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10i directory link to '.' (would loop if followed)
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10j link at top level under a name that is not staged (README.md.bak)
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10k FIFO at primordial/fifo.py (timeout 120 s; a hang here is a finding)
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+-- 10l hard link inside the tree (not a symlink; expected to build)
+env: timeout: No such file or directory
+ exit=0
+   out: ls: /private/tmp/fgates_revalidation_r1/linksrc-out: No such file or directory
+== 11. clean copy of the same tree builds and matches root-one wheel
+{"status": "built", "output": "/private/tmp/fgates_revalidation_r1/linksrc-out", "epoch": 1792972800, "artifacts": {"primordial_language-0.1.0-py3-none-any.whl": {"sha256": "bb98b9d338e70debc21fa84227f647531576a0032b638a303355cb23b8df3fe6", "bytes": 218675, "members": 76}, "primordial_language-0.1.0
+bb98b9d338e70debc21fa84227f647531576a0032b638a303355cb23b8df3fe6  /private/tmp/fgates_revalidation_r1/linksrc-out/primordial_language-0.1.0-py3-none-any.whl
+bb98b9d338e70debc21fa84227f647531576a0032b638a303355cb23b8df3fe6  /private/tmp/fgates_revalidation_r1/root-one/dist/primordial_language-0.1.0-py3-none-any.whl
+tamper probe exit=0

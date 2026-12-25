@@ -1,0 +1,13 @@
+module ifexpr;
+
+fn count(n: I64) -> I64 {
+  return if n == 0 {
+    return 0;
+  } else {
+    return count(n - 1);
+  };
+}
+
+task main(n: I64) -> I64 effects [] {
+  return count(n);
+}

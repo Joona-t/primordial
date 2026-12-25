@@ -1,0 +1,96 @@
+..............FFFF...........................................................F....E.........E..F...................................
+======================================================================
+ERROR: test_worker_cli_success_checkpoints_provenance_pair (tests.test_applications.ApplicationTests.test_worker_cli_success_checkpoints_provenance_pair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_applications.py", line 179, in test_worker_cli_success_checkpoints_provenance_pair
+    self.assertEqual(unwrapped(self.cli('worker',send,'send','enqueue')[1]['result']),0)
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'result'
+
+======================================================================
+ERROR: test_native_transport_integration (unittest.loader._FailedTest.test_native_transport_integration)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_native_transport_integration
+Traceback (most recent call last):
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/unittest/loader.py", line 162, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_native_transport_integration.py", line 13, in <module>
+    import test_native_transport as support
+ModuleNotFoundError: No module named 'test_native_transport'
+
+
+======================================================================
+FAIL: test_rejected_arguments_leave_no_store_on_either_engine (tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (engine='native', expected='E_BUDGET', extra=('--fuel', '0'))
+native_revalidation_r1 O1: argument validation completes before the store is opened.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 248, in test_rejected_arguments_leave_no_store_on_either_engine
+    self.assertFalse(fresh.exists(), 'a rejected run must not create the store')
+AssertionError: True is not false : a rejected run must not create the store
+
+======================================================================
+FAIL: test_rejected_arguments_leave_no_store_on_either_engine (tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (engine='native', expected='E_BUDGET', extra=('--depth-limit', '0'))
+native_revalidation_r1 O1: argument validation completes before the store is opened.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 248, in test_rejected_arguments_leave_no_store_on_either_engine
+    self.assertFalse(fresh.exists(), 'a rejected run must not create the store')
+AssertionError: True is not false : a rejected run must not create the store
+
+======================================================================
+FAIL: test_rejected_arguments_leave_no_store_on_either_engine (tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (engine='native', expected='E_BUDGET', extra=('--depth-limit', '257'))
+native_revalidation_r1 O1: argument validation completes before the store is opened.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 248, in test_rejected_arguments_leave_no_store_on_either_engine
+    self.assertFalse(fresh.exists(), 'a rejected run must not create the store')
+AssertionError: True is not false : a rejected run must not create the store
+
+======================================================================
+FAIL: test_rejected_arguments_leave_no_store_on_either_engine (tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine) (existing=True, engine='native', expected='E_BUDGET', extra=('--fuel', '0'))
+native_revalidation_r1 O1: argument validation completes before the store is opened.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 261, in test_rejected_arguments_leave_no_store_on_either_engine
+    self.assert_untouched(before)
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 108, in assert_untouched
+    self.assertEqual(before, sha(path), 'rejection must not change the store bytes')
+AssertionError: '8257f84528a3b02eed4bdf88acdf05a02b74a0efbd3cd52e24c8ae1420e17fbb' != '78349f930c36312dbf0281decad15d1372c6ee3555141ebe404bbd29b1fbea58'
+- 8257f84528a3b02eed4bdf88acdf05a02b74a0efbd3cd52e24c8ae1420e17fbb
++ 78349f930c36312dbf0281decad15d1372c6ee3555141ebe404bbd29b1fbea58
+ : rejection must not change the store bytes
+
+======================================================================
+FAIL: test_service_cli_mutations_read_domain_and_replay (tests.test_applications.ApplicationTests.test_service_cli_mutations_read_domain_and_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_applications.py", line 125, in test_service_cli_mutations_read_domain_and_replay
+    code,a=self.cli('inventory',add,'add');self.assertEqual((code,a['status']),(0,'paused'))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, 'error') != (0, 'paused')
+
+First differing element 0:
+1
+0
+
+- (1, 'error')
++ (0, 'paused')
+
+======================================================================
+FAIL: test_installed_durable_run_commits_once_and_inspects (tests.test_distribution.DistributionTests.test_installed_durable_run_commits_once_and_inspects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_distribution.py", line 144, in test_installed_durable_run_commits_once_and_inspects
+    first = json.loads(self.cli(*args).stdout)
+                       ^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_distribution.py", line 82, in cli
+    self.assertEqual(expect, process.returncode, process.stdout + process.stderr)
+AssertionError: 0 != 1 : {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_REQUIRED", "message": "A new durable run identity requires --lock with a verified lockfile; run add-1 does not exist in this store and nothing was created", "severity": "error", "line": 0, "column": 0, "module": null, "source": "apps/inventory.prm", "span": null}}
+
+
+----------------------------------------------------------------------
+Ran 128 tests in 51.244s
+
+FAILED (failures=6, errors=2)

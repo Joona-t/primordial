@@ -1,0 +1,143 @@
+== N0 baseline on the shared cache 08:54:10
+exit=0
+N0 status compiled binary 1013ea38fd6888a7 cleared [] notices ('n0.notices', 'complete', '52f19d9ee9c3b379', 116, 0)
+n0
+n0.json
+n0.notices
+== N1 default location: relative output in a subdirectory, absolute output, dotted name, name ending in .notices
+exit=0
+N1a status compiled binary 1013ea38fd6888a7 cleared [] notices ('sub/dir/prog.notices', 'complete', '52f19d9ee9c3b379', 116, 0)
+sub/dir/prog
+sub/dir/prog.notices
+exit=0
+N1b status compiled binary 1013ea38fd6888a7 cleared [] notices ('/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/notices/abs.bin.notices', 'complete', '52f19d9ee9c3b379', 116, 0)
+/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/notices/abs.bin
+/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/notices/abs.bin.notices
+exit=0
+N1c status compiled binary 1013ea38fd6888a7 cleared [] notices ('dotted.name.ext.notices', 'complete', '52f19d9ee9c3b379', 116, 0)
+dotted.name.ext
+dotted.name.ext.notices
+exit=0
+N1d status compiled binary 1013ea38fd6888a7 cleared [] notices ('weird.notices.notices', 'complete', '52f19d9ee9c3b379', 116, 0)
+weird.notices
+weird.notices.notices
+-- bundle hashes equal across spellings and equal to the two-root bundles (52f19d9e...)
+n0 ('52f19d9ee9c3b379', 116, 0, 'complete', 'n0.notices')
+n1a ('52f19d9ee9c3b379', 116, 0, 'complete', 'sub/dir/prog.notices')
+n1b ('52f19d9ee9c3b379', 116, 0, 'complete', '/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/notices/abs.bin.notices')
+n1c ('52f19d9ee9c3b379', 116, 0, 'complete', 'dotted.name.ext.notices')
+n1d ('52f19d9ee9c3b379', 116, 0, 'complete', 'weird.notices.notices')
+-- bundle json output field, staging, file count, path census
+output field: '.' status complete
+.staging present? no; files: 213; home mentions: 0; tmp mentions: 0
+-- independent recomputation of the recorded bundle hash (sorted relative paths + NUL + bytes)
+recomputed 52f19d9ee9c3b379 recorded 52f19d9ee9c3b379 equal True
+== N2 --no-notices on both interpreters, human output, --help, flag before the file, misspelling
+exit=0
+NN311 status compiled binary 1013ea38fd6888a7 cleared [] notices None
+nn311
+nn311.json
+exit=0
+NN315 status compiled binary 1013ea38fd6888a7 cleared [] notices None
+nn315
+nn315.json
+-- human output:
+32:  "notices": null,
+nn-human
+-- human output with the default bundle:
+32:  "notices": {
+33-    "path": "nn-human2.notices",
+34-    "status": "complete",
+35-    "sha256": "52f19d9ee9c3b379440eab9b8e8e5be20a1e4614f6fe4e301f0af261109e784e",
+36-    "packages": 116,
+37-    "unresolved": 0
+38-  },
+39-  "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+-- --help:
+4:                           [--emit-rust EMIT_RUST] [--no-notices]
+5-                           file
+--
+23:  --no-notices          Do not write the third-party notice bundle beside the
+24-                        binary
+-- flag before file:
+{"status": "compiled", "output": "nn-order", "format": "prim
+nn-order
+-- misspelling --no-notice (argparse abbreviation):
+{"status": "compiled", "output": "nn-abbr", "format": "primo
+exit=0
+nn-abbr
+-- --no-notices=0 (bad value form):
+usage: __main__.py compile [-h] [--json] [--root ROOT]
+                           [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]
+                           --output OUTPUT [--emit-ir EMIT_IR]
+                           [--emit-rust EMIT_RUST] [--no-notices]
+                           file
+__main__.py compile: error: argument --no-notices: ignored explicit argument '0'
+exit=2
+./notices_probes_r2.sh:45: no matches found: nn-bad*
+(nothing written)
+== N3 pre-existing bundle paths are refused before any build and left alone
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Native output already exists", "severity": "error", "line": 0, "column": 0, "module": null, "source": "tiny.prm", "span": null}}
+exit=1
+keep.txt
+no binary
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Native output already exists", "severity": "error", "line": 0, "column": 0, "module": null, "source": "tiny.prm", "span": null}}
+exit=1
+0 prefile.notices
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Native output already exists", "severity": "error", "line": 0, "column": 0, "module": null, "source": "tiny.prm", "span": null}}
+exit=1
+dangling.notices -> /nonexistent
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "Native output paths must be distinct", "severity": "error", "line": 0, "column": 0, "module": null, "source": "tiny.prm", "span": null}}
+exit=1
+./notices_probes_r2.sh:50: no matches found: eq*
+(nothing written)
+-- with --no-notices a pre-existing <output>.notices directory is NOT claimed and not touched:
+exit=0
+FREE status compiled binary 1013ea38fd6888a7 cleared [] notices None
+keep.txt
+keep
+== N4 incomplete bundle reported, not hidden (root B's CARGO_HOME copy, license files of one crate removed; root B target) 08:54:22
+crate dir /private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ahash-0.8.12
+LICENSE-APACHE
+LICENSE-MIT
+(no license files left in crate)
+exit=0
+INC status compiled binary 1013ea38fd6888a7 cleared [] notices ('/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/out/inc.notices', 'incomplete', 'a2c85d420bc68844', 116, 1)
+result.notices = {"path": "/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/out/inc.notices", "status": "incomplete", "sha256": "a2c85d420bc6884437ef6ea1d54030ed5cb4c1ac84d0e7adddca289e3a269514", "packages": 116, "unresolved": 1}
+bundle status incomplete unresolved [{"package": "ahash@0.8.12", "reason": "no license/notice file found in crate source"}]
+17:Status: **incomplete**. Each crate directory beside this file holds the verbatim license and
+162:## Unresolved items
+-- human output of the same compile
+exit=0
+32:  "notices": {
+33-    "path": "/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/out/inch.notices",
+34-    "status": "incomplete",
+35-    "sha256": "a2c85d420bc6884437ef6ea1d54030ed5cb4c1ac84d0e7adddca289e3a269514",
+36-    "packages": 116,
+37-    "unresolved": 1
+38-  },
+39-  "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+-- binary unchanged by the missing license files?
+same binary as root B tiny: True | bundle hash differs from complete: True
+-- restore
+2
+== N5 concurrency: two compiles of different programs racing on the shared cache with distinct outputs 08:54:25
+both finished
+RACE42 status compiled binary 1013ea38fd6888a7 cleared [] notices ('race42.notices', 'complete', '52f19d9ee9c3b379', 116, 0)
+RACE7 status compiled binary 792861da9bf6a78f cleared [] notices ('race7.notices', 'complete', '52f19d9ee9c3b379', 116, 0)
+{"closure_hash":"5c09772af4a76b4a6ebc666f3c9706f44cf5ec09bb3501271108d2491da2440a","semantics":"primordial-general-1","status":"complete","value":42}
+{"closure_hash":"fb8daaabbf9708d561b450dfd2f15a86c40842df9736d42b030d59d3c6f23f9c","semantics":"primordial-general-1","status":"complete","value":7}
+race binaries distinct: True | race42 equals n0 (same program): True
+race bundles identical
+== N6 same output name racing (second must be refused, first intact)
+SAME1 status error binary  cleared None notices None
+   diagnostic {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "[Errno 17] File exists: 'same'", "severity": "error", "line": 0, "column": 0, "module": null, "source": "tiny.prm", "span": null}
+SAME2 status compiled binary 792861da9bf6a78f cleared [] notices ('same.notices', 'complete', '52f19d9ee9c3b379', 116, 0)
+same
+same.notices
+same1.err
+same1.json
+same2.err
+same2.json
+{"closure_hash":"fb8daaabbf9708d561b450dfd2f15a86c40842df9736d42b030d59d3c6f23f9c","semantics":"primordial-general-1","status":"complete","value":7}
+done 08:54:28

@@ -1,0 +1,85 @@
+diff --git a/language/primordial/native_backend.py b/language/primordial/native_backend.py
+index 27628af..3da794e 100644
+--- a/language/primordial/native_backend.py
++++ b/language/primordial/native_backend.py
+@@ -223,6 +223,23 @@ def runtime_hash(root):
+     )).hexdigest()
+ 
+ 
++def path_remap(root, stage):
++    """Absolute build paths that rustc would otherwise embed, mapped to fixed names.
++
++    Covers the native runtime sources, the generated program's staging directory and
++    the Cargo registry source cache, in both given and resolved spellings. Paths the
++    toolchain embedded when it was built (/rustc/<commit>, a Homebrew Cellar) are not
++    under this compiler's control and remain a documented reproducibility limit.
++    """
++    registry = Path(os.environ.get('CARGO_HOME') or Path.home()/'.cargo')/'registry'/'src'
++    remap = {}
++    for source, mapped in ((Path(root), '/primordial-build/native_src'), (Path(stage), '/primordial-build/program'),
++                           (registry, '/primordial-build/registry')):
++        for spelling in {str(source), str(source.resolve())}:
++            remap[spelling] = mapped
++    return dict(sorted(remap.items()))
++
++
+ def compile_program(program, output, *, emit_ir=None, emit_rust=None):
+     output = Path(output)
+     paths = [output, *[Path(p) for p in (emit_ir, emit_rust) if p is not None]]
+@@ -238,16 +255,30 @@ def compile_program(program, output, *, emit_ir=None, emit_rust=None):
+     source = Emitter(ir).emit()
+     root = resource_root()
+     runtime_digest = runtime_hash(root)
+-    with build_lock() as target, tempfile.TemporaryDirectory(prefix='primordial-native-build-') as folder:
+-        stage = Path(folder)
+-        (stage/'src').mkdir()
++    with build_lock() as target:
++        # The program workspace lives at a fixed place inside the target root and holds its
++        # own copy of the runtime sources. Cargo hashes a path dependency's location into
++        # symbol metadata unless it is inside the workspace root, so building against the
++        # installed resource directory would make binaries differ between checkouts.
++        stage = target/'program-build'
++        stage.mkdir(exist_ok=True)
++        runtime_copy = stage/'native_src'
++        if not runtime_copy.is_dir() or runtime_hash(runtime_copy) != runtime_digest:
++            shutil.rmtree(runtime_copy, ignore_errors=True)
++            shutil.copytree(root, runtime_copy, ignore=shutil.ignore_patterns('target', '__pycache__'), copy_function=shutil.copy2)
++            if runtime_hash(runtime_copy) != runtime_digest:
++                raise Diagnostic('E_NATIVE_RESOURCES', 'Native runtime resources could not be staged intact')
++        (stage/'src').mkdir(exist_ok=True)
+         (stage/'src/main.rs').write_text(source, encoding='utf-8')
+-        manifest = '[package]\nname="primordial-program"\nversion="0.0.0"\nedition="2021"\n[dependencies]\nprimordial-native={path='+json.dumps(str(root))+'}\n[profile.release]\ndebug=0\nincremental=false\n'
++        manifest = '[package]\nname="primordial-program"\nversion="0.0.0"\nedition="2021"\n[workspace]\n[dependencies]\nprimordial-native={path="native_src"}\n[profile.release]\ndebug=0\nincremental=false\n'
+         (stage/'Cargo.toml').write_text(manifest)
+         # Resolve only the already-pinned, offline available dependency graph.
+-        shutil.copyfile(root/'Cargo.lock', stage/'Cargo.lock')
++        shutil.copyfile(runtime_copy/'Cargo.lock', stage/'Cargo.lock')
+         cargo(['generate-lockfile', '--offline', '--manifest-path', str(stage/'Cargo.toml')])
+-        cargo(['build', '--offline', '--locked', '--release', '--manifest-path', str(stage/'Cargo.toml'), '--target-dir', str(target)])
++        remap = path_remap(root, stage)
++        rustflags = ['--remap-path-prefix=' + source + '=' + mapped for source, mapped in remap.items()]
++        cargo(['build', '--offline', '--locked', '--release', '--manifest-path', str(stage/'Cargo.toml'), '--target-dir', str(target),
++               '--config', 'build.rustflags=' + json.dumps(rustflags)])
+         if runtime_hash(root) != runtime_digest:
+             raise Diagnostic('E_NATIVE_RESOURCES', 'Native runtime resources changed during compilation; rebuild from a stable snapshot')
+         binary = target/'release'/'primordial-program'
+@@ -266,5 +297,5 @@ def compile_program(program, output, *, emit_ir=None, emit_rust=None):
+             'binary_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
+             'ir_sha256': hashlib.sha256(raw).hexdigest(),
+             'generated_source_sha256': hashlib.sha256(source.encode('utf-8')).hexdigest(),
+-            'runtime_sources_sha256': runtime_digest,
++            'runtime_sources_sha256': runtime_digest, 'path_remap': remap,
+             'toolchain': subprocess.run(['rustc','--version'],capture_output=True,text=True,check=True).stdout.strip()}
+diff --git a/language/primordial/native_src/Cargo.toml b/language/primordial/native_src/Cargo.toml
+index f2b1ecb..eb3468c 100644
+--- a/language/primordial/native_src/Cargo.toml
++++ b/language/primordial/native_src/Cargo.toml
+@@ -2,6 +2,8 @@
+ name = "primordial-native"
+ version = "0.1.0"
+ edition = "2021"
++license = "Apache-2.0"
++description = "Primordial native runtime and independent IR checker"
+ 
+ [dependencies]
+ serde = { version = "=1.0.228", features = ["derive"] }

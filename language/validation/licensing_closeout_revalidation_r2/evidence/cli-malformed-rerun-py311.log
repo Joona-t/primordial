@@ -1,0 +1,49 @@
+== baseline (copy untampered)
+[baseline] exit 0; stdout: {"status": "complete", "output": "/private/tmp/licensing_closeout_revalidation_r2/cli-malformed-python3.11/bundle-baseline", "target": "aarch64-apple-darwin", "packages": 116, "unresolved": [], "caveats": [{"package": "rust-std", "caveat": "Repository COPYRIGHT and license texts at the matching tag; not the generated per-compone
+[baseline] stderr bytes: 0 
+== std limits: 5
+[std-limits-int] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is malformed (limits is not a list): rust-std-1.99.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[std-limits-int] stderr bytes: 0 
+== std limits: null
+[std-limits-null] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is malformed (limits is not a list): rust-std-1.99.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[std-limits-null] stderr bytes: 0 
+== std notes: 5
+[std-notes-int] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is malformed (notes is not a list): rust-std-1.99.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[std-notes-int] stderr bytes: 0 
+== crate notes: 'str'
+[crate-notes-str] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is malformed (notes is not a list): system-configuration-0.5.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[crate-notes-str] stderr bytes: 0 
+== crate ref.matches_cargo_vcs_info: 'no'
+[crate-vcs-str] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is malformed (ref.matches_cargo_vcs_info is not a boolean): system-configuration-0.5.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[crate-vcs-str] stderr bytes: 0 
+== crate path 1024 chars
+[crate-name-too-long] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "[Errno 63] File name too long: '/private/tmp/licensing_closeout_revalidation_r2/cli-malformed-python3.11/pkg/primordial/notice_resources/system-configuration-0.5.1/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+[crate-name-too-long] stderr bytes: 0 
+== crate path 6000 chars nested
+[crate-path-too-long] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "[Errno 63] File name too long: '/private/tmp/licensing_closeout_revalidation_r2/cli-malformed-python3.11/pkg/primordial/notice_resources/system-configuration-0.5.1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+[crate-path-too-long] stderr bytes: 0 
+== crate symlink loop
+[crate-symlink-loop] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record path cannot be resolved: system-configuration-0.5.1/loop-a/x", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[crate-symlink-loop] stderr bytes: 0 
+== crate record invalid JSON
+[crate-bad-json] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is not valid JSON: system-configuration-0.5.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[crate-bad-json] stderr bytes: 0 
+== crate record is a JSON list
+[crate-json-list] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is not a JSON object: system-configuration-0.5.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[crate-json-list] stderr bytes: 0 
+== crate record empty file
+[crate-empty] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is not valid JSON: system-configuration-0.5.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[crate-empty] stderr bytes: 0 
+== crate record is a directory
+[crate-record-dir] exit 0; stdout: {"status": "incomplete", "output": "/private/tmp/licensing_closeout_revalidation_r2/cli-malformed-python3.11/bundle-crate-record-dir", "target": "aarch64-apple-darwin", "packages": 116, "unresolved": [{"package": "system-configuration@0.5.1", "reason": "no license/notice file found in crate source"}], "caveats": [{"package": "ru
+[crate-record-dir] stderr bytes: 0 
+== crate record unreadable (mode 000)
+[crate-record-unreadable] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_HOST_IO", "message": "[Errno 13] Permission denied: '/private/tmp/licensing_closeout_revalidation_r2/cli-malformed-python3.11/pkg/primordial/notice_resources/system-configuration-0.5.1/SOURCE.json'", "severity": "error", "line": 0, "column": 0, "m
+[crate-record-unreadable] stderr bytes: 0 
+== crate record non-UTF-8
+[crate-record-latin] exit 1; stdout: {"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PACKAGE_INPUT", "message": "Notice resource record is not valid JSON: system-configuration-0.5.1/SOURCE.json", "severity": "error", "line": 0, "column": 0, "module": null, "source": null, "span": null}} 
+[crate-record-latin] stderr bytes: 0 
+== restored identical: yes
+[restored] exit 0; stdout: {"status": "complete", "output": "/private/tmp/licensing_closeout_revalidation_r2/cli-malformed-python3.11/bundle-restored", "target": "aarch64-apple-darwin", "packages": 116, "unresolved": [], "caveats": [{"package": "rust-std", "caveat": "Repository COPYRIGHT and license texts at the matching tag; not the generated per-compone
+[restored] stderr bytes: 0 
+== files written outside bundle dirs and pkg: 

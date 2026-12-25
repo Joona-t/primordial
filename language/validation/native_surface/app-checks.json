@@ -1,0 +1,1504 @@
+[
+  {
+    "name": "indexer_build",
+    "actual": "compiled",
+    "expected": "compiled",
+    "pass": true
+  },
+  {
+    "name": "inventory_build",
+    "actual": "compiled",
+    "expected": "compiled",
+    "pass": true
+  },
+  {
+    "name": "worker_build",
+    "actual": "compiled",
+    "expected": "compiled",
+    "pass": true
+  },
+  {
+    "name": "index_0native",
+    "actual": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "indexer::Index",
+          "fields": {
+            "documents": [
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "x",
+                  "text": "\ud83d\udf02 a"
+                }
+              },
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "z",
+                  "text": "x\u00a0y b"
+                }
+              },
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "y",
+                  "text": "\u00e9"
+                }
+              }
+            ],
+            "postings": [
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "documents": [
+                    "x"
+                  ],
+                  "term": "\ud83d\udf02"
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "documents": [
+                    "x"
+                  ],
+                  "term": "a"
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "documents": [
+                    "z"
+                  ],
+                  "term": "x\u00a0y"
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "documents": [
+                    "z"
+                  ],
+                  "term": "b"
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "documents": [
+                    "y"
+                  ],
+                  "term": "\u00e9"
+                }
+              }
+            ],
+            "queries": [
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "documents": [
+                    "x"
+                  ],
+                  "term": "a"
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "documents": [
+                    "z"
+                  ],
+                  "term": "b"
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "documents": [
+                    "x"
+                  ],
+                  "term": "\ud83d\udf02"
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "documents": [
+                    "z"
+                  ],
+                  "term": "x\u00a0y"
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "documents": [],
+                  "term": "missing"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "indexer::Index",
+          "fields": {
+            "documents": [
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "x",
+                  "text": "\ud83d\udf02 a"
+                }
+              },
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "z",
+                  "text": "x\u00a0y b"
+                }
+              },
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "y",
+                  "text": "\u00e9"
+                }
+              }
+            ],
+            "postings": [
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "\ud83d\udf02",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "a",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "x\u00a0y",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "b",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "\u00e9",
+                  "documents": [
+                    "y"
+                  ]
+                }
+              }
+            ],
+            "queries": [
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "a",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "b",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "\ud83d\udf02",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "x\u00a0y",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "missing",
+                  "documents": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "index_0reference",
+    "actual": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "indexer::Index",
+          "fields": {
+            "documents": [
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "x",
+                  "text": "\ud83d\udf02 a"
+                }
+              },
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "z",
+                  "text": "x\u00a0y b"
+                }
+              },
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "y",
+                  "text": "\u00e9"
+                }
+              }
+            ],
+            "postings": [
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "\ud83d\udf02",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "a",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "x\u00a0y",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "b",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "\u00e9",
+                  "documents": [
+                    "y"
+                  ]
+                }
+              }
+            ],
+            "queries": [
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "a",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "b",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "\ud83d\udf02",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "x\u00a0y",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "missing",
+                  "documents": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "indexer::Index",
+          "fields": {
+            "documents": [
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "x",
+                  "text": "\ud83d\udf02 a"
+                }
+              },
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "z",
+                  "text": "x\u00a0y b"
+                }
+              },
+              {
+                "$type": "indexer::Document",
+                "fields": {
+                  "id": "y",
+                  "text": "\u00e9"
+                }
+              }
+            ],
+            "postings": [
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "\ud83d\udf02",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "a",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "x\u00a0y",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "b",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::Posting",
+                "fields": {
+                  "term": "\u00e9",
+                  "documents": [
+                    "y"
+                  ]
+                }
+              }
+            ],
+            "queries": [
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "a",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "b",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "\ud83d\udf02",
+                  "documents": [
+                    "x"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "x\u00a0y",
+                  "documents": [
+                    "z"
+                  ]
+                }
+              },
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "missing",
+                  "documents": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "index_1native",
+    "actual": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "indexer::Index",
+          "fields": {
+            "documents": [],
+            "postings": [],
+            "queries": [
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "documents": [],
+                  "term": ""
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "indexer::Index",
+          "fields": {
+            "documents": [],
+            "postings": [],
+            "queries": [
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "",
+                  "documents": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "index_1reference",
+    "actual": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "indexer::Index",
+          "fields": {
+            "documents": [],
+            "postings": [],
+            "queries": [
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "",
+                  "documents": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "indexer::Index",
+          "fields": {
+            "documents": [],
+            "postings": [],
+            "queries": [
+              {
+                "$type": "indexer::QueryResult",
+                "fields": {
+                  "term": "",
+                  "documents": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "index_2native",
+    "actual": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Err",
+      "values": [
+        "missing document id"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Err",
+      "values": [
+        "missing document id"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "index_2reference",
+    "actual": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Err",
+      "values": [
+        "missing document id"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Err",
+      "values": [
+        "missing document id"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "index_3native",
+    "actual": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Err",
+      "values": [
+        "document ids must be nonempty and unique"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Err",
+      "values": [
+        "document ids must be nonempty and unique"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "index_3reference",
+    "actual": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Err",
+      "values": [
+        "document ids must be nonempty and unique"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<indexer::Index>",
+      "tag": "Err",
+      "values": [
+        "document ids must be nonempty and unique"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativeaddpause",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "nativeaddresume",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 23,
+            "version": 1,
+            "operation": "add"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 23,
+            "version": 1,
+            "operation": "add"
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativeaddreplay",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "operation": "add",
+            "stock": 23,
+            "version": 1
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 23,
+            "version": 1,
+            "operation": "add"
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativereservepause",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "nativereserveresume",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 15,
+            "version": 2,
+            "operation": "reserve"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 15,
+            "version": 2,
+            "operation": "reserve"
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativereservereplay",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "operation": "reserve",
+            "stock": 15,
+            "version": 2
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 15,
+            "version": 2,
+            "operation": "reserve"
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativeinventory_no_duplicate",
+    "actual": [
+      [
+        2,
+        "15"
+      ]
+    ],
+    "expected": [
+      [
+        2,
+        "15"
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "nativeinv_domain0",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "insufficient stock"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "insufficient stock"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativeinv_domain1",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "quantity must be positive"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "quantity must be positive"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativeinv_domain2",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "version conflict"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "version conflict"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativeinput_changed",
+    "actual": "E_RUN_MISMATCH",
+    "expected": "E_RUN_MISMATCH",
+    "pass": true
+  },
+  {
+    "name": "referenceaddpause",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "referenceaddresume",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "operation": "add",
+            "stock": 23,
+            "version": 1
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 23,
+            "version": 1,
+            "operation": "add"
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referenceaddreplay",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 23,
+            "version": 1,
+            "operation": "add"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 23,
+            "version": 1,
+            "operation": "add"
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referencereservepause",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "referencereserveresume",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "operation": "reserve",
+            "stock": 15,
+            "version": 2
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 15,
+            "version": 2,
+            "operation": "reserve"
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referencereservereplay",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 15,
+            "version": 2,
+            "operation": "reserve"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "inventory::Snapshot",
+          "fields": {
+            "key": "warehouse",
+            "stock": 15,
+            "version": 2,
+            "operation": "reserve"
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referenceinventory_no_duplicate",
+    "actual": [
+      [
+        2,
+        "15"
+      ]
+    ],
+    "expected": [
+      [
+        2,
+        "15"
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "referenceinv_domain0",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "insufficient stock"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "insufficient stock"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referenceinv_domain1",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "quantity must be positive"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "quantity must be positive"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referenceinv_domain2",
+    "actual": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "version conflict"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<inventory::Snapshot>",
+      "tag": "Err",
+      "values": [
+        "version conflict"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referenceinput_changed",
+    "actual": "E_RUN_MISMATCH",
+    "expected": "E_RUN_MISMATCH",
+    "pass": true
+  },
+  {
+    "name": "nativeenqueue",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativeduplicate",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativeconsume_pause",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "nativepublish_pause",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "nativework_status",
+    "actual": "complete",
+    "expected": "complete",
+    "pass": true
+  },
+  {
+    "name": "nativework_replay",
+    "actual": {
+      "$type": "Outcome<worker::WorkReceipt>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "worker::WorkReceipt",
+          "fields": {
+            "job": "trial",
+            "status": "complete",
+            "source": {
+              "$opaque": "Artifact<Text>",
+              "id": "sha256:d6843346eff56af88494190aaaa5a5ae915aab45e37990fb8b3a9efecf7b625c"
+            },
+            "output": {
+              "$opaque": "Artifact<Text>",
+              "id": "sha256:2ee82d7cb9b280c682bfda83491469ca10ee40524fdaf01a2d70b0b8622839ad"
+            },
+            "publication": {
+              "$opaque": "Receipt",
+              "id": "fc88da100eaaea41a2f7433bf027c7703e6b5f7613328e92d2edd7572166b88e"
+            }
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<worker::WorkReceipt>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "worker::WorkReceipt",
+          "fields": {
+            "job": "trial",
+            "output": {
+              "$opaque": "Artifact<Text>",
+              "id": "sha256:2ee82d7cb9b280c682bfda83491469ca10ee40524fdaf01a2d70b0b8622839ad"
+            },
+            "publication": {
+              "$opaque": "Receipt",
+              "id": "fc88da100eaaea41a2f7433bf027c7703e6b5f7613328e92d2edd7572166b88e"
+            },
+            "source": {
+              "$opaque": "Artifact<Text>",
+              "id": "sha256:d6843346eff56af88494190aaaa5a5ae915aab45e37990fb8b3a9efecf7b625c"
+            },
+            "status": "complete"
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativeone_outbox",
+    "actual": [
+      [
+        1
+      ]
+    ],
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "nativequeue_version",
+    "actual": [
+      [
+        2
+      ]
+    ],
+    "expected": [
+      [
+        2
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "nativeempty",
+    "actual": {
+      "$type": "Outcome<worker::WorkReceipt>",
+      "tag": "Err",
+      "values": [
+        "E_MAILBOX_EMPTY"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<worker::WorkReceipt>",
+      "tag": "Err",
+      "values": [
+        "E_MAILBOX_EMPTY"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "nativemessage_conflict",
+    "actual": "E_MESSAGE_CONFLICT",
+    "expected": "E_MESSAGE_CONFLICT",
+    "pass": true
+  },
+  {
+    "name": "nativeafter_consume_duplicate",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referenceenqueue",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referenceduplicate",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referenceconsume_pause",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "referencepublish_pause",
+    "actual": "paused",
+    "expected": "paused",
+    "pass": true
+  },
+  {
+    "name": "referencework_status",
+    "actual": "complete",
+    "expected": "complete",
+    "pass": true
+  },
+  {
+    "name": "referencework_replay",
+    "actual": {
+      "$type": "Outcome<worker::WorkReceipt>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "worker::WorkReceipt",
+          "fields": {
+            "job": "trial",
+            "output": {
+              "$opaque": "Artifact<Text>",
+              "id": "sha256:2ee82d7cb9b280c682bfda83491469ca10ee40524fdaf01a2d70b0b8622839ad"
+            },
+            "publication": {
+              "$opaque": "Receipt",
+              "id": "fc88da100eaaea41a2f7433bf027c7703e6b5f7613328e92d2edd7572166b88e"
+            },
+            "source": {
+              "$opaque": "Artifact<Text>",
+              "id": "sha256:d6843346eff56af88494190aaaa5a5ae915aab45e37990fb8b3a9efecf7b625c"
+            },
+            "status": "complete"
+          }
+        }
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<worker::WorkReceipt>",
+      "tag": "Ok",
+      "values": [
+        {
+          "$type": "worker::WorkReceipt",
+          "fields": {
+            "job": "trial",
+            "status": "complete",
+            "source": {
+              "$opaque": "Artifact<Text>",
+              "id": "sha256:d6843346eff56af88494190aaaa5a5ae915aab45e37990fb8b3a9efecf7b625c"
+            },
+            "output": {
+              "$opaque": "Artifact<Text>",
+              "id": "sha256:2ee82d7cb9b280c682bfda83491469ca10ee40524fdaf01a2d70b0b8622839ad"
+            },
+            "publication": {
+              "$opaque": "Receipt",
+              "id": "fc88da100eaaea41a2f7433bf027c7703e6b5f7613328e92d2edd7572166b88e"
+            }
+          }
+        }
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referenceone_outbox",
+    "actual": [
+      [
+        1
+      ]
+    ],
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "referencequeue_version",
+    "actual": [
+      [
+        2
+      ]
+    ],
+    "expected": [
+      [
+        2
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "name": "referenceempty",
+    "actual": {
+      "$type": "Outcome<worker::WorkReceipt>",
+      "tag": "Err",
+      "values": [
+        "E_MAILBOX_EMPTY"
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<worker::WorkReceipt>",
+      "tag": "Err",
+      "values": [
+        "E_MAILBOX_EMPTY"
+      ]
+    },
+    "pass": true
+  },
+  {
+    "name": "referencemessage_conflict",
+    "actual": "E_MESSAGE_CONFLICT",
+    "expected": "E_MESSAGE_CONFLICT",
+    "pass": true
+  },
+  {
+    "name": "referenceafter_consume_duplicate",
+    "actual": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "expected": {
+      "$type": "Outcome<I64>",
+      "tag": "Ok",
+      "values": [
+        0
+      ]
+    },
+    "pass": true
+  }
+]

@@ -1,0 +1,31 @@
+## after  (native binary sha256: 95127f42ece54007...)
+### N1 sidecar case/NFD spellings
+--backup S.SQLITE-journal: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=yes migrations_row=none
+--backup s.sqlite-JOURNAL: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=yes migrations_row=none
+--backup s.sqlite-Journal: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=yes migrations_row=none
+--backup S.sqlite-wal: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=yes migrations_row=none
+--backup s.sqlite-WAL: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=yes migrations_row=none
+--backup s.SQLITE-shm: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=yes migrations_row=none
+--backup s.sqlite-SHM: rc=1 error E_MIGRATION_BACKUP | files=[s.sqlite ] seed_bytes=yes migrations_row=none
+--backup NFD cafe+U+0301.sqlite-journal against NFC café.sqlite: rc=1 error E_MIGRATION_BACKUP | files=1 seed_bytes=yes
+control exact -journal: rc=1 error E_MIGRATION_BACKUP
+control sibling s.sqlite-backup: rc=0 migrated None files=[s.sqlite s.sqlite-backup ]
+### N2 store-info on a BLOB store_meta row
+store-info: rc=0 stderr_lines=0 stderr_tail= stdout={'status': 'unknown', 'declared': {'schema': '1', 'format': 'primordial-core-1', 'semantics': {'blob_hex': '302e312e30'}, 'migrated_by': '0.1.0'}, 'semantics_conflict': True} bytes_unchanged=yes
+### N3 rejected --inputs, both engines (fresh path, then corrected invocation under the same run id)
+reference --inputs '{"text": 5}': E_INPUT_TYPE store_exists=no g_runs=0 | corrected: complete None
+native --inputs '{"text": 5}': E_INPUT_TYPE store_exists=no g_runs=0 | corrected: complete None
+reference --inputs '{"text": "a", "extra": 1}': E_INPUT store_exists=no g_runs=0 | corrected: complete None
+native --inputs '{"text": "a", "extra": 1}': E_INPUT store_exists=no g_runs=0 | corrected: complete None
+reference --inputs '{}': E_INPUT store_exists=no g_runs=0 | corrected: complete None
+native --inputs '{}': E_INPUT store_exists=no g_runs=0 | corrected: complete None
+reference --inputs '[]': E_INPUT store_exists=no g_runs=0 | corrected: complete None
+native --inputs '[]': E_INPUT store_exists=no g_runs=0 | corrected: complete None
+### O1 native budgets (fresh path)
+native --fuel 0: E_BUDGET store_exists=no g_runs=0
+native --fuel -3: E_BUDGET store_exists=no g_runs=0
+native --depth-limit 0: E_BUDGET store_exists=no g_runs=0
+native --depth-limit 257: E_BUDGET store_exists=no g_runs=0
+native --depth-limit -1: E_BUDGET store_exists=no g_runs=0
+native --run-id 'bad id': E_RUN_ID store_exists=no
+native existing store, new id, --fuel 0: E_BUDGET bytes_unchanged=yes g_runs=ok

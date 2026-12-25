@@ -1,0 +1,745 @@
+{
+ "interpreter": "Python 3.11.17",
+ "checks": [
+  {
+   "name": "S init-authority outside the root",
+   "ok": true,
+   "detail": "(None, '')"
+  },
+  {
+   "name": "S program checks, 11 functions + helper",
+   "ok": true,
+   "detail": "['helper::dbl', 'r3::both_pos', 'r3::clamp', 'r3::either_zero', 'r3::guarded_mul', 'r3::ne_chain', 'r3::neg_abs', 'r3::not_eq', 'r3::sum3', 'r3::text_pick', 'r3::twice_plus']"
+  },
+  {
+   "name": "T neg_abs_unary_minus_under_if: prove -> proved, 5 cases, proof_sha256 = sha256(--output), option line once, 5 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 5, None, '')"
+  },
+  {
+   "name": "T neg_abs_unary_minus_under_if: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T neg_abs_unary_minus_under_if: check {\"x\": -5} -> 5, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 5, True, '')"
+  },
+  {
+   "name": "T neg_abs_unary_minus_under_if: check {\"x\": 7} -> 7, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 7, True, '')"
+  },
+  {
+   "name": "T neg_abs_unary_minus_under_if: check {\"x\": -100} -> 100, proof_applies_to_input=False",
+   "ok": true,
+   "detail": "('contract_checked', None, 100, False, '')"
+  },
+  {
+   "name": "T clamp_nested_if: prove -> proved, 5 cases, proof_sha256 = sha256(--output), option line once, 5 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 5, None, '')"
+  },
+  {
+   "name": "T clamp_nested_if: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T clamp_nested_if: check {\"x\": 20, \"lo\": 0, \"hi\": 10} -> 10, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 10, True, '')"
+  },
+  {
+   "name": "T clamp_nested_if: check {\"x\": -10, \"lo\": 0, \"hi\": 10} -> 0, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 0, True, '')"
+  },
+  {
+   "name": "T clamp_nested_if: check {\"x\": 5, \"lo\": 0, \"hi\": 10} -> 5, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 5, True, '')"
+  },
+  {
+   "name": "T and_as_nested_if: prove -> proved, 9 cases, proof_sha256 = sha256(--output), option line once, 9 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 9, None, '')"
+  },
+  {
+   "name": "T and_as_nested_if: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T and_as_nested_if: check {\"a\": 1, \"b\": 2} -> true, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, True, True, '')"
+  },
+  {
+   "name": "T and_as_nested_if: check {\"a\": 1, \"b\": 0} -> false, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, False, True, '')"
+  },
+  {
+   "name": "T and_as_nested_if: check {\"a\": -1, \"b\": 2} -> false, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, False, True, '')"
+  },
+  {
+   "name": "T or_as_nested_if: prove -> proved, 6 cases, proof_sha256 = sha256(--output), option line once, 6 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 6, None, '')"
+  },
+  {
+   "name": "T or_as_nested_if: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T or_as_nested_if: check {\"a\": 3, \"b\": 4} -> false, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, False, True, '')"
+  },
+  {
+   "name": "T or_as_nested_if: check {\"a\": 0, \"b\": 4} -> true, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, True, True, '')"
+  },
+  {
+   "name": "T or_as_nested_if: check {\"a\": -9223372036854775808, \"b\": 0} -> true, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, True, True, '')"
+  },
+  {
+   "name": "T not_as_ne: prove -> proved, 9 cases, proof_sha256 = sha256(--output), option line once, 9 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 9, None, '')"
+  },
+  {
+   "name": "T not_as_ne: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T not_as_ne: check {\"a\": 1, \"b\": 1} -> false, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, False, True, '')"
+  },
+  {
+   "name": "T not_as_ne: check {\"a\": 9223372036854775807, \"b\": -9223372036854775808} -> true, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, True, True, '')"
+  },
+  {
+   "name": "T imported_call_then_let_chain: prove -> proved, 4 cases, proof_sha256 = sha256(--output), option line once, 4 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 4, None, '')"
+  },
+  {
+   "name": "T imported_call_then_let_chain: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T imported_call_then_let_chain: check {\"x\": 100} -> 201, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 201, True, '')"
+  },
+  {
+   "name": "T imported_call_then_let_chain: check {\"x\": -3} -> -5, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, -5, True, '')"
+  },
+  {
+   "name": "T imported_call_then_let_chain: check {\"x\": 4} -> 9, proof_applies_to_input=False",
+   "ok": true,
+   "detail": "('contract_checked', None, 9, False, '')"
+  },
+  {
+   "name": "T outcome_with_guard: prove -> proved, 9 cases, proof_sha256 = sha256(--output), option line once, 9 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 9, None, '')"
+  },
+  {
+   "name": "T outcome_with_guard: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T outcome_with_guard: check {\"n\": 3, \"d\": 5} -> {\"$type\": \"Outcome<I64>\", \"tag, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [15]}, True, '')"
+  },
+  {
+   "name": "T outcome_with_guard: check {\"n\": 1, \"d\": 0} -> {\"$type\": \"Outcome<I64>\", \"tag, proof_applies_to_input=False",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['zero']}, False, '')"
+  },
+  {
+   "name": "T outcome_with_guard: check {\"n\": -2, \"d\": 0} -> {\"$type\": \"Outcome<I64>\", \"tag, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['zero']}, True, '')"
+  },
+  {
+   "name": "T text_select_on_bool_with_lengths: prove -> proved, 6 cases, proof_sha256 = sha256(--output), option line once, 6 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 6, None, '')"
+  },
+  {
+   "name": "T text_select_on_bool_with_lengths: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T text_select_on_bool_with_lengths: check {\"t\": \"a\", \"f\": false} -> \"none\", proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 'none', True, '')"
+  },
+  {
+   "name": "T text_select_on_bool_with_lengths: check {\"t\": \"\\ud83d\\udf02\\ud83d\\udf02\", \"f\": true} -> \"\\ud83d\\udf02\\ud83d\\udf02\", proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, '🜂🜂', True, '')"
+  },
+  {
+   "name": "T text_select_on_bool_with_lengths: check {\"t\": \"b\", \"f\": true} -> \"b\", proof_applies_to_input=False",
+   "ok": true,
+   "detail": "('contract_checked', None, 'b', False, '')"
+  },
+  {
+   "name": "T ne_chain_three_inputs: prove -> proved, 8 cases, proof_sha256 = sha256(--output), option line once, 8 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 8, None, '')"
+  },
+  {
+   "name": "T ne_chain_three_inputs: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T ne_chain_three_inputs: check {\"a\": 0, \"b\": 1, \"c\": 0} -> true, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, True, True, '')"
+  },
+  {
+   "name": "T ne_chain_three_inputs: check {\"a\": 0, \"b\": 1, \"c\": 1} -> false, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, False, True, '')"
+  },
+  {
+   "name": "T let_threaded_sum: prove -> proved, 12 cases, proof_sha256 = sha256(--output), option line once, 12 theorems, axioms <= {propext}",
+   "ok": true,
+   "detail": "(0, 'proved', None, 12, None, '')"
+  },
+  {
+   "name": "T let_threaded_sum: approve -> approved, file written",
+   "ok": true,
+   "detail": "('approved', None, '')"
+  },
+  {
+   "name": "T let_threaded_sum: check {\"a\": 1, \"b\": 2, \"c\": 3} -> 6, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, 6, True, '')"
+  },
+  {
+   "name": "T let_threaded_sum: check {\"a\": -1, \"b\": 0, \"c\": 0} -> -1, proof_applies_to_input=True",
+   "ok": true,
+   "detail": "('contract_checked', None, -1, True, '')"
+  },
+  {
+   "name": "F neg_abs_identity_wrong_at_negatives: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-1dk3hdj1/Obligation')"
+  },
+  {
+   "name": "F neg_abs_identity_wrong_at_negatives: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F neg_abs_faults_at_min: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-gjpcd7sx/Obligation')"
+  },
+  {
+   "name": "F neg_abs_faults_at_min: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F clamp_bounds_swapped: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-as2pd_wa/Obligation')"
+  },
+  {
+   "name": "F clamp_bounds_swapped: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F and_else_true: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-n65j85ln/Obligation')"
+  },
+  {
+   "name": "F and_else_true: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F or_then_false: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-8zt5j09f/Obligation')"
+  },
+  {
+   "name": "F or_then_false: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F not_as_eq: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-k574tmyu/Obligation')"
+  },
+  {
+   "name": "F not_as_eq: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F imported_call_plus_two: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-g939m6hz/Obligation')"
+  },
+  {
+   "name": "F imported_call_plus_two: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F imported_call_overflows_at_max: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-p5pqsrwj/Obligation')"
+  },
+  {
+   "name": "F imported_call_overflows_at_max: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F outcome_wrong_err_text: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-bk575pex/Obligation')"
+  },
+  {
+   "name": "F outcome_wrong_err_text: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F outcome_ok_add_instead_of_mul: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-2ilzw09_/Obligation')"
+  },
+  {
+   "name": "F outcome_ok_add_instead_of_mul: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F outcome_ok_refinement_violated: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-tx2o3umj/Obligation')"
+  },
+  {
+   "name": "F outcome_ok_refinement_violated: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F text_output_refinement_violated: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', \"Lean rejected the finite obligation: 'PrimordialContract.obligation_1' depends on axioms: [propext, Classical.choice, Quot.sound]\\n/private/t\")"
+  },
+  {
+   "name": "F text_output_refinement_violated: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F text_wrong_constant: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-giltrx8g/Obligation')"
+  },
+  {
+   "name": "F text_wrong_constant: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F ne_chain_else_true: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-j1y5cyxi/Obligation')"
+  },
+  {
+   "name": "F ne_chain_else_true: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F sum3_wrong_last_term: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-v5olvn4z/Obligation')"
+  },
+  {
+   "name": "F sum3_wrong_last_term: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F lean_injection_in_err_text_is_data: prove -> E_CONTRACT_PROOF by decide, no linter, no traceback, no --output file",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', 'Lean rejected the finite obligation: /private/tmp/tooling_hardening_revalidation_r3/contracts/py311/tmp/primordial-proof-poqnp4te/Obligation')"
+  },
+  {
+   "name": "F lean_injection_in_err_text_is_data: approve -> E_CONTRACT_PROOF, authority listing unchanged",
+   "ok": true,
+   "detail": "('E_CONTRACT_PROOF', [])"
+  },
+  {
+   "name": "F runtime agrees: neg_abs(MIN) -> E_OVERFLOW",
+   "ok": true,
+   "detail": "E_OVERFLOW"
+  },
+  {
+   "name": "F runtime agrees: twice_plus(MAX) -> E_OVERFLOW",
+   "ok": true,
+   "detail": "E_OVERFLOW"
+  },
+  {
+   "name": "F runtime agrees: guarded_mul(0,5) -> Ok 0 (so the ok>=1 refinement is what refused it)",
+   "ok": true,
+   "detail": "{'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [0]}"
+  },
+  {
+   "name": "B wrong implementation (helper::dbl p*3, entry file identical) -> E_CONTRACT_APPROVAL program_hash",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current program_hash')"
+  },
+  {
+   "name": "B whitespace-only edit of the entry -> E_CONTRACT_APPROVAL program_hash (formatting is identity)",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current program_hash')"
+  },
+  {
+   "name": "B same function texts, reformatted import -> different closure_hash, E_CONTRACT_APPROVAL program_hash",
+   "ok": true,
+   "detail": "('1e2b6f50fbab', 'E_CONTRACT_APPROVAL', 'Approval does not match current program_hash')"
+  },
+  {
+   "name": "B changed contract (domain value) -> E_CONTRACT_APPROVAL spec_hash",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current spec_hash')"
+  },
+  {
+   "name": "B approve of the changed contract under the approved name is refused, approval bytes unchanged",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 17] File exists: '/private/tmp/tooling_hardening_revalidation_r3/contracts/py311/authority/ok\")"
+  },
+  {
+   "name": "B changed contract (expected term) -> E_CONTRACT_APPROVAL spec_hash",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current spec_hash')"
+  },
+  {
+   "name": "B approve of the changed contract under the approved name is refused, approval bytes unchanged",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 17] File exists: '/private/tmp/tooling_hardening_revalidation_r3/contracts/py311/authority/ok\")"
+  },
+  {
+   "name": "B changed contract (whitespace only) -> E_CONTRACT_APPROVAL spec_hash",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval does not match current spec_hash')"
+  },
+  {
+   "name": "B approve of the changed contract under the approved name is refused, approval bytes unchanged",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 17] File exists: '/private/tmp/tooling_hardening_revalidation_r3/contracts/py311/authority/ok\")"
+  },
+  {
+   "name": "B payload program_hash rewritten to the other closure, signature kept -> signature mismatch",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval signature mismatch')"
+  },
+  {
+   "name": "B zeroed signature -> signature mismatch",
+   "ok": true,
+   "detail": "('E_CONTRACT_APPROVAL', 'Approval signature mismatch')"
+  },
+  {
+   "name": "B approval signed by another authority, copied in -> signature mismatch",
+   "ok": true,
+   "detail": "('approved', 'E_CONTRACT_APPROVAL', 'Approval signature mismatch')"
+  },
+  {
+   "name": "B authority inside the implementation root cannot approve -> E_CONTRACT_AUTHORITY",
+   "ok": true,
+   "detail": "('authority_created', 'E_CONTRACT_AUTHORITY', 'Authority directory must be outside and separate from implementation root')"
+  },
+  {
+   "name": "B authority dir that is an ancestor of the root -> E_CONTRACT_AUTHORITY",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Authority directory must be private (0700)')"
+  },
+  {
+   "name": "B approval name '../escape' -> refused, nothing written outside",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "B approval name 'a/b' -> refused, nothing written outside",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "B approval name 'ok-imported_' -> refused, nothing written outside",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "B approval name '' -> refused, nothing written outside",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "B approval name 'xxxxxxxxxxxx' -> refused, nothing written outside",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "B approval name 'ünï' -> refused, nothing written outside",
+   "ok": true,
+   "detail": "('E_CONTRACT_AUTHORITY', 'Approval name must be a simple identifier')"
+  },
+  {
+   "name": "B the approved file is byte-identical after every refusal above",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "P text_pick check {\"t\": \"abc\", \"f\": true} -> E_REFINEMENT, no traceback",
+   "ok": true,
+   "detail": "('E_REFINEMENT', 'Input violates refinement: t')"
+  },
+  {
+   "name": "P text_pick check {\"t\": 5, \"f\": true} -> a diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_INPUT_TYPE', 'Runtime value does not match Text')"
+  },
+  {
+   "name": "P text_pick check {\"t\": \"a\"} -> a diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Unexpected or missing contract fields')"
+  },
+  {
+   "name": "P text_pick check {\"t\": \"a\", \"f\": \"true\"} -> a diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_INPUT_TYPE', 'Runtime value does not match Bool')"
+  },
+  {
+   "name": "P text_pick check {\"t\": \"a\", \"f\": true, \"extra\": 1} -> a diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Unexpected or missing contract fields')"
+  },
+  {
+   "name": "P neg_abs check inputs {\"x\": 1e400} -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_INPUT_TYPE', 'Runtime value does not match I64')"
+  },
+  {
+   "name": "P neg_abs check inputs {\"x\": NaN} -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_INPUT_TYPE', 'Runtime value does not match I64')"
+  },
+  {
+   "name": "P neg_abs check inputs {\"x\": 9223372036854775808} -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_INPUT_TYPE', 'Runtime value does not match I64')"
+  },
+  {
+   "name": "P neg_abs check inputs {\"x\": -9223372036854775808} -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_OVERFLOW', 'Checked I64 arithmetic overflow')"
+  },
+  {
+   "name": "P neg_abs check inputs [1] -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Unexpected or missing contract fields')"
+  },
+  {
+   "name": "P neg_abs check inputs {\"x\": 1 -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_INPUT', 'Contract inputs must be valid JSON')"
+  },
+  {
+   "name": "P neg_abs check inputs {\"x\": true} -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_INPUT_TYPE', 'Runtime value does not match I64')"
+  },
+  {
+   "name": "P malformed spec (min>max) -> structured diagnostic, no traceback, no proof",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Empty integer refinement')"
+  },
+  {
+   "name": "P malformed spec (129 points) -> structured diagnostic, no traceback, no proof",
+   "ok": true,
+   "detail": "('E_CONTRACT_LIMIT', 'Finite proof product exceeds 128 cases')"
+  },
+  {
+   "name": "P malformed spec (empty domain) -> structured diagnostic, no traceback, no proof",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Proof domains must be nonempty lists of at most 128 values')"
+  },
+  {
+   "name": "P malformed spec (duplicate domain value) -> structured diagnostic, no traceback, no proof",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Duplicate proof domain value')"
+  },
+  {
+   "name": "P malformed spec (unknown op) -> structured diagnostic, no traceback, no proof",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Unsupported contract expression')"
+  },
+  {
+   "name": "P malformed spec (unknown input name) -> structured diagnostic, no traceback, no proof",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Unknown contract input')"
+  },
+  {
+   "name": "P malformed spec (missing parameter) -> structured diagnostic, no traceback, no proof",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Unexpected or missing contract fields')"
+  },
+  {
+   "name": "P malformed spec (text domain beyond 4096) -> structured diagnostic, no traceback, no proof",
+   "ok": true,
+   "detail": "('E_CONTRACT_SCHEMA', 'Expected bounded I64, Bool, Text or Unit scalar')"
+  },
+  {
+   "name": "P malformed spec (recursive entry) -> structured diagnostic, no traceback, no proof",
+   "ok": true,
+   "detail": "('E_CONTRACT_RECURSION', 'Finite proof translation requires an acyclic call graph')"
+  },
+  {
+   "name": "R inventory obligation proves: 35 cases, proof_sha256 = sha256(output), axioms <= {propext}",
+   "ok": false,
+   "detail": "('proved', 35, None, None)"
+  },
+  {
+   "name": "R inventory approve -> approved",
+   "ok": true,
+   "detail": "(None, None)"
+  },
+  {
+   "name": "R inventory check {\"stock\": 5, \"amount\": 2} -> Ok [3], applies=True",
+   "ok": true,
+   "detail": "('contract_checked', {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [3]}, True, None)"
+  },
+  {
+   "name": "R inventory check {\"stock\": 2, \"amount\": 0} -> Err ['quantity must be positive'], applies=True",
+   "ok": true,
+   "detail": "('contract_checked', {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['quantity must be positive']}, True, None)"
+  },
+  {
+   "name": "R inventory check {\"stock\": 1, \"amount\": 2} -> Err ['insufficient stock'], applies=True",
+   "ok": true,
+   "detail": "('contract_checked', {'$type': 'Outcome<I64>', 'tag': 'Err', 'values': ['insufficient stock']}, True, None)"
+  },
+  {
+   "name": "R inventory check {\"stock\": 4, \"amount\": 1} -> Ok [3], applies=False",
+   "ok": true,
+   "detail": "('contract_checked', {'$type': 'Outcome<I64>', 'tag': 'Ok', 'values': [3]}, False, None)"
+  },
+  {
+   "name": "R inventory check stock=-3 -> E_REFINEMENT (input refinement min 0)",
+   "ok": true,
+   "detail": "('E_REFINEMENT', 'Input violates refinement: stock')"
+  },
+  {
+   "name": "L prove without --lean -> E_PROOF_TOOL (no silent skip)",
+   "ok": true,
+   "detail": "('E_PROOF_TOOL', 'Explicit Lean 4.35.0 path is required')"
+  },
+  {
+   "name": "L proof-bearing check without --lean -> E_PROOF_TOOL",
+   "ok": true,
+   "detail": "('E_PROOF_TOOL', 'Proof-bearing check requires explicit pinned Lean path')"
+  },
+  {
+   "name": "L a Lean reporting 4.34.0 -> E_PROOF_TOOL",
+   "ok": true,
+   "detail": "('E_PROOF_TOOL', 'Lean 4.35.0 is required')"
+  },
+  {
+   "name": "L a missing Lean path -> diagnostic, no traceback",
+   "ok": true,
+   "detail": "('E_HOST_IO', \"[Errno 2] No such file or directory: '/private/tmp/tooling_hardening_revalidatio\")"
+  },
+  {
+   "name": "L direct pinned Lean -DwarningAsError=true on the saved true obligation: exit 0",
+   "ok": true,
+   "detail": "(0, \" [propext]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n'PrimordialContract.obligation_3' depends on axioms: [propext]\\n'PrimordialContract.obligation_4' depends on axioms: [propext]\\n\", '')"
+  },
+  {
+   "name": "L the same text with one `by decide` -> `by sorry`: Lean exits nonzero under -DwarningAsError (warning is an error) and prints sorryAx",
+   "ok": true,
+   "detail": "(1, \":59:8: error: declaration uses `sorry`\\n'PrimordialContract.obligation_1' depends on axioms: [propext, sorryAx]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n'PrimordialContract.obligation_3' depends on axioms: [propext]\\n'PrimordialContract.obligation_4' depends on axioms: [propext]\\n\")"
+  },
+  {
+   "name": "L the same text made false: Lean exits nonzero naming decide",
+   "ok": true,
+   "detail": "(1, \", sorryAx]\\n'PrimordialContract.obligation_2' depends on axioms: [propext]\\n'PrimordialContract.obligation_3' depends on axioms: [propext]\\n'PrimordialContract.obligation_4' depends on axioms: [propext]\\n\")"
+  },
+  {
+   "name": "I SIGINT while Lean runs during approve: 3/3 no approval, no temp dir left, no orphaned lean",
+   "ok": false,
+   "detail": "2"
+  }
+ ],
+ "observations": {
+  "S authority mode / key mode": [
+   "0o700",
+   "0o600"
+  ],
+  "B approval document keys": [
+   "payload",
+   "signature"
+  ],
+  "R inventory proof_sha256 (compare across interpreters and with r2: 98c6c71c…e331)": "98c6c71cf67dff98f2b4fda501c520c965b7fad6ec930e76a0b49e9e4365e331",
+  "L generated obligation head (first 12 generated lines after the namespace)": [
+   "def checked (n : Int) : V :=",
+   "def binary (op : Nat) (a b : V) : V := match op, a, b with",
+   "def unary (op : Nat) (a : V) : V := match op, a with",
+   "def select (condition : V) (yes no : Unit → V) : V := match condition with",
+   "def bind (value : V) (body : V → V) : V := match value with",
+   "def both (a : V) (b : Unit → V) : V := match a with",
+   "def either (a : V) (b : Unit → V) : V := match a with",
+   "def satisfies (actual expected : V) : Bool :=",
+   "set_option linter.unusedVariables false",
+   "set_option maxRecDepth 4096",
+   "set_option maxHeartbeats 8000000",
+   "def f0 (v2 : V) : V := (bind v2 (fun v3 => (bind (V.int (2 : Int)) (fun v4 => (binary 2 v3 v4)))))",
+   "def f10 (v1 : V) : V := (bind (bind v1 (fun v5 => (f0 v5))) (fun v6 => (bind (bind v6 (fun v7 => (bind (V.int (1 : Int)) (fun v8 => (binary 0 v7 v8))))) (fun v9 => v9))))",
+   "def expected (x0 : V) : V := (bind (bind x0 (fun v10 => (bind (V.int (2 : Int)) (fun v11 => (binary 2 v10 v11))))) (fun v12 => (bind (V.int (1 : Int)) (fun v13 => (binary 0 v12 v13)))))"
+  ],
+  "I 128-case prove: status, seconds": [
+   "proved",
+   2.0
+  ]
+ },
+ "summary": {
+  "passed": 139,
+  "total": 141
+ }
+}

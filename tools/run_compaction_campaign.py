@@ -33,7 +33,6 @@ from openclaw_adapter import process_ledger
 from compaction_harness import (
     CompactionSnapshot,
     classify_refs,
-    compare_against_anchors,
     compute_reachability_ci,
     measure_reachability,
     run_compaction_measurement,

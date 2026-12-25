@@ -1,0 +1,122 @@
+{
+  "project_id": "20261026T083243Z-execute-the-full-language-roadmap-md-as-requested-by-darkfire-on",
+  "decisions": [
+    {
+      "item_id": "att-editor_scrutiny_r1-cab58f",
+      "action": "patch",
+      "justification": "Exact framed LSP sessions reproduce L1: invalid initial opens and later filesystem invalidation poison unrelated checked documents. Passing original surface cases omitted this interaction and cannot override scrutiny. Repair root cause within editor, preserve strict loader and existing-file semantics, then independent three-target revalidation. Delay native/proof/live work until this shared surface is stable; no capability or evidence scope removed.",
+      "patch": {
+        "add_items": [],
+        "add": [
+          {
+            "id": "editor_repair_1",
+            "type": "work",
+            "targets": [],
+            "skill": "primordial-implementation",
+            "depends_on": [
+              "editor",
+              "interop_repair_1"
+            ],
+            "body": "Read implementation guide and both editor r1 reports, especially exact L1 sessions. Targetless integration repair under original editor ownership, unchanged F contracts. Own lsp.py, scoped editor tests and design/report. You are not alone: preserve other edits and prior evidence, no contract/runtime-cursor changes. Record plan before code. Reject invalid initial document admission before it mutates shared open-document state; missing paths/directories must not produce errors or erase typed help for unrelated valid roots. Also isolate an already-open file that is later deleted or becomes a directory on refresh; affected actual importers may properly report missing imports. Preserve the existing-file model, path/root/symlink/alias checks, in-memory edit/version rules and close/recovery behavior. Loader rejection remains strict; do not simply accept invalid global overlays or suppress real errors. Inspect directly related invalid overlay admission conditions (source size/Unicode payload) so the same global-mapping fault is not moved elsewhere, without an unrelated campaign. Exact original framed sessions and ordinary deletion/directory lifecycle must become regression cases; add real stdin/stdout process tests for independent valid roots and dependent imports, restored files/close, and preserved hover/diagnostics. Preserve formatter/diagnostic compatibility and CLI/runtime semantics. Full135+new and122 regressions with ordinary loopback permission, no skips. No shared core/checker edits without a concrete parent-approved need. Report honest scope/evidence and actual end_node. No commits."
+          },
+          {
+            "id": "editor_scrutiny_r2",
+            "type": "validate",
+            "targets": [
+              "VAL-F-FORMAT",
+              "VAL-F-LSP",
+              "VAL-F-DIAGNOSTICS"
+            ],
+            "body": "Independent scrutiny validation of VAL-F-FORMAT, VAL-F-LSP, VAL-F-DIAGNOSTICS. Read ops/guides/validation.md and every assertion/Needs. Audit implementation and adversarial boundary paths, reproduce important defects; no product changes. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Validate after interop path-binding repair is accepted, using one stable shared CLI/diagnostic snapshot; rerun current core/runtime regressions. Revalidate exact L1 initial missing/directory and later deletion/directory lifecycle sessions independently, preserving old failures. Check unrelated roots retain diagnostics/help while real dependants still report missing imports, and invalid payload admission stays isolated. Repeat all original F target evidence on the stable repaired snapshot; no partial acceptance.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "editor_repair_1"
+            ]
+          },
+          {
+            "id": "editor_surface_r2",
+            "type": "validate",
+            "targets": [
+              "VAL-F-FORMAT",
+              "VAL-F-LSP",
+              "VAL-F-DIAGNOSTICS"
+            ],
+            "body": "Independent surface validation of VAL-F-FORMAT, VAL-F-LSP, VAL-F-DIAGNOSTICS. Read ops/guides/validation.md and every assertion/Needs. Exercise actual public CLI/protocol/native/process surfaces with independent golden inputs, boundary/failure/restart cases. Worker tests alone are insufficient. Per-target evidence and verdicts; unmet prerequisites, skipped checks, stale output or missing live/proof evidence fail. No scope cuts. Finish with real MCP end_node. Validate after interop path-binding repair is accepted, using one stable shared CLI/diagnostic snapshot; rerun current core/runtime regressions. Revalidate exact L1 initial missing/directory and later deletion/directory lifecycle sessions independently, preserving old failures. Check unrelated roots retain diagnostics/help while real dependants still report missing imports, and invalid payload admission stays isolated. Repeat all original F target evidence on the stable repaired snapshot; no partial acceptance.",
+            "skill": "primordial-validation",
+            "depends_on": [
+              "editor_repair_1"
+            ]
+          },
+          {
+            "id": "editor_gate_r1",
+            "type": "gate",
+            "targets": [
+              "VAL-F-FORMAT",
+              "VAL-F-LSP",
+              "VAL-F-DIAGNOSTICS"
+            ],
+            "body": "",
+            "skill": null,
+            "depends_on": [
+              "editor_scrutiny_r2",
+              "editor_surface_r2"
+            ]
+          },
+          {
+            "id": "native_r1",
+            "type": "work",
+            "targets": [
+              "VAL-C-NATIVE",
+              "VAL-C-PARITY",
+              "VAL-C-IR-VALIDATION"
+            ],
+            "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/primordial/native_backend.py, general_ir.py, native/ general runtime/checker sources, tests/test_native_general*.py, design/native.md; central CLI native build routing may be edited now after core. Generate real CPU executables (safe generated Rust AOT preferred from investigation) with variable runtime input and no Python process/library on execution path. Independently validate expanded executable representation with malformed corpus, not compiler's own annotations. Preserve all general constructs and effect/evidence boundaries including scoped durable execution, structured concurrency/mailbox and checked ABI. No pure-only completion: reference/native conformance includes dynamic recovery/uncertainty and applications. Native runtime may use actual Rust SQLite/JSON dependencies or system libraries under pinned lock; no fake broker that launches Python. Publish layout/allocation/error/source-map/calling convention and TCB/correspondence boundaries. Coordinate existing runtime services; report real blockers instead of weakening semantics. Wait for accepted stable editor integration after L1 repair; original scope unchanged. Read current ops/decisions readiness artifacts before implementation.",
+            "skill": "primordial-implementation",
+            "depends_on": [
+              "applications_gate",
+              "interop_gate_r1",
+              "editor_gate_r1"
+            ]
+          },
+          {
+            "id": "proofs_r2",
+            "type": "work",
+            "targets": [
+              "VAL-D-PURE",
+              "VAL-D-AUTHORITY",
+              "VAL-D-CONTRACTS"
+            ],
+            "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/proofs/, primordial/contracts.py, contract_cli.py, tests/test_contracts*.py and design/verification.md. Compare proof assistant integration costs using authoritative docs, install pinned real toolchain locally with normal permissions, execute proofs of mapped pure operational semantics preservation/progress and authority admission/delegation. No sorry/admitted custom axioms or proof-source-only pass; inspect theorem axioms. Map actual core subset and limits to compiler/runtime. Separately host-approved manifest binds spec/program hash; implementation edits cannot self-approve. Refinements and optional finite/terminating obligations with application-linked success/failure and general recursion explicitly outside total proofs. Coordinate CLI through extension; no proprietary API. Shared-runtime stabilization dependency added after interop source-review finding; all original scope remains. Read relevant ops/decisions readiness notes. Wait for accepted stable editor integration after L1 repair; original scope unchanged. Read current ops/decisions readiness artifacts before implementation.",
+            "skill": "primordial-implementation",
+            "depends_on": [
+              "applications_gate",
+              "interop_gate_r1",
+              "editor_gate_r1"
+            ]
+          },
+          {
+            "id": "live_r2",
+            "type": "work",
+            "targets": [
+              "VAL-E-LIVE"
+            ],
+            "body": "Read ops/guides/implementation.md, runtime mission/inventory and every target contract. Preserve all scope. You are not alone in this checkout; do not revert others. Record research/design/plan before code. Complete target requirements through real surface, then actual MCP end_node via ops/zenith_bridge.py. No private runtime edits or commits. Own language/live-trials/, tests/test_provider_live.py (opt-in) and design/live.md; runtime fixes only if parent approves ownership. Execute small synthetic real subscription provider workflow through Primordial, prove forced interruption/restart and bounded authority/provenance. Observe actual CLI support/auth; no paid API, secrets inspection, bypass flags or public message. Keep pending uncertain external effect uncertain where provider cannot reconcile. Record receipt identities, actual interruption window, prompts/results sanitized and mock/live distinction. Missing auth is a real gate; still complete reproducible trial harness before reporting. Shared-runtime stabilization dependency added after interop source-review finding; all original scope remains. Read relevant ops/decisions readiness notes. Wait for accepted stable editor integration after L1 repair; original scope unchanged. Read current ops/decisions readiness artifacts before implementation.",
+            "skill": "primordial-implementation",
+            "depends_on": [
+              "applications_gate",
+              "interop_gate_r1",
+              "editor_gate_r1"
+            ]
+          }
+        ],
+        "supersede": {
+          "editor_gate": "editor_gate_r1",
+          "native": "native_r1",
+          "proofs_r1": "proofs_r2",
+          "live_r1": "live_r2"
+        },
+        "cancel": []
+      }
+    }
+  ]
+}

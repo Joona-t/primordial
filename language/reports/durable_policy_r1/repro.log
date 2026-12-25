@@ -1,0 +1,57 @@
+== git head: 8f8b89b
+== (2) new identity without --lock is accepted today
+{"status": "complete", "run_id": "r1", "result": {"$opaque": "Artifact<Text>", "id": "sha256:2f8bb707d5d09bad24bb85c2a5c8868c085c1e85f76bd36579b1df07a5790694"}, "semantics": "primordial-general-1"}
+rc=0
+-rw-------@ 1 joona  wheel  102400 Oct 27 05:06 nolock.sqlite
+== (3) O1 reference: --fuel 0 opens the store and leaves a g_runs row
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_BUDGET", "message": "Positive fuel and depth1..256 required", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+rc=1
+-rw-------@ 1 joona  wheel  102400 Oct 27 05:06 o1.sqlite
+1
+== (3) O1 reference: --depth-limit 257
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_BUDGET", "message": "Positive fuel and depth1..256 required", "severity": "error", "line": 0, "column": 0, "module": null, "source": "main.prm", "span": null}}
+rc=1
+-rw-------@ 1 joona  wheel  102400 Oct 27 05:06 o1b.sqlite
+== (3) O1 reference: bad run id
+usage: __main__.py run [-h] [--json] [--root ROOT]
+                       [--foreign-registry FOREIGN_REGISTRY] [--lock LOCK]
+                       [--store STORE] [--run-id RUN_ID] [--allow ALLOW]
+                       [--stop-after STOP_AFTER] [--entry ENTRY]
+                       [--inputs INPUTS | --input-file INPUT_FILE]
+                       [--fuel FUEL] [--depth-limit DEPTH_LIMIT]
+                       [--capabilities CAPABILITIES]
+                       [--provider {stub,claude}] [--max-calls MAX_CALLS]
+                       [--max-output-bytes MAX_OUTPUT_BYTES]
+                       [--timeout TIMEOUT]
+                       file
+__main__.py run: error: argument --run-id: expected one argument
+rc=2
+ls: o1c.sqlite: No such file or directory
+== (1) semantics not enforced by the general engine today
+{"status": "migrated", "store": "nolock.sqlite", "migration": "meta-1", "format": "primordial-general-2", "semantics": "primordial-general-1", "user_version": 2, "pre_logical_sha256": "b3f8dcd5bb7f5edee99a84f43e3e079851a6dc89b5934d2609f2833fcb5d6890", "post_logical_sha256": "2a23d0e1497010c99182f926
+8a88c0c73e64476681c1d48cd6a756f3f4a5da8055fffa9260774936ec23bdf3  nolock.sqlite
+{"status": "complete", "run_id": "r1", "result": {"$opaque": "Artifact<Text>", "id": "sha256:2f8bb707d5d09bad24bb85c2a5c8868c085c1e85f76bd36579b1df07a5790694"}, "semantics": "primordial-general-1"}
+rc=0
+{"status": "complete", "run_id": "r2", "result": {"$opaque": "Artifact<Text>", "id": "sha256:2f8bb707d5d09bad24bb85c2a5c8868c085c1e85f76bd36579b1df07a5790694"}, "semantics": "primordial-general-1"}
+rc=0 (new identity minted into alien-declared store)
+1e16cf2739758e1404ae7be97d05c750ff9ebc869032d4c2030cfea49c105122  nolock.sqlite
+== (1) legacy engine
+{"status": "migrated", "store": "legacy.sqlite", "migration": "meta-1", "format": "primordial-core-1", "semantics": "0.1.0", "user_version": 1, "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca4
+8a5f043d35fea1cd2a19585c40ad6909e287a885037a7effb5845dbc4b300047  legacy.sqlite
+{"status": "paused", "run_id": "remembrance", "completed_steps": 7, "total_steps": 8, "result": null}
+rc=0
+d398079f3d6e775610fc5f7d31899f6fdc0678f9c9a79253404f7480b0498670  legacy.sqlite
+== (4) D5: migrate --backup <store>-journal accepted, backup gone after commit
+{"status": "migrated", "store": "d5.sqlite", "migration": "meta-1", "format": "primordial-core-1", "semantics": "0.1.0", "user_version": 1, "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e", "post_logical_sha256": "395761a343480829782670722e29442e53640c8d9aeeeea5bdc3e63ba2ba58f1", "backup": "d5.sqlite-journal", "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f", "backup_status": "created", "migrations": [{"name": "meta-1", "format": "primordial-core-1", "pre_logical_sha256": "2a2644cdf8245e2fb9c8d96871e0a1ca42059f7450c2c636f96e0c8a299c131e", "backup": "d5.sqlite-journal", "backup_sha256": "9b7015b5821a04952ff0b9324e348718be610ea0b00f7a3c831e35b08bdfe49f", "tool_version": "0.1.0", "applied_at": "2026-10-27T03:06:56+00:00"}]}
+rc=0
+-rw-------@ 1 joona  wheel  61440 Oct 27 05:06 d5.sqlite
+== native baseline: compile workflow fixture (no --lock) and run against the alien-declared general store
+{"status": "compiled", "output": "workflow-native", "format": "primordial-ir-1", "closure_hash": "016966773d0dfba2b60c7f9af9846a02fc019844f609cb803296da3f19e82c92", "semantics": "primordial-general-1", "backend": "rust-aot-erased-1", "binary_sha256": "5148c7affbb3b8c73981cde7c3f1176cf085de85e9cdf00be83ccc61ab3fb64b", "ir_sha256": "0b155dbaea6921326778f59cff98a016e4accfae84867a4e4458b1c997b80221", 
+{"result":null,"run_id":"native-1","semantics":"primordial-general-1","status":"paused"}
+rc=0 (native minted into alien-declared store)
+33f8d3568c6e1bfeeaae567eb44e11d86f579e900042950604158462d8d38431  nolock.sqlite
+== native O1: --fuel 0 on a fresh store
+{"diagnostic":{"code":"E_BUDGET","column":0,"line":0,"message":"Positive fuel and depth1..256 required","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+rc=1
+-rw-------@ 1 joona  wheel  102400 Oct 27 05:07 native-o1.sqlite
+1

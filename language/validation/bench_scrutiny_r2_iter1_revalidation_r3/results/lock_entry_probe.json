@@ -1,0 +1,561 @@
+{
+ "summary": {
+  "cases": 20,
+  "equal": 17,
+  "unequal": [
+   "lock-module-bytes-huge-2e70",
+   "lock-module-sha-wrong",
+   "root-lock-parent-vs-compile-default"
+  ],
+  "compile": {
+   "lk1": 0,
+   "lk2": 0,
+   "lk1_binary": "2c910d349d284c87d3423e68f9ae7524b6e96b4fbe95ed36f9e589d002086354",
+   "receipt_keys": [
+    "backend",
+    "binary_sha256",
+    "cleared_environment",
+    "closure_hash",
+    "entry_path",
+    "format",
+    "generated_source_sha256",
+    "ir_sha256",
+    "notices",
+    "output",
+    "path_remap",
+    "release_profile",
+    "runtime_sources_sha256",
+    "rustflags_channel",
+    "semantics",
+    "status",
+    "toolchain"
+   ],
+   "receipt_mentions_entry_path": true
+  },
+  "rooted_lock": {
+   "status": "created",
+   "lockfile": "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/lk1-rooted.lock",
+   "lock_hash": "7ef128b1ed7cd9d41c0cfb41b06d234e525c17f20269e93218794237bd0d3167",
+   "closure_hash": "f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf",
+   "modules": [
+    "lk1"
+   ],
+   "added": [
+    "lk1"
+   ],
+   "removed": [],
+   "changed": []
+  },
+  "repro": {
+   "default_root_from_language_cwd": "2c910d349d284c87d3423e68f9ae7524b6e96b4fbe95ed36f9e589d002086354",
+   "default_root_from_slash_cwd": "2c910d349d284c87d3423e68f9ae7524b6e96b4fbe95ed36f9e589d002086354",
+   "same_default_root_identical": true,
+   "with_root_parent": "0cbd9afeec9d0e2c7711cd6c6ab7d3a4b6c3cdf357dab2053362702014d39dc1",
+   "root_changes_binary": true,
+   "rooted_receipt_generated_source_differs": true,
+   "receipt_records_entry_path": true
+  },
+  "generated_main": {
+   "has_some_entry": true,
+   "main_line": [
+    "fn main(){std::process::exit(primordial_native::cli::main_entry(\"{\\\"closure_hash\\\":\\\"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\\\",\\\"declarations\\\":[{\\\"at\\\":{\\\"column\\\":1,\\\"line\\\":3,\\\"module\\\":\\\"lk1\\\",\\\"offset\\\":13},\\\"body\\\":{\\\"at\\\":{\\\"column\\\":31,\\\"line\\\":3,\\\"module\\\":\\\"lk1\\\",\\\"offset\\\":43},\\\"children\\\":[{\\\"at\\\":{\\\"column\\\":40,\\\"line\\\":3,\\\"module\\\":\\\"lk1\\\",\\\"offset\\\":52},\\\"children\\\":[],\\\"data\\\":1,\\\"kind\\\":\\\"literal\\\",\\\"type\\\":{\\\"args\\\":[],\\\"name\\\":\\\"I64\\\"}}],\\\"data\\\":[],\\\"kind\\\":\\\"block\\\",\\\"type\\\":{\\\"args\\\":[],\\\"name\\\":\\\"I64\\\"}},\\\"effects\\\":[],\\\"kind\\\":\\\"task\\\",\\\"members\\\":[],\\\"module\\\":\\\"lk1\\\",\\\"name\\\":\\\"main\\\",\\\"result\\\":{\\\"args\\\":[],\\\"name\\\":\\\"I64\\\"},\\\"type_params\\\":[]}],\\\"entry_module\\\":\\\"lk1\\\",\\\"externs\\\":[],\\\"format\\\":\\\"primordial-ir-1\\\",\\\"modules\\\":[{\\\"imports\\\":[],\\\"name\\\":\\\"lk1\\\",\\\"source\\\":\\\"module lk1;\\\\n\\\\ntask main() -> I64 effects [] { return 1; }\\\\n\\\"}],\\\"semantics\\\":\\\"primordial-general-1\\\"}\",Some(\"lk1.prm\"),dispatch));}"
+   ]
+  }
+ },
+ "records": [
+  {
+   "id": "lock-own-lock",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/lk1.lock"
+   ],
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.098,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.207,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-other-programs-lock",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/lk2.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry lk2.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.132,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry lk2.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-entry-path-int",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/ep-int.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry path must be text\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.075,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry path must be text\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.016,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-entry-path-null",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/ep-null.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry path must be text\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.092,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry path must be text\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-entry-path-list",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/ep-list.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry path must be text\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.073,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry path must be text\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.015,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-entry-path-bool",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/ep-bool.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry path must be text\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.085,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry path must be text\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.009,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-entry-path-other-text",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/ep-other.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry elsewhere/lk1.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.07,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry elsewhere/lk1.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.009,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-entry-path-empty-text",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/ep-empty.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry , not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.065,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry , not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.01,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-entry-path-nonascii",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/ep-nonascii.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry lk1é.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.078,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry lk1é.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.009,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-module-path-mismatch",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/mp.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lock entry for lk1 points at lk2.prm instead of lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.083,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lock entry for lk1 points at lk2.prm instead of lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-module-bytes-negative",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/mb-neg.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Malformed lock entry for lk1\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.079,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Malformed lock entry for lk1\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.006,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-module-bytes-huge-2e70",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/mb-huge.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Malformed lock entry for lk1\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.074,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile hash does not match its content\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.008,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": false
+  },
+  {
+   "id": "lock-module-bytes-over-source-limit",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/mb-over.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Malformed lock entry for lk1\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.083,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Malformed lock entry for lk1\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-module-sha-wrong",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/ms.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_MISMATCH\", \"column\": 0, \"line\": 0, \"message\": \"Locked module lk1 has changed\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.099,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}",
+    "source": null,
+    "seconds": 0.045,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": false
+  },
+  {
+   "id": "lock-entry-module-missing",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/em.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry module is not listed\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.141,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_INVALID\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile entry module is not listed\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.011,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "lock-closure-wrong",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/cw.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_MISMATCH\", \"column\": 0, \"line\": 0, \"message\": \"Closure hash differs from lock\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.061,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_MISMATCH\", \"column\": 0, \"line\": 0, \"message\": \"Closure hash differs from lock\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.005,
+    "stderr": "",
+    "stdout_tail": null
+   },
+   "equal": true
+  },
+  {
+   "id": "root-lock-parent-vs-compile-default",
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry programs/lk1.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "equal": false,
+   "note": "lockfile.md: the binary states the compile-time (file, root) pair; the reference here runs under the lock's root"
+  },
+  {
+   "id": "root-lock-parent-vs-run-default",
+   "program": "lk1.prm",
+   "args": [
+    "--inputs",
+    "{}",
+    "--lock",
+    "/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/locks/lk1-rooted.lock"
+   ],
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry programs/lk1.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/programs/lk1.prm",
+    "seconds": 0.06,
+    "stderr": ""
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry programs/lk1.prm, not lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}",
+    "source": null,
+    "seconds": 0.007,
+    "stderr": ""
+   },
+   "equal": true
+  },
+  {
+   "id": "root-all-three-parent",
+   "reference": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}"
+   },
+   "native": {
+    "exit": 0,
+    "normalized": "{\"closure_hash\": \"f904ef584bf7ffc99e533011e3907b86946ae6006cd1284f0df1885fbff600bf\", \"semantics\": \"primordial-general-1\", \"status\": \"complete\", \"value\": 1}"
+   },
+   "equal": true
+  },
+  {
+   "id": "root-rooted-binary-vs-default-lock",
+   "reference": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry lk1.prm, not programs/lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "native": {
+    "exit": 1,
+    "normalized": "{\"diagnostic\": {\"code\": \"E_LOCK_ENTRY\", \"column\": 0, \"line\": 0, \"message\": \"Lockfile was created for entry lk1.prm, not programs/lk1.prm\", \"module\": null, \"schema\": \"primordial-diagnostic-1\", \"severity\": \"error\", \"span\": null}, \"status\": \"error\"}"
+   },
+   "equal": true
+  }
+ ]
+}

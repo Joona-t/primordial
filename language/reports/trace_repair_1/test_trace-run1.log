@@ -1,0 +1,26 @@
+test_bodies_hidden_unless_requested (language.tests.test_trace.TraceTests.test_bodies_hidden_unless_requested) ... ok
+test_credential_like_receipt_fields_redacted_unless_requested (language.tests.test_trace.TraceTests.test_credential_like_receipt_fields_redacted_unless_requested) ... ok
+test_error_runs_from_diagnostic_and_from_outcome (language.tests.test_trace.TraceTests.test_error_runs_from_diagnostic_and_from_outcome) ... ok
+test_legacy_fixture_traces_by_step (language.tests.test_trace.TraceTests.test_legacy_fixture_traces_by_step) ... ok
+test_output_is_scoped_to_one_run (language.tests.test_trace.TraceTests.test_output_is_scoped_to_one_run) ... ok
+test_paused_then_complete_inventory_runs (language.tests.test_trace.TraceTests.test_paused_then_complete_inventory_runs) ... ok
+test_receipts_redacted_unless_requested (language.tests.test_trace.TraceTests.test_receipts_redacted_unless_requested) ... ok
+test_source_mapping_resolves_and_refuses_mismatch (language.tests.test_trace.TraceTests.test_source_mapping_resolves_and_refuses_mismatch) ... ok
+test_trace_reads_only_and_never_creates_a_store (language.tests.test_trace.TraceTests.test_trace_reads_only_and_never_creates_a_store) ... ok
+test_uncertain_run_is_marked_and_left_untouched (language.tests.test_trace.TraceTests.test_uncertain_run_is_marked_and_left_untouched) ... ok
+test_unreceipted_intent_endpoint_redacted_unless_requested (language.tests.test_trace.TraceTests.test_unreceipted_intent_endpoint_redacted_unless_requested) ... FAIL
+test_wal_store_traced_without_side_files_even_in_a_read_only_directory (language.tests.test_trace.TraceTests.test_wal_store_traced_without_side_files_even_in_a_read_only_directory) ... ok
+test_wal_store_with_live_writer_or_uncheckpointed_frames_is_read_under_locks (language.tests.test_trace.TraceTests.test_wal_store_with_live_writer_or_uncheckpointed_frames_is_read_under_locks) ... ok
+
+======================================================================
+FAIL: test_unreceipted_intent_endpoint_redacted_unless_requested (language.tests.test_trace.TraceTests.test_unreceipted_intent_endpoint_redacted_unless_requested)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_trace.py", line 340, in test_unreceipted_intent_endpoint_redacted_unless_requested
+    self.assertNotIn(secret, default)
+AssertionError: '/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-trace-on76v0k5' unexpectedly found in '{"status": "uncertain", "status_reason": "1 intent(s) have no receipt; the run cannot continue until reconciled", "outcome": null, "run": {"id": "f-lost", "identity": {"semantics": "primordial-general-1", "closure_hash": "4d9ca100935fed4a28b96d4bfa3a8e43ce383155ce925e71fb3db826a0ff6fa2", "entry": "main", "adapter": "extractive-stub-v1", "foreign_registry": "b50588514c3e83a7ad46f289f4333ef9783e951e2feda349f9e4942d4d416f63", "inputs": {"keys": ["input"], "sha256": "7feefd15eca1b202a6d119af996fa3bc2e3a620d539be2e57fa8227d2717cfa9"}}, "result": null}, "calls": [{"index": 0, "state": "UNCERTAIN", "address": "entry:main::main/main:76:0", "op": "foreign_echo", "input_hash": "f37e6fb003fbf27257346a1eea916d60f224ed454914e826f3e3c07d436c57e9", "result": null, "note": "intent recorded, no receipt committed; no automatic retry, reconcile explicitly", "intent": {"kind": "foreign", "idempotency_key": "310c299e9914007386f1815584b83ac90f212f0d4e5f829cf3449e01e850ce92", "endpoint": {"abi": "primordial-foreign-1", "argv": {"$redacted": "argv"}, "files": {"$redacted": "files"}, "max_output": 65536, "name": "foreign_echo", "params": ["Text"], "result": "Text", "revision": "trace-test-v1", "scopes": {"foreign.call": "foreign_echo"}, "timeout": 10, "transport": "python"}}, "intent_redacted_fields": ["argv", "files"]}], "uncertain": ["entry:main::main/main:76:0"], "artifacts": [], "outbox": [], "children": [], "provider_receipts": [], "reconciliations": [], "source": {"status": "not-provided"}, "store": {"path": "/var/folders/ch/lps1rhc94bl6709l2r0__qd00000gn/T/primordial-trace-on76v0k5/foreign.sqlite", "schema": 2, "format": "primordial-general-2", "mode": "ro", "journal": "rollback", "file_sha256": "39e9f7efcdb1173f3bf1c3c8e4a258e78750ce06965b2453089f4efe0d121ec6"}, "visibility": {"bodies": "hidden (artifact, outbox and reconciliation text and run inputs may hold user data; pass --show-bodies)", "receipts": "environment/argv-like, host-path and credential-like fields of provider receipts and unreceipted intents redacted, URL queries stripped (pass --show-receipts)"}, "notes": ["The journal records no diagnostic: a run that stopped on a host diagnostic or an interrupted process keeps its committed calls and a NULL result only. The diagnostic code, message and position were printed by the CLI that ran it and are not recoverable here.", "This trace read one run with a read-only connection; it replayed nothing and wrote no row."]}\n'
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.474s
+
+FAILED (failures=1)

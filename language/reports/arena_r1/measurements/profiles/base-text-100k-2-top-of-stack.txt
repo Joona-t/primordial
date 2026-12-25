@@ -1,0 +1,61 @@
+Analysis of sampling text-prof (pid 73767) every 1 millisecond
+Sort by top of stack, same collapsed (when >= 5):
+        __ulock_wait  (in libsystem_kernel.dylib)        344
+        _RINvNtCs9nEiEE0E2Vj_4core3ptr9drop_glueNtNtCsgqZSd9qgCyo_17primordial_native5value5ValueECskjYX7gAUL7H_18primordial_program  (in text-prof)        42
+        _xzm_free_main  (in libsystem_malloc.dylib)        35
+        _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib)        25
+        _RNvNtCsgqZSd9qgCyo_17primordial_native9execution6binary  (in text-prof)        23
+        _RNvMNtCsgqZSd9qgCyo_17primordial_native9executionNtB2_7Context9intrinsic  (in text-prof)        19
+        _RNvXsv_NtNtCs9nEiEE0E2Vj_4core3str7patternNtB5_11StrSearcherNtB5_8Searcher10next_match  (in text-prof)        18
+        _RNvCskjYX7gAUL7H_18primordial_program3f_3  (in text-prof)        17
+        _RNvCskjYX7gAUL7H_18primordial_program3f_0  (in text-prof)        16
+        mach_absolute_time  (in libsystem_kernel.dylib)        13
+        _RNvXs7_NtCsgqZSd9qgCyo_17primordial_native5valueNtB5_5ValueNtNtCs9nEiEE0E2Vj_4core5clone5Clone5clone  (in text-prof)        12
+        _free  (in libsystem_malloc.dylib)        12
+        _platform_memmove  (in libsystem_platform.dylib)        10
+        _RINvXs2J_NtNtCs9nEiEE0E2Vj_4core5slice4iterINtB7_4IterNtNtCsgqZSd9qgCyo_17primordial_native5value5ValueENtNtNtNtBb_4iter6traits8iterator8Iterator3allNCNvBS_17scalar_list_valids1_0EBU_  (in text-prof)        7
+        <deduplicated_symbol>  (in libsystem_malloc.dylib)        6
+        _RNvNtCsgqZSd9qgCyo_17primordial_native5value8validate  (in text-prof)        6
+        _platform_memcmp  (in libsystem_platform.dylib)        6
+        _RINvNtCs9nEiEE0E2Vj_4core3ptr9drop_glueNtNtCsgqZSd9qgCyo_17primordial_native5value5ValueEBF_  (in text-prof)        5
+        _RINvXs_NtNtNtCs9nEiEE0E2Vj_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtBb_5slice4iter4IterNtNtCsgqZSd9qgCyo_17primordial_native5value5ValueEENtNtNtB9_6traits8iterator8Iterator4folduNCINvNvB2h_8for_each4callB1s_NCINvMsk_NtCs3vUkWdPtNor_5alloc3vecINtB3x_3VecB1s_E14extend_trustedBP_E0E0EB1w_  (in text-prof)        5
+        _RNvCsjVqd8RsBhQu_7___rustc11___rdl_alloc  (in text-prof)        5
+        _RNvCskjYX7gAUL7H_18primordial_program3f_6  (in text-prof)        5
+        _malloc_zone_malloc  (in libsystem_malloc.dylib)        5
+
+Binary Images:
+       0x104610000 -        0x104917813 +text-prof (0) <35BDA14E-1833-3488-8A64-A4EDE48A6776> /tmp/*/text-prof
+       0x1866fc000 -        0x18674b5f7  libobjc.A.dylib (973.1) <C0680DF6-9900-3C29-A071-95A031686EF8> /usr/lib/libobjc.A.dylib
+       0x18674c000 -        0x18675623f  libsharedcache.dylib (0) <BBF95357-BEBF-3D89-8900-2BBB14A667C5> /usr/lib/libsharedcache.dylib
+       0x186757000 -        0x18677dd3b  libdyld.dylib (27062) <62863BCA-DD60-3D32-A9DB-89099BA6F3D7> /usr/lib/system/libdyld.dylib
+       0x18677e000 -        0x18683d6e3  dyld (1.0.0 - 27062) <D341DDCB-7969-3A9C-8E03-0CF4751398A9> /usr/lib/dyld
+       0x18683e000 -        0x18684101f  libsystem_blocks.dylib (98.1) <6F304731-D95D-3501-B4AD-F2934F7F2446> /usr/lib/system/libsystem_blocks.dylib
+       0x186842000 -        0x1868970df  libxpc.dylib (3298.1.1) <0791121F-B5FC-3F84-BF04-115E86D2D882> /usr/lib/system/libxpc.dylib
+       0x186898000 -        0x1868b7c13  libsystem_trace.dylib (1966.1.1) <B48A8E3E-A12A-3342-8321-428B555E965E> /usr/lib/system/libsystem_trace.dylib
+       0x1868b8000 -        0x18696cf27  libcorecrypto.dylib (2109.0.22) <807AA6C9-5D8A-3CA5-B4CE-FACE5296EF6A> /usr/lib/system/libcorecrypto.dylib
+       0x18696d000 -        0x1869c2c5f  libsystem_malloc.dylib (886.0.8) <2339CB57-FE5A-3154-A206-A76059C749EB> /usr/lib/system/libsystem_malloc.dylib
+       0x1869c3000 -        0x186a0919f  libdispatch.dylib (1605.0.2) <022BF08F-0B3A-3225-9E65-16D1553CE90D> /usr/lib/system/libdispatch.dylib
+       0x186a0a000 -        0x186a0cd2b  libsystem_featureflags.dylib (108) <20C1CAB2-1F13-3426-8146-9CAE9FF2A33D> /usr/lib/system/libsystem_featureflags.dylib
+       0x186a0d000 -        0x186a8fca3  libsystem_c.dylib (1786.0.3) <FBA7B23E-AA60-3A90-9AA4-A7A2E0AD63EE> /usr/lib/system/libsystem_c.dylib
+       0x186a90000 -        0x186b25033  libc++.1.dylib (2200.27) <1E9BA4AA-B5DA-3CF3-80AC-4B880049573F> /usr/lib/libc++.1.dylib
+       0x186b26000 -        0x186b3feff  libc++abi.dylib (2200.27) <A21743EE-6E1C-3E74-97EA-7AF793DE4BDF> /usr/lib/libc++abi.dylib
+       0x186b40000 -        0x186b7e9ab  libsystem_kernel.dylib (13432.1.9) <F63BF418-8F75-34A4-AAF1-8CAF2B9B6A05> /usr/lib/system/libsystem_kernel.dylib
+       0x186b7f000 -        0x186b8b91b  libsystem_pthread.dylib (553.0.1) <5A1828C3-CBC2-3B85-BD07-C8ED10021A41> /usr/lib/system/libsystem_pthread.dylib
+       0x186b8c000 -        0x186b954f3  libsystem_platform.dylib (402.0.1.0.1) <080E4444-A0FB-3913-9756-4E470015F32F> /usr/lib/system/libsystem_platform.dylib
+       0x186b96000 -        0x186bc4903  libsystem_info.dylib (603) <BC387AEB-1CEF-3513-92D7-D7F913596711> /usr/lib/system/libsystem_info.dylib
+       0x186bc5000 -        0x187055e9f  com.apple.CoreFoundation (6.9 - 5027.0.69) <727E905E-F344-3823-8E13-E7A096388321> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+       0x187056000 -        0x187355ae7  com.apple.LaunchServices (1141.1 - 1141.1) <00ED6A89-5E67-37AA-9342-51EB93F68EE5> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices
+       0x187356000 -        0x1875044f3  com.apple.gpusw.MetalTools (1.0 - 1) <8317EBC9-11A1-3C21-B224-FF97B6275A67> /System/Library/PrivateFrameworks/MetalTools.framework/Versions/A/MetalTools
+       0x187505000 -        0x187cd87df  libBLAS.dylib (1617.1.1) <31104D4F-4A7E-3FA7-9E18-55937B2011F2> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+       0x187cd9000 -        0x187dea3db  com.apple.Lexicon-framework (1.0 - 216) <15A671C9-C620-33E0-9813-D5746EC5ECEF> /System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon
+       0x187deb000 -        0x187f57107  libSparse.dylib (196.0.1) <5375A133-2487-3429-B891-9917A51A23B9> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib
+       0x187f58000 -        0x187fe9193  com.apple.SystemConfiguration (1.21 - 1.21) <10869E21-4B5A-3D06-9A03-F0BA544A6DC8> /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+       0x187fea000 -        0x18801e52f  libCRFSuite.dylib (55) <2D2C2F35-AB83-332B-88F0-F3BC4A3D8463> /usr/lib/libCRFSuite.dylib
+       0x1882ef000 -        0x1895ac287  com.apple.Foundation (6.9 - 5027.0.69) <4317F7C6-73D2-3BE9-B010-F318F1198A1B> /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+       0x18975b000 -        0x189872afb  com.apple.CoreDisplay (291.4 - 291.4) <D83242DE-F9D7-35F7-BDB1-2D0741AAB3B4> /System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay
+       0x189873000 -        0x189c386e3  com.apple.audio.AudioToolboxCore (1.0 - 1638.104.3) <49229A03-C7B7-38DE-99D1-C8A923169FAB> /System/Library/PrivateFrameworks/AudioToolboxCore.framework/Versions/A/AudioToolboxCore
+       0x189c39000 -        0x189e5c5ff  com.apple.CoreText (904 - 904) <D53BFD8D-65E8-389D-B9A5-1223E1EE9ACC> /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+       0x189e5d000 -        0x18a5fa633  com.apple.audio.CoreAudio (5.0 - 5.0) <3AB8F076-7437-38AA-9F5B-B083CF020ADA> /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
+       0x18a5fb000 -        0x18aa0a5cf  com.apple.security (7.0 - 62460.1.3) <7B094BB2-DD4D-3A81-8C29-5879451255F5> /System/Library/Frameworks/Security.framework/Versions/A/Security
+       0x18aa0b000 -        0x18aced7e5  libicucore.A.dylib (78132) <7C675D41-84B1-395F-80CA-4FF1837F0DA0> /usr/lib/libicucore.A.dylib
+       0x18acee000 -        0x18acf7b13  libsystem_darwin.dylib (1786.0.3) <4E66C888-993C-3E6A-A8DA-A949C01C5B67> /usr/lib/system/libsystem_darwin.dylib

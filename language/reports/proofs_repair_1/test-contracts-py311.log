@@ -1,0 +1,242 @@
+test_actual_lean_core_and_authority (tests.test_contracts.ContractTests.test_actual_lean_core_and_authority) ... FAIL
+test_checked_arithmetic_overflow_is_not_proven_as_value (tests.test_contracts.ContractTests.test_checked_arithmetic_overflow_is_not_proven_as_value) ... ERROR
+test_cli_workflow_and_output_json (tests.test_contracts.ContractTests.test_cli_workflow_and_output_json) ... ok
+test_core_examples_map_to_actual_source_and_kernel (tests.test_contracts.ContractTests.test_core_examples_map_to_actual_source_and_kernel) ... FAIL
+test_finite_proof_executes_generated_body_and_limits_claim (tests.test_contracts.ContractTests.test_finite_proof_executes_generated_body_and_limits_claim) ... ERROR
+test_host_monitor_wildcards_delegation_and_missing_declarations (tests.test_contracts.ContractTests.test_host_monitor_wildcards_delegation_and_missing_declarations) ... ok
+test_implementation_and_dependency_edits_invalidate_approval (tests.test_contracts.ContractTests.test_implementation_and_dependency_edits_invalidate_approval) ... ok
+test_inventory_application_actual_ast_obligation (tests.test_contracts.ContractTests.test_inventory_application_actual_ast_obligation) ... ERROR
+test_lexical_scope_named_calls_and_short_circuit_translation (tests.test_contracts.ContractTests.test_lexical_scope_named_calls_and_short_circuit_translation) ... ERROR
+test_malformed_signature_and_authority_boundaries (tests.test_contracts.ContractTests.test_malformed_signature_and_authority_boundaries) ... ok
+test_output_refinement_is_in_kernel_obligation (tests.test_contracts.ContractTests.test_output_refinement_is_in_kernel_obligation) ... ERROR
+test_proof_model_edits_invalidate_old_approval (tests.test_contracts.ContractTests.test_proof_model_edits_invalidate_old_approval) ... ERROR
+test_schema_duplicates_unbounded_domains_and_recursion_reject (tests.test_contracts.ContractTests.test_schema_duplicates_unbounded_domains_and_recursion_reject) ... ok
+test_signed_contract_workflow_and_boundaries (tests.test_contracts.ContractTests.test_signed_contract_workflow_and_boundaries) ... ok
+test_spec_cannot_self_approve (tests.test_contracts.ContractTests.test_spec_cannot_self_approve) ... ok
+test_unicode_text_predicate_and_refinement (tests.test_contracts.ContractTests.test_unicode_text_predicate_and_refinement) ... ERROR
+test_wrong_code_and_wrong_spec_are_rejected_by_kernel (tests.test_contracts.ContractTests.test_wrong_code_and_wrong_spec_are_rejected_by_kernel) ... ERROR
+test_wrong_implementation_new_approval_still_fails_postcondition (tests.test_contracts.ContractTests.test_wrong_implementation_new_approval_still_fails_postcondition) ... ok
+
+======================================================================
+ERROR: test_checked_arithmetic_overflow_is_not_proven_as_value (tests.test_contracts.ContractTests.test_checked_arithmetic_overflow_is_not_proven_as_value)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 201, in test_checked_arithmetic_overflow_is_not_proven_as_value
+    self.assert_code('E_CONTRACT_PROOF', lambda: self.approve(lean=LEAN))
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 51, in assert_code
+    call()
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 201, in <lambda>
+    self.assert_code('E_CONTRACT_PROOF', lambda: self.approve(lean=LEAN))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 43, in approve
+    return c.approve(self.source, self.root, self.spec_path, self.authority, name, lean)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 492, in approve
+    proof = run_lean(lean, text, count)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 393, in run_lean
+    lean = Path(lean).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/pathlib.py", line 993, in resolve
+    s = os.path.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 413, in realpath
+  File "<frozen posixpath>", line 457, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/primordial-proof-tools'
+
+======================================================================
+ERROR: test_finite_proof_executes_generated_body_and_limits_claim (tests.test_contracts.ContractTests.test_finite_proof_executes_generated_body_and_limits_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 150, in test_finite_proof_executes_generated_body_and_limits_claim
+    result = self.approve(lean=LEAN)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 43, in approve
+    return c.approve(self.source, self.root, self.spec_path, self.authority, name, lean)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 492, in approve
+    proof = run_lean(lean, text, count)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 393, in run_lean
+    lean = Path(lean).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/pathlib.py", line 993, in resolve
+    s = os.path.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 413, in realpath
+  File "<frozen posixpath>", line 457, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/primordial-proof-tools'
+
+======================================================================
+ERROR: test_inventory_application_actual_ast_obligation (tests.test_contracts.ContractTests.test_inventory_application_actual_ast_obligation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 231, in test_inventory_application_actual_ast_obligation
+    result = c.prove(source, LANG / 'apps', spec, LEAN)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 472, in prove
+    result = run_lean(lean, text, count)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 393, in run_lean
+    lean = Path(lean).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/pathlib.py", line 993, in resolve
+    s = os.path.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 413, in realpath
+  File "<frozen posixpath>", line 457, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/primordial-proof-tools'
+
+======================================================================
+ERROR: test_lexical_scope_named_calls_and_short_circuit_translation (tests.test_contracts.ContractTests.test_lexical_scope_named_calls_and_short_circuit_translation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 213, in test_lexical_scope_named_calls_and_short_circuit_translation
+    self.approve(lean=LEAN)
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 43, in approve
+    return c.approve(self.source, self.root, self.spec_path, self.authority, name, lean)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 492, in approve
+    proof = run_lean(lean, text, count)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 393, in run_lean
+    lean = Path(lean).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/pathlib.py", line 993, in resolve
+    s = os.path.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 413, in realpath
+  File "<frozen posixpath>", line 457, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/primordial-proof-tools'
+
+======================================================================
+ERROR: test_output_refinement_is_in_kernel_obligation (tests.test_contracts.ContractTests.test_output_refinement_is_in_kernel_obligation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 171, in test_output_refinement_is_in_kernel_obligation
+    self.assert_code('E_CONTRACT_PROOF', lambda: self.approve(lean=LEAN))
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 51, in assert_code
+    call()
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 171, in <lambda>
+    self.assert_code('E_CONTRACT_PROOF', lambda: self.approve(lean=LEAN))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 43, in approve
+    return c.approve(self.source, self.root, self.spec_path, self.authority, name, lean)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 492, in approve
+    proof = run_lean(lean, text, count)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 393, in run_lean
+    lean = Path(lean).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/pathlib.py", line 993, in resolve
+    s = os.path.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 413, in realpath
+  File "<frozen posixpath>", line 457, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/primordial-proof-tools'
+
+======================================================================
+ERROR: test_proof_model_edits_invalidate_old_approval (tests.test_contracts.ContractTests.test_proof_model_edits_invalidate_old_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 176, in test_proof_model_edits_invalidate_old_approval
+    self.approve(lean=LEAN)
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 43, in approve
+    return c.approve(self.source, self.root, self.spec_path, self.authority, name, lean)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 492, in approve
+    proof = run_lean(lean, text, count)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 393, in run_lean
+    lean = Path(lean).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/pathlib.py", line 993, in resolve
+    s = os.path.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 413, in realpath
+  File "<frozen posixpath>", line 457, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/primordial-proof-tools'
+
+======================================================================
+ERROR: test_unicode_text_predicate_and_refinement (tests.test_contracts.ContractTests.test_unicode_text_predicate_and_refinement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 224, in test_unicode_text_predicate_and_refinement
+    self.approve(lean=LEAN)
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 43, in approve
+    return c.approve(self.source, self.root, self.spec_path, self.authority, name, lean)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 492, in approve
+    proof = run_lean(lean, text, count)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 393, in run_lean
+    lean = Path(lean).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/pathlib.py", line 993, in resolve
+    s = os.path.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 413, in realpath
+  File "<frozen posixpath>", line 457, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/primordial-proof-tools'
+
+======================================================================
+ERROR: test_wrong_code_and_wrong_spec_are_rejected_by_kernel (tests.test_contracts.ContractTests.test_wrong_code_and_wrong_spec_are_rejected_by_kernel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 160, in test_wrong_code_and_wrong_spec_are_rejected_by_kernel
+    self.assert_code('E_CONTRACT_PROOF', lambda: self.approve(lean=LEAN))
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 51, in assert_code
+    call()
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 160, in <lambda>
+    self.assert_code('E_CONTRACT_PROOF', lambda: self.approve(lean=LEAN))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 43, in approve
+    return c.approve(self.source, self.root, self.spec_path, self.authority, name, lean)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 492, in approve
+    proof = run_lean(lean, text, count)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/primordial/contracts.py", line 393, in run_lean
+    lean = Path(lean).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/pathlib.py", line 993, in resolve
+    s = os.path.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 413, in realpath
+  File "<frozen posixpath>", line 457, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/primordial-proof-tools'
+
+======================================================================
+FAIL: test_actual_lean_core_and_authority (tests.test_contracts.ContractTests.test_actual_lean_core_and_authority)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 55, in test_actual_lean_core_and_authority
+    self.assertTrue(LEAN.is_file(), 'Pinned real Lean toolchain is required; no proof skip')
+AssertionError: False is not true : Pinned real Lean toolchain is required; no proof skip
+
+======================================================================
+FAIL: test_core_examples_map_to_actual_source_and_kernel (tests.test_contracts.ContractTests.test_core_examples_map_to_actual_source_and_kernel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_contracts.py", line 67, in test_core_examples_map_to_actual_source_and_kernel
+    self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+AssertionError: 0 != 1 : Traceback (most recent call last):
+  File "~/Documents/primordial/language/proofs/check.py", line 49, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "~/Documents/primordial/language/proofs/check.py", line 24, in main
+    lean = args.lean.resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/pathlib.py", line 993, in resolve
+    s = os.path.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 413, in realpath
+  File "<frozen posixpath>", line 457, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/primordial-proof-tools'
+
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.167s
+
+FAILED (failures=2, errors=8)

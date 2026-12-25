@@ -1,0 +1,4 @@
+[PASS] G-parse/accepted_forms_compile_retry: expected=compiled observed=compiled
+[PASS] G-parse/accepted_forms_same_value_both_engines: expected=1 / 1 observed=(1, 1)
+[INFO] G-surface/stray_target_dir_breaks_compile: expected=observation: `cargo check` run inside native_src (default target dir) left target/debug/build/*/out/*.rs; runtime_hash() counts every *.rs under the resource root while the staging copytree ignores 'target', so compile failed E_NATIVE_RESOURCES 'Native runtime resources could not be staged intact' until the directory was removed observed={'generated_rs_files_seen': ['target/debug/build/libsqlite3-sys-*/out/bindgen.rs', 'target/debug/build/serde-*/out/private.rs', 'target/debug/build/serde_core-*/out/private.rs'], 'gitignored': True, 'compile_after_removal': 'compiled'}
+{"PASS": 2, "INFO": 1}

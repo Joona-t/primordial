@@ -1,0 +1,63 @@
+test_alien_declaration_refused_by_reference_and_native_before_mutation (language.tests.test_durable_policy.DurablePolicyTests.test_alien_declaration_refused_by_reference_and_native_before_mutation) ... ok
+test_legacy_engine_refuses_alien_declaration_before_mutation (language.tests.test_durable_policy.DurablePolicyTests.test_legacy_engine_refuses_alien_declaration_before_mutation) ... ok
+test_native_binary_enforces_the_lock_policy_like_the_reference (language.tests.test_durable_policy.DurablePolicyTests.test_native_binary_enforces_the_lock_policy_like_the_reference)
+The owner's decision binds both engines (simplicity_r1 F3): a compiled binary refuses to mint a new ... ok
+test_new_identity_requires_verified_lock_and_resume_does_not (language.tests.test_durable_policy.DurablePolicyTests.test_new_identity_requires_verified_lock_and_resume_does_not) ... ok
+test_rejected_arguments_leave_no_store_on_either_engine (language.tests.test_durable_policy.DurablePolicyTests.test_rejected_arguments_leave_no_store_on_either_engine)
+native_revalidation_r1 O1 and durable_policy_scrutiny_r1 N3: budgets, run id and typed inputs are ... ok
+test_timeout_rejection_names_the_deadline_on_both_engines (language.tests.test_durable_policy.DurablePolicyTests.test_timeout_rejection_names_the_deadline_on_both_engines)
+durable_policy_revalidation_r2: --timeout 0 was E_BUDGET on both engines with two texts ('Positive deadline ... ok
+test_undecodable_declaration_is_a_semantics_refusal_on_every_engine (language.tests.test_durable_policy.DurablePolicyTests.test_undecodable_declaration_is_a_semantics_refusal_on_every_engine)
+durable_policy_revalidation_r1 N5: a TEXT declaration whose bytes are not UTF-8 is not this engine's ... ok
+test_valid_text_declaration_is_rendered_identically_by_every_engine (language.tests.test_durable_policy.DurablePolicyTests.test_valid_text_declaration_is_rendered_identically_by_every_engine)
+durable_policy_revalidation_r2 M1: a valid text declaration with an escaped or non-printable character was ... ok
+test_wal_mode_store_is_read_by_both_engines_without_creating_side_files (language.tests.test_durable_policy.DurablePolicyTests.test_wal_mode_store_is_read_by_both_engines_without_creating_side_files)
+durable_policy_revalidation_r2 W1: a store switched to WAL mode by hand (the engines never write one) resumed ... FAIL
+test_api_rejects_unknown_fault_and_reports_unchanged_idempotently (language.tests.test_migration.MigrationTests.test_api_rejects_unknown_fault_and_reports_unchanged_idempotently) ... ok
+test_backup_aliasing_the_store_rejects_before_mutation (language.tests.test_migration.MigrationTests.test_backup_aliasing_the_store_rejects_before_mutation)
+A backup path that names the store itself (same path, any spelling, or a hard link) is not a backup. ... ok
+test_codex_sql_dump_fixture_migrates_and_resumes (language.tests.test_migration.MigrationTests.test_codex_sql_dump_fixture_migrates_and_resumes) ... ok
+test_differing_backup_rejects_before_mutation (language.tests.test_migration.MigrationTests.test_differing_backup_rejects_before_mutation) ... ok
+test_fixture_is_the_seed_store_and_current_engine_reads_it_unchanged (language.tests.test_migration.MigrationTests.test_fixture_is_the_seed_store_and_current_engine_reads_it_unchanged) ... ok
+test_folded_sidecar_names_reject_and_a_vanishing_backup_rolls_back (language.tests.test_migration.MigrationTests.test_folded_sidecar_names_reject_and_a_vanishing_backup_rolls_back)
+durable_policy_scrutiny_r1 N1: the default APFS volume resolves S.SQLITE-journal, s.sqlite-WAL or an NFD ... ok
+test_general_store_migrates_and_both_engines_replay (language.tests.test_migration.MigrationTests.test_general_store_migrates_and_both_engines_replay) ... ok
+test_interrupted_migration_rolls_back_and_resumes_once (language.tests.test_migration.MigrationTests.test_interrupted_migration_rolls_back_and_resumes_once) ... ok
+test_migrate_is_explicit_backed_up_and_resumes_without_duplicates (language.tests.test_migration.MigrationTests.test_migrate_is_explicit_backed_up_and_resumes_without_duplicates) ... ok
+test_sidecar_backup_names_reject_before_mutation (language.tests.test_migration.MigrationTests.test_sidecar_backup_names_reject_before_mutation)
+SQLite owns <store>-journal, -wal and -shm and deletes or rewrites them during the migration's own ... ok
+test_store_info_describes_non_text_declarations (language.tests.test_migration.MigrationTests.test_store_info_describes_non_text_declarations)
+durable_policy_scrutiny_r1 N2: a BLOB in store_meta or store_migrations is described as hex, not a traceback. ... ok
+test_store_info_describes_undecodable_text (language.tests.test_migration.MigrationTests.test_store_info_describes_undecodable_text)
+durable_policy_revalidation_r1 N5: a TEXT cell whose bytes are not UTF-8, in a store_meta value, a ... ok
+test_unknown_version_semantics_and_target_reject_without_mutation (language.tests.test_migration.MigrationTests.test_unknown_version_semantics_and_target_reject_without_mutation) ... ok
+
+======================================================================
+FAIL: test_wal_mode_store_is_read_by_both_engines_without_creating_side_files (language.tests.test_durable_policy.DurablePolicyTests.test_wal_mode_store_is_read_by_both_engines_without_creating_side_files)
+durable_policy_revalidation_r2 W1: a store switched to WAL mode by hand (the engines never write one) resumed
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/tests/test_durable_policy.py", line 323, in test_wal_mode_store_is_read_by_both_engines_without_creating_side_files
+    self.assertEqual(listing, sorted(os.listdir(self.base)), 'a refusal before the store is read creates no file')
+AssertionError: Lists differ: ['sto[19 chars]sqlite.pre-meta-1.bak'] != ['sto[19 chars]sqlite-shm', 'store.sqlite-wal', 'store.sqlite.pre-meta-1.bak']
+
+First differing element 1:
+'store.sqlite.pre-meta-1.bak'
+'store.sqlite-shm'
+
+Second list contains 2 additional elements.
+First extra element 2:
+'store.sqlite-wal'
+
++ ['store.sqlite',
++  'store.sqlite-shm',
++  'store.sqlite-wal',
+- ['store.sqlite', 'store.sqlite.pre-meta-1.bak']
+? ----------------
+
++  'store.sqlite.pre-meta-1.bak'] : a refusal before the store is read creates no file
+
+----------------------------------------------------------------------
+Ran 22 tests in 15.854s
+
+FAILED (failures=1)

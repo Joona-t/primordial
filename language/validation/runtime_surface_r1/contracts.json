@@ -1,0 +1,30 @@
+{
+  "VAL-E-COMPAT.md": {
+    "sha256": "fcd917e56ececa022898cd2f1dfdbbd79d7c53d0d11e3544fb34841c679ffd71",
+    "text": "# VAL-E-COMPAT: Durable identity and legacy compatibility\n\nSurface: CLI/data.\nNeeds: none.\nBehavior: Legacy 0.1 journals resume under their original semantics while new semantics pin source/module/input/adapter identity; changes reject without mutation or duplicate actions.\nEvidence: Existing 37+122 regression commands, legacy prechange store, changed module/input/adapter fixtures, separate semantics/version checks.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nBaseline: git 5e709ec; python3 -m unittest discover -s language/tests -v (original37 methods retained); PYTHONPATH=tools python3 -m unittest tools.test_forge_v1_convergence tools.test_forge_adapter -q (122 methods). Generate a prechange SQLite fixture from detached baseline and resume it under documented semantics without hash rewriting.\n"
+  },
+  "VAL-E-REPLAY.md": {
+    "sha256": "596dc4d1ce470d53e68e2c4127e9f0294890af632420687b8380a3d113cb660b",
+    "text": "# VAL-E-REPLAY: Dynamic effect replay identity\n\nSurface: CLI/data.\nNeeds: VAL-E-COMPAT.\nBehavior: Repeated calls/branches use stable dynamic event identity and recorded observations; interrupted runs do not associate old receipts with new invocations.\nEvidence: Repeated/branched effect workflow killed before/after intent/commit, input changes and replay yield exact expected receipt/action count.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n"
+  },
+  "VAL-E-PROVIDER.md": {
+    "sha256": "8400c2ee61f159d295c495fe0f1ccfd8e2f42fc181b5c487a36a953c0cfe0b04",
+    "text": "# VAL-E-PROVIDER: Bounded local provider adapter\n\nSurface: CLI/process.\nNeeds: VAL-E-COMPAT.\nBehavior: Host-configured subscription-only local CLI provider accepts stdin, runs in isolated cwd with no model tools, bounded duration/output, no secret/env leakage, and durable intent before launch.\nEvidence: Subprocess fault fixtures for hang/nonzero/malformed/oversized/truncated output and real command configuration audit; no bypass permission flags.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nTimeout, truncated/invalid output or death after launch leaves a pending/uncertain intent and blocks retry. Adapter explicitly declares idempotency/reconciliation capabilities, including unsupported; a claim alone does not grant exactly-once semantics.\n"
+  },
+  "VAL-E-RECONCILE.md": {
+    "sha256": "e713f6561637c8aec971fe09e8bf32659a5275ad936070a86eb79fce6c37b119",
+    "text": "# VAL-E-RECONCILE: Explicit uncertainty reconciliation\n\nSurface: CLI/data.\nNeeds: VAL-E-PROVIDER.\nBehavior: Reconciliation appends receipt evidence bound to run/program/effect/adapter/input; wrong or replayed receipts reject; no evidence leaves outcome uncertain without auto-retry.\nEvidence: Crash after response before receipt, valid receipt recovery and negative identity/reuse cases; pending history preserved.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nUnsupported-provider lookup and absent receipt preserve uncertainty. Idempotency tokens and receipts must bind original intent and cannot authorize a new action; never infer success from no response.\n"
+  },
+  "VAL-E-SCOPES.md": {
+    "sha256": "541434f2a75ff2e699a316881b1229150f65396ce94b78d2cff5b21ffe93b179",
+    "text": "# VAL-E-SCOPES: Resource-scoped capabilities\n\nSurface: library/process.\nNeeds: VAL-E-COMPAT.\nBehavior: Host scopes constrain resources and child delegation; path traversal/symlink escape and scope widening reject before effect.\nEvidence: Resource adversarial fixtures and child/parent grant tests; repeated checks on resume.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nAdmission is exercised through reference-executed Primordial applications and on resume. Native preservation of the same host authority boundary is separately mandatory under VAL-C-PARITY; it is not a prerequisite for this reference-runtime target. No native capability or pass is inferred here.\n"
+  },
+  "VAL-E-CONCURRENCY.md": {
+    "sha256": "f7f1abccc833cbb167fb71724b2236a022745e7479a24cfbfad2a5d81f1663a3",
+    "text": "# VAL-E-CONCURRENCY: Structured lifetime and budgets\n\nSurface: library/process.\nNeeds: VAL-E-SCOPES.\nBehavior: Children belong to a task lifetime; cancellation/deadline/output/call budgets propagate and prevent orphan effects.\nEvidence: Concurrent/failing/cancelled child workflows with observable process cleanup and rejected over-budget effects.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nStructured children, cancellation and budgets must be reachable from a Primordial task and tested there; Python-only demos fail.\n"
+  },
+  "VAL-E-MAILBOX.md": {
+    "sha256": "5473916df029088006b23b66d48425af010d28c319bd0456121191d973783ed6",
+    "text": "# VAL-E-MAILBOX: Durable bounded agent mailboxes\n\nSurface: library/data.\nNeeds: VAL-E-CONCURRENCY.\nBehavior: Messages have identity, ordering/version checks, deduplication, conflict handling and backpressure persisted across restart.\nEvidence: Duplicate/reordered/version-conflicting messages, capacity overflow, restart and concurrent consumer probes.\nFail: Missing required evidence, mocked live/proof/native behavior, or undisclosed scope reduction is not a pass.\n\nMessages preserve source/evidence provenance across send/receive/restart and validate references at use time; forged/dangling lineage rejects. Run send/receive/conflict/backpressure from Primordial applications.\n"
+  }
+}

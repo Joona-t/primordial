@@ -1,0 +1,20 @@
+durable-n10-fresh equal {'dur10-ref': '42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a', 'dur10-nat': '42c8d9bdab7b5827a465c2d11ff1b3cd836dcba9af819780748c1f370e0c672a'} []
+durable-n10-replay-complete equal
+durable-n100-fresh equal {'dur100-ref': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda', 'dur100-nat': '3e8254437787e8e0254339e0b20e276d5598e70fd0eb60cc9963ca5efb052eda'} []
+durable-n100-replay-complete equal
+Traceback (most recent call last):
+  File "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/durable_probe.py", line 66, in <module>
+    r1 = run_native(pause_bin, pause_args(s)) if first == "native" else run_ref(pause_prm, pause_args(s))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/primordial/language/validation/bench_scrutiny_r2_iter1_revalidation_r3/probes/common.py", line 56, in run_native
+    done = subprocess.run([str(binary), "--json", *args], cwd=cwd or LANG, env=ENV, capture_output=True, text=True, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "~/.local/share/uv/python/cpython-3.11.17-macos-aarch64-none/lib/python3.11/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/bench_scrutiny_r2_iter1_revalidation_r3/parity/bin/pause'
+exit=1

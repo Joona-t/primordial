@@ -1,0 +1,14 @@
+garbage then correct line    -> {"status": "complete", "value": 42}
+correct then garbage line    -> {"status": "error", "code": "E_UNPARSEABLE_OUTPUT", "raw": "{\"status\":\"complete\",\"value\":42}\nTRAILING"}
+empty stdout                 -> {"status": "error", "code": "E_NO_OUTPUT"}
+complete with extra key      -> {"status": "complete", "value": {"kept": 1, "total": 2, "extra": 3}}
+primordial opaque list       -> {"status": "complete", "value": ["sha256:aa"]}
+rust list                    -> {"status": "complete", "value": ["sha256:aa"]}
+Err outcome                  -> {"status": "complete", "value": {"Err": "boom"}}
+error diag                   -> {"status": "error", "code": "E_OVERFLOW"}
+bool vs int                  -> {"status": "complete", "value": true}
+float vs int                 -> {"status": "complete", "value": 42.0}
+status missing               -> {"status": "error", "code": "E_UNKNOWN"}
+harness equality golden 42 == normalized float 42.0 ? True
+harness equality golden 1 == normalized true ? True
+harness equality golden {"kept":1,"total":2} vs extra key ? False

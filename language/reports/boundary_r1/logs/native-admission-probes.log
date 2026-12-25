@@ -1,0 +1,24 @@
+== compile durable.prm natively
+{'status': 'compiled', 'binary_sha256': 'd9e6911c8cb38ee2190f84633b3f39543d82da7fad14d67fedfcc042152745bf', 'runtime_sources_sha256': 'd01ccf28212aeda78eaeeff424301fb0aa284601ffdd162ab7c2b9aeaf40afd4'}
+== native: no model.call grant
+{"diagnostic":{"code":"E_PERMISSION","column":0,"line":0,"message":"Host has not granted: model.call","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+exit 1
+ls: /private/tmp/boundary_r1/n1.sqlite: No such file or directory
+== native: wrong resource on store.read
+{"diagnostic":{"code":"E_PERMISSION","column":0,"line":0,"message":"Host did not grant store.read on default","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+exit 1
+-rw-------@ 1 joona  wheel  102400 Oct 27 05:14 /private/tmp/boundary_r1/n2.sqlite
+== native: star grants
+{"result":{"$type":"Outcome<List<Artifact<Text>>>","tag":"Ok","values":[[{"$opaque":"Artifact<Text>","id":"sha256:2c0f72d75e1432bb9b0eb0f0d2a1099636487dd4f0db58c7aaa379591bef475a"},{"$opaque":"Artifact<Text>","id":"sha256:7d90b1713487ba8e3576c17310428e16af30392c8cbb536dcf8ea17ed241ca0d"}]]},"run_id":"r","semantics":"primordial-general-1","status":"complete"}
+exit 0
+== native: duplicate --timing
+{"diagnostic":{"code":"E_ARGUMENT","column":0,"line":0,"message":"Duplicate option","module":null,"schema":"primordial-diagnostic-1","severity":"error","source":null,"span":null},"status":"error"}
+exit 1
+== reference: no model.call grant
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_PERMISSION", "message": "Host has not granted: model.call", "severity": "error", "line": 0, "column": 0, "module": null, "source": "benchmarks/workloads/durable.prm", "span": null}}
+exit 1
+ls: /private/tmp/boundary_r1/p1.sqlite: No such file or directory
+== reference: wrong resource
+{"status": "error", "diagnostic": {"schema": "primordial-diagnostic-1", "code": "E_LOCK_REQUIRED", "message": "A new durable run identity requires --lock with a verified lockfile; run r does not exist in this store and nothing was created", "severity": "error", "line": 0, "column": 0, "module": null, "source": "benchmarks/workloads/durable.prm", "span": null}}
+exit 1
+ls: /private/tmp/boundary_r1/p2.sqlite: No such file or directory

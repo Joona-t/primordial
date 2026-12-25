@@ -1,0 +1,28 @@
+snapshot at 2026-10-27T08:46:25Z
+language tree hash A: bd5d957736ce1240fd224a6fe0ad14373c1b574435b197331d65f2775348868f  -
+language tree hash B: bd5d957736ce1240fd224a6fe0ad14373c1b574435b197331d65f2775348868f  -
+runtime sources (native_src) hash A: 811211e38866df98d7df8a628d3fd976ce4e46b9f23d7aa2776e270ef8f22345  -
+copying cargo registry to root B CARGO_HOME
+367M	/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/cargo-home
+
+== ROOT A: cwd /private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/rootA, relative paths, default CARGO_HOME, target /private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/rootA/build/target (ancestor /private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/rootA holds .cargo/config.toml with profile+rustflags), TMPDIR /private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/rootA/tmp
+   RUSTFLAGS CARGO_BUILD_RUSTFLAGS CARGO_ENCODED_RUSTFLAGS (each with its own rival --remap-path-prefix marker) CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CARGO_PROFILE_RELEASE_DEBUG=2
+$A_ENV $PY -m primordial package --source language --output dist --json >   0.58s user 0.14s system 99% cpu 0.732 total
+package exit=0
+$A_ENV $PY -m primordial compile language/apps/indexer.prm --output indexer    140.11s user 14.51s system 588% cpu 26.286 total
+compile exit=0
+$A_ENV $PY -m primordial compile tiny.prm --output tiny --json >  2>   0.78s user 0.35s system 116% cpu 0.972 total
+tiny compile exit=0
+
+== ROOT B: cwd /private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/work (own .cargo/config.toml profile), absolute paths, CARGO_HOME=/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/cargo-home (config.toml with profile+rustflags+rival remap), target /private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/target, TMPDIR /private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/tmp
+   RUSTFLAGS CARGO_BUILD_RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS (each with a marker) CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_PROFILE_RELEASE_PANIC=abort CARGO_BUILD_TARGET=aarch64-apple-darwin
+$B_ENV $PY -m primordial package --source $B/language --output $B/out/dist  >  0.59s user 0.14s system 99% cpu 0.737 total
+package exit=0
+$B_ENV $PY -m primordial compile $B/language/apps/indexer.prm --output  --jso  140.52s user 14.38s system 555% cpu 27.860 total
+compile exit=0
+$B_ENV $PY -m primordial compile $B/work/tiny.prm --output $B/out/tiny --json  0.81s user 0.37s system 115% cpu 1.019 total
+tiny compile exit=0
+done at 2026-10-27T08:47:27Z
+/dev/disk3s5   228Gi   195Gi   7.7Gi    97%    1.9M   81M    2%   /System/Volumes/Data
+691M	/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/rootA/build/target
+692M	/private/tmp/compile_hardening_scrutiny_r1/revalidation_r2/deep/er/rootB/target

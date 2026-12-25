@@ -1,0 +1,189 @@
+[
+  {
+    "label": "closed_import_cli",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "check",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/importer.prm",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_TYPE\", \"message\": \"Expected I64, received Text\", \"severity\": \"error\", \"line\": 1, \"column\": 25, \"module\": \"maths\", \"source\": \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/maths.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 25, \"offset\": 24}, \"end\": {\"line\": 1, \"column\": 26, \"offset\": 25}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "import_correspondence",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "lsp",
+      "--root",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "messages": [
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "positionEncoding": "utf-16",
+            "textDocumentSync": {
+              "openClose": true,
+              "change": 2
+            },
+            "hoverProvider": true,
+            "completionProvider": {},
+            "definitionProvider": true,
+            "documentFormattingProvider": true
+          },
+          "serverInfo": {
+            "name": "primordial",
+            "version": "1"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "method": "textDocument/publishDiagnostics",
+        "params": {
+          "uri": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/importer.prm",
+          "version": 1,
+          "diagnostics": [
+            {
+              "range": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 0
+                }
+              },
+              "severity": 1,
+              "code": "E_TYPE",
+              "source": "primordial",
+              "message": "maths: Expected I64, received Text",
+              "data": {
+                "schema": "primordial-diagnostic-1",
+                "code": "E_TYPE",
+                "message": "Expected I64, received Text",
+                "severity": "error",
+                "line": 1,
+                "column": 25,
+                "module": "maths",
+                "source": "file:///Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/maths.prm",
+                "span": {
+                  "start": {
+                    "line": 1,
+                    "column": 25,
+                    "offset": 24
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 26,
+                    "offset": 25
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 999,
+        "result": null
+      }
+    ]
+  },
+  {
+    "label": "fmt_truncated",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "fmt",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/truncated.prm",
+      "--write",
+      "--json"
+    ],
+    "exit": 1,
+    "stdout": "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_PARSE\", \"message\": \"Expected ';', found '{'\", \"severity\": \"error\", \"line\": 1, \"column\": 54, \"module\": \"broken\", \"source\": \"/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/truncated.prm\", \"span\": {\"start\": {\"line\": 1, \"column\": 54, \"offset\": 53}, \"end\": {\"line\": 1, \"column\": 55, \"offset\": 54}}}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "legacy_before",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/legacy.prm",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/legacy-before.sqlite",
+      "--run-id",
+      "legacy",
+      "--allow",
+      "store.write"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"legacy\", \"completed_steps\": 2, \"total_steps\": 2, \"result\": {\"type\": \"Artifact<Text>\", \"data\": \"sha256:35759ae10da938ccf7565faa6855f3514c770247845c284ad473ce82f13c5152\"}}\n",
+    "stderr": ""
+  },
+  {
+    "label": "legacy_fmt",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "fmt",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/legacy.prm",
+      "--write",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"formatted\", \"changed\": true, \"source\": \"task legacy effects [store.write] {\\n    let memo = remember(\\\"# \\ud83d\\udf03\\\");\\n    # tail\\n    return memo;\\n}\\n\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "legacy_fmt_twice",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "fmt",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/legacy.prm",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"formatted\", \"changed\": false, \"source\": \"task legacy effects [store.write] {\\n    let memo = remember(\\\"# \\ud83d\\udf03\\\");\\n    # tail\\n    return memo;\\n}\\n\"}\n",
+    "stderr": ""
+  },
+  {
+    "label": "legacy_after",
+    "args": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "-m",
+      "primordial",
+      "run",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/fixtures/legacy.prm",
+      "--json",
+      "--store",
+      "/Users/darkfire/Documents/ChatGPT/Art/primordial-language/language/validation/editor_surface_r1/legacy-after.sqlite",
+      "--run-id",
+      "legacy",
+      "--allow",
+      "store.write"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"complete\", \"run_id\": \"legacy\", \"completed_steps\": 2, \"total_steps\": 2, \"result\": {\"type\": \"Artifact<Text>\", \"data\": \"sha256:35759ae10da938ccf7565faa6855f3514c770247845c284ad473ce82f13c5152\"}}\n",
+    "stderr": ""
+  }
+]

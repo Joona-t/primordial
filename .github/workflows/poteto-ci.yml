@@ -1,0 +1,62 @@
+name: Poteto L1-L3 Verification
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Policy & Hygiene Gates (No Paid SDK, No Home Leaks, No Hypothesis Cache)
+        run: bash scripts/hooks/pre-push
+
+      - uses: astral-sh/setup-ruff@v3
+      - name: L2 Python Static Analysis (Ruff)
+        run: ruff check .
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "language/primordial/native_src -> target"
+
+      - name: Warm Cargo Offline Cache for Native Compiler
+        run: cargo fetch --locked --manifest-path language/primordial/native_src/Cargo.toml
+
+      - name: L3 Era-1 Null Ontology & Reversible Compaction Suite
+        run: |
+          python -m pip install -q pytest hypothesis
+          python -m pytest -q \
+            tools/test_forge_ontology.py \
+            tools/test_spf.py \
+            tools/test_compaction_experiment.py \
+            tools/test_swebench_forge_agent.py
+
+      - name: L3 Era-2 Primordial Language & Native Rust Suite
+        env:
+          PYTHONPATH: language
+        run: |
+          python -m pip install -q "setuptools>=80.9"
+          python -m unittest \
+            language/tests/test_spdx_headers.py \
+            language/tests/test_benchmark_identity.py \
+            language/tests/test_docs.py \
+            language/tests/test_general_core.py \
+            language/tests/test_editor.py \
+            language/tests/test_runtime_v1.py \
+            language/tests/test_trace.py \
+            language/tests/test_fault_windows.py \
+            language/tests/test_eval_harness.py \
+            language/tests/test_applications.py \
+            language/tests/test_providers.py \
+            language/tests/test_multi_provider.py \
+            language/tests/test_typed_absence_compaction.py \
+            language/tests/test_derive_typed_generic.py \
+            language/tests/test_durable_sota.py \
+            language/tests/test_distribution.py \
+            language/tests/test_reproducibility.py

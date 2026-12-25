@@ -1,0 +1,473 @@
+{
+  "format": "primordial-canonical-codec-vectors-1",
+  "created": "2026-10-26",
+  "scope": "Readiness known-answer corpus; no native parity or C completion claim",
+  "canonical_contract": "Python json.dumps(value, sort_keys=True, separators=(comma,colon), ensure_ascii=True); SHA256 over UTF-8 bytes of the resulting exact string, without newline or BOM",
+  "oracle_notes": {
+    "canonical_strings": "Explicitly authored from the current encoding contract, then cross-checked using Python stdlib json; not generated as expected values from candidate native output.",
+    "hashes": "Python stdlib hashlib.sha256 of the explicit expected UTF-8 strings; cryptographic library oracle, not an independently proved SHA256 implementation.",
+    "numeric_input": "Parse input_json preserving integer versus binary64 float, including -0.0. All float cases are host metadata only, not language float values.",
+    "negative_scope": "Boundary rejection expectations are separate from permissive raw canonical() behavior.",
+    "source_reference_scope": "Synthetic well-shaped references exercise serialization/order only; no backing artifact DAG or storage validity is claimed."
+  },
+  "reference_snapshots_sha256": {
+    "language/SPEC-v1.md": "c23abfab8936c6ada4c7b759ad8f459e0a0de80888e12f5228ef3c42ec48e929",
+    "language/primordial/runtime.py": "4e439c5f6eaf52a61e06a1add33ae40d77119e3829d302fc24bdda3621442a95",
+    "language/primordial/general/evaluator.py": "eb4668a260f8c749b2a6cfbfd4597a110cef9d230446a23eb920a064cf5139a4",
+    "language/primordial/interop.py": "4b5699a016b7744dbcc0191e7d74a3886b5da64febc2a080ffbff294d6c452e4"
+  },
+  "crosscheck": {
+    "python_version": "3.15.0",
+    "positive_cases": 34,
+    "negative_cases": 5,
+    "positive_canonical_matches": 34,
+    "negative_raw_behavior_matches": 5,
+    "native_execution_performed": false,
+    "boundary_rejection_calls_performed": true,
+    "boundary_rejection_checks_matched": 15,
+    "boundary_results": [
+      {
+        "case": "nan",
+        "surface": "foreign strict_json",
+        "observed_code": "E_FOREIGN_PROTOCOL"
+      },
+      {
+        "case": "nan",
+        "surface": "general entry expected I64",
+        "observed_code": "E_INPUT_TYPE"
+      },
+      {
+        "case": "nan",
+        "surface": "foreign registry timeout field",
+        "observed_code": "E_FOREIGN_CONFIG"
+      },
+      {
+        "case": "positive_infinity",
+        "surface": "foreign strict_json",
+        "observed_code": "E_FOREIGN_PROTOCOL"
+      },
+      {
+        "case": "positive_infinity",
+        "surface": "general entry expected I64",
+        "observed_code": "E_INPUT_TYPE"
+      },
+      {
+        "case": "positive_infinity",
+        "surface": "foreign registry timeout field",
+        "observed_code": "E_FOREIGN_CONFIG"
+      },
+      {
+        "case": "negative_infinity",
+        "surface": "foreign strict_json",
+        "observed_code": "E_FOREIGN_PROTOCOL"
+      },
+      {
+        "case": "negative_infinity",
+        "surface": "general entry expected I64",
+        "observed_code": "E_INPUT_TYPE"
+      },
+      {
+        "case": "negative_infinity",
+        "surface": "foreign registry timeout field",
+        "observed_code": "E_FOREIGN_CONFIG"
+      },
+      {
+        "case": "lone_high_surrogate",
+        "surface": "general entry expected Text",
+        "observed_code": "E_INPUT_TYPE"
+      },
+      {
+        "case": "lone_high_surrogate",
+        "surface": "runtime.validate_text",
+        "observed_code": "E_ENCODING"
+      },
+      {
+        "case": "lone_high_surrogate",
+        "surface": "foreign validate_plain expected Text",
+        "observed_code": "E_FOREIGN_VALUE"
+      },
+      {
+        "case": "lone_low_surrogate",
+        "surface": "general entry expected Text",
+        "observed_code": "E_INPUT_TYPE"
+      },
+      {
+        "case": "lone_low_surrogate",
+        "surface": "runtime.validate_text",
+        "observed_code": "E_ENCODING"
+      },
+      {
+        "case": "lone_low_surrogate",
+        "surface": "foreign validate_plain expected Text",
+        "observed_code": "E_FOREIGN_VALUE"
+      }
+    ]
+  },
+  "positive_cases": [
+    {
+      "id": "null",
+      "input_json": "null",
+      "expected_canonical": "null",
+      "expected_sha256_utf8": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "note": "unit/null"
+    },
+    {
+      "id": "scalar_boolean_distinction",
+      "input_json": "[null,true,false]",
+      "expected_canonical": "[null,true,false]",
+      "expected_sha256_utf8": "37257214f22b92121c5ff4d7e29ed2d31b3f1129ee698e96e581ec05cb2e3cf7",
+      "note": "booleans remain booleans, not 1/0"
+    },
+    {
+      "id": "i64_min",
+      "input_json": "-9223372036854775808",
+      "expected_canonical": "-9223372036854775808",
+      "expected_sha256_utf8": "85386477f3af47e4a0b308ee3b3a688df16e8b2228105dd7d4dcd42a9807cb78",
+      "note": "signed lower bound"
+    },
+    {
+      "id": "i64_max",
+      "input_json": "9223372036854775807",
+      "expected_canonical": "9223372036854775807",
+      "expected_sha256_utf8": "b34a1c30a715f6bf8b7243afa7fab883ce3612b7231716bdcbbdc1982e1aed29",
+      "note": "signed upper bound"
+    },
+    {
+      "id": "i64_small",
+      "input_json": "[-1, 0, 1]",
+      "expected_canonical": "[-1,0,1]",
+      "expected_sha256_utf8": "68cd72026f4fc668f11424d0df10bf0bc5c5b6ec0a1add6851bedf1c8e51f6e3",
+      "note": "integer signs and compact separators"
+    },
+    {
+      "id": "empty_text",
+      "input_json": "\"\"",
+      "expected_canonical": "\"\"",
+      "expected_sha256_utf8": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "note": "empty known text is not null"
+    },
+    {
+      "id": "slash",
+      "input_json": "\"</script>/\"",
+      "expected_canonical": "\"</script>/\"",
+      "expected_sha256_utf8": "ff593707b1aa3971f219ca4cbce91662bc626ff7b077ec380e4b2de722d8f86d",
+      "note": "slash is not escaped"
+    },
+    {
+      "id": "quote_backslash",
+      "input_json": "\"\\\"\\\\\"",
+      "expected_canonical": "\"\\\"\\\\\"",
+      "expected_sha256_utf8": "c7061f0fe2692c517003ff6f2a463fc36aab70e30ea6a45f97fcf7b5611aec74",
+      "note": "quote and backslash use short escapes"
+    },
+    {
+      "id": "controls",
+      "input_json": "\"\\b\\f\\n\\r\\t\\u0000\\u001f\"",
+      "expected_canonical": "\"\\b\\f\\n\\r\\t\\u0000\\u001f\"",
+      "expected_sha256_utf8": "213439ac8db7a504099f0eeebdaf4b7ab1158b39790e509a41102c13099f2611",
+      "note": "standard short escapes; other controls use lowercase four-digit hex"
+    },
+    {
+      "id": "del",
+      "input_json": "\"\\u007f\"",
+      "expected_canonical": "\"\\u007f\"",
+      "expected_sha256_utf8": "226453a6508483054f1ddc449c26b45077f5a45d993034f0f5f04f3f9801c32c",
+      "note": "DEL escapes under ensure_ascii"
+    },
+    {
+      "id": "bmp",
+      "input_json": "\"\u00e9\u03a9\u6f22\"",
+      "expected_canonical": "\"\\u00e9\\u03a9\\u6f22\"",
+      "expected_sha256_utf8": "37642dbda7afc5c1ce576fbc5e9768cd7aa467992e8a0ff9e258c4d8d05310cf",
+      "note": "BMP non-ASCII uses lowercase hex"
+    },
+    {
+      "id": "non_bmp",
+      "input_json": "\"\ud83d\udd25\"",
+      "expected_canonical": "\"\\ud83d\\udd25\"",
+      "expected_sha256_utf8": "cd856b4616f5c548a7f245539bc31724bf132ca746684cdae01035894a5cf784",
+      "note": "U+1F525 is encoded as its UTF-16 surrogate pair"
+    },
+    {
+      "id": "normalization_distinct",
+      "input_json": "[\"\u00e9\",\"e\u0301\"]",
+      "expected_canonical": "[\"\\u00e9\",\"e\\u0301\"]",
+      "expected_sha256_utf8": "926baefea3259f4ad1e7332696f7ae8db742191cb0c2c76320ab4164e0145119",
+      "note": "no NFC normalization: precomposed and combining forms stay distinct"
+    },
+    {
+      "id": "key_order",
+      "input_json": "{\"z\":1,\"a\":2}",
+      "expected_canonical": "{\"a\":2,\"z\":1}",
+      "expected_sha256_utf8": "c2985c5ba6f7d2a55e768f92490ca09388e95bc4cccb9fdf11b15f4d42f93e73",
+      "note": "object keys sort independently of insertion order"
+    },
+    {
+      "id": "nested_key_order",
+      "input_json": "{\"b\":{\"z\":true,\"a\":null},\"a\":[{\"z\":2,\"a\":1}]}",
+      "expected_canonical": "{\"a\":[{\"a\":1,\"z\":2}],\"b\":{\"a\":null,\"z\":true}}",
+      "expected_sha256_utf8": "68d320262eac2f8e084c444b99d1ce1a7a51d3091b457f44c5eb2ca8efd5ad47",
+      "note": "recursive key sorting; array position unchanged"
+    },
+    {
+      "id": "scalar_key_order",
+      "input_json": "{\"\\ud800\\udc00\":2,\"\\ue000\":1}",
+      "expected_canonical": "{\"\\ue000\":1,\"\\ud800\\udc00\":2}",
+      "expected_sha256_utf8": "672b1a96a5e20d692bc0e7f96715ab1ce3647485dd47a747d38e718b967cf760",
+      "note": "Python Unicode scalar key order differs from UTF-16 code-unit order"
+    },
+    {
+      "id": "array_order",
+      "input_json": "[3,1,2]",
+      "expected_canonical": "[3,1,2]",
+      "expected_sha256_utf8": "51bda7ab4e44726cde71fcb6e4b515357059bb6b6dd5146d1fc50f73f11678c6",
+      "note": "arrays preserve order"
+    },
+    {
+      "id": "empty_containers",
+      "input_json": "{\"z\":{},\"a\":[]}",
+      "expected_canonical": "{\"a\":[],\"z\":{}}",
+      "expected_sha256_utf8": "df541d65812b511ea3c27f07e25aa7e1c0b2705c98cfabe266e508bcf4c1d213",
+      "note": "empty container kinds remain distinct"
+    },
+    {
+      "id": "artifact_no_sources",
+      "input_json": "{\"text\":\"red\",\"sources\":[]}",
+      "expected_canonical": "{\"sources\":[],\"text\":\"red\"}",
+      "expected_sha256_utf8": "ead420949672eb54397f704e0a3a21d8f2502f4822587f1dc8dcd204ea75469d",
+      "note": "artifact envelope key order"
+    },
+    {
+      "id": "sources_forward",
+      "input_json": "{\"text\":\"x\",\"sources\":[\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\"sha256:1111111111111111111111111111111111111111111111111111111111111111\"]}",
+      "expected_canonical": "{\"sources\":[\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\"sha256:1111111111111111111111111111111111111111111111111111111111111111\"],\"text\":\"x\"}",
+      "expected_sha256_utf8": "74e652c32fcaf181719a744651d1456a0063a94aefd27bc49c2d49bda23dc855",
+      "note": "ordered direct source references; serialization does not verify referenced storage"
+    },
+    {
+      "id": "sources_reverse",
+      "input_json": "{\"text\":\"x\",\"sources\":[\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"sha256:0000000000000000000000000000000000000000000000000000000000000000\"]}",
+      "expected_canonical": "{\"sources\":[\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"sha256:0000000000000000000000000000000000000000000000000000000000000000\"],\"text\":\"x\"}",
+      "expected_sha256_utf8": "73c113c2ed17c43712df9b9ce8753ff49318f9bb53b6dee9562e3caf57211049",
+      "note": "reordering sources changes content hash"
+    },
+    {
+      "id": "sources_duplicate",
+      "input_json": "{\"text\":\"x\",\"sources\":[\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\"sha256:0000000000000000000000000000000000000000000000000000000000000000\"]}",
+      "expected_canonical": "{\"sources\":[\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\"sha256:0000000000000000000000000000000000000000000000000000000000000000\"],\"text\":\"x\"}",
+      "expected_sha256_utf8": "7c99b608ebb5db0ed7679d675d81b1e7e0adc9c4e716de79acd38465f70eae48",
+      "note": "canonical codec does not deduplicate source arrays"
+    },
+    {
+      "id": "host_float_one",
+      "input_json": "1.0",
+      "expected_canonical": "1.0",
+      "expected_sha256_utf8": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+      "note": "host float retains .0; not an I64 language value"
+    },
+    {
+      "id": "host_integer_one",
+      "input_json": "1",
+      "expected_canonical": "1",
+      "expected_sha256_utf8": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "note": "host integer differs from float1.0"
+    },
+    {
+      "id": "host_negative_zero",
+      "input_json": "-0.0",
+      "expected_canonical": "-0.0",
+      "expected_sha256_utf8": "c26617c7ccbcaa6631b45d851b8cf56e21d2ca624bdb1193afdbd4b560702cec",
+      "note": "IEEE negative zero sign preserved by canonical host serialization"
+    },
+    {
+      "id": "host_small_decimal",
+      "input_json": "0.0001",
+      "expected_canonical": "0.0001",
+      "expected_sha256_utf8": "e539aebac7fd2ed8aba8854fedeaa65436962f8ee1c82341b394698f085b6496",
+      "note": "1e-4 uses decimal form"
+    },
+    {
+      "id": "host_small_exponent",
+      "input_json": "0.00001",
+      "expected_canonical": "1e-05",
+      "expected_sha256_utf8": "5a9530d3c6d5faad6ba8afe16fb8e438df23865128370b2ec14ef622bb5f2ec9",
+      "note": "1e-5 uses scientific form with exponent zero padding"
+    },
+    {
+      "id": "host_exponent_padding",
+      "input_json": "1e-6",
+      "expected_canonical": "1e-06",
+      "expected_sha256_utf8": "1187132475a4431d8ce6b306fecd75b877993db3279c7769716dacb5ed57e6b7",
+      "note": "negative exponent uses at least two digits"
+    },
+    {
+      "id": "host_smaller_exponent",
+      "input_json": "1e-7",
+      "expected_canonical": "1e-07",
+      "expected_sha256_utf8": "e485fac25775a7da830698e7daac582737fc8b43ba4b351467a16cf8ed83122a",
+      "note": "scientific notation retained below threshold"
+    },
+    {
+      "id": "host_large_decimal",
+      "input_json": "1000000000000000.0",
+      "expected_canonical": "1000000000000000.0",
+      "expected_sha256_utf8": "c02731631f61648f06ba5501a9c68e2b0a9186a934ff45f40ab28eb6f3673021",
+      "note": "1e15 uses decimal and retains .0"
+    },
+    {
+      "id": "host_large_threshold",
+      "input_json": "10000000000000000.0",
+      "expected_canonical": "1e+16",
+      "expected_sha256_utf8": "a144838520595009e7daf5aff8472573f9ce6a4bcd8c30673675618883464ab0",
+      "note": "1e16 uses scientific notation with explicit plus"
+    },
+    {
+      "id": "host_large_exponent",
+      "input_json": "1e20",
+      "expected_canonical": "1e+20",
+      "expected_sha256_utf8": "7c18c9fbdcc8281573e9db9e04f04c3790b10696f3706f0f03fa87427d33e28b",
+      "note": "positive exponent plus sign"
+    },
+    {
+      "id": "descriptor_float",
+      "input_json": "{\"timeout\":1.0,\"revision\":\"r1\"}",
+      "expected_canonical": "{\"revision\":\"r1\",\"timeout\":1.0}",
+      "expected_sha256_utf8": "aac472321a9a843c8f07c563e3eeab1170ca5540c3d3fd6edcec2711bf91d2c8",
+      "note": "host descriptor float timeout distinct from integer timeout"
+    },
+    {
+      "id": "descriptor_integer",
+      "input_json": "{\"timeout\":1,\"revision\":\"r1\"}",
+      "expected_canonical": "{\"revision\":\"r1\",\"timeout\":1}",
+      "expected_sha256_utf8": "b2c3c5a7701b5c3243a8202b6216326de651a6a45068d021f4e4cb1e58080e3c",
+      "note": "host descriptor integer timeout keeps integer encoding"
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "nan",
+      "input_json": "NaN",
+      "input_dialect": "Python json.loads extension; not valid standard JSON",
+      "raw_canonical_function_accepts": true,
+      "raw_canonical_output": "NaN",
+      "expected_boundary_rejections": [
+        {
+          "surface": "foreign strict_json",
+          "code": "E_FOREIGN_PROTOCOL",
+          "reason": "nonfinite JSON constants rejected by parse_constant"
+        },
+        {
+          "surface": "general entry expected I64",
+          "code": "E_INPUT_TYPE",
+          "reason": "float is not exact int"
+        },
+        {
+          "surface": "foreign registry timeout field",
+          "code": "E_FOREIGN_CONFIG",
+          "reason": "timeout must be finite and positive"
+        }
+      ],
+      "note": "canonical() itself does not set allow_nan=False; do not invent a serializer rejection."
+    },
+    {
+      "id": "positive_infinity",
+      "input_json": "Infinity",
+      "input_dialect": "Python json.loads extension; not valid standard JSON",
+      "raw_canonical_function_accepts": true,
+      "raw_canonical_output": "Infinity",
+      "expected_boundary_rejections": [
+        {
+          "surface": "foreign strict_json",
+          "code": "E_FOREIGN_PROTOCOL",
+          "reason": "nonfinite JSON constants rejected by parse_constant"
+        },
+        {
+          "surface": "general entry expected I64",
+          "code": "E_INPUT_TYPE",
+          "reason": "float is not exact int"
+        },
+        {
+          "surface": "foreign registry timeout field",
+          "code": "E_FOREIGN_CONFIG",
+          "reason": "timeout must be finite and positive"
+        }
+      ],
+      "note": "canonical() itself does not set allow_nan=False; do not invent a serializer rejection."
+    },
+    {
+      "id": "negative_infinity",
+      "input_json": "-Infinity",
+      "input_dialect": "Python json.loads extension; not valid standard JSON",
+      "raw_canonical_function_accepts": true,
+      "raw_canonical_output": "-Infinity",
+      "expected_boundary_rejections": [
+        {
+          "surface": "foreign strict_json",
+          "code": "E_FOREIGN_PROTOCOL",
+          "reason": "nonfinite JSON constants rejected by parse_constant"
+        },
+        {
+          "surface": "general entry expected I64",
+          "code": "E_INPUT_TYPE",
+          "reason": "float is not exact int"
+        },
+        {
+          "surface": "foreign registry timeout field",
+          "code": "E_FOREIGN_CONFIG",
+          "reason": "timeout must be finite and positive"
+        }
+      ],
+      "note": "canonical() itself does not set allow_nan=False; do not invent a serializer rejection."
+    },
+    {
+      "id": "lone_high_surrogate",
+      "input_json": "\"\\ud800\"",
+      "input_dialect": "JSON escape parsed by Python; decoded string is not valid Unicode scalar Text",
+      "raw_canonical_function_accepts": true,
+      "raw_canonical_output": "\"\\ud800\"",
+      "expected_boundary_rejections": [
+        {
+          "surface": "general entry expected Text",
+          "code": "E_INPUT_TYPE",
+          "reason": "UTF-8 encoding fails during Text validation"
+        },
+        {
+          "surface": "runtime.validate_text",
+          "code": "E_ENCODING",
+          "reason": "artifact/provider Text must be valid UTF-8"
+        },
+        {
+          "surface": "foreign validate_plain expected Text",
+          "code": "E_FOREIGN_VALUE",
+          "reason": "foreign Text UTF-8 validation fails"
+        }
+      ],
+      "note": "Python json.loads and canonical() accept this escaped surrogate; foreign strict_json alone also accepts it. Typed Text validation is the rejecting boundary."
+    },
+    {
+      "id": "lone_low_surrogate",
+      "input_json": "\"\\udfff\"",
+      "input_dialect": "JSON escape parsed by Python; decoded string is not valid Unicode scalar Text",
+      "raw_canonical_function_accepts": true,
+      "raw_canonical_output": "\"\\udfff\"",
+      "expected_boundary_rejections": [
+        {
+          "surface": "general entry expected Text",
+          "code": "E_INPUT_TYPE",
+          "reason": "UTF-8 encoding fails during Text validation"
+        },
+        {
+          "surface": "runtime.validate_text",
+          "code": "E_ENCODING",
+          "reason": "artifact/provider Text must be valid UTF-8"
+        },
+        {
+          "surface": "foreign validate_plain expected Text",
+          "code": "E_FOREIGN_VALUE",
+          "reason": "foreign Text UTF-8 validation fails"
+        }
+      ],
+      "note": "Python json.loads and canonical() accept this escaped surrogate; foreign strict_json alone also accepts it. Typed Text validation is the rejecting boundary."
+    }
+  ]
+}

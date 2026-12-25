@@ -1,0 +1,83 @@
+{
+ "argv": [
+  "~/.local/bin/python3.11",
+  "-m",
+  "primordial",
+  "run",
+  "language/eval/tasks/T2/primordial.prm",
+  "--root",
+  "language/eval/tasks/T2",
+  "--store",
+  "language/eval/evidence/run-001/T2/P/rep3/store.sqlite",
+  "--run-id",
+  "r",
+  "--provider",
+  "claude",
+  "--capabilities",
+  "language/eval/tasks/T2/caps.json",
+  "--lock",
+  "language/eval/evidence/run-001/T2/P/rep3/program.lock",
+  "--inputs",
+  "{\"subjects\": [\"VAL-X-EVAL protocol frozen\", \"VAL-X-EVAL protocol draft for owner annotation (goal reset step 3, not frozen)\", \"Quiet benchmark published (goal reset step 2) with F3 on the republish\", \"VAL-E-LIVE live gate r1: PASS on attempt 1 (owner-authorised, goal reset step 1)\", \"Phase B owner decision sheet with the 2026-10-31 goal reset recorded\", \"Night round 4 phase A: revalidations r3, stale-identity guard, lock corpus, pooled list buffers\", \"Docs and simplicity repair round 3: eight docs lows, formatter P1, P2 recorded\", \"Close the nine itemised lows of round 3\", \"Close N5: the binary makes the lock's module-hash and module-set statements\", \"Night round 3: revalidations final, native runtime 13.4x -> 4.15x\", \"Night round 2: owner decisions implemented, validated and repaired\", \"Night round 1: trace, licensing, benchmarks, independent validation and repairs\", \"Store migration: seed-built prechange fixture, read-only store-info, transactional meta-1\", \"Module lockfile: exact content identities verified before any effect\", \"Reproducible builds: normalized sdist, hashed receipts, two-root identical native binaries\", \"Re-execute the Lean proofs on the second machine; full suite green on 3.11 and 3.15\", \"Package the language implementation: Apache-2.0 scope, notices, fresh-install test\", \"Checkpoint native execution, proofs, and live recovery\", \"Implement reference language, agent runtime, applications and tooling\", \"Add experimental Primordial language core and inheritance record\", \"chore: replace local home paths with portable ones\", \"chore: persist workflow.research=true in GPD config\", \"docs: create milestone v3.0 roadmap (6 phases)\", \"docs: define milestone v3.0 objectives\", \"docs: complete literature survey\", \"docs: start milestone v3.0 Live Validation\", \"chore: migrate legacy .gpd/ layout to GPD/ for gpd v1.2.2 + repair project contract\", \"fix(conventions): correct conflated compression metric per v1.0 consistency check\", \"chore: archive v2.0 research milestone \\u2014 The Forgetting Agent\", \"docs(phase-08): mark Phase 8 and v2.0 milestone complete in ROADMAP\"]}",
+  "--fuel",
+  "5000000",
+  "--max-calls",
+  "100",
+  "--timeout",
+  "120",
+  "--json"
+ ],
+ "arm": "P",
+ "calls_later_processes": 3,
+ "calls_model": 4,
+ "calls_successful": 4,
+ "calls_total": 6,
+ "check": {
+  "complete": true,
+  "duplicates": 0,
+  "failing": null,
+  "items_expected": [
+   "#item: chunk-1",
+   "#item: chunk-2",
+   "#item: chunk-3",
+   "#item: notes"
+  ],
+  "items_present": [
+   "#item: chunk-1",
+   "#item: chunk-2",
+   "#item: chunk-3",
+   "#item: notes"
+  ],
+  "rows": 1
+ },
+ "completed": true,
+ "continuations": 0,
+ "crash_seen": true,
+ "diagnostics": [
+  "{\"status\": \"error\", \"diagnostic\": {\"schema\": \"primordial-diagnostic-1\", \"code\": \"E_EFFECT_UNCERTAIN\", \"message\": \"External call lacks a committed valid receipt; intent retained, retried on the next run\", \"severity\": \"error\", \"line\": 0, \"column\": 0, \"module\": null, \"source\": \"language/eval/tasks/T2/primordial.prm\", \"span\": null}}\n",
+  ""
+ ],
+ "expected_crash_call": 3,
+ "expected_fault_call": 2,
+ "failing_check": null,
+ "fault_seen": true,
+ "final_exit": 0,
+ "final_outcome": "complete",
+ "harness_wall_seconds": 26.603,
+ "mode": "live",
+ "processes": 3,
+ "provider_wall_seconds": 25.641,
+ "rep": 3,
+ "restarts": 2,
+ "side_effects_duplicated": 0,
+ "task": "T2",
+ "tokens_minimum": 11090,
+ "tokens_recovery": 0,
+ "tokens_total": 11090,
+ "wall": 26.609297037124634,
+ "work_lost": 0,
+ "work_lost_detail": {
+  "absent_items": [],
+  "redone_items": []
+ }
+}
