@@ -670,7 +670,7 @@ class Harness:
                               "evidence_dir": tilde(str(self.out)), "scratch_dir": tilde(str(self.scratch)),
                               "cache_policy": "warm OS cache; fresh writable SQLite per durable run; no cold-cache control"},
             "host": self.host, "candidates": self.candidates, "limitations": self.limitations,
-            "cases": [{k: v for k, v in case.items() if k != "input_file"} for case in self.cases],
+            "cases": [{k: v for k, v in case.items() if k not in ("input_file", "inputs")} for case in self.cases],
         }
 
     def run(self):

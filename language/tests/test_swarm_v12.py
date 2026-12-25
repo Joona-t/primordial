@@ -1238,6 +1238,91 @@ class StructuredSpawnAndSyncSwarmTests(DualEngineTestBase):
             counts_after2 = (count_calls(r_log), count_calls(c_log), count_calls(s_log), count_calls(f_log))
             self.assertEqual(counts_before2, counts_after2, "Cross-engine Rust -> Python replay made provider calls!")
 
+    def test_child_scope_budget_prefix_isolated_across_siblings_and_enforced_dual_engine(self):
+        """Regression for Stage-1 live SIGKILL catch: ChildScope durable call/output budgets
+        must scope to each child's address subtree (`<spawn_addr>/child/`) while still
+        enforcing root run-wide conservation — never colliding across sibling children."""
+        d = self.workdir("child-budget-prefix")
+        src = d / "sib_budget.prm"
+        src.write_text(
+            'module sib_budget;\n'
+            'task one_call(tag: Text) -> Text effects [store.read, store.write, model.call] {\n'
+            '  return artifact_text(derive_on("worker", remember(tag)));\n'
+            '}\n'
+            'task two_calls(tag: Text) -> Text effects [store.read, store.write, model.call] {\n'
+            '  let a = artifact_text(derive_on("worker", remember(tag)));\n'
+            '  let b = artifact_text(derive_on("worker", remember(text_concat(tag, "_2"))));\n'
+            '  return text_concat(a, b);\n'
+            '}\n'
+            'task main() -> List<Outcome<Text>> effects [store.read, store.write, model.call, task.spawn, task.join] {\n'
+            '  let s2 = ChildScope { profile: "w", max_calls: 2, max_output_bytes: 4096, timeout_ms: 15000 };\n'
+            '  let s1 = ChildScope { profile: "w", max_calls: 1, max_output_bytes: 4096, timeout_ms: 15000 };\n'
+            '  let c1 = spawn(s2) one_call("alpha");\n'
+            '  let c2 = spawn(s2) one_call("beta");\n'
+            '  let c3 = spawn(s2) one_call("gamma");\n'
+            '  let c4 = spawn(s1) two_calls("over");\n'
+            '  return await_all<Text>([c1, c2, c3, c4]);\n'
+            '}\n',
+            encoding="utf-8",
+        )
+        lock = write_lock(src, d / "sib_budget.lock")
+        w_log = d / "w.log"
+        w_shim = make_role_shim(d / "w.py", w_log, mode="echo", prefix="W:")
+        pool_cfg = d / "pool.json"
+        pool_cfg.write_text(json.dumps({
+            "schema": "primordial-providers-1",
+            "default": "worker",
+            "roles": {"worker": {"kind": "generic_cli", "executable": str(w_shim), "max_calls": 10}},
+        }), encoding="utf-8")
+        caps = d / "caps.json"
+        caps.write_text(json.dumps({
+            "grants": {
+                "store.read": ["default"],
+                "store.write": ["default"],
+                "model.call": ["worker"],
+                "task.spawn": ["default"],
+                "task.join": ["default"],
+            },
+            "child_profiles": {
+                "w": {
+                    "grants": {
+                        "store.read": ["default"],
+                        "store.write": ["default"],
+                        "model.call": ["worker"],
+                    }
+                }
+            },
+        }), encoding="utf-8")
+
+        def verify_result(res):
+            self.assertEqual(len(res), 4)
+            # First 3 siblings (each max_calls=2) MUST all succeed despite total intents >= 2!
+            self.assertEqual(res[0], {"$type": "Outcome<Text>", "tag": "Ok", "values": ["W:alpha"]})
+            self.assertEqual(res[1], {"$type": "Outcome<Text>", "tag": "Ok", "values": ["W:beta"]})
+            self.assertEqual(res[2], {"$type": "Outcome<Text>", "tag": "Ok", "values": ["W:gamma"]})
+            # 4th child (max_calls=1 attempting 2 calls) MUST still hit E_BUDGET!
+            self.assertEqual(res[3], {"$type": "Outcome<Text>", "tag": "Err", "values": ["E_BUDGET"]})
+
+        py_store = d / "py.sqlite"
+        rc_py, body_py, err_py = run_cli(
+            "run", str(src), "--lock", str(lock), "--store", str(py_store), "--run-id", "sib-py",
+            "--capabilities", str(caps), "--providers-config", str(pool_cfg),
+            "--max-concurrency", "4", "--max-calls", "10",
+        )
+        self.assertEqual(rc_py, 0, (body_py, err_py))
+        verify_result(body_py["result"])
+
+        if HAS_CARGO:
+            exe = compile_cached(src, d / "sib_budget_bin")
+            rs_store = d / "rs.sqlite"
+            rc_rs, body_rs, err_rs = run_bin(
+                exe, "--lock", str(lock), "--store", str(rs_store), "--run-id", "sib-rs",
+                "--capabilities", str(caps), "--providers-config", str(pool_cfg),
+                "--max-concurrency", "4", "--max-calls", "10",
+            )
+            self.assertEqual(rc_rs, 0, (body_rs, err_rs))
+            verify_result(body_rs["result"])
+
 
 if __name__ == "__main__":
     unittest.main()
