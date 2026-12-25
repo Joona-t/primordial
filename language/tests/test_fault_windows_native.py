@@ -28,7 +28,7 @@ from primordial.general_runtime import inspect_general  # noqa: E402
 from test_fault_windows import FOREIGN_FIXTURE, PROGRAMS, REFERENCE_ONLY, SKIPPED, expected, family, rows  # noqa: E402
 
 # Stub-shim answers replace the reference adapter's upper-casing.
-NATIVE_EXPECT = {"derive": "stub: hi", "spawn_derive": "stub: s", "await_derive": "stub: w"}  # typed ops: the stub echoes the first line, so the reference's expectation holds
+NATIVE_EXPECT = {"derive": "stub: hi", "derive_try": "stub: try", "spawn_derive": "stub: s", "await_derive": "stub: w"}  # typed ops: the stub echoes the first line, so the reference's expectation holds
 
 # The binary carries the retry since 2026-11-04: no semantics row may differ from the reference
 # table. DIVERGENCE stays empty. INJECTION differs for one row: the reference raises the
@@ -120,7 +120,7 @@ class NativeFaultWindowMatrix(unittest.TestCase):
         spec = PROGRAMS[op]
         argv = [str(self.binaries[op]), "--lock", str(self.locks[op]), "--store", str(db), "--run-id", run_id,
                 "--capabilities", str(self.caps_file(op, where)), "--inputs", json.dumps({"input": "hello"} if spec.get("foreign") else {}),
-                "--provider", "claude", "--provider-executable", str(shim_bin), "--json"]
+                "--provider", "generic_cli", "--provider-executable", str(shim_bin), "--json"]
         if spec.get("foreign"):
             argv += ["--foreign-registry", str(self.registry)]
         if fault:

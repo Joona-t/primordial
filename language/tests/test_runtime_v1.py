@@ -234,9 +234,9 @@ class RuntimeTests(unittest.TestCase):
                 self.assert_code('E_EFFECT_UNCERTAIN',lambda:execute_general(program(src),{},db,'run',caps,adapter=adapter))
 
     def test_provider_success_env_and_isolation(self):
-        code='import os,json,sys; data=sys.stdin.read();print(json.dumps({"result":data+":"+str("ANTHROPIC_API_KEY" in os.environ)+":"+str(len(os.listdir(".")))}))'
+        code='import os,json,sys; data=sys.stdin.read();print(json.dumps({"result":data+":"+str("ANTHROPIC_API_KEY" in os.environ)+":"+str(len(os.listdir(".")))}))'  # paid-api-gate:doc-ref
         script = "from primordial.providers import LocalCLIProvider;import sys;print(LocalCLIProvider([sys.executable,'-c',"+repr(code)+"],identity='fixture').derive('hello').text)"
-        env={'PATH':os.environ['PATH'],'PYTHONPATH':str(LANGUAGE),'ANTHROPIC_API_KEY':'synthetic-forbidden-fixture'}
+        env={'PATH':os.environ['PATH'],'PYTHONPATH':str(LANGUAGE),'ANTHROPIC_API_KEY':'synthetic-forbidden-fixture'}  # paid-api-gate:doc-ref
         result=subprocess.run([sys.executable,'-c',script],env=env,text=True,capture_output=True,check=True)
         self.assertEqual(result.stdout.strip(),'hello:False:0')
 
@@ -459,10 +459,10 @@ except Diagnostic as exc:print(json.dumps({'code':exc.code}))
         store=GeneralStore(self.db);self.assertEqual(store.load(second['values'][0]['id'])['text'],'second');store.close()
 
     def test_provider_configuration_and_nonfinite_limits(self):
-        configured=LocalCLIProvider.claude(sys.executable)
-        for flag in ['--safe-mode','--restricted','--tools','--strict-mcp-config','--no-session-persistence']:
+        configured=LocalCLIProvider.codex(sys.executable)
+        for flag in ['exec','--skip-git-repo-check','--sandbox','read-only','--ephemeral','--json']:
             self.assertIn(flag,configured.argv)
-        self.assertNotIn('--bare',configured.argv)
+        self.assertNotIn('--dangerously-bypass-approvals-and-sandbox',configured.argv)
         self.assertNotIn('--dangerously-skip-permissions',configured.argv)
         self.assertFalse(configured.supports_reconciliation)
         self.assert_code('E_RECONCILE_UNSUPPORTED',lambda:configured.reconcile({}))

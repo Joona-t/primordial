@@ -18,17 +18,12 @@ Usage:
 """
 
 import ast
-import copy
-import importlib
 import json
 import subprocess
 import sys
-import tempfile
-import textwrap
 import shutil
 from pathlib import Path
 from dataclasses import dataclass, field
-from typing import Any
 
 
 @dataclass
@@ -73,7 +68,7 @@ def generate_mutations(source_path: Path) -> list[Mutant]:
     """Generate mutations for forge_nulls.py using targeted operators."""
     source = source_path.read_text()
     tree = ast.parse(source)
-    lines = source.splitlines()
+    source.splitlines()
     mutants = []
     mid = 0
 
@@ -176,7 +171,7 @@ def apply_mutation(source: str, mutant: Mutant) -> str | None:
     Returns None if the mutation cannot be applied cleanly.
     """
     tree = ast.parse(source)
-    lines = source.splitlines()
+    source.splitlines()
     state = {"applied": False}
 
     class MutationTransformer(ast.NodeTransformer):

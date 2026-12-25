@@ -28,9 +28,9 @@ if os.path.isdir(_CODEX_PACKAGE):
         sys.path.insert(0, _CODEX_PACKAGE)
     try:
         from forge_protocol.validator import (
-            ABSENCE_STATES as V1_ABSENCE_STATES,
-            ARTIFACT_ID_RE,
-            CODE_RE,
+            ABSENCE_STATES as V1_ABSENCE_STATES,  # noqa: F401
+            ARTIFACT_ID_RE,  # noqa: F401
+            CODE_RE,  # noqa: F401
             validate_absence_tagged_field,
             validate_artifact_envelope as _v1_validate_artifact_envelope,
             validate_protocol_dictionary_entry,

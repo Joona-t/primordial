@@ -51,7 +51,7 @@ effects, evidence-carrying values and memory that remains recoverable.
 
 - Repository: `Joona-t/primordial`, base `99c5e4b2301a22c3f2aa03068366a172621bdb38`.
 - Branch: `codex/primordial-language-core`.
-- Local checkout: `/Users/darkfire/Documents/ChatGPT/Art/primordial-language`.
+- Local checkout: `~/Documents/ChatGPT/Art/primordial-language`.
 - New implementation: `language/`. This is an isolated copy of the existing repo,
   not a new GitHub project. No changes have been pushed or published.
 - Original GPD milestone state and research source were not modified.

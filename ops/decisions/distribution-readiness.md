@@ -36,7 +36,7 @@ a compiled executable would require honest platform tags and another build path.
 
 ## Available local prerequisites
 
-- Python 3.11.15: `/Users/darkfire/.local/bin/python3.11`; pip 26.0.1 and
+- Python 3.11.15: `~/.local/bin/python3.11`; pip 26.0.1 and
   setuptools 80.9.0 installed. `setuptools.build_meta`, `command/bdist_wheel.py`
   and vendored wheel support exist. Standalone `build`, `wheel`, hatchling and
   flit_core distributions are absent. Backend calls can avoid new dependencies.

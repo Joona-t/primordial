@@ -92,3 +92,12 @@ hashes are recorded here; the frozen table above stands.
 No frozen file changed. Added: arm `W` in `run_eval.py` (P's argv plus `--detached-calls`), `endstate.py`, `aggregate.py`; the
 shim's kill target and `program_pid` row field; `measure.py`'s attribution by `program_pid`. P's behaviour under the harness is
 unchanged (its shim rows carry `program_pid: null`, so the old attribution applies).
+
+
+## Appended for harness-agnostic generic_cli provider (amendment 12, 2026-12-25)
+
+`tasks/T*/` and `shim.py` are unchanged. `run_eval.py` routes Primordial arms (`P`, `T`, `W`) through `--provider generic_cli --provider-executable <shim>` after removal of the built-in `claude` provider.
+
+| File | sha256 |
+|---|---|
+| `run_eval.py` | `d483d52a14ffbd07ad1cb5ed24ad49f1b8fabb5b9400ee140dcfec3782885e63` |

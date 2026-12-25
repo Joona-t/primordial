@@ -25,5 +25,5 @@ Write evidence under language/validation/<task-id>/report.md. Final args JSON ha
   "passed": false, "request_attention": true }
 Use actual booleans for observed verdicts; done means completed audit, not all passing.
 Every assigned target must occur exactly once. Call actual MCP end_node via
-/Users/darkfire/.hermes/zenith/zenith/.venv/bin/python ops/zenith_bridge.py handoff <request.json> <args.json>
+~/.hermes/zenith/zenith/.venv/bin/python ops/zenith_bridge.py handoff <request.json> <args.json>
 Stop tool work immediately after successful handoff. No commits.

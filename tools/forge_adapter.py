@@ -16,19 +16,18 @@ The existing OpenClaw adapter (tools/openclaw_adapter.py) is the reference
 implementation. This ABC formalizes the pattern it established.
 """
 
-import hashlib
 import json
 import time
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import sys
 sys.path.insert(0, str(Path(__file__).parent))
 
-from forge_nulls import AbsenceState, validate_record
+from forge_nulls import AbsenceState
 from forge_chamber import create_chamber, register_stage, seal_chamber, validate_chamber
 from forge_stage_output import create_v1_stage_artifact, create_v1_stage_summary
 from forge_trace_codec import encode_trace, verify_trace, trace_stats

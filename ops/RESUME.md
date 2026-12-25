@@ -73,9 +73,9 @@ new probe is actually needed. Do not repeat the whole audit automatically.
 
 ## Runtime commands and boundaries
 
-Workdir:/Users/darkfire/Documents/ChatGPT/Art/primordial-language
+Workdir:~/Documents/ChatGPT/Art/primordial-language
 Safe bridge command:
-/Users/darkfire/.hermes/zenith/zenith/.venv/bin/python ops/zenith_bridge.py call inspect_project ops/inputs/project.json
+~/.hermes/zenith/zenith/.venv/bin/python ops/zenith_bridge.py call inspect_project ops/inputs/project.json
 Use actual advance_project/decide_attention/end_mission lifecycle. Worker/validator
 handoffs use the real request.json through bridge handoff. Installed Zenith ACP
 launcher disables permissions and must not be used. Never edit private cursors.

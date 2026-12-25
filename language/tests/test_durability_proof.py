@@ -52,6 +52,8 @@ class DurabilityProofTests(unittest.TestCase):
             "PrimordialDurability.detached_call_zero_loss",
             "PrimordialDurability.outbox_exact_once_publication",
             "PrimordialDurability.typed_boundary_soundness",
+            "PrimordialDurability.foreign_never_model_retried",
+            "PrimordialDurability.events_append_only_monotonic",
         ):
             self.assertIn(theorem, dur["output"])
 

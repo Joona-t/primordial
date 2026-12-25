@@ -4,7 +4,7 @@ import Init
 Mechanized Lean 4 durability, replay, detached-call, outbox, and typed-boundary
 invariants for Primordial's schema-2 journal (`durable.rs` / `general_runtime.py`).
 
-Proves seven operational invariants over multi-step traces (`Reachable`) from
+Proves nine operational invariants over multi-step traces (`Reachable`) from
 a fresh store (`initState maxCalls`):
   1. `foreign_at_most_once`
   2. `replay_determinism_no_reexecution`
@@ -13,6 +13,8 @@ a fresh store (`initState maxCalls`):
   5. `detached_call_zero_loss`
   6. `outbox_exact_once_publication`
   7. `typed_boundary_soundness`
+  8. `foreign_never_model_retried`
+  9. `events_append_only_monotonic`
 -/
 
 namespace PrimordialDurability
@@ -26,7 +28,8 @@ inductive OpKind where
   | publish
   deriving DecidableEq, Repr
 
-/-- Closed Primordial data types plus opaque host handles (`Artifact`, `Recovery`, `Receipt`, `Child`). -/
+/-- Closed Primordial data types (including row-typed records and tagged unions)
+    plus opaque host handles (`Artifact`, `Recovery`, `Receipt`, `Child`). -/
 inductive Ty where
   | i64
   | bool
@@ -34,6 +37,10 @@ inductive Ty where
   | unit
   | list (elem : Ty)
   | pair (fst snd : Ty)
+  | recordNil
+  | recordCons (label : String) (head tail : Ty)
+  | unionNil
+  | unionCons (tag : String) (payload rest : Ty)
   | opaqueHandle
   deriving DecidableEq, Repr
 
@@ -45,6 +52,9 @@ inductive Val where
   | vUnit
   | vList (xs : List Val)
   | vPair (a b : Val)
+  | vRecordNil
+  | vRecordCons (label : String) (val rest : Val)
+  | vUnion (tag : String) (payload : Val)
   | vOk (v : Val)
   | vErr (code : String)
   | vOpaque (handleId : Nat)
@@ -57,6 +67,10 @@ def NoOpaque : Ty → Prop
   | .unit => True
   | .list e => NoOpaque e
   | .pair a b => NoOpaque a ∧ NoOpaque b
+  | .recordNil => True
+  | .recordCons _ h t => NoOpaque h ∧ NoOpaque t
+  | .unionNil => True
+  | .unionCons _ p r => NoOpaque p ∧ NoOpaque r
   | .opaqueHandle => False
 
 /-- Value-level absence of opaque handles (a model answer can never fabricate authority handles). -/
@@ -67,6 +81,9 @@ def NoOpaqueVal : Val → Prop
   | .vUnit => True
   | .vList xs => ∀ x, x ∈ xs → NoOpaqueVal x
   | .vPair a b => NoOpaqueVal a ∧ NoOpaqueVal b
+  | .vRecordNil => True
+  | .vRecordCons _ v r => NoOpaqueVal v ∧ NoOpaqueVal r
+  | .vUnion _ p => NoOpaqueVal p
   | .vOk v => NoOpaqueVal v
   | .vErr _ => True
   | .vOpaque _ => False
@@ -79,6 +96,9 @@ def WellTyped : Ty → Val → Prop
   | .unit, .vUnit => True
   | .list e, .vList xs => ∀ x, x ∈ xs → WellTyped e x
   | .pair a b, .vPair va vb => WellTyped a va ∧ WellTyped b vb
+  | .recordNil, .vRecordNil => True
+  | .recordCons lbl ht tt, .vRecordCons vlbl hv tv => lbl = vlbl ∧ WellTyped ht hv ∧ WellTyped tt tv
+  | .unionCons tag pt rt, .vUnion vtag pv => (tag = vtag ∧ WellTyped pt pv) ∨ WellTyped rt (.vUnion vtag pv)
   | .opaqueHandle, .vOpaque _ => True
   | _, _ => False
 
@@ -113,6 +133,28 @@ theorem wellTyped_noOpaque_val : ∀ {t : Ty} {v : Val}, NoOpaque t → WellType
       intro hno hw
       simp only [NoOpaqueVal]
       exact ⟨iha hno.1 hw.1, ihb hno.2 hw.2⟩
+    | _ => intro _ hw; exact False.elim hw
+  | recordNil =>
+    cases v <;> intro _ hw <;> simp [WellTyped, NoOpaqueVal] at hw ⊢
+  | recordCons _ ht tt ihh iht =>
+    cases v with
+    | vRecordCons _ hv tv =>
+      intro hno hw
+      simp only [NoOpaqueVal]
+      exact ⟨ihh hno.1 hw.2.1, iht hno.2 hw.2.2⟩
+    | _ => intro _ hw; exact False.elim hw
+  | unionNil =>
+    cases v <;> intro _ hw <;> exact False.elim hw
+  | unionCons _ pt rt ihp ihr =>
+    cases v with
+    | vUnion _ pv =>
+      intro hno hw
+      cases hw with
+      | inl h =>
+        simp only [NoOpaqueVal]
+        exact ihp hno.1 h.2
+      | inr h =>
+        exact ihr hno.2 h
     | _ => intro _ hw; exact False.elim hw
 
 structure IntentEntry where
@@ -175,18 +217,41 @@ def hasIntent (s : JournalState) (a : Addr) : Prop :=
 def hasOutbox (s : JournalState) (a : Addr) : Prop :=
   ∃ o, o ∈ s.outbox ∧ o.addr = a
 
-/-- Latest holder recorded on the most recent intent/marker row for `a` (`intents` prepends newest at head). -/
+/-- Most recent intent/marker row for `a` (`intents` prepends newest at head). -/
+def latestIntent (intents : List IntentEntry) (a : Addr) : Option IntentEntry :=
+  intents.find? (fun i => i.addr == a)
+
+/-- Latest holder recorded on the most recent intent/marker row for `a`. -/
 def latestHolder (intents : List IntentEntry) (a : Addr) : Option Holder :=
-  match intents.find? (fun i => i.addr == a) with
+  match latestIntent intents a with
   | some entry => some entry.holder
   | none => Option.none
 
+private theorem latestIntent_mem_and_addr {intents : List IntentEntry} {a : Addr} {entry : IntentEntry}
+    (h : latestIntent intents a = some entry) :
+    entry ∈ intents ∧ entry.addr = a := by
+  unfold latestIntent at h
+  induction intents with
+  | nil => simp [List.find?] at h
+  | cons hd tl ih =>
+    simp only [List.find?] at h
+    cases hcmp : (hd.addr == a) with
+    | true =>
+      rw [hcmp] at h
+      injection h with heq
+      subst heq
+      exact ⟨List.Mem.head _, beq_iff_eq.mp hcmp⟩
+    | false =>
+      rw [hcmp] at h
+      have ⟨hm, ha⟩ := ih h
+      exact ⟨List.Mem.tail _ hm, ha⟩
+
 /-- Restart-retry guard from `durable.rs::reserve` and `general_runtime.py::_derive`:
-    requires no committed event, an existing model intent, dead latest holder,
+    requires no committed event, an existing `.modelCall` intent whose latest holder is dead,
     no settled detached worker row, and remaining call budget. -/
 def CanRestartRetry (s : JournalState) (a : Addr) : Prop :=
   ¬ hasEvent s a ∧
-  (∃ h, latestHolder s.intents a = some h ∧ s.alive h = false) ∧
+  (∃ entry, latestIntent s.intents a = some entry ∧ entry.kind = .modelCall ∧ s.alive entry.holder = false) ∧
   ¬ settles (s.detached a) s.alive ∧
   s.intents.length < s.maxCalls
 
@@ -228,7 +293,7 @@ inductive Step : JournalState → JournalState → Prop where
 
   | retryModelInProcess (s : JournalState) (a : Addr) (h : Holder)
       (hNoEv : ¬ hasEvent s a)
-      (hLatest : latestHolder s.intents a = some h)
+      (hLatest : ∃ entry, latestIntent s.intents a = some entry ∧ entry.kind = .modelCall ∧ entry.holder = h)
       (hBud : s.intents.length < s.maxCalls) :
       Step s { s with
         intents := { addr := a, kind := .modelCall, holder := h, isRetry := true } :: s.intents
@@ -240,9 +305,10 @@ inductive Step : JournalState → JournalState → Prop where
       (hHasInt : hasIntent s a) :
       Step s { s with detached := updateFn s.detached a (.pending w) }
 
-  | detachedAnswer (s : JournalState) (a : Addr) (v : Val)
+  | detachedAnswer (s : JournalState) (a : Addr) (w : Holder) (v : Val)
       (hNoEv : ¬ hasEvent s a)
-      (hHasInt : hasIntent s a) :
+      (hHasInt : hasIntent s a)
+      (hPend : s.detached a = .pending w) :
       Step s { s with detached := updateFn s.detached a (.answered v) }
 
   | commitDetached (s : JournalState) (a : Addr) (inHash : Nat) (t : Ty) (v : Val)
@@ -291,7 +357,10 @@ inductive Reachable : JournalState → JournalState → Prop where
 /-- Master inductive invariant holding across every reachable state from `initState`. -/
 structure JournalInv (s : JournalState) : Prop where
   foreignZeroWithoutIntent : ∀ a, ¬ hasIntent s a → s.foreignExecs a = 0
+  modelZeroWithoutIntent : ∀ a, ¬ hasIntent s a → s.modelExecs a = 0
   foreignAtMostOne : ∀ a, s.foreignExecs a ≤ 1
+  intentKindsUniform : ∀ i1 i2, i1 ∈ s.intents → i2 ∈ s.intents → i1.addr = i2.addr → i1.kind = i2.kind
+  modelZeroOnForeign : ∀ i, i ∈ s.intents → i.kind = .foreignCall → s.modelExecs i.addr = 0
   budgetBounded : s.intents.length ≤ s.maxCalls
   execsBoundedByIntents : s.totalExecs ≤ s.intents.length
   uniqueEvents : ∀ e1 e2, e1 ∈ s.events → e2 ∈ s.events → e1.addr = e2.addr → e1 = e2
@@ -317,7 +386,10 @@ private theorem filter_empty_of_not_hasOutbox {xs : List OutboxEntry} {a : Addr}
 private theorem initState_inv (maxCalls : Nat) (alive : Holder → Bool) :
     JournalInv (initState maxCalls alive) where
   foreignZeroWithoutIntent := fun _ _ => rfl
+  modelZeroWithoutIntent := fun _ _ => rfl
   foreignAtMostOne := fun _ => Nat.zero_le 1
+  intentKindsUniform := fun _ _ h1 => nomatch h1
+  modelZeroOnForeign := fun _ h => nomatch h
   budgetBounded := Nat.zero_le maxCalls
   execsBoundedByIntents := Nat.le_refl 0
   uniqueEvents := fun _ _ h1 => nomatch h1
@@ -331,7 +403,11 @@ private theorem step_preserves_inv {s s' : JournalState} (hInv : JournalInv s) (
   | reserveForeign a h hNoEv hNoInt hBud =>
     refine {
       foreignZeroWithoutIntent := fun x hx => ?_
+      modelZeroWithoutIntent := fun x hx =>
+        hInv.modelZeroWithoutIntent x (fun ⟨i, hm, ha⟩ => hx ⟨i, List.Mem.tail _ hm, ha⟩)
       foreignAtMostOne := fun x => ?_
+      intentKindsUniform := fun i1 i2 h1 h2 ha => ?_
+      modelZeroOnForeign := fun i hi hk => ?_
       budgetBounded := by simpa [List.length] using Nat.succ_le_of_lt hBud
       execsBoundedByIntents := by simpa [List.length] using Nat.succ_le_succ hInv.execsBoundedByIntents
       uniqueEvents := hInv.uniqueEvents
@@ -349,10 +425,25 @@ private theorem step_preserves_inv {s s' : JournalState} (hInv : JournalInv s) (
         exact Nat.le_refl 1
       · simp only [updateFn, hxa, ite_false]
         exact hInv.foreignAtMostOne x
+    · cases h1 with
+      | head =>
+        cases h2 with
+        | head => rfl
+        | tail _ h2t => exact False.elim (hNoInt ⟨i2, h2t, ha.symm⟩)
+      | tail _ h1t =>
+        cases h2 with
+        | head => exact False.elim (hNoInt ⟨i1, h1t, ha⟩)
+        | tail _ h2t => exact hInv.intentKindsUniform i1 i2 h1t h2t ha
+    · cases hi with
+      | head => exact hInv.modelZeroWithoutIntent a hNoInt
+      | tail _ htl => exact hInv.modelZeroOnForeign i htl hk
   | commitForeign a inHash v hNoEv hHasInt =>
     refine {
       foreignZeroWithoutIntent := hInv.foreignZeroWithoutIntent
+      modelZeroWithoutIntent := hInv.modelZeroWithoutIntent
       foreignAtMostOne := hInv.foreignAtMostOne
+      intentKindsUniform := hInv.intentKindsUniform
+      modelZeroOnForeign := hInv.modelZeroOnForeign
       budgetBounded := hInv.budgetBounded
       execsBoundedByIntents := hInv.execsBoundedByIntents
       uniqueEvents := fun e1 e2 h1 h2 ha => ?_
@@ -375,10 +466,13 @@ private theorem step_preserves_inv {s s' : JournalState} (hInv : JournalInv s) (
       | head => exact False.elim (hNoEv ⟨e1, h1t, ha⟩)
       | tail _ h2t => exact hInv.uniqueEvents e1 e2 h1t h2t ha
   | reserveModel a h hNoEv hNoInt hBud =>
-    exact {
+    refine {
       foreignZeroWithoutIntent := fun x hx =>
         hInv.foreignZeroWithoutIntent x (fun ⟨i, hm, ha⟩ => hx ⟨i, List.Mem.tail _ hm, ha⟩)
+      modelZeroWithoutIntent := fun x hx => ?_
       foreignAtMostOne := hInv.foreignAtMostOne
+      intentKindsUniform := fun i1 i2 h1 h2 ha => ?_
+      modelZeroOnForeign := fun i hi hk => ?_
       budgetBounded := by simpa [List.length] using Nat.succ_le_of_lt hBud
       execsBoundedByIntents := by simpa [List.length] using Nat.succ_le_succ hInv.execsBoundedByIntents
       uniqueEvents := hInv.uniqueEvents
@@ -386,11 +480,34 @@ private theorem step_preserves_inv {s s' : JournalState} (hInv : JournalInv s) (
       outboxMatchesEvent := hInv.outboxMatchesEvent
       typedEventsSound := hInv.typedEventsSound
     }
+    · have hneq : x ≠ a := fun hxa => hx ⟨_, List.Mem.head _, hxa.symm⟩
+      simp only [updateFn, hneq, ite_false]
+      exact hInv.modelZeroWithoutIntent x (fun ⟨i, hm, ha⟩ => hx ⟨i, List.Mem.tail _ hm, ha⟩)
+    · cases h1 with
+      | head =>
+        cases h2 with
+        | head => rfl
+        | tail _ h2t => exact False.elim (hNoInt ⟨i2, h2t, ha.symm⟩)
+      | tail _ h1t =>
+        cases h2 with
+        | head => exact False.elim (hNoInt ⟨i1, h1t, ha⟩)
+        | tail _ h2t => exact hInv.intentKindsUniform i1 i2 h1t h2t ha
+    · cases hi with
+      | head => nomatch hk
+      | tail _ htl =>
+        have hneq : i.addr ≠ a := fun hia => hNoInt ⟨i, htl, hia⟩
+        simp only [updateFn, hneq, ite_false]
+        exact hInv.modelZeroOnForeign i htl hk
   | retryModelAfterCrash a newHolder hCan =>
-    exact {
+    rcases hCan.2.1 with ⟨entry, hLat, hKind, _⟩
+    have ⟨hEntMem, hEntAddr⟩ := latestIntent_mem_and_addr hLat
+    refine {
       foreignZeroWithoutIntent := fun x hx =>
         hInv.foreignZeroWithoutIntent x (fun ⟨i, hm, ha⟩ => hx ⟨i, List.Mem.tail _ hm, ha⟩)
+      modelZeroWithoutIntent := fun x hx => ?_
       foreignAtMostOne := hInv.foreignAtMostOne
+      intentKindsUniform := fun i1 i2 h1 h2 ha => ?_
+      modelZeroOnForeign := fun i hi hk => ?_
       budgetBounded := by simpa [List.length] using Nat.succ_le_of_lt hCan.2.2.2
       execsBoundedByIntents := by simpa [List.length] using Nat.succ_le_succ hInv.execsBoundedByIntents
       uniqueEvents := hInv.uniqueEvents
@@ -398,11 +515,42 @@ private theorem step_preserves_inv {s s' : JournalState} (hInv : JournalInv s) (
       outboxMatchesEvent := hInv.outboxMatchesEvent
       typedEventsSound := hInv.typedEventsSound
     }
+    · have hneq : x ≠ a := fun hxa => hx ⟨_, List.Mem.head _, hxa.symm⟩
+      simp only [updateFn, hneq, ite_false]
+      exact hInv.modelZeroWithoutIntent x (fun ⟨i, hm, ha⟩ => hx ⟨i, List.Mem.tail _ hm, ha⟩)
+    · cases h1 with
+      | head =>
+        cases h2 with
+        | head => rfl
+        | tail _ h2t =>
+          have hEq := hInv.intentKindsUniform entry i2 hEntMem h2t (hEntAddr.trans ha)
+          exact hKind.symm.trans hEq
+      | tail _ h1t =>
+        cases h2 with
+        | head =>
+          have hEq := hInv.intentKindsUniform i1 entry h1t hEntMem (ha.trans hEntAddr.symm)
+          exact hEq.trans hKind
+        | tail _ h2t => exact hInv.intentKindsUniform i1 i2 h1t h2t ha
+    · cases hi with
+      | head => nomatch hk
+      | tail _ htl =>
+        have hneq : i.addr ≠ a := by
+          intro hia
+          have hEq := hInv.intentKindsUniform i entry htl hEntMem (hia.trans hEntAddr.symm)
+          rw [hk, hKind] at hEq
+          nomatch hEq
+        simp only [updateFn, hneq, ite_false]
+        exact hInv.modelZeroOnForeign i htl hk
   | retryModelInProcess a h hNoEv hLatest hBud =>
-    exact {
+    rcases hLatest with ⟨entry, hLat, hKind, _⟩
+    have ⟨hEntMem, hEntAddr⟩ := latestIntent_mem_and_addr hLat
+    refine {
       foreignZeroWithoutIntent := fun x hx =>
         hInv.foreignZeroWithoutIntent x (fun ⟨i, hm, ha⟩ => hx ⟨i, List.Mem.tail _ hm, ha⟩)
+      modelZeroWithoutIntent := fun x hx => ?_
       foreignAtMostOne := hInv.foreignAtMostOne
+      intentKindsUniform := fun i1 i2 h1 h2 ha => ?_
+      modelZeroOnForeign := fun i hi hk => ?_
       budgetBounded := by simpa [List.length] using Nat.succ_le_of_lt hBud
       execsBoundedByIntents := by simpa [List.length] using Nat.succ_le_succ hInv.execsBoundedByIntents
       uniqueEvents := hInv.uniqueEvents
@@ -410,14 +558,43 @@ private theorem step_preserves_inv {s s' : JournalState} (hInv : JournalInv s) (
       outboxMatchesEvent := hInv.outboxMatchesEvent
       typedEventsSound := hInv.typedEventsSound
     }
+    · have hneq : x ≠ a := fun hxa => hx ⟨_, List.Mem.head _, hxa.symm⟩
+      simp only [updateFn, hneq, ite_false]
+      exact hInv.modelZeroWithoutIntent x (fun ⟨i, hm, ha⟩ => hx ⟨i, List.Mem.tail _ hm, ha⟩)
+    · cases h1 with
+      | head =>
+        cases h2 with
+        | head => rfl
+        | tail _ h2t =>
+          have hEq := hInv.intentKindsUniform entry i2 hEntMem h2t (hEntAddr.trans ha)
+          exact hKind.symm.trans hEq
+      | tail _ h1t =>
+        cases h2 with
+        | head =>
+          have hEq := hInv.intentKindsUniform i1 entry h1t hEntMem (ha.trans hEntAddr.symm)
+          exact hEq.trans hKind
+        | tail _ h2t => exact hInv.intentKindsUniform i1 i2 h1t h2t ha
+    · cases hi with
+      | head => nomatch hk
+      | tail _ htl =>
+        have hneq : i.addr ≠ a := by
+          intro hia
+          have hEq := hInv.intentKindsUniform i entry htl hEntMem (hia.trans hEntAddr.symm)
+          rw [hk, hKind] at hEq
+          nomatch hEq
+        simp only [updateFn, hneq, ite_false]
+        exact hInv.modelZeroOnForeign i htl hk
   | detachedClaim a w hNoEv hHasInt =>
     exact { hInv with }
-  | detachedAnswer a v hNoEv hHasInt =>
+  | detachedAnswer a w v hNoEv hHasInt hPend =>
     exact { hInv with }
   | commitDetached a inHash t v hNoEv hHasInt hAns hNoOp hTyped =>
     refine {
       foreignZeroWithoutIntent := hInv.foreignZeroWithoutIntent
+      modelZeroWithoutIntent := hInv.modelZeroWithoutIntent
       foreignAtMostOne := hInv.foreignAtMostOne
+      intentKindsUniform := hInv.intentKindsUniform
+      modelZeroOnForeign := hInv.modelZeroOnForeign
       budgetBounded := hInv.budgetBounded
       execsBoundedByIntents := hInv.execsBoundedByIntents
       uniqueEvents := fun e1 e2 h1 h2 ha => ?_
@@ -445,7 +622,10 @@ private theorem step_preserves_inv {s s' : JournalState} (hInv : JournalInv s) (
   | commitTypedOk a inHash t v hNoEv hHasInt hNoOp hValid =>
     refine {
       foreignZeroWithoutIntent := hInv.foreignZeroWithoutIntent
+      modelZeroWithoutIntent := hInv.modelZeroWithoutIntent
       foreignAtMostOne := hInv.foreignAtMostOne
+      intentKindsUniform := hInv.intentKindsUniform
+      modelZeroOnForeign := hInv.modelZeroOnForeign
       budgetBounded := hInv.budgetBounded
       execsBoundedByIntents := hInv.execsBoundedByIntents
       uniqueEvents := fun e1 e2 h1 h2 ha => ?_
@@ -473,7 +653,10 @@ private theorem step_preserves_inv {s s' : JournalState} (hInv : JournalInv s) (
   | commitTypedErr a inHash t hNoEv hHasInt hNoOp =>
     refine {
       foreignZeroWithoutIntent := hInv.foreignZeroWithoutIntent
+      modelZeroWithoutIntent := hInv.modelZeroWithoutIntent
       foreignAtMostOne := hInv.foreignAtMostOne
+      intentKindsUniform := hInv.intentKindsUniform
+      modelZeroOnForeign := hInv.modelZeroOnForeign
       budgetBounded := hInv.budgetBounded
       execsBoundedByIntents := hInv.execsBoundedByIntents
       uniqueEvents := fun e1 e2 h1 h2 ha => ?_
@@ -503,7 +686,10 @@ private theorem step_preserves_inv {s s' : JournalState} (hInv : JournalInv s) (
   | publishOutbox a inHash artId rcptId hNoEv hNoOut =>
     refine {
       foreignZeroWithoutIntent := hInv.foreignZeroWithoutIntent
+      modelZeroWithoutIntent := hInv.modelZeroWithoutIntent
       foreignAtMostOne := hInv.foreignAtMostOne
+      intentKindsUniform := hInv.intentKindsUniform
+      modelZeroOnForeign := hInv.modelZeroOnForeign
       budgetBounded := hInv.budgetBounded
       execsBoundedByIntents := hInv.execsBoundedByIntents
       uniqueEvents := fun e1 e2 h1 h2 ha => ?_
@@ -546,7 +732,29 @@ private theorem reachable_inv {maxCalls : Nat} {alive : Holder → Bool} {s : Jo
   | refl => exact initState_inv maxCalls alive
   | step _ hStep ih => exact step_preserves_inv ih hStep
 
-/-! ### The Seven Mechanized Durability & Typed-Boundary Theorems -/
+private theorem step_events_monotonic {s s' : JournalState} {e : EventEntry}
+    (hStep : Step s s') (hEv : e ∈ s.events) : e ∈ s'.events := by
+  cases hStep <;> first | exact hEv | exact List.Mem.tail _ hEv
+
+private theorem step_committed_no_reexec {s s' : JournalState} {e : EventEntry}
+    (hStep : Step s s') (hEv : e ∈ s.events) :
+    s'.modelExecs e.addr = s.modelExecs e.addr ∧ s'.foreignExecs e.addr = s.foreignExecs e.addr := by
+  cases hStep with
+  | reserveForeign a _ hNoEv _ _ =>
+    have hne : e.addr ≠ a := fun heq => hNoEv ⟨e, hEv, heq⟩
+    simp [updateFn, hne]
+  | reserveModel a _ hNoEv _ _ =>
+    have hne : e.addr ≠ a := fun heq => hNoEv ⟨e, hEv, heq⟩
+    simp [updateFn, hne]
+  | retryModelAfterCrash a _ hCan =>
+    have hne : e.addr ≠ a := fun heq => hCan.1 ⟨e, hEv, heq⟩
+    simp [updateFn, hne]
+  | retryModelInProcess a _ hNoEv _ _ =>
+    have hne : e.addr ≠ a := fun heq => hNoEv ⟨e, hEv, heq⟩
+    simp [updateFn, hne]
+  | _ => exact ⟨rfl, rfl⟩
+
+/-! ### The Nine Mechanized Durability & Typed-Boundary Theorems -/
 
 /-- Theorem 1: Every foreign endpoint at any event address executes at most once across all crashes and replays. -/
 theorem foreign_at_most_once
@@ -554,28 +762,35 @@ theorem foreign_at_most_once
     s.foreignExecs a ≤ 1 :=
   (reachable_inv hReach).foreignAtMostOne a
 
-/-- Theorem 2: Committed event replay is deterministic (unique result per address) and performs zero re-execution. -/
+/-- Theorem 2: Committed event replay is deterministic (unique result per address) and performs zero re-execution across all future multi-step executions. -/
 theorem replay_determinism_no_reexecution
     (hReach : Reachable (initState maxCalls alive) s)
     (he1 : e1 ∈ s.events) (he2 : e2 ∈ s.events) (hAddr : e1.addr = e2.addr) :
     e1.result = e2.result ∧
-    (∀ s', Step s s' → s' = s → s'.modelExecs e1.addr = s.modelExecs e1.addr ∧ s'.foreignExecs e1.addr = s.foreignExecs e1.addr) := by
+    (∀ s', Reachable s s' →
+      e1 ∈ s'.events ∧
+      s'.modelExecs e1.addr = s.modelExecs e1.addr ∧
+      s'.foreignExecs e1.addr = s.foreignExecs e1.addr) := by
   have heq : e1 = e2 := (reachable_inv hReach).uniqueEvents e1 e2 he1 he2 hAddr
   refine ⟨congrArg EventEntry.result heq, ?_⟩
-  intro s' _ hsame
-  subst hsame
-  exact ⟨rfl, rfl⟩
+  intro s' hMore
+  induction hMore with
+  | refl => exact ⟨he1, rfl, rfl⟩
+  | step _ hStep ih =>
+    have ⟨hInPrev, hModPrev, hForPrev⟩ := ih
+    have ⟨hModStep, hForStep⟩ := step_committed_no_reexec hStep hInPrev
+    exact ⟨step_events_monotonic hStep hInPrev, hModStep.trans hModPrev, hForStep.trans hForPrev⟩
 
 /-- Theorem 3: A model call whose latest holder is alive can never be duplicated by a restarting runner. -/
 theorem live_holder_no_duplicate_model_call
     (hLatest : latestHolder s.intents a = some h) (hAlive : s.alive h = true) :
     ¬ CanRestartRetry s a := by
   intro hCan
-  rcases hCan.2.1 with ⟨h', hLat', hDead⟩
-  rw [hLatest] at hLat'
-  injection hLat' with heq
-  subst heq
-  rw [hAlive] at hDead
+  rcases hCan.2.1 with ⟨entry, hLat, _, hDead⟩
+  unfold latestHolder at hLatest
+  rw [hLat] at hLatest
+  injection hLatest with heq
+  rw [heq, hAlive] at hDead
   contradiction
 
 /-- Theorem 4: Total external invocations (foreign + model calls + retries) never exceed `maxCalls`. -/
@@ -624,6 +839,28 @@ theorem typed_boundary_soundness
     rw [hEq]
     simp [NoOpaqueVal]
 
+/-- Theorem 8: An address reserved for a foreign call can never take a model retry transition and executes zero model calls across all crashes and restarts. -/
+theorem foreign_never_model_retried
+    (hReach : Reachable (initState maxCalls alive) s)
+    (hInt : i ∈ s.intents) (hForeign : i.kind = .foreignCall) :
+    s.modelExecs i.addr = 0 ∧ ¬ CanRestartRetry s i.addr := by
+  have inv := reachable_inv hReach
+  refine ⟨inv.modelZeroOnForeign i hInt hForeign, ?_⟩
+  intro hCan
+  rcases hCan.2.1 with ⟨entry, hLat, hKind, _⟩
+  have ⟨hEntMem, hEntAddr⟩ := latestIntent_mem_and_addr hLat
+  have hEqKind := inv.intentKindsUniform i entry hInt hEntMem hEntAddr.symm
+  rw [hForeign, hKind] at hEqKind
+  nomatch hEqKind
+
+/-- Theorem 9: Committed journal events are strictly append-only across all multi-step executions, crashes, and replays. -/
+theorem events_append_only_monotonic
+    (hReach : Reachable s s') (hEv : e ∈ s.events) :
+    e ∈ s'.events := by
+  induction hReach with
+  | refl => exact hEv
+  | step _ hStep ih => exact step_events_monotonic hStep ih
+
 #print axioms foreign_at_most_once
 #print axioms replay_determinism_no_reexecution
 #print axioms live_holder_no_duplicate_model_call
@@ -631,5 +868,7 @@ theorem typed_boundary_soundness
 #print axioms detached_call_zero_loss
 #print axioms outbox_exact_once_publication
 #print axioms typed_boundary_soundness
+#print axioms foreign_never_model_retried
+#print axioms events_append_only_monotonic
 
 end PrimordialDurability

@@ -72,7 +72,8 @@ def arm_argv(arm, task, run_dir, inputs, dbos_python):
     task_dir = HERE / "tasks" / task
     if arm in ("P", "T", "W"):
         argv = [sys.executable, "-m", "primordial", "run", rel(program_for(arm, task)), "--root", rel(task_dir),
-                "--store", rel(run_dir / "store.sqlite"), "--run-id", "r", "--provider", "claude",
+                "--store", rel(run_dir / "store.sqlite"), "--run-id", "r", "--provider", "generic_cli",
+                "--provider-executable", rel(run_dir / "bin" / "claude"),
                 "--capabilities", rel(task_dir / "caps.json"), "--lock", rel(run_dir / "program.lock"),
                 "--inputs", json.dumps(inputs), "--fuel", "5000000", "--max-calls", "100", "--timeout", "120", "--json"]
         if (run_dir / "registry.json").exists():

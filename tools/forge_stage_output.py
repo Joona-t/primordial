@@ -21,7 +21,6 @@ from forge_v1_bridge import (
     normalize_code,
     record_legacy_usage,
     validate_artifact_envelope_v1,
-    validate_summary_view_v1,
 )
 
 PROTOCOL_ID = "forge.internal.v1"

@@ -173,6 +173,10 @@ class Evaluator:
             if len(a[0])+len(a[1])>1000000: fail('E_VALUE_LIMIT','List exceeds1000000 values',t)
             return a[0]+a[1]
         if n=='list_get': return tagged(result,'Ok',a[0][a[1]]) if 0<=a[1]<len(a[0]) else tagged(result,'Err','List index out of bounds')
+        if n=='list_range':
+            if a[1]<=a[0]: return []
+            if a[1]-a[0]>1000000: fail('E_VALUE_LIMIT','List exceeds1000000 values',t)
+            return list(range(a[0],a[1]))
         if n=='state_available': return tuple(a[0]['fields'][k]['tag'] for k in ('knowledge','storage','access'))==('Known','Resident','Allowed')
         if n=='state_join':
             fields={}

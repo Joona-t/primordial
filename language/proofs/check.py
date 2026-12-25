@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -13,7 +14,17 @@ ROOT = Path(__file__).resolve().parent
 EXPECTED = {
     'Core': ['Primordial.' + name for name in ('substitution_environment', 'parameter_substitution', 'typed_evaluation_safety', 'no_stuck', 'result_preservation')],
     'Authority': ['PrimordialAuthority.' + name for name in ('execution_requires_grant', 'ungranted_cannot_execute', 'delegation_nonwidening', 'repeated_delegation_nonwidening', 'descendant_execution_requires_root_grant')],
-    'Durability': ['PrimordialDurability.' + name for name in ('foreign_at_most_once', 'replay_determinism_no_reexecution', 'live_holder_no_duplicate_model_call', 'call_budget_soundness', 'detached_call_zero_loss', 'outbox_exact_once_publication', 'typed_boundary_soundness')],
+    'Durability': ['PrimordialDurability.' + name for name in (
+        'foreign_at_most_once',
+        'replay_determinism_no_reexecution',
+        'live_holder_no_duplicate_model_call',
+        'call_budget_soundness',
+        'detached_call_zero_loss',
+        'outbox_exact_once_publication',
+        'typed_boundary_soundness',
+        'foreign_never_model_retried',
+        'events_append_only_monotonic',
+    )],
     'ContractModel': [],
     'CoreExamples': ['Primordial.' + name for name in ('exampleProgram_typed', 'example_yes', 'example_no', 'example_recursion_exhausts')],
 }
@@ -23,9 +34,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--lean', type=Path, required=True)
     args = parser.parse_args()
+    raw_lean = Path(os.path.abspath(args.lean))
     lean = args.lean.resolve(strict=True)
+    if lean.name in {'elan', 'elan-init'}:
+        elan_cmd = shutil.which('elan') or str(raw_lean.with_name('elan'))
+        which = subprocess.run([elan_cmd, 'which', 'lean'], capture_output=True, text=True, timeout=10)
+        if which.returncode == 0 and which.stdout.strip():
+            lean = Path(which.stdout.strip()).resolve(strict=True)
+        else:
+            lean = raw_lean
     version = subprocess.run([str(lean), '--version'], capture_output=True, text=True, timeout=10)
-    if version.returncode or not re.search(r'\bversion 4\.(35|36)\.0\b', version.stdout):
+    if version.returncode or not re.search(r'\bversion 4\.(3[5-9]|[4-9]\d)\.\d+\b', version.stdout):
         raise SystemExit('Pinned Lean 4.35.0+ required')
     records = []
     with tempfile.TemporaryDirectory(prefix='primordial-theorems-') as scratch:

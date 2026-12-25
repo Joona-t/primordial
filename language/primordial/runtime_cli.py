@@ -6,20 +6,23 @@ from .frontend import Diagnostic
 from .host_options import Once, counter, deadline
 from .capabilities import Capabilities, HOST_CONFIG_FILE_LIMIT
 from .concurrency import Budget
-from .providers import OfflineProvider, LocalCLIProvider
+from .providers import provider_from_options
 from .general_runtime import inspect_general, reconcile, verify_operator_attestation
 
 
 def configure_run(parser):
     parser.add_argument("--capabilities", type=Path, action=Once, help="Host JSON capability map (grants/files/root/mailboxes)")
-    parser.add_argument("--provider", choices=("stub", "claude"), default="stub", action=Once, help="Model adapter for derive: the offline extractive stub, or the claude CLI found on PATH")
+    parser.add_argument("--provider", default="stub", action=Once, help="Model adapter for derive: stub, generic_cli, codex, gemini, or openai_http")
+    parser.add_argument("--provider-executable", action=Once, help="Trusted local executable path for generic_cli, codex, or gemini providers")
+    parser.add_argument("--provider-url", action=Once, help="Endpoint URL for openai_http provider (default http://127.0.0.1:11434/v1/chat/completions)")
+    parser.add_argument("--provider-model", action=Once, help="Model name for codex, gemini, or openai_http providers")
     # Host budgets stay text until budget_from_args judges them with the native CLI's grammar (host_options).
     parser.add_argument("--max-calls", default="100", action=Once, help="Host budget: provider calls per run (nonnegative integer)")
     parser.add_argument("--max-output-bytes", default="1048576", action=Once, help="Host budget: provider output bytes per run (nonnegative integer)")
     parser.add_argument("--timeout", default="60", action=Once, help="Host budget: seconds per provider call (positive, finite)")
     parser.add_argument("--max-provider-faults", default="2", action=Once, help="Host budget: in-process re-issues of a model call whose provider failed before any response (nonnegative integer)")
     parser.add_argument("--max-invalid-answers", default="2", action=Once, help="Host budget: in-process re-issues of a typed model call whose answer did not validate (nonnegative integer)")
-    parser.add_argument("--detached-calls", action=Once, nargs=0, default=False, help="Run each model call in a worker process that outlives the program and commits the response row itself (claude provider only; reference engine)")
+    parser.add_argument("--detached-calls", action=Once, nargs=0, default=False, help="Run each model call in a worker process that outlives the program and commits the response row itself (non-stub providers)")
 
 
 def read_json(path):
@@ -56,7 +59,18 @@ def capabilities_from_args(args):
 
 
 def adapter_from_args(args):
-    return LocalCLIProvider.claude(timeout=deadline(args.timeout), max_output=counter(args.max_output_bytes)) if args.provider == "claude" else OfflineProvider()
+    opts = {
+        "kind": getattr(args, "provider", "stub"),
+        "timeout": deadline(args.timeout),
+        "max_output": counter(args.max_output_bytes),
+    }
+    if getattr(args, "provider_executable", None) is not None:
+        opts["executable"] = args.provider_executable
+    if getattr(args, "provider_url", None) is not None:
+        opts["url"] = args.provider_url
+    if getattr(args, "provider_model", None) is not None:
+        opts["model"] = args.provider_model
+    return provider_from_options(opts)
 
 
 def budget_from_args(args):

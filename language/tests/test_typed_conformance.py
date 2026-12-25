@@ -193,17 +193,14 @@ class TypedConformanceTests(unittest.TestCase):
         binary = shim.generate(shim_dir, mode="stub", fault_call=0, crash_call=0, answers=["" if a is F else a for a in seq],
                                fault_calls=[i + 1 for i, a in enumerate(seq) if a is F])
         common = ["--store", str(where / "store.sqlite"), "--run-id", "run", "--allow", "store.read,store.write,model.call",
-                  "--inputs", json.dumps({"q": "question"}), "--provider", "claude", "--json",
+                  "--inputs", json.dumps({"q": "question"}), "--provider", "generic_cli", "--provider-executable", str(binary), "--json",
                   "--max-invalid-answers", str(max_invalid), "--max-provider-faults", str(max_faults), "--max-calls", str(budget)]
         if detached:
             common += ["--detached-calls", "--timeout", "5"]
         env = dict(self.env)
         if engine == "native":
-            argv = [str(self.binaries[prog]), "--lock", str(self.locks[prog]), *common, "--provider-executable", str(binary)]
+            argv = [str(self.binaries[prog]), "--lock", str(self.locks[prog]), *common]
         else:
-            (where / "bin").mkdir()
-            os.symlink(binary, where / "bin" / "claude")
-            env["PATH"] = str(where / "bin") + os.pathsep + env["PATH"]
             argv = [sys.executable, "-m", "primordial", "run", str(self.src / f"{prog}.prm"), "--root", str(self.src),
                     "--lock", str(self.locks[prog]), *common]
         proc = subprocess.run(argv, capture_output=True, text=True, timeout=120, env=env)

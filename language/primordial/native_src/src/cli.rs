@@ -381,6 +381,8 @@ pub fn execute(
             "--capabilities",
             "--provider",
             "--provider-executable",
+            "--provider-url",
+            "--provider-model",
             "--max-calls",
             "--max-provider-faults",
             "--max-invalid-answers",
@@ -538,6 +540,12 @@ pub fn execute(
         let mut provider = json!({"kind":options.get("--provider").map(String::as_str).unwrap_or("stub"),"timeout":timeout,"max_output":output});
         if let Some(executable) = options.get("--provider-executable") {
             provider["executable"] = json!(executable);
+        }
+        if let Some(url) = options.get("--provider-url") {
+            provider["url"] = json!(url);
+        }
+        if let Some(model) = options.get("--provider-model") {
+            provider["model"] = json!(model);
         }
         let selected = Provider::from_options(&provider)?;
         let mut identity = json!({"semantics":program.ir.semantics,"closure_hash":program.ir.closure_hash,"inputs":inputs,"entry":entry,"adapter":selected.identity()});

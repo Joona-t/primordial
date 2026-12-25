@@ -49,7 +49,7 @@ class NativeTypedDeriveTests(unittest.TestCase):
         bin_ = reuse or shim.generate(where / f"shim-{run_id}-{len(list(where.iterdir()))}", mode="stub", fault_call=0, crash_call=0, answers=answers)
         argv = [str(self.binaries[name]), "--lock", str(self.locks[name]), "--store", str(where / "store.sqlite"), "--run-id", run_id,
                 "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
-                "--provider", "claude", "--provider-executable", str(bin_), "--json"]
+                "--provider", "generic_cli", "--provider-executable", str(bin_), "--json"]
         if budget:
             argv += ["--max-calls", str(budget)]
         proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
@@ -99,7 +99,7 @@ class NativeTypedDeriveTests(unittest.TestCase):
         bin_ = shim.generate(where / "shim-fault", mode="stub", fault_call=1, crash_call=0, answers=["42", "42"])
         argv = [str(self.binaries["i64"]), "--lock", str(self.locks["i64"]), "--store", str(where / "store.sqlite"), "--run-id", "run",
                 "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
-                "--provider", "claude", "--provider-executable", str(bin_), "--max-calls", "2", "--json"]
+                "--provider", "generic_cli", "--provider-executable", str(bin_), "--max-calls", "2", "--json"]
         proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
         body = json.loads(proc.stdout)
         self.assertEqual(proc.returncode, 0, body)
@@ -113,7 +113,7 @@ class NativeTypedDeriveTests(unittest.TestCase):
         bin_ = shim.generate(where / "shim-zero", mode="stub", fault_call=0, crash_call=0, answers=["nope", "7"])
         argv = [str(self.binaries["i64"]), "--lock", str(self.locks["i64"]), "--store", str(where / "store.sqlite"), "--run-id", "run",
                 "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
-                "--provider", "claude", "--provider-executable", str(bin_), "--max-invalid-answers", "0", "--json"]
+                "--provider", "generic_cli", "--provider-executable", str(bin_), "--max-invalid-answers", "0", "--json"]
         proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
         body = json.loads(proc.stdout)
         self.assertEqual(proc.returncode, 0, body)
@@ -136,7 +136,7 @@ class NativeTypedDeriveTests(unittest.TestCase):
         bin_ = shim.generate(where / "shim-mix", mode="stub", fault_call=2, crash_call=0, answers=["x", "", "7"])
         argv = [str(self.binaries["i64"]), "--lock", str(self.locks["i64"]), "--store", str(where / "store.sqlite"), "--run-id", "run",
                 "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
-                "--provider", "claude", "--provider-executable", str(bin_), "--max-invalid-answers", "1", "--json"]
+                "--provider", "generic_cli", "--provider-executable", str(bin_), "--max-invalid-answers", "1", "--json"]
         proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
         body = json.loads(proc.stdout)
         self.assertEqual(proc.returncode, 0, body)
@@ -158,7 +158,7 @@ class NativeTypedDeriveTests(unittest.TestCase):
         bin_ = shim.generate(where / "shim-b1", mode="stub", fault_call=1, crash_call=0, answers=["7", "7"])
         argv = [str(self.binaries["i64"]), "--lock", str(self.locks["i64"]), "--store", str(where / "store.sqlite"), "--run-id", "run",
                 "--allow", "store.read,store.write,model.call", "--inputs", json.dumps({"q": "question"}),
-                "--provider", "claude", "--provider-executable", str(bin_), "--max-calls", "1", "--json"]
+                "--provider", "generic_cli", "--provider-executable", str(bin_), "--max-calls", "1", "--json"]
         proc = subprocess.run(argv, capture_output=True, text=True, env=self.env, timeout=120)
         body = json.loads(proc.stdout)
         self.assertEqual(proc.returncode, 1, body)

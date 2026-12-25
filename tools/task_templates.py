@@ -18,8 +18,6 @@ Convention assertions (project-specific — physics conventions N/A):
   all_metrics_dimensionless = True
 """
 
-import hashlib
-from typing import Any
 
 import sys
 from pathlib import Path

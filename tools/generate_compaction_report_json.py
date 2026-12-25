@@ -8,7 +8,6 @@ Plan: 02, Task 2
 """
 
 import json
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 

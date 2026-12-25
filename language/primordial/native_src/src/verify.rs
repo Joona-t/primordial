@@ -73,15 +73,33 @@ pub fn builtin_intrinsics() -> BTreeMap<String, Extern> {
             vec!["store.read", "store.write", "model.call"],
         ),
         (
+            "derive_try",
+            vec!["Artifact<Text>"],
+            "Outcome<Artifact<Text>>",
+            vec!["store.read", "store.write", "model.call"],
+        ),
+        (
             "compact",
             vec!["Artifact<Text>"],
             "Recovery<Text>",
             vec!["store.read"],
         ),
         (
+            "compact_summary",
+            vec!["Artifact<Text>", "I64"],
+            "Artifact<Text>",
+            vec!["store.read", "store.write"],
+        ),
+        (
             "recover",
             vec!["Recovery<Text>"],
             "Outcome<Artifact<Text>>",
+            vec!["store.read"],
+        ),
+        (
+            "recovery_state",
+            vec!["Recovery<Text>"],
+            "State",
             vec!["store.read"],
         ),
         (
@@ -101,6 +119,12 @@ pub fn builtin_intrinsics() -> BTreeMap<String, Extern> {
             "state_get",
             vec!["Text"],
             "Outcome<Text>",
+            vec!["state.read"],
+        ),
+        (
+            "state_observe",
+            vec!["Text"],
+            "State",
             vec!["state.read"],
         ),
         ("state_version", vec!["Text"], "I64", vec!["state.read"]),
@@ -166,6 +190,7 @@ pub fn builtin_intrinsics() -> BTreeMap<String, Extern> {
         ("text_join", vec!["List<Text>", "Text"], "Text", vec![]),
         ("i64_text", vec!["I64"], "Text", vec![]),
         ("parse_i64", vec!["Text"], "Outcome<I64>", vec![]),
+        ("list_range", vec!["I64", "I64"], "List<I64>", vec![]),
         ("state_join", vec!["State", "State"], "State", vec![]),
         ("state_available", vec!["State"], "Bool", vec![]),
     ];

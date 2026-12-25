@@ -45,7 +45,7 @@ fn main() {
     }
     let mut raw = String::new();
     io::stdin().read_to_string(&mut raw).unwrap();
-    if mode == "--safe-mode" && raw == "synthetic-deep" {
+    if mode == "--output-format" && raw == "synthetic-deep" {
         let mut nested = json!("deep");
         for _ in 0..160 {
             nested = json!([nested]);
@@ -53,7 +53,7 @@ fn main() {
         emit(json!({"result":raw,"subtype":"success","usage":{"nested":nested}}));
         return;
     }
-    if mode == "--safe-mode" {
+    if mode == "--output-format" {
         emit(
             json!({"result":raw,"subtype":"success","session_id":"native-local-fixture","usage":{"fixture":true,
             "unlisted_environment_present":std::env::var_os("PRIMORDIAL_TEST_SECRET").is_some()}}),

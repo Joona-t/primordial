@@ -18,7 +18,26 @@ from primordial.frontend import Diagnostic
 from primordial.general import load, evaluate
 
 LANG = Path(__file__).resolve().parents[1]
-LEAN = Path(os.environ.get('PRIMORDIAL_LEAN', '/private/tmp/primordial-proof-tools/lean-4.35.0-darwin_aarch64/bin/lean'))
+
+
+def _resolve_default_lean():
+    override = os.environ.get('PRIMORDIAL_LEAN')
+    if override:
+        return Path(override)
+    pinned = Path('/private/tmp/primordial-proof-tools/lean-4.35.0-darwin_aarch64/bin/lean')
+    if pinned.is_file():
+        return pinned
+    elan_root = Path.home() / '.elan' / 'toolchains'
+    if elan_root.is_dir():
+        for tc in sorted(elan_root.iterdir(), reverse=True):
+            cand = tc / 'bin' / 'lean'
+            if cand.is_file():
+                return cand
+    found = shutil.which('lean')
+    return Path(found) if found else pinned
+
+
+LEAN = _resolve_default_lean()
 
 
 class ContractTests(unittest.TestCase):

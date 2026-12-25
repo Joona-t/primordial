@@ -21,11 +21,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
-from typing import Any
 
 # Ensure tools/ is importable
 _tools_dir = Path(__file__).parent
@@ -33,7 +31,7 @@ if str(_tools_dir) not in sys.path:
     sys.path.insert(0, str(_tools_dir))
 
 from forge_chamber import validate_chamber
-from forge_nulls import TRANSITION_TABLE, V1_ABSENCE_STATES, validate_transition
+from forge_nulls import V1_ABSENCE_STATES, validate_transition
 
 
 # ---------------------------------------------------------------------------

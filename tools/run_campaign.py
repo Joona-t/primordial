@@ -31,8 +31,8 @@ if str(_tools_dir) not in sys.path:
 _project_root = _tools_dir.parent
 os.chdir(_project_root)
 
-from adversarial_corpus import AdversarialCorpus, STRESS_LEVELS
-from campaign_runner import CampaignRunner, MockLMBackend, validate_run_result
+from adversarial_corpus import AdversarialCorpus
+from campaign_runner import CampaignRunner, validate_run_result
 
 # ---------------------------------------------------------------------------
 # Campaign configuration (from 07-03-PLAN.md)

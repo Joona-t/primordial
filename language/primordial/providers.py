@@ -1,22 +1,29 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Bounded local CLI providers. No API client or paid API fallback."""
+"""Bounded local CLI and local OpenAI-compatible HTTP providers. No paid-API SDK or ambient key."""
 from dataclasses import dataclass
 import hashlib
+import http.client
 import json
-import os
 import math
+import os
 from pathlib import Path
 import selectors
 import shutil
 import signal
+import socket
 import subprocess
 import tempfile
 import time
-from .frontend import Diagnostic
+from urllib.parse import urlsplit
+
 from .concurrency import Cancellation
+from .frontend import Diagnostic
 from .general.checker import resolve_existing
+from .runtime import canonical
 
 ENV_ALLOWLIST = frozenset({"HOME", "USER", "LOGNAME", "PATH", "SHELL", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "SYSTEMROOT"})
+DEFAULT_OPENAI_HTTP_URL = "http://127.0.0.1:11434/v1/chat/completions"
+DEFAULT_OPENAI_HTTP_MODEL = "local"
 
 
 def subscription_environment():
@@ -79,15 +86,20 @@ def run_bounded(argv, payload, *, cwd, timeout=30, max_output=65536,
                 stream, kind = key.fileobj, key.data
                 if kind == "in":
                     if offset == len(payload):
-                        selector.unregister(stream); stream.close(); continue
+                        selector.unregister(stream)
+                        stream.close()
+                        continue
                     try:
                         offset += os.write(stream.fileno(), payload[offset:offset + 16384])
                     except BrokenPipeError:
-                        selector.unregister(stream); stream.close()
+                        selector.unregister(stream)
+                        stream.close()
                 else:
                     chunk = os.read(stream.fileno(), 16384)
                     if not chunk:
-                        selector.unregister(stream); stream.close(); continue
+                        selector.unregister(stream)
+                        stream.close()
+                        continue
                     (out if kind == "out" else err).extend(chunk)
                     if len(out) + len(err) > max_output:
                         raise Diagnostic("E_PROVIDER_OUTPUT", "Provider output limit exceeded")
@@ -119,59 +131,387 @@ def run_bounded(argv, payload, *, cwd, timeout=30, max_output=65536,
                 stream.close()
 
 
-class LocalCLIProvider:
-    """Host-configured JSON CLI adapter, useful for bounded local fixtures.
+def _parse_envelope_dict(body):
+    if not isinstance(body, dict):
+        raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+    if body.get("is_error", False) is not False:
+        raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+    if body.get("error") not in (None, False):
+        raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+    if body.get("subtype", "success") != "success":
+        raise Diagnostic("E_PROVIDER_RESULT", "Provider did not finish successfully")
+    result = body.get("result")
+    structured = body.get("structured_output")
+    if structured is not None and (not isinstance(result, str) or result == ""):
+        text = structured if isinstance(structured, str) else canonical(structured)
+    elif isinstance(result, str):
+        text = result
+    elif isinstance(body.get("response"), str):
+        text = body["response"]
+    else:
+        raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+    receipt_keys = ("session_id", "thread_id", "usage", "modelUsage", "stats", "model", "subtype")
+    receipt = {key: body[key] for key in receipt_keys if key in body}
+    return ProviderResult(text, receipt)
 
-    Host argv is trusted; only the `claude` constructor establishes the documented
-    no-tools subscription configuration. Arbitrary executable sandboxing is not
-    claimed. Absence of provider receipt lookup leaves uncertain calls uncertain.
+
+def _parse_codex_output(raw):
+    try:
+        decoded = raw.decode("utf-8")
+    except UnicodeError as exc:
+        raise Diagnostic("E_PROVIDER_RESULT", "Provider returned malformed or truncated JSON") from exc
+    stripped = decoded.strip()
+    if not stripped:
+        raise Diagnostic("E_PROVIDER_RESULT", "Provider returned malformed or truncated JSON")
+    if "\n" not in stripped:
+        try:
+            single = json.loads(stripped)
+        except ValueError as exc:
+            raise Diagnostic("E_PROVIDER_RESULT", "Provider returned malformed or truncated JSON") from exc
+        if isinstance(single, dict) and any(k in single for k in ("result", "response", "structured_output")):
+            return _parse_envelope_dict(single)
+    last_text = None
+    receipt = {}
+    for line in stripped.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError as exc:
+            raise Diagnostic("E_PROVIDER_RESULT", "Provider returned malformed or truncated JSON") from exc
+        if not isinstance(event, dict):
+            raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+        ev_type = event.get("type")
+        if ev_type in ("error", "turn.failed") or event.get("is_error", False) is not False:
+            raise Diagnostic("E_PROVIDER_RESULT", "Provider did not finish successfully")
+        if ev_type == "thread.started" and isinstance(event.get("thread_id"), str):
+            receipt["session_id"] = event["thread_id"]
+        elif ev_type == "turn.completed" and isinstance(event.get("usage"), dict):
+            receipt["usage"] = event["usage"]
+        elif ev_type == "item.completed" and isinstance(event.get("item"), dict):
+            item = event["item"]
+            if item.get("type") in ("agent_message", "message") and isinstance(item.get("text"), str):
+                last_text = item["text"]
+    if last_text is None:
+        raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+    return ProviderResult(last_text, receipt)
+
+
+def _validate_model_tag(model):
+    if model is None:
+        return None
+    if not isinstance(model, str) or not model.strip() or any(c.isspace() or c == ":" for c in model):
+        raise Diagnostic("E_PROVIDER_CONFIG", "Invalid provider model identifier")
+    return model
+
+
+class LocalCLIProvider:
+    """Host-configured local JSON CLI adapter (`generic_cli`, `codex`, `gemini`).
+
+    Host argv is trusted; arbitrary executable sandboxing is not claimed.
+    Absence of provider receipt lookup leaves uncertain calls uncertain.
     """
     supports_idempotency = False
     supports_reconciliation = False
 
-    def __init__(self, argv, *, identity, timeout=30, max_output=65536):
+    def __init__(self, argv, *, identity, timeout=30, max_output=65536,
+                 schema_mode="flag", output_mode="envelope"):
         if not isinstance(identity, str) or not identity:
             raise Diagnostic("E_PROVIDER_CONFIG", "Stable adapter identity required")
         self.argv = tuple(argv)
-        self.identity, self.timeout, self.max_output = identity, timeout, max_output
+        self.identity = identity
+        self.timeout = timeout
+        self.max_output = max_output
+        self.schema_mode = schema_mode
+        self.output_mode = output_mode
 
     @classmethod
-    def claude(cls, executable=None, *, timeout=30, max_output=65536):
-        executable = executable or shutil.which("claude")
+    def generic_cli(cls, executable=None, *, timeout=30, max_output=65536):
+        executable = executable or shutil.which("primordial-provider")
         if executable is None:
-            raise Diagnostic("E_PROVIDER_CONFIG", "Claude CLI is not installed")
-        path = str(resolve_existing(executable))  # a symlink loop is OSError(ELOOP) on every supported Python
-        argv = (path, "--safe-mode", "--restricted", "--tools", "", "--strict-mcp-config",
-                "--mcp-config", '{"mcpServers":{}}', "--no-session-persistence", "--output-format", "json", "-p")
-        # Bind actual executable bytes and fixed controls; no authentication query.
+            raise Diagnostic("E_PROVIDER_CONFIG", "Generic CLI executable is required")
+        path = str(resolve_existing(executable))
+        argv = (path, "--output-format", "json", "-p")
         h = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-        return cls(argv, identity="claude-subscription-cli-v1:" + h, timeout=timeout, max_output=max_output)
+        return cls(argv, identity="generic-cli-v1:" + h, timeout=timeout, max_output=max_output,
+                   schema_mode="flag", output_mode="envelope")
+
+    @classmethod
+    def codex(cls, executable=None, *, model=None, timeout=30, max_output=65536):
+        model = _validate_model_tag(model)
+        executable = executable or shutil.which("codex")
+        if executable is None:
+            raise Diagnostic("E_PROVIDER_CONFIG", "Codex CLI is not installed")
+        path = str(resolve_existing(executable))
+        argv = [path, "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "--json"]
+        if model:
+            argv.extend(("-m", model))
+        argv.append("-")
+        h = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        suffix = f":{model}" if model else ""
+        return cls(argv, identity=f"codex-cli-v1:{h}{suffix}", timeout=timeout, max_output=max_output,
+                   schema_mode="codex_file", output_mode="codex")
+
+    @classmethod
+    def gemini(cls, executable=None, *, model=None, timeout=30, max_output=65536):
+        model = _validate_model_tag(model)
+        executable = executable or shutil.which("gemini")
+        if executable is None:
+            raise Diagnostic("E_PROVIDER_CONFIG", "Gemini CLI is not installed")
+        path = str(resolve_existing(executable))
+        argv = [path]
+        if model:
+            argv.extend(("-m", model))
+        argv.extend(("--output-format", "json", "-p", ""))
+        h = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        suffix = f":{model}" if model else ""
+        return cls(argv, identity=f"gemini-cli-v1:{h}{suffix}", timeout=timeout, max_output=max_output,
+                   schema_mode="prompt", output_mode="envelope")
 
     def config(self):
         """What a detached worker needs to rebuild this adapter (no secrets: argv, identity, bounds)."""
-        return {"argv": list(self.argv), "identity": self.identity, "timeout": self.timeout, "max_output": self.max_output}
+        return {
+            "kind": "cli",
+            "argv": list(self.argv),
+            "identity": self.identity,
+            "timeout": self.timeout,
+            "max_output": self.max_output,
+            "schema_mode": self.schema_mode,
+            "output_mode": self.output_mode,
+        }
 
     def derive(self, text, *, cancellation=None, budget=None, schema=None, env=None):
         if not isinstance(text, str):
             raise Diagnostic("E_PROVIDER_INPUT", "Provider prompt must be Text")
-        # A typed model call passes its JSON schema (B1, provider-side half, 2026-11-04): the CLI's
-        # `--json-schema` constrains the answer and `result` carries the JSON text; the runtime still
-        # validates it. The argument is per call and never part of the pinned identity.
-        argv = self.argv if schema is None else self.argv[:-1] + ("--json-schema", json.dumps(schema, sort_keys=True), "-p")
         with tempfile.TemporaryDirectory(prefix="primordial-provider-") as cwd:
-            raw = run_bounded(argv, text.encode("utf-8"), cwd=cwd, timeout=self.timeout,
+            argv = self.argv
+            prompt_text = text
+            if schema is not None:
+                schema_json = json.dumps(schema, sort_keys=True, separators=(",", ":"))
+                if self.schema_mode == "codex_file":
+                    schema_path = str(Path(cwd) / "schema.json")
+                    Path(schema_path).write_text(schema_json, encoding="utf-8")
+                    argv = self.argv[:-1] + ("--output-schema", schema_path, self.argv[-1])
+                elif self.schema_mode == "prompt":
+                    prompt_text = text + "\n\nRespond ONLY with valid JSON conforming to this JSON Schema:\n" + schema_json
+                else:
+                    argv = self.argv[:-1] + ("--json-schema", schema_json, self.argv[-1])
+            raw = run_bounded(argv, prompt_text.encode("utf-8"), cwd=cwd, timeout=self.timeout,
                               max_output=self.max_output, cancellation=cancellation, budget=budget, env=env)
+        if self.output_mode == "codex":
+            return _parse_codex_output(raw)
         try:
             body = json.loads(raw.decode("utf-8"))
         except (ValueError, UnicodeError) as exc:
             raise Diagnostic("E_PROVIDER_RESULT", "Provider returned malformed or truncated JSON") from exc
-        if not isinstance(body, dict) or not isinstance(body.get("result"), str) or body.get("is_error", False) is not False:
-            raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
-        if body.get("subtype", "success") != "success":
-            raise Diagnostic("E_PROVIDER_RESULT", "Provider did not finish successfully")
-        # Metadata is observation, not verified truth or an idempotency promise.
-        receipt = {key: body[key] for key in ("session_id", "usage", "modelUsage", "subtype") if key in body}
-        return ProviderResult(body["result"], receipt)
+        return _parse_envelope_dict(body)
 
     def reconcile(self, intent):
         raise Diagnostic("E_RECONCILE_UNSUPPORTED", "Provider has no authoritative receipt lookup; intent remains uncertain")
+
+
+def validate_openai_url(url):
+    if not isinstance(url, str) or not url or len(url) > 2048 or any(ord(c) <= 0x20 or ord(c) == 0x7F for c in url):
+        raise Diagnostic("E_PROVIDER_CONFIG", "Invalid provider URL")
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.password or parts.fragment:
+        raise Diagnostic("E_PROVIDER_CONFIG", "Invalid provider URL")
+    try:
+        port = parts.port
+    except ValueError as exc:
+        raise Diagnostic("E_PROVIDER_CONFIG", "Invalid provider URL") from exc
+    if port is not None and not (1 <= port <= 65535):
+        raise Diagnostic("E_PROVIDER_CONFIG", "Invalid provider URL")
+    return parts
+
+
+class OpenAIHTTPProvider:
+    """Local OpenAI-compatible HTTP chat-completions adapter (vLLM, Ollama, Forge, llama.cpp).
+
+    Zero API key required or read from environment. Enforces strict input, output, and deadline bounds.
+    """
+    supports_idempotency = False
+    supports_reconciliation = False
+
+    def __init__(self, url=DEFAULT_OPENAI_HTTP_URL, *, model=DEFAULT_OPENAI_HTTP_MODEL,
+                 timeout=30, max_output=65536):
+        validate_openai_url(url)
+        if not isinstance(model, str) or not model.strip() or any(c.isspace() for c in model):
+            raise Diagnostic("E_PROVIDER_CONFIG", "Invalid provider model identifier")
+        self.url = url
+        self.model = model
+        self.timeout = timeout
+        self.max_output = max_output
+        self.identity = f"openai-http-v1:{self.url}:{self.model}"
+
+    def config(self):
+        return {
+            "kind": "openai_http",
+            "url": self.url,
+            "model": self.model,
+            "timeout": self.timeout,
+            "max_output": self.max_output,
+        }
+
+    def derive(self, text, *, cancellation=None, budget=None, schema=None, env=None):
+        if not isinstance(text, str):
+            raise Diagnostic("E_PROVIDER_INPUT", "Provider prompt must be Text")
+        encoded_prompt = text.encode("utf-8")
+        if len(encoded_prompt) > 1024 * 1024:
+            raise Diagnostic("E_LIMIT", "Provider input exceeds 1 MiB")
+        if not isinstance(self.timeout, (int, float)) or not math.isfinite(self.timeout) or self.timeout <= 0 or type(self.max_output) is not int or self.max_output < 1:
+            raise Diagnostic("E_PROVIDER_CONFIG", "Positive process bounds required")
+        token = cancellation or Cancellation()
+        if token.is_set():
+            raise Diagnostic("E_CANCELLED", "Provider request cancelled")
+        if budget:
+            budget.check(token)
+        payload = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": text}],
+            "temperature": 0,
+            "stream": False,
+        }
+        if schema is not None:
+            payload["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "primordial_typed",
+                    "strict": True,
+                    "schema": schema,
+                },
+            }
+        body_bytes = canonical(payload).encode("utf-8")
+        parts = validate_openai_url(self.url)
+        target_path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+        default_port = 443 if parts.scheme == "https" else 80
+        conn_cls = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
+        conn = conn_cls(parts.hostname, parts.port or default_port, timeout=float(self.timeout))
+        start = time.monotonic()
+        try:
+            conn.request(
+                "POST",
+                target_path,
+                body=body_bytes,
+                headers={
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "Connection": "close",
+                },
+            )
+            resp = conn.getresponse()
+            raw = bytearray()
+            while True:
+                if token.is_set():
+                    raise Diagnostic("E_CANCELLED", "Provider request cancelled")
+                if budget:
+                    budget.check(token)
+                if time.monotonic() - start >= self.timeout:
+                    raise Diagnostic("E_PROVIDER_TIMEOUT", "Provider HTTP request timed out")
+                chunk = resp.read(16384)
+                if not chunk:
+                    break
+                raw.extend(chunk)
+                if len(raw) > self.max_output:
+                    raise Diagnostic("E_PROVIDER_OUTPUT", "Provider output limit exceeded")
+            if resp.status < 200 or resp.status >= 300:
+                raise Diagnostic("E_PROVIDER_EXIT", f"Provider HTTP status {resp.status}")
+        except Diagnostic:
+            raise
+        except (TimeoutError, socket.timeout) as exc:
+            raise Diagnostic("E_PROVIDER_TIMEOUT", "Provider HTTP request timed out") from exc
+        except (OSError, http.client.HTTPException) as exc:
+            if time.monotonic() - start >= self.timeout:
+                raise Diagnostic("E_PROVIDER_TIMEOUT", "Provider HTTP request timed out") from exc
+            raise Diagnostic("E_PROVIDER_EXIT", "Provider HTTP connection failed") from exc
+        finally:
+            conn.close()
+        try:
+            parsed = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeError) as exc:
+            raise Diagnostic("E_PROVIDER_RESULT", "Provider returned malformed or truncated JSON") from exc
+        if not isinstance(parsed, dict) or parsed.get("error") not in (None, False):
+            raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+        choices = parsed.get("choices")
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+        msg = choices[0].get("message")
+        if not isinstance(msg, dict):
+            raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+        content = msg.get("content")
+        if isinstance(content, str):
+            out_text = content
+        elif msg.get("parsed") is not None:
+            p = msg["parsed"]
+            out_text = p if isinstance(p, str) else canonical(p)
+        else:
+            raise Diagnostic("E_PROVIDER_RESULT", "Provider did not return successful text")
+        receipt = {k: parsed[k] for k in ("id", "model", "usage") if k in parsed}
+        return ProviderResult(out_text, receipt)
+
+    def reconcile(self, intent):
+        raise Diagnostic("E_RECONCILE_UNSUPPORTED", "Provider has no authoritative receipt lookup; intent remains uncertain")
+
+
+def provider_from_options(options):
+    if not isinstance(options, dict):
+        raise Diagnostic("E_PROVIDER_CONFIG", "Invalid provider options")
+    kind = options.get("kind", "stub")
+    timeout = options.get("timeout", 60.0)
+    max_output = options.get("max_output", 1048576)
+    executable = options.get("executable")
+    model = options.get("model")
+    url = options.get("url")
+    if kind == "stub":
+        if executable is not None or url is not None or model is not None:
+            raise Diagnostic("E_PROVIDER_CONFIG", "Stub provider accepts no executable, URL, or model options")
+        return OfflineProvider()
+    try:
+        if kind == "generic_cli":
+            if url is not None or model is not None:
+                raise Diagnostic("E_PROVIDER_CONFIG", "generic_cli does not accept --provider-url or --provider-model")
+            return LocalCLIProvider.generic_cli(executable=executable, timeout=timeout, max_output=max_output)
+        if kind == "codex":
+            if url is not None:
+                raise Diagnostic("E_PROVIDER_CONFIG", "codex provider does not accept --provider-url")
+            return LocalCLIProvider.codex(executable=executable, model=model, timeout=timeout, max_output=max_output)
+        if kind == "gemini":
+            if url is not None:
+                raise Diagnostic("E_PROVIDER_CONFIG", "gemini provider does not accept --provider-url")
+            return LocalCLIProvider.gemini(executable=executable, model=model, timeout=timeout, max_output=max_output)
+        if kind == "openai_http":
+            if executable is not None:
+                raise Diagnostic("E_PROVIDER_CONFIG", "openai_http provider does not accept --provider-executable")
+            return OpenAIHTTPProvider(
+                url=url if url is not None else DEFAULT_OPENAI_HTTP_URL,
+                model=model if model is not None else DEFAULT_OPENAI_HTTP_MODEL,
+                timeout=timeout,
+                max_output=max_output,
+            )
+    except OSError as exc:
+        raise Diagnostic("E_PROVIDER_CONFIG", "Executable cannot be resolved") from exc
+    raise Diagnostic("E_PROVIDER_CONFIG", "Unknown provider")
+
+
+def provider_from_config(config):
+    if not isinstance(config, dict):
+        raise Diagnostic("E_PROVIDER_CONFIG", "Invalid detached provider config")
+    kind = config.get("kind")
+    if kind == "openai_http":
+        return OpenAIHTTPProvider(
+            url=config["url"],
+            model=config["model"],
+            timeout=config["timeout"],
+            max_output=config["max_output"],
+        )
+    if kind in ("cli", None) and "argv" in config:
+        return LocalCLIProvider(
+            tuple(config["argv"]),
+            identity=config["identity"],
+            timeout=config["timeout"],
+            max_output=config["max_output"],
+            schema_mode=config.get("schema_mode", "flag"),
+            output_mode=config.get("output_mode", "envelope"),
+        )
+    return provider_from_options(config)

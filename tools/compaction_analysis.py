@@ -22,10 +22,9 @@ from __future__ import annotations
 
 import json
 import math
-import os
 import statistics
 import sys
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -369,7 +368,7 @@ def test_instruction_delta(
     Returns:
         HypothesisResult with corrected and uncorrected p-values.
     """
-    from scipy.stats import mannwhitneyu, ttest_ind, wilcoxon
+    from scipy.stats import mannwhitneyu, wilcoxon
 
     values_aware = _extract_metric(data_aware, metric_key)
     values_default = _extract_metric(data_default, metric_key)
@@ -448,7 +447,7 @@ def test_instruction_delta(
 
     # Bonferroni correction
     p_corrected = min(p_raw * n_comparisons, 1.0)
-    corrected_alpha = alpha / n_comparisons
+    alpha / n_comparisons
 
     # CI on the delta
     if n_min >= 10:
@@ -521,8 +520,8 @@ def cross_reference_anchors(
     """
     reach = metrics.get("structural_reachability", 0.0)
     survival = metrics.get("artifact_id_survival", 0.0)
-    sem_fid = metrics.get("semantic_fidelity", 0.0)
-    degraded = metrics.get("degraded_fraction", 0.0)
+    metrics.get("semantic_fidelity", 0.0)
+    metrics.get("degraded_fraction", 0.0)
     compression = metrics.get("compression_ratio", 0.0)
 
     # --- Anchor 1: MockLM Ceiling ---
@@ -859,7 +858,9 @@ def audit_forbidden_proxies(
             notes=(
                 "This forbidden proxy IS triggered. Dry-run data validates pipeline "
                 "but does not constitute genuine LLM compaction measurement. "
-                "Live API execution required via ANTHROPIC_API_KEY."
+                "Genuine live measurement is disabled fleet-wide per CLAUDE.md "
+                "Rule #10 (NO PAID LLM API, EVER) -- see BUG-020 in "
+                "BUGS_AND_ITERATIONS.md."
             ),
         ))
     elif "dry-run" in modes and "live" in modes:
@@ -974,8 +975,8 @@ def summarize_tracks(
             for event in events:
                 post = event.get("post_snapshot", {})
                 # Count artifact IDs in post vs pre
-                pre_ids = set(event.get("pre_snapshot", {}).get("artifact_ids", []))
-                post_ids = set(post.get("artifact_ids", []))
+                set(event.get("pre_snapshot", {}).get("artifact_ids", []))
+                set(post.get("artifact_ids", []))
                 # Approximate tier counts from aggregate_metrics
                 pass
             # Use aggregate_metrics if available
@@ -1301,7 +1302,9 @@ def generate_report(analysis: dict) -> str:
                      "Results validate the analysis pipeline but do NOT measure "
                      "genuine LLM context-window compaction. All metrics below are "
                      "from deterministic synthetic compaction (midpoint-split). "
-                     "Live API execution (ANTHROPIC_API_KEY) is required for genuine measurement.")
+                     "Genuine live measurement is disabled fleet-wide per CLAUDE.md "
+                     "Rule #10 (NO PAID LLM API, EVER) -- see BUG-020 in "
+                     "BUGS_AND_ITERATIONS.md.")
         lines.append("")
 
     lines.append(f"**RQ3b Verdict: {verdict}**")
@@ -1560,10 +1563,12 @@ def generate_report(analysis: dict) -> str:
         lines.append("- Run Track C ablation to identify optimal instruction strategy.")
     elif verdict == "PARTIAL":
         if analysis.get("data_mode") == "dry-run":
-            lines.append("- **Set ANTHROPIC_API_KEY and run live pilot** (`python3 tools/run_pilot_track_a.py`).")
-            lines.append("- Estimated cost: $12-30 for 6 pilot trials.")
-            lines.append("- Live pilot data is required before any verdict can be rendered.")
-            lines.append("- Pipeline is validated and ready for live execution.")
+            lines.append("- **Live pilot data would be required before any verdict can be "
+                          "rendered, but live-API mode is disabled fleet-wide** per "
+                          "CLAUDE.md Rule #10 (NO PAID LLM API, EVER) -- see BUG-020 in "
+                          "BUGS_AND_ITERATIONS.md.")
+            lines.append("- Pipeline is validated in dry-run/synthetic mode; genuine "
+                          "live measurement is out of scope for this codebase.")
         else:
             lines.append("- **Collect more data.** Current sample is insufficient for significance.")
             lines.append("- Consider running full N=60 Track A before making architectural decisions.")

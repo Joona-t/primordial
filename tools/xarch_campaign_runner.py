@@ -20,34 +20,21 @@ from __future__ import annotations
 import json
 import math
 import time
-import uuid
-from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 import sys
 _tools_dir = Path(__file__).parent
 if str(_tools_dir) not in sys.path:
     sys.path.insert(0, str(_tools_dir))
 
-from forge_adapter import AG2ForgeAdapter, LangGraphForgeAdapter
-from forge_chamber import validate_chamber
-from forge_trace_codec import encode_trace, verify_trace, trace_stats
 from ag2_integration_harness import (
     AG2ForgeHarness,
-    MockConversableAgent,
-    MockGroupChat,
     compute_reversibility,
-    ScenarioSpec,
     SCENARIOS as AG2_SCENARIOS,
 )
 from langgraph_integration_harness import (
     LangGraphForgeHarness,
-    LangGraphForgeAdapter as LGAdapter,
-    MockStateGraph,
-    ForgeCheckpointSaver,
-    MockCheckpointSaver,
     SCENARIOS as LG_SCENARIOS,
 )
 
@@ -221,7 +208,7 @@ def _run_ag2_session(spec: dict, session_idx: int) -> dict:
     session_result = result["session_result"]
     chamber = result["chamber"]
     validation_errors = result["validation_errors"]
-    metrics = result["metrics"]
+    result["metrics"]
 
     # Compute provenance reversibility
     rev = compute_reversibility(chamber)
@@ -911,7 +898,7 @@ def main():
         frameworks=["ag2", "langgraph"],
         sessions_per_framework=args.sessions,
     )
-    results = runner.run_campaign()
+    runner.run_campaign()
     runner.write_results(args.output)
 
     # Print per-framework summaries
