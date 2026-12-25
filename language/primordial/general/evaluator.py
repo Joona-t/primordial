@@ -144,6 +144,19 @@ class Evaluator:
             result=self.intrinsic(name,vals,tas,e.typ.substitute(sub),t,addr,effects)
             validate_value(result,e.typ.substitute(sub),self.program,t)
             return copy.deepcopy(result)
+        if k=='spawn':
+            _,raw_tas,has_scope=e.value;_,callee=e.resolved
+            tas=tuple(x.substitute(sub) for x in raw_tas)
+            scope_val=ev(e.args[0]) if has_scope else None
+            arg_vals=[ev(x) for x in (e.args[1:] if has_scope else e.args)]
+            addr=self.address(e,path,counts)
+            if self.host is None: fail('E_HOST_REQUIRED','spawn requires a granted host runtime',t)
+            ret_ty=e.typ.substitute(sub).args[0]
+            ret_spec=build_type_spec(ret_ty,self.program,t,allow_durable_handles=True)
+            tas_list=[str(x) for x in tas]
+            result=self.host('spawn_task',[callee,tas_list,copy.deepcopy(arg_vals),copy.deepcopy(scope_val),ret_spec],addr,effects)
+            validate_value(result,e.typ.substitute(sub),self.program,t)
+            return copy.deepcopy(result)
         fail('E_INTERNAL','Unknown checked node',t)
     def intrinsic(self,n,a,tas,result,t,address,effects):
         if n=='text_len': return len(a[0])
@@ -183,22 +196,52 @@ class Evaluator:
             for key,ty,order in [('knowledge','Knowledge',('Known','Unknown','Invalid')),('storage','Storage',('Resident','Recoverable','Missing')),('access','Access',('Allowed','Withheld'))]:
                 rank=max(order.index(x['fields'][key]['tag']) for x in a);fields[key]=tagged(Type(ty),order[rank])
             return {'$type':'State','fields':fields}
+        if n=='state_join_all':
+            xs=a[0]
+            if not xs:
+                return {'$type':'State','fields':{'knowledge':tagged(Type('Knowledge'),'Known'),'storage':tagged(Type('Storage'),'Resident'),'access':tagged(Type('Access'),'Allowed')}}
+            fields={}
+            for key,ty,order in [('knowledge','Knowledge',('Known','Unknown','Invalid')),('storage','Storage',('Resident','Recoverable','Missing')),('access','Access',('Allowed','Withheld'))]:
+                rank=max(order.index(x['fields'][key]['tag']) for x in xs);fields[key]=tagged(Type(ty),order[rank])
+            return {'$type':'State','fields':fields}
+        if n=='state_merge':
+            fields={}
+            for key,ty,order in [('knowledge','Knowledge',('Unknown','Known','Invalid')),('storage','Storage',('Missing','Recoverable','Resident')),('access','Access',('Allowed','Withheld'))]:
+                rank=max(order.index(x['fields'][key]['tag']) for x in a);fields[key]=tagged(Type(ty),order[rank])
+            return {'$type':'State','fields':fields}
+        if n=='state_merge_all':
+            xs=a[0]
+            if not xs:
+                return {'$type':'State','fields':{'knowledge':tagged(Type('Knowledge'),'Unknown'),'storage':tagged(Type('Storage'),'Missing'),'access':tagged(Type('Access'),'Allowed')}}
+            fields={}
+            for key,ty,order in [('knowledge','Knowledge',('Unknown','Known','Invalid')),('storage','Storage',('Missing','Recoverable','Resident')),('access','Access',('Allowed','Withheld'))]:
+                rank=max(order.index(x['fields'][key]['tag']) for x in xs);fields[key]=tagged(Type(ty),order[rank])
+            return {'$type':'State','fields':fields}
         if self.host is None: fail('E_HOST_REQUIRED',f'{n} requires a granted host runtime',t)
         if n=='derive_typed':
             spec=build_type_spec(tas[0],self.program,t)
             return self.host(n,[copy.deepcopy(a[0]),spec],address,effects)
+        if n=='derive_typed_on':
+            spec=build_type_spec(tas[0],self.program,t)
+            return self.host(n,[copy.deepcopy(a[0]),copy.deepcopy(a[1]),spec],address,effects)
+        if n in {'board_post','board_read','board_wait','await_child','await_all','await_any','cancel_task','cancel_all'}:
+            spec=build_type_spec(tas[0],self.program,t,allow_durable_handles=True)
+            return self.host(n,copy.deepcopy(a)+[spec],address,effects)
         return self.host(n,copy.deepcopy(a),address,effects)
 
 
-def build_type_spec(ty, program, token=None):
-    """Build the canonical self-contained TypeSpec JSON descriptor for `derive_typed<T>`.
-    Rejects any type containing opaque handles (`Artifact`, `Recovery`, `Receipt`, `Child`)."""
+def build_type_spec(ty, program, token=None, *, allow_durable_handles=False):
+    """Build the canonical self-contained TypeSpec JSON descriptor.
+    Rejects `Child` handles always; rejects `Artifact`/`Recovery`/`Receipt` unless `allow_durable_handles` is True."""
     defs = {}
     opaque_names = {'Artifact', 'Recovery', 'Receipt', 'Child'}
 
     def walk(t):
         if t.name in opaque_names:
-            fail('E_TYPE', 'Model result type cannot contain opaque handles', token)
+            if allow_durable_handles and t.name != 'Child':
+                return {'opaque': str(t)}
+            msg = 'Child handles cannot cross task/board boundaries' if allow_durable_handles else 'Model result type cannot contain opaque handles'
+            fail('E_TYPE', msg, token)
         if t.name in {'I64', 'Bool', 'Text', 'Unit'}:
             return t.name
         if t.name == 'List':
@@ -238,4 +281,18 @@ def evaluate(program,entry='main',inputs=None,host=None,budget=100000,depth_limi
         try: result=ev.invoke(name,[copy.deepcopy(inputs[n]) for n,_ in d.members],(),f'entry:{name}',0)
         except RecursionError: fail('E_RECURSION','Host stack bound reached before language recursion limit',d.token)
     validate_value(result,d.result,program,d.token)
+    return result
+
+def evaluate_child(program,callee,args,type_args,root_path,host,budget=100000,depth_limit=256):
+    """Evaluate a spawned child task/function under `root_path` (e.g. `<spawn_addr>/child`).
+    Does not shrink the process recursion limit while sibling threads may be running."""
+    d=program.functions[callee]
+    sub=dict(zip(d.type_params,type_args))
+    if len(args)!=len(d.members): fail('E_ARITY',f'{callee} expects {len(d.members)} arguments',d.token)
+    for val,(_,mty) in zip(args,d.members):
+        validate_value(val,mty.substitute(sub),program,d.token,allow_opaque=True)
+    ev=Evaluator(program,host,budget,depth_limit)
+    try: result=ev.invoke(callee,copy.deepcopy(args),tuple(type_args),root_path,0)
+    except RecursionError: fail('E_RECURSION','Host stack bound reached before language recursion limit',d.token)
+    validate_value(result,d.result.substitute(sub),program,d.token,allow_opaque=True)
     return result

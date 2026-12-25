@@ -8,7 +8,7 @@ use crate::{
     execution::Context,
     foreign::Registry,
     ir::Program,
-    providers::Provider,
+    providers::{Provider, ProviderPool},
     value::{self, Val},
     verify::{self, VerifiedProgram},
 };
@@ -18,9 +18,21 @@ use std::{
     env, fs,
     io::Read,
     path::Path,
+    sync::Arc,
     time::Instant,
 };
 pub type Dispatch = fn(&mut Context, &str, &[Val]) -> NResult<Val>;
+/// Spawned child task dispatcher: runs any compiled `fn`/`task` under a `Frame::ChildRoot`
+/// on a worker thread with durable opaque handle arguments allowed.
+pub type ChildDispatch = for<'a> fn(
+    Option<&'a VerifiedProgram>,
+    &str,
+    &[Value],
+    &[Value],
+    &crate::execution::Frame<'_>,
+    &BTreeMap<String, String>,
+    Option<&'a mut dyn crate::execution::Host>,
+) -> NResult<Value>;
 /// Compile-time verified static metadata for one compiled entry function.
 pub struct EntryMeta {
     pub name: &'static str,
@@ -41,6 +53,7 @@ pub struct ProgramMeta {
     pub has_externs: bool,
     pub modules: &'static [(&'static str, usize, &'static str)],
     pub entries: &'static [EntryMeta],
+    pub child_dispatch: Option<ChildDispatch>,
 }
 /// Direct typed entry dispatch: decodes entry inputs directly into unboxed Rust values,
 /// validates budgets (or constructs `Context` via `start_context`), runs the compiled entry
@@ -379,6 +392,7 @@ pub fn execute(
             "--run-id",
             "--allow",
             "--capabilities",
+            "--providers-config",
             "--provider",
             "--provider-executable",
             "--provider-url",
@@ -387,6 +401,7 @@ pub fn execute(
             "--max-provider-faults",
             "--max-invalid-answers",
             "--max-output-bytes",
+            "--max-concurrency",
             "--timeout",
             "--foreign-registry",
             "--child-grants",
@@ -522,6 +537,7 @@ pub fn execute(
     if let Some(store) = options.get("--store") {
         let caps = capabilities(&options)?;
         let admitted = Capabilities::from_config(&caps)?;
+        admitted.validate_profiles()?;
         let timeout = options
             .get("--timeout")
             .map(|s| s.parse::<f64>())
@@ -537,18 +553,39 @@ pub fn execute(
         let calls = counter(&options, "--max-calls", 100)?;
         let provider_faults = counter(&options, "--max-provider-faults", 2)?;
         let invalid_answers = counter(&options, "--max-invalid-answers", 2)?;
-        let mut provider = json!({"kind":options.get("--provider").map(String::as_str).unwrap_or("stub"),"timeout":timeout,"max_output":output});
-        if let Some(executable) = options.get("--provider-executable") {
-            provider["executable"] = json!(executable);
+        let max_concurrency = integer(&options, "--max-concurrency", 8)?;
+        if !(1..=64).contains(&max_concurrency) {
+            return fail("E_BUDGET", "Child concurrency must be 1..64");
         }
-        if let Some(url) = options.get("--provider-url") {
-            provider["url"] = json!(url);
-        }
-        if let Some(model) = options.get("--provider-model") {
-            provider["model"] = json!(model);
-        }
-        let selected = Provider::from_options(&provider)?;
-        let mut identity = json!({"semantics":program.ir.semantics,"closure_hash":program.ir.closure_hash,"inputs":inputs,"entry":entry,"adapter":selected.identity()});
+        let (pool_identity, provider_field, providers_config_raw) =
+            if let Some(pool_path) = options.get("--providers-config") {
+                if ["--provider", "--provider-executable", "--provider-url", "--provider-model"]
+                    .iter()
+                    .any(|k| options.contains_key(*k))
+                {
+                    return fail(
+                        "E_CONFIG",
+                        "Use either --providers-config or single --provider options, not both",
+                    );
+                }
+                let raw = config(pool_path, "E_CONFIG")?;
+                let pool = ProviderPool::from_config(&raw, timeout, output as usize)?;
+                (pool.identity().to_string(), json!({"kind": "stub"}), Some(raw))
+            } else {
+                let mut provider = json!({"kind":options.get("--provider").map(String::as_str).unwrap_or("stub"),"timeout":timeout,"max_output":output});
+                if let Some(executable) = options.get("--provider-executable") {
+                    provider["executable"] = json!(executable);
+                }
+                if let Some(url) = options.get("--provider-url") {
+                    provider["url"] = json!(url);
+                }
+                if let Some(model) = options.get("--provider-model") {
+                    provider["model"] = json!(model);
+                }
+                let selected = Provider::from_options(&provider)?;
+                (selected.identity().to_string(), provider, None)
+            };
+        let mut identity = json!({"semantics":program.ir.semantics,"closure_hash":program.ir.closure_hash,"inputs":inputs,"entry":entry,"adapter":pool_identity});
         if let Some(registry) = registry {
             identity["foreign_registry"] = json!(registry.identity);
         }
@@ -583,7 +620,25 @@ pub fn execute(
                 format!("A new durable run identity requires --lock with a verified lockfile; run {run_id} does not exist in this store and nothing was created"),
             );
         }
-        let mut host_options = json!({"store":store,"run_id":options["--run-id"],"capabilities":caps,"provider":provider,"budget":{"calls":calls,"output_bytes":output,"seconds":timeout,"provider_faults":provider_faults,"invalid_answers":invalid_answers}});
+        let enable_boards = program
+            .functions
+            .values()
+            .any(|d| d.effects.iter().any(|e| e.starts_with("board.")))
+            || !admitted.boards.is_empty()
+            || admitted.grants.contains_key("board.read")
+            || admitted.grants.contains_key("board.write");
+        let mut host_options = json!({
+            "store": store,
+            "run_id": options["--run-id"],
+            "capabilities": caps,
+            "provider": provider_field,
+            "max_concurrency": max_concurrency,
+            "enable_boards": enable_boards,
+            "budget": {"calls": calls, "output_bytes": output, "seconds": timeout, "provider_faults": provider_faults, "invalid_answers": invalid_answers}
+        });
+        if let Some(raw_pool) = providers_config_raw {
+            host_options["providers_config"] = raw_pool;
+        }
         if let Some(raw) = registry_raw {
             host_options["foreign_registry"] = raw;
         }
@@ -598,7 +653,9 @@ pub fn execute(
                 host_options[key] = config(path, "E_CONFIG")?;
             }
         }
+        let program = Arc::new(program);
         let mut host = DurableHost::open(&identity, &host_options)?;
+        host.set_child_runtime(Arc::clone(&program), meta.child_dispatch, options.clone());
         let result=match evaluate(&program,dispatch,&name,&inputs,&options,Some(&mut host)){Ok(value)=>host.finish(&value).map(|_|json!({"status":"complete","run_id":options["--run-id"],"result":value,"semantics":program.ir.semantics})),Err(Control::Pause)=>Ok(host.paused()),Err(error)=>Err(error)};
         let closed = host.close();
         match result {

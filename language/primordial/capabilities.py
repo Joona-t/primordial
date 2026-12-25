@@ -13,7 +13,10 @@ from .general.evaluator import host_stack
 
 ALL_EFFECTS = frozenset({"store.read", "store.write", "outbox.write", "model.call",
     "file.read", "state.read", "state.write", "task.spawn", "task.join", "task.cancel",
-    "mailbox.send", "mailbox.receive", "mailbox.read", "foreign.call"})
+    "mailbox.send", "mailbox.receive", "mailbox.read", "foreign.call",
+    "board.read", "board.write"})
+
+DEFAULT_BOARD_CAPACITY = 10000
 
 # Host input files (`--input-file`) are bounded to 16 MiB in both engines, matching the
 # text value limit (owner decision 2026-10-27; ops/decisions/native-input-boundaries.md).
@@ -142,6 +145,8 @@ class Capabilities:
     files: object = field(default_factory=dict)
     root: object = None
     mailboxes: object = field(default_factory=dict)
+    boards: object = field(default_factory=dict)
+    child_profiles: object = field(default_factory=dict)
 
     def __post_init__(self):
         normalized = {}
@@ -168,6 +173,38 @@ class Capabilities:
         if any(not isinstance(k, str) or not k or type(v) is not int or v < 1 for k, v in boxes.items()):
             raise Diagnostic("E_SCOPE", "Mailbox capacities must be positive integers")
         object.__setattr__(self, "mailboxes", MappingProxyType(boxes))
+        boards = {}
+        for k, v in dict(self.boards).items():
+            if not isinstance(k, str) or not k:
+                raise Diagnostic("E_SCOPE", "Board capacities must be positive integers")
+            if isinstance(v, dict):
+                if set(v) != {"capacity"} or type(v["capacity"]) is not int or v["capacity"] < 1:
+                    raise Diagnostic("E_SCOPE", "Board capacities must be positive integers")
+                cap = v["capacity"]
+            elif type(v) is int and v >= 1:
+                cap = v
+            else:
+                raise Diagnostic("E_SCOPE", "Board capacities must be positive integers")
+            boards[k] = cap
+        object.__setattr__(self, "boards", MappingProxyType(boards))
+        profiles = {}
+        for pname, spec in dict(self.child_profiles).items():
+            if not isinstance(pname, str) or not pname or not isinstance(spec, dict):
+                raise Diagnostic("E_CONFIG", "Invalid child_profiles entry")
+            if "grants" in spec:
+                if set(spec) != {"grants"} or not isinstance(spec["grants"], dict):
+                    raise Diagnostic("E_CONFIG", "child_profiles entry must have only grants")
+                raw_grants = spec["grants"]
+            else:
+                raw_grants = spec
+            # Validate effect names & scope lists eagerly via Capabilities.
+            validated = Capabilities(raw_grants)
+            profiles[pname] = validated.grants
+        object.__setattr__(self, "child_profiles", MappingProxyType(profiles))
+
+    def validate_profiles(self):
+        for pname in self.child_profiles:
+            self.delegate_profile(pname)
 
     @classmethod
     def unrestricted_names(cls, effects):
@@ -182,12 +219,22 @@ class Capabilities:
             raise Diagnostic("E_PERMISSION", "Host did not grant " + effect + " on " + resource)
 
     def delegate(self, grants):
-        child = Capabilities(grants, self.files, self.root, self.mailboxes)
+        child = Capabilities(grants, self.files, self.root, self.mailboxes, self.boards,
+                             {k: {"grants": dict(v)} for k, v in self.child_profiles.items()})
         for effect, resources in child.grants.items():
             parent = self.grants.get(effect, frozenset())
             if "*" not in parent and ("*" in resources or not resources <= parent):
                 raise Diagnostic("E_DELEGATION", "Child cannot widen host authority")
         return child
+
+    def delegate_profile(self, profile_name):
+        if profile_name not in self.child_profiles:
+            raise Diagnostic("E_SCOPE", "Unknown child capability profile: " + str(profile_name))
+        return self.delegate(dict(self.child_profiles[profile_name]))
+
+    def board_capacity(self, name, effect, declared=None):
+        self.admit(effect, name, declared)
+        return self.boards.get(name, DEFAULT_BOARD_CAPACITY)
 
     def file_path(self, name, declared=None):
         self.admit("file.read", name, declared)

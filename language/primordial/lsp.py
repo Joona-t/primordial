@@ -227,6 +227,8 @@ class Server:
             target = scope.get(expr.value) if expr.kind == 'name' else None
             if expr.kind == 'call' and expr.resolved and expr.resolved[0] == 'function':
                 target = declaration_location(program.functions[expr.resolved[1]])
+            elif expr.kind == 'spawn' and expr.resolved and expr.resolved[0] == 'task_spawn':
+                target = declaration_location(program.functions[expr.resolved[1]])
             add(expr.token.offset, str(expr.typ), target)
             for arg in expr.args:
                 walk(arg[1] if isinstance(arg, tuple) else arg, scope)

@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import selectors
 import shutil
 import signal
@@ -19,7 +20,14 @@ from urllib.parse import urlsplit
 from .concurrency import Cancellation
 from .frontend import Diagnostic
 from .general.checker import resolve_existing
-from .runtime import canonical
+from .runtime import canonical, digest
+
+ROLE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+PROVIDER_POOL_SCHEMA = "primordial-providers-1"
+ALLOWED_ROLE_FIELDS = frozenset({
+    "kind", "executable", "url", "model", "timeout",
+    "max_output", "max_output_bytes", "max_calls", "max_role_output_bytes",
+})
 
 ENV_ALLOWLIST = frozenset({"HOME", "USER", "LOGNAME", "PATH", "SHELL", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "SYSTEMROOT"})
 DEFAULT_OPENAI_HTTP_URL = "http://127.0.0.1:11434/v1/chat/completions"
@@ -515,3 +523,111 @@ def provider_from_config(config):
             output_mode=config.get("output_mode", "envelope"),
         )
     return provider_from_options(config)
+
+
+@dataclass(frozen=True)
+class RoleBudget:
+    max_calls: object = None
+    max_output_bytes: object = None
+    max_call_output_bytes: object = None
+
+
+def validate_role_name(role, *, code="E_ARGUMENT"):
+    if not isinstance(role, str) or not ROLE_NAME.fullmatch(role):
+        raise Diagnostic(code, "Invalid provider role name")
+    return role
+
+
+class ProviderPool:
+    """Named heterogeneous provider pool with deterministic composite identity and per-role bounds."""
+
+    def __init__(self, roles, *, default_role=None, role_budgets=None, is_pool=True):
+        if not roles:
+            raise Diagnostic("E_PROVIDER_CONFIG", "Provider pool requires at least one role")
+        self.roles = dict(roles)
+        self.default_role = default_role
+        self.role_budgets = dict(role_budgets or {})
+        self.is_pool = bool(is_pool)
+        if not self.is_pool and len(self.roles) == 1:
+            only = next(iter(self.roles.values()))
+            self.identity = only.identity
+        else:
+            id_map = {name: adapter.identity for name, adapter in sorted(self.roles.items())}
+            if self.default_role is not None:
+                id_map["$default"] = self.default_role
+            self.identity = "provider-pool-v1:" + digest(canonical(id_map))
+
+    @classmethod
+    def from_single(cls, adapter):
+        if adapter is None:
+            adapter = OfflineProvider()
+        return cls({"default": adapter}, default_role="default", role_budgets={"default": RoleBudget()}, is_pool=False)
+
+    @classmethod
+    def from_config(cls, body, *, default_timeout=60.0, default_max_output=1048576):
+        if not isinstance(body, dict):
+            raise Diagnostic("E_PROVIDER_CONFIG", "Providers config must be a JSON object")
+        allowed_top = {"schema", "roles", "default", "default_role"}
+        if set(body) - allowed_top:
+            raise Diagnostic("E_PROVIDER_CONFIG", "Unknown providers config fields")
+        if body.get("schema") != PROVIDER_POOL_SCHEMA:
+            raise Diagnostic("E_PROVIDER_CONFIG", f"Providers config schema must be {PROVIDER_POOL_SCHEMA}")
+        if "default" in body and "default_role" in body:
+            raise Diagnostic("E_PROVIDER_CONFIG", "Specify either default or default_role, not both")
+        raw_roles = body.get("roles")
+        if not isinstance(raw_roles, dict) or not raw_roles:
+            raise Diagnostic("E_PROVIDER_CONFIG", "Providers config roles must be a non-empty JSON object")
+        roles = {}
+        budgets = {}
+        for rname, spec in raw_roles.items():
+            validate_role_name(rname, code="E_PROVIDER_CONFIG")
+            if not isinstance(spec, dict):
+                raise Diagnostic("E_PROVIDER_CONFIG", f"Role {rname} config must be a JSON object")
+            if set(spec) - ALLOWED_ROLE_FIELDS:
+                raise Diagnostic("E_PROVIDER_CONFIG", f"Unknown fields in provider role {rname}")
+            if "max_output" in spec and "max_output_bytes" in spec:
+                raise Diagnostic("E_PROVIDER_CONFIG", f"Role {rname} specifies both max_output and max_output_bytes")
+            kind = spec.get("kind")
+            if not isinstance(kind, str) or kind == "claude" or kind not in {"stub", "generic_cli", "codex", "gemini", "openai_http"}:
+                raise Diagnostic("E_PROVIDER_CONFIG", f"Unsupported provider kind for role {rname}")
+            timeout = spec.get("timeout", default_timeout)
+            if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
+                raise Diagnostic("E_PROVIDER_CONFIG", f"Positive timeout required for role {rname}")
+            raw_mo = spec.get("max_output_bytes", spec.get("max_output", default_max_output))
+            if type(raw_mo) is not int or raw_mo < 1:
+                raise Diagnostic("E_PROVIDER_CONFIG", f"Positive max_output_bytes required for role {rname}")
+            max_calls = spec.get("max_calls")
+            if max_calls is not None and (type(max_calls) is not int or max_calls < 0):
+                raise Diagnostic("E_PROVIDER_CONFIG", f"Nonnegative integer max_calls required for role {rname}")
+            max_role_out = spec.get("max_role_output_bytes")
+            if max_role_out is not None and (type(max_role_out) is not int or max_role_out < 0):
+                raise Diagnostic("E_PROVIDER_CONFIG", f"Nonnegative integer max_role_output_bytes required for role {rname}")
+            opts = {"kind": kind, "timeout": float(timeout), "max_output": raw_mo}
+            for opt_k in ("executable", "url", "model"):
+                if opt_k in spec and spec[opt_k] is not None:
+                    opts[opt_k] = spec[opt_k]
+            roles[rname] = provider_from_options(opts)
+            explicit_call_cap = raw_mo if ("max_output_bytes" in spec or "max_output" in spec) else None
+            budgets[rname] = RoleBudget(max_calls=max_calls, max_output_bytes=max_role_out, max_call_output_bytes=explicit_call_cap)
+        default_role = body.get("default", body.get("default_role"))
+        if default_role is not None:
+            if not isinstance(default_role, str) or default_role not in roles:
+                raise Diagnostic("E_PROVIDER_CONFIG", "Default provider role must name a configured role")
+        elif "default" in roles:
+            default_role = "default"
+        return cls(roles, default_role=default_role, role_budgets=budgets, is_pool=True)
+
+    def default_role_name(self):
+        return self.default_role if self.default_role is not None else "default"
+
+    def resolve_role(self, role):
+        if role in self.roles:
+            return role
+        raise Diagnostic("E_PROVIDER_ROLE", "Unknown provider role: " + str(role))
+
+    def get(self, role):
+        eff = self.resolve_role(role)
+        return eff, self.roles[eff], self.role_budgets.get(eff, RoleBudget())
+
+    def has_live_provider(self):
+        return any(hasattr(a, "config") for a in self.roles.values())

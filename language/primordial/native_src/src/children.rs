@@ -3,12 +3,17 @@
 use crate::diagnostic::{fail, Diagnostic, NResult};
 use crate::process::{Budget, Cancellation};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc, Condvar, Mutex,
+};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 pub struct Child {
     handle: Option<JoinHandle<NResult<Value>>>,
+    done: Arc<AtomicBool>,
     pub cancellation: Cancellation,
     pub consumed: bool,
 }
@@ -18,6 +23,7 @@ pub struct TaskGroup {
     pub cancellation: Cancellation,
     max_children: usize,
     closed: bool,
+    notify: Arc<(Mutex<u64>, Condvar)>,
 }
 impl TaskGroup {
     pub fn new(budget: Budget, cancellation: Cancellation, max_children: usize) -> NResult<Self> {
@@ -30,6 +36,7 @@ impl TaskGroup {
             cancellation,
             max_children,
             closed: false,
+            notify: Arc::new((Mutex::new(0), Condvar::new())),
         })
     }
     pub fn spawn<F>(&mut self, identifier: String, operation: F) -> NResult<String>
@@ -43,21 +50,33 @@ impl TaskGroup {
         let active = self
             .children
             .values()
-            .filter(|c| c.handle.as_ref().is_some_and(|h| !h.is_finished()))
+            .filter(|c| !c.done.load(Ordering::SeqCst))
             .count();
         if active >= self.max_children {
             return fail("E_BACKPRESSURE", "Structured child limit reached");
         }
         let cancellation = self.cancellation.child();
         let token = cancellation.clone();
+        let done = Arc::new(AtomicBool::new(false));
+        let done_clone = Arc::clone(&done);
+        let notify = Arc::clone(&self.notify);
         let handle = thread::Builder::new()
             .name("primordial-child".into())
-            .spawn(move || operation(token))
+            .spawn(move || {
+                let res = operation(token);
+                done_clone.store(true, Ordering::SeqCst);
+                let (lock, cv) = &*notify;
+                let mut gen = lock.lock().unwrap_or_else(|e| e.into_inner());
+                *gen = gen.wrapping_add(1);
+                cv.notify_all();
+                res
+            })
             .map_err(|_| Diagnostic::new("E_CHILD", "Cannot start structured child"))?;
         self.children.insert(
             identifier.clone(),
             Child {
                 handle: Some(handle),
+                done,
                 cancellation,
                 consumed: false,
             },
@@ -90,15 +109,22 @@ impl TaskGroup {
     pub fn await_child(&mut self, id: &str) -> NResult<Value> {
         self.consume(id)?;
         loop {
-            let child = self.children.get(id).unwrap();
-            if child.handle.as_ref().is_none_or(|h| h.is_finished()) {
+            let (done, cancel_clone) = {
+                let child = self.children.get(id).unwrap();
+                (child.done.load(Ordering::SeqCst), child.cancellation.clone())
+            };
+            if done {
                 break;
             }
             if let Err(error) = self.budget.check(&self.cancellation) {
-                child.cancellation.cancel();
+                cancel_clone.cancel();
                 return Err(error);
             }
-            thread::sleep(Duration::from_millis(10));
+            let (lock, cv) = &*self.notify;
+            let guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+            if !self.children.get(id).unwrap().done.load(Ordering::SeqCst) {
+                let _ = cv.wait_timeout(guard, Duration::from_millis(10));
+            }
         }
         let child = self.children.get_mut(id).unwrap();
         let handle = child
@@ -108,6 +134,48 @@ impl TaskGroup {
         handle
             .join()
             .map_err(|_| Diagnostic::new("E_CHILD", "Structured child panicked"))?
+    }
+    pub fn await_any(&mut self, ids: &[String]) -> NResult<(usize, String, NResult<Value>)> {
+        let mut seen = BTreeSet::new();
+        for id in ids {
+            if !seen.insert(id.as_str()) {
+                return fail("E_CHILD_DUPLICATE", "Duplicate child handle in await_any");
+            }
+            if self.is_consumed(id)? {
+                return fail("E_CHILD_CONSUMED", "Child handle already consumed");
+            }
+        }
+        let ready_idx = loop {
+            if let Some(idx) = ids
+                .iter()
+                .position(|id| self.children[id].done.load(Ordering::SeqCst))
+            {
+                break idx;
+            }
+            self.budget.check(&self.cancellation)?;
+            let (lock, cv) = &*self.notify;
+            let guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+            if ids
+                .iter()
+                .any(|id| self.children[id].done.load(Ordering::SeqCst))
+            {
+                continue;
+            }
+            let _ = cv.wait_timeout(guard, Duration::from_millis(20));
+        };
+        let ready_id = ids[ready_idx].clone();
+        self.consume(&ready_id)?;
+        let handle = self
+            .children
+            .get_mut(&ready_id)
+            .unwrap()
+            .handle
+            .take()
+            .ok_or_else(|| Diagnostic::new("E_CHILD_CONSUMED", "Child result already taken"))?;
+        let outcome = handle
+            .join()
+            .map_err(|_| Diagnostic::new("E_CHILD", "Structured child panicked"))?;
+        Ok((ready_idx, ready_id, outcome))
     }
     pub fn cancel_child(&mut self, id: &str) -> NResult<()> {
         self.consume(id)?;
@@ -120,13 +188,46 @@ impl TaskGroup {
         }
         Ok(())
     }
+    pub fn cancel_all(&mut self, ids: &[String]) -> NResult<()> {
+        let mut seen = BTreeSet::new();
+        for id in ids {
+            if !seen.insert(id.as_str()) {
+                return fail("E_CHILD_DUPLICATE", "Duplicate child handle in cancel_all");
+            }
+            if self.is_consumed(id)? {
+                return fail("E_CHILD_CONSUMED", "Child handle already consumed");
+            }
+        }
+        for id in ids {
+            let child = self.children.get_mut(id).unwrap();
+            child.consumed = true;
+            child.cancellation.cancel();
+        }
+        for id in ids {
+            if let Some(handle) = self.children.get_mut(id).unwrap().handle.take() {
+                let _ = handle
+                    .join()
+                    .map_err(|_| Diagnostic::new("E_CHILD", "Structured child panicked"))?;
+            }
+        }
+        Ok(())
+    }
+    pub fn cancel_unconsumed(&self, ids: &[String]) {
+        for id in ids {
+            if let Some(child) = self.children.get(id) {
+                if !child.consumed {
+                    child.cancellation.cancel();
+                }
+            }
+        }
+    }
     pub fn close(&mut self) -> NResult<()> {
         if self.closed {
             return Ok(());
         }
         self.closed = true;
         for child in self.children.values() {
-            if child.handle.as_ref().is_some_and(|h| !h.is_finished()) {
+            if !child.done.load(Ordering::SeqCst) {
                 child.cancellation.cancel();
             }
         }

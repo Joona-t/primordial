@@ -146,7 +146,7 @@ def main(argv=None):
                         if not general_runtime or not runtime_cli: raise Diagnostic('E_HOST_REQUIRED','General durable runtime unavailable')
                         # Owner decision 2026-10-27: minting a new durable identity needs a verified lock; a lock that
                         # reached this point passed locked_load. Resuming an existing identity is unchanged.
-                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=counter(args.fuel),depth_limit=integer(args.depth_limit),allow_new_identity=bool(getattr(args,'lock',None)),detached_calls=bool(getattr(args,'detached_calls',False)),**({"foreign_registry":registry} if registry is not None else {}))
+                        result=general_runtime.execute_general(program,inputs,args.store,args.run_id,runtime_cli.capabilities_from_args(args),entry=args.entry,adapter=runtime_cli.adapter_from_args(args),budget=runtime_cli.budget_from_args(args),fuel=counter(args.fuel),depth_limit=integer(args.depth_limit),allow_new_identity=bool(getattr(args,'lock',None)),detached_calls=bool(getattr(args,'detached_calls',False)),max_concurrency=runtime_cli.max_concurrency_from_args(args),**({"foreign_registry":registry} if registry is not None else {}))
                     else:
                         if args.stop_after is not None: raise Diagnostic('E_ARGUMENT','--stop-after is a legacy workflow option')
                         value=evaluate(program,entry=args.entry,inputs=inputs,budget=counter(args.fuel),depth_limit=integer(args.depth_limit))

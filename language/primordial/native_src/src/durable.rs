@@ -3,15 +3,18 @@
 //! provider execution, foreign invocation, or a child join.
 use crate::{
     artifacts::{self, failure, handle, opaque, outcome},
+    board::{Boards, BOARD_DDL},
     capabilities::Capabilities,
     children::TaskGroup,
+    cli::ChildDispatch,
     codec::{canonical, digest, parse_strict, quote, sha256, sha256_parts},
     diagnostic::{fail, Control, Diagnostic, NResult},
-    execution::Host,
+    execution::{Frame, Host},
     foreign::{validate_plain, Registry},
     mailbox,
     process::{subscription_environment, Budget, Cancellation},
-    providers::{Provider, ProviderResult},
+    providers::{validate_role_name, Provider, ProviderPool, ProviderResult, RoleBudget},
+    verify::VerifiedProgram,
 };
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Map as JsonMap, Value};
@@ -68,8 +71,10 @@ const RETRY_MARK: &str = "/retry/";
 /// Bytes of a rejected answer kept in its marker row, cut on a character boundary (reference
 /// INVALID_TEXT_KEPT).
 const INVALID_TEXT_KEPT: usize = 4096;
-/// Validate a canonical TypeSpec JSON descriptor passed to `derive_typed<T>`.
-fn validate_type_spec(spec: &Value) -> NResult<()> {
+const MAX_CHILD_TREE_DEPTH: usize = 8;
+
+/// Validate a canonical TypeSpec JSON descriptor.
+fn validate_type_spec(spec: &Value, allow_durable_handles: bool) -> NResult<()> {
     let bad = || Diagnostic::new("E_HOST_VALUE", "Malformed derive_typed type descriptor");
     let obj = spec.as_object().ok_or_else(bad)?;
     if obj.len() != 3 || !obj.contains_key("type") || !obj.contains_key("root") || !obj.contains_key("defs") {
@@ -80,7 +85,12 @@ fn validate_type_spec(spec: &Value) -> NResult<()> {
         return Err(bad().into());
     }
     let defs = obj["defs"].as_object().ok_or_else(bad)?;
-    fn check_node(node: &Value, defs: &JsonMap<String, Value>, depth: usize) -> NResult<()> {
+    fn check_node(
+        node: &Value,
+        defs: &JsonMap<String, Value>,
+        depth: usize,
+        allow_durable_handles: bool,
+    ) -> NResult<()> {
         if depth > 128 {
             return fail("E_HOST_VALUE", "Type descriptor nesting exceeds 128");
         }
@@ -93,11 +103,18 @@ fn validate_type_spec(spec: &Value) -> NResult<()> {
         if let Some(o) = node.as_object() {
             if o.len() == 1 {
                 if let Some(elem) = o.get("list") {
-                    return check_node(elem, defs, depth + 1);
+                    return check_node(elem, defs, depth + 1, allow_durable_handles);
                 }
                 if let Some(r) = o.get("ref").and_then(Value::as_str) {
                     if defs.contains_key(r) {
                         return Ok(());
+                    }
+                }
+                if allow_durable_handles {
+                    if let Some(op_ty) = o.get("opaque").and_then(Value::as_str) {
+                        if matches!(op_ty, "Artifact<Text>" | "Recovery<Text>" | "Receipt") {
+                            return Ok(());
+                        }
                     }
                 }
             }
@@ -116,7 +133,7 @@ fn validate_type_spec(spec: &Value) -> NResult<()> {
                     if !seen.insert(fname) {
                         return Err(bad().into());
                     }
-                    check_node(&pair[1], defs, 1)?;
+                    check_node(&pair[1], defs, 1, allow_durable_handles)?;
                 }
             }
             Some("union") if bo.len() == 2 => {
@@ -134,14 +151,14 @@ fn validate_type_spec(spec: &Value) -> NResult<()> {
                     }
                     let ps = pair[1].as_array().ok_or_else(bad)?;
                     for pt in ps {
-                        check_node(pt, defs, 1)?;
+                        check_node(pt, defs, 1, allow_durable_handles)?;
                     }
                 }
             }
             _ => return Err(bad().into()),
         }
     }
-    check_node(&obj["root"], defs, 0)
+    check_node(&obj["root"], defs, 0, allow_durable_handles)
 }
 
 /// Compile a canonical TypeSpec descriptor into a JSON Schema wrapped in `{"answer": ...}`,
@@ -278,6 +295,7 @@ fn decode_typed_value(
     defs: &JsonMap<String, Value>,
     depth: usize,
     canonical_only: bool,
+    allow_durable_handles: bool,
 ) -> Result<Value, String> {
     if depth > 128 {
         return Err("Runtime value nesting exceeds 128".into());
@@ -306,6 +324,16 @@ fn decode_typed_value(
             }
         };
     }
+    if let Some(kind) = node.get("opaque").and_then(Value::as_str) {
+        if !allow_durable_handles {
+            return Err("opaque handle not allowed".into());
+        }
+        let id = handle(raw, kind).map_err(|_| format!("expected opaque {kind}"))?;
+        if matches!(kind, "Artifact<Text>" | "Recovery<Text>") && !artifacts::reference(id) {
+            return Err("malformed opaque reference".into());
+        }
+        return Ok(raw.clone());
+    }
     if let Some(elem) = node.get("list") {
         let arr = raw.as_array().ok_or_else(|| "expected List array".to_string())?;
         if arr.len() > 1_000_000 {
@@ -313,7 +341,14 @@ fn decode_typed_value(
         }
         let mut out = Vec::with_capacity(arr.len());
         for item in arr {
-            out.push(decode_typed_value(item, elem, defs, depth + 1, canonical_only)?);
+            out.push(decode_typed_value(
+                item,
+                elem,
+                defs,
+                depth + 1,
+                canonical_only,
+                allow_durable_handles,
+            )?);
         }
         return Ok(Value::Array(out));
     }
@@ -345,7 +380,7 @@ fn decode_typed_value(
                 .ok_or_else(|| format!("record fields mismatch for {name}"))?;
             out_fields.insert(
                 fn_.into(),
-                decode_typed_value(fv, &f[1], defs, depth + 1, canonical_only)?,
+                decode_typed_value(fv, &f[1], defs, depth + 1, canonical_only, allow_durable_handles)?,
             );
         }
         let mut rec = JsonMap::new();
@@ -395,7 +430,14 @@ fn decode_typed_value(
     }
     let mut decoded = Vec::with_capacity(vals_arr.len());
     for (v, pt) in vals_arr.iter().zip(expected_ps) {
-        decoded.push(decode_typed_value(v, pt, defs, depth + 1, canonical_only)?);
+        decoded.push(decode_typed_value(
+            v,
+            pt,
+            defs,
+            depth + 1,
+            canonical_only,
+            allow_durable_handles,
+        )?);
     }
     Ok(json!({"$type": name, "tag": tag_str, "values": decoded}))
 }
@@ -405,7 +447,7 @@ fn shape_tail(op: &str, args: &[Value]) -> String {
     match op {
         "derive_i64" => "\n\nReply with a single integer and nothing else.".into(),
         "derive_bool" => "\n\nReply with exactly true or false and nothing else.".into(),
-        "derive_typed" => format!(
+        "derive_typed" | "derive_typed_on" => format!(
             "\n\nReply with JSON matching this schema and nothing else: {}",
             canonical(&shape_schema(op, args))
         ),
@@ -420,6 +462,9 @@ fn shape_tail(op: &str, args: &[Value]) -> String {
 fn shape_schema(op: &str, args: &[Value]) -> Value {
     if op == "derive_typed" {
         return type_spec_to_schema(&args[1]);
+    }
+    if op == "derive_typed_on" {
+        return type_spec_to_schema(&args[2]);
     }
     let answer = match op {
         "derive_i64" => json!({"type":"integer"}),
@@ -444,13 +489,13 @@ fn kept_text(text: &str) -> String {
 }
 fn shape_value(op: &str, args: &[Value], text: &str) -> Result<Value, String> {
     let mut answer = text.trim_matches(answer_space).to_string();
-    if op == "derive_typed" {
-        let spec = &args[1];
+    if matches!(op, "derive_typed" | "derive_typed_on") {
+        let spec = if op == "derive_typed_on" { &args[2] } else { &args[1] };
         let defs = spec["defs"].as_object().unwrap();
         let body: Value = serde_json::from_str(&answer).map_err(|_| "not valid JSON".to_string())?;
         if let Some(o) = body.as_object() {
             if o.len() == 1 && o.contains_key("answer") {
-                match decode_typed_value(&o["answer"], &spec["root"], defs, 0, false) {
+                match decode_typed_value(&o["answer"], &spec["root"], defs, 0, false, false) {
                     Ok(v) => return Ok(v),
                     Err(inner_err) => {
                         if let Some(rname) = spec["root"].get("ref").and_then(Value::as_str) {
@@ -458,7 +503,7 @@ fn shape_value(op: &str, args: &[Value], text: &str) -> Result<Value, String> {
                             if rdef["kind"] == "record" {
                                 let fs = rdef["fields"].as_array().unwrap();
                                 if fs.len() == 1 && fs[0][0].as_str() == Some("answer") {
-                                    return decode_typed_value(&body, &spec["root"], defs, 0, false);
+                                    return decode_typed_value(&body, &spec["root"], defs, 0, false, false);
                                 }
                             }
                         }
@@ -467,7 +512,7 @@ fn shape_value(op: &str, args: &[Value], text: &str) -> Result<Value, String> {
                 }
             }
         }
-        return decode_typed_value(&body, &spec["root"], defs, 0, false);
+        return decode_typed_value(&body, &spec["root"], defs, 0, false, false);
     }
     if answer.starts_with('{') {
         let body: Value = serde_json::from_str(&answer).map_err(|_| "not a JSON object".to_string())?;
@@ -656,6 +701,9 @@ pub struct Journal {
 }
 impl Journal {
     pub fn open(path: &Path) -> NResult<Self> {
+        Self::open_with_boards(path, false)
+    }
+    pub fn open_with_boards(path: &Path, enable_boards: bool) -> NResult<Self> {
         OpenOptions::new()
             .create(true)
             .read(true)
@@ -687,6 +735,11 @@ impl Journal {
                 db.execute(ddl, [])?;
             }
             if version == 0 {
+                if enable_boards {
+                    for ddl in BOARD_DDL {
+                        db.execute(ddl, [])?;
+                    }
+                }
                 db.execute_batch("PRAGMA user_version=2")?;
             }
             Ok(())
@@ -847,6 +900,16 @@ fn signature(
             "Outcome<Artifact<Text>>",
             &["store.read", "store.write", "model.call"],
         ),
+        "derive_on" => (
+            &["Text", "Artifact<Text>"],
+            "Artifact<Text>",
+            &["store.read", "store.write", "model.call"],
+        ),
+        "derive_try_on" => (
+            &["Text", "Artifact<Text>"],
+            "Outcome<Artifact<Text>>",
+            &["store.read", "store.write", "model.call"],
+        ),
         "derive_i64" => (
             &["Artifact<Text>"],
             "Outcome<I64>",
@@ -907,6 +970,8 @@ fn signature(
             "Outcome<Artifact<Text>>",
             &["mailbox.receive", "store.read"],
         ),
+        "board_seq" => (&["Text"], "I64", &["board.read"]),
+        "board_observe" => (&["Text"], "State", &["board.read"]),
         _ => return None,
     })
 }
@@ -934,32 +999,29 @@ fn option_u64(options: &Value, key: &str, default: u64) -> NResult<u64> {
 struct SharedRuntime {
     journal: Journal,
     run_id: String,
-    /// Pre-canonicalized static run fragments so per-call intent creation avoids cloning and
-    /// re-canonicalizing the full run identity (which embeds run inputs) on every model/foreign call.
     identity_canonical: Arc<String>,
     run_id_quoted: Arc<String>,
     provider_id_quoted: Arc<String>,
     holder_canonical: Arc<String>,
-    /// SQLite `PRAGMA data_version`-guarded incremental cache of `committed_output` bytes.
-    /// Any write by another connection or process increments `PRAGMA data_version`, automatically
-    /// invalidating the cache and triggering a full scan + artifact/receipt verification.
     committed_cache: Arc<Mutex<Option<(i64, u64)>>>,
     capabilities: Capabilities,
     child_capabilities: Capabilities,
-    provider: Provider,
+    pool: ProviderPool,
+    boards: Boards,
     budget: Budget,
     cancellation: Cancellation,
     registry: Option<Registry>,
     fault: Fault,
-    /// pid plus a per-host token, recorded in every model-call intent this host issues.
     holder: Value,
-    /// Detached calls (`--detached-calls`): each model call runs in a worker that outlives this
-    /// process and writes its own response row (`callworker.rs`); the rows live in a results
-    /// database beside the store, so the store's declared schema is untouched.
     detached: bool,
-    provider_options: Value,
     store_path: PathBuf,
     results: Arc<Mutex<Option<Connection>>>,
+    max_concurrency: usize,
+    program: Option<Arc<VerifiedProgram>>,
+    child_dispatch: Option<ChildDispatch>,
+    cli_options: Arc<BTreeMap<String, String>>,
+    child_depth: usize,
+    is_child: bool,
 }
 /// A row that settles the call at restart: an answer, or a pending claim whose worker is alive.
 /// A fault row or a dead worker's claim takes the normal retry path instead (review 4, F2:
@@ -1018,9 +1080,17 @@ impl SharedRuntime {
     /// One provider call: in this process, or (`--detached-calls`) in a worker that outlives it.
     /// The call's number is one more than the markers journaled for the address, so a re-issue
     /// after a marker gets a fresh row and a restart finds the row of the call in flight.
-    fn call(&self, prompt: &str, address: &str, schema: Option<&Value>, token: &Cancellation) -> NResult<ProviderResult> {
-        if !self.detached {
-            return self.provider.derive(prompt, schema, token, &self.budget);
+    fn call(
+        &self,
+        prompt: &str,
+        address: &str,
+        schema: Option<&Value>,
+        token: &Cancellation,
+        role_provider: &Provider,
+        role_options: &Value,
+    ) -> NResult<ProviderResult> {
+        if !self.detached || matches!(role_provider, Provider::Stub) {
+            return role_provider.derive(prompt, schema, token, &self.budget);
         }
         let number = self.journal.transaction(|db| {
             let pattern = format!("{address}{RETRY_MARK}%");
@@ -1036,7 +1106,7 @@ impl SharedRuntime {
         let config = calls.join(format!("{stem}.json"));
         if self.call_row(&key)?.is_none() {
             let body = json!({"results": calls.join("results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
-                              "schema": schema, "provider": self.provider_options, "program_pid": std::process::id()});
+                              "schema": schema, "provider": role_options, "program_pid": std::process::id()});
             fs::write(&config, canonical(&body)).map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call configuration could not be written"))?;
             let log = OpenOptions::new()
                 .create(true)
@@ -1065,7 +1135,7 @@ impl SharedRuntime {
             }
             worker = Some(command.spawn().map_err(|_| Diagnostic::new("E_PROVIDER_CONFIG", "Detached call worker could not be started"))?);
         }
-        let timeout = self.provider.timeout().unwrap_or(60.0);
+        let timeout = role_provider.timeout().unwrap_or(60.0);
         // One second of grace for the worker's own timeout row; `--timeout` is also the run's
         // deadline, so a run never outlives a timed-out call: the restart re-issues it.
         let deadline = Instant::now() + Duration::from_secs_f64(timeout + 1.0);
@@ -1135,10 +1205,96 @@ impl SharedRuntime {
                 return fail("E_HOST_VALUE", "Intrinsic arity mismatch");
             }
             handle(&args[0], "Artifact<Text>")?;
-            validate_type_spec(&args[1])?;
-            for effect in ["store.read", "store.write", "model.call"] {
-                caps.admit(effect, "default", Some(declared))?;
+            validate_type_spec(&args[1], false)?;
+            caps.admit("store.read", "default", Some(declared))?;
+            caps.admit("store.write", "default", Some(declared))?;
+            caps.admit("model.call", self.pool.default_role_name(), Some(declared))?;
+            return self.budget.check(token);
+        }
+        if op == "derive_typed_on" {
+            if args.len() != 3 {
+                return fail("E_HOST_VALUE", "Intrinsic arity mismatch");
             }
+            let role = artifacts::text(&args[0])?;
+            validate_role_name(role, "E_ARGUMENT")?;
+            handle(&args[1], "Artifact<Text>")?;
+            validate_type_spec(&args[2], false)?;
+            caps.admit("store.read", "default", Some(declared))?;
+            caps.admit("store.write", "default", Some(declared))?;
+            caps.admit("model.call", role, Some(declared))?;
+            return self.budget.check(token);
+        }
+        if matches!(op, "board_post" | "board_read" | "board_wait") {
+            if op == "board_post" {
+                if args.len() != 5 {
+                    return fail("E_HOST_VALUE", "Intrinsic arity mismatch");
+                }
+                let board = artifacts::text(&args[0])?;
+                let _ = artifacts::text(&args[1])?;
+                let _ = artifacts::text(&args[2])?;
+                validate_type_spec(&args[4], true)?;
+                let defs = args[4]["defs"].as_object().unwrap();
+                if let Err(err) = decode_typed_value(&args[3], &args[4]["root"], defs, 0, true, true) {
+                    return fail("E_HOST_VALUE", format!("Malformed board payload: {err}"));
+                }
+                caps.admit("board.write", board, Some(declared))?;
+            } else {
+                if args.len() != 4 {
+                    return fail("E_HOST_VALUE", "Intrinsic arity mismatch");
+                }
+                let board = artifacts::text(&args[0])?;
+                integer(&args[1])?;
+                integer(&args[2])?;
+                validate_type_spec(&args[3], true)?;
+                caps.admit("board.read", board, Some(declared))?;
+            }
+            return self.budget.check(token);
+        }
+        if op == "spawn_task" {
+            if args.len() != 5 {
+                return fail("E_HOST_VALUE", "Intrinsic arity mismatch");
+            }
+            if !args[0].is_string() || !args[1].is_array() || !args[2].is_array() {
+                return fail("E_HOST_VALUE", "Malformed spawn_task arguments");
+            }
+            validate_type_spec(&args[4], true)?;
+            if !args[3].is_null() {
+                let ok = args[3].as_object().is_some_and(|o| {
+                    o.get("$type").and_then(Value::as_str) == Some("ChildScope")
+                        && o.get("fields").and_then(Value::as_object).is_some()
+                });
+                if !ok {
+                    return fail("E_HOST_VALUE", "Expected ChildScope");
+                }
+            }
+            caps.admit("task.spawn", "default", Some(declared))?;
+            return self.budget.check(token);
+        }
+        if matches!(
+            op,
+            "await_child" | "await_all" | "await_any" | "cancel_task" | "cancel_all"
+        ) {
+            if args.len() != 2 {
+                return fail("E_HOST_VALUE", "Intrinsic arity mismatch");
+            }
+            validate_type_spec(&args[1], true)?;
+            let child_kind = format!("Child<{}>", args[1]["type"].as_str().unwrap());
+            if matches!(op, "await_child" | "cancel_task") {
+                handle(&args[0], &child_kind)?;
+            } else {
+                let arr = args[0].as_array().ok_or_else(|| {
+                    Diagnostic::new("E_HOST_VALUE", format!("Expected List<{child_kind}>"))
+                })?;
+                for item in arr {
+                    handle(item, &child_kind)?;
+                }
+            }
+            let eff = if op.starts_with("await_") {
+                "task.join"
+            } else {
+                "task.cancel"
+            };
+            caps.admit(eff, "default", Some(declared))?;
             return self.budget.check(token);
         }
         let (params, _, effects) = signature(op).ok_or_else(|| {
@@ -1168,6 +1324,9 @@ impl SharedRuntime {
                 }
             }
         }
+        if matches!(op, "derive_on" | "derive_try_on") {
+            validate_role_name(args[0].as_str().unwrap(), "E_ARGUMENT")?;
+        }
         if op == "state_observe" {
             if !declared.iter().any(|name| name == "state.read") {
                 return fail("E_EFFECT", "Task did not declare state.read");
@@ -1180,8 +1339,26 @@ impl SharedRuntime {
             }
             return self.budget.check(token);
         }
+        if op == "board_observe" {
+            if !declared.iter().any(|name| name == "board.read") {
+                return fail("E_EFFECT", "Task did not declare board.read");
+            }
+            if !caps.grants.contains_key("board.read") {
+                return fail(
+                    "E_PERMISSION",
+                    format!("Host did not grant board.read on {}", args[0].as_str().unwrap()),
+                );
+            }
+            return self.budget.check(token);
+        }
         for effect in effects {
-            let resource = if ["file.", "state.", "mailbox."]
+            let resource = if *effect == "model.call" {
+                if matches!(op, "derive_on" | "derive_try_on") {
+                    args[0].as_str().unwrap()
+                } else {
+                    self.pool.default_role_name()
+                }
+            } else if ["file.", "state.", "mailbox.", "board."]
                 .iter()
                 .any(|prefix| effect.starts_with(prefix))
             {
@@ -1193,6 +1370,72 @@ impl SharedRuntime {
         }
         self.budget.check(token)
     }
+    fn valid_outcome_for_spec(result: &Value, spec: &Value, allow_durable_handles: bool) -> bool {
+        let Some(ty_name) = spec["type"].as_str() else {
+            return false;
+        };
+        let kind = format!("Outcome<{ty_name}>");
+        let shape = result.as_object().is_some_and(|o| {
+            o.len() == 3
+                && o.get("$type").and_then(Value::as_str) == Some(kind.as_str())
+                && o.get("tag")
+                    .and_then(Value::as_str)
+                    .is_some_and(|tag| tag == "Ok" || tag == "Err")
+                && o.get("values")
+                    .and_then(Value::as_array)
+                    .is_some_and(|xs| xs.len() == 1)
+        });
+        if !shape {
+            return false;
+        }
+        let payload = &result["values"][0];
+        if result["tag"] == "Err" {
+            payload.is_string()
+        } else {
+            let Some(defs) = spec["defs"].as_object() else {
+                return false;
+            };
+            decode_typed_value(payload, &spec["root"], defs, 0, true, allow_durable_handles).is_ok()
+        }
+    }
+    fn valid_board_entries(entries: &Value, spec: &Value) -> bool {
+        let Some(arr) = entries.as_array() else {
+            return false;
+        };
+        let Some(ty_name) = spec["type"].as_str() else {
+            return false;
+        };
+        let Some(defs) = spec["defs"].as_object() else {
+            return false;
+        };
+        let entry_type = format!("BoardEntry<{ty_name}>");
+        for item in arr {
+            let Some(obj) = item.as_object() else {
+                return false;
+            };
+            if obj.len() != 2 || obj.get("$type").and_then(Value::as_str) != Some(entry_type.as_str())
+            {
+                return false;
+            }
+            let Some(fs) = obj.get("fields").and_then(Value::as_object) else {
+                return false;
+            };
+            if fs.len() != 4
+                || fs.get("seq").and_then(Value::as_i64).is_none_or(|s| s < 1)
+                || !fs.get("author").is_some_and(Value::is_string)
+                || !fs.get("kind").is_some_and(Value::is_string)
+            {
+                return false;
+            }
+            let Some(payload) = fs.get("payload") else {
+                return false;
+            };
+            if decode_typed_value(payload, &spec["root"], defs, 0, true, true).is_err() {
+                return false;
+            }
+        }
+        true
+    }
     fn validate_result(
         &self,
         db: &Connection,
@@ -1203,39 +1446,135 @@ impl SharedRuntime {
         if let Some(endpoint) = self.registry.as_ref().and_then(|r| r.endpoints.get(op)) {
             return validate_plain(result, &endpoint.result);
         }
-        if op == "derive_typed" {
+        if matches!(op, "derive_typed" | "derive_typed_on") {
+            let idx = if op == "derive_typed_on" { 2 } else { 1 };
             let spec = args
-                .and_then(|a| a.get(1))
-                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Missing derive_typed type descriptor"))?;
+                .and_then(|a| a.get(idx))
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", format!("Missing {op} type descriptor")))?;
+            if !Self::valid_outcome_for_spec(result, spec, false) {
+                return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+            }
+            return artifacts::validate_refs(db, result);
+        }
+        if op == "board_post" {
+            if result.as_i64().is_none_or(|n| n < 1) {
+                return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+            }
+            return Ok(());
+        }
+        if op == "board_read" {
+            let spec = args
+                .and_then(|a| a.get(3))
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Missing board_read type descriptor"))?;
+            if !Self::valid_board_entries(result, spec) {
+                return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+            }
+            return artifacts::validate_refs(db, result);
+        }
+        if op == "board_wait" {
+            let spec = args
+                .and_then(|a| a.get(3))
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Missing board_wait type descriptor"))?;
             let ty_name = spec["type"]
                 .as_str()
-                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Malformed derive_typed type descriptor"))?;
-            let kind = format!("Outcome<{ty_name}>");
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Malformed board_wait type descriptor"))?;
+            let kind = format!("Outcome<List<BoardEntry<{ty_name}>>>");
             let shape = result.as_object().is_some_and(|o| {
                 o.len() == 3
                     && o.get("$type").and_then(Value::as_str) == Some(kind.as_str())
                     && o.get("tag")
                         .and_then(Value::as_str)
-                        .is_some_and(|tag| tag == "Ok" || tag == "Err")
+                        .is_some_and(|t| t == "Ok" || t == "Err")
                     && o.get("values")
                         .and_then(Value::as_array)
                         .is_some_and(|xs| xs.len() == 1)
             });
-            let valid = if !shape {
-                false
-            } else {
-                let payload = &result["values"][0];
-                if result["tag"] == "Err" {
-                    payload.is_string()
+            let valid = shape
+                && if result["tag"] == "Err" {
+                    result["values"][0].is_string()
                 } else {
-                    let defs = spec["defs"].as_object().unwrap();
-                    decode_typed_value(payload, &spec["root"], defs, 0, true).is_ok()
-                }
-            };
+                    Self::valid_board_entries(&result["values"][0], spec)
+                };
             if !valid {
                 return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
             }
             return artifacts::validate_refs(db, result);
+        }
+        if op == "spawn_task" {
+            let spec = args
+                .and_then(|a| a.get(4))
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Missing spawn_task type descriptor"))?;
+            let child_kind = format!("Child<{}>", spec["type"].as_str().unwrap_or(""));
+            let id = handle(result, &child_kind)?;
+            if !id.starts_with(&format!("{}:", self.run_id)) {
+                return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+            }
+            return Ok(());
+        }
+        if op == "await_child" {
+            let spec = args
+                .and_then(|a| a.get(1))
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Missing await_child type descriptor"))?;
+            if !Self::valid_outcome_for_spec(result, spec, true) {
+                return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+            }
+            return artifacts::validate_refs(db, result);
+        }
+        if op == "await_all" {
+            let spec = args
+                .and_then(|a| a.get(1))
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Missing await_all type descriptor"))?;
+            let arr = result
+                .as_array()
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Receipt does not match intrinsic return type"))?;
+            if !arr.iter().all(|item| Self::valid_outcome_for_spec(item, spec, true)) {
+                return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+            }
+            return artifacts::validate_refs(db, result);
+        }
+        if op == "await_any" {
+            let spec = args
+                .and_then(|a| a.get(1))
+                .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Missing await_any type descriptor"))?;
+            let ty_name = spec["type"].as_str().unwrap_or("");
+            let ready_type = format!("ReadyChild<{ty_name}>");
+            let kind = format!("Outcome<{ready_type}>");
+            let shape = result.as_object().is_some_and(|o| {
+                o.len() == 3
+                    && o.get("$type").and_then(Value::as_str) == Some(kind.as_str())
+                    && o.get("tag")
+                        .and_then(Value::as_str)
+                        .is_some_and(|t| t == "Ok" || t == "Err")
+                    && o.get("values")
+                        .and_then(Value::as_array)
+                        .is_some_and(|xs| xs.len() == 1)
+            });
+            let valid = shape
+                && if result["tag"] == "Err" {
+                    result["values"][0].is_string()
+                } else {
+                    result["values"][0].as_object().is_some_and(|o| {
+                        o.len() == 2
+                            && o.get("$type").and_then(Value::as_str) == Some(ready_type.as_str())
+                            && o.get("fields").and_then(Value::as_object).is_some_and(|fs| {
+                                fs.len() == 2
+                                    && fs.get("index").and_then(Value::as_i64).is_some_and(|i| i >= 0)
+                                    && fs
+                                        .get("value")
+                                        .is_some_and(|v| Self::valid_outcome_for_spec(v, spec, true))
+                            })
+                    })
+                };
+            if !valid {
+                return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+            }
+            return artifacts::validate_refs(db, result);
+        }
+        if matches!(op, "cancel_task" | "cancel_all") {
+            if !result.is_null() {
+                return fail("E_JOURNAL", "Receipt does not match intrinsic return type");
+            }
+            return Ok(());
         }
         let (_, kind, _) = signature(op)
             .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Unknown receipt operation"))?;
@@ -1359,14 +1698,20 @@ impl SharedRuntime {
         op: &str,
         args: &[Value],
         source_id: &str,
+        adapter_identity: Option<&str>,
+        role: Option<&str>,
     ) -> String {
         let addr_q = quote(address);
         let idem = self.idempotency_key(&addr_q);
         let in_hash = digest(&json!(args));
         let src_q = quote(source_id);
+        let adapter_q = match adapter_identity {
+            Some(id) => quote(id),
+            None => self.provider_id_quoted.to_string(),
+        };
         let mut out = String::with_capacity(self.identity_canonical.len() + 384);
         out.push_str("{\"adapter\":");
-        out.push_str(&self.provider_id_quoted);
+        out.push_str(&adapter_q);
         out.push_str(",\"address\":");
         out.push_str(&addr_q);
         out.push_str(",\"holder\":");
@@ -1382,6 +1727,10 @@ impl SharedRuntime {
         }
         out.push_str(",\"program\":");
         out.push_str(&self.identity_canonical);
+        if let Some(r) = role {
+            out.push_str(",\"role\":");
+            out.push_str(&quote(r));
+        }
         out.push_str(",\"run_id\":");
         out.push_str(&self.run_id_quoted);
         out.push_str(",\"source\":");
@@ -1492,11 +1841,52 @@ impl SharedRuntime {
         }
         Ok(total)
     }
-    /// Reserves one intent row inside the caller's transaction. `exhausted` is the caller's
-    /// `E_BUDGET` text: the reference words the derive and foreign budgets differently
-    /// (`general_runtime.py` `_derive` / `_foreign`), and the binary must say the same.
-    /// One marker row `<address>/retry/<n>` for a re-issue in this process (`invalid-answer` or
-    /// `provider-fault`), counted against the call budget when `charge` (reference `_journal_marker`).
+    fn role_calls_reserved(&self, db: &Connection, eff_role: &str) -> NResult<u64> {
+        let mut stmt = db.prepare_cached("SELECT identity FROM g_intents WHERE run=?")?;
+        let rows = stmt
+            .query_map([&self.run_id], |r| r.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut count = 0u64;
+        for raw in rows {
+            let Ok(body) = parse_strict(raw.as_bytes()) else {
+                continue;
+            };
+            let Some(obj) = body.as_object() else {
+                continue;
+            };
+            if obj.get("kind").and_then(Value::as_str) == Some("foreign") {
+                continue;
+            }
+            match obj.get("role").and_then(Value::as_str) {
+                Some(r) if r == eff_role => count += 1,
+                None if self.pool.default_role() == Some(eff_role) => count += 1,
+                _ => {}
+            }
+        }
+        Ok(count)
+    }
+    fn role_committed_output(&self, db: &Connection, eff_role: &str) -> NResult<u64> {
+        let mut stmt = db.prepare_cached(
+            "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%'",
+        )?;
+        let bodies = stmt
+            .query_map([&self.run_id], |r| r.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut total = 0u64;
+        for body in bodies {
+            let receipt = json_decode(&body, "E_JOURNAL", "Malformed prior model receipt")?;
+            if receipt.get("role").and_then(Value::as_str) == Some(eff_role) {
+                let id = receipt["answer_artifact"]
+                    .as_str()
+                    .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Malformed prior model receipt"))?;
+                let source = artifacts::load(db, id)?;
+                total = total
+                    .checked_add(source["text"].as_str().unwrap().len() as u64)
+                    .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output accounting overflow"))?;
+            }
+        }
+        Ok(total)
+    }
     fn journal_marker(
         &self,
         address: &str,
@@ -1505,17 +1895,35 @@ impl SharedRuntime {
         text: Option<String>,
         charge: bool,
         token: &Cancellation,
+        eff_role: Option<&str>,
+        role_budget: Option<&RoleBudget>,
+        tag_role: bool,
     ) -> NResult<()> {
         self.journal.transaction(|db| {
-            // The marker is the reservation for the re-issue: the budget is checked before it is
-            // written (reference `_journal_marker`).
             if charge && calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
                 return fail("E_BUDGET", "Durable run model-call budget exhausted");
+            }
+            if charge {
+                if let (Some(er), Some(rb)) = (eff_role, role_budget) {
+                    if let Some(max_c) = rb.max_calls {
+                        if self.role_calls_reserved(db, er)? >= max_c {
+                            return fail(
+                                "E_BUDGET",
+                                format!("Durable role model-call budget exhausted for {er}"),
+                            );
+                        }
+                    }
+                }
             }
             let n: u64 = db
                 .prepare_cached("SELECT count(*) FROM g_intents WHERE run=? AND address LIKE ?")?
                 .query_row(params![self.run_id, format!("{address}{RETRY_MARK}%")], |r| r.get(0))?;
             let mut marker = json!({"kind":kind,"of":address,"attempt":n + 2,"holder":self.holder,"reason":reason});
+            if tag_role {
+                if let Some(er) = eff_role {
+                    marker["role"] = json!(er);
+                }
+            }
             if let Some(kept) = &text {
                 marker["text"] = json!(kept);
             }
@@ -1530,9 +1938,6 @@ impl SharedRuntime {
             Ok(())
         })
     }
-    /// `retry` is the model-call rule (owner, 2026-11-04; reference `_derive`): an intent without
-    /// a receipt whose holder is gone is re-issued, counted as one more attempt against the call
-    /// budget; a live holder's call is never duplicated. Foreign calls keep at-most-once.
     fn reserve(
         &self,
         db: &Connection,
@@ -1541,6 +1946,7 @@ impl SharedRuntime {
         token: &Cancellation,
         exhausted: &'static str,
         retry: bool,
+        role_info: Option<(&str, &RoleBudget, bool, bool)>,
     ) -> NResult<()> {
         let old: Option<String> = db
             .prepare_cached("SELECT identity FROM g_intents WHERE run=? AND address=?")?
@@ -1577,18 +1983,34 @@ impl SharedRuntime {
                     "External intent has no receipt and its runner may be alive; no retry",
                 );
             }
-            // A detached call that answered, or is still running in its worker, is not re-issued:
-            // the call loop commits its row (or waits for it). Nothing is lost to the kill and
-            // nothing is duplicated; the budget was charged with the intent.
-            if self.detached && row_settles(self.call_row(&call_key(address, markers.len() + 1))?.as_ref()) {
+            let is_live_role = role_info.map(|(_, _, _, live)| live).unwrap_or(true);
+            if self.detached
+                && is_live_role
+                && row_settles(self.call_row(&call_key(address, markers.len() + 1))?.as_ref())
+            {
                 return Ok(());
             }
             if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
                 return fail("E_BUDGET", exhausted);
             }
+            if let Some((er, rb, _, _)) = role_info {
+                if let Some(max_c) = rb.max_calls {
+                    if self.role_calls_reserved(db, er)? >= max_c {
+                        return fail(
+                            "E_BUDGET",
+                            format!("Durable role model-call budget exhausted for {er}"),
+                        );
+                    }
+                }
+            }
             self.budget.charge_call(token)?;
             let attempt = markers.len() as u64 + 2;
-            let marker = json!({"kind":"retry","of":address,"attempt":attempt,"holder":self.holder});
+            let mut marker = json!({"kind":"retry","of":address,"attempt":attempt,"holder":self.holder});
+            if let Some((er, _, tag_role, _)) = role_info {
+                if tag_role {
+                    marker["role"] = json!(er);
+                }
+            }
             db.prepare_cached("INSERT INTO g_intents VALUES (?,?,?)")?.execute(params![
                 self.run_id,
                 format!("{address}{RETRY_MARK}{attempt}"),
@@ -1598,6 +2020,16 @@ impl SharedRuntime {
         }
         if calls_reserved(db, &self.run_id)? >= self.budget.max_calls {
             return fail("E_BUDGET", exhausted);
+        }
+        if let Some((er, rb, _, _)) = role_info {
+            if let Some(max_c) = rb.max_calls {
+                if self.role_calls_reserved(db, er)? >= max_c {
+                    return fail(
+                        "E_BUDGET",
+                        format!("Durable role model-call budget exhausted for {er}"),
+                    );
+                }
+            }
         }
         self.budget.charge_call(token)?;
         db.prepare_cached("INSERT INTO g_intents VALUES (?,?,?)")?
@@ -1614,8 +2046,6 @@ impl SharedRuntime {
         }
         self.budget.charge_output(size, token)
     }
-    /// One model call: `derive` (text result) or a typed derive (`op` in TYPED_DERIVE with its
-    /// `args`); intent, retry-at-restart, receipt and replay mechanics are shared (reference `_derive`).
     fn derive(
         &self,
         artifact: &Value,
@@ -1625,6 +2055,7 @@ impl SharedRuntime {
         child: bool,
         op: &str,
         args: &[Value],
+        role: Option<&str>,
     ) -> NResult<Value> {
         let caps = if child {
             &self.child_capabilities
@@ -1632,6 +2063,10 @@ impl SharedRuntime {
             &self.capabilities
         };
         self.admit(op, args, declared, caps, token)?;
+        let req_role = role.unwrap_or_else(|| self.pool.default_role_name());
+        let (eff_role, role_provider, role_budget, role_options) = self.pool.get(req_role)?;
+        let tag_role = self.pool.is_pool() || matches!(op, "derive_on" | "derive_try_on" | "derive_typed_on");
+        let is_live_role = !matches!(role_provider, Provider::Stub);
         let mut saved = None;
         let source = self.journal.transaction(|db| {
             if let Some(result) = self.saved(db, address, op, args)? {
@@ -1640,7 +2075,14 @@ impl SharedRuntime {
             }
             let src_id = handle(artifact, "Artifact<Text>")?;
             let source = artifacts::load(db, src_id)?;
-            let intent = self.derive_intent_canonical(address, op, args, src_id);
+            let intent = self.derive_intent_canonical(
+                address,
+                op,
+                args,
+                src_id,
+                Some(role_provider.identity()),
+                if tag_role { Some(eff_role) } else { None },
+            );
             self.reserve(
                 db,
                 address,
@@ -1648,6 +2090,7 @@ impl SharedRuntime {
                 token,
                 "Durable run model-call budget exhausted",
                 true,
+                Some((eff_role, role_budget, tag_role, is_live_role)),
             )?;
             Ok(source)
         })?;
@@ -1655,7 +2098,7 @@ impl SharedRuntime {
             return Ok(saved);
         }
         self.fault.hit("after_intent", address);
-        let untyped = matches!(op, "derive" | "derive_try");
+        let untyped = matches!(op, "derive" | "derive_try" | "derive_on" | "derive_try_on");
         let prompt = if untyped {
             source["text"].as_str().unwrap().to_string()
         } else {
@@ -1667,23 +2110,35 @@ impl SharedRuntime {
         let mut attempt = 0usize;
         let mut last_reason: Option<String> = None;
         let max_invalid = self.budget.max_invalid_answers as usize;
-        // Exits by `break` (an answer accepted, or the last rejected one) or by a raised
-        // diagnostic; the bound is applied where `attempt` moves (review 3, F1). The loop's
-        // value is the response that is committed.
         let response = loop {
             let schema = if untyped { None } else { Some(shape_schema(op, args)) };
-            let called = self.call(&prompt, address, schema.as_ref(), token);
+            let called = self
+                .call(&prompt, address, schema.as_ref(), token, role_provider, role_options)
+                .and_then(|resp| {
+                    if let Some(cap) = role_budget.max_call_output_bytes {
+                        if resp.text.len() > cap {
+                            return fail("E_PROVIDER_OUTPUT", "Provider output limit exceeded");
+                        }
+                    }
+                    Ok(resp)
+                });
             if let Err(Control::Error(d)) = &called {
-                // B2 step 1 (2026-11-04): a provider failure before any response is re-issued in this
-                // process up to MAX_PROVIDER_FAULT times, journaled as a `provider-fault` marker and
-                // counted against the call budget; anything after a response stays uncertain.
-                // The prefix is assembled so the diagnostics registry scan does not read it as a code.
                 if d.code.starts_with(concat!("E_", "PROVIDER_")) {
                     if faults < self.budget.max_provider_faults as usize {
                         faults += 1;
-                        self.journal_marker(address, "provider-fault", &d.code, None, true, token)?;
+                        self.journal_marker(
+                            address,
+                            "provider-fault",
+                            &d.code,
+                            None,
+                            true,
+                            token,
+                            Some(eff_role),
+                            Some(role_budget),
+                            tag_role,
+                        )?;
                         continue;
-                    } else if op == "derive_try" {
+                    } else if matches!(op, "derive_try" | "derive_try_on") {
                         terminal_fault = Some(d.code.clone());
                         break None;
                     }
@@ -1715,12 +2170,19 @@ impl SharedRuntime {
                     last_reason = Some(reason.clone());
                     attempt += 1;
                     if attempt > max_invalid {
-                        // The last rejected answer is not re-issued, so it is no marker: the
-                        // receipt records it (review 2, F5).
                         break Some(observed);
                     }
-                    // A rejected answer that will be re-issued is journaled, charged and re-issued.
-                    self.journal_marker(address, "invalid-answer", &reason, Some(kept_text(&text)), true, token)?;
+                    self.journal_marker(
+                        address,
+                        "invalid-answer",
+                        &reason,
+                        Some(kept_text(&text)),
+                        true,
+                        token,
+                        Some(eff_role),
+                        Some(role_budget),
+                        tag_role,
+                    )?;
                 }
             }
         };
@@ -1734,7 +2196,10 @@ impl SharedRuntime {
                 }
                 let result = failure("Artifact<Text>", &code);
                 self.save(db, address, op, args, &result)?;
-                let receipt = json!({"shape": "Err", "reason": code, "fault_attempts": faults + 1});
+                let mut receipt = json!({"shape": "Err", "reason": code, "fault_attempts": faults + 1});
+                if tag_role {
+                    receipt["role"] = json!(eff_role);
+                }
                 db.prepare_cached("INSERT INTO g_provider_receipts VALUES (?,?,?)")?
                     .execute(params![self.run_id, address, canonical(&receipt)])?;
                 Ok(result)
@@ -1754,34 +2219,50 @@ impl SharedRuntime {
                             "Intent was reconciled while provider was running",
                         );
                     }
+                    if let Some(max_role_out) = role_budget.max_output_bytes {
+                        if self
+                            .role_committed_output(db, eff_role)?
+                            .checked_add(committed_len)
+                            .is_none_or(|t| t > max_role_out)
+                        {
+                            return fail(
+                                "E_BUDGET",
+                                format!("Durable role output budget exhausted for {eff_role}"),
+                            );
+                        }
+                    }
                     self.output_admission(db, response.text.len(), token)?;
                     let id = artifacts::put(
                         db,
                         &response.text,
                         &[handle(artifact, "Artifact<Text>")?.into()],
                     )?;
-                    let result = if op == "derive" {
+                    let result = if matches!(op, "derive" | "derive_on") {
                         opaque("Artifact<Text>", &id)
-                    } else if op == "derive_try" {
+                    } else if matches!(op, "derive_try" | "derive_try_on") {
                         outcome("Artifact<Text>", true, opaque("Artifact<Text>", &id))
-                    } else if op == "derive_typed" {
+                    } else if matches!(op, "derive_typed" | "derive_typed_on") {
+                        let spec = if op == "derive_typed_on" { &args[2] } else { &args[1] };
                         let (ok, payload) = shaped.clone().unwrap();
-                        outcome(args[1]["type"].as_str().unwrap(), ok, payload)
+                        outcome(spec["type"].as_str().unwrap(), ok, payload)
                     } else {
                         let (ok, payload) = shaped.clone().unwrap();
                         let kind = signature(op).unwrap().1;
                         outcome(&kind[8..kind.len() - 1], ok, payload)
                     };
                     self.save(db, address, op, args, &result)?;
-                    // A non-object provider receipt is wrapped for every operation, as the reference
-                    // does (review 3, F2: the stub's null receipt was journaled bare for `derive`).
                     let mut receipt = response.receipt.clone();
                     if !receipt.is_object() {
                         receipt = json!({"observation": receipt});
                     }
-                    if op == "derive_try" {
+                    if tag_role {
+                        receipt["role"] = json!(eff_role);
+                    }
+                    if matches!(op, "derive_try" | "derive_try_on") {
                         receipt["answer_artifact"] = json!(id);
                         receipt["shape"] = json!("Ok");
+                    } else if op == "derive_on" {
+                        receipt["answer_artifact"] = json!(id);
                     } else if op != "derive" {
                         receipt["answer_artifact"] = json!(id);
                         let ok = shaped.as_ref().unwrap().0;
@@ -1823,6 +2304,7 @@ impl SharedRuntime {
                 &self.cancellation,
                 "Durable external-call budget exhausted",
                 false,
+                None,
             )?;
             Ok(None)
         })?;
@@ -1861,10 +2343,17 @@ impl SharedRuntime {
     }
 }
 
+#[derive(Clone)]
+struct ChildRecord {
+    kind: &'static str,
+    address: String,
+}
+
 pub struct DurableHost {
     shared: SharedRuntime,
     group: TaskGroup,
     child_operations: BTreeMap<String, (Value, Vec<String>)>,
+    child_records: BTreeMap<String, ChildRecord>,
     pub completed: u64,
 }
 /// The run identity predicate, shared by `DurableHost::open` and the CLI, which applies
@@ -1919,23 +2408,49 @@ impl DurableHost {
         let empty = json!({});
         let capabilities =
             Capabilities::from_config(options.get("capabilities").unwrap_or(&empty))?;
+        capabilities.validate_profiles()?;
         let child_capabilities = match options.get("child_grants").filter(|v| !v.is_null()) {
             Some(grants) => capabilities.delegate(grants)?,
             None => capabilities.clone(),
         };
-        let provider_options = options.get("provider").cloned().unwrap_or(json!({"kind":"stub"}));
-        let provider = Provider::from_options(&provider_options)?;
+        let config = options.get("budget").unwrap_or(&empty);
+        let seconds = match config.get("seconds") {
+            None => 60.0,
+            Some(value) => value
+                .as_f64()
+                .ok_or_else(|| Diagnostic::new("E_BUDGET", "Positive deadline required"))?,
+        };
+        let output_bytes_u64 = option_u64(config, "output_bytes", 1048576)?;
+        let pool = match options.get("providers_config").filter(|v| !v.is_null()) {
+            Some(raw_pool) => ProviderPool::from_config(raw_pool, seconds, output_bytes_u64 as usize)?,
+            None => {
+                let provider_options = options.get("provider").cloned().unwrap_or(json!({"kind":"stub"}));
+                let provider = Provider::from_options(&provider_options)?;
+                ProviderPool::from_single(provider, provider_options)
+            }
+        };
         let detached = options.get("detached_calls").and_then(Value::as_bool).unwrap_or(false);
-        if detached && matches!(provider, Provider::Stub) {
+        if detached && !pool.has_live_provider() {
             return fail("E_ARGUMENT", "--detached-calls requires a live provider");
         }
+        let max_concurrency = options
+            .get("max_concurrency")
+            .and_then(Value::as_u64)
+            .unwrap_or(8) as usize;
+        if !(1..=64).contains(&max_concurrency) {
+            return fail("E_BUDGET", "Child concurrency must be 1..64");
+        }
+        let enable_boards = options
+            .get("enable_boards")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
         let registry = options
             .get("foreign_registry")
             .filter(|v| !v.is_null())
             .map(Registry::from_config)
             .transpose()?;
         if identity.get("semantics") != Some(&json!(SEMANTICS))
-            || identity.get("adapter") != Some(&json!(provider.identity()))
+            || identity.get("adapter") != Some(&json!(pool.identity()))
             || identity.get("foreign_registry")
                 != registry
                     .as_ref()
@@ -1948,23 +2463,16 @@ impl DurableHost {
                 "Native runtime identity differs from selected host configuration",
             );
         }
-        let config = options.get("budget").unwrap_or(&empty);
-        let seconds = match config.get("seconds") {
-            None => 60.0,
-            Some(value) => value
-                .as_f64()
-                .ok_or_else(|| Diagnostic::new("E_BUDGET", "Positive deadline required"))?,
-        };
         let mut budget = Budget::new(
             option_u64(config, "calls", 100)?,
-            option_u64(config, "output_bytes", 1048576)?,
+            output_bytes_u64,
             seconds,
         )?;
         budget.max_provider_faults = option_u64(config, "provider_faults", 2)?;
         budget.max_invalid_answers = option_u64(config, "invalid_answers", 2)?;
         let cancellation = Cancellation::new();
         let fault = Fault::from_options(options)?;
-        let journal = Journal::open(Path::new(path))?;
+        let journal = Journal::open_with_boards(Path::new(path), enable_boards)?;
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos() as u64)
@@ -1974,7 +2482,7 @@ impl DurableHost {
         let holder = json!({"pid": std::process::id(), "token": token});
         let identity_canonical = Arc::new(canonical(identity));
         let run_id_quoted = Arc::new(quote(run_id));
-        let provider_id_quoted = Arc::new(quote(provider.identity()));
+        let provider_id_quoted = Arc::new(quote(pool.identity()));
         let holder_canonical = Arc::new(canonical(&holder));
         let shared = SharedRuntime {
             journal,
@@ -1986,16 +2494,22 @@ impl DurableHost {
             committed_cache: Arc::new(Mutex::new(None)),
             capabilities,
             child_capabilities,
-            provider,
+            pool,
+            boards: Boards::new(),
             budget: budget.clone(),
             cancellation: cancellation.clone(),
             registry,
             fault,
             holder,
             detached,
-            provider_options,
             store_path: PathBuf::from(path),
             results: Arc::new(Mutex::new(None)),
+            max_concurrency,
+            program: None,
+            child_dispatch: None,
+            cli_options: Arc::new(BTreeMap::new()),
+            child_depth: 0,
+            is_child: false,
         };
         shared.journal.transaction(|db| {
             let encoded = shared.identity_canonical.as_str();
@@ -2022,8 +2536,41 @@ impl DurableHost {
         })?;
         Ok(Self {
             shared,
-            group: TaskGroup::new(budget, cancellation, 8)?,
+            group: TaskGroup::new(budget, cancellation, max_concurrency)?,
             child_operations: BTreeMap::new(),
+            child_records: BTreeMap::new(),
+            completed: 0,
+        })
+    }
+    pub fn set_child_runtime(
+        &mut self,
+        program: Arc<VerifiedProgram>,
+        dispatch: Option<ChildDispatch>,
+        cli_options: BTreeMap<String, String>,
+    ) {
+        self.shared.program = Some(program);
+        self.shared.child_dispatch = dispatch;
+        self.shared.cli_options = Arc::new(cli_options);
+    }
+    fn make_child_host(
+        parent: &SharedRuntime,
+        child_caps: Capabilities,
+        child_budget: Budget,
+        child_cancel: Cancellation,
+    ) -> NResult<Self> {
+        let mut shared = parent.clone();
+        shared.capabilities = child_caps.clone();
+        shared.child_capabilities = child_caps;
+        shared.budget = child_budget.clone();
+        shared.cancellation = child_cancel.clone();
+        shared.child_depth = parent.child_depth + 1;
+        shared.is_child = true;
+        let group = TaskGroup::new(child_budget, child_cancel, shared.max_concurrency)?;
+        Ok(Self {
+            shared,
+            group,
+            child_operations: BTreeMap::new(),
+            child_records: BTreeMap::new(),
             completed: 0,
         })
     }
@@ -2108,7 +2655,16 @@ impl DurableHost {
                     )?;
                     return Ok(terminal["values"][0].clone());
                 }
-                shared.derive(&artifact, &child_address, &declared, &token, true, "derive", &[artifact.clone()])
+                shared.derive(
+                    &artifact,
+                    &child_address,
+                    &declared,
+                    &token,
+                    true,
+                    "derive",
+                    &[artifact.clone()],
+                    None,
+                )
             })?;
             self.shared.fault.hit("after_spawn", address);
         }
@@ -2162,6 +2718,539 @@ impl DurableHost {
             .journal
             .transaction(|db| self.shared.save(db, address, op, args, &result))?;
         Ok(result)
+    }
+    fn board_op(&mut self, op: &str, args: &[Value], address: &str, declared: &[String]) -> NResult<Value> {
+        let name = args[0].as_str().unwrap();
+        if op == "board_post" {
+            let author = args[1].as_str().unwrap();
+            let kind = args[2].as_str().unwrap();
+            let payload = &args[3];
+            let spec = &args[4];
+            let capacity = self
+                .shared
+                .capabilities
+                .board_capacity(name, "board.write", declared)?;
+            let mut newly_committed = false;
+            let result = self.shared.journal.transaction(|db| {
+                if let Some(saved) = self.shared.saved(db, address, op, args)? {
+                    return Ok(saved);
+                }
+                let seq = Boards::post_in_tx(db, name, capacity, author, kind, payload, spec)?;
+                let res = json!(seq);
+                self.shared.save(db, address, op, args, &res)?;
+                newly_committed = true;
+                Ok(res)
+            })?;
+            if newly_committed {
+                self.completed += 1;
+                self.shared.boards.notify(name);
+                self.shared.fault.hit("after_commit", address);
+            }
+            return Ok(result);
+        }
+        if op == "board_read" {
+            let since_seq = integer(&args[1])?;
+            let limit = integer(&args[2])?;
+            let spec = &args[3];
+            self.shared
+                .capabilities
+                .admit("board.read", name, Some(declared))?;
+            let mut newly_committed = false;
+            let result = self.shared.journal.transaction(|db| {
+                if let Some(saved) = self.shared.saved(db, address, op, args)? {
+                    return Ok(saved);
+                }
+                let entries = Boards::read_in_tx(db, name, since_seq, limit, spec, |payload, sp| {
+                    let defs = sp["defs"].as_object().unwrap();
+                    decode_typed_value(payload, &sp["root"], defs, 0, true, true)
+                        .map_err(|e| Diagnostic::new("E_INTEGRITY", e))?;
+                    artifacts::validate_refs(db, payload)
+                })?;
+                let res = Value::Array(entries);
+                self.shared.save(db, address, op, args, &res)?;
+                newly_committed = true;
+                Ok(res)
+            })?;
+            if newly_committed {
+                self.completed += 1;
+                self.shared.fault.hit("after_commit", address);
+            }
+            return Ok(result);
+        }
+        // board_wait(board, since_seq, timeout_ms, spec)
+        let since_seq = integer(&args[1])?;
+        let timeout_ms = integer(&args[2])?;
+        let spec = &args[3];
+        self.shared
+            .capabilities
+            .admit("board.read", name, Some(declared))?;
+        Boards::validate_label(name, "Board name")?;
+        if since_seq < 0 {
+            return fail("E_ARGUMENT", "Board since_seq must be nonnegative");
+        }
+        if !(0..=600000).contains(&timeout_ms) {
+            return fail("E_ARGUMENT", "Board wait timeout_ms must be 0..600000");
+        }
+        let out_kind = format!("List<BoardEntry<{}>>", spec["type"].as_str().unwrap());
+        let first = self.shared.journal.transaction(|db| {
+            if let Some(saved) = self.shared.saved(db, address, op, args)? {
+                return Ok(Some((saved, false)));
+            }
+            Boards::ensure_tables(db)?;
+            let entries = Boards::read_in_tx(db, name, since_seq, 1000, spec, |payload, sp| {
+                let defs = sp["defs"].as_object().unwrap();
+                decode_typed_value(payload, &sp["root"], defs, 0, true, true)
+                    .map_err(|e| Diagnostic::new("E_INTEGRITY", e))?;
+                artifacts::validate_refs(db, payload)
+            })?;
+            if !entries.is_empty() {
+                let res = outcome(&out_kind, true, Value::Array(entries));
+                self.shared.save(db, address, op, args, &res)?;
+                return Ok(Some((res, true)));
+            }
+            Ok(None)
+        })?;
+        if let Some((res, committed)) = first {
+            if committed {
+                self.completed += 1;
+                self.shared.fault.hit("after_commit", address);
+            }
+            return Ok(res);
+        }
+        let deadline = Instant::now() + Duration::from_millis(timeout_ms as u64);
+        loop {
+            self.shared.budget.check(&self.shared.cancellation)?;
+            let now = Instant::now();
+            if now >= deadline {
+                let mut committed = false;
+                let res = self.shared.journal.transaction(|db| {
+                    if let Some(saved) = self.shared.saved(db, address, op, args)? {
+                        return Ok(saved);
+                    }
+                    let entries =
+                        Boards::read_in_tx(db, name, since_seq, 1000, spec, |payload, sp| {
+                            let defs = sp["defs"].as_object().unwrap();
+                            decode_typed_value(payload, &sp["root"], defs, 0, true, true)
+                                .map_err(|e| Diagnostic::new("E_INTEGRITY", e))?;
+                            artifacts::validate_refs(db, payload)
+                        })?;
+                    let res = if !entries.is_empty() {
+                        outcome(&out_kind, true, Value::Array(entries))
+                    } else {
+                        failure(&out_kind, "E_BOARD_TIMEOUT")
+                    };
+                    self.shared.save(db, address, op, args, &res)?;
+                    committed = true;
+                    Ok(res)
+                })?;
+                if committed {
+                    self.completed += 1;
+                    self.shared.fault.hit("after_commit", address);
+                }
+                return Ok(res);
+            }
+            let wait_for = (deadline - now).min(Duration::from_millis(50));
+            self.shared.boards.wait_signal(name, wait_for);
+            let found = self.shared.journal.transaction(|db| {
+                if let Some(saved) = self.shared.saved(db, address, op, args)? {
+                    return Ok(Some((saved, false)));
+                }
+                let entries =
+                    Boards::read_in_tx(db, name, since_seq, 1000, spec, |payload, sp| {
+                        let defs = sp["defs"].as_object().unwrap();
+                        decode_typed_value(payload, &sp["root"], defs, 0, true, true)
+                            .map_err(|e| Diagnostic::new("E_INTEGRITY", e))?;
+                        artifacts::validate_refs(db, payload)
+                    })?;
+                if !entries.is_empty() {
+                    let res = outcome(&out_kind, true, Value::Array(entries));
+                    self.shared.save(db, address, op, args, &res)?;
+                    return Ok(Some((res, true)));
+                }
+                Ok(None)
+            })?;
+            if let Some((res, committed)) = found {
+                if committed {
+                    self.completed += 1;
+                    self.shared.fault.hit("after_commit", address);
+                }
+                return Ok(res);
+            }
+        }
+    }
+    fn spawn_task(&mut self, args: &[Value], address: &str) -> NResult<Value> {
+        if self.shared.child_depth >= MAX_CHILD_TREE_DEPTH {
+            return fail("E_RECURSION", "Spawned child nesting exceeds maximum depth");
+        }
+        let program = self
+            .shared
+            .program
+            .as_ref()
+            .cloned()
+            .ok_or_else(|| Diagnostic::new("E_HOST_REQUIRED", "spawn requires loaded program context"))?;
+        let dispatch = self
+            .shared
+            .child_dispatch
+            .ok_or_else(|| Diagnostic::new("E_HOST_REQUIRED", "spawn requires compiled child dispatch"))?;
+        let callee = args[0].as_str().unwrap().to_string();
+        if !program.functions.contains_key(&callee) {
+            return fail("E_CALL", format!("Unknown function or task for spawn: {callee}"));
+        }
+        let tas_json = args[1].as_array().unwrap().clone();
+        let arg_vals = args[2].as_array().unwrap().clone();
+        let scope_val = &args[3];
+        let ret_spec = args[4].clone();
+        let mut child_caps = self.shared.child_capabilities.clone();
+        let mut child_budget = self.shared.budget.clone();
+        if !scope_val.is_null() {
+            let fs = scope_val["fields"].as_object().unwrap();
+            let profile = fs
+                .get("profile")
+                .and_then(Value::as_str)
+                .ok_or_else(|| Diagnostic::new("E_HOST_VALUE", "ChildScope profile must be Text"))?;
+            if !profile.is_empty() {
+                child_caps = self.shared.capabilities.delegate_profile(profile)?;
+            }
+            let mc = fs.get("max_calls").and_then(Value::as_i64).unwrap_or(0);
+            let mo = fs
+                .get("max_output_bytes")
+                .and_then(Value::as_i64)
+                .unwrap_or(0);
+            let tm = fs.get("timeout_ms").and_then(Value::as_i64).unwrap_or(0);
+            child_budget = self.shared.budget.attenuate(mc, mo, tm)?;
+        }
+        let identifier = format!("{}:{}", self.shared.run_id, sha256(address.as_bytes()));
+        let child_kind = format!("Child<{}>", ret_spec["type"].as_str().unwrap());
+        let source_meta = canonical(&json!({
+            "kind": "task",
+            "callee": callee,
+            "input_hash": digest(&json!(args)),
+        }));
+        let terminal_addr = format!("{address}/terminal");
+        let (result, child_state, terminal_outcome) = self.shared.journal.transaction(|db| {
+            let saved = self.shared.saved(db, address, "spawn_task", args)?;
+            let result = match saved {
+                Some(r) => r,
+                None => {
+                    let r = opaque(&child_kind, &identifier);
+                    db.execute(
+                        "INSERT INTO g_children VALUES (?,?,?,'active')",
+                        params![self.shared.run_id, identifier, source_meta],
+                    )?;
+                    self.shared.save(db, address, "spawn_task", args, &r)?;
+                    r
+                }
+            };
+            let row: Option<(String, String)> = db
+                .query_row(
+                    "SELECT source,state FROM g_children WHERE run=? AND id=?",
+                    params![self.shared.run_id, identifier],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .optional()?;
+            let (old_source, state) = row.ok_or_else(|| {
+                Diagnostic::new("E_JOURNAL", "Missing/mismatched structured child")
+            })?;
+            if old_source != source_meta {
+                return fail("E_JOURNAL", "Missing/mismatched structured child");
+            }
+            let term_row: Option<(String, String, String)> = db
+                .query_row(
+                    "SELECT op,input_hash,result FROM g_events WHERE run=? AND address=?",
+                    params![self.shared.run_id, terminal_addr],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                )
+                .optional()?;
+            let terminal = if let Some((top, tih, tres)) = term_row {
+                if top != "child_terminal" || tih != digest(&json!([identifier])) {
+                    return fail("E_JOURNAL", "Malformed child terminal receipt");
+                }
+                let decoded = json_decode(&tres, "E_JOURNAL", "Malformed child terminal receipt")?;
+                if !SharedRuntime::valid_outcome_for_spec(&decoded, &ret_spec, true) {
+                    return fail("E_JOURNAL", "Malformed child terminal receipt");
+                }
+                artifacts::validate_refs(db, &decoded)?;
+                Some(decoded)
+            } else {
+                None
+            };
+            Ok((result, state, terminal))
+        })?;
+        self.child_records.insert(
+            identifier.clone(),
+            ChildRecord {
+                kind: "task",
+                address: address.to_string(),
+            },
+        );
+        if !self.group.contains(&identifier) {
+            let parent_shared = self.shared.clone();
+            let child_root = format!("{address}/child");
+            let cli_opts = Arc::clone(&self.shared.cli_options);
+            self.group.spawn(identifier, move |token| {
+                if child_state == "cancelled" {
+                    return fail("E_CANCELLED", "Child was durably cancelled");
+                }
+                if let Some(term) = terminal_outcome {
+                    if term["tag"] == "Err" {
+                        return fail(
+                            term["values"][0].as_str().unwrap_or("E_CHILD"),
+                            "Recorded child failure",
+                        );
+                    }
+                    return Ok(term["values"][0].clone());
+                }
+                let mut child_host =
+                    DurableHost::make_child_host(&parent_shared, child_caps, child_budget, token)?;
+                let frame = Frame::ChildRoot(&child_root);
+                let run_res = dispatch(
+                    Some(&program),
+                    &callee,
+                    &tas_json,
+                    &arg_vals,
+                    &frame,
+                    &cli_opts,
+                    Some(&mut child_host),
+                );
+                let res = match run_res {
+                    Ok(val) => {
+                        if child_host.group.unconsumed() {
+                            Err(Diagnostic::new(
+                                "E_CHILD_UNJOINED",
+                                "Child returned without joining/cancelling grandchild",
+                            )
+                            .into())
+                        } else {
+                            parent_shared
+                                .journal
+                                .transaction(|db| artifacts::validate_refs(db, &val))?;
+                            Ok(val)
+                        }
+                    }
+                    Err(Control::Pause) => {
+                        Err(Diagnostic::new("E_CHILD", "Child cannot pause").into())
+                    }
+                    Err(err) => Err(err),
+                };
+                let closed = child_host.close();
+                match res {
+                    Ok(val) => {
+                        closed?;
+                        Ok(val)
+                    }
+                    Err(err) => Err(err),
+                }
+            })?;
+            self.shared.fault.hit("after_spawn", address);
+        }
+        Ok(result)
+    }
+    fn record_child_terminal_in_tx(
+        &self,
+        db: &Connection,
+        identifier: &str,
+        child_outcome: &Value,
+    ) -> NResult<()> {
+        let state = if child_outcome["tag"] == "Ok" {
+            "done"
+        } else {
+            "failed"
+        };
+        db.execute(
+            "UPDATE g_children SET state=? WHERE run=? AND id=?",
+            params![state, self.shared.run_id, identifier],
+        )?;
+        if let Some(rec) = self.child_records.get(identifier) {
+            if rec.kind == "task" {
+                let term_addr = format!("{}/terminal", rec.address);
+                db.prepare_cached("INSERT OR IGNORE INTO g_events VALUES (?,?,?,?,?)")?
+                    .execute(params![
+                        self.shared.run_id,
+                        term_addr,
+                        "child_terminal",
+                        digest(&json!([identifier])),
+                        canonical(child_outcome),
+                    ])?;
+            }
+        }
+        Ok(())
+    }
+    fn child_generic(&mut self, op: &str, args: &[Value], address: &str) -> NResult<Value> {
+        let spec = &args[1];
+        let ret_type = spec["type"].as_str().unwrap();
+        let child_kind = format!("Child<{ret_type}>");
+        if op == "await_child" {
+            let identifier = handle(&args[0], &child_kind)?.to_string();
+            if self.group.is_consumed(&identifier)? {
+                return fail("E_CHILD_CONSUMED", "Child handle already consumed");
+            }
+            if let Some(saved) = self
+                .shared
+                .journal
+                .transaction(|db| self.shared.saved(db, address, op, args))?
+            {
+                self.group.consume(&identifier)?;
+                return Ok(saved);
+            }
+            let result = match self.group.await_child(&identifier) {
+                Ok(val) => outcome(ret_type, true, val),
+                Err(Control::Error(err)) => failure(ret_type, &err.code),
+                Err(Control::Pause) => failure(ret_type, "E_CHILD"),
+            };
+            self.shared.journal.transaction(|db| {
+                self.record_child_terminal_in_tx(db, &identifier, &result)?;
+                self.shared.save(db, address, op, args, &result)
+            })?;
+            self.completed += 1;
+            self.shared.fault.hit("after_commit", address);
+            return Ok(result);
+        }
+        if op == "cancel_task" {
+            let identifier = handle(&args[0], &child_kind)?.to_string();
+            if self.group.is_consumed(&identifier)? {
+                return fail("E_CHILD_CONSUMED", "Child handle already consumed");
+            }
+            let saved = self.shared.journal.transaction(|db| {
+                let s = self.shared.saved(db, address, op, args)?;
+                if s.is_none() {
+                    db.execute(
+                        "UPDATE g_children SET state='cancelled' WHERE run=? AND id=?",
+                        params![self.shared.run_id, identifier],
+                    )?;
+                }
+                Ok(s)
+            })?;
+            if let Some(saved) = saved {
+                self.group.consume(&identifier)?;
+                return Ok(saved);
+            }
+            self.group.cancel_child(&identifier)?;
+            self.shared
+                .journal
+                .transaction(|db| self.shared.save(db, address, op, args, &Value::Null))?;
+            self.completed += 1;
+            self.shared.fault.hit("after_commit", address);
+            return Ok(Value::Null);
+        }
+        let arr = args[0].as_array().unwrap();
+        let mut identifiers = Vec::with_capacity(arr.len());
+        let mut seen = BTreeSet::new();
+        for item in arr {
+            let ident = handle(item, &child_kind)?.to_string();
+            if !seen.insert(ident.clone()) {
+                return fail("E_CHILD_DUPLICATE", format!("Duplicate child handle in {op}"));
+            }
+            if self.group.is_consumed(&ident)? {
+                return fail("E_CHILD_CONSUMED", "Child handle already consumed");
+            }
+            identifiers.push(ident);
+        }
+        if op == "await_all" {
+            if let Some(saved) = self
+                .shared
+                .journal
+                .transaction(|db| self.shared.saved(db, address, op, args))?
+            {
+                for ident in &identifiers {
+                    self.group.consume(ident)?;
+                }
+                return Ok(saved);
+            }
+            let mut outcomes = Vec::with_capacity(identifiers.len());
+            for (idx, ident) in identifiers.iter().enumerate() {
+                match self.group.await_child(ident) {
+                    Ok(val) => outcomes.push(outcome(ret_type, true, val)),
+                    Err(Control::Error(err)) => {
+                        if matches!(err.code.as_str(), "E_CANCELLED" | "E_DEADLINE")
+                            && (self.shared.cancellation.is_set()
+                                || Instant::now() >= self.shared.budget.deadline)
+                        {
+                            self.group.cancel_unconsumed(&identifiers[idx + 1..]);
+                            return Err(Control::Error(err));
+                        }
+                        outcomes.push(failure(ret_type, &err.code));
+                    }
+                    Err(Control::Pause) => outcomes.push(failure(ret_type, "E_CHILD")),
+                }
+            }
+            let res = Value::Array(outcomes.clone());
+            self.shared.journal.transaction(|db| {
+                for (ident, out_val) in identifiers.iter().zip(&outcomes) {
+                    self.record_child_terminal_in_tx(db, ident, out_val)?;
+                }
+                self.shared.save(db, address, op, args, &res)
+            })?;
+            self.completed += 1;
+            self.shared.fault.hit("after_commit", address);
+            return Ok(res);
+        }
+        if op == "await_any" {
+            let ready_type = format!("ReadyChild<{ret_type}>");
+            if let Some(saved) = self
+                .shared
+                .journal
+                .transaction(|db| self.shared.saved(db, address, op, args))?
+            {
+                if saved["tag"] == "Ok" {
+                    let ready_idx = saved["values"][0]["fields"]["index"].as_i64().unwrap() as usize;
+                    self.group.consume(&identifiers[ready_idx])?;
+                }
+                return Ok(saved);
+            }
+            if identifiers.is_empty() {
+                let res = failure(&ready_type, "E_CHILD_EMPTY");
+                self.shared
+                    .journal
+                    .transaction(|db| self.shared.save(db, address, op, args, &res))?;
+                self.completed += 1;
+                self.shared.fault.hit("after_commit", address);
+                return Ok(res);
+            }
+            let (ready_idx, ready_ident, ready_res) = self.group.await_any(&identifiers)?;
+            let child_out = match ready_res {
+                Ok(val) => outcome(ret_type, true, val),
+                Err(Control::Error(err)) => failure(ret_type, &err.code),
+                Err(Control::Pause) => failure(ret_type, "E_CHILD"),
+            };
+            let ready_rec = json!({
+                "$type": ready_type,
+                "fields": {"index": ready_idx as i64, "value": child_out},
+            });
+            let res = outcome(&ready_type, true, ready_rec);
+            self.shared.journal.transaction(|db| {
+                self.record_child_terminal_in_tx(db, &ready_ident, &child_out)?;
+                self.shared.save(db, address, op, args, &res)
+            })?;
+            self.completed += 1;
+            self.shared.fault.hit("after_commit", address);
+            return Ok(res);
+        }
+        // cancel_all
+        let saved = self.shared.journal.transaction(|db| {
+            let s = self.shared.saved(db, address, op, args)?;
+            if s.is_none() {
+                for ident in &identifiers {
+                    db.execute(
+                        "UPDATE g_children SET state='cancelled' WHERE run=? AND id=?",
+                        params![self.shared.run_id, ident],
+                    )?;
+                }
+            }
+            Ok(s)
+        })?;
+        if let Some(saved) = saved {
+            for ident in &identifiers {
+                self.group.consume(ident)?;
+            }
+            return Ok(saved);
+        }
+        self.group.cancel_all(&identifiers)?;
+        self.shared
+            .journal
+            .transaction(|db| self.shared.save(db, address, op, args, &Value::Null))?;
+        self.completed += 1;
+        self.shared.fault.hit("after_commit", address);
+        Ok(Value::Null)
     }
     fn local(
         &self,
@@ -2248,6 +3337,9 @@ impl DurableHost {
                 ))
             }
             "checkpoint" => {
+                if self.shared.is_child {
+                    return fail("E_CHILD", "Child cannot pause");
+                }
                 if self.group.unconsumed() {
                     return fail("E_CHILD_UNJOINED", "Join/cancel children before checkpoint");
                 }
@@ -2353,6 +3445,26 @@ impl DurableHost {
                     ),
                 }
             }
+            "board_seq" => Ok(json!(Boards::seq_in_tx(db, args[0].as_str().unwrap())?)),
+            "board_observe" => {
+                let board_name = args[0].as_str().unwrap();
+                Boards::validate_label(board_name, "Board name")?;
+                let allowed = self
+                    .shared
+                    .capabilities
+                    .grants
+                    .get("board.read")
+                    .is_some_and(|set| set.contains("*") || set.contains(board_name));
+                if !allowed {
+                    return Ok(state_json("Unknown", "Missing", "Withheld"));
+                }
+                let present = Boards::has_entries_in_tx(db, board_name)?;
+                Ok(if present {
+                    state_json("Known", "Resident", "Allowed")
+                } else {
+                    state_json("Unknown", "Missing", "Allowed")
+                })
+            }
             _ => fail("E_INTRINSIC", "Unimplemented intrinsic"),
         }
     }
@@ -2388,8 +3500,10 @@ impl DurableHost {
         json!({"status":"paused","run_id":self.shared.run_id,"result":null,"semantics":SEMANTICS})
     }
     pub fn close(&mut self) -> NResult<()> {
-        if let Some(token) = self.shared.holder.get("token").and_then(Value::as_str) {
-            live_hosts().lock().unwrap().remove(token);
+        if !self.shared.is_child {
+            if let Some(token) = self.shared.holder.get("token").and_then(Value::as_str) {
+                live_hosts().lock().unwrap().remove(token);
+            }
         }
         self.group.close()
     }
@@ -2435,9 +3549,22 @@ impl Host for DurableHost {
                     false,
                     op,
                     args,
+                    None,
                 )
             }
-            "derive_i64" | "derive_bool" | "derive_choice" | "derive_typed" => {
+            "derive_on" | "derive_try_on" => {
+                return self.shared.derive(
+                    &args[1],
+                    address,
+                    declared,
+                    &self.shared.cancellation,
+                    false,
+                    op,
+                    args,
+                    Some(args[0].as_str().unwrap()),
+                )
+            }
+            "derive_i64" | "derive_bool" | "derive_choice" | "derive_typed" | "derive_typed_on" => {
                 if op == "derive_choice" {
                     let options = args[1].as_array();
                     let valid = options.is_some_and(|xs| {
@@ -2449,6 +3576,18 @@ impl Host for DurableHost {
                         return fail("E_ARGUMENT", "derive_choice needs a nonempty list of distinct, trimmed, nonempty options");
                     }
                 }
+                if op == "derive_typed_on" {
+                    return self.shared.derive(
+                        &args[1],
+                        address,
+                        declared,
+                        &self.shared.cancellation,
+                        false,
+                        op,
+                        args,
+                        Some(args[0].as_str().unwrap()),
+                    );
+                }
                 return self.shared.derive(
                     &args[0],
                     address,
@@ -2457,10 +3596,18 @@ impl Host for DurableHost {
                     false,
                     op,
                     args,
+                    None,
                 )
             }
             "spawn_derive" => return self.spawn(&args[0], address, declared),
+            "spawn_task" => return self.spawn_task(args, address),
             "await_derive" | "cancel_child" => return self.child(op, args, address),
+            "await_child" | "await_all" | "await_any" | "cancel_task" | "cancel_all" => {
+                return self.child_generic(op, args, address)
+            }
+            "board_post" | "board_read" | "board_wait" => {
+                return self.board_op(op, args, address, declared)
+            }
             _ => {}
         }
         let mut newly_committed = false;

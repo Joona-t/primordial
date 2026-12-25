@@ -1,0 +1,65 @@
+module sync_swarm;
+
+record Claim { role: Text, verdict: Text, confidence: I64 }
+
+record SwarmOutcome { published: Bool, board_count: I64, merged_available: Bool, health_available: Bool, summary: Text }
+
+fn extract_states(xs: List<Outcome<State>>) -> List<State> {
+  return match xs {
+    [] => [],
+    [head, ..tail] => {
+      let s = match head {
+        Ok(val) => val,
+        Err(reason) => State { knowledge: Invalid(), storage: Missing(), access: Allowed() }
+      };
+      return list_concat<State>([s], extract_states(tail));
+    }
+  };
+}
+
+fn summarize_entries(xs: List<BoardEntry<Claim>>) -> Text {
+  return match xs {
+    [] => "",
+    [head, ..tail] => {
+      let line = text_join([head.author, head.kind, head.payload.verdict, i64_text(head.payload.confidence)], ":");
+      let rest = summarize_entries(tail);
+      return if rest == "" {
+        return line;
+      } else {
+        return text_concat(text_concat(line, "\n"), rest);
+      };
+    }
+  };
+}
+
+task investigator(role: Text, topic: Text, board: Text) -> State effects [store.read, store.write, model.call, board.write] {
+  let prompt = remember(text_join([role, topic], ": "));
+  return match derive_typed_on<Claim>(role, prompt) {
+    Ok(claim) => {
+      let seq = board_post<Claim>(board, role, "claim", claim);
+      return State { knowledge: Known(), storage: Resident(), access: Allowed() };
+    },
+    Err(code) => State { knowledge: Invalid(), storage: Missing(), access: Allowed() }
+  };
+}
+
+task main(topic: Text, board: Text) -> SwarmOutcome effects [store.read, store.write, model.call, board.read, board.write, task.spawn, task.join, outbox.write] {
+  let r_scope = ChildScope { profile: "researcher", max_calls: 2, max_output_bytes: 65536, timeout_ms: 30000 };
+  let c_scope = ChildScope { profile: "critic", max_calls: 2, max_output_bytes: 65536, timeout_ms: 30000 };
+  let c1 = spawn(r_scope) investigator("researcher", topic, board);
+  let c2 = spawn(c_scope) investigator("critic", topic, board);
+  let joined = await_all<State>([c1, c2]);
+  let states = extract_states(joined);
+  let merged = state_merge_all(states);
+  let health = state_join_all(states);
+  let entries = board_read<Claim>(board, 0, 16);
+  let digest_text = summarize_entries(entries);
+  let board_artifact = remember(digest_text);
+  let compact_ctx = compact_summary(board_artifact, 120);
+  let final_art = match derive_try_on("synthesizer", compact_ctx) {
+    Ok(art) => art,
+    Err(reason) => derive_on("local_fast", compact_ctx)
+  };
+  let receipt = publish(final_art);
+  return SwarmOutcome { published: true, board_count: list_len<BoardEntry<Claim>>(entries), merged_available: state_available(merged), health_available: state_available(health), summary: artifact_text(final_art) };
+}

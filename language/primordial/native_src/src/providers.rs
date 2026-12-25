@@ -6,6 +6,7 @@ use crate::process::{
     file_hash, resolve_executable, run_bounded, Budget, Cancellation, TemporaryDirectory,
 };
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
@@ -892,5 +893,280 @@ impl Provider {
             "E_RECONCILE_UNSUPPORTED",
             "Provider has no authoritative receipt lookup; intent remains uncertain",
         )
+    }
+}
+
+pub const PROVIDER_POOL_SCHEMA: &str = "primordial-providers-1";
+
+pub fn validate_role_name(role: &str, code: &str) -> NResult<()> {
+    let bytes = role.as_bytes();
+    let valid = !bytes.is_empty()
+        && bytes.len() <= 64
+        && bytes[0].is_ascii_alphanumeric()
+        && bytes
+            .iter()
+            .all(|&b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'));
+    if !valid {
+        return fail(code, "Invalid provider role name");
+    }
+    Ok(())
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct RoleBudget {
+    pub max_calls: Option<u64>,
+    pub max_output_bytes: Option<u64>,
+    pub max_call_output_bytes: Option<usize>,
+}
+
+#[derive(Clone, Debug)]
+pub struct ProviderPool {
+    roles: BTreeMap<String, Provider>,
+    role_options: BTreeMap<String, Value>,
+    role_budgets: BTreeMap<String, RoleBudget>,
+    default_role: Option<String>,
+    is_pool: bool,
+    identity: String,
+}
+
+impl ProviderPool {
+    pub fn from_single(provider: Provider, options: Value) -> Self {
+        let identity = provider.identity().to_string();
+        let mut roles = BTreeMap::new();
+        roles.insert("default".into(), provider);
+        let mut role_options = BTreeMap::new();
+        role_options.insert("default".into(), options);
+        let mut role_budgets = BTreeMap::new();
+        role_budgets.insert("default".into(), RoleBudget::default());
+        Self {
+            roles,
+            role_options,
+            role_budgets,
+            default_role: Some("default".into()),
+            is_pool: false,
+            identity,
+        }
+    }
+
+    pub fn from_config(
+        body: &Value,
+        default_timeout: f64,
+        default_max_output: usize,
+    ) -> NResult<Self> {
+        let obj = body.as_object().ok_or_else(|| {
+            Diagnostic::new("E_PROVIDER_CONFIG", "Providers config must be a JSON object")
+        })?;
+        if obj
+            .keys()
+            .any(|k| !["schema", "roles", "default", "default_role"].contains(&k.as_str()))
+        {
+            return fail("E_PROVIDER_CONFIG", "Unknown providers config fields");
+        }
+        if obj.get("schema").and_then(Value::as_str) != Some(PROVIDER_POOL_SCHEMA) {
+            return fail(
+                "E_PROVIDER_CONFIG",
+                format!("Providers config schema must be {PROVIDER_POOL_SCHEMA}"),
+            );
+        }
+        if obj.contains_key("default") && obj.contains_key("default_role") {
+            return fail(
+                "E_PROVIDER_CONFIG",
+                "Specify either default or default_role, not both",
+            );
+        }
+        let raw_roles = obj
+            .get("roles")
+            .and_then(Value::as_object)
+            .filter(|m| !m.is_empty())
+            .ok_or_else(|| {
+                Diagnostic::new(
+                    "E_PROVIDER_CONFIG",
+                    "Providers config roles must be a non-empty JSON object",
+                )
+            })?;
+        const ALLOWED: &[&str] = &[
+            "kind",
+            "executable",
+            "url",
+            "model",
+            "timeout",
+            "max_output",
+            "max_output_bytes",
+            "max_calls",
+            "max_role_output_bytes",
+        ];
+        let mut roles = BTreeMap::new();
+        let mut role_options = BTreeMap::new();
+        let mut role_budgets = BTreeMap::new();
+        for (rname, spec) in raw_roles {
+            validate_role_name(rname, "E_PROVIDER_CONFIG")?;
+            let map = spec.as_object().ok_or_else(|| {
+                Diagnostic::new(
+                    "E_PROVIDER_CONFIG",
+                    format!("Role {rname} config must be a JSON object"),
+                )
+            })?;
+            if map.keys().any(|k| !ALLOWED.contains(&k.as_str())) {
+                return fail(
+                    "E_PROVIDER_CONFIG",
+                    format!("Unknown fields in provider role {rname}"),
+                );
+            }
+            if map.contains_key("max_output") && map.contains_key("max_output_bytes") {
+                return fail(
+                    "E_PROVIDER_CONFIG",
+                    format!("Role {rname} specifies both max_output and max_output_bytes"),
+                );
+            }
+            let kind = map.get("kind").and_then(Value::as_str).ok_or_else(|| {
+                Diagnostic::new(
+                    "E_PROVIDER_CONFIG",
+                    format!("Unsupported provider kind for role {rname}"),
+                )
+            })?;
+            if !matches!(
+                kind,
+                "stub" | "generic_cli" | "codex" | "gemini" | "openai_http"
+            ) {
+                return fail(
+                    "E_PROVIDER_CONFIG",
+                    format!("Unsupported provider kind for role {rname}"),
+                );
+            }
+            let timeout = match map.get("timeout") {
+                None => default_timeout,
+                Some(v) => v
+                    .as_f64()
+                    .filter(|t| t.is_finite() && *t > 0.0)
+                    .ok_or_else(|| {
+                        Diagnostic::new(
+                            "E_PROVIDER_CONFIG",
+                            format!("Positive timeout required for role {rname}"),
+                        )
+                    })?,
+            };
+            let explicit_mo = map.get("max_output_bytes").or_else(|| map.get("max_output"));
+            let max_output = match explicit_mo {
+                None => default_max_output,
+                Some(v) => v
+                    .as_u64()
+                    .filter(|n| *n >= 1)
+                    .ok_or_else(|| {
+                        Diagnostic::new(
+                            "E_PROVIDER_CONFIG",
+                            format!("Positive max_output_bytes required for role {rname}"),
+                        )
+                    })? as usize,
+            };
+            let max_calls = match map.get("max_calls") {
+                None | Some(Value::Null) => None,
+                Some(v) => Some(v.as_u64().ok_or_else(|| {
+                    Diagnostic::new(
+                        "E_PROVIDER_CONFIG",
+                        format!("Nonnegative integer max_calls required for role {rname}"),
+                    )
+                })?),
+            };
+            let max_role_out = match map.get("max_role_output_bytes") {
+                None | Some(Value::Null) => None,
+                Some(v) => Some(v.as_u64().ok_or_else(|| {
+                    Diagnostic::new(
+                        "E_PROVIDER_CONFIG",
+                        format!("Nonnegative integer max_role_output_bytes required for role {rname}"),
+                    )
+                })?),
+            };
+            let mut opts = json!({"kind": kind, "timeout": timeout, "max_output": max_output});
+            for k in ["executable", "url", "model"] {
+                if let Some(v) = map.get(k).filter(|v| !v.is_null()) {
+                    opts[k] = v.clone();
+                }
+            }
+            let provider = Provider::from_options(&opts)?;
+            roles.insert(rname.clone(), provider);
+            role_options.insert(rname.clone(), opts);
+            role_budgets.insert(
+                rname.clone(),
+                RoleBudget {
+                    max_calls,
+                    max_output_bytes: max_role_out,
+                    max_call_output_bytes: explicit_mo.map(|_| max_output),
+                },
+            );
+        }
+        let default_role = match obj.get("default").or_else(|| obj.get("default_role")) {
+            Some(Value::Null) | None => roles.contains_key("default").then(|| "default".into()),
+            Some(v) => {
+                let name = v.as_str().ok_or_else(|| {
+                    Diagnostic::new(
+                        "E_PROVIDER_CONFIG",
+                        "Default provider role must name a configured role",
+                    )
+                })?;
+                if !roles.contains_key(name) {
+                    return fail(
+                        "E_PROVIDER_CONFIG",
+                        "Default provider role must name a configured role",
+                    );
+                }
+                Some(name.to_string())
+            }
+        };
+        let mut id_map = serde_json::Map::new();
+        for (name, provider) in &roles {
+            id_map.insert(name.clone(), json!(provider.identity()));
+        }
+        if let Some(def) = &default_role {
+            id_map.insert("$default".into(), json!(def));
+        }
+        let identity = format!(
+            "provider-pool-v1:{}",
+            crate::codec::digest(&Value::Object(id_map))
+        );
+        Ok(Self {
+            roles,
+            role_options,
+            role_budgets,
+            default_role,
+            is_pool: true,
+            identity,
+        })
+    }
+
+    pub fn identity(&self) -> &str {
+        &self.identity
+    }
+
+    pub fn is_pool(&self) -> bool {
+        self.is_pool
+    }
+
+    pub fn default_role(&self) -> Option<&str> {
+        self.default_role.as_deref()
+    }
+
+    pub fn default_role_name(&self) -> &str {
+        self.default_role.as_deref().unwrap_or("default")
+    }
+
+    pub fn resolve_role(&self, role: &str) -> NResult<&str> {
+        if let Some((k, _)) = self.roles.get_key_value(role) {
+            return Ok(k.as_str());
+        }
+        fail("E_PROVIDER_ROLE", format!("Unknown provider role: {role}"))
+    }
+
+    pub fn get(&self, role: &str) -> NResult<(&str, &Provider, &RoleBudget, &Value)> {
+        let eff = self.resolve_role(role)?;
+        Ok((
+            eff,
+            &self.roles[eff],
+            &self.role_budgets[eff],
+            &self.role_options[eff],
+        ))
+    }
+
+    pub fn has_live_provider(&self) -> bool {
+        self.roles.values().any(|p| !matches!(p, Provider::Stub))
     }
 }

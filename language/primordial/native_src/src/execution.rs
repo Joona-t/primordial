@@ -265,6 +265,86 @@ impl<'a> Context<'a> {
                 }
                 value::record(Type::simple("State"), fields)
             }
+            "state_join_all" => {
+                let xs = as_list(&args[0]).slice();
+                let mut fields = BTreeMap::new();
+                for (key, ty, order) in [
+                    ("knowledge", "Knowledge", ["Known", "Unknown", "Invalid"].as_slice()),
+                    ("storage", "Storage", ["Resident", "Recoverable", "Missing"].as_slice()),
+                    ("access", "Access", ["Allowed", "Withheld"].as_slice()),
+                ] {
+                    let rank = xs
+                        .iter()
+                        .map(|arg| {
+                            let val = value::field(arg, key);
+                            if let Value::Union(u) = &val {
+                                order.iter().position(|x| *x == u.tag).unwrap()
+                            } else {
+                                unreachable!()
+                            }
+                        })
+                        .max()
+                        .unwrap_or(0);
+                    fields.insert(
+                        std::sync::Arc::<str>::from(key),
+                        tagged(Type::simple(ty), order[rank], vec![]),
+                    );
+                }
+                value::record(Type::simple("State"), fields)
+            }
+            "state_merge" => {
+                let mut fields = BTreeMap::new();
+                for (key, ty, order) in [
+                    ("knowledge", "Knowledge", ["Unknown", "Known", "Invalid"].as_slice()),
+                    ("storage", "Storage", ["Missing", "Recoverable", "Resident"].as_slice()),
+                    ("access", "Access", ["Allowed", "Withheld"].as_slice()),
+                ] {
+                    let rank = args
+                        .iter()
+                        .map(|arg| {
+                            let val = value::field(arg, key);
+                            if let Value::Union(u) = &val {
+                                order.iter().position(|x| *x == u.tag).unwrap()
+                            } else {
+                                unreachable!()
+                            }
+                        })
+                        .max()
+                        .unwrap();
+                    fields.insert(
+                        std::sync::Arc::<str>::from(key),
+                        tagged(Type::simple(ty), order[rank], vec![]),
+                    );
+                }
+                value::record(Type::simple("State"), fields)
+            }
+            "state_merge_all" => {
+                let xs = as_list(&args[0]).slice();
+                let mut fields = BTreeMap::new();
+                for (key, ty, order) in [
+                    ("knowledge", "Knowledge", ["Unknown", "Known", "Invalid"].as_slice()),
+                    ("storage", "Storage", ["Missing", "Recoverable", "Resident"].as_slice()),
+                    ("access", "Access", ["Allowed", "Withheld"].as_slice()),
+                ] {
+                    let rank = xs
+                        .iter()
+                        .map(|arg| {
+                            let val = value::field(arg, key);
+                            if let Value::Union(u) = &val {
+                                order.iter().position(|x| *x == u.tag).unwrap()
+                            } else {
+                                unreachable!()
+                            }
+                        })
+                        .max()
+                        .unwrap_or(0);
+                    fields.insert(
+                        std::sync::Arc::<str>::from(key),
+                        tagged(Type::simple(ty), order[rank], vec![]),
+                    );
+                }
+                value::record(Type::simple("State"), fields)
+            }
             _ => {
                 let host = self.host.as_deref_mut().ok_or_else(|| {
                     Diagnostic::new(
@@ -276,8 +356,21 @@ impl<'a> Context<'a> {
                 // The event address is rendered only here, where a host reads it; a pure
                 // program never pays for the string (design/native-performance.md).
                 let mut jargs: Vec<Json> = args.iter().map(value::to_json).collect();
-                if name == "derive_typed" {
-                    let spec = build_type_spec(&tas[0], self.program, at)?;
+                if matches!(name, "derive_typed" | "derive_typed_on") {
+                    let spec = build_type_spec(&tas[0], self.program, at, false)?;
+                    jargs.push(spec);
+                } else if matches!(
+                    name,
+                    "board_post"
+                        | "board_read"
+                        | "board_wait"
+                        | "await_child"
+                        | "await_all"
+                        | "await_any"
+                        | "cancel_task"
+                        | "cancel_all"
+                ) {
+                    let spec = build_type_spec(&tas[0], self.program, at, true)?;
                     jargs.push(spec);
                 }
                 let result_json = host.invoke(name, &jargs, &address.render(), effects)?;
@@ -289,23 +382,37 @@ impl<'a> Context<'a> {
     }
 }
 
-/// Build the canonical self-contained TypeSpec JSON descriptor for `derive_typed<T>`,
-/// matching Python `general/evaluator.py::build_type_spec` byte-for-byte.
-pub fn build_type_spec(ty: &Type, program: &VerifiedProgram, at: &Span) -> NResult<Json> {
+/// Build the canonical self-contained TypeSpec JSON descriptor, matching Python
+/// `general/evaluator.py::build_type_spec` byte-for-byte.
+pub fn build_type_spec(
+    ty: &Type,
+    program: &VerifiedProgram,
+    at: &Span,
+    allow_durable_handles: bool,
+) -> NResult<Json> {
     fn walk(
         t: &Type,
         program: &VerifiedProgram,
         defs: &mut JsonMap<String, Json>,
         at: &Span,
+        allow_durable_handles: bool,
     ) -> NResult<Json> {
         if matches!(t.name.as_str(), "Artifact" | "Recovery" | "Receipt" | "Child") {
-            return fail_at("E_TYPE", "Model result type cannot contain opaque handles", at);
+            if allow_durable_handles && t.name != "Child" {
+                return Ok(json!({"opaque": t.to_string()}));
+            }
+            let msg = if allow_durable_handles {
+                "Child handles cannot cross task/board boundaries"
+            } else {
+                "Model result type cannot contain opaque handles"
+            };
+            return fail_at("E_TYPE", msg, at);
         }
         if matches!(t.name.as_str(), "I64" | "Bool" | "Text" | "Unit") {
             return Ok(json!(t.name));
         }
         if t.name == "List" {
-            let elem = walk(&t.args[0], program, defs, at)?;
+            let elem = walk(&t.args[0], program, defs, at, allow_durable_handles)?;
             return Ok(json!({"list": elem}));
         }
         let decl = program.types.get(&t.name).ok_or_else(|| {
@@ -324,7 +431,10 @@ pub fn build_type_spec(ty: &Type, program: &VerifiedProgram, at: &Span) -> NResu
                 let mut fields = Vec::with_capacity(decl.members.len());
                 for m in &decl.members {
                     let ft = m.ty.as_ref().unwrap().substitute(&sub);
-                    fields.push(json!([m.name, walk(&ft, program, defs, at)?]));
+                    fields.push(json!([
+                        m.name,
+                        walk(&ft, program, defs, at, allow_durable_handles)?
+                    ]));
                 }
                 json!({"kind": "record", "fields": fields})
             } else {
@@ -332,7 +442,13 @@ pub fn build_type_spec(ty: &Type, program: &VerifiedProgram, at: &Span) -> NResu
                 for m in &decl.members {
                     let mut ps = Vec::new();
                     for pt in m.payload.as_ref().unwrap() {
-                        ps.push(walk(&pt.substitute(&sub), program, defs, at)?);
+                        ps.push(walk(
+                            &pt.substitute(&sub),
+                            program,
+                            defs,
+                            at,
+                            allow_durable_handles,
+                        )?);
                     }
                     variants.push(json!([m.name, ps]));
                 }
@@ -343,21 +459,12 @@ pub fn build_type_spec(ty: &Type, program: &VerifiedProgram, at: &Span) -> NResu
         Ok(json!({"ref": key}))
     }
     let mut defs = JsonMap::new();
-    let root = walk(ty, program, &mut defs, at)?;
+    let root = walk(ty, program, &mut defs, at, allow_durable_handles)?;
     Ok(json!({"defs": Json::Object(defs), "root": root, "type": ty.to_string()}))
 }
-/// The dynamic event address of a call occurrence, kept as a chain of stack frames and
-/// rendered to the reference's string only when a host invocation needs it.
-///
-/// The reference (`general/evaluator.py`, `address`) names every call occurrence
-/// `<path>/<module>:<offset>:<n>` under its caller's path, with `n` the number of earlier
-/// occurrences of the same call site (`module:offset`) in the same function activation,
-/// and the entry activation `entry:<qualified name>`. Generated code used to build that
-/// string at every call; it now keeps one occurrence counter per call site as a plain
-/// integer and links the frames, so `render` writes exactly the same text. A frame lives
-/// on the Rust stack of the activation that made the call, as deep as the depth limit.
 pub enum Frame<'a> {
     Root(&'a str),
+    ChildRoot(&'a str),
     Call {
         parent: &'a Frame<'a>,
         at: &'a Span,
@@ -375,6 +482,9 @@ impl Frame<'_> {
             Frame::Root(name) => {
                 out.push_str("entry:");
                 out.push_str(name);
+            }
+            Frame::ChildRoot(prefix) => {
+                out.push_str(prefix);
             }
             Frame::Call { parent, at, n } => {
                 parent.write(out);

@@ -1,6 +1,6 @@
 # VAL-C-BENCH report: Primordial native vs equivalent-work Rust
 
-> **PENDING REPUBLISH** (`benchmarks/PENDING_REPUBLISH.json`): Runtime crate and `native_backend.py` hashes advanced for v1.1 Living Source (multi-provider adapters, `state_observe`, `recovery_state`, `compact_summary`, `derive_try`, `list_range`, and `pin-project-lite` `0.2.19` lock bump); compute/durable hot-path codegen is unchanged and awaits the next quiet-host protocol republish.
+> **PENDING REPUBLISH** (`benchmarks/PENDING_REPUBLISH.json`): Runtime crate and `native_backend.py` hashes advanced for v1.2 Swarm Core (heterogeneous `ProviderPool` / `derive*_on`, dual-bilattice `state_join_all`/`state_merge`/`state_merge_all`, typed append-only blackboards `board_*` / `swarm-2`, and structured arbitrary `spawn`/`await_*`/`cancel_*`); compute/durable hot-path codegen is unchanged and awaits the next quiet-host protocol republish.
 
 Generated 2026-12-10T04:07:03+00:00 under `ops/evaluation-protocol.md` revision 1 (frozen). Mode `protocol`, seed 26026, 20 measured pairs after 3 warm-up pairs per case, 60 s timeout per run.
 

@@ -12,7 +12,7 @@ MAX_NESTING=256
 # annotations as they are parsed; check_type_nesting applies it to the type of every checked expression, so a type the
 # checker infers (`[[[…]]]`, a generic call's result) is bounded the same way and check, run and compile agree.
 MAX_TYPE_NESTING=128
-KEYWORDS={'module','import','record','union','fn','task','effects','let','return','if','else','match','true','false','unit'}
+KEYWORDS={'module','import','record','union','fn','task','effects','let','return','if','else','match','spawn','true','false','unit'}
 
 def lex(source,module=''):
     try: raw=source.encode('utf-8')
@@ -96,7 +96,11 @@ class Parser:
         if self.t.kind == "identifier" and self.t.value == "task":
             self.i += 1; name = "task"
         else: name = self.ident().value
-        self.take("."); return name + "." + self.ident().value
+        self.take(".")
+        if self.t.kind == "identifier" and self.t.value == "spawn":
+            self.i += 1; rhs = "spawn"
+        else: rhs = self.ident().value
+        return name + "." + rhs
     def integer(self, token, negative=False):
         # One spelling per value: a literal is `0` or starts with a nonzero digit (as parse_i64 accepts).
         if len(token.value) > 1 and token.value[0] == "0": fail("E_PARSE", "Integer literal has a leading zero", token)
@@ -197,6 +201,18 @@ class Parser:
                 arms.append(self.arm())
                 while self.accept(','):arms.append(self.arm())
             self.take('}');left=Expr('match',arms,[val],t)
+        elif self.accept('spawn'):
+            scope=None
+            if self.accept('('):
+                scope=self.expr();self.take(')')
+            name=self.qualified();tas=self.typeargs() if self.is_('<') else ()
+            self.take('(');args=[]
+            if not self.is_(')'):
+                args.append(self.expr())
+                while self.accept(','):args.append(self.expr())
+            self.take(')')
+            children=([scope] if scope is not None else [])+args
+            left=Expr('spawn',(name,tas,scope is not None),children,t)
         elif self.accept('-'):
             if self.t.kind=='integer':
                 n=self.t;self.i+=1;left=Expr('literal',self.integer(n, True),[],t)

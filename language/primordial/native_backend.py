@@ -243,7 +243,7 @@ OPAQUE_NAMES = frozenset({'Artifact', 'Recovery', 'Receipt', 'Child'})
 PURE_INTRINSICS = frozenset({
     'text_len', 'text_concat', 'text_contains', 'text_split', 'text_join',
     'i64_text', 'parse_i64', 'list_len', 'list_push', 'list_concat', 'list_get', 'list_range',
-    'state_join', 'state_available',
+    'state_join', 'state_join_all', 'state_merge', 'state_merge_all', 'state_available',
 })
 BUILTIN_TYPE_DECLS = {
     'Outcome': {
@@ -271,6 +271,31 @@ BUILTIN_TYPE_DECLS = {
             {'name': 'knowledge', 'type': {'name': 'Knowledge', 'args': []}, 'payload': None},
             {'name': 'storage', 'type': {'name': 'Storage', 'args': []}, 'payload': None},
             {'name': 'access', 'type': {'name': 'Access', 'args': []}, 'payload': None},
+        ],
+    },
+    'BoardEntry': {
+        'kind': 'record', 'type_params': ['T'],
+        'members': [
+            {'name': 'seq', 'type': {'name': 'I64', 'args': []}, 'payload': None},
+            {'name': 'author', 'type': {'name': 'Text', 'args': []}, 'payload': None},
+            {'name': 'kind', 'type': {'name': 'Text', 'args': []}, 'payload': None},
+            {'name': 'payload', 'type': {'name': 'T', 'args': []}, 'payload': None},
+        ],
+    },
+    'ChildScope': {
+        'kind': 'record', 'type_params': [],
+        'members': [
+            {'name': 'profile', 'type': {'name': 'Text', 'args': []}, 'payload': None},
+            {'name': 'max_calls', 'type': {'name': 'I64', 'args': []}, 'payload': None},
+            {'name': 'max_output_bytes', 'type': {'name': 'I64', 'args': []}, 'payload': None},
+            {'name': 'timeout_ms', 'type': {'name': 'I64', 'args': []}, 'payload': None},
+        ],
+    },
+    'ReadyChild': {
+        'kind': 'record', 'type_params': ['T'],
+        'members': [
+            {'name': 'index', 'type': {'name': 'I64', 'args': []}, 'payload': None},
+            {'name': 'value', 'type': {'name': 'Outcome', 'args': [{'name': 'T', 'args': []}]}, 'payload': None},
         ],
     },
 }
@@ -441,6 +466,7 @@ class Emitter:
         self.is_typed_fn = {}
         self.fn_callees = {}
         self.fn_uses_host = {}
+        self.spawned_fns = set()
         max_ast = 0
         max_ty = 0
         for name, (_, decl) in self.functions.items():
@@ -459,6 +485,9 @@ class Emitter:
                         callees.add(cname)
                     elif ck == 'intrinsic' and cname not in PURE_INTRINSICS:
                         uses_host = True
+                elif node['kind'] == 'spawn':
+                    self.spawned_fns.add(node['data']['callee'])
+                    uses_host = True
             for t in all_types:
                 td = max_type_nesting(t)
                 if td > max_ty:
@@ -1517,10 +1546,59 @@ class Emitter:
                     'f_1:match ((' + a_ref + ').f_1 as u8).max((' + b_ref + ').f_1 as u8){0=>' + st_en + '::V_0,1=>' + st_en + '::V_1,_=>' + st_en + '::V_2},'
                     'f_2:match ((' + a_ref + ').f_2 as u8).max((' + b_ref + ').f_2 as u8){0=>' + ac_en + '::V_0,_=>' + ac_en + '::V_1}}'
                 )
+            if name == 'state_join_all':
+                sl = self._borrow_slice(children[0], env, effects, pure_fast, lines, pending)
+                s_rec = self.rust_typed({'name': 'State', 'args': []})
+                k_en = self.rust_typed({'name': 'Knowledge', 'args': []})
+                st_en = self.rust_typed({'name': 'Storage', 'args': []})
+                ac_en = self.rust_typed({'name': 'Access', 'args': []})
+                return (
+                    '{let (mut __k,mut __s,mut __a)=(0u8,0u8,0u8);'
+                    'for __x in ' + sl + '{__k=__k.max(__x.f_0 as u8);__s=__s.max(__x.f_1 as u8);__a=__a.max(__x.f_2 as u8);}'
+                    + s_rec + '{'
+                    'f_0:match __k{0=>' + k_en + '::V_0,1=>' + k_en + '::V_1,_=>' + k_en + '::V_2},'
+                    'f_1:match __s{0=>' + st_en + '::V_0,1=>' + st_en + '::V_1,_=>' + st_en + '::V_2},'
+                    'f_2:match __a{0=>' + ac_en + '::V_0,_=>' + ac_en + '::V_1}}}'
+                )
+            if name == 'state_merge':
+                a_ref = self._borrow_typed(children[0], env, effects, pure_fast, lines, pending)
+                b_ref = self._borrow_typed(children[1], env, effects, pure_fast, lines, pending)
+                s_rec = self.rust_typed({'name': 'State', 'args': []})
+                k_en = self.rust_typed({'name': 'Knowledge', 'args': []})
+                st_en = self.rust_typed({'name': 'Storage', 'args': []})
+                ac_en = self.rust_typed({'name': 'Access', 'args': []})
+                return (
+                    '{let __kr=|v:' + k_en + '|match v{' + k_en + '::V_1=>0u8,' + k_en + '::V_0=>1u8,_=>2u8};'
+                    'let __sr=|v:' + st_en + '|match v{' + st_en + '::V_2=>0u8,' + st_en + '::V_1=>1u8,_=>2u8};'
+                    + s_rec + '{'
+                    'f_0:match __kr((' + a_ref + ').f_0).max(__kr((' + b_ref + ').f_0)){0=>' + k_en + '::V_1,1=>' + k_en + '::V_0,_=>' + k_en + '::V_2},'
+                    'f_1:match __sr((' + a_ref + ').f_1).max(__sr((' + b_ref + ').f_1)){0=>' + st_en + '::V_2,1=>' + st_en + '::V_1,_=>' + st_en + '::V_0},'
+                    'f_2:match ((' + a_ref + ').f_2 as u8).max((' + b_ref + ').f_2 as u8){0=>' + ac_en + '::V_0,_=>' + ac_en + '::V_1}}}'
+                )
+            if name == 'state_merge_all':
+                sl = self._borrow_slice(children[0], env, effects, pure_fast, lines, pending)
+                s_rec = self.rust_typed({'name': 'State', 'args': []})
+                k_en = self.rust_typed({'name': 'Knowledge', 'args': []})
+                st_en = self.rust_typed({'name': 'Storage', 'args': []})
+                ac_en = self.rust_typed({'name': 'Access', 'args': []})
+                return (
+                    '{let (mut __k,mut __s,mut __a)=(0u8,0u8,0u8);'
+                    'for __x in ' + sl + '{'
+                    'let __xk=match __x.f_0{' + k_en + '::V_1=>0u8,' + k_en + '::V_0=>1u8,_=>2u8};'
+                    'let __xs=match __x.f_1{' + st_en + '::V_2=>0u8,' + st_en + '::V_1=>1u8,_=>2u8};'
+                    '__k=__k.max(__xk);__s=__s.max(__xs);__a=__a.max(__x.f_2 as u8);}'
+                    + s_rec + '{'
+                    'f_0:match __k{0=>' + k_en + '::V_1,1=>' + k_en + '::V_0,_=>' + k_en + '::V_2},'
+                    'f_1:match __s{0=>' + st_en + '::V_2,1=>' + st_en + '::V_1,_=>' + st_en + '::V_0},'
+                    'f_2:match __a{0=>' + ac_en + '::V_0,_=>' + ac_en + '::V_1}}}'
+                )
             # Host intrinsic call (effectful or checkpoint)!
             jargs = [self.emit_to_json(ch['type'], ev(ch)) for ch in children]
-            if name == 'derive_typed':
-                spec_json = self.build_type_spec(data['type_args'][0])
+            if name in {'derive_typed', 'derive_typed_on'}:
+                spec_json = self.build_type_spec(data['type_args'][0], allow_durable_handles=False)
+                jargs.append('serde_json::from_str::<Json>(' + rust_string(spec_json) + ').unwrap()')
+            elif name in {'board_post', 'board_read', 'board_wait', 'await_child', 'await_all', 'await_any', 'cancel_task', 'cancel_all'}:
+                spec_json = self.build_type_spec(data['type_args'][0], allow_durable_handles=True)
                 jargs.append('serde_json::from_str::<Json>(' + rust_string(spec_json) + ').unwrap()')
             self.flush_fuel(pending, lines, fuel_ref)
             addr = self._push_frame(node['at'], at, lines)
@@ -1528,17 +1606,42 @@ class Emitter:
             jres = self.fresh()
             lines.append('let ' + jres + '=ctx.invoke_host_json(' + rust_string(name) + ',&[' + ','.join(jargs) + '],' + at + ',&' + addr + ',&[' + effs + '])?;')
             return self.emit_from_json(ty, '&' + jres, at, '0', True) + '?'
+        if k == 'spawn':
+            callee = data['callee']
+            has_scope = data['has_scope']
+            scope_expr = self.emit_to_json(children[0]['type'], ev(children[0])) if has_scope else 'Json::Null'
+            arg_nodes = children[1:] if has_scope else children
+            arg_jvals = [self.emit_to_json(ch['type'], ev(ch)) for ch in arg_nodes]
+            tas_jvals = ['Json::from(' + rust_string(type_display(ta)) + ')' for ta in data['type_args']]
+            ret_spec = self.build_type_spec(ty['args'][0], allow_durable_handles=True)
+            self.flush_fuel(pending, lines, fuel_ref)
+            addr = self._push_frame(node['at'], at, lines)
+            effs = ','.join(rust_string(e) for e in effects)
+            jres = self.fresh()
+            lines.append(
+                'let ' + jres + '=ctx.invoke_host_json("spawn_task",&['
+                'Json::from(' + rust_string(callee) + '),'
+                'Json::Array(' + rust_vec(tas_jvals) + '),'
+                'Json::Array(' + rust_vec(arg_jvals) + '),'
+                + scope_expr + ','
+                'serde_json::from_str::<Json>(' + rust_string(ret_spec) + ').unwrap()'
+                '],' + at + ',&' + addr + ',&[' + effs + '])?;'
+            )
+            return self.emit_from_json(ty, '&' + jres, at, '0', True) + '?'
         raise Diagnostic('E_IR_OPCODE', 'Unrecognized checked native node')
 
-    def build_type_spec(self, typ):
-        """Build the canonical self-contained TypeSpec JSON descriptor for `derive_typed<T>`,
-        byte-identical to `general/evaluator.py::build_type_spec`."""
+    def build_type_spec(self, typ, *, allow_durable_handles=False):
+        """Build the canonical self-contained TypeSpec JSON descriptor, byte-identical to
+        `general/evaluator.py::build_type_spec`."""
         defs = {}
 
         def walk(t):
             name = t['name']
             if name in OPAQUE_NAMES:
-                raise Diagnostic('E_TYPE', 'Model result type cannot contain opaque handles')
+                if allow_durable_handles and name != 'Child':
+                    return {'opaque': type_display(t)}
+                msg = 'Child handles cannot cross task/board boundaries' if allow_durable_handles else 'Model result type cannot contain opaque handles'
+                raise Diagnostic('E_TYPE', msg)
             if name in {'I64', 'Bool', 'Text', 'Unit'}:
                 return name
             if name == 'List':
@@ -1944,6 +2047,32 @@ class Emitter:
                 result = 'value::tagged(' + self.typ(node['type']) + ',' + rust_string(name.split('::')[-1]) + ',' + rust_vec(args) + ')'
             else:
                 result = 'ctx.intrinsic(' + rust_string(name) + ',&[' + ','.join(args) + '],' + tas + ',' + self.typ_ref(node['type']) + ',' + at + ',&' + addr + ',&[' + ','.join(rust_string(e) + '.into()' for e in effects) + '])?'
+        elif kind == 'spawn':
+            callee = data['callee']
+            has_scope = data['has_scope']
+            scope_expr = 'value::to_json(&' + ev(children[0]) + ')' if has_scope else 'Json::Null'
+            arg_nodes = children[1:] if has_scope else children
+            arg_jvals = ['value::to_json(&' + ev(ch) + ')' for ch in arg_nodes]
+            tas_exprs = [
+                'Json::from((' + rust_type(ta) + '.substitute(&sub)).to_string())' if mentions(ta, self.params)
+                else 'Json::from(' + rust_string(type_display(ta)) + ')'
+                for ta in data['type_args']
+            ]
+            addr = self._push_frame(node['at'], at, lines)
+            effs = ','.join(rust_string(e) for e in effects)
+            ret_ty_expr = self.typ(node['type']['args'][0])
+            spec_var = self.fresh()
+            lines.append('let ' + spec_var + '=execution::build_type_spec(&' + ret_ty_expr + ',ctx.program,' + at + ',true)?;')
+            jres = self.fresh()
+            lines.append(
+                'let ' + jres + '=ctx.invoke_host_json("spawn_task",&['
+                'Json::from(' + rust_string(callee) + '),'
+                'Json::Array(' + rust_vec(tas_exprs) + '),'
+                'Json::Array(' + rust_vec(arg_jvals) + '),'
+                + scope_expr + ',' + spec_var
+                + '],' + at + ',&' + addr + ',&[' + effs + '])?;'
+            )
+            result = 'value::from_json(&' + jres + ',' + self.typ_ref(node['type']) + ',ctx.program,' + at + ',0,true)?'
         else:
             raise Diagnostic('E_IR_OPCODE', 'Unrecognized checked native node')
         return '{' + ''.join(lines) + result + '}'
@@ -1954,6 +2083,7 @@ class Emitter:
         functions = []
         typed_dispatch_arms = []
         erased_dispatch_arms = []
+        child_dispatch_arms = []
         entry_metas = []
         for name, (index, decl) in self.functions.items():
             fn_sidx = self.span_idx(decl['at'])
@@ -2064,6 +2194,29 @@ class Emitter:
                     dec_lines.append('let __res=f_' + str(index) + '(&mut ctx' + ''.join(',' + a for a in call_args) + ',&Frame::Root(name),0)?;')
                 enc = self.emit_to_json(decl['result'], '__res')
                 typed_dispatch_arms.append(rust_string(name) + '=>{' + ''.join(dec_lines) + 'Ok(' + enc + ')}')
+                if name in self.spawned_fns:
+                    c_dec_lines = []
+                    c_call_args = []
+                    for mi, m in enumerate(decl['members']):
+                        mvar = self.fresh()
+                        mty = m['type']
+                        c_dec_lines.append(
+                            'let ' + mvar + '=' + self.emit_from_json(mty, '&args[' + str(mi) + ']', at, '0', True) + '?;'
+                        )
+                        if mi in sp:
+                            c_call_args.append(mvar + '.as_slice()')
+                        elif self.is_copy_type(mty) or mi in op:
+                            c_call_args.append(mvar)
+                        else:
+                            c_call_args.append('&' + mvar)
+                    if pfast:
+                        c_dec_lines.append('let (mut __fuel,__max_depth)=primordial_native::cli::start_fast_budgets(options)?;')
+                        c_dec_lines.append('let __res=f_' + str(index) + '(&mut __fuel,__max_depth' + ''.join(',' + a for a in c_call_args) + ',0)?;')
+                    else:
+                        c_dec_lines.append('let mut ctx=primordial_native::cli::start_context(program.expect("verified"),options,host)?;')
+                        c_dec_lines.append('let __res=f_' + str(index) + '(&mut ctx' + ''.join(',' + a for a in c_call_args) + ',root_frame,0)?;')
+                    c_enc = self.emit_to_json(decl['result'], '__res')
+                    child_dispatch_arms.append(rust_string(name) + '=>{' + ''.join(c_dec_lines) + 'Ok(' + c_enc + ')}')
             else:
                 bindings = []
                 env = {}
@@ -2086,6 +2239,21 @@ class Emitter:
                     erased_dispatch_arms.append(rust_string(name) + '=>f_' + str(index) + '(ctx,&[],args,&Frame::Root(name),0)')
                     typed_dispatch_arms.append(
                         rust_string(name) + '=>primordial_native::cli::evaluate_erased(program.expect("verified"),dispatch_erased,name,inputs,options,host)'
+                    )
+                if name in self.spawned_fns:
+                    child_dispatch_arms.append(
+                        rust_string(name) + '=>{'
+                        'let __prog=program.expect("verified");'
+                        'let __decl=&__prog.functions[name];'
+                        'let mut __tas:Vec<Type>=Vec::with_capacity(type_args.len());'
+                        'for __ta in type_args{__tas.push(Type::parse(__ta.as_str().unwrap_or("")).map_err(|e|primordial_native::diagnostic::Diagnostic::new("E_HOST_VALUE",e))?);}'
+                        'let __sub:HashMap<String,Type>=__decl.type_params.iter().cloned().zip(__tas.iter().cloned()).collect();'
+                        'let mut __vals:Vec<Val>=Vec::with_capacity(__decl.members.len());'
+                        'for (__i,__m) in __decl.members.iter().enumerate(){__vals.push(value::from_json(&args[__i],&__m.ty.as_ref().unwrap().substitute(&__sub),__prog,&__decl.at,0,true)?);}'
+                        'let mut ctx=primordial_native::cli::start_context(__prog,options,host)?;'
+                        'let __res=f_' + str(index) + '(&mut ctx,&__tas,&__vals,root_frame,0)?;'
+                        'value::validate(&__res,&__decl.result.as_ref().unwrap().substitute(&__sub),__prog,&__decl.at,0)?;'
+                        'Ok(value::to_json(&__res))}'
                     )
         # Emit type definitions AFTER functions so all transitively-used structs/enums are registered.
         type_defs = self.emit_type_definitions()
@@ -2110,6 +2278,11 @@ class Emitter:
             + rust_string(hashlib.sha256(m['source'].encode('utf-8')).hexdigest()) + ')'
             for m in self.ir['modules']
         )
+        child_dispatch_fn = (
+            ['fn dispatch_child<\'a>(program:Option<&\'a VerifiedProgram>,name:&str,type_args:&[Json],args:&[Json],root_frame:&Frame<\'_>,options:&BTreeMap<String,String>,host:Option<&\'a mut dyn Host>)->NResult<Json>{match name{'
+             + ','.join(child_dispatch_arms + ['_=>primordial_native::diagnostic::fail("E_CALL","No compiled child target")']) + '}}']
+            if child_dispatch_arms else []
+        )
         meta_static = (
             'static META:ProgramMeta=ProgramMeta{'
             'ir:' + rust_string(metadata) + ','
@@ -2118,8 +2291,9 @@ class Emitter:
             'entry_module:' + rust_string(self.ir['entry_module']) + ','
             'has_externs:' + ('true' if self.ir['externs'] else 'false') + ','
             'modules:&[' + modules_meta + '],'
-            'entries:&[' + ','.join(entry_metas) + ']'
-            '};'
+            'entries:&[' + ','.join(entry_metas) + '],'
+            'child_dispatch:' + ('Some(dispatch_child)' if child_dispatch_arms else 'None')
+            + '};'
         )
         erased_fn = (
             ['fn dispatch_erased(ctx:&mut Context,name:&str,args:&[Val])->NResult<Val>{match name{'
@@ -2142,6 +2316,7 @@ class Emitter:
             *type_defs,
             *functions,
             *erased_fn,
+            *child_dispatch_fn,
             'fn dispatch<\'a>(program:Option<&\'a VerifiedProgram>,name:&str,inputs:&Json,options:&BTreeMap<String,String>,host:Option<&\'a mut dyn Host>)->NResult<Json>{match name{'
             + ','.join(typed_dispatch_arms + ['_=>primordial_native::diagnostic::fail("E_ENTRY","No compiled entry")']) + '}}',
             'fn main(){std::process::exit(' + entry_fn + '(&META,' + ('Some(' + rust_string(self.entry_path) + ')' if self.entry_path is not None else 'None') + ',dispatch));}',

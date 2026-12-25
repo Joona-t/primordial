@@ -66,7 +66,8 @@ ASCII identifiers (record/union names start uppercase), JSON strings (Unicode sc
 `#` comments. Public declarations, type parameters, function parameters, local bindings, pattern
 bindings and user union constructors cannot shadow builtin types, functions or
 constructors (E_DUPLICATE): the types `Outcome`, `State`, `Knowledge`, `Storage`,
-`Access`, `Artifact`, `Recovery`, `Child`, `Receipt`, the constructors `Ok`, `Err`,
+`Access`, `BoardEntry`, `ChildScope`, `ReadyChild`, `Artifact`, `Recovery`, `Child`,
+`Receipt`, the constructors `Ok`, `Err`,
 `Known`, `Unknown`, `Invalid`, `Resident`, `Recoverable`, `Missing`, `Allowed`,
 `Withheld`, and the builtin functions tabulated below (so a user union cannot have a
 `Missing` case; the example above says `Absent`). Record field labels remain in their
@@ -113,12 +114,19 @@ The lock holds no absolute paths, so two copies of a package produce identical l
 
 Durable stores carry SQLite `user_version` 1 (v0.1 workflows) or 2 (general programs);
 engines refuse the other and never migrate on open. `primordial store-info --store S`
-describes a store read-only. `primordial migrate --store S --to meta-1` is the only
-supported upgrade: after an online backup it adds, in one transaction, `store_meta`
-(declared schema, format, semantics) and `store_migrations` (receipts); `user_version`
-is unchanged so every engine keeps reading the store. Unknown versions, unknown declared
-semantics or unknown migration names reject before any write; an interrupted migration
-rolls back and the next attempt completes with exactly one receipt.
+describes a store read-only. `primordial migrate --store S --to meta-1` adds, after an
+online backup and in one transaction, `store_meta` (declared schema, format, semantics)
+and `store_migrations` (receipts), leaving `user_version` unchanged so every engine
+keeps reading the store. `primordial migrate --store S --to swarm-2` is the additive
+schema-2 migration for v1.2 Swarm Core blackboards: it refuses schema-1 stores
+(`E_STORE_SCHEMA`), backs up the store, adds `g_boards` and `g_board_entries`, records
+`extensions = swarm-2` in `store_meta` (composing cleanly with `meta-1` in either
+order), and keeps `user_version = 2`; fresh stores opened for programs or capabilities
+that enable `board.*` create `g_boards` and `g_board_entries` directly without
+auto-creating `store_meta`, whereas unmigrated 11-table v1.1 stores fail board
+operations with `E_STORE_MIGRATION_REQUIRED` until migrated. Unknown versions, unknown
+declared semantics or unknown migration names reject before any write; an interrupted
+migration rolls back and the next attempt completes with exactly one receipt.
 
 `primordial trace --store S --run-id R [--source FILE [--root R]] [--show-bodies]
 [--show-receipts] [--json]` is the read-only view of one run: the store is opened with
@@ -141,7 +149,10 @@ stores only and rejects a schema-2 store with E_STORE_SCHEMA; `primordial runtim
 
 Expressions: literals (`true`, `false`, integers, strings, `unit`), immutable names,
 exact named records `Entry { title: "x", hits: 1 }`, union constructor `Found<I64>(3)`,
-function calls with explicit generic arguments, lists, projection, list indexing,
+function calls with explicit generic arguments, `spawn callee(args...)` and
+`spawn(scope_expr) callee(args...)` structured task/function spawns returning
+`Child<R>` (requiring `task.spawn` plus the callee's effects, with optional
+`scope_expr: ChildScope`), lists, projection, list indexing,
 unary `-` / `!`, arithmetic/comparison/boolean operators, `if ... { return ...; }
 else { return ...; }` (an expression whose two block branches have one common type;
 there is no `if` statement), and exhaustive `match` expressions. A block contains zero or
@@ -238,6 +249,9 @@ fails E_HOST_REQUIRED. Generic builtins take an explicit type argument
 | list_get<T> | List<T> × I64 → Outcome<T> | element or Err "List index out of bounds" (the index expression `xs[i]` fails E_BOUNDS instead) |
 | list_range | I64 × I64 → List<I64> | `[start, start + 1, ..., end - 1]` (empty when `end <= start`; over 1000000 items is E_VALUE_LIMIT) |
 | state_join | State × State → State | conservative composition, tables below |
+| state_join_all | List<State> → State | pessimistic fold of `state_join`; empty list returns `Known/Resident/Allowed` |
+| state_merge | State × State → State | Belnap–Fitting epistemic observation merge (`Unknown < Known < Invalid`, `Missing < Recoverable < Resident`, conservative `Allowed < Withheld`) |
+| state_merge_all | List<State> → State | epistemic fold of `state_merge`; empty list returns `Unknown/Missing/Allowed` |
 | state_available | State → Bool | true exactly for Known, Resident, Allowed |
 
 | Host operation | Signature | Required effects | Behavior |
@@ -246,6 +260,9 @@ fails E_HOST_REQUIRED. Generic builtins take an explicit type argument
 | artifact_text | Artifact<Text> → Text | store.read | loads the text after integrity and source-chain checks |
 | derive | Artifact<Text> → Artifact<Text> | store.read, store.write, model.call | model job through the configured provider adapter (`--provider stub`, the offline extractive stub, by default; or `generic_cli`, `codex`, `gemini`, `openai_http`); the intent is journaled before the call; a provider failure before any response (`E_PROVIDER_*`: exit, timeout, output limit, malformed output) is re-issued in the same process up to `--max-provider-faults` more times (default 2), each journaled as a `provider-fault` marker row and counted against `--max-calls` (B2, 2026-11-04); a call without a receipt after that, or after a response, is `E_EFFECT_UNCERTAIN` for that run and is retried by the next run once the host that issued it is gone (the intent records its holder, pid and host token; each retry journals a marker row `<address>/retry/<n>` with the new holder; a live holder's call is never duplicated), one more attempt counted against `--max-calls` (the budget is the row count), unless `reconcile` supplied an observed receipt first; a child's recorded failed await is terminal |
 | derive_try | Artifact<Text> → Outcome<Artifact<Text>> | store.read, store.write, model.call | fault-catching model call: retries transient pre-response `E_PROVIDER_*` faults like `derive`, but when `--max-provider-faults` is exhausted commits and replays `Err("<E_PROVIDER_*>")` deterministically instead of aborting the run |
+| derive_on | Text × Artifact<Text> → Artifact<Text> | store.read, store.write, model.call | role-routed model call targeting a named role in `--providers-config` (`primordial-providers-1`) with per-role `model.call` scoping and durable SQLite per-role budgets; compatible with `--detached-calls` |
+| derive_try_on | Text × Artifact<Text> → Outcome<Artifact<Text>> | store.read, store.write, model.call | fault-catching role-routed model call combining `derive_try` and `derive_on` |
+| derive_typed_on<T> | Text × Artifact<Text> → Outcome<T> | store.read, store.write, model.call | role-routed generic non-opaque typed model call for any closed scalar, list, record, or union `T` (opaque handles reject with `E_TYPE`) |
 | derive_i64 | Artifact<Text> → Outcome<I64> | store.read, store.write, model.call | typed model call (2026-11-04): the runtime appends "Reply with a single integer and nothing else." to the prompt and hands the provider a JSON schema for one object `{"answer": <integer>}` (per call, never part of the identity); the answer is validated either as that JSON object (strict JSON: `NaN` and `Infinity` reject) or as plain text `-?(0|[1-9][0-9]*)` within I64 after trimming exactly the language's whitespace set (space, tab, newline, carriage return, vertical tab, form feed; no other character), journals a rejected answer that will be re-issued as an `invalid-answer` marker (`<address>/retry/<n>`, text kept up to 4 KiB cut on a character boundary; every marker counts against `--max-calls`), while the last rejected answer, which is not re-issued, costs nothing and is recorded by the receipt (`shape`, `reason`, `answer_artifact`) and re-issues the call up to `--max-invalid-answers` more times in the same run (default 2), each counted against `--max-calls`; after that the result is `Err("E_MODEL_SHAPE")`; nothing is coerced; the raw answer is an artifact named in the receipt; replay returns the typed value |
 | derive_bool | Artifact<Text> → Outcome<Bool> | store.read, store.write, model.call | as `derive_i64` with the tail "Reply with exactly true or false and nothing else." and a case-insensitive `true`/`false` |
 | derive_choice | Artifact<Text> × List<Text> → Outcome<Text> | store.read, store.write, model.call | as `derive_i64` with the tail "Reply with exactly one of these words and nothing else: a, b, …"; the answer must equal one option, or match exactly one case-insensitively, and the option is returned; options must be nonempty, distinct and trimmed by the same whitespace set (`E_ARGUMENT`) |
@@ -264,30 +281,48 @@ fails E_HOST_REQUIRED. Generic builtins take an explicit type argument
 | spawn_derive | Artifact<Text> → Child<Artifact<Text>> | store.read, store.write, model.call, task.spawn | starts a structured child derivation under the host's child grants |
 | await_derive | Child<Artifact<Text>> → Outcome<Artifact<Text>> | task.join | joins the child once; Err carries the child's diagnostic code |
 | cancel_child | Child<Artifact<Text>> → Unit | task.cancel | durable cancellation of the child |
+| await_child<T> | Child<T> → Outcome<T> | task.join | joins an arbitrary `spawn` child once, atomically recording `<spawn_addr>/terminal` in `g_events` so crash/replay never re-executes completed children |
+| await_all<T> | List<Child<T>> → List<Outcome<T>> | task.join | joins every child in order (duplicate handles reject with `E_CHILD_DUPLICATE`), committing per-child terminal markers atomically |
+| await_any<T> | List<Child<T>> → Outcome<ReadyChild<T>> | task.join | returns the first settled child as `Ok(ReadyChild { index, value })` (`Err("E_CHILD_EMPTY")` on empty list), consuming only that child while siblings stay live |
+| cancel_task<T> | Child<T> → Unit | task.cancel | durable cancellation of an arbitrary `spawn` child |
+| cancel_all<T> | List<Child<T>> → Unit | task.cancel | durable cancellation of a list of `spawn` children |
+| board_post<T> | Text × Text × Text × T → I64 | board.write | `board_post<T>(board, author, kind, payload)` appends a typed entry (payload may hold verified `Artifact<Text>` provenance handles, never `Child`), returning monotonic `seq`; incompatible board types reject with `E_BOARD_TYPE`, full capacity with `E_BACKPRESSURE`, unmigrated v1.1 stores with `E_STORE_MIGRATION_REQUIRED` |
+| board_read<T> | Text × I64 × I64 → List<BoardEntry<T>> | board.read | `board_read<T>(board, since_seq, limit)` reads typed entries after `since_seq` deterministically via `g_events` |
+| board_wait<T> | Text × I64 × I64 → Outcome<List<BoardEntry<T>>> | board.read | `board_wait<T>(board, since_seq, timeout_ms)` waits via condition-variable wakeup for entries after `since_seq`, returning `Ok(entries)` or `Err("E_BOARD_TIMEOUT")`, journaled for deterministic replay |
+| board_seq | Text → I64 | board.read | returns the board's current highest committed sequence number (`0` when empty) |
+| board_observe | Text → State | board.read | observes `Known/Resident/Allowed` when populated, `Unknown/Missing/Allowed` when empty, or `Unknown/Missing/Withheld` without querying SQLite when scoped authority withholds the board |
 | mailbox_version | Text → I64 | mailbox.read | version of the named mailbox |
 | mailbox_send | Text × Text × Artifact<Text> × I64 → I64 | mailbox.send, store.read | `mailbox_send(mailbox, message_id, artifact, expected_version)` returns the sequence number; identical id and evidence deduplicate, conflicting evidence, stale versions and full capacity reject |
 | mailbox_receive | Text × I64 → Outcome<Artifact<Text>> | mailbox.receive, store.read | `mailbox_receive(mailbox, expected_version)` consumes the next message or returns Err "E_MAILBOX_EMPTY" |
 
 `Artifact<T>`, `Recovery<T>`, `Child<T>` and `Receipt` are opaque host handles: source
 cannot construct them and program input JSON cannot carry them (E_INPUT_OPAQUE). For
-`state.*`, `mailbox.*` and `file.read` the grant resource is the operation's first
-argument; every other effect is admitted on the resource `default`. `--allow` grants
-every resource of the named effects; `--capabilities FILE` lists resources per effect,
-fixes mailbox capacities (a mailbox without one is E_SCOPE) and maps file resources.
+`state.*`, `mailbox.*`, `board.*` and `file.read` the grant resource is the operation's
+first argument; for `model.call` the resource is the role name (`default` or the target
+role from `--providers-config`); every other effect is admitted on the resource
+`default`. `--allow` grants every resource of the named effects; `--capabilities FILE`
+lists resources per effect, fixes mailbox and board capacities (a mailbox without one
+is E_SCOPE; `boards` defaults to 10000), maps file resources, and defines non-widening
+`child_profiles` checked against root grants (`E_DELEGATION`).
 Typed foreign endpoints registered through `--foreign-registry` are additional host
 operations whose names and signatures come from that host file, not from this table.
 
-## Orthogonal absence
+## Orthogonal absence and dual bilattice
 
 Knowledge: Known / Unknown / Invalid. Storage: Resident / Recoverable / Missing.
 Access: Allowed / Withheld. These are independent nominal union axes in builtin
 `State { knowledge: Knowledge, storage: Storage, access: Access }`. Present empty
-Text remains ordinary known data. `state_join(a,b)` is conservative composition:
+Text remains ordinary known data. `state_join(a,b)` and `state_join_all(xs)` perform
+conservative (pessimistic) composition (empty fold identity `Known/Resident/Allowed`):
 Invalid dominates Unknown dominates Known; Missing dominates Recoverable dominates
-Resident; Withheld dominates Allowed. All18 combinations (3x3x2) are represented. `state_available(s)` is true exactly for Known,Resident,
+Resident; Withheld dominates Allowed. `state_merge(a,b)` and `state_merge_all(xs)`
+perform Belnap–Fitting epistemic observation merge (empty fold identity
+`Unknown/Missing/Allowed`): `Unknown < Known < Invalid`, `Missing < Recoverable < Resident`,
+while Access stays conservative (`Allowed < Withheld`) so confidentiality never widens.
+All18 combinations (3x3x2) are represented. `state_available(s)` is true exactly for Known,Resident,
 Allowed. Access denial never implies missing storage or unknown knowledge. No state
 implicitly converts to Text/Artifact. Recovery and observation can explicitly produce
-new states; join does not claim to recover data. Functions are standard pure helpers.
+new states; join and merge do not claim to recover data. Functions are standard pure helpers.
 
 ## Small-core guide
 
