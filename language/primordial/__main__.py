@@ -8,7 +8,7 @@ import sqlite3
 import sys
 from . import VERSION
 from .frontend import Diagnostic, MAX_SOURCE_BYTES, check
-from .bytecode import MAX_IR_BYTES, lower, verify
+from .bytecode import lower, verify
 from .runtime import execute, inspect_store
 from .general import lex, load, evaluate, SEMANTICS
 from .diagnostics import diagnostic_dict

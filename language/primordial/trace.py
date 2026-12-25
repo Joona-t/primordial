@@ -43,7 +43,7 @@ REDACTED_KEYS = {'env', 'environ', 'environment', 'argv', 'args', 'arguments', '
                  'session_id', 'sessionid', 'session', 'cookie', 'cookies', 'set_cookie', 'bearer', 'auth',
                  'oauth', 'files', 'dependencies', 'path_bindings', 'private_key', 'secret_key',
                  'client_secret', 'access_token', 'refresh_token', 'id_token',
-                 'x_goog_api_key', 'ocp_apim_subscription_key', 'anthropic_api_key', 'openai_api_key',
+                 'x_goog_api_key', 'ocp_apim_subscription_key', 'anthropic_api_key', 'openai_api_key',  # paid-api-gate:doc-ref
                  'x_auth_token', 'x_amz_security_token', 'subscription_key', 'signature', 'pin',
                  'passphrase', 'jwt', 'assertion', 'otp'}
 REDACTED_PARTS = {'env', 'environ', 'argv', 'cwd', 'home', 'path', 'token', 'secret', 'secrets', 'password',

@@ -581,7 +581,6 @@ if __name__ == "__main__":
 
     print("=== forge_chamber.py — Chamber/Context System (Phase 3) ===\n")
 
-    from forge_nulls import AbsenceState
     from forge_stage_output import create_v1_stage_artifact, create_v1_stage_summary
 
     tmp_dir = Path(tempfile.mkdtemp(prefix="forge_chamber_"))

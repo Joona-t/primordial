@@ -21,7 +21,7 @@ import uuid
 from pathlib import Path
 
 from .frontend import Diagnostic
-from .providers import LocalCLIProvider, subscription_environment
+from .providers import provider_from_config, subscription_environment
 from .runtime import canonical
 
 
@@ -50,8 +50,7 @@ def main(argv):
     try:
         config = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
         run_id, key, provider = config["run_id"], config["key"], config["provider"]
-        adapter = LocalCLIProvider(tuple(provider["argv"]), identity=provider["identity"],
-                                   timeout=provider["timeout"], max_output=provider["max_output"])
+        adapter = provider_from_config(provider)
     except (IndexError, KeyError, TypeError, ValueError, OSError, Diagnostic):
         return 4
     holder = {"pid": os.getpid(), "token": uuid.uuid4().hex}

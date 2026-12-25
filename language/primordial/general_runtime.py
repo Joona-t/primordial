@@ -15,7 +15,7 @@ import time
 import uuid
 from .frontend import Diagnostic
 from .runtime import Store, canonical, digest, validate_text, REF, RUN_ID, check_declared_meta
-from .capabilities import Capabilities
+from .capabilities import Capabilities  # noqa: F401
 from .general.checker import resolve_path
 from .concurrency import Budget, Cancellation, TaskGroup
 from .providers import OfflineProvider, ProviderResult
@@ -31,6 +31,7 @@ SIGNATURES = {
     "remember": (("Text",), "Artifact<Text>", {"store.write"}),
     "artifact_text": (("Artifact<Text>",), "Text", {"store.read"}),
     "derive": (("Artifact<Text>",), "Artifact<Text>", {"store.read", "store.write", "model.call"}),
+    "derive_try": (("Artifact<Text>",), "Outcome<Artifact<Text>>", {"store.read", "store.write", "model.call"}),
     # Typed model results (design/typed-derive-research.md, 2026-11-04, reference engine first): the
     # answer is validated at the boundary against the declared shape; an invalid answer is journaled
     # as an `invalid-answer` marker and the call re-issued up to MAX_INVALID times in the same run;
@@ -39,11 +40,14 @@ SIGNATURES = {
     "derive_bool": (("Artifact<Text>",), "Outcome<Bool>", {"store.read", "store.write", "model.call"}),
     "derive_choice": (("Artifact<Text>", "List<Text>"), "Outcome<Text>", {"store.read", "store.write", "model.call"}),
     "compact": (("Artifact<Text>",), "Recovery<Text>", {"store.read"}),
+    "compact_summary": (("Artifact<Text>", "I64"), "Artifact<Text>", {"store.read", "store.write"}),
     "recover": (("Recovery<Text>",), "Outcome<Artifact<Text>>", {"store.read"}),
+    "recovery_state": (("Recovery<Text>",), "State", {"store.read"}),
     "publish": (("Artifact<Text>",), "Receipt", {"store.read", "outbox.write"}),
     "checkpoint": ((), "Unit", set()),
     "read_text": (("Text",), "Outcome<Text>", {"file.read"}),
     "state_get": (("Text",), "Outcome<Text>", {"state.read"}),
+    "state_observe": (("Text",), "State", {"state.read"}),
     "state_version": (("Text",), "I64", {"state.read"}),
     "state_put": (("Text", "Text", "I64"), "I64", {"state.write"}),
     "spawn_derive": (("Artifact<Text>",), "Child<Artifact<Text>>", {"store.read", "store.write", "model.call", "task.spawn"}),
@@ -85,6 +89,36 @@ def outcome(kind, ok, payload):
 
 def failure(kind, code):
     return outcome(kind, False, code)
+
+
+def state_value(knowledge, storage, access):
+    return {
+        "$type": "State",
+        "fields": {
+            "knowledge": {"$type": "Knowledge", "tag": knowledge, "values": []},
+            "storage": {"$type": "Storage", "tag": storage, "values": []},
+            "access": {"$type": "Access", "tag": access, "values": []},
+        },
+    }
+
+
+def _valid_state_value(value):
+    if not isinstance(value, dict) or set(value) != {"$type", "fields"} or value.get("$type") != "State":
+        return False
+    fields = value.get("fields")
+    if not isinstance(fields, dict) or set(fields) != {"knowledge", "storage", "access"}:
+        return False
+    specs = (
+        ("knowledge", "Knowledge", ("Known", "Unknown", "Invalid")),
+        ("storage", "Storage", ("Resident", "Recoverable", "Missing")),
+        ("access", "Access", ("Allowed", "Withheld")),
+    )
+    for key, ty_name, tags in specs:
+        v = fields.get(key)
+        if (not isinstance(v, dict) or set(v) != {"$type", "tag", "values"}
+                or v.get("$type") != ty_name or v.get("tag") not in tags or v.get("values") != []):
+            return False
+    return True
 
 
 def handle(value, kind):
@@ -495,7 +529,7 @@ class DurableHost:
         # and commits its response row itself (`callworker.py`); needs an adapter with `config()`.
         self.detached = bool(detached_calls)
         if self.detached and not hasattr(adapter, "config"):
-            raise Diagnostic("E_ARGUMENT", "--detached-calls needs the claude provider")
+            raise Diagnostic("E_ARGUMENT", "--detached-calls requires a live provider")
         with _LIVE_HOSTS_LOCK:
             _LIVE_HOSTS.add(self.holder["token"])
         self.store, self.run_id, self.identity = store, run_id, identity
@@ -755,6 +789,13 @@ class DurableHost:
             else:
                 handle(arg, kind)
         caps = capabilities or self.capabilities
+        if op == "state_observe":
+            if declared is not None and "state.read" not in declared:
+                raise Diagnostic("E_EFFECT", "Task did not declare state.read")
+            if "state.read" not in caps.grants:
+                raise Diagnostic("E_PERMISSION", "Host did not grant state.read on " + args[0])
+            self.budget.check(self.cancellation)
+            return
         for effect in effects:
             resource = args[0] if effect.startswith(("file.", "state.", "mailbox.")) else "default"
             caps.admit(effect, resource, declared)
@@ -817,6 +858,8 @@ class DurableHost:
             valid = result is None
         elif kind == "I64":
             valid = type(result) is int and -(2**63) <= result < 2**63
+        elif kind == "State":
+            valid = _valid_state_value(result)
         elif kind.startswith("Outcome<"):
             valid = (isinstance(result, dict) and set(result) == {"$type", "tag", "values"}
                      and result["$type"] == kind and result["tag"] in {"Ok", "Err"}
@@ -852,13 +895,13 @@ class DurableHost:
         if not isinstance(address, str) or not 1 <= len(address) <= 8192:
             raise Diagnostic("E_EVENT_ADDRESS", "Invalid dynamic event address")
         self._admit(op, args, declared_effects)
-        if op != "recover":
+        if op not in {"recover", "recovery_state"}:
             with self.store.transaction():
                 self._validate_refs(args)
         if self.foreign_registry is not None and op in self.foreign_registry.endpoints:
             return self._foreign(op, args, address, declared_effects)
-        if op == "derive":
-            return self._derive(args[0], address, declared_effects, self.cancellation)
+        if op in {"derive", "derive_try"}:
+            return self._derive(args[0], address, declared_effects, self.cancellation, op=op)
         if op in TYPED_DERIVE:
             if op == "derive_choice" and (not isinstance(args[1], list) or not args[1] or len(set(args[1])) != len(args[1])
                                           or any(not isinstance(o, str) or not o.strip(ANSWER_WHITESPACE) or o != o.strip(ANSWER_WHITESPACE) for o in args[1])):
@@ -970,8 +1013,10 @@ class DurableHost:
                 intent_json = self._derive_intent_canonical(address, op, args, artifact["id"])
                 self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, intent_json))
         self.fault("after_intent", address)
-        prompt = source["text"] + (shape_tail(op, args) if op != "derive" else "")
+        untyped = op in {"derive", "derive_try"}
+        prompt = source["text"] + ("" if untyped else shape_tail(op, args))
         shaped = None
+        terminal_fault = None
         faults = 0
         attempt = 0
         # `attempt` counts answers that were judged, never provider faults (review of 2026-11-05,
@@ -985,16 +1030,22 @@ class DurableHost:
             fault_code = None
             try:
                 try:
-                    response = self._call(prompt, address, None if op == "derive" else shape_schema(op, args), cancellation)
+                    response = self._call(prompt, address, None if untyped else shape_schema(op, args), cancellation)
                 except Diagnostic as exc:
                     # B2 step 1 (2026-11-04): a provider failure before any response (exit, timeout,
                     # malformed output) is re-issued in this process up to the budget's bound, each
                     # attempt journaled as a `provider-fault` marker and counted against the call
                     # budget, so a transient fault costs no restart and no child is made terminal by
                     # it. Anything after a response stays uncertain and is handled at restart.
-                    if not exc.code.startswith("E_PROVIDER_") or faults >= self.budget.max_provider_faults:
+                    if not exc.code.startswith("E_PROVIDER_"):
                         raise
-                    fault_code = exc.code
+                    if faults >= self.budget.max_provider_faults:
+                        if op == "derive_try":
+                            terminal_fault = exc.code
+                        else:
+                            raise
+                    else:
+                        fault_code = exc.code
                 else:
                     if not isinstance(response, ProviderResult):
                         raise Diagnostic("E_PROVIDER_RESULT", "Adapter must return ProviderResult")
@@ -1002,13 +1053,15 @@ class DurableHost:
                     self.fault("after_response", address)
             except Exception as exc:
                 raise Diagnostic("E_EFFECT_UNCERTAIN", "External call lacks a committed valid receipt; intent retained, retried on the next run") from exc
+            if terminal_fault is not None:
+                break
             if fault_code is not None:
                 # Journaled outside the uncertainty wrapper so a refused budget is E_BUDGET on both
                 # engines (review 2, F1).
                 faults += 1
                 self._journal_marker(address, "provider-fault", reason=fault_code, cancellation=cancellation)
                 continue
-            if op == "derive":
+            if untyped:
                 break
             try:
                 shaped = ("Ok", shape_value(op, args, response.text))
@@ -1026,6 +1079,18 @@ class DurableHost:
                 # A rejected answer that will be re-issued is journaled, charged and re-issued.
                 self._journal_marker(address, "invalid-answer", reason=reason, cancellation=cancellation,
                                      text=kept_text(response.text))
+        if terminal_fault is not None:
+            with self.store.lock:
+                with self.store.transaction():
+                    saved, _ = self._saved(address, op, args)
+                    if saved:
+                        raise Diagnostic("E_RECONCILE_CONFLICT", "Intent was reconciled while provider was running")
+                    result = failure("Artifact<Text>", terminal_fault)
+                    self._save(address, op, args, result)
+                    receipt = {"shape": "Err", "reason": terminal_fault, "fault_attempts": faults + 1}
+                    self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(receipt)))
+            self.fault("after_commit", address)
+            return result
         try:
             output_size = len(response.text.encode("utf-8"))
             with self.store.lock:
@@ -1040,13 +1105,18 @@ class DurableHost:
                     ref = self.store.put(response.text, [artifact["id"]])
                     if op == "derive":
                         result = opaque("Artifact<Text>", ref)
+                    elif op == "derive_try":
+                        result = outcome("Artifact<Text>", True, opaque("Artifact<Text>", ref))
                     elif op == "derive_typed":
                         result = outcome(args[1]["type"], shaped[0] == "Ok", shaped[1])
                     else:
                         result = outcome(SIGNATURES[op][1][len("Outcome<"):-1], shaped[0] == "Ok", shaped[1])
                     self._save(address, op, args, result)
                     receipt = dict(response.receipt) if isinstance(response.receipt, dict) else {"observation": response.receipt}
-                    if op != "derive":
+                    if op == "derive_try":
+                        receipt["answer_artifact"] = ref
+                        receipt["shape"] = "Ok"
+                    elif op != "derive":
                         receipt["answer_artifact"] = ref
                         receipt["shape"] = shaped[0]
                         if shaped[0] == "Err":
@@ -1142,6 +1212,18 @@ class DurableHost:
         if op == "compact":
             ref = handle(args[0], "Artifact<Text>"); self.store.load(ref)
             return opaque("Recovery<Text>", ref)
+        if op == "compact_summary":
+            ref = handle(args[0], "Artifact<Text>")
+            max_chars = args[1]
+            if max_chars < 0:
+                raise Diagnostic("E_ARGUMENT", "compact_summary requires nonnegative max_chars")
+            body = self.store.load(ref)["text"]
+            total = len(body)
+            kept = min(total, max_chars)
+            preview = body[:kept]
+            ellipsis = "..." if total > kept else ""
+            summary = f"[primordial:compacted source={ref} chars={kept}/{total}] {preview}{ellipsis}"
+            return opaque("Artifact<Text>", self.store.put(summary, [ref]))
         if op == "recover":
             ref = handle(args[0], "Recovery<Text>")
             try:
@@ -1149,6 +1231,14 @@ class DurableHost:
                 return outcome("Artifact<Text>", True, opaque("Artifact<Text>", ref))
             except Diagnostic as exc:
                 return failure("Artifact<Text>", exc.code)
+        if op == "recovery_state":
+            ref = handle(args[0], "Recovery<Text>")
+            try:
+                self.store.load(ref)
+                return state_value("Known", "Recoverable", "Allowed")
+            except Diagnostic as exc:
+                k = "Invalid" if exc.code == "E_INTEGRITY" else "Unknown"
+                return state_value(k, "Missing", "Allowed")
         if op == "publish":
             ref = handle(args[0], "Artifact<Text>"); body = self.store.load(ref)
             self.store.db.execute("INSERT INTO g_outbox VALUES (?,?,?,?)", (self.run_id, address, ref, body["text"]))
@@ -1167,6 +1257,12 @@ class DurableHost:
                 return failure("Text", "E_FILE_READ")
         if op.startswith("state_"):
             key = args[0]
+            if op == "state_observe":
+                allowed = self.capabilities.grants.get("state.read", frozenset())
+                if "*" not in allowed and key not in allowed:
+                    return state_value("Unknown", "Missing", "Withheld")
+                present = self.store.db.execute("SELECT 1 FROM g_state WHERE key=?", (key,)).fetchone() is not None
+                return state_value("Known", "Resident", "Allowed") if present else state_value("Unknown", "Missing", "Allowed")
             row = self.store.db.execute("SELECT * FROM g_state WHERE key=?", (key,)).fetchone()
             version = row["version"] if row else 0
             if op == "state_version": return version

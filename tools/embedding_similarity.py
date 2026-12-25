@@ -29,7 +29,6 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from semantic_provenance_fidelity import (
     jaccard_similarity,
-    token_overlap_ratio,
     weighted_token_overlap,
     SPFMetric,
 )

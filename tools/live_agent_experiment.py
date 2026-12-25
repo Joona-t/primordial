@@ -19,7 +19,6 @@ import sys
 import os
 import json
 import time
-import hashlib
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,15 +26,15 @@ from pathlib import Path
 # Add tools dir to path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from forge_nulls import absent, AbsenceState, validate_record, is_absent
+from forge_nulls import AbsenceState
 from forge_chamber import (
     create_chamber, register_stage, seal_chamber,
-    validate_chamber, save_chamber, get_context_view,
+    validate_chamber, save_chamber,
 )
 from forge_stage_output import (
-    create_v1_stage_artifact, create_v1_stage_summary, validate_v1_stage,
+    create_v1_stage_artifact, create_v1_stage_summary,
 )
-from forge_reversible_summary import create_summary_view, is_grounded
+from forge_reversible_summary import is_grounded
 from forge_trace_codec import encode_trace, verify_trace, trace_stats
 from semantic_provenance_fidelity import SPFMetric
 from findings_ledger import FindingsLedger, Finding
@@ -73,7 +72,7 @@ AGENT_TASKS = {
         "role": "security",
         "prompt": (
             "Analyze the TypeScript codebase at ~/the-forge/src/. "
-            "Focus on: (1) .env handling — is ANTHROPIC_API_KEY safe from leaking into logs, "
+            "Focus on: (1) .env handling — is ANTHROPIC_API_KEY safe from leaking into logs, "  # paid-api-gate:doc-ref
             "(2) the dashboard CORS policy (origin: '*'), "
             "(3) SEC EDGAR user-agent compliance, "
             "(4) any URLs or API keys that could leak into collector output JSON. "

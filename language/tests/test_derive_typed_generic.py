@@ -237,7 +237,7 @@ class GenericDeriveTypedTests(unittest.TestCase):
                         [str(binary), "--lock", str(lock_path), "--store", str(nat_db),
                          "--run-id", f"run-{name}", "--allow", "store.read,store.write,model.call",
                          "--inputs", json.dumps({"q": "extract"}),
-                         "--provider", "claude", "--provider-executable", str(shim_bin), "--json"],
+                         "--provider", "generic_cli", "--provider-executable", str(shim_bin), "--json"],
                         capture_output=True, text=True, env=env, timeout=120,
                     )
                     self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -246,7 +246,7 @@ class GenericDeriveTypedTests(unittest.TestCase):
                     self.assertEqual(len(calls_after_nat), len(answers))
 
                     # 2. Cross-engine replay: Python reference replays nat_db with ZERO model calls!
-                    provider = LocalCLIProvider.claude(executable=str(shim_bin), timeout=60, max_output=1048576)
+                    provider = LocalCLIProvider.generic_cli(executable=str(shim_bin), timeout=60, max_output=1048576)
                     ref_replay = execute_general(
                         program, {"q": "extract"}, nat_db, f"run-{name}",
                         Capabilities.unrestricted_names(EFFECTS), adapter=provider,
@@ -258,7 +258,7 @@ class GenericDeriveTypedTests(unittest.TestCase):
                     # 3. Fresh Python reference run into ref_db (with fresh shim) + Native replay with ZERO calls!
                     shim_dir2 = root / f"shim2-{name}"
                     shim_bin2 = shim.generate(shim_dir2, mode="stub", fault_call=0, crash_call=0, answers=answers)
-                    provider2 = LocalCLIProvider.claude(executable=str(shim_bin2), timeout=60, max_output=1048576)
+                    provider2 = LocalCLIProvider.generic_cli(executable=str(shim_bin2), timeout=60, max_output=1048576)
                     ref_out = execute_general(
                         program, {"q": "extract"}, ref_db, f"run-{name}",
                         Capabilities.unrestricted_names(EFFECTS), adapter=provider2,
@@ -271,7 +271,7 @@ class GenericDeriveTypedTests(unittest.TestCase):
                         [str(binary), "--lock", str(lock_path), "--store", str(ref_db),
                          "--run-id", f"run-{name}", "--allow", "store.read,store.write,model.call",
                          "--inputs", json.dumps({"q": "extract"}),
-                         "--provider", "claude", "--provider-executable", str(shim_bin2), "--json"],
+                         "--provider", "generic_cli", "--provider-executable", str(shim_bin2), "--json"],
                         capture_output=True, text=True, env=env, timeout=120,
                     )
                     self.assertEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)

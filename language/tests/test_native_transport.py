@@ -96,11 +96,11 @@ class NativeTransportTests(unittest.TestCase):
     def test_provider_fixture_and_structured_children(self):
         self.assertEqual(self.probe("provider", {"provider": {"kind": "stub"}, "text": "🜂" * 300})["text"], "🜂" * 240)
         env = dict(os.environ, PRIMORDIAL_TEST_SECRET="synthetic-do-not-forward")
-        result = self.probe("provider", {"provider": {"kind": "claude", "executable": str(self.binary), "timeout": 2, "max_output": 4096}, "text": "synthetic"}, env=env)
+        result = self.probe("provider", {"provider": {"kind": "generic_cli", "executable": str(self.binary), "timeout": 2, "max_output": 4096}, "text": "synthetic"}, env=env)
         self.assertEqual(result["text"], "synthetic")
         self.assertFalse(result["receipt"]["usage"]["unlisted_environment_present"])
-        self.assertEqual(result["identity"], "claude-subscription-cli-v1:" + hashlib.sha256(self.binary.read_bytes()).hexdigest())
-        deep = self.probe("provider", {"provider": {"kind": "claude", "executable": str(self.binary), "timeout": 2, "max_output": 4096}, "text": "synthetic-deep"})
+        self.assertEqual(result["identity"], "generic-cli-v1:" + hashlib.sha256(self.binary.read_bytes()).hexdigest())
+        deep = self.probe("provider", {"provider": {"kind": "generic_cli", "executable": str(self.binary), "timeout": 2, "max_output": 4096}, "text": "synthetic-deep"})
         nested=deep["receipt"]["usage"]["nested"]
         for _ in range(160):nested=nested[0]
         self.assertEqual(nested,"deep")

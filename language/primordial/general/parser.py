@@ -103,7 +103,7 @@ class Parser:
         if len(token.value) > 19: fail("E_OVERFLOW", "Integer literal outside I64", token)
         return -int(token.value) if negative else int(token.value)
     def qualified(self):
-        start=self.i;name=self.ident().value
+        name=self.ident().value
         j=self.i
         while j+1<len(self.tokens) and self.tokens[j].value=='.' and self.tokens[j+1].kind=='identifier':j+=2
         if self.tokens[j].value=='::':

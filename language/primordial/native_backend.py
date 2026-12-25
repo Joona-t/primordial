@@ -242,7 +242,7 @@ TYPED_ARITH_FN = {'+': 'add', '-': 'sub', '*': 'mul', '/': 'div', '%': 'rem'}
 OPAQUE_NAMES = frozenset({'Artifact', 'Recovery', 'Receipt', 'Child'})
 PURE_INTRINSICS = frozenset({
     'text_len', 'text_concat', 'text_contains', 'text_split', 'text_join',
-    'i64_text', 'parse_i64', 'list_len', 'list_push', 'list_concat', 'list_get',
+    'i64_text', 'parse_i64', 'list_len', 'list_push', 'list_concat', 'list_get', 'list_range',
     'state_join', 'state_available',
 })
 BUILTIN_TYPE_DECLS = {
@@ -1440,6 +1440,11 @@ class Emitter:
                 b = ev(children[1])
                 self.flush_fuel(pending, lines, fuel_ref)
                 return 'typed::list_concat(' + a + ',' + b + ',' + at + ')?'
+            if name == 'list_range':
+                a = ev(children[0])
+                b = ev(children[1])
+                self.flush_fuel(pending, lines, fuel_ref)
+                return 'typed::list_range(' + a + ',' + b + ',' + at + ')?'
             if name == 'list_get':
                 sl = self._borrow_slice(children[0], env, effects, pure_fast, lines, pending)
                 sl_var = self.fresh()

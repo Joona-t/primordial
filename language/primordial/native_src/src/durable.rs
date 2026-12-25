@@ -784,6 +784,49 @@ impl Fault {
     }
 }
 
+fn state_json(knowledge: &str, storage: &str, access: &str) -> Value {
+    json!({
+        "$type": "State",
+        "fields": {
+            "knowledge": {"$type": "Knowledge", "tag": knowledge, "values": []},
+            "storage": {"$type": "Storage", "tag": storage, "values": []},
+            "access": {"$type": "Access", "tag": access, "values": []},
+        }
+    })
+}
+
+fn valid_state_json(value: &Value) -> bool {
+    let Some(obj) = value.as_object() else {
+        return false;
+    };
+    if obj.len() != 2 || obj.get("$type").and_then(Value::as_str) != Some("State") {
+        return false;
+    }
+    let Some(fields) = obj.get("fields").and_then(Value::as_object) else {
+        return false;
+    };
+    if fields.len() != 3 {
+        return false;
+    }
+    let checks: [(&str, &str, &[&str]); 3] = [
+        ("knowledge", "Knowledge", &["Known", "Unknown", "Invalid"]),
+        ("storage", "Storage", &["Resident", "Recoverable", "Missing"]),
+        ("access", "Access", &["Allowed", "Withheld"]),
+    ];
+    checks.iter().all(|(key, ty_name, tags)| {
+        fields.get(*key).and_then(Value::as_object).is_some_and(|v| {
+            v.len() == 3
+                && v.get("$type").and_then(Value::as_str) == Some(*ty_name)
+                && v.get("tag")
+                    .and_then(Value::as_str)
+                    .is_some_and(|t| tags.contains(&t))
+                && v.get("values")
+                    .and_then(Value::as_array)
+                    .is_some_and(Vec::is_empty)
+        })
+    })
+}
+
 fn signature(
     op: &str,
 ) -> Option<(
@@ -797,6 +840,11 @@ fn signature(
         "derive" => (
             &["Artifact<Text>"],
             "Artifact<Text>",
+            &["store.read", "store.write", "model.call"],
+        ),
+        "derive_try" => (
+            &["Artifact<Text>"],
+            "Outcome<Artifact<Text>>",
             &["store.read", "store.write", "model.call"],
         ),
         "derive_i64" => (
@@ -815,11 +863,17 @@ fn signature(
             &["store.read", "store.write", "model.call"],
         ),
         "compact" => (&["Artifact<Text>"], "Recovery<Text>", &["store.read"]),
+        "compact_summary" => (
+            &["Artifact<Text>", "I64"],
+            "Artifact<Text>",
+            &["store.read", "store.write"],
+        ),
         "recover" => (
             &["Recovery<Text>"],
             "Outcome<Artifact<Text>>",
             &["store.read"],
         ),
+        "recovery_state" => (&["Recovery<Text>"], "State", &["store.read"]),
         "publish" => (
             &["Artifact<Text>"],
             "Receipt",
@@ -828,6 +882,7 @@ fn signature(
         "checkpoint" => (&[], "Unit", &[]),
         "read_text" => (&["Text"], "Outcome<Text>", &["file.read"]),
         "state_get" => (&["Text"], "Outcome<Text>", &["state.read"]),
+        "state_observe" => (&["Text"], "State", &["state.read"]),
         "state_version" => (&["Text"], "I64", &["state.read"]),
         "state_put" => (&["Text", "Text", "I64"], "I64", &["state.write"]),
         "spawn_derive" => (
@@ -1010,10 +1065,7 @@ impl SharedRuntime {
             }
             worker = Some(command.spawn().map_err(|_| Diagnostic::new("E_PROVIDER_CONFIG", "Detached call worker could not be started"))?);
         }
-        let timeout = match &self.provider {
-            Provider::Claude { timeout, .. } => *timeout,
-            _ => 60.0,
-        };
+        let timeout = self.provider.timeout().unwrap_or(60.0);
         // One second of grace for the worker's own timeout row; `--timeout` is also the run's
         // deadline, so a run never outlives a timed-out call: the restart re-issues it.
         let deadline = Instant::now() + Duration::from_secs_f64(timeout + 1.0);
@@ -1116,6 +1168,18 @@ impl SharedRuntime {
                 }
             }
         }
+        if op == "state_observe" {
+            if !declared.iter().any(|name| name == "state.read") {
+                return fail("E_EFFECT", "Task did not declare state.read");
+            }
+            if !caps.grants.contains_key("state.read") {
+                return fail(
+                    "E_PERMISSION",
+                    format!("Host did not grant state.read on {}", args[0].as_str().unwrap()),
+                );
+            }
+            return self.budget.check(token);
+        }
         for effect in effects {
             let resource = if ["file.", "state.", "mailbox."]
                 .iter()
@@ -1182,6 +1246,7 @@ impl SharedRuntime {
             }
             "Unit" => result.is_null(),
             "I64" => result.as_i64().is_some(),
+            "State" => valid_state_json(result),
             _ if kind.starts_with("Outcome<") => {
                 let shape = result.as_object().is_some_and(|o| {
                     o.len() == 3
@@ -1590,8 +1655,14 @@ impl SharedRuntime {
             return Ok(saved);
         }
         self.fault.hit("after_intent", address);
-        let prompt = format!("{}{}", source["text"].as_str().unwrap(), shape_tail(op, args));
+        let untyped = matches!(op, "derive" | "derive_try");
+        let prompt = if untyped {
+            source["text"].as_str().unwrap().to_string()
+        } else {
+            format!("{}{}", source["text"].as_str().unwrap(), shape_tail(op, args))
+        };
         let mut shaped: Option<(bool, Value)> = None;
+        let mut terminal_fault: Option<String> = None;
         let mut faults = 0usize;
         let mut attempt = 0usize;
         let mut last_reason: Option<String> = None;
@@ -1600,17 +1671,22 @@ impl SharedRuntime {
         // diagnostic; the bound is applied where `attempt` moves (review 3, F1). The loop's
         // value is the response that is committed.
         let response = loop {
-            let schema = if op == "derive" { None } else { Some(shape_schema(op, args)) };
+            let schema = if untyped { None } else { Some(shape_schema(op, args)) };
             let called = self.call(&prompt, address, schema.as_ref(), token);
             if let Err(Control::Error(d)) = &called {
                 // B2 step 1 (2026-11-04): a provider failure before any response is re-issued in this
                 // process up to MAX_PROVIDER_FAULT times, journaled as a `provider-fault` marker and
                 // counted against the call budget; anything after a response stays uncertain.
                 // The prefix is assembled so the diagnostics registry scan does not read it as a code.
-                if d.code.starts_with(concat!("E_", "PROVIDER_")) && faults < self.budget.max_provider_faults as usize {
-                    faults += 1;
-                    self.journal_marker(address, "provider-fault", &d.code, None, true, token)?;
-                    continue;
+                if d.code.starts_with(concat!("E_", "PROVIDER_")) {
+                    if faults < self.budget.max_provider_faults as usize {
+                        faults += 1;
+                        self.journal_marker(address, "provider-fault", &d.code, None, true, token)?;
+                        continue;
+                    } else if op == "derive_try" {
+                        terminal_fault = Some(d.code.clone());
+                        break None;
+                    }
                 }
             }
             let observed = (|| {
@@ -1626,13 +1702,13 @@ impl SharedRuntime {
                 )
             })?;
             let text = observed.text.clone();
-            if op == "derive" {
-                break observed;
+            if untyped {
+                break Some(observed);
             }
             match shape_value(op, args, &text) {
                 Ok(value) => {
                     shaped = Some((true, value));
-                    break observed;
+                    break Some(observed);
                 }
                 Err(reason) => {
                     shaped = Some((false, json!("E_MODEL_SHAPE")));
@@ -1641,13 +1717,32 @@ impl SharedRuntime {
                     if attempt > max_invalid {
                         // The last rejected answer is not re-issued, so it is no marker: the
                         // receipt records it (review 2, F5).
-                        break observed;
+                        break Some(observed);
                     }
                     // A rejected answer that will be re-issued is journaled, charged and re-issued.
                     self.journal_marker(address, "invalid-answer", &reason, Some(kept_text(&text)), true, token)?;
                 }
             }
         };
+        if let Some(code) = terminal_fault {
+            let result = self.journal.transaction(|db| {
+                if self.saved(db, address, op, args)?.is_some() {
+                    return fail(
+                        "E_RECONCILE_CONFLICT",
+                        "Intent was reconciled while provider was running",
+                    );
+                }
+                let result = failure("Artifact<Text>", &code);
+                self.save(db, address, op, args, &result)?;
+                let receipt = json!({"shape": "Err", "reason": code, "fault_attempts": faults + 1});
+                db.prepare_cached("INSERT INTO g_provider_receipts VALUES (?,?,?)")?
+                    .execute(params![self.run_id, address, canonical(&receipt)])?;
+                Ok(result)
+            })?;
+            self.fault.hit("after_commit", address);
+            return Ok(result);
+        }
+        let response = response.unwrap();
         let committed_len = response.text.len() as u64;
         let result = self
             .journal
@@ -1667,6 +1762,8 @@ impl SharedRuntime {
                     )?;
                     let result = if op == "derive" {
                         opaque("Artifact<Text>", &id)
+                    } else if op == "derive_try" {
+                        outcome("Artifact<Text>", true, opaque("Artifact<Text>", &id))
                     } else if op == "derive_typed" {
                         let (ok, payload) = shaped.clone().unwrap();
                         outcome(args[1]["type"].as_str().unwrap(), ok, payload)
@@ -1682,7 +1779,10 @@ impl SharedRuntime {
                     if !receipt.is_object() {
                         receipt = json!({"observation": receipt});
                     }
-                    if op != "derive" {
+                    if op == "derive_try" {
+                        receipt["answer_artifact"] = json!(id);
+                        receipt["shape"] = json!("Ok");
+                    } else if op != "derive" {
                         receipt["answer_artifact"] = json!(id);
                         let ok = shaped.as_ref().unwrap().0;
                         receipt["shape"] = json!(if ok { "Ok" } else { "Err" });
@@ -1826,8 +1926,8 @@ impl DurableHost {
         let provider_options = options.get("provider").cloned().unwrap_or(json!({"kind":"stub"}));
         let provider = Provider::from_options(&provider_options)?;
         let detached = options.get("detached_calls").and_then(Value::as_bool).unwrap_or(false);
-        if detached && !matches!(provider, Provider::Claude { .. }) {
-            return fail("E_ARGUMENT", "--detached-calls needs the claude provider");
+        if detached && matches!(provider, Provider::Stub) {
+            return fail("E_ARGUMENT", "--detached-calls requires a live provider");
         }
         let registry = options
             .get("foreign_registry")
@@ -2084,6 +2184,27 @@ impl DurableHost {
                 artifacts::load(db, id)?;
                 Ok(opaque("Recovery<Text>", id))
             }
+            "compact_summary" => {
+                let id = handle(&args[0], "Artifact<Text>")?;
+                let max_chars = integer(&args[1])?;
+                if max_chars < 0 {
+                    return fail(
+                        "E_ARGUMENT",
+                        "compact_summary requires nonnegative max_chars",
+                    );
+                }
+                let body_val = artifacts::load(db, id)?;
+                let body = body_val["text"].as_str().unwrap();
+                let total = body.chars().count();
+                let kept = total.min(max_chars as usize);
+                let preview: String = body.chars().take(kept).collect();
+                let ellipsis = if total > kept { "..." } else { "" };
+                let summary = format!(
+                    "[primordial:compacted source={id} chars={kept}/{total}] {preview}{ellipsis}"
+                );
+                let new_id = artifacts::put(db, &summary, &[id.to_string()])?;
+                Ok(opaque("Artifact<Text>", &new_id))
+            }
             "recover" => {
                 let id = handle(&args[0], "Recovery<Text>")?;
                 match artifacts::load(db, id) {
@@ -2093,6 +2214,21 @@ impl DurableHost {
                         opaque("Artifact<Text>", id),
                     )),
                     Err(Control::Error(error)) => Ok(failure("Artifact<Text>", &error.code)),
+                    Err(error) => Err(error),
+                }
+            }
+            "recovery_state" => {
+                let id = handle(&args[0], "Recovery<Text>")?;
+                match artifacts::load(db, id) {
+                    Ok(_) => Ok(state_json("Known", "Recoverable", "Allowed")),
+                    Err(Control::Error(error)) => {
+                        let k = if error.code == "E_INTEGRITY" {
+                            "Invalid"
+                        } else {
+                            "Unknown"
+                        };
+                        Ok(state_json(k, "Missing", "Allowed"))
+                    }
                     Err(error) => Err(error),
                 }
             }
@@ -2133,6 +2269,26 @@ impl DurableHost {
                     }
                     Err(error) => Err(error),
                 }
+            }
+            "state_observe" => {
+                let key = args[0].as_str().unwrap();
+                let allowed = self
+                    .shared
+                    .capabilities
+                    .grants
+                    .get("state.read")
+                    .is_some_and(|set| set.contains("*") || set.contains(key));
+                if !allowed {
+                    return Ok(state_json("Unknown", "Missing", "Withheld"));
+                }
+                let present: Option<i64> = db
+                    .query_row("SELECT 1 FROM g_state WHERE key=?", [key], |r| r.get(0))
+                    .optional()?;
+                Ok(if present.is_some() {
+                    state_json("Known", "Resident", "Allowed")
+                } else {
+                    state_json("Unknown", "Missing", "Allowed")
+                })
             }
             "state_get" | "state_version" | "state_put" => {
                 let key = args[0].as_str().unwrap();
@@ -2256,7 +2412,7 @@ impl Host for DurableHost {
             &self.shared.capabilities,
             &self.shared.cancellation,
         )?;
-        if op != "recover" {
+        if !matches!(op, "recover" | "recovery_state") {
             self.shared
                 .journal
                 .transaction(|db| artifacts::validate_refs(db, &json!(args)))?;
@@ -2270,14 +2426,14 @@ impl Host for DurableHost {
             return self.shared.foreign(op, args, address);
         }
         match op {
-            "derive" => {
+            "derive" | "derive_try" => {
                 return self.shared.derive(
                     &args[0],
                     address,
                     declared,
                     &self.shared.cancellation,
                     false,
-                    "derive",
+                    op,
                     args,
                 )
             }

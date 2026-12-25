@@ -29,5 +29,5 @@ Final handoff: write a JSON argument file in your assigned job directory with
 Report headings: Summary, Implemented, Left Undone, Files Changed, Verification,
 Guidance Suggestions. If any assigned target incomplete, done=false and attention=true.
 Call actual worker end_node through:
-/Users/darkfire/.hermes/zenith/zenith/.venv/bin/python ops/zenith_bridge.py handoff <request.json> <arguments.json>
+~/.hermes/zenith/zenith/.venv/bin/python ops/zenith_bridge.py handoff <request.json> <arguments.json>
 After successful end_node stop tool work and provide only a concise final status.

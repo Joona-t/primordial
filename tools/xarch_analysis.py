@@ -23,7 +23,6 @@ References:
 from __future__ import annotations
 
 import json
-import math
 import statistics
 from datetime import datetime, timezone
 from pathlib import Path
@@ -721,7 +720,7 @@ def generate_report(results: dict[str, Any]) -> str:
     lg = results["per_framework"]["langgraph"]
     comp = results["comparison"]
     anchors = results["anchors"]
-    fp = results["forbidden_proxy_audit"]
+    results["forbidden_proxy_audit"]
     cc014 = results["cc014_assessment"]
     cc015 = results["cc015_carry_forward"]
     gaps = results["coverage_gaps"]
@@ -870,7 +869,7 @@ def generate_report(results: dict[str, Any]) -> str:
 
     w("### vs Phase 7 Adversarial Campaign")
     w()
-    phase7_comp = anchors["vs_phase7"]
+    anchors["vs_phase7"]
     w(f"Phase 7: 0/{PHASE7_ANCHOR['total_runs']} violations, "
       f"CP 95% upper {PHASE7_ANCHOR['cp_95_upper']:.4f}. "
       f"Cross-architecture combined: 0/{comp['combined']['total_sessions']} violations, "

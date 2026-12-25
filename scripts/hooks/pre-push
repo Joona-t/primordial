@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Pre-push & CI policy gate:
+#   1. Block live paid LLM API client instantiations (BUG-020 / BUG-022).
+#   2. Block hardcoded /Users/<name> home paths outside frozen historical evidence.
+#   3. Block tracked .hypothesis cache artifacts.
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+echo "1/3 Checking for paid LLM API client patterns..."
+MATCHES="$(grep -rniE 'anthropic\.Anthropic\(|api\.anthropic\.com|ANTHROPIC_API_KEY|OPENAI_API_KEY' \
+    --exclude-dir=node_modules --exclude-dir=vendor --exclude-dir=.git \
+    --exclude-dir=validation --exclude-dir=reports --exclude-dir=eval \
+    --exclude='trace.py' --exclude='test_trace.py' --exclude='test_runtime_v1.py' \
+    --include='*.py' --include='*.ts' --include='*.js' . \
+    | grep -v 'paid-api-gate:doc-ref' || true)"
+
+if [ -n "$MATCHES" ]; then
+    echo ""
+    echo "$MATCHES"
+    echo ""
+    echo "BLOCKED: found a live paid-API client pattern. Route LLM calls through"
+    echo "local providers (codex exec, gemini, openai_http local vLLM/Ollama, or generic_cli)."
+    echo "Tag genuine doc/comment references with '# paid-api-gate:doc-ref'."
+    exit 1
+fi
+
+echo "2/3 Checking for hardcoded local /Users/darkfire home paths..."
+HOME_LEAKS="$(git grep -a -n '/Users/darkfire' -- \
+    ':!language/reports' ':!language/validation' ':!language/live-trials/evidence' \
+    ':!scripts/hooks/pre-push' ':!.github/workflows' || true)"
+
+if [ -n "$HOME_LEAKS" ]; then
+    echo ""
+    echo "$HOME_LEAKS"
+    echo ""
+    echo "BLOCKED: found hardcoded /Users/ paths outside frozen historical evidence."
+    exit 1
+fi
+
+echo "3/3 Checking for tracked .hypothesis cache artifacts..."
+HYP_TRACKED="$(git ls-files '*.hypothesis*' '**/.hypothesis/**' || true)"
+if [ -n "$HYP_TRACKED" ]; then
+    echo ""
+    echo "$HYP_TRACKED"
+    echo ""
+    echo "BLOCKED: tracked .hypothesis cache files found."
+    exit 1
+fi
+
+echo "OK: policy gates clean (no paid-API clients, no home-path leaks, no .hypothesis cache)."

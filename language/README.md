@@ -197,7 +197,7 @@ typed calls and untyped `derive` at bounds 0–2 and three budgets each (1,035 c
 sample, `PRIMORDIAL_CONFORMANCE_FULL=1` runs all of them; a third test runs a sample with `--detached-calls` on both engines, since
 the option changes which process runs the provider and never the journal.
 
-`--detached-calls` (both engines, claude provider) runs each model call in a worker process that outlives the program and
+`--detached-calls` (both engines, non-stub providers) runs each model call in a worker process that outlives the program and
 writes the response row itself (`<store>.calls/results.sqlite`), so a program killed with calls in flight loses none of them: the restart
 commits the workers' rows with no new call (`tests/test_detached_calls.py`, four scenarios on each engine; design in
 `design/detached-calls.md`).
@@ -403,8 +403,9 @@ stdin input), `--entry NAME` (default `main`), `--fuel N`, `--depth-limit N`, `-
 PATH`; for durable runs `--store`, `--run-id`, `--allow` or `--capabilities`,
 `--foreign-registry FILE`, `--child-grants FILE` (grants delegated to spawned children,
 [design/host-input-boundary.md](design/host-input-boundary.md)) and the provider
-budgets `--provider stub|claude`, `--provider-executable PATH` (the `claude` executable
-to run; the reference finds `claude` on `PATH` instead), `--max-calls N`,
+budgets `--provider stub|generic_cli|codex|gemini|openai_http`, `--provider-executable PATH`
+(for `generic_cli`, `codex`, or `gemini`), `--provider-url URL` (for `openai_http`),
+`--provider-model MODEL`, `--max-calls N`,
 `--max-output-bytes N`, `--timeout SECONDS`; `--timing` (one JSON line of kernel CPU and
 wall time on stderr, [design/benchmarks.md](design/benchmarks.md)); `--fault-config
 FILE` (test-only injected failure points); and `--json`, which is accepted and changes

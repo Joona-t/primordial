@@ -58,13 +58,13 @@ class DetachedCallTests(unittest.TestCase):
     def provider(self, name, **knobs):
         where = self.root / name / "bin"
         where.mkdir(parents=True)
-        fake = where / "claude"
+        fake = where / "primordial-provider"
         fake.write_text(FAKE.replace("#!/usr/bin/env python3", "#!" + sys.executable, 1))
         fake.chmod(0o755)
         (where / "knobs.json").write_text(json.dumps(knobs))
         return where
 
-    def argv(self, name, *extra, provider="claude", timeout=5):
+    def argv(self, name, *extra, provider="generic_cli", timeout=5):
         return [sys.executable, "-m", "primordial", "run", str(self.root / "p.prm"), "--root", str(self.root), "--lock", str(self.root / "p.lock"),
                 *self.common(name, provider, timeout), *extra]
 
@@ -72,7 +72,7 @@ class DetachedCallTests(unittest.TestCase):
         return ["--store", str(self.root / name / "store.sqlite"), "--run-id", "r", "--allow", "store.read,store.write,model.call",
                 "--inputs", json.dumps({"q": "hello"}), "--provider", provider, "--detached-calls", "--timeout", str(timeout), "--json"]
 
-    def run_program(self, name, where, *extra, provider="claude", timeout=5, cwd=None, relative_store=False):
+    def run_program(self, name, where, *extra, provider="generic_cli", timeout=5, cwd=None, relative_store=False):
         env = dict(self.env, PATH=str(where) + os.pathsep + self.env["PATH"])
         argv = self.argv(name, *extra, provider=provider, timeout=timeout)
         if relative_store:
@@ -247,7 +247,7 @@ class DetachedCallTests(unittest.TestCase):
         """The reference engine in this process (the matrix's way: a closed host's holder reads as
         dead here, while the test process itself stays alive for a subprocess's probe)."""
         program = program or load(str(self.root / "p.prm"), root=str(self.root), intrinsics=runtime_intrinsics())
-        adapter = LocalCLIProvider.claude(executable=str(where / "claude"), timeout=5)
+        adapter = LocalCLIProvider.generic_cli(executable=str(where / "primordial-provider"), timeout=5)
         caps = Capabilities.unrestricted_names(["store.read", "store.write", "model.call"])
         return execute_general(program, {"q": "hello"}, self.root / name / "store.sqlite", "r", caps, adapter=adapter, fault=fault, detached_calls=True)
 
@@ -296,7 +296,7 @@ class DetachedCallTests(unittest.TestCase):
         self.assertEqual(body["result"], "answer:hello")
         self.assertEqual(len(self.calls(where)), 1)
 
-    def test_the_option_needs_the_claude_provider(self):
+    def test_the_option_needs_a_live_provider(self):
         where = self.provider("s")
         code, body = self.run_program("s", where, provider="stub")
         self.assertEqual(code, 1)
@@ -343,10 +343,10 @@ class NativeDetachedCallTests(DetachedCallTests):
     def restart_after_crash(self, name, where):
         return self.run_program(name, where)
 
-    def argv(self, name, *extra, provider="claude", timeout=5):
+    def argv(self, name, *extra, provider="generic_cli", timeout=5):
         where = self.root / name
-        fake = next((p for p in (where / "bin", ) if (p / "claude").exists()), None)
-        executable = ["--provider-executable", str(fake / "claude")] if fake and provider == "claude" else []
+        fake = next((p for p in (where / "bin", ) if (p / "primordial-provider").exists()), None)
+        executable = ["--provider-executable", str(fake / "primordial-provider")] if fake and provider == "generic_cli" else []
         return [str(self.binary), "--lock", str(self.root / "p.lock"), *self.common(name, provider, timeout), *executable, *extra]
 
 

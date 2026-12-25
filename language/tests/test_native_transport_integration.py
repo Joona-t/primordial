@@ -119,7 +119,7 @@ class NativeTransportIntegrationTests(unittest.TestCase):
         binary = self.compile(source)
         lock = self.lock(source)
         db = self.root / "provider.sqlite"
-        argv = [str(binary), "--store", str(db), "--run-id", "zero", "--provider", "claude", "--provider-executable", str(self.fixture),
+        argv = [str(binary), "--store", str(db), "--run-id", "zero", "--provider", "generic_cli", "--provider-executable", str(self.fixture),
                 "--allow", "store.read,store.write,model.call", "--max-output-bytes", "0", "--lock", str(lock), "--json"]
         error = self.command(argv, code=1)
         self.assertEqual(error["diagnostic"]["code"], "E_EFFECT_UNCERTAIN")

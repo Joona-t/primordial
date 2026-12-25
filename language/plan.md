@@ -1,7 +1,7 @@
 # Plan — first executable Primordial slice
 
 Authorized by Darkfire's “go forth” on 2026-10-26. Working copy:
-`/Users/darkfire/Documents/ChatGPT/Art/primordial-language`.
+`~/Documents/ChatGPT/Art/primordial-language`.
 Branch: `codex/primordial-language-core`; additive `language/` experiment.
 
 ## Acceptance contract

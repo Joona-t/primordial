@@ -204,6 +204,25 @@ impl<'a> Context<'a> {
                     )
                 }
             }
+            "list_range" => {
+                let start = as_i64(&args[0]);
+                let end = as_i64(&args[1]);
+                if end <= start {
+                    ListBuilder::with_capacity(0).finish()
+                } else {
+                    let count = (end as i128) - (start as i128);
+                    if count > 1_000_000 {
+                        return fail_at("E_VALUE_LIMIT", "List exceeds1000000 values", at);
+                    }
+                    let mut out = ListBuilder::with_capacity(count as usize);
+                    let mut cur = start;
+                    while cur < end {
+                        out.push(integer(cur));
+                        cur += 1;
+                    }
+                    out.finish()
+                }
+            }
             "state_available" => {
                 let wanted = [
                     ("knowledge", "Known"),

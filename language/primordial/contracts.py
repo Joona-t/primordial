@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 import re
 import secrets
-import stat
+import shutil
 import subprocess
 import tempfile
 
@@ -397,13 +397,24 @@ def proof_source(program, fn, name, spec):
 
 
 def run_lean(lean, source, expected_count):
+    raw_lean = Path(os.path.abspath(lean))
     lean = resolve_existing(lean)
+    if lean.name in {'elan', 'elan-init'}:
+        try:
+            elan_cmd = shutil.which('elan') or str(raw_lean.with_name('elan'))
+            which = subprocess.run([elan_cmd, 'which', 'lean'], capture_output=True, text=True, timeout=10)
+            if which.returncode == 0 and which.stdout.strip():
+                lean = resolve_existing(Path(which.stdout.strip()))
+            else:
+                lean = raw_lean
+        except (subprocess.TimeoutExpired, OSError):
+            lean = raw_lean
     try:
         version = subprocess.run([str(lean), '--version'], capture_output=True, text=True, timeout=10)
     except (subprocess.TimeoutExpired, OSError) as exc:
         error('E_PROOF_TOOL', str(exc))
-    if version.returncode or not re.search(r'\bversion 4\.35\.0\b', version.stdout):
-        error('E_PROOF_TOOL', 'Lean 4.35.0 is required')
+    if version.returncode or not re.search(r'\bversion 4\.(3[5-9]|[4-9]\d)\.\d+\b', version.stdout):
+        error('E_PROOF_TOOL', 'Lean 4.35.0+ is required')
     with tempfile.TemporaryDirectory(prefix='primordial-proof-') as tmp:
         path = Path(tmp) / 'Obligation.lean'
         path.write_text(source, encoding='utf-8')

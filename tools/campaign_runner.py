@@ -30,14 +30,10 @@ References:
 
 from __future__ import annotations
 
-import hashlib
 import json
-import os
 import time
-from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 import sys
 _tools_dir = Path(__file__).parent
@@ -48,12 +44,10 @@ from adversarial_corpus import (
     AdversarialCorpus,
     AdversarialTask,
     STRESS_LEVELS,
-    VALID_STRESS_LEVELS,
     TIER_DEFAULTS,
 )
-from forge_chamber import create_chamber, register_stage, seal_chamber, validate_chamber
+from forge_chamber import create_chamber, register_stage, seal_chamber
 from forge_stage_output import create_v1_stage_artifact, create_v1_stage_summary
-from forge_nulls import AbsenceState
 
 
 # ---------------------------------------------------------------------------
@@ -495,7 +489,7 @@ class CampaignRunner:
                             completed_count += 1
                         else:
                             failed_count += 1
-                    except Exception as e:
+                    except Exception:
                         failed_count += 1
                     run_index += 1
 
@@ -521,9 +515,9 @@ class CampaignRunner:
         status_path = self.output_dir / "campaign_status.json"
         if status_path.exists():
             with open(status_path) as f:
-                stored = json.load(f)
+                json.load(f)
         else:
-            stored = {}
+            pass
 
         # Count from completed runs
         completed = len(self._completed_runs)

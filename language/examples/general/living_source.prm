@@ -1,0 +1,26 @@
+module living_source;
+
+record SynthesisReport { combined_state: State, summary_shrank: Bool, recovered_exact: Bool, range_count: I64, model_text: Text }
+
+task main(evidence_text: Text, max_preview: I64) -> SynthesisReport effects [model.call, state.read, state.write, store.read, store.write] {
+  let _v = state_put("public_note", "ready", state_version("public_note"));
+  let public_st = state_observe("public_note");
+  let secret_st = state_observe("restricted_vault");
+  let raw = remember(evidence_text);
+  let handle = compact(raw);
+  let handle_st = recovery_state(handle);
+  let slim = compact_summary(raw, max_preview);
+  let slim_text = artifact_text(slim);
+  let shrank = text_len(slim_text) < text_len(evidence_text);
+  let derived = match derive_try(slim) {
+    Ok(ans) => artifact_text(ans),
+    Err(code) => text_concat("fallback:", code)
+  };
+  let exact = match recover(handle) {
+    Ok(restored) => artifact_text(restored) == evidence_text,
+    Err(_e) => false
+  };
+  let joined = state_join(state_join(public_st, handle_st), secret_st);
+  let steps = list_range(0, 5);
+  return SynthesisReport { combined_state: joined, summary_shrank: shrank, recovered_exact: exact, range_count: list_len<I64>(steps), model_text: derived };
+}

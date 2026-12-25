@@ -273,23 +273,23 @@ The following is a manifest inventory, **not a ready-to-ship notice bundle**. â€
 These files are a conservative collection set for preparing full notices, including alternative license texts and some test/source notices. Collection does not mean every alternative must be selected or every build-only component ships in a binary. The inventory preserves full original texts instead of substituting generic license names. The distribution owner must retain applicable attribution and chosen terms; the mandatory WHATWG/Unicode components above cannot be discarded as alternatives. No files were copied out of the cache.
 
 All crate paths below are relative to the exact cache root:
-`/Users/darkfire/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
+`~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 Join that root and the table path for the full source path. Hashes are SHA-256 of the actual file bytes. Both root and nested notice filenames were scanned. Crates without a matching cached notice file require source/header inspection rather than a claim that their notice obligations are absent: `r-efi-6.0.0`, `system-configuration-0.5.1`, `system-configuration-sys-0.5.0`, `wasip3-0.4.0+wasi-0.3.0-rc-2026-01-06`, `wasm-encoder-0.244.0`, `wasmparser-0.244.0`, `wit-component-0.244.0`, `wit-parser-0.244.0`.
 
-The current standard-library notice source is `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/COPYRIGHT-library.html`, SHA-256 `d93d65853736bde4e8649691233a98848ba709673873aeb39487bc1ca6ee292a`. This exact toolchain-specific file is suitable evidence for preparing the runtime notice bundle; it is not the 13 MB full-toolchain inventory. Companion license files under the same installed toolchain are listed next. Their applicability must follow the standard-library inventory, not an assumption that the whole compiler was bundled.
+The current standard-library notice source is `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/COPYRIGHT-library.html`, SHA-256 `d93d65853736bde4e8649691233a98848ba709673873aeb39487bc1ca6ee292a`. This exact toolchain-specific file is suitable evidence for preparing the runtime notice bundle; it is not the 13 MB full-toolchain inventory. Companion license files under the same installed toolchain are listed next. Their applicability must follow the standard-library inventory, not an assumption that the whole compiler was bundled.
 
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/Apache-2.0.txt`: `074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/BSD-2-Clause.txt`: `f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/CC-BY-SA-4.0.txt`: `23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/GCC-exception-3.1.txt`: `a3966c9410ef94a1efbfa9ec04e9c1994026a70623fbf0885ce36737bfba3b54`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/GPL-2.0-only.txt`: `54b212ba1f97f6948fa5486239ab505dd820b02e50cbfd296b4062c8609a70af`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/GPL-3.0-or-later.txt`: `05315fce6c35f79b8a35454828995fa26336f235895ac64557abc028f4ffcea2`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/ISC.txt`: `0ff61769b238634e042ab759dddfd104a8e69d091e3600ae3410e401a6164381`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/LLVM-exception.txt`: `e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/MIT.txt`: `b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/NCSA.txt`: `39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/OFL-1.1.txt`: `8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd`.
-- `/Users/darkfire/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/Unicode-3.0.txt`: `f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/Apache-2.0.txt`: `074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/BSD-2-Clause.txt`: `f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/CC-BY-SA-4.0.txt`: `23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/GCC-exception-3.1.txt`: `a3966c9410ef94a1efbfa9ec04e9c1994026a70623fbf0885ce36737bfba3b54`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/GPL-2.0-only.txt`: `54b212ba1f97f6948fa5486239ab505dd820b02e50cbfd296b4062c8609a70af`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/GPL-3.0-or-later.txt`: `05315fce6c35f79b8a35454828995fa26336f235895ac64557abc028f4ffcea2`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/ISC.txt`: `0ff61769b238634e042ab759dddfd104a8e69d091e3600ae3410e401a6164381`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/LLVM-exception.txt`: `e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/MIT.txt`: `b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/NCSA.txt`: `39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/OFL-1.1.txt`: `8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd`.
+- `~/.rustup/toolchains/stable-aarch64-apple-darwin/share/doc/rust/licenses/Unicode-3.0.txt`: `f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443`.
 
 | Cached notice path | macOS resolution graph | SHA-256 |
 |---|---|---|
@@ -592,8 +592,8 @@ The current standard-library notice source is `/Users/darkfire/.rustup/toolchain
 
 The two selected macOS crates with no license-named files are not unexplained ownership gaps: their source headers explicitly identify **Copyright 2017 Amagicom AB** and offer Apache-2.0 or MIT. Preserve that attribution and supply the chosen license text. Their cached source evidence follows; hashes cover the whole source file containing the notice, not only the header. No equivalent source-header review was performed for the six inactive-target entries with empty notice scans.
 
-- `/Users/darkfire/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-0.5.1/src/lib.rs`: `d52d3afbbfa22df9c36aeea43a55fb13c29bf0b2376a91b558f2883512912901`.
-- `/Users/darkfire/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-0.5.1/src/dynamic_store.rs`: `32547e52bf198683751b73e2fc744104f2d95bdfe50cf014d6f17760c62e99e0`.
-- `/Users/darkfire/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-0.5.1/src/preferences.rs`: `a4c436f432daacad3d2e015e673baacb34b5f3249c9fe0683c0cdb1099705204`.
-- `/Users/darkfire/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-sys-0.5.0/src/lib.rs`: `a363917cffaa1bfc9a9ef7a25340f538dde4adea2c8704831e8816ccbb5c9a7f`.
-- `/Users/darkfire/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-sys-0.5.0/build.rs`: `cf4c21c898e9671345d4684c75014189623574f9ec96414999a9db2d73b1e40f`.
+- `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-0.5.1/src/lib.rs`: `d52d3afbbfa22df9c36aeea43a55fb13c29bf0b2376a91b558f2883512912901`.
+- `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-0.5.1/src/dynamic_store.rs`: `32547e52bf198683751b73e2fc744104f2d95bdfe50cf014d6f17760c62e99e0`.
+- `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-0.5.1/src/preferences.rs`: `a4c436f432daacad3d2e015e673baacb34b5f3249c9fe0683c0cdb1099705204`.
+- `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-sys-0.5.0/src/lib.rs`: `a363917cffaa1bfc9a9ef7a25340f538dde4adea2c8704831e8816ccbb5c9a7f`.
+- `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/system-configuration-sys-0.5.0/build.rs`: `cf4c21c898e9671345d4684c75014189623574f9ec96414999a9db2d73b1e40f`.

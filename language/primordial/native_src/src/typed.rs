@@ -527,6 +527,24 @@ pub fn list_concat<T: PoolElem + Clone>(
     Ok(out.finish())
 }
 
+#[inline]
+pub fn list_range(start: i64, end: i64, at: &Span) -> NResult<TypedList<i64>> {
+    if end <= start {
+        return Ok(TypedListBuilder::with_capacity(0).finish());
+    }
+    let count = (end as i128) - (start as i128);
+    if count > 1_000_000 {
+        return Err(err_list_limit(at));
+    }
+    let mut out = TypedListBuilder::with_capacity(count as usize);
+    let mut cur = start;
+    while cur < end {
+        out.push(cur);
+        cur += 1;
+    }
+    Ok(out.finish())
+}
+
 // ------------------------------------------------------------------ Text intrinsics & fusion
 
 /// Exact Unicode scalar count: single-pass auto-vectorizable UTF-8 leading-byte count
