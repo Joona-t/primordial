@@ -67,6 +67,16 @@ class Budget:
                 self.parent.charge_output(count, cancellation)
             self.output += count
 
+    def attenuate(self, *, max_calls=0, max_output_bytes=0, timeout_ms=0):
+        if type(max_calls) is not int or max_calls < 0 or type(max_output_bytes) is not int or max_output_bytes < 0 or type(timeout_ms) is not int or timeout_ms < 0:
+            raise Diagnostic("E_BUDGET", "Nonnegative integer child budgets required")
+        remaining = max(0.001, self.deadline - time.monotonic())
+        calls = min(max_calls, self.max_calls) if max_calls > 0 else self.max_calls
+        output = min(max_output_bytes, self.max_output) if max_output_bytes > 0 else self.max_output
+        seconds = min(timeout_ms / 1000.0, remaining) if timeout_ms > 0 else remaining
+        return Budget(calls=calls, output_bytes=output, seconds=seconds, parent=self,
+                      provider_faults=self.max_provider_faults, invalid_answers=self.max_invalid_answers)
+
 
 @dataclass
 class Child:
@@ -91,6 +101,11 @@ class TaskGroup:
         self.executor = ThreadPoolExecutor(max_workers=max_children, thread_name_prefix="primordial-child")
         self.children = {}
         self.closed = False
+        self._cond = threading.Condition()
+
+    def _notify_done(self, _future=None):
+        with self._cond:
+            self._cond.notify_all()
 
     def spawn(self, identifier, operation):
         self.budget.check(self.cancellation)
@@ -100,7 +115,9 @@ class TaskGroup:
         if active >= self.max_children:
             raise Diagnostic("E_BACKPRESSURE", "Structured child limit reached")
         token = Cancellation(self.cancellation)
-        self.children[identifier] = Child(self.executor.submit(operation, token), token)
+        future = self.executor.submit(operation, token)
+        future.add_done_callback(self._notify_done)
+        self.children[identifier] = Child(future, token)
         return identifier
 
     def await_child(self, identifier):
@@ -108,15 +125,59 @@ class TaskGroup:
         if child.consumed:
             raise Diagnostic("E_CHILD_CONSUMED", "Child handle already consumed")
         child.consumed = True
-        # Periodic admission checks cancel subprocesses on parent deadline.
+        # Periodic admission checks cancel subprocesses on parent deadline; condvar wakes immediately on done.
         while not child.future.done():
             try:
                 self.budget.check(self.cancellation)
             except Diagnostic:
                 child.cancellation.cancel()
                 raise
-            child.cancellation.event.wait(0.01)
+            with self._cond:
+                if not child.future.done():
+                    self._cond.wait(0.01)
         return child.future.result()
+
+    def await_any(self, identifiers):
+        """Zero-poll wait until any child in `identifiers` finishes; deterministic lowest-index tie-break.
+        Consumes ONLY the ready child, leaving all other handles live and unconsumed."""
+        seen = set()
+        for ident in identifiers:
+            if ident in seen:
+                raise Diagnostic("E_CHILD_DUPLICATE", "Duplicate child handle in await_any")
+            seen.add(ident)
+            child = self._get(ident)
+            if child.consumed:
+                raise Diagnostic("E_CHILD_CONSUMED", "Child handle already consumed")
+        while True:
+            for index, ident in enumerate(identifiers):
+                child = self.children[ident]
+                if child.future.done():
+                    child.consumed = True
+                    return index, ident, child.future
+            self.budget.check(self.cancellation)
+            with self._cond:
+                if any(self.children[ident].future.done() for ident in identifiers):
+                    continue
+                self._cond.wait(0.02)
+
+    def cancel_all(self, identifiers):
+        seen = set()
+        for ident in identifiers:
+            if ident in seen:
+                raise Diagnostic("E_CHILD_DUPLICATE", "Duplicate child handle in cancel_all")
+            seen.add(ident)
+            child = self._get(ident)
+            if child.consumed:
+                raise Diagnostic("E_CHILD_CONSUMED", "Child handle already consumed")
+        for ident in identifiers:
+            child = self.children[ident]
+            child.consumed = True
+            child.cancellation.cancel()
+        for ident in identifiers:
+            try:
+                self.children[ident].future.result()
+            except Diagnostic:
+                pass
 
     def cancel_child(self, identifier):
         child = self._get(identifier)

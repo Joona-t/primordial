@@ -18,8 +18,9 @@ from .runtime import Store, canonical, digest, validate_text, REF, RUN_ID, check
 from .capabilities import Capabilities  # noqa: F401
 from .general.checker import resolve_path
 from .concurrency import Budget, Cancellation, TaskGroup
-from .providers import OfflineProvider, ProviderResult
+from .providers import OfflineProvider, ProviderPool, ProviderResult, validate_role_name
 from .mailbox import Mailboxes
+from .board import BOARD_DDL, Boards
 
 SEMANTICS = "primordial-general-1"
 FORMAT = "primordial-general-2"
@@ -32,6 +33,8 @@ SIGNATURES = {
     "artifact_text": (("Artifact<Text>",), "Text", {"store.read"}),
     "derive": (("Artifact<Text>",), "Artifact<Text>", {"store.read", "store.write", "model.call"}),
     "derive_try": (("Artifact<Text>",), "Outcome<Artifact<Text>>", {"store.read", "store.write", "model.call"}),
+    "derive_on": (("Text", "Artifact<Text>"), "Artifact<Text>", {"store.read", "store.write", "model.call"}),
+    "derive_try_on": (("Text", "Artifact<Text>"), "Outcome<Artifact<Text>>", {"store.read", "store.write", "model.call"}),
     # Typed model results (design/typed-derive-research.md, 2026-11-04, reference engine first): the
     # answer is validated at the boundary against the declared shape; an invalid answer is journaled
     # as an `invalid-answer` marker and the call re-issued up to MAX_INVALID times in the same run;
@@ -56,6 +59,8 @@ SIGNATURES = {
     "mailbox_version": (("Text",), "I64", {"mailbox.read"}),
     "mailbox_send": (("Text", "Text", "Artifact<Text>", "I64"), "I64", {"mailbox.send", "store.read"}),
     "mailbox_receive": (("Text", "I64"), "Outcome<Artifact<Text>>", {"mailbox.receive", "store.read"}),
+    "board_seq": (("Text",), "I64", {"board.read"}),
+    "board_observe": (("Text",), "State", {"board.read"}),
 }
 
 
@@ -68,13 +73,27 @@ def runtime_intrinsics(registry=None):
         return Type(name, (ty(rest[:-1]),))
     result = {name: Intrinsic(name, tuple(ty(x) for x in params), ty(result), frozenset(effects))
               for name, (params, result, effects) in SIGNATURES.items()}
-    result["derive_typed"] = Intrinsic(
-        "derive_typed",
-        (Type("Artifact", (Type("Text"),)),),
-        Type("Outcome", (Type("T"),)),
-        frozenset({"store.read", "store.write", "model.call"}),
-        ("T",),
-    )
+    T = Type("T")
+    TEXT = Type("Text")
+    I64 = Type("I64")
+    UNIT = Type("Unit")
+    ART = Type("Artifact", (TEXT,))
+    OUT = lambda x: Type("Outcome", (x,))
+    LST = lambda x: Type("List", (x,))
+    CHILD = lambda x: Type("Child", (x,))
+    ENTRY = lambda x: Type("BoardEntry", (x,))
+    READY = lambda x: Type("ReadyChild", (x,))
+    model_effs = frozenset({"store.read", "store.write", "model.call"})
+    result["derive_typed"] = Intrinsic("derive_typed", (ART,), OUT(T), model_effs, ("T",))
+    result["derive_typed_on"] = Intrinsic("derive_typed_on", (TEXT, ART), OUT(T), model_effs, ("T",))
+    result["board_post"] = Intrinsic("board_post", (TEXT, TEXT, TEXT, T), I64, frozenset({"board.write"}), ("T",))
+    result["board_read"] = Intrinsic("board_read", (TEXT, I64, I64), LST(ENTRY(T)), frozenset({"board.read"}), ("T",))
+    result["board_wait"] = Intrinsic("board_wait", (TEXT, I64, I64), OUT(LST(ENTRY(T))), frozenset({"board.read"}), ("T",))
+    result["await_child"] = Intrinsic("await_child", (CHILD(T),), OUT(T), frozenset({"task.join"}), ("T",))
+    result["await_all"] = Intrinsic("await_all", (LST(CHILD(T)),), LST(OUT(T)), frozenset({"task.join"}), ("T",))
+    result["await_any"] = Intrinsic("await_any", (LST(CHILD(T)),), OUT(READY(T)), frozenset({"task.join"}), ("T",))
+    result["cancel_task"] = Intrinsic("cancel_task", (CHILD(T),), UNIT, frozenset({"task.cancel"}), ("T",))
+    result["cancel_all"] = Intrinsic("cancel_all", (LST(CHILD(T)),), UNIT, frozenset({"task.cancel"}), ("T",))
     if registry is not None: result.update(registry.intrinsics())
     return result
 
@@ -135,7 +154,12 @@ _LIVE_HOSTS_LOCK = threading.Lock()
 
 
 RETRY_MARK = "/retry/"
-TYPED_DERIVE = ("derive_i64", "derive_bool", "derive_choice", "derive_typed")
+TYPED_DERIVE = ("derive_i64", "derive_bool", "derive_choice", "derive_typed", "derive_typed_on")
+ROLE_DERIVE_OPS = frozenset({"derive_on", "derive_try_on", "derive_typed_on"})
+GENERIC_BOARD_OPS = frozenset({"board_post", "board_read", "board_wait"})
+GENERIC_CHILD_OPS = frozenset({"await_child", "await_all", "await_any", "cancel_task", "cancel_all"})
+DURABLE_OPAQUE_TYPES = frozenset({"Artifact<Text>", "Recovery<Text>", "Receipt"})
+MAX_CHILD_TREE_DEPTH = 8
 MAX_INVALID = 2  # default re-issues of a typed model call whose answer did not validate (Budget.invalid_answers)
 MAX_PROVIDER_FAULT = 2  # default in-process re-issues of a model call whose provider failed before any response (Budget.provider_faults)
 INVALID_TEXT_KEPT = 4096  # bytes of a rejected answer kept in its marker row
@@ -145,8 +169,8 @@ class ShapeError(ValueError):
     """A model answer that does not have the declared shape."""
 
 
-def validate_type_spec(spec):
-    """Validate a canonical TypeSpec JSON descriptor passed to `derive_typed<T>`."""
+def validate_type_spec(spec, *, allow_durable_handles=False):
+    """Validate a canonical TypeSpec JSON descriptor."""
     if not isinstance(spec, dict) or set(spec) != {"type", "root", "defs"}:
         raise Diagnostic("E_HOST_VALUE", "Malformed derive_typed type descriptor")
     if not isinstance(spec["type"], str) or not spec["type"] or not isinstance(spec["defs"], dict):
@@ -164,6 +188,8 @@ def validate_type_spec(spec):
             check_node(node["list"], depth + 1)
             return
         if isinstance(node, dict) and set(node) == {"ref"} and isinstance(node["ref"], str) and node["ref"] in defs:
+            return
+        if allow_durable_handles and isinstance(node, dict) and set(node) == {"opaque"} and node["opaque"] in DURABLE_OPAQUE_TYPES:
             return
         raise Diagnostic("E_HOST_VALUE", "Malformed type node in derive_typed")
 
@@ -270,7 +296,7 @@ def type_spec_to_schema(spec):
     return out
 
 
-def decode_typed_value(raw, node, defs, depth=0, *, canonical_only=False):
+def decode_typed_value(raw, node, defs, depth=0, *, canonical_only=False, allow_durable_handles=False):
     """Strictly validate and convert a decoded JSON value into Primordial's canonical value
     representation for `node`. Zero type coercion; enforces exact I64, 16Mi text, 1M list, and
     128 nesting limits."""
@@ -296,13 +322,22 @@ def decode_typed_value(raw, node, defs, depth=0, *, canonical_only=False):
         if raw is not None:
             raise ShapeError("expected Unit null")
         return None
+    if isinstance(node, dict) and "opaque" in node:
+        if not allow_durable_handles:
+            raise ShapeError("opaque handle not allowed")
+        kind = node["opaque"]
+        if not isinstance(raw, dict) or set(raw) != {"$opaque", "id"} or raw.get("$opaque") != kind or not isinstance(raw.get("id"), str):
+            raise ShapeError("expected opaque " + str(kind))
+        if kind in {"Artifact<Text>", "Recovery<Text>"} and not REF.fullmatch(raw["id"]):
+            raise ShapeError("malformed opaque reference")
+        return raw
     if "list" in node:
         if not isinstance(raw, list):
             raise ShapeError("expected List array")
         if len(raw) > 1000000:
             raise ShapeError("List exceeds 1000000 values")
         elem = node["list"]
-        return [decode_typed_value(item, elem, defs, depth + 1, canonical_only=canonical_only) for item in raw]
+        return [decode_typed_value(item, elem, defs, depth + 1, canonical_only=canonical_only, allow_durable_handles=allow_durable_handles) for item in raw]
     name = node["ref"]
     body = defs[name]
     if body["kind"] == "record":
@@ -319,7 +354,7 @@ def decode_typed_value(raw, node, defs, depth=0, *, canonical_only=False):
         if set(fields_obj) != expected_keys:
             raise ShapeError("record fields mismatch for " + name)
         out_fields = {
-            fn: decode_typed_value(fields_obj[fn], ft, defs, depth + 1, canonical_only=canonical_only)
+            fn: decode_typed_value(fields_obj[fn], ft, defs, depth + 1, canonical_only=canonical_only, allow_durable_handles=allow_durable_handles)
             for fn, ft in expected_fields
         }
         return {"$type": name, "fields": out_fields}
@@ -339,7 +374,7 @@ def decode_typed_value(raw, node, defs, depth=0, *, canonical_only=False):
         raise ShapeError("malformed union object for " + name)
     if not isinstance(tag, str) or tag not in variants or not isinstance(vals, list) or len(vals) != len(variants[tag]):
         raise ShapeError("union tag or payload mismatch for " + name)
-    decoded = [decode_typed_value(v, pt, defs, depth + 1, canonical_only=canonical_only) for v, pt in zip(vals, variants[tag])]
+    decoded = [decode_typed_value(v, pt, defs, depth + 1, canonical_only=canonical_only, allow_durable_handles=allow_durable_handles) for v, pt in zip(vals, variants[tag])]
     return {"$type": name, "tag": tag, "values": decoded}
 
 
@@ -349,7 +384,7 @@ def shape_tail(op, args):
         return "\n\nReply with a single integer and nothing else."
     if op == "derive_bool":
         return "\n\nReply with exactly true or false and nothing else."
-    if op == "derive_typed":
+    if op in {"derive_typed", "derive_typed_on"}:
         return "\n\nReply with JSON matching this schema and nothing else: " + canonical(shape_schema(op, args))
     return "\n\nReply with exactly one of these words and nothing else: " + ", ".join(args[1]) + "."
 
@@ -358,6 +393,8 @@ def shape_schema(op, args):
     """The JSON schema a typed call hands the provider: one object with an `answer` member."""
     if op == "derive_typed":
         return type_spec_to_schema(args[1])
+    if op == "derive_typed_on":
+        return type_spec_to_schema(args[2])
     if op == "derive_i64":
         answer = {"type": "integer"}
     elif op == "derive_bool":
@@ -383,8 +420,8 @@ def shape_value(op, args, text):
     """Validate a model answer against the declared shape; the typed value or ShapeError. The
     answer is either the provider's structured JSON object with an `answer` member, or plain text."""
     answer = text.strip(ANSWER_WHITESPACE)
-    if op == "derive_typed":
-        spec = args[1]
+    if op in {"derive_typed", "derive_typed_on"}:
+        spec = args[2] if op == "derive_typed_on" else args[1]
         try:
             body = json.loads(answer, parse_constant=_reject_constant)
         except ValueError as exc:
@@ -474,7 +511,7 @@ def holder_alive(holder):
 
 
 class GeneralStore(Store):
-    def __init__(self, path):
+    def __init__(self, path, *, enable_boards=False):
         path = Path(path)
         self.path = path  # the detached call worker opens the store by path
         fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
@@ -506,6 +543,9 @@ class GeneralStore(Store):
                 ):
                     self.db.execute(ddl)
                 if version == 0:
+                    if enable_boards:
+                        for ddl in BOARD_DDL:
+                            self.db.execute(ddl)
                     self.db.execute("PRAGMA user_version=2")
         except BaseException:
             self.db.close(); raise
@@ -523,23 +563,44 @@ class Pause(Exception):
 
 class DurableHost:
     def __init__(self, store, run_id, identity, capabilities, adapter=None, budget=None,
-                 cancellation=None, *, fault=None, child_grants=None, foreign_registry=None, detached_calls=False):
-        self.holder = {"pid": os.getpid(), "token": uuid.uuid4().hex}
-        # Detached calls (2026-11-05): each model call runs in a worker that outlives this process
-        # and commits its response row itself (`callworker.py`); needs an adapter with `config()`.
-        self.detached = bool(detached_calls)
-        if self.detached and not hasattr(adapter, "config"):
-            raise Diagnostic("E_ARGUMENT", "--detached-calls requires a live provider")
-        with _LIVE_HOSTS_LOCK:
-            _LIVE_HOSTS.add(self.holder["token"])
+                 cancellation=None, *, fault=None, child_grants=None, foreign_registry=None,
+                 detached_calls=False, max_concurrency=8, program=None, fuel=100000,
+                 depth_limit=256, boards=None, child_depth=0, is_child=False,
+                 _shared_state=None):
+        self.is_child = bool(is_child)
+        self.child_depth = int(child_depth)
+        self.max_concurrency = max_concurrency
+        self.program = program
+        self.fuel = fuel
+        self.depth_limit = depth_limit
         self.store, self.run_id, self.identity = store, run_id, identity
         self.capabilities = capabilities
         self.foreign_registry = foreign_registry
         self.child_capabilities = capabilities.delegate(child_grants) if child_grants is not None else capabilities
-        self.adapter = adapter or OfflineProvider()
+        self.pool = adapter if isinstance(adapter, ProviderPool) else ProviderPool.from_single(adapter or OfflineProvider())
+        self.adapter = self.pool
+        self.detached = bool(detached_calls)
+        if not self.is_child:
+            capabilities.validate_profiles()
+            if self.detached and not self.pool.has_live_provider():
+                raise Diagnostic("E_ARGUMENT", "--detached-calls requires a live provider")
+            self.holder = {"pid": os.getpid(), "token": uuid.uuid4().hex}
+            with _LIVE_HOSTS_LOCK:
+                _LIVE_HOSTS.add(self.holder["token"])
+            self._results_lock = threading.Lock()
+            self._results_box = [None]
+            self._committed_cache_box = [None]
+            self.boards = boards if boards is not None else Boards(store)
+        else:
+            self.holder = _shared_state["holder"]
+            self._results_lock = _shared_state["results_lock"]
+            self._results_box = _shared_state["results_box"]
+            self._committed_cache_box = _shared_state["committed_cache_box"]
+            self.boards = _shared_state["boards"]
         self.budget, self.cancellation = budget or Budget(), cancellation or Cancellation()
-        self.group = TaskGroup(self.budget, self.cancellation)
+        self.group = TaskGroup(self.budget, self.cancellation, max_children=max_concurrency)
         self.child_operations = {}
+        self.child_records = {}
         self.mailboxes = Mailboxes(store)
         self.fault = fault or (lambda phase, address: None)
         self.completed = 0
@@ -548,20 +609,44 @@ class DurableHost:
         self._identity_canonical = canonical(identity)
         self._identity_canonical_bytes = self._identity_canonical.encode("utf-8")
         self._run_id_quoted = canonical(run_id)
-        self._adapter_id_quoted = canonical(self.adapter.identity)
+        self._adapter_id_quoted = canonical(self.pool.identity)
         self._holder_canonical = canonical(self.holder)
-        self._committed_cache = None  # (data_version, total_bytes) guarded by store.lock
-        with store.transaction():
-            row = store.db.execute("SELECT * FROM g_runs WHERE id=?", (run_id,)).fetchone()
-            encoded = self._identity_canonical
-            if row and row["identity"] != encoded:
-                raise Diagnostic("E_RUN_MISMATCH", "Run source/modules/inputs/entry/semantics/adapter differ")
-            if not row:
-                store.db.execute("INSERT INTO g_runs VALUES (?,?,NULL)", (run_id, encoded))
-            # External call budget survives restarts; replayed completed calls cost no more.
-            previous = self._calls_reserved(store, run_id)
-            self.budget.calls = max(self.budget.calls, previous)
-            self.budget.output = max(self.budget.output, self._committed_output_bytes())
+        if not self.is_child:
+            with store.transaction():
+                row = store.db.execute("SELECT * FROM g_runs WHERE id=?", (run_id,)).fetchone()
+                encoded = self._identity_canonical
+                if row and row["identity"] != encoded:
+                    raise Diagnostic("E_RUN_MISMATCH", "Run source/modules/inputs/entry/semantics/adapter differ")
+                if not row:
+                    store.db.execute("INSERT INTO g_runs VALUES (?,?,NULL)", (run_id, encoded))
+                # External call budget survives restarts; replayed completed calls cost no more.
+                previous = self._calls_reserved(store, run_id)
+                self.budget.calls = max(self.budget.calls, previous)
+                self.budget.output = max(self.budget.output, self._committed_output_bytes())
+
+    @property
+    def _committed_cache(self):
+        return self._committed_cache_box[0]
+
+    @_committed_cache.setter
+    def _committed_cache(self, value):
+        self._committed_cache_box[0] = value
+
+    def _spawn_child_host(self, child_caps, child_budget, child_cancel):
+        return DurableHost(
+            self.store, self.run_id, self.identity, child_caps, self.pool,
+            child_budget, child_cancel, fault=self.fault, foreign_registry=self.foreign_registry,
+            detached_calls=self.detached, max_concurrency=self.max_concurrency,
+            program=self.program, fuel=self.fuel, depth_limit=self.depth_limit,
+            child_depth=self.child_depth + 1, is_child=True,
+            _shared_state={
+                "holder": self.holder,
+                "results_lock": self._results_lock,
+                "results_box": self._results_box,
+                "committed_cache_box": self._committed_cache_box,
+                "boards": self.boards,
+            },
+        )
 
     def _call_key(self, address, number):
         """Row key of a call: the intent's address for the first, the marker's for a re-issue."""
@@ -587,28 +672,30 @@ class DurableHost:
         return row is not None and ("text" in row or (row.get("pending") and holder_alive(row.get("holder"))))
 
     def _call_row(self, key):
-        if getattr(self, "_results", None) is None:
-            from .callworker import open_results
-            self._results = open_results(self._calls_dir() / "results.sqlite")
-        row = self._results.execute("SELECT body FROM call_results WHERE run=? AND address=?", (self.run_id, key)).fetchone()
-        return None if row is None else json.loads(row[0])
+        with self._results_lock:
+            if self._results_box[0] is None:
+                from .callworker import open_results
+                self._results_box[0] = open_results(self._calls_dir() / "results.sqlite")
+            row = self._results_box[0].execute("SELECT body FROM call_results WHERE run=? AND address=?", (self.run_id, key)).fetchone()
+            return None if row is None else json.loads(row[0])
 
-    def _call(self, prompt, address, schema, cancellation):
+    def _call(self, prompt, address, schema, cancellation, *, role_adapter):
         """One provider call: in this process, or (`--detached-calls`) in a worker that outlives it.
         The call's number is one more than the markers journaled for the address, so a re-issue
         after a marker gets a fresh row and a restart finds the row of the call in flight."""
-        if not self.detached:
-            return self.adapter.derive(prompt, cancellation=cancellation, budget=self.budget,
+        if not self.detached or not hasattr(role_adapter, "config"):
+            return role_adapter.derive(prompt, cancellation=cancellation, budget=self.budget,
                                        **({} if schema is None else {"schema": schema}))
-        number = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
-                                           (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 1
+        with self.store.lock:
+            number = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
+                                               (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 1
         key = self._call_key(address, number)
         worker = None
         calls = self._calls_dir()
         config = calls / (digest(canonical([self.run_id, key])) + ".json")
         if self._call_row(key) is None:
             config.write_text(json.dumps({"results": str(calls / "results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
-                                          "schema": schema, "provider": self.adapter.config(), "program_pid": os.getpid()}), encoding="utf-8")
+                                          "schema": schema, "provider": role_adapter.config(), "program_pid": os.getpid()}), encoding="utf-8")
             # The worker imports this package by absolute location, whatever the caller's path.
             package_parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             from .providers import subscription_environment
@@ -619,7 +706,7 @@ class DurableHost:
         # The worker's own provider timeout writes a fault row at `timeout`; one second of grace
         # lets that row land. `--timeout` is also the run's deadline, so a run never outlives a
         # timed-out call on either path: the restart, with a fresh deadline, re-issues it.
-        deadline = time.monotonic() + self.adapter.timeout + 1
+        deadline = time.monotonic() + role_adapter.timeout + 1
         while True:
             row = self._call_row(key)
             if row is not None and ("text" in row or "fault" in row):
@@ -650,7 +737,56 @@ class DurableHost:
                 raise Diagnostic("E_CANCELLED", "Task cancelled")
             time.sleep(0.02)
 
-    def _journal_marker(self, address, kind, *, reason, cancellation, text=None, charge=True):
+    def _role_calls_reserved(self, eff_role):
+        count = 0
+        for row in self.store.db.execute("SELECT identity FROM g_intents WHERE run=?", (self.run_id,)):
+            try:
+                body = json.loads(row[0])
+            except (ValueError, TypeError):
+                continue
+            if not isinstance(body, dict) or body.get("kind") == "foreign":
+                continue
+            r = body.get("role")
+            if r == eff_role or (r is None and eff_role == self.pool.default_role):
+                count += 1
+        return count
+
+    def _role_committed_output_bytes(self, eff_role):
+        total = 0
+        for row in self.store.db.execute(
+            "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%'",
+            (self.run_id,),
+        ):
+            try:
+                body = json.loads(row[0])
+                if not isinstance(body, dict):
+                    raise Diagnostic("E_JOURNAL", "Malformed prior model receipt")
+                r = body.get("role")
+                if r == eff_role or (r is None and eff_role == self.pool.default_role):
+                    total += len(self.store.load(body["answer_artifact"])["text"].encode("utf-8"))
+            except (ValueError, TypeError, KeyError) as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
+        for row in self.store.db.execute(
+            "SELECT e.result, r.body FROM g_events e "
+            "LEFT JOIN g_provider_receipts r ON e.run=r.run AND e.address=r.address "
+            "WHERE e.run=? AND e.op='derive'",
+            (self.run_id,),
+        ):
+            try:
+                rec = json.loads(row[1]) if row[1] is not None else {}
+                if not isinstance(rec, dict):
+                    raise Diagnostic("E_JOURNAL", "Malformed prior model receipt")
+                if "answer_artifact" in rec:
+                    continue
+                r = rec.get("role")
+                if r == eff_role or (r is None and eff_role == self.pool.default_role):
+                    ref = handle(json.loads(row[0]), "Artifact<Text>")
+                    total += len(self.store.load(ref)["text"].encode("utf-8"))
+            except (ValueError, TypeError, KeyError) as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
+        return total
+
+    def _journal_marker(self, address, kind, *, reason, cancellation, text=None, charge=True, eff_role=None, role_budget=None, tag_role=False):
         """One marker row `<address>/retry/<n>` for a re-issue in this process (`invalid-answer` or
         `provider-fault`), counted against the call budget when `charge`."""
         with self.store.transaction():
@@ -658,9 +794,14 @@ class DurableHost:
             # written (with it, a budget of two refused the single re-issue it should allow).
             if charge and self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
                 raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+            if charge and role_budget is not None and role_budget.max_calls is not None and eff_role is not None:
+                if self._role_calls_reserved(eff_role) >= role_budget.max_calls:
+                    raise Diagnostic("E_BUDGET", f"Durable role model-call budget exhausted for {eff_role}")
             n = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
                                           (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 2
             marker = {"kind": kind, "of": address, "attempt": n, "holder": self.holder, "reason": reason}
+            if tag_role and eff_role is not None:
+                marker["role"] = eff_role
             if text is not None:
                 marker["text"] = text
             self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, n), canonical(marker)))
@@ -686,19 +827,22 @@ class DurableHost:
         h.update(b"]")
         return h.hexdigest()
 
-    def _derive_intent_canonical(self, address, op, args, source_id):
+    def _derive_intent_canonical(self, address, op, args, source_id, *, adapter_identity=None, role=None):
         addr_q = canonical(address)
         idem = self._idempotency_key(addr_q)
         in_hash = digest(canonical(args))
         op_part = (',"operation":' + canonical(op)) if op != "derive" else ""
+        role_part = (',"role":' + canonical(role)) if role is not None else ""
+        adapter_q = canonical(adapter_identity) if adapter_identity is not None else self._adapter_id_quoted
         return (
-            '{"adapter":' + self._adapter_id_quoted
+            '{"adapter":' + adapter_q
             + ',"address":' + addr_q
             + ',"holder":' + self._holder_canonical
             + ',"idempotency_key":"' + idem
             + '","input_hash":"' + in_hash + '"'
             + op_part
             + ',"program":' + self._identity_canonical
+            + role_part
             + ',"run_id":' + self._run_id_quoted
             + ',"source":' + canonical(source_id) + '}'
         )
@@ -718,17 +862,17 @@ class DurableHost:
         )
 
     def _note_committed_output(self, delta):
-        if self._committed_cache is not None:
-            ver, total = self._committed_cache
-            self._committed_cache = (ver, total + delta)
+        if self._committed_cache_box[0] is not None:
+            ver, total = self._committed_cache_box[0]
+            self._committed_cache_box[0] = (ver, total + delta)
 
     def _committed_output_bytes(self):
         """Called inside the store transaction: all hosts see one durable total.
         Guarded by SQLite `PRAGMA data_version` so any write from another connection or
         process automatically invalidates the O(1) incremental total and triggers a full scan."""
         ver = self.store.db.execute("PRAGMA data_version").fetchone()[0]
-        if self._committed_cache is not None and self._committed_cache[0] == ver:
-            return self._committed_cache[1]
+        if self._committed_cache_box[0] is not None and self._committed_cache_box[0][0] == ver:
+            return self._committed_cache_box[0][1]
         total = 0
         for old in self.store.db.execute("SELECT result FROM g_events WHERE run=? AND op='derive'", (self.run_id,)):
             try:
@@ -750,7 +894,7 @@ class DurableHost:
                     total += len(old["result"].encode("utf-8"))
                 except (ValueError, TypeError, KeyError) as exc:
                     raise Diagnostic("E_JOURNAL", "Malformed foreign observation receipt") from exc
-        self._committed_cache = (ver, total)
+        self._committed_cache_box[0] = (ver, total)
         return total
 
     def _admit(self, op, args, declared, capabilities=None):
@@ -760,14 +904,87 @@ class DurableHost:
             endpoint.admit(capabilities or self.capabilities, declared)
             self.budget.check(self.cancellation)
             return
+        caps = capabilities or self.capabilities
         if op == "derive_typed":
             if len(args) != 2:
                 raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
             handle(args[0], "Artifact<Text>")
             validate_type_spec(args[1])
-            caps = capabilities or self.capabilities
-            for effect in ("store.read", "store.write", "model.call"):
-                caps.admit(effect, "default", declared)
+            caps.admit("store.read", "default", declared)
+            caps.admit("store.write", "default", declared)
+            caps.admit("model.call", self.pool.default_role_name(), declared)
+            self.budget.check(self.cancellation)
+            return
+        if op == "derive_typed_on":
+            if len(args) != 3:
+                raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
+            validate_text(args[0])
+            validate_role_name(args[0])
+            handle(args[1], "Artifact<Text>")
+            validate_type_spec(args[2])
+            caps.admit("store.read", "default", declared)
+            caps.admit("store.write", "default", declared)
+            caps.admit("model.call", args[0], declared)
+            self.budget.check(self.cancellation)
+            return
+        if op in GENERIC_BOARD_OPS:
+            if op == "board_post":
+                if len(args) != 5:
+                    raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
+                validate_text(args[0])
+                validate_text(args[1])
+                validate_text(args[2])
+                validate_type_spec(args[4], allow_durable_handles=True)
+                try:
+                    decode_typed_value(args[3], args[4]["root"], args[4]["defs"], canonical_only=True, allow_durable_handles=True)
+                except ShapeError as exc:
+                    raise Diagnostic("E_HOST_VALUE", "Malformed board payload: " + str(exc)) from exc
+                caps.admit("board.write", args[0], declared)
+            elif op == "board_read":
+                if len(args) != 4:
+                    raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
+                validate_text(args[0])
+                if type(args[1]) is not int or type(args[2]) is not int:
+                    raise Diagnostic("E_HOST_VALUE", "Expected I64")
+                validate_type_spec(args[3], allow_durable_handles=True)
+                caps.admit("board.read", args[0], declared)
+            else:  # board_wait
+                if len(args) != 4:
+                    raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
+                validate_text(args[0])
+                if type(args[1]) is not int or type(args[2]) is not int:
+                    raise Diagnostic("E_HOST_VALUE", "Expected I64")
+                validate_type_spec(args[3], allow_durable_handles=True)
+                caps.admit("board.read", args[0], declared)
+            self.budget.check(self.cancellation)
+            return
+        if op == "spawn_task":
+            if len(args) != 5:
+                raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
+            if not isinstance(args[0], str) or not isinstance(args[1], list) or not isinstance(args[2], list):
+                raise Diagnostic("E_HOST_VALUE", "Malformed spawn_task arguments")
+            validate_type_spec(args[4], allow_durable_handles=True)
+            if args[3] is not None:
+                if (not isinstance(args[3], dict) or args[3].get("$type") != "ChildScope"
+                        or not isinstance(args[3].get("fields"), dict)):
+                    raise Diagnostic("E_HOST_VALUE", "Expected ChildScope")
+            caps.admit("task.spawn", "default", declared)
+            self.budget.check(self.cancellation)
+            return
+        if op in GENERIC_CHILD_OPS:
+            if len(args) != 2:
+                raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
+            validate_type_spec(args[1], allow_durable_handles=True)
+            child_kind = "Child<" + args[1]["type"] + ">"
+            if op in {"await_child", "cancel_task"}:
+                handle(args[0], child_kind)
+            else:
+                if not isinstance(args[0], list):
+                    raise Diagnostic("E_HOST_VALUE", "Expected List<" + child_kind + ">")
+                for item in args[0]:
+                    handle(item, child_kind)
+            effect = "task.join" if op.startswith("await_") else "task.cancel"
+            caps.admit(effect, "default", declared)
             self.budget.check(self.cancellation)
             return
         if op not in SIGNATURES:
@@ -788,7 +1005,8 @@ class DurableHost:
                     validate_text(item)
             else:
                 handle(arg, kind)
-        caps = capabilities or self.capabilities
+        if op in {"derive_on", "derive_try_on"}:
+            validate_role_name(args[0])
         if op == "state_observe":
             if declared is not None and "state.read" not in declared:
                 raise Diagnostic("E_EFFECT", "Task did not declare state.read")
@@ -796,8 +1014,20 @@ class DurableHost:
                 raise Diagnostic("E_PERMISSION", "Host did not grant state.read on " + args[0])
             self.budget.check(self.cancellation)
             return
+        if op == "board_observe":
+            if declared is not None and "board.read" not in declared:
+                raise Diagnostic("E_EFFECT", "Task did not declare board.read")
+            if "board.read" not in caps.grants:
+                raise Diagnostic("E_PERMISSION", "Host did not grant board.read on " + args[0])
+            self.budget.check(self.cancellation)
+            return
         for effect in effects:
-            resource = args[0] if effect.startswith(("file.", "state.", "mailbox.")) else "default"
+            if effect == "model.call":
+                resource = args[0] if op in {"derive_on", "derive_try_on"} else self.pool.default_role_name()
+            elif effect.startswith(("file.", "state.", "mailbox.", "board.")):
+                resource = args[0]
+            else:
+                resource = "default"
             caps.admit(effect, resource, declared)
         self.budget.check(self.cancellation)
 
@@ -824,16 +1054,71 @@ class DurableHost:
             for item in value:
                 self._validate_refs(item)
 
+    @staticmethod
+    def _valid_outcome_for_spec(result, spec, *, allow_durable_handles=False):
+        kind = "Outcome<" + spec["type"] + ">"
+        if not (isinstance(result, dict) and set(result) == {"$type", "tag", "values"}
+                and result["$type"] == kind and result["tag"] in {"Ok", "Err"}
+                and isinstance(result["values"], list) and len(result["values"]) == 1):
+            return False
+        payload = result["values"][0]
+        if result["tag"] == "Err":
+            return isinstance(payload, str)
+        try:
+            decode_typed_value(payload, spec["root"], spec["defs"], canonical_only=True,
+                               allow_durable_handles=allow_durable_handles)
+            return True
+        except ShapeError:
+            return False
+
+    @staticmethod
+    def _valid_board_entries(entries, spec):
+        if not isinstance(entries, list):
+            return False
+        entry_type = "BoardEntry<" + spec["type"] + ">"
+        for item in entries:
+            if not (isinstance(item, dict) and set(item) == {"$type", "fields"}
+                    and item["$type"] == entry_type and isinstance(item["fields"], dict)
+                    and set(item["fields"]) == {"seq", "author", "kind", "payload"}):
+                return False
+            fs = item["fields"]
+            if (type(fs["seq"]) is not int or fs["seq"] < 1
+                    or not isinstance(fs["author"], str) or not isinstance(fs["kind"], str)):
+                return False
+            try:
+                decode_typed_value(fs["payload"], spec["root"], spec["defs"],
+                                   canonical_only=True, allow_durable_handles=True)
+            except ShapeError:
+                return False
+        return True
+
     def _validate_result(self, op, result, args=None):
         if self.foreign_registry is not None and op in self.foreign_registry.endpoints:
             from .interop import validate_plain
             validate_plain(result, self.foreign_registry.endpoints[op].result)
             return
-        if op == "derive_typed":
-            if not args or len(args) < 2:
-                raise Diagnostic("E_JOURNAL", "Missing derive_typed type descriptor")
-            spec = args[1]
-            kind = "Outcome<" + spec["type"] + ">"
+        if op in {"derive_typed", "derive_typed_on"}:
+            spec_idx = 2 if op == "derive_typed_on" else 1
+            if not args or len(args) <= spec_idx:
+                raise Diagnostic("E_JOURNAL", f"Missing {op} type descriptor")
+            if not self._valid_outcome_for_spec(result, args[spec_idx], allow_durable_handles=False):
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+            self._validate_refs(result)
+            return
+        if op == "board_post":
+            if type(result) is not int or result < 1 or result >= 2**63:
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+            return
+        if op == "board_read":
+            if not args or len(args) < 4 or not self._valid_board_entries(result, args[3]):
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+            self._validate_refs(result)
+            return
+        if op == "board_wait":
+            if not args or len(args) < 4:
+                raise Diagnostic("E_JOURNAL", "Missing board_wait type descriptor")
+            spec = args[3]
+            kind = "Outcome<List<BoardEntry<" + spec["type"] + ">>>"
             valid = (isinstance(result, dict) and set(result) == {"$type", "tag", "values"}
                      and result["$type"] == kind and result["tag"] in {"Ok", "Err"}
                      and isinstance(result["values"], list) and len(result["values"]) == 1)
@@ -842,13 +1127,58 @@ class DurableHost:
                 if result["tag"] == "Err":
                     valid = isinstance(payload, str)
                 else:
-                    try:
-                        decode_typed_value(payload, spec["root"], spec["defs"], canonical_only=True)
-                    except ShapeError:
-                        valid = False
+                    valid = self._valid_board_entries(payload, spec)
             if not valid:
                 raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
             self._validate_refs(result)
+            return
+        if op == "spawn_task":
+            if not args or len(args) < 5:
+                raise Diagnostic("E_JOURNAL", "Missing spawn_task type descriptor")
+            child_kind = "Child<" + args[4]["type"] + ">"
+            ident = handle(result, child_kind)
+            if not ident.startswith(self.run_id + ":"):
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+            return
+        if op == "await_child":
+            if not args or len(args) < 2 or not self._valid_outcome_for_spec(result, args[1], allow_durable_handles=True):
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+            self._validate_refs(result)
+            return
+        if op == "await_all":
+            if not args or len(args) < 2 or not isinstance(result, list):
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+            spec = args[1]
+            if not all(self._valid_outcome_for_spec(item, spec, allow_durable_handles=True) for item in result):
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+            self._validate_refs(result)
+            return
+        if op == "await_any":
+            if not args or len(args) < 2:
+                raise Diagnostic("E_JOURNAL", "Missing await_any type descriptor")
+            spec = args[1]
+            ready_type = "ReadyChild<" + spec["type"] + ">"
+            kind = "Outcome<" + ready_type + ">"
+            valid = (isinstance(result, dict) and set(result) == {"$type", "tag", "values"}
+                     and result["$type"] == kind and result["tag"] in {"Ok", "Err"}
+                     and isinstance(result["values"], list) and len(result["values"]) == 1)
+            if valid:
+                payload = result["values"][0]
+                if result["tag"] == "Err":
+                    valid = isinstance(payload, str)
+                else:
+                    valid = (isinstance(payload, dict) and set(payload) == {"$type", "fields"}
+                             and payload["$type"] == ready_type and isinstance(payload["fields"], dict)
+                             and set(payload["fields"]) == {"index", "value"}
+                             and type(payload["fields"]["index"]) is int and payload["fields"]["index"] >= 0
+                             and self._valid_outcome_for_spec(payload["fields"]["value"], spec, allow_durable_handles=True))
+            if not valid:
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
+            self._validate_refs(result)
+            return
+        if op in {"cancel_task", "cancel_all"}:
+            if result is not None:
+                raise Diagnostic("E_JOURNAL", "Receipt does not match intrinsic return type")
             return
         kind = SIGNATURES[op][1]
         valid = True
@@ -902,15 +1232,25 @@ class DurableHost:
             return self._foreign(op, args, address, declared_effects)
         if op in {"derive", "derive_try"}:
             return self._derive(args[0], address, declared_effects, self.cancellation, op=op)
+        if op in {"derive_on", "derive_try_on"}:
+            return self._derive(args[1], address, declared_effects, self.cancellation, op=op, args=list(args), role=args[0])
         if op in TYPED_DERIVE:
             if op == "derive_choice" and (not isinstance(args[1], list) or not args[1] or len(set(args[1])) != len(args[1])
                                           or any(not isinstance(o, str) or not o.strip(ANSWER_WHITESPACE) or o != o.strip(ANSWER_WHITESPACE) for o in args[1])):
                 raise Diagnostic("E_ARGUMENT", "derive_choice needs a nonempty list of distinct, trimmed, nonempty options")
+            if op == "derive_typed_on":
+                return self._derive(args[1], address, declared_effects, self.cancellation, op=op, args=list(args), role=args[0])
             return self._derive(args[0], address, declared_effects, self.cancellation, op=op, args=list(args))
         if op == "spawn_derive":
             return self._spawn(args[0], address, declared_effects)
+        if op == "spawn_task":
+            return self._spawn_task(args, address, declared_effects)
         if op in {"await_derive", "cancel_child"}:
             return self._child(op, args, address)
+        if op in GENERIC_CHILD_OPS:
+            return self._child_generic(op, args, address)
+        if op in GENERIC_BOARD_OPS:
+            return self._board_op(op, args, address, declared_effects)
         with self.store.transaction():
             saved, result = self._saved(address, op, args)
             if saved:
@@ -960,12 +1300,15 @@ class DurableHost:
         self.fault("after_commit", address)
         return result
 
-    def _derive(self, artifact, address, declared, cancellation, *, child=False, op="derive", args=None):
-        """One model call: `derive` (text result) or a typed derive (`op` in TYPED_DERIVE, with its
-        `args`); the intent, retry-at-restart, receipt and replay mechanics are the same."""
+    def _derive(self, artifact, address, declared, cancellation, *, child=False, op="derive", args=None, role=None):
+        """One model call: `derive`/`derive_on` (text result), `derive_try`/`derive_try_on`, or typed
+        derive (`op` in TYPED_DERIVE); intent, retry-at-restart, per-role budget, receipt and replay."""
         args = [artifact] if args is None else args
         caps = self.child_capabilities if child else self.capabilities
         self._admit(op, args, declared, caps)
+        req_role = self.pool.default_role_name() if role is None else role
+        eff_role, role_adapter, role_budget = self.pool.get(req_role)
+        tag_role = self.pool.is_pool or (op in ROLE_DERIVE_OPS)
         with self.store.transaction():
             saved, result = self._saved(address, op, args)
             if saved:
@@ -975,13 +1318,6 @@ class DurableHost:
             # BEGIN IMMEDIATE serializes this admission and the reservation across
             # independent processes. A startup snapshot/local lock is not sufficient.
             if old:
-                # Retry at restart (owner, 2026-11-04): a model call's only side effect is its
-                # spend, so an intent without a receipt is re-issued by a later run once the
-                # process that issued it is gone, each attempt counted against the call budget.
-                # A kill between response and commit can cost one duplicated call and nothing
-                # else. While the holder is alive its call is never duplicated: a second runner
-                # stops here as before. Foreign calls keep at-most-once (`_foreign`); reconciling
-                # first (`reconcile`) supplies an observed receipt instead of a retry.
                 try:
                     base = json.loads(old["identity"])
                     holder = base.get("holder")
@@ -993,62 +1329,59 @@ class DurableHost:
                     raise Diagnostic("E_JOURNAL", "Malformed intent") from exc
                 if holder_alive(holder):
                     raise Diagnostic("E_EFFECT_UNCERTAIN", "External intent has no receipt and its runner may be alive; no retry")
-                # A detached call that answered, or is still running in its worker, is not
-                # re-issued: the loop below commits its row (or waits for it). Nothing is lost
-                # to the kill and nothing is duplicated; the budget was charged with the intent.
-                if self.detached and self._row_settles(self._call_row(self._call_key(address, len(markers) + 1))):
+                if self.detached and hasattr(role_adapter, "config") and self._row_settles(self._call_row(self._call_key(address, len(markers) + 1))):
                     pass
                 else:
-                    # The holder is judged before the budget, as the binary does (review finding 3).
                     if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
                         raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+                    if role_budget.max_calls is not None and self._role_calls_reserved(eff_role) >= role_budget.max_calls:
+                        raise Diagnostic("E_BUDGET", f"Durable role model-call budget exhausted for {eff_role}")
                     self.budget.charge_call(cancellation)
                     attempt = len(markers) + 2
                     marker = {"kind": "retry", "of": address, "attempt": attempt, "holder": self.holder}
+                    if tag_role:
+                        marker["role"] = eff_role
                     self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, retry_address(address, attempt), canonical(marker)))
             else:
                 if self._calls_reserved(self.store, self.run_id) >= self.budget.max_calls:
                     raise Diagnostic("E_BUDGET", "Durable run model-call budget exhausted")
+                if role_budget.max_calls is not None and self._role_calls_reserved(eff_role) >= role_budget.max_calls:
+                    raise Diagnostic("E_BUDGET", f"Durable role model-call budget exhausted for {eff_role}")
                 self.budget.charge_call(cancellation)
-                intent_json = self._derive_intent_canonical(address, op, args, artifact["id"])
+                intent_json = self._derive_intent_canonical(
+                    address, op, args, artifact["id"],
+                    adapter_identity=role_adapter.identity,
+                    role=eff_role if tag_role else None,
+                )
                 self.store.db.execute("INSERT INTO g_intents VALUES (?,?,?)", (self.run_id, address, intent_json))
         self.fault("after_intent", address)
-        untyped = op in {"derive", "derive_try"}
+        untyped = op in {"derive", "derive_try", "derive_on", "derive_try_on"}
         prompt = source["text"] + ("" if untyped else shape_tail(op, args))
         shaped = None
         terminal_fault = None
         faults = 0
         attempt = 0
-        # `attempt` counts answers that were judged, never provider faults (review of 2026-11-05,
-        # finding 1: a `for` loop advanced it on a fault, so faults ate invalid-answer slots on
-        # this engine only and an untyped call with no slots left could reach the commit with no
-        # response at all).
         reason = None
-        # Exits by `break` (an answer accepted, or the last rejected one) or by a raised
-        # diagnostic; the bound is applied where `attempt` moves (review 3, F1).
         while True:
             fault_code = None
             try:
                 try:
-                    response = self._call(prompt, address, None if untyped else shape_schema(op, args), cancellation)
+                    response = self._call(prompt, address, None if untyped else shape_schema(op, args), cancellation, role_adapter=role_adapter)
+                    if not isinstance(response, ProviderResult):
+                        raise Diagnostic("E_PROVIDER_RESULT", "Adapter must return ProviderResult")
+                    if role_budget.max_call_output_bytes is not None and len(response.text.encode("utf-8")) > role_budget.max_call_output_bytes:
+                        raise Diagnostic("E_PROVIDER_OUTPUT", "Provider output limit exceeded")
                 except Diagnostic as exc:
-                    # B2 step 1 (2026-11-04): a provider failure before any response (exit, timeout,
-                    # malformed output) is re-issued in this process up to the budget's bound, each
-                    # attempt journaled as a `provider-fault` marker and counted against the call
-                    # budget, so a transient fault costs no restart and no child is made terminal by
-                    # it. Anything after a response stays uncertain and is handled at restart.
                     if not exc.code.startswith("E_PROVIDER_"):
                         raise
                     if faults >= self.budget.max_provider_faults:
-                        if op == "derive_try":
+                        if op in {"derive_try", "derive_try_on"}:
                             terminal_fault = exc.code
                         else:
                             raise
                     else:
                         fault_code = exc.code
                 else:
-                    if not isinstance(response, ProviderResult):
-                        raise Diagnostic("E_PROVIDER_RESULT", "Adapter must return ProviderResult")
                     validate_text(response.text)
                     self.fault("after_response", address)
             except Exception as exc:
@@ -1056,10 +1389,9 @@ class DurableHost:
             if terminal_fault is not None:
                 break
             if fault_code is not None:
-                # Journaled outside the uncertainty wrapper so a refused budget is E_BUDGET on both
-                # engines (review 2, F1).
                 faults += 1
-                self._journal_marker(address, "provider-fault", reason=fault_code, cancellation=cancellation)
+                self._journal_marker(address, "provider-fault", reason=fault_code, cancellation=cancellation,
+                                     eff_role=eff_role, role_budget=role_budget, tag_role=tag_role)
                 continue
             if untyped:
                 break
@@ -1071,14 +1403,9 @@ class DurableHost:
                 reason = str(rejected)
                 attempt += 1
                 if attempt > self.budget.max_invalid_answers:
-                    # The last rejected answer is not re-issued, so it is no marker: the receipt
-                    # records it (`shape`, `reason`, `answer_artifact`) and the call ends Err
-                    # without touching the budget (review 2, F5: a charged final marker could
-                    # strand a run at the budget edge with the answer already received).
                     break
-                # A rejected answer that will be re-issued is journaled, charged and re-issued.
                 self._journal_marker(address, "invalid-answer", reason=reason, cancellation=cancellation,
-                                     text=kept_text(response.text))
+                                     text=kept_text(response.text), eff_role=eff_role, role_budget=role_budget, tag_role=tag_role)
         if terminal_fault is not None:
             with self.store.lock:
                 with self.store.transaction():
@@ -1088,6 +1415,8 @@ class DurableHost:
                     result = failure("Artifact<Text>", terminal_fault)
                     self._save(address, op, args, result)
                     receipt = {"shape": "Err", "reason": terminal_fault, "fault_attempts": faults + 1}
+                    if tag_role:
+                        receipt["role"] = eff_role
                     self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(receipt)))
             self.fault("after_commit", address)
             return result
@@ -1095,27 +1424,33 @@ class DurableHost:
             output_size = len(response.text.encode("utf-8"))
             with self.store.lock:
                 with self.store.transaction():
-                    # A concurrent explicit reconciliation must not overwrite the observation.
                     saved, existing = self._saved(address, op, args)
                     if saved:
                         raise Diagnostic("E_RECONCILE_CONFLICT", "Intent was reconciled while provider was running")
                     if self._committed_output_bytes() + output_size > self.budget.max_output:
                         raise Diagnostic("E_BUDGET", "Durable run output budget exhausted")
+                    if role_budget.max_output_bytes is not None and self._role_committed_output_bytes(eff_role) + output_size > role_budget.max_output_bytes:
+                        raise Diagnostic("E_BUDGET", f"Durable role output budget exhausted for {eff_role}")
                     self.budget.charge_output(output_size, cancellation)
                     ref = self.store.put(response.text, [artifact["id"]])
-                    if op == "derive":
+                    if op in {"derive", "derive_on"}:
                         result = opaque("Artifact<Text>", ref)
-                    elif op == "derive_try":
+                    elif op in {"derive_try", "derive_try_on"}:
                         result = outcome("Artifact<Text>", True, opaque("Artifact<Text>", ref))
-                    elif op == "derive_typed":
-                        result = outcome(args[1]["type"], shaped[0] == "Ok", shaped[1])
+                    elif op in {"derive_typed", "derive_typed_on"}:
+                        spec = args[2] if op == "derive_typed_on" else args[1]
+                        result = outcome(spec["type"], shaped[0] == "Ok", shaped[1])
                     else:
                         result = outcome(SIGNATURES[op][1][len("Outcome<"):-1], shaped[0] == "Ok", shaped[1])
                     self._save(address, op, args, result)
                     receipt = dict(response.receipt) if isinstance(response.receipt, dict) else {"observation": response.receipt}
-                    if op == "derive_try":
+                    if tag_role:
+                        receipt["role"] = eff_role
+                    if op in {"derive_try", "derive_try_on"}:
                         receipt["answer_artifact"] = ref
                         receipt["shape"] = "Ok"
+                    elif op == "derive_on":
+                        receipt["answer_artifact"] = ref
                     elif op != "derive":
                         receipt["answer_artifact"] = ref
                         receipt["shape"] = shaped[0]
@@ -1126,8 +1461,6 @@ class DurableHost:
         except Exception as exc:
             if isinstance(exc, Diagnostic) and exc.code == "E_RECONCILE_CONFLICT":
                 raise
-            # The external invocation already happened. Failed output admission or
-            # receipt persistence must retain its original uncertain intent.
             raise Diagnostic("E_EFFECT_UNCERTAIN", "External response could not be committed within host limits; intent retained, retried on the next run") from exc
         self.fault("after_commit", address)
         return result
@@ -1204,6 +1537,349 @@ class DurableHost:
             self._save(address, op, args, result)
         return result
 
+    @staticmethod
+    def _parse_type_str(text):
+        from .general.model import Type
+        s = text.strip()
+        if "<" not in s:
+            return Type(s)
+        idx = s.index("<")
+        name = s[:idx]
+        inner = s[idx + 1:-1]
+        parts, depth, cur = [], 0, []
+        for ch in inner:
+            if ch == "<":
+                depth += 1
+                cur.append(ch)
+            elif ch == ">":
+                depth -= 1
+                cur.append(ch)
+            elif ch == "," and depth == 0:
+                parts.append("".join(cur))
+                cur = []
+            else:
+                cur.append(ch)
+        if cur:
+            parts.append("".join(cur))
+        return Type(name, tuple(DurableHost._parse_type_str(p) for p in parts))
+
+    def _board_op(self, op, args, address, declared):
+        name = args[0]
+        if op == "board_post":
+            author, kind, payload, spec = args[1], args[2], args[3], args[4]
+            capacity = self.capabilities.board_capacity(name, "board.write", declared)
+            newly_committed = False
+            with self.store.transaction():
+                saved, result = self._saved(address, op, args)
+                if saved:
+                    return result
+                result = self.boards.post_in_tx(self.store.db, name, capacity, author, kind, payload, spec)
+                self._save(address, op, args, result)
+                newly_committed = True
+            if newly_committed:
+                self.completed += 1
+                self.boards.notify(name)
+                self.fault("after_commit", address)
+            return result
+        if op == "board_read":
+            since_seq, limit, spec = args[1], args[2], args[3]
+            self.capabilities.admit("board.read", name, declared)
+            with self.store.transaction():
+                saved, result = self._saved(address, op, args)
+                if saved:
+                    return result
+                result = self.boards.read_in_tx(
+                    self.store.db, name, since_seq, limit, spec,
+                    lambda payload, sp: (
+                        decode_typed_value(payload, sp["root"], sp["defs"], canonical_only=True, allow_durable_handles=True),
+                        self._validate_refs(payload),
+                    ),
+                )
+                self._save(address, op, args, result)
+            self.completed += 1
+            self.fault("after_commit", address)
+            return result
+        # board_wait(board, since_seq, timeout_ms, spec)
+        since_seq, timeout_ms, spec = args[1], args[2], args[3]
+        self.capabilities.admit("board.read", name, declared)
+        self.boards.validate_label(name, "Board name")
+        if type(since_seq) is not int or since_seq < 0:
+            raise Diagnostic("E_ARGUMENT", "Board since_seq must be nonnegative")
+        if type(timeout_ms) is not int or not 0 <= timeout_ms <= 600000:
+            raise Diagnostic("E_ARGUMENT", "Board wait timeout_ms must be 0..600000")
+        out_kind = "List<BoardEntry<" + spec["type"] + ">>"
+
+        def _validate_entry_payload(payload, sp):
+            decode_typed_value(payload, sp["root"], sp["defs"], canonical_only=True, allow_durable_handles=True)
+            self._validate_refs(payload)
+
+        with self.store.transaction():
+            saved, result = self._saved(address, op, args)
+            if saved:
+                return result
+            self.boards.ensure_tables(self.store.db)
+            entries = self.boards.read_in_tx(self.store.db, name, since_seq, 1000, spec, _validate_entry_payload)
+            if entries:
+                result = outcome(out_kind, True, entries)
+                self._save(address, op, args, result)
+                self.completed += 1
+                self.fault("after_commit", address)
+                return result
+        deadline = time.monotonic() + (timeout_ms / 1000.0)
+        while True:
+            self.budget.check(self.cancellation)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                with self.store.transaction():
+                    saved, result = self._saved(address, op, args)
+                    if saved:
+                        return result
+                    entries = self.boards.read_in_tx(self.store.db, name, since_seq, 1000, spec, _validate_entry_payload)
+                    result = outcome(out_kind, True, entries) if entries else failure(out_kind, "E_BOARD_TIMEOUT")
+                    self._save(address, op, args, result)
+                self.completed += 1
+                self.fault("after_commit", address)
+                return result
+            self.boards.wait_signal(name, min(remaining, 0.05))
+            with self.store.transaction():
+                saved, result = self._saved(address, op, args)
+                if saved:
+                    return result
+                entries = self.boards.read_in_tx(self.store.db, name, since_seq, 1000, spec, _validate_entry_payload)
+                if entries:
+                    result = outcome(out_kind, True, entries)
+                    self._save(address, op, args, result)
+                    self.completed += 1
+                    self.fault("after_commit", address)
+                    return result
+
+    def _spawn_task(self, args, address, declared):
+        if self.child_depth >= MAX_CHILD_TREE_DEPTH:
+            raise Diagnostic("E_RECURSION", "Spawned child nesting exceeds maximum depth")
+        if self.program is None:
+            raise Diagnostic("E_HOST_REQUIRED", "spawn requires loaded program context")
+        callee, tas_strs, arg_vals, scope_val, ret_spec = args
+        if callee not in self.program.functions:
+            raise Diagnostic("E_CALL", "Unknown function or task for spawn: " + str(callee))
+        child_caps = self.child_capabilities
+        child_budget = self.budget
+        if scope_val is not None:
+            fields = scope_val["fields"]
+            profile = fields.get("profile", "")
+            if not isinstance(profile, str):
+                raise Diagnostic("E_HOST_VALUE", "ChildScope profile must be Text")
+            if profile:
+                child_caps = self.capabilities.delegate_profile(profile)
+            child_budget = self.budget.attenuate(
+                max_calls=fields.get("max_calls", 0),
+                max_output_bytes=fields.get("max_output_bytes", 0),
+                timeout_ms=fields.get("timeout_ms", 0),
+            )
+        identifier = self.run_id + ":" + digest(address)
+        child_kind = "Child<" + ret_spec["type"] + ">"
+        source_meta = canonical({"kind": "task", "callee": callee, "input_hash": digest(canonical(args))})
+        terminal_addr = address + "/terminal"
+        with self.store.transaction():
+            saved, result = self._saved(address, "spawn_task", args)
+            if not saved:
+                result = opaque(child_kind, identifier)
+                self.store.db.execute(
+                    "INSERT INTO g_children VALUES (?,?,?,'active')",
+                    (self.run_id, identifier, source_meta),
+                )
+                self._save(address, "spawn_task", args, result)
+            row = self.store.db.execute("SELECT * FROM g_children WHERE run=? AND id=?", (self.run_id, identifier)).fetchone()
+            if not row or row["source"] != source_meta:
+                raise Diagnostic("E_JOURNAL", "Missing/mismatched structured child")
+            term_row = self.store.db.execute(
+                "SELECT op, input_hash, result FROM g_events WHERE run=? AND address=?",
+                (self.run_id, terminal_addr),
+            ).fetchone()
+            terminal_outcome = None
+            if term_row is not None:
+                if term_row["op"] != "child_terminal" or term_row["input_hash"] != digest(canonical([identifier])):
+                    raise Diagnostic("E_JOURNAL", "Malformed child terminal receipt")
+                try:
+                    terminal_outcome = json.loads(term_row["result"])
+                except ValueError as exc:
+                    raise Diagnostic("E_JOURNAL", "Malformed child terminal receipt") from exc
+                if not self._valid_outcome_for_spec(terminal_outcome, ret_spec, allow_durable_handles=True):
+                    raise Diagnostic("E_JOURNAL", "Malformed child terminal receipt")
+                self._validate_refs(terminal_outcome)
+        self.child_records[identifier] = {
+            "kind": "task",
+            "address": address,
+            "ret_spec": ret_spec,
+            "child_kind": child_kind,
+        }
+        if identifier not in self.group.children:
+            parsed_tas = tuple(self._parse_type_str(s) for s in tas_strs)
+            child_state = row["state"]
+
+            def operation(token):
+                if child_state == "cancelled":
+                    raise Diagnostic("E_CANCELLED", "Child was durably cancelled")
+                if terminal_outcome is not None:
+                    if terminal_outcome["tag"] == "Err":
+                        raise Diagnostic(terminal_outcome["values"][0], "Recorded child failure")
+                    return terminal_outcome["values"][0]
+                child_host = self._spawn_child_host(child_caps, child_budget, token)
+                try:
+                    from .general.evaluator import evaluate_child
+                    res = evaluate_child(
+                        self.program, callee, arg_vals, parsed_tas,
+                        address + "/child", child_host,
+                        budget=self.fuel, depth_limit=self.depth_limit,
+                    )
+                    if any(not c.consumed for c in child_host.group.children.values()):
+                        raise Diagnostic("E_CHILD_UNJOINED", "Child returned without joining/cancelling grandchild")
+                    with self.store.transaction():
+                        self._validate_refs(res)
+                    return res
+                finally:
+                    child_host.close()
+
+            self.group.spawn(identifier, operation)
+            self.fault("after_spawn", address)
+        return result
+
+    def _record_child_terminal_in_tx(self, identifier, child_outcome):
+        rec = self.child_records.get(identifier)
+        state = "done" if child_outcome["tag"] == "Ok" else "failed"
+        self.store.db.execute(
+            "UPDATE g_children SET state=? WHERE run=? AND id=?",
+            (state, self.run_id, identifier),
+        )
+        if rec is not None and rec["kind"] == "task":
+            term_addr = rec["address"] + "/terminal"
+            self.store.db.execute(
+                "INSERT OR IGNORE INTO g_events VALUES (?,?,?,?,?)",
+                (self.run_id, term_addr, "child_terminal", digest(canonical([identifier])), canonical(child_outcome)),
+            )
+
+    def _child_generic(self, op, args, address):
+        spec = args[1]
+        child_kind = "Child<" + spec["type"] + ">"
+        ret_type = spec["type"]
+        if op == "await_child":
+            identifier = handle(args[0], child_kind)
+            child = self.group._get(identifier)
+            if child.consumed:
+                raise Diagnostic("E_CHILD_CONSUMED", "Child handle already consumed")
+            with self.store.transaction():
+                saved, result = self._saved(address, op, args)
+                if saved:
+                    child.consumed = True
+                    return result
+            try:
+                result = outcome(ret_type, True, self.group.await_child(identifier))
+            except Diagnostic as exc:
+                result = failure(ret_type, exc.code)
+            with self.store.transaction():
+                self._record_child_terminal_in_tx(identifier, result)
+                self._save(address, op, args, result)
+            self.completed += 1
+            self.fault("after_commit", address)
+            return result
+        if op == "cancel_task":
+            identifier = handle(args[0], child_kind)
+            child = self.group._get(identifier)
+            if child.consumed:
+                raise Diagnostic("E_CHILD_CONSUMED", "Child handle already consumed")
+            with self.store.transaction():
+                saved, result = self._saved(address, op, args)
+                if saved:
+                    child.consumed = True
+                    return result
+                self.store.db.execute("UPDATE g_children SET state='cancelled' WHERE run=? AND id=?", (self.run_id, identifier))
+            self.group.cancel_child(identifier)
+            with self.store.transaction():
+                self._save(address, op, args, None)
+            self.completed += 1
+            self.fault("after_commit", address)
+            return None
+        # List-taking ops: await_all, await_any, cancel_all
+        identifiers = [handle(item, child_kind) for item in args[0]]
+        seen = set()
+        for ident in identifiers:
+            if ident in seen:
+                raise Diagnostic("E_CHILD_DUPLICATE", f"Duplicate child handle in {op}")
+            seen.add(ident)
+            child = self.group._get(ident)
+            if child.consumed:
+                raise Diagnostic("E_CHILD_CONSUMED", "Child handle already consumed")
+        if op == "await_all":
+            with self.store.transaction():
+                saved, result = self._saved(address, op, args)
+                if saved:
+                    for ident in identifiers:
+                        self.group._get(ident).consumed = True
+                    return result
+            outcomes = []
+            for idx, ident in enumerate(identifiers):
+                try:
+                    val = self.group.await_child(ident)
+                    outcomes.append(outcome(ret_type, True, val))
+                except Diagnostic as exc:
+                    if exc.code in {"E_CANCELLED", "E_DEADLINE"} and (self.cancellation.is_set() or time.monotonic() >= self.budget.deadline):
+                        for rem in identifiers[idx + 1:]:
+                            rem_child = self.group._get(rem)
+                            if not rem_child.consumed:
+                                rem_child.cancellation.cancel()
+                        raise
+                    outcomes.append(failure(ret_type, exc.code))
+            with self.store.transaction():
+                for ident, out_val in zip(identifiers, outcomes):
+                    self._record_child_terminal_in_tx(ident, out_val)
+                self._save(address, op, args, outcomes)
+            self.completed += 1
+            self.fault("after_commit", address)
+            return outcomes
+        if op == "await_any":
+            ready_type = "ReadyChild<" + ret_type + ">"
+            with self.store.transaction():
+                saved, result = self._saved(address, op, args)
+                if saved:
+                    if result["tag"] == "Ok":
+                        ready_idx = result["values"][0]["fields"]["index"]
+                        self.group._get(identifiers[ready_idx]).consumed = True
+                    return result
+            if not identifiers:
+                result = failure(ready_type, "E_CHILD_EMPTY")
+                with self.store.transaction():
+                    self._save(address, op, args, result)
+                self.completed += 1
+                self.fault("after_commit", address)
+                return result
+            ready_idx, ready_ident, ready_future = self.group.await_any(identifiers)
+            try:
+                child_out = outcome(ret_type, True, ready_future.result())
+            except Diagnostic as exc:
+                child_out = failure(ret_type, exc.code)
+            ready_rec = {"$type": ready_type, "fields": {"index": ready_idx, "value": child_out}}
+            result = outcome(ready_type, True, ready_rec)
+            with self.store.transaction():
+                self._record_child_terminal_in_tx(ready_ident, child_out)
+                self._save(address, op, args, result)
+            self.completed += 1
+            self.fault("after_commit", address)
+            return result
+        # cancel_all
+        with self.store.transaction():
+            saved, result = self._saved(address, op, args)
+            if saved:
+                for ident in identifiers:
+                    self.group._get(ident).consumed = True
+                return result
+            for ident in identifiers:
+                self.store.db.execute("UPDATE g_children SET state='cancelled' WHERE run=? AND id=?", (self.run_id, ident))
+        self.group.cancel_all(identifiers)
+        with self.store.transaction():
+            self._save(address, op, args, None)
+        self.completed += 1
+        self.fault("after_commit", address)
+        return None
+
     def _local(self, op, args, address, declared):
         if op == "remember":
             return opaque("Artifact<Text>", self.store.put(args[0]))
@@ -1244,6 +1920,8 @@ class DurableHost:
             self.store.db.execute("INSERT INTO g_outbox VALUES (?,?,?,?)", (self.run_id, address, ref, body["text"]))
             return opaque("Receipt", digest(canonical([self.run_id, address, ref])))
         if op == "checkpoint":
+            if self.is_child:
+                raise Diagnostic("E_CHILD", "Child cannot pause")
             if any(not c.consumed for c in self.group.children.values()):
                 raise Diagnostic("E_CHILD_UNJOINED", "Join/cancel children before checkpoint")
             return None
@@ -1281,6 +1959,16 @@ class DurableHost:
             if op == "mailbox_send": return self.mailboxes.send(name, capacity, args[1], handle(args[2], "Artifact<Text>"), args[3])
             ref = self.mailboxes.receive(name, capacity, args[1])
             return outcome("Artifact<Text>", True, opaque("Artifact<Text>", ref)) if ref else failure("Artifact<Text>", "E_MAILBOX_EMPTY")
+        if op == "board_seq":
+            return self.boards.seq_in_tx(self.store.db, args[0])
+        if op == "board_observe":
+            board_name = args[0]
+            self.boards.validate_label(board_name, "Board name")
+            allowed = self.capabilities.grants.get("board.read", frozenset())
+            if "*" not in allowed and board_name not in allowed:
+                return state_value("Unknown", "Missing", "Withheld")
+            present = self.boards.has_entries_in_tx(self.store.db, board_name)
+            return state_value("Known", "Resident", "Allowed") if present else state_value("Unknown", "Missing", "Allowed")
         raise Diagnostic("E_INTRINSIC", "Unimplemented intrinsic")
 
     def finish(self, result):
@@ -1297,8 +1985,13 @@ class DurableHost:
 
     def close(self):
         self.group.close()
-        with _LIVE_HOSTS_LOCK:
-            _LIVE_HOSTS.discard(self.holder["token"])
+        if not self.is_child:
+            with _LIVE_HOSTS_LOCK:
+                _LIVE_HOSTS.discard(self.holder["token"])
+            with self._results_lock:
+                if self._results_box[0] is not None:
+                    self._results_box[0].close()
+                    self._results_box[0] = None
 
 
 def read_only_uri(path):
@@ -1331,7 +2024,7 @@ def run_exists(path, run_id):
 
 def execute_general(program, inputs, path, run_id, capabilities, *, entry="main", adapter=None,
                     budget=None, cancellation=None, fault=None, child_grants=None, fuel=100000, depth_limit=256,
-                    foreign_registry=None, allow_new_identity=True, detached_calls=False):
+                    foreign_registry=None, allow_new_identity=True, detached_calls=False, max_concurrency=8):
     from .general import evaluate
     from .general.evaluator import validate_inputs
     adapter = adapter or OfflineProvider()
@@ -1351,6 +2044,7 @@ def execute_general(program, inputs, path, run_id, capabilities, *, entry="main"
     missing = declaration.effects - capabilities.grants.keys()
     if missing:
         raise Diagnostic("E_PERMISSION", "Host has not granted: " + ", ".join(sorted(missing)))
+    capabilities.validate_profiles()
     # Every argument is validated before the store is opened, so a rejected run leaves
     # no file and no identity row (native_revalidation_r1 O1; typed inputs per
     # durable_policy_scrutiny_r1 N3). Same predicates and messages as the evaluator,
@@ -1360,14 +2054,24 @@ def execute_general(program, inputs, path, run_id, capabilities, *, entry="main"
         raise Diagnostic("E_RUN_ID", "Invalid run identity")
     if type(fuel) is not int or fuel <= 0 or type(depth_limit) is not int or not 1 <= depth_limit <= 256:
         raise Diagnostic("E_BUDGET", "Positive fuel and depth1..256 required")
+    if type(max_concurrency) is not int or not 1 <= max_concurrency <= 64:
+        raise Diagnostic("E_BUDGET", "Child concurrency must be 1..64")
     if not allow_new_identity and not run_exists(path, run_id):
         raise Diagnostic("E_LOCK_REQUIRED", "A new durable run identity requires --lock with a verified lockfile; "
                          "run " + run_id + " does not exist in this store and nothing was created")
-    store = GeneralStore(path)
+    enable_boards = (
+        any(e.startswith("board.") for d in program.functions.values() for e in d.effects)
+        or bool(capabilities.boards)
+        or "board.read" in capabilities.grants
+        or "board.write" in capabilities.grants
+    )
+    store = GeneralStore(path, enable_boards=enable_boards)
     host = None
     try:
         host = DurableHost(store, run_id, identity, capabilities, adapter, budget, cancellation,
-                           fault=fault, child_grants=child_grants, foreign_registry=foreign_registry, detached_calls=detached_calls)
+                           fault=fault, child_grants=child_grants, foreign_registry=foreign_registry,
+                           detached_calls=detached_calls, max_concurrency=max_concurrency,
+                           program=program, fuel=fuel, depth_limit=depth_limit)
         try:
             result = evaluate(program, entry=entry, inputs=inputs, host=host, budget=fuel, depth_limit=depth_limit)
             host.finish(result)

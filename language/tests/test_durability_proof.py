@@ -40,6 +40,7 @@ class DurabilityProofTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         payload = json.loads(result.stdout)
         self.assertEqual(payload["status"], "checked")
+        self.assertEqual(len(payload["checks"]), 6)
         dur = next(c for c in payload["checks"] if c["file"] == "Durability.lean")
         self.assertEqual(dur["exit_code"], 0)
         self.assertNotIn("sorryAx", dur["output"])
@@ -56,6 +57,35 @@ class DurabilityProofTests(unittest.TestCase):
             "PrimordialDurability.events_append_only_monotonic",
         ):
             self.assertIn(theorem, dur["output"])
+
+        auth = next(c for c in payload["checks"] if c["file"] == "Authority.lean")
+        self.assertEqual(auth["exit_code"], 0)
+        self.assertNotIn("sorryAx", auth["output"])
+        self.assertNotIn("native_decide", auth["output"])
+        for theorem in (
+            "PrimordialAuthority.execution_requires_grant",
+            "PrimordialAuthority.ungranted_cannot_execute",
+            "PrimordialAuthority.delegation_nonwidening",
+            "PrimordialAuthority.repeated_delegation_nonwidening",
+            "PrimordialAuthority.descendant_execution_requires_root_grant",
+            "PrimordialAuthority.role_delegation_nonwidening",
+            "PrimordialAuthority.board_withheld_no_oracle",
+        ):
+            self.assertIn(theorem, auth["output"])
+
+        swarm = next(c for c in payload["checks"] if c["file"] == "Swarm.lean")
+        self.assertEqual(swarm["exit_code"], 0)
+        self.assertNotIn("sorryAx", swarm["output"])
+        self.assertNotIn("native_decide", swarm["output"])
+        for theorem in (
+            "PrimordialSwarm.child_address_prefix_disjoint",
+            "PrimordialSwarm.parallel_foreign_at_most_once",
+            "PrimordialSwarm.swarm_budget_conservation",
+            "PrimordialSwarm.board_append_only_monotonic",
+            "PrimordialSwarm.dual_bilattice_laws",
+            "PrimordialSwarm.taskgroup_zero_orphan",
+        ):
+            self.assertIn(theorem, swarm["output"])
 
 
 if __name__ == "__main__":

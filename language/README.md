@@ -205,7 +205,21 @@ commits the workers' rows with no new call (`tests/test_detached_calls.py`, four
 Stores are never migrated on open. `primordial store-info --store S` reports a store's
 version, format and declared semantics read-only; `primordial migrate --store S --to meta-1`
 backs the store up and adds explicit metadata and migration receipts in one
-transaction, leaving `user_version` as it was. See [design/migration.md](design/migration.md).
+transaction, leaving `user_version` as it was; `primordial migrate --store S --to swarm-2`
+additively adds the v1.2 typed blackboard tables (`g_boards`, `g_board_entries`) to a
+schema-2 store and composes cleanly with `meta-1`. See [design/migration.md](design/migration.md).
+
+**Primordial v1.2 Swarm Core** extends both the Python reference engine and the compiled
+Rust AOT engine (`rust-aot-typed-1`) with heterogeneous named provider pools
+(`--providers-config FILE` using schema `primordial-providers-1` with per-role
+`model.call` scoping, durable per-role call/output budgets, `derive_on`, `derive_try_on`,
+and `derive_typed_on<T>`), dual-bilattice state folds (`state_join_all`, `state_merge`,
+`state_merge_all`), typed append-only blackboards (`board_post<T>`, `board_read<T>`,
+`board_wait<T>`, `board_seq`, and zero-existence-oracle `board_observe`), and structured
+arbitrary child task spawning (`spawn` / `spawn(scope)` with `ChildScope`, `ReadyChild<T>`,
+`await_child<T>`, `await_all<T>`, `await_any<T>`, `cancel_task<T>`, `cancel_all<T>`,
+non-widening `child_profiles`, and `--max-concurrency N`). See
+`examples/general/sync_swarm.prm` for a full multi-agent coordination workflow.
 
 For a release-grade build use `primordial package --source language --output DIR`:
 it stages only the allowlisted inputs, builds with a fixed `SOURCE_DATE_EPOCH`
@@ -328,12 +342,16 @@ object with up to four keys:
 
 Effect names are `store.read`, `store.write`, `outbox.write`, `model.call`,
 `file.read`, `state.read`, `state.write`, `mailbox.read`, `mailbox.send`,
-`mailbox.receive`, `task.spawn`, `task.join`, `task.cancel` and `foreign.call`; any
-other name is `E_GRANT_UNKNOWN`. Each grant lists resource names. For `state.*`,
-`mailbox.*` and `file.read` the resource is the operation's first argument (the state
-key, mailbox name or file resource name); every other effect is admitted on the single
-resource `default`, so `{"store.read": ["other"]}` does not admit `remember`
-(`E_PERMISSION` "Host did not grant store.write on default"). The two refusals happen
+`mailbox.receive`, `board.read`, `board.write`, `task.spawn`, `task.join`, `task.cancel`
+and `foreign.call`; any other name is `E_GRANT_UNKNOWN`. Each grant lists resource names.
+For `state.*`, `mailbox.*`, `board.*` and `file.read` the resource is the operation's
+first argument (the state key, mailbox name, board name or file resource name); for
+`model.call` the resource is the target role name (`default` or the role name from
+`--providers-config`); every other effect is admitted on the single resource `default`,
+so `{"store.read": ["other"]}` does not admit `remember` (`E_PERMISSION` "Host did not
+grant store.write on default"). Capabilities files also accept optional `boards`
+capacities and non-widening `child_profiles` for `spawn(ChildScope { ... })`. The two
+refusals happen
 at different times: `--allow` and the effect names of a capabilities file are checked
 before the store is opened ("Host has not granted: ..." creates nothing), while a
 resource-scoped refusal is decided at the first host operation that needs the resource,
@@ -405,7 +423,9 @@ PATH`; for durable runs `--store`, `--run-id`, `--allow` or `--capabilities`,
 [design/host-input-boundary.md](design/host-input-boundary.md)) and the provider
 budgets `--provider stub|generic_cli|codex|gemini|openai_http`, `--provider-executable PATH`
 (for `generic_cli`, `codex`, or `gemini`), `--provider-url URL` (for `openai_http`),
-`--provider-model MODEL`, `--max-calls N`,
+`--provider-model MODEL`, `--providers-config FILE` (`primordial-providers-1` named role
+pool, mutually exclusive with `--provider*`), `--max-concurrency N` (1..64, default 8),
+`--max-calls N`,
 `--max-output-bytes N`, `--timeout SECONDS`; `--timing` (one JSON line of kernel CPU and
 wall time on stderr, [design/benchmarks.md](design/benchmarks.md)); `--fault-config
 FILE` (test-only injected failure points); and `--json`, which is accepted and changes

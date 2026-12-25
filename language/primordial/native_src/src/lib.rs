@@ -21,3 +21,4 @@ pub mod lock;
 pub mod capabilities;
 pub mod artifacts;
 pub mod mailbox;
+pub mod board;

@@ -21,10 +21,11 @@ from .runtime import UndecodableText, tolerant_text
 LEGACY_TABLES = {'artifacts', 'runs', 'steps', 'effects', 'outbox'}
 GENERAL_TABLES = {'artifacts', 'g_runs', 'g_events', 'g_intents', 'g_provider_receipts', 'g_reconciliations',
                   'g_outbox', 'g_state', 'g_children', 'g_mailboxes', 'g_messages'}
+SWARM_TABLES = {'g_boards', 'g_board_entries'}
 FORMATS = {1: ('primordial-core-1', '0.1.0', LEGACY_TABLES), 2: ('primordial-general-2', 'primordial-general-1', GENERAL_TABLES)}
 KNOWN_SEMANTICS = {'0.1.0', 'primordial-general-1'}
 META_TABLES = {'store_meta', 'store_migrations'}
-MIGRATIONS = ('meta-1',)
+MIGRATIONS = ('meta-1', 'swarm-2')
 FAULTS = ('after-backup', 'before-commit')
 
 
@@ -75,10 +76,13 @@ def describe_connection(db):
     for name in tables:
         info['rows'][name] = db.execute('SELECT count(*) FROM "' + name.replace('"', '""') + '"').fetchone()[0]
     known = FORMATS.get(version)
+    extra_allowed = SWARM_TABLES if version == 2 else set()
     if version == 0 and not tables:
         info.update(status='empty', format=None, semantics=None)
-    elif known and known[2] <= set(tables) and set(tables) <= known[2] | META_TABLES:
+    elif known and known[2] <= set(tables) and set(tables) <= known[2] | META_TABLES | extra_allowed:
         info.update(status='known', format=known[0], semantics=known[1])
+        if version == 2 and SWARM_TABLES <= set(tables):
+            info['extensions'] = ['swarm-2']
     else:
         info.update(status='unknown', format=None, semantics=None)
     with tolerant_text(db):
@@ -196,6 +200,8 @@ def migrate(path, target, *, backup=None, fault=None):
     path = Path(path)
     info = store_info(path)
     require_migratable(info)
+    if target == 'swarm-2' and info['user_version'] != 2:
+        raise Diagnostic('E_STORE_SCHEMA', 'Migration swarm-2 requires a schema-2 store; schema-' + str(info['user_version']) + ' stores are unchanged')
     if any(m['name'] == target for m in info['migrations']):
         return {'status': 'unchanged', 'store': str(path), 'migration': target, 'format': info['format'],
                 'logical_sha256': info['logical_sha256'], 'migrations': info['migrations']}
@@ -212,11 +218,17 @@ def migrate(path, target, *, backup=None, fault=None):
             current = logical_hash(db)
             if current != info['logical_sha256']:
                 raise Diagnostic('E_MIGRATION_INTERRUPTED', 'Store changed between inspection and migration')
-            db.execute('CREATE TABLE store_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
-            db.execute('CREATE TABLE store_migrations (name TEXT PRIMARY KEY, format TEXT NOT NULL, pre_logical_sha256 TEXT NOT NULL, '
+            db.execute('CREATE TABLE IF NOT EXISTS store_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+            db.execute('CREATE TABLE IF NOT EXISTS store_migrations (name TEXT PRIMARY KEY, format TEXT NOT NULL, pre_logical_sha256 TEXT NOT NULL, '
                        'backup TEXT NOT NULL, backup_sha256 TEXT NOT NULL, tool_version TEXT NOT NULL, applied_at TEXT NOT NULL)')
-            for key, value in (('schema', str(info['user_version'])), ('format', info['format']), ('semantics', info['semantics']), ('migrated_by', VERSION)):
-                db.execute('INSERT INTO store_meta (key, value) VALUES (?, ?)', (key, value))
+            meta_rows = [('schema', str(info['user_version'])), ('format', info['format']), ('semantics', info['semantics']), ('migrated_by', VERSION)]
+            if target == 'swarm-2':
+                from .board import BOARD_DDL
+                for ddl in BOARD_DDL:
+                    db.execute(ddl)
+                meta_rows.append(('extensions', 'swarm-2'))
+            for key, value in meta_rows:
+                db.execute('INSERT OR REPLACE INTO store_meta (key, value) VALUES (?, ?)', (key, value))
             applied_at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
             db.execute('INSERT INTO store_migrations VALUES (?, ?, ?, ?, ?, ?, ?)',
                        (target, info['format'], info['logical_sha256'], str(backup_path), backup_hash, VERSION, applied_at))

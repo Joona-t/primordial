@@ -11,7 +11,7 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-pub const ALL_EFFECTS: [&str; 14] = [
+pub const ALL_EFFECTS: [&str; 16] = [
     "store.read",
     "store.write",
     "outbox.write",
@@ -26,23 +26,29 @@ pub const ALL_EFFECTS: [&str; 14] = [
     "mailbox.receive",
     "mailbox.read",
     "foreign.call",
+    "board.read",
+    "board.write",
 ];
+pub const DEFAULT_BOARD_CAPACITY: i64 = 10000;
+
 #[derive(Clone, Debug, Default)]
 pub struct Capabilities {
     pub grants: BTreeMap<String, BTreeSet<String>>,
     pub files: BTreeMap<String, String>,
     pub root: Option<PathBuf>,
     pub mailboxes: BTreeMap<String, i64>,
+    pub boards: BTreeMap<String, i64>,
+    pub child_profiles: BTreeMap<String, Value>,
 }
 impl Capabilities {
     pub fn from_config(value: &Value) -> NResult<Self> {
         let object = value.as_object().ok_or_else(|| {
             Diagnostic::new("E_CONFIG", "Capability configuration must be an object")
         })?;
-        if object
-            .keys()
-            .any(|k| !["grants", "files", "root", "mailboxes"].contains(&k.as_str()))
-        {
+        if object.keys().any(|k| {
+            !["grants", "files", "root", "mailboxes", "boards", "child_profiles"]
+                .contains(&k.as_str())
+        }) {
             return fail("E_CONFIG", "Unknown capability configuration fields");
         }
         let mut result = Self::default();
@@ -111,7 +117,60 @@ impl Capabilities {
                 result.mailboxes.insert(name.clone(), capacity);
             }
         }
+        if let Some(boards) = object.get("boards") {
+            for (name, spec) in boards
+                .as_object()
+                .ok_or_else(|| Diagnostic::new("E_CONFIG", "boards must be a JSON object"))?
+            {
+                if name.is_empty() {
+                    return fail("E_SCOPE", "Board capacities must be positive integers");
+                }
+                let capacity = if let Some(obj) = spec.as_object() {
+                    if obj.len() != 1 || !obj.contains_key("capacity") {
+                        return fail("E_SCOPE", "Board capacities must be positive integers");
+                    }
+                    obj["capacity"].as_i64().filter(|n| *n > 0).ok_or_else(|| {
+                        Diagnostic::new("E_SCOPE", "Board capacities must be positive integers")
+                    })?
+                } else {
+                    spec.as_i64().filter(|n| *n > 0).ok_or_else(|| {
+                        Diagnostic::new("E_SCOPE", "Board capacities must be positive integers")
+                    })?
+                };
+                result.boards.insert(name.clone(), capacity);
+            }
+        }
+        if let Some(profiles) = object.get("child_profiles") {
+            for (pname, spec) in profiles
+                .as_object()
+                .ok_or_else(|| Diagnostic::new("E_CONFIG", "child_profiles must be a JSON object"))?
+            {
+                if pname.is_empty() {
+                    return fail("E_CONFIG", "Invalid child_profiles entry");
+                }
+                let obj = spec
+                    .as_object()
+                    .ok_or_else(|| Diagnostic::new("E_CONFIG", "Invalid child_profiles entry"))?;
+                let raw_grants = if let Some(g) = obj.get("grants") {
+                    if obj.len() != 1 || !g.is_object() {
+                        return fail("E_CONFIG", "child_profiles entry must have only grants");
+                    }
+                    g.clone()
+                } else {
+                    spec.clone()
+                };
+                // Validate grants structure eagerly.
+                let _ = Self::from_config(&serde_json::json!({"grants": raw_grants}))?;
+                result.child_profiles.insert(pname.clone(), raw_grants);
+            }
+        }
         Ok(result)
+    }
+    pub fn validate_profiles(&self) -> NResult<()> {
+        for pname in self.child_profiles.keys() {
+            let _ = self.delegate_profile(pname)?;
+        }
+        Ok(())
     }
     pub fn admit(&self, effect: &str, resource: &str, declared: Option<&[String]>) -> NResult<()> {
         if declared.is_some_and(|names| !names.iter().any(|name| name == effect)) {
@@ -134,6 +193,8 @@ impl Capabilities {
         child.files = self.files.clone();
         child.root = self.root.clone();
         child.mailboxes = self.mailboxes.clone();
+        child.boards = self.boards.clone();
+        child.child_profiles = self.child_profiles.clone();
         for (effect, resources) in &child.grants {
             let parent = self.grants.get(effect);
             if !parent.is_some_and(|set| set.contains("*"))
@@ -146,6 +207,23 @@ impl Capabilities {
             }
         }
         Ok(child)
+    }
+    pub fn delegate_profile(&self, profile_name: &str) -> NResult<Self> {
+        let grants = self.child_profiles.get(profile_name).ok_or_else(|| {
+            Diagnostic::new(
+                "E_SCOPE",
+                format!("Unknown child capability profile: {profile_name}"),
+            )
+        })?;
+        self.delegate(grants)
+    }
+    pub fn board_capacity(&self, name: &str, effect: &str, declared: &[String]) -> NResult<i64> {
+        self.admit(effect, name, Some(declared))?;
+        Ok(self
+            .boards
+            .get(name)
+            .copied()
+            .unwrap_or(DEFAULT_BOARD_CAPACITY))
     }
     pub fn mailbox_capacity(&self, name: &str, effect: &str, declared: &[String]) -> NResult<i64> {
         self.admit(effect, name, Some(declared))?;

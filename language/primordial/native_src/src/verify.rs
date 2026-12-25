@@ -29,7 +29,7 @@ fn ty(s: &str) -> Type {
 }
 const KEYWORDS: &[&str] = &[
     "module", "import", "record", "union", "fn", "task", "effects", "let", "return", "if", "else",
-    "match", "true", "false", "unit",
+    "match", "spawn", "true", "false", "unit",
 ];
 fn ident(s: &str) -> bool {
     if KEYWORDS.contains(&s) {
@@ -75,6 +75,18 @@ pub fn builtin_intrinsics() -> BTreeMap<String, Extern> {
         (
             "derive_try",
             vec!["Artifact<Text>"],
+            "Outcome<Artifact<Text>>",
+            vec!["store.read", "store.write", "model.call"],
+        ),
+        (
+            "derive_on",
+            vec!["Text", "Artifact<Text>"],
+            "Artifact<Text>",
+            vec!["store.read", "store.write", "model.call"],
+        ),
+        (
+            "derive_try_on",
+            vec!["Text", "Artifact<Text>"],
             "Outcome<Artifact<Text>>",
             vec!["store.read", "store.write", "model.call"],
         ),
@@ -165,6 +177,8 @@ pub fn builtin_intrinsics() -> BTreeMap<String, Extern> {
             "Outcome<Artifact<Text>>",
             vec!["mailbox.receive", "store.read"],
         ),
+        ("board_seq", vec!["Text"], "I64", vec!["board.read"]),
+        ("board_observe", vec!["Text"], "State", vec!["board.read"]),
         (
             "derive_i64",
             vec!["Artifact<Text>"],
@@ -192,6 +206,9 @@ pub fn builtin_intrinsics() -> BTreeMap<String, Extern> {
         ("parse_i64", vec!["Text"], "Outcome<I64>", vec![]),
         ("list_range", vec!["I64", "I64"], "List<I64>", vec![]),
         ("state_join", vec!["State", "State"], "State", vec![]),
+        ("state_join_all", vec!["List<State>"], "State", vec![]),
+        ("state_merge", vec!["State", "State"], "State", vec![]),
+        ("state_merge_all", vec!["List<State>"], "State", vec![]),
         ("state_available", vec!["State"], "Bool", vec![]),
     ];
     let mut result = BTreeMap::new();
@@ -224,16 +241,69 @@ pub fn builtin_intrinsics() -> BTreeMap<String, Extern> {
             },
         );
     }
-    result.insert(
-        "derive_typed".into(),
-        Extern {
-            name: "derive_typed".into(),
-            params: vec![ty("Artifact<Text>")],
-            result: ty("Outcome<T>"),
-            type_params: vec!["T".into()],
-            effects: vec!["store.read".into(), "store.write".into(), "model.call".into()],
-        },
-    );
+    for (name, params, ret, effects) in [
+        (
+            "derive_typed",
+            vec!["Artifact<Text>"],
+            "Outcome<T>",
+            vec!["store.read", "store.write", "model.call"],
+        ),
+        (
+            "derive_typed_on",
+            vec!["Text", "Artifact<Text>"],
+            "Outcome<T>",
+            vec!["store.read", "store.write", "model.call"],
+        ),
+        (
+            "board_post",
+            vec!["Text", "Text", "Text", "T"],
+            "I64",
+            vec!["board.write"],
+        ),
+        (
+            "board_read",
+            vec!["Text", "I64", "I64"],
+            "List<BoardEntry<T>>",
+            vec!["board.read"],
+        ),
+        (
+            "board_wait",
+            vec!["Text", "I64", "I64"],
+            "Outcome<List<BoardEntry<T>>>",
+            vec!["board.read"],
+        ),
+        ("await_child", vec!["Child<T>"], "Outcome<T>", vec!["task.join"]),
+        (
+            "await_all",
+            vec!["List<Child<T>>"],
+            "List<Outcome<T>>",
+            vec!["task.join"],
+        ),
+        (
+            "await_any",
+            vec!["List<Child<T>>"],
+            "Outcome<ReadyChild<T>>",
+            vec!["task.join"],
+        ),
+        ("cancel_task", vec!["Child<T>"], "Unit", vec!["task.cancel"]),
+        (
+            "cancel_all",
+            vec!["List<Child<T>>"],
+            "Unit",
+            vec!["task.cancel"],
+        ),
+    ] {
+        result.insert(
+            name.into(),
+            Extern {
+                name: name.into(),
+                params: params.into_iter().map(ty).collect(),
+                result: ty(ret),
+                type_params: vec!["T".into()],
+                effects: effects.into_iter().map(String::from).collect(),
+            },
+        );
+    }
     result
 }
 pub fn builtin_types() -> BTreeMap<String, Declaration> {
@@ -291,36 +361,69 @@ pub fn builtin_types() -> BTreeMap<String, Declaration> {
             },
         );
     }
-    result.insert(
-        "State".into(),
-        Declaration {
-            module: String::new(),
-            kind: "record".into(),
-            name: "State".into(),
-            type_params: vec![],
-            members: vec![
+    for (name, tps, members) in [
+        (
+            "State",
+            vec![],
+            vec![
                 ("knowledge", "Knowledge"),
                 ("storage", "Storage"),
                 ("access", "Access"),
-            ]
-            .into_iter()
-            .map(|(n, t)| Member {
-                name: n.into(),
-                ty: Some(ty(t)),
-                payload: None,
-            })
-            .collect(),
-            result: None,
-            effects: vec![],
-            body: None,
-            at: Span {
-                module: "builtin".into(),
-                line: 0,
-                column: 0,
-                offset: 0,
+            ],
+        ),
+        (
+            "BoardEntry",
+            vec!["T"],
+            vec![
+                ("seq", "I64"),
+                ("author", "Text"),
+                ("kind", "Text"),
+                ("payload", "T"),
+            ],
+        ),
+        (
+            "ChildScope",
+            vec![],
+            vec![
+                ("profile", "Text"),
+                ("max_calls", "I64"),
+                ("max_output_bytes", "I64"),
+                ("timeout_ms", "I64"),
+            ],
+        ),
+        (
+            "ReadyChild",
+            vec!["T"],
+            vec![("index", "I64"), ("value", "Outcome<T>")],
+        ),
+    ] {
+        result.insert(
+            name.into(),
+            Declaration {
+                module: String::new(),
+                kind: "record".into(),
+                name: name.into(),
+                type_params: tps.into_iter().map(String::from).collect(),
+                members: members
+                    .into_iter()
+                    .map(|(n, t)| Member {
+                        name: n.into(),
+                        ty: Some(ty(t)),
+                        payload: None,
+                    })
+                    .collect(),
+                result: None,
+                effects: vec![],
+                body: None,
+                at: Span {
+                    module: "builtin".into(),
+                    line: 0,
+                    column: 0,
+                    offset: 0,
+                },
             },
-        },
-    );
+        );
+    }
     result
 }
 struct SourcePositions {
@@ -447,6 +550,41 @@ impl Checker {
                     m.payload
                         .as_ref()
                         .is_some_and(|ps| ps.iter().any(|pt| self.contains_opaque(&pt.substitute(&sub), visiting)))
+                })
+            };
+            visiting.remove(&key);
+            return hit;
+        }
+        false
+    }
+    fn contains_child(&self, t: &Type, visiting: &mut BTreeSet<String>) -> bool {
+        if t.name == "Child" {
+            return true;
+        }
+        if t.name == "List" {
+            return t.args.first().is_some_and(|a| self.contains_child(a, visiting));
+        }
+        if let Some(decl) = self.program.types.get(&t.name) {
+            let key = t.to_string();
+            if !visiting.insert(key.clone()) {
+                return false;
+            }
+            let sub: HashMap<String, Type> = decl
+                .type_params
+                .iter()
+                .cloned()
+                .zip(t.args.iter().cloned())
+                .collect();
+            let hit = if decl.kind == "record" {
+                decl.members.iter().any(|m| {
+                    m.ty.as_ref()
+                        .is_some_and(|ft| self.contains_child(&ft.substitute(&sub), visiting))
+                })
+            } else {
+                decl.members.iter().any(|m| {
+                    m.payload
+                        .as_ref()
+                        .is_some_and(|ps| ps.iter().any(|pt| self.contains_child(&pt.substitute(&sub), visiting)))
                 })
             };
             visiting.remove(&key);
@@ -589,10 +727,20 @@ impl Checker {
                 if tas.len() != tps.len() || e.children.len() != params.len() {
                     return fail_at("E_IR_CALL", "Call type/operand arity mismatch", at);
                 }
-                if c.resolved == ("intrinsic".into(), "derive_typed".into())
+                if (c.resolved == ("intrinsic".into(), "derive_typed".into())
+                    || c.resolved == ("intrinsic".into(), "derive_typed_on".into()))
                     && self.contains_opaque(&tas[0], &mut BTreeSet::new())
                 {
                     return fail_at("E_IR_TYPE", "Model result type cannot contain opaque handles", at);
+                }
+                if c.resolved.0 == "intrinsic"
+                    && matches!(
+                        c.resolved.1.as_str(),
+                        "board_post" | "board_read" | "board_wait" | "await_child" | "await_all" | "await_any" | "cancel_task" | "cancel_all"
+                    )
+                    && self.contains_child(&tas[0], &mut BTreeSet::new())
+                {
+                    return fail_at("E_IR_TYPE", "Child handles cannot cross board/child boundaries", at);
                 }
                 let sub = tps.into_iter().zip(tas).collect();
                 for (child, want) in e.children.iter().zip(params) {
@@ -604,6 +752,53 @@ impl Checker {
                     return fail_at("E_IR_EFFECT", "Call effects not declared", at);
                 }
                 ret.substitute(&sub)
+            }
+            "spawn" => {
+                let sp: Spawn = data(&e.data)?;
+                let tas = sp
+                    .type_args
+                    .iter()
+                    .map(|x| self.type_(x, m, vars, 0))
+                    .collect::<NResult<Vec<_>>>()?;
+                let q = self
+                    .qname(&sp.name, m, &self.program.functions)
+                    .ok_or_else(|| Diagnostic::new("E_IR_CALL", "Unknown function or task for spawn").at(at))?;
+                if sp.callee != q {
+                    return fail_at("E_IR_CALL", "Forged spawn resolution", at);
+                }
+                let fun = self.program.functions[&q].clone();
+                let arg_start = usize::from(sp.has_scope);
+                if tas.len() != fun.type_params.len()
+                    || e.children.len() != fun.members.len() + arg_start
+                {
+                    return fail_at("E_IR_CALL", "Spawn type/operand arity mismatch", at);
+                }
+                let sub: HashMap<String, Type> = fun.type_params.into_iter().zip(tas).collect();
+                let params: Vec<Type> = fun
+                    .members
+                    .iter()
+                    .map(|x| x.ty.as_ref().unwrap().substitute(&sub))
+                    .collect();
+                let ret = fun.result.unwrap().substitute(&sub);
+                if params.iter().any(|p| self.contains_child(p, &mut BTreeSet::new()))
+                    || self.contains_child(&ret, &mut BTreeSet::new())
+                {
+                    return fail_at("E_IR_TYPE", "Child handles cannot cross task spawn boundaries", at);
+                }
+                if sp.has_scope {
+                    let actual = infer(self, &e.children[0], env, Some(&ty("ChildScope")))?;
+                    self.equal(&actual, &ty("ChildScope"), &e.children[0].at)?;
+                }
+                for (child, want) in e.children[arg_start..].iter().zip(&params) {
+                    let actual = infer(self, child, env, Some(want))?;
+                    self.equal(&actual, want, &child.at)?;
+                }
+                if !d.effects.iter().any(|e| e == "task.spawn")
+                    || fun.effects.iter().any(|x| !d.effects.contains(x))
+                {
+                    return fail_at("E_IR_EFFECT", "Spawn effects not declared", at);
+                }
+                Type::new("Child", vec![ret])
             }
             "record" => {
                 let r: Record = data(&e.data)?;
@@ -916,6 +1111,8 @@ pub fn verify(ir: Program) -> NResult<VerifiedProgram> {
         "mailbox.receive",
         "mailbox.read",
         "foreign.call",
+        "board.read",
+        "board.write",
     ]
     .into_iter()
     .map(String::from)

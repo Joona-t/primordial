@@ -172,9 +172,9 @@ def render(stream, hints):
             flush()
             blank_before_top_level()
         if text in {'(', '['}:
-            # Tight after a callable or operand (call, index) and wherever `tight_left` already says so: after a
-            # unary operator (`-(x + 1)`, `!(b)`) or another opening bracket (`[[1], [2]]`, `f([1])`, `((x))`).
-            emit(text, (callable_end() if text == '(' else operand_end() or callable_end()) or tight_left(text))
+            # Tight after a callable or operand (call, index), after `spawn` for `spawn(scope)`, and wherever
+            # `tight_left` already says so: after a unary operator (`-(x + 1)`, `!(b)`) or another opening bracket.
+            emit(text, ((callable_end() or previous['text'] == 'spawn') if text == '(' else operand_end() or callable_end()) or tight_left(text))
             stack.append('paren')
             remember(kind, text)
             continue

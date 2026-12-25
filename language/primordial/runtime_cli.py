@@ -3,16 +3,17 @@
 import json
 from pathlib import Path
 from .frontend import Diagnostic
-from .host_options import Once, counter, deadline
+from .host_options import Once, counter, deadline, integer
 from .capabilities import Capabilities, HOST_CONFIG_FILE_LIMIT
 from .concurrency import Budget
-from .providers import provider_from_options
+from .providers import ProviderPool, provider_from_options
 from .general_runtime import inspect_general, reconcile, verify_operator_attestation
 
 
 def configure_run(parser):
-    parser.add_argument("--capabilities", type=Path, action=Once, help="Host JSON capability map (grants/files/root/mailboxes)")
-    parser.add_argument("--provider", default="stub", action=Once, help="Model adapter for derive: stub, generic_cli, codex, gemini, or openai_http")
+    parser.add_argument("--capabilities", type=Path, action=Once, help="Host JSON capability map (grants/files/root/mailboxes/boards/child_profiles)")
+    parser.add_argument("--providers-config", type=Path, action=Once, help="Host JSON provider pool config (primordial-providers-1); mutually exclusive with --provider*")
+    parser.add_argument("--provider", default=None, action=Once, help="Model adapter for derive: stub, generic_cli, codex, gemini, or openai_http")
     parser.add_argument("--provider-executable", action=Once, help="Trusted local executable path for generic_cli, codex, or gemini providers")
     parser.add_argument("--provider-url", action=Once, help="Endpoint URL for openai_http provider (default http://127.0.0.1:11434/v1/chat/completions)")
     parser.add_argument("--provider-model", action=Once, help="Model name for codex, gemini, or openai_http providers")
@@ -22,6 +23,7 @@ def configure_run(parser):
     parser.add_argument("--timeout", default="60", action=Once, help="Host budget: seconds per provider call (positive, finite)")
     parser.add_argument("--max-provider-faults", default="2", action=Once, help="Host budget: in-process re-issues of a model call whose provider failed before any response (nonnegative integer)")
     parser.add_argument("--max-invalid-answers", default="2", action=Once, help="Host budget: in-process re-issues of a typed model call whose answer did not validate (nonnegative integer)")
+    parser.add_argument("--max-concurrency", default="8", action=Once, help="Host bound: maximum concurrent spawned child tasks (1..64)")
     parser.add_argument("--detached-calls", action=Once, nargs=0, default=False, help="Run each model call in a worker process that outlives the program and commits the response row itself (non-stub providers)")
 
 
@@ -46,21 +48,30 @@ def capabilities_from_args(args):
     if getattr(args, "allow", ""):
         raise Diagnostic("E_CONFIG", "Use either scoped capabilities or --allow, not both")
     body = read_json(path)
-    if not isinstance(body, dict) or set(body) - {"grants", "files", "root", "mailboxes"}:
+    if not isinstance(body, dict) or set(body) - {"grants", "files", "root", "mailboxes", "boards", "child_profiles"}:
         raise Diagnostic("E_CONFIG", "Unknown capability configuration fields")
-    for key in ("grants", "files", "mailboxes"):
+    for key in ("grants", "files", "mailboxes", "boards", "child_profiles"):
         if not isinstance(body.get(key, {}), dict):
             raise Diagnostic("E_CONFIG", key + " must be a JSON object")
     root = body.get("root")
     if root is not None:
         root = Path(root)
         root = root if root.is_absolute() else Path(path).resolve().parent / root
-    return Capabilities(body.get("grants", {}), body.get("files", {}), root, body.get("mailboxes", {}))
+    caps = Capabilities(body.get("grants", {}), body.get("files", {}), root, body.get("mailboxes", {}),
+                        body.get("boards", {}), body.get("child_profiles", {}))
+    caps.validate_profiles()
+    return caps
 
 
 def adapter_from_args(args):
+    pool_path = getattr(args, "providers_config", None)
+    if pool_path is not None:
+        if any(getattr(args, k, None) is not None for k in ("provider", "provider_executable", "provider_url", "provider_model")):
+            raise Diagnostic("E_CONFIG", "Use either --providers-config or single --provider options, not both")
+        body = read_json(pool_path)
+        return ProviderPool.from_config(body, default_timeout=deadline(args.timeout), default_max_output=counter(args.max_output_bytes))
     opts = {
-        "kind": getattr(args, "provider", "stub"),
+        "kind": getattr(args, "provider", None) or "stub",
         "timeout": deadline(args.timeout),
         "max_output": counter(args.max_output_bytes),
     }
@@ -71,6 +82,13 @@ def adapter_from_args(args):
     if getattr(args, "provider_model", None) is not None:
         opts["model"] = args.provider_model
     return provider_from_options(opts)
+
+
+def max_concurrency_from_args(args):
+    value = integer(getattr(args, "max_concurrency", "8"))
+    if not 1 <= value <= 64:
+        raise Diagnostic("E_BUDGET", "Child concurrency must be 1..64")
+    return value
 
 
 def budget_from_args(args):

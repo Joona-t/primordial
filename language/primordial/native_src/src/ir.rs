@@ -97,6 +97,14 @@ pub struct Call {
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct Spawn {
+    pub name: String,
+    pub callee: String,
+    pub type_args: Vec<Type>,
+    pub has_scope: bool,
+}
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Record {
     pub name: String,
     pub type_args: Vec<Type>,

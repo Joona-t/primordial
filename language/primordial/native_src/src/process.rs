@@ -47,6 +47,7 @@ pub struct Budget {
     pub max_provider_faults: u64,
     pub max_invalid_answers: u64,
     pub deadline: Instant,
+    parent: Option<Arc<Budget>>,
     usage: Arc<Mutex<(u64, u64)>>,
 }
 impl Budget {
@@ -75,6 +76,39 @@ impl Budget {
             max_calls: calls,
             max_output: output_bytes,
             deadline,
+            parent: None,
+            usage: Arc::new(Mutex::new((0, 0))),
+        })
+    }
+    pub fn attenuate(&self, max_calls: i64, max_output_bytes: i64, timeout_ms: i64) -> NResult<Self> {
+        if max_calls < 0 || max_output_bytes < 0 || timeout_ms < 0 {
+            return fail("E_BUDGET", "Nonnegative integer child budgets required");
+        }
+        let calls = if max_calls > 0 {
+            (max_calls as u64).min(self.max_calls)
+        } else {
+            self.max_calls
+        };
+        let output = if max_output_bytes > 0 {
+            (max_output_bytes as u64).min(self.max_output)
+        } else {
+            self.max_output
+        };
+        let deadline = if timeout_ms > 0 {
+            let child_dl = Instant::now()
+                .checked_add(Duration::from_millis(timeout_ms as u64))
+                .unwrap_or(self.deadline);
+            child_dl.min(self.deadline)
+        } else {
+            self.deadline
+        };
+        Ok(Self {
+            max_provider_faults: self.max_provider_faults,
+            max_invalid_answers: self.max_invalid_answers,
+            max_calls: calls,
+            max_output: output,
+            deadline,
+            parent: Some(Arc::new(self.clone())),
             usage: Arc::new(Mutex::new((0, 0))),
         })
     }
@@ -84,6 +118,9 @@ impl Budget {
         }
         if Instant::now() >= self.deadline {
             return fail("E_DEADLINE", "Task deadline exceeded");
+        }
+        if let Some(parent) = &self.parent {
+            parent.check(cancellation)?;
         }
         Ok(())
     }
@@ -101,6 +138,9 @@ impl Budget {
         if usage.0 >= self.max_calls {
             return fail("E_BUDGET", "Model-call budget exhausted");
         }
+        if let Some(parent) = &self.parent {
+            parent.charge_call(cancellation)?;
+        }
         usage.0 += 1;
         Ok(())
     }
@@ -113,6 +153,9 @@ impl Budget {
             .ok_or_else(|| Diagnostic::new("E_BUDGET", "Output budget exhausted"))?;
         if next > self.max_output {
             return fail("E_BUDGET", "Output budget exhausted");
+        }
+        if let Some(parent) = &self.parent {
+            parent.charge_output(count, cancellation)?;
         }
         usage.1 = next;
         Ok(())

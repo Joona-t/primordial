@@ -13,7 +13,15 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 EXPECTED = {
     'Core': ['Primordial.' + name for name in ('substitution_environment', 'parameter_substitution', 'typed_evaluation_safety', 'no_stuck', 'result_preservation')],
-    'Authority': ['PrimordialAuthority.' + name for name in ('execution_requires_grant', 'ungranted_cannot_execute', 'delegation_nonwidening', 'repeated_delegation_nonwidening', 'descendant_execution_requires_root_grant')],
+    'Authority': ['PrimordialAuthority.' + name for name in (
+        'execution_requires_grant',
+        'ungranted_cannot_execute',
+        'delegation_nonwidening',
+        'repeated_delegation_nonwidening',
+        'descendant_execution_requires_root_grant',
+        'role_delegation_nonwidening',
+        'board_withheld_no_oracle',
+    )],
     'Durability': ['PrimordialDurability.' + name for name in (
         'foreign_at_most_once',
         'replay_determinism_no_reexecution',
@@ -24,6 +32,14 @@ EXPECTED = {
         'typed_boundary_soundness',
         'foreign_never_model_retried',
         'events_append_only_monotonic',
+    )],
+    'Swarm': ['PrimordialSwarm.' + name for name in (
+        'child_address_prefix_disjoint',
+        'parallel_foreign_at_most_once',
+        'swarm_budget_conservation',
+        'board_append_only_monotonic',
+        'dual_bilattice_laws',
+        'taskgroup_zero_orphan',
     )],
     'ContractModel': [],
     'CoreExamples': ['Primordial.' + name for name in ('exampleProgram_typed', 'example_yes', 'example_no', 'example_recursion_exhausts')],
@@ -50,7 +66,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='primordial-theorems-') as scratch:
         env = {k: v for k, v in os.environ.items() if k not in {'LEAN_PATH', 'LEAN_SRC_PATH'}}
         env['LEAN_PATH'] = scratch
-        for name in ('Core', 'Authority', 'Durability', 'ContractModel', 'CoreExamples'):
+        for name in ('Core', 'Authority', 'Durability', 'Swarm', 'ContractModel', 'CoreExamples'):
             source = (ROOT.parent / 'primordial/proof_resources' if name == 'ContractModel' else ROOT) / (name + '.lean')
             command = [str(lean), '-DwarningAsError=true', '-o', str(Path(scratch) / (name + '.olean')), str(source)]
             result = subprocess.run(command, cwd=source.parent, env=env, capture_output=True, text=True, timeout=60)

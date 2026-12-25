@@ -70,6 +70,10 @@ PROGRAMS = {
                    effects=["store.write", "store.read", "model.call"], expect="HI"),
     "derive_try": dict(source='module main; task main() -> Text effects [store.write, store.read, model.call] { let a = remember("try"); return match derive_try(a) { Ok(b) => artifact_text(b), Err(e) => e }; }',
                        effects=["store.write", "store.read", "model.call"], expect="TRY"),
+    "derive_on": dict(source='module main; task main() -> Text effects [store.write, store.read, model.call] { let a = remember("hi"); return artifact_text(derive_on("default", a)); }',
+                      effects=["store.write", "store.read", "model.call"], expect="HI"),
+    "derive_try_on": dict(source='module main; task main() -> Text effects [store.write, store.read, model.call] { let a = remember("try"); return match derive_try_on("default", a) { Ok(b) => artifact_text(b), Err(e) => e }; }',
+                          effects=["store.write", "store.read", "model.call"], expect="TRY"),
     "compact": dict(source='module main; task main() -> Text effects [store.write, store.read] { let a = remember("c"); let r = compact(a); return match recover(r) { Ok(b) => artifact_text(b), Err(e) => e }; }',
                     effects=["store.write", "store.read"], expect="c"),
     "compact_summary": dict(source='module main; task main() -> Bool effects [store.write, store.read] { let a = remember("compacted payload"); let s = compact_summary(a, 9); return text_contains(artifact_text(s), "chars=9/17"); }',
@@ -115,6 +119,10 @@ PROGRAMS = {
                         effects=["store.write", "store.read", "model.call"], expect={"$type": "Outcome<Bool>", "tag": "Ok", "values": [True]}),
     "derive_choice": dict(source='module main; task main() -> Outcome<Text> effects [store.write, store.read, model.call] { return derive_choice(remember("b"), ["a", "b"]); }',
                           effects=["store.write", "store.read", "model.call"], expect={"$type": "Outcome<Text>", "tag": "Ok", "values": ["b"]}),
+    "board_seq": dict(source='module main; task main() -> I64 effects [board.read] { return board_seq("b"); }',
+                      effects=["board.read"], expect=0),
+    "board_observe": dict(source='module main; task main() -> Bool effects [board.read] { return state_available(board_observe("b")); }',
+                          effects=["board.read"], expect=False),
 }
 # Operations the compiled engine does not implement yet (none since the typed-call port, 2026-11-04).
 REFERENCE_ONLY = set()

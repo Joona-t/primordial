@@ -41,6 +41,10 @@ def node(expr):
         data = {'name': expr.value[0], 'type_args': [type_data(t) for t in expr.value[1]],
                 'resolved': list(expr.resolved)}
         children = [node(arg) for arg in expr.args]
+    elif kind == 'spawn':
+        data = {'name': expr.value[0], 'callee': expr.resolved[1],
+                'type_args': [type_data(t) for t in expr.value[1]], 'has_scope': bool(expr.value[2])}
+        children = [node(arg) for arg in expr.args]
     elif kind == 'match':
         data = [{'kind': pat.kind, 'name': pat.name, 'bindings': list(pat.bindings), 'at': span(pat.token)}
                 for pat, _ in expr.value]

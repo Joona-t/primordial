@@ -9,14 +9,23 @@ from .parser import parse, check_type_nesting
 
 T=Type('T');A=Type('Artifact',(TEXT,));R=Type('Recovery',(TEXT,));O=lambda x:Type('Outcome',(x,));L=lambda x:Type('List',(x,))
 def defaults():
-    specs=[('remember',(TEXT,),A,{'store.write'}),('derive',(A,),A,{'store.read','store.write','model.call'}),('compact',(A,),R,{'store.read'}),('recover',(R,),O(A),{'store.read'}),('publish',(A,),Type('Receipt'),{'store.read','outbox.write'}),('checkpoint',(),UNIT,set()),('text_len',(TEXT,),I64,set()),('text_concat',(TEXT,TEXT),TEXT,set()),('text_contains',(TEXT,TEXT),BOOL,set()),('text_split',(TEXT,TEXT),L(TEXT),set()),('text_join',(L(TEXT),TEXT),TEXT,set()),('i64_text',(I64,),TEXT,set()),('parse_i64',(TEXT,),O(I64),set()),('list_range',(I64,I64),L(I64),set()),('state_join',(Type('State'),Type('State')),Type('State'),set()),('state_available',(Type('State'),),BOOL,set())]
+    specs=[('remember',(TEXT,),A,{'store.write'}),('derive',(A,),A,{'store.read','store.write','model.call'}),('compact',(A,),R,{'store.read'}),('recover',(R,),O(A),{'store.read'}),('publish',(A,),Type('Receipt'),{'store.read','outbox.write'}),('checkpoint',(),UNIT,set()),('text_len',(TEXT,),I64,set()),('text_concat',(TEXT,TEXT),TEXT,set()),('text_contains',(TEXT,TEXT),BOOL,set()),('text_split',(TEXT,TEXT),L(TEXT),set()),('text_join',(L(TEXT),TEXT),TEXT,set()),('i64_text',(I64,),TEXT,set()),('parse_i64',(TEXT,),O(I64),set()),('list_range',(I64,I64),L(I64),set()),('state_join',(Type('State'),Type('State')),Type('State'),set()),('state_join_all',(L(Type('State')),),Type('State'),set()),('state_merge',(Type('State'),Type('State')),Type('State'),set()),('state_merge_all',(L(Type('State')),),Type('State'),set()),('state_available',(Type('State'),),BOOL,set())]
     d={n:Intrinsic(n,ps,r,frozenset(e)) for n,ps,r,e in specs}
     d.update({n:Intrinsic(n,ps,r,frozenset(),('T',)) for n,ps,r in [('list_len',(L(T),),I64),('list_push',(L(T),T),L(T)),('list_concat',(L(T),L(T)),L(T)),('list_get',(L(T),I64),O(T))]})
     return d
 
 def builtin_types():
     tok=Token('identifier','',0,0,'builtin')
-    return {d.name:d for d in [Decl('union','Outcome',('T',),[('Ok',(T,)),('Err',(TEXT,))],tok),Decl('union','Knowledge',(),[(x,()) for x in ('Known','Unknown','Invalid')],tok),Decl('union','Storage',(),[(x,()) for x in ('Resident','Recoverable','Missing')],tok),Decl('union','Access',(),[(x,()) for x in ('Allowed','Withheld')],tok),Decl('record','State',(),[('knowledge',Type('Knowledge')),('storage',Type('Storage')),('access',Type('Access'))],tok)]}
+    return {d.name:d for d in [
+        Decl('union','Outcome',('T',),[('Ok',(T,)),('Err',(TEXT,))],tok),
+        Decl('union','Knowledge',(),[(x,()) for x in ('Known','Unknown','Invalid')],tok),
+        Decl('union','Storage',(),[(x,()) for x in ('Resident','Recoverable','Missing')],tok),
+        Decl('union','Access',(),[(x,()) for x in ('Allowed','Withheld')],tok),
+        Decl('record','State',(),[('knowledge',Type('Knowledge')),('storage',Type('Storage')),('access',Type('Access'))],tok),
+        Decl('record','BoardEntry',('T',),[('seq',I64),('author',TEXT),('kind',TEXT),('payload',T)],tok),
+        Decl('record','ChildScope',(),[('profile',TEXT),('max_calls',I64),('max_output_bytes',I64),('timeout_ms',I64)],tok),
+        Decl('record','ReadyChild',('T',),[('index',I64),('value',O(T))],tok),
+    ]}
 
 class Checker:
     def __init__(self,modules,entry,intrinsics=None):
@@ -92,6 +101,22 @@ class Checker:
                 return any(self.contains_opaque(ft.substitute(sub), nv) for _, ft in decl.members)
             return any(self.contains_opaque(pt.substitute(sub), nv) for _, ps in decl.members for pt in ps)
         return False
+    def contains_child(self, t, visiting=frozenset()):
+        if t.name == 'Child':
+            return True
+        if t.name == 'List':
+            return self.contains_child(t.args[0], visiting)
+        if t.name in self.types:
+            key = str(t)
+            if key in visiting:
+                return False
+            nv = visiting | {key}
+            decl = self.types[t.name]
+            sub = dict(zip(decl.type_params, t.args))
+            if decl.kind == 'record':
+                return any(self.contains_child(ft.substitute(sub), nv) for _, ft in decl.members)
+            return any(self.contains_child(pt.substitute(sub), nv) for _, ps in decl.members for pt in ps)
+        return False
     def equal(self,got,want,t):
         if got!=want:fail('E_TYPE',f'Expected {want}, received {got}',t)
     def expr(self,e,env,expected=None):
@@ -132,13 +157,36 @@ class Checker:
                 un,params,tps=self.ctors[ctor];result=Type(un,tuple(Type(x) for x in tps));effects=frozenset();e.resolved=('constructor',ctor)
             else:fail('E_CALL',f'Unknown function or constructor {name}',t)
             if len(tas)!=len(tps):fail('E_TYPE_ARITY',f'{name} expects {len(tps)} explicit type arguments',t)
-            if e.resolved==('intrinsic','derive_typed') and self.contains_opaque(tas[0]):
+            if e.resolved in {('intrinsic','derive_typed'),('intrinsic','derive_typed_on')} and self.contains_opaque(tas[0]):
                 fail('E_TYPE','Model result type cannot contain opaque handles',t)
+            if e.resolved[0]=='intrinsic' and e.resolved[1] in {'board_post','board_read','board_wait'} and self.contains_child(tas[0]):
+                fail('E_TYPE','Board payload type cannot contain Child handles',t)
+            if e.resolved[0]=='intrinsic' and e.resolved[1] in {'await_child','await_all','await_any','cancel_task','cancel_all'} and self.contains_child(tas[0]):
+                fail('E_TYPE','Child handles cannot contain nested Child handles',t)
             sub=dict(zip(tps,tas));params=tuple(x.substitute(sub) for x in params);ty=result.substitute(sub)
             if len(e.args)!=len(params):fail('E_ARITY',f'{name} expects {len(params)} arguments',t)
             for x,want in zip(e.args,params):self.equal(self.expr(x,env,want),want,x.token)
             if not effects<=d.effects:fail('E_EFFECT_MISSING','Declare effects: '+', '.join(sorted(effects-d.effects)),t)
             e.value=(name,tas)
+        elif k=='spawn':
+            name,raw,has_scope=e.value;tas=tuple(self.type(x,mod,vars,t) for x in raw)
+            q=self.qname(name,mod,self.functions)
+            if not q:fail('E_CALL',f'Unknown function or task for spawn: {name}',t)
+            fun=self.functions[q]
+            if len(tas)!=len(fun.type_params):fail('E_TYPE_ARITY',f'{name} expects {len(fun.type_params)} explicit type arguments',t)
+            sub=dict(zip(fun.type_params,tas))
+            params=tuple(x[1].substitute(sub) for x in fun.members)
+            ret=fun.result.substitute(sub)
+            if any(self.contains_child(p) for p in params) or self.contains_child(ret):
+                fail('E_TYPE','Child handles cannot cross task spawn boundaries',t)
+            arg_nodes=e.args[1:] if has_scope else e.args
+            if has_scope:
+                self.equal(self.expr(e.args[0],env,Type('ChildScope')),Type('ChildScope'),e.args[0].token)
+            if len(arg_nodes)!=len(params):fail('E_ARITY',f'{name} expects {len(params)} arguments',t)
+            for x,want in zip(arg_nodes,params):self.equal(self.expr(x,env,want),want,x.token)
+            needed=fun.effects | {'task.spawn'}
+            if not needed<=d.effects:fail('E_EFFECT_MISSING','Declare effects: '+', '.join(sorted(needed-d.effects)),t)
+            e.value=(name,tas,has_scope);e.resolved=('task_spawn',q);ty=Type('Child',(ret,))
         elif k=='record':
             name,raw=e.value;ty=self.type(Type(name,raw),mod,vars,t);rd=self.types.get(ty.name)
             if not rd or rd.kind!='record':fail('E_TYPE','Record construction needs a record type',t)

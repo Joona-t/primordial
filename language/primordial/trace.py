@@ -447,7 +447,7 @@ def trace_general(db, run_id, *, show_bodies, show_receipts, source, root):
                 'note': 'intent recorded, no receipt committed; a model call is retried on the next run, a foreign call is not; reconcile to supply an observed receipt'}
         # The intent is the one place an uncertain run shows its endpoint: a foreign descriptor carries the
         # host argv, interpreter and dependency paths, so it is redacted exactly like a provider receipt.
-        intent_view = {k: body[k] for k in ('kind', 'adapter', 'idempotency_key', 'endpoint') if k in body}
+        intent_view = {k: body[k] for k in ('kind', 'role', 'adapter', 'idempotency_key', 'endpoint') if k in body}
         if show_receipts:
             call['intent'] = intent_view
         else:
@@ -462,7 +462,13 @@ def trace_general(db, run_id, *, show_bodies, show_receipts, source, root):
     for entry in outbox:
         refs.add(entry['artifact'])
     for child in children:
-        refs.add(child['source'])
+        if REF.fullmatch(child['source']):
+            refs.add(child['source'])
+        elif child['source'].startswith('{'):
+            try:
+                referenced_artifacts(json.loads(child['source']), refs)
+            except (ValueError, TypeError):
+                pass
 
     outcome = None
     if result is not None:
