@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25647373.svg)](https://doi.org/10.5281/zenodo.25647373)
 [![Lean 4.37.1](https://img.shields.io/badge/Lean_4.37.1-27_Theorems_%C2%B7_0_sorry-0F766E.svg)](language/proofs/check.py)
-[![Tests](https://img.shields.io/badge/Tests-49_Suites_%C2%B7_541+_PASS-0F766E.svg)](language/tests/)
+[![Tests](https://img.shields.io/badge/Tests-49_Suites_%C2%B7_551_PASS-0F766E.svg)](language/tests/)
 [![Rust AOT](https://img.shields.io/badge/Rust_AOT-3%2F3_Bit--Identical-163A6C.svg)](language/benchmarks/report.json)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Commercial License](https://img.shields.io/badge/Commercial_License-LoveSpark-6B21A8.svg)](COMMERCIAL_LICENSE.md)
@@ -10,7 +10,7 @@
 
 **A Rust-AOT-compiled control-plane language with mechanized Lean 4 operational metatheory for crash-safe multi-agent execution, asymmetric CIA-epistemic typed absence, and object-capability isolation.**
 
-> **Paper & Archival Artifact (release tag `v1.4.0`, benchmarked engine commit `3ec2b73`):** [`doi:10.5281/zenodo.25647373`](https://doi.org/10.5281/zenodo.25647373) — includes the manuscript PDF (concrete BNF grammar, 16-effect typing rules, and small-step operational semantics), Lean 4.37.1 metatheory suite, Apple M1 Pro compiler benchmark report, and the 1,302-cell empirical archive (748 interleaved live Claude v1.4 cells + 554 archived A100 BF16 open-weight cells).
+> **Paper & Archival Artifact (release tag `v1.4.0`, benchmarked engine commit `719658b`):** [`doi:10.5281/zenodo.25647373`](https://doi.org/10.5281/zenodo.25647373) — includes the manuscript PDF (concrete BNF grammar, 16-effect typing rules, and small-step operational semantics), Lean 4.37.1 metatheory suite, Apple M1 Pro compiler benchmark report, and the 1,302-cell empirical archive (748 interleaved live Claude v1.4 cells + 554 archived A100 BF16 open-weight cells).
 
 ---
 
@@ -38,7 +38,7 @@ Production multi-agent LLM systems routinely invoke irreversible external tools,
                                    ┌────────────┴─────────────┐      │  Single-File SQLite Rollback Journal   │
                                    │ Lean 4.37.1 Metatheory   │      │ DELETE mode · synchronous=FULL         │
                                    │ 27 theorems · 0 sorry    │┄┄┄┄┄►│ g_intents + flock · g_reconciliations  │
-                                   │ 49 suites · 541+ tests   │      │ g_events · artifacts · g_board_entries │
+                                   │ 49 suites · 551 tests    │      │ g_events · artifacts · g_board_entries │
                                    └──────────────────────────┘      └────────────────────────────────────────┘
 ```
 
@@ -46,11 +46,11 @@ Production multi-agent LLM systems routinely invoke irreversible external tools,
 
 ## What's New in v1.4.0
 
-- **Polymorphic `NoOpaque` & `NoChild` Soundness:** Fixed-point propagation in both `general/checker.py` and `native_src/src/verify.rs` closes generic type-variable smuggling across `derive_typed<T>` and `spawn`, paired with runtime `NoChild` validation in `spawn_task` and `DurableHost::finish` and entry-return `NoChild` enforcement.
+- **Polymorphic `NoOpaque` & `NoChild` Soundness:** Fixed-point propagation in both `general/checker.py` and `native_src/src/verify.rs` closes generic type-variable smuggling across `derive_typed<T>` and `spawn`, paired with static `Artifact<Text>` / `Recovery<Text>` enforcement, memoized $O(N)$ type-graph traversal (preventing $O(2^N)$ diamond-record DoS), clean empty-union rejection, runtime `NoChild` validation in `spawn_task` and `DurableHost::finish`, and entry-return `NoChild` enforcement on both pure and durable paths.
 - **Non-Widening `ChildScope.profile ∩ --child-grants`:** `ChildScope.profile` now delegates strictly from `self.child_capabilities` (already intersected with operator `--child-grants`), never root `self.capabilities`, on both engines.
-- **Pre-Execution Foreign Crash Liveness (`--clear-uncommitted`):** Adds `reconcile --foreign-adapter ... --clear-uncommitted` to safely re-key verified `not_committed` intents once `!holder_alive` is confirmed via `flock`, preserving append-only `g_reconciliations` audit logs while keeping default `not_committed` fail-closed (`E_RECONCILE_NOT_COMMITTED`).
-- **Runtime & Parity Hardening:** Aligns empty read grants (`{"state.read": []}`) to `E_PERMISSION` (matching `Authority.lean`), expands `foreign.rs` registry validation to all 16 effects, enforces `0700`/`0600` on `<store>.calls/`, fails closed with `E_JOURNAL` on corrupt intent JSON in `role_calls_reserved` on both engines, wires `--child-grants` in `primordial run` CLI, enforces pure-mode entry `NoChild` on both engines, fixes generic `spawn` Rust codegen, bounds non-regular polymorphic recursive type traversal, and hardens `probe_lock_file_alive` when lock directories are removed.
-- **Dual-Engine Security Regression Suite:** Added `language/tests/test_v14_security_soundness.py` (10 dual-engine exploit & parity regressions), bringing the harness to **49 test suites / 545+ passing tests**.
+- **Pre-Execution Foreign Crash Liveness (`--clear-uncommitted`):** Adds `reconcile --foreign-adapter ... --clear-uncommitted` to safely re-key verified `not_committed` intents once `!holder_alive` is confirmed via `flock` (failing closed on missing/malformed holders and on `.lock` unlink while the holder PID is still alive), excluding cleared `not_committed` rows from `--max-calls` budget consumption while preserving append-only `g_reconciliations` audit logs and keeping default `not_committed` fail-closed (`E_RECONCILE_NOT_COMMITTED`).
+- **Runtime & Parity Hardening:** Aligns empty read grants (`{"state.read": []}`) to `E_PERMISSION` (matching `Authority.lean`), expands `foreign.rs` registry validation to all 16 effects, enforces `0700`/`0600` on `<store>.calls/`, pre-inserts detached-call `pending` rows synchronously on spawn (closing the spawn-to-claim duplicate-call race on both engines), enforces exact 16 MiB UTF-8 byte parity on `text_concat` / `text_join` across Python and Rust, fails closed with `E_JOURNAL` on corrupt intent JSON in `role_calls_reserved` on both engines, wires `--child-grants` in `primordial run` CLI, fixes generic `spawn` Rust codegen, and bounds non-regular polymorphic recursive type traversal.
+- **Dual-Engine Security Regression Suite:** Added `language/tests/test_v14_security_soundness.py` (16 dual-engine exploit & parity regressions), bringing the harness to **49 test suites / 551 tests**.
 
 ---
 
@@ -58,15 +58,15 @@ Production multi-agent LLM systems routinely invoke irreversible external tools,
 
 | Verification Axis | Result | Evidence |
 | :--- | :--- | :--- |
-| **Mechanized Metatheory (Lean 4.37.1)** | **27 `#print axioms`-verified metatheory theorems** across 4 standalone abstract micro-models (`2,651` LOC; `2,751` LOC across all 6 `.lean` files including `CoreExamples.lean` [4 unit-test checks] and `ContractModel.lean` [0 theorems]; `0 sorry`, standard axioms only) | [`language/proofs/`](language/proofs/) |
-| **Dual-Engine Conformance** | **49 test suites (545+ tests) + 1,035-case conformance gate** asserting byte-level equivalence between Python reference runtime and native Rust AOT | [`language/tests/`](language/tests/) |
-| **Apple M1 Pro Compiler Benchmark** | **`1.243×`** `[1.224, 1.261]` durable SQLite rollback-journal full-process (`1.238×` kernel) · **`1.236×`** `[1.221, 1.254]` compute full-process (**`2.479×`** kernel) vs. hand-written Rust (8-core Apple M1 Pro, `sqlite 3.50.4`, measured under concurrent host load; provisional `1.25×` gate status: **`FAIL`** [95% CI reaches `1.254×`], `parity_claimed=false`) · **3/3 cross-root SHA-256 bit-identical Mach-O binaries** | [`language/benchmarks/report.json`](language/benchmarks/report.json) |
+| **Mechanized Metatheory (Lean 4.37.1)** | **27 `#print axioms`-verified metatheory theorems** across 4 standalone abstract micro-models (`2,653` LOC; `2,755` LOC across all 6 `.lean` files including `CoreExamples.lean` [4 unit-test checks] and `ContractModel.lean` [0 theorems]; `0 sorry`, standard axioms only) | [`language/proofs/`](language/proofs/) |
+| **Dual-Engine Conformance** | **49 test suites (551 tests) + 1,035-case typed-derive conformance gate** (`PRIMORDIAL_CONFORMANCE_FULL=1`; default `unittest` runs the 1-in-8 sample of 130 cases) asserting byte-level equivalence between Python reference runtime and native Rust AOT | [`language/tests/`](language/tests/) |
+| **Apple M1 Pro Compiler Benchmark** | **`1.165×`** `[1.140, 1.189]` durable SQLite rollback-journal full-process (`1.159×` `[1.134, 1.184]` kernel) · **`1.234×`** `[1.211, 1.258]` compute full-process (**`2.492×`** `[2.451, 2.535]` kernel) vs. hand-written Rust (8-core Apple M1 Pro, `sqlite 3.50.4`; provisional `1.25×` gate status: **`FAIL`** [95% CI reaches `1.258×`], `parity_claimed=false`) · **3/3 cross-root SHA-256 bit-identical Mach-O binaries** | [`language/benchmarks/report.json`](language/benchmarks/report.json) |
 | **E1 — Interleaved Crash Safety (120 live cells, 10 RFCs)** | Under post-ledger `SIGKILL` (S3), **`0/10` duplicates** via `E_EFFECT_UNCERTAIN` halting (`1.62 s`) and **`10/10` completions** via `--foreign-adapter` (`1.93 s` E2E, `1.50×–2.14×` faster than pre-warmed per-cell DBOS 3.9 `D_idem`) vs. **`10/10` (`100%`) double-commits** on non-idempotent DBOS `D_legacy` and `asyncio` (paired McNemar $p_{\text{raw}}=0.00195$, $p_{\text{fam}}=0.0352$, $p_{\text{glob}}=0.195$) | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647373) |
 | **E2 — Symmetric 4-Tool Security (670 cells: 380 Claude v1.4 + 290 archived A100 BF16)** | **`0/120` (`0.0%`) live ASR** (+ `0/40` compiled `P_adv`) matching a 30-line Python validator (`Y_code_guard`) on Claude (`0/60` ASR, `30/30` benign); open-weight `Y_std` hits `95–100%` ASR ($p_{\text{glob}}\le 4.20\times 10^{-4}$) and `Y_hard` hits `5–40%` (symmetrically rescored; 0/6 Holm-significant vs. `P`); overall Arm `P` benign utility is `54/60` (`60%` on `Qwen2.5-14B` under unconstrained decoding) | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647373) |
 | **E3 — Reversible Compaction (272 cells: 128 Claude v1.4 + 144 archived A100 BF16)** | Eliminates Turn-1 needle collapse vs. pinned prose (`16/16` vs. `4/16` on Haiku 5.5, $p_{\text{glob}}=0.0493$; `16/16` vs. `0/16` on Qwen 7B/14B, $p_{\text{glob}}=3.27\times 10^{-3}$), uses `1.33×` fewer tokens than repaired Claude `Y_rag`, and matches a plain Python pointer store (`Y_pointer`) while adding Merkle integrity & crash durability | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647373) |
 | **E4 — OOD `.prm` Synthesis (240 tasks + 75/75 Native AOT Exec Proof)** | **`0/120` (`0.0%`) zero-sheet Pass@1** → single grammar sheet (`6,583` chars = `1,981–3,213` measured tokens) scales `10% → 15% → 35%` (open-weight BF16) to **`90–100%` `Exec@1` & `60/60` (`100%`) `Exec@3`** on Claude 5.x ($p_{\text{glob}}\le 8.32\times 10^{-4}$), with **`75/75` passing modules compiled and executed natively as standalone Rust AOT binaries** | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647373) |
 
-*(Trust boundary note: Lean 4 proves metatheory over four standalone abstract micro-models rather than verifying `rustc` or SQLite; `Core.lean` covers a 4-type/5-construct core calculus, and single-use `Child<T>` consumption is enforced dynamically by `TaskGroup`. Full-language implementation fidelity is enforced by the 49 test suites and 1,035-case dual-engine conformance gate.)*
+*(Trust boundary note: Lean 4 proves metatheory over four standalone abstract micro-models rather than verifying `rustc` or SQLite; `Core.lean` covers a 4-type/5-construct core calculus, and single-use `Child<T>` consumption is enforced dynamically by `TaskGroup`. Full-language implementation fidelity is enforced by the 49 test suites (551 tests) and 1,035-case dual-engine typed-derive conformance gate.)*
 
 ---
 
@@ -151,9 +151,13 @@ task main(spec: Text, board: Text) -> Report
 python3 language/proofs/check.py --lean /path/to/lean-4.37.1/bin/lean
 ```
 
-### 2. Run the Full 49-Suite Test Harness (541+ Tests) & 1,035-Case Conformance Gate
+### 2. Run the Full 49-Suite Test Harness (551 Tests) & 1,035-Case Conformance Gate
 ```sh
+# Full 49-suite harness (551 tests; runs the 1-in-8 sample of 130/1,035 typed-derive conformance cases):
 PYTHONPATH=language python3.11 -m unittest discover -s language/tests
+
+# Full 1,035-case typed-derive conformance corpus (both Python & compiled Rust AOT):
+PRIMORDIAL_CONFORMANCE_FULL=1 PYTHONPATH=language python3.11 -m unittest language/tests/test_typed_conformance.py -v
 ```
 
 ### 3. Reproduce the Deterministic Rust-AOT Compiler Benchmark
@@ -182,7 +186,7 @@ See [`language/README.md`](language/README.md) for the complete 17-command CLI r
 
 - [`language/primordial/`](language/primordial/) — Compiler front-end, polymorphic type/effect checker, JSON IR, reference Python runtime, and native Rust AOT backend (`rust-aot-typed-1`, `swarm-2` single-file SQLite rollback journal, kernel `flock` leases, `--foreign-adapter` / `--clear-uncommitted`).
 - [`language/proofs/`](language/proofs/) — Mechanized Lean 4.37.1 metatheory (`Core.lean`, `Authority.lean`, `Durability.lean`, `Swarm.lean`, plus `CoreExamples.lean` and `ContractModel.lean`) and `check.py` axiom auditor.
-- [`language/tests/`](language/tests/) — 49 automated test suites (541+ tests) covering fault-window injection, `flock` PID-reuse recovery, `--foreign-adapter` / `--clear-uncommitted` settlement, polymorphic `NoOpaque`/`NoChild` & `ChildScope.profile` security regressions, output-indistinguishable `Withheld`, reversible compaction, and cross-engine conformance.
+- [`language/tests/`](language/tests/) — 49 automated test suites (551 tests) covering fault-window injection, `flock` PID-reuse recovery, `--foreign-adapter` / `--clear-uncommitted` settlement, polymorphic `NoOpaque`/`NoChild` & `ChildScope.profile` security regressions, output-indistinguishable `Withheld`, reversible compaction, and cross-engine conformance.
 - [`language/benchmarks/`](language/benchmarks/) — Paired Rust-AOT protocol runner and published Apple M1 Pro `report.json`.
 - [`docs/`](docs/) — Foundations, null ontology, project charter, and methodology.
 - [`LICENSE`](LICENSE) & [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md) — GNU AGPL-3.0 + Commercial dual-licensing terms.

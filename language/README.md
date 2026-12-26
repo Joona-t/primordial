@@ -1,10 +1,10 @@
 # Primordial Language & Runtime (`v1.4 Swarm Core`)
 
 > **Status (`v1.4.0`, December 2026 — [`doi:10.5281/zenodo.25647373`](https://doi.org/10.5281/zenodo.25647373)):**
-> Primordial v1.4 hardens both engines (`rust-aot-typed-1` and Python reference) with polymorphic fixed-point `NoOpaque`/`NoChild` checking across generic instantiations, non-widening `ChildScope.profile` intersection against `--child-grants`, entry-return `NoChild` enforcement, empty-grant `E_PERMISSION` parity with `Authority.lean`, `--clear-uncommitted` liveness for pre-execution foreign crashes with live-holder `flock` checks, 16-effect foreign registry parity, exact `substr`/`instr` SQLite prefix checks (0 SQL `LIKE`), and `0700`/`0600` detached-call permissions.
-> It ships with **27 `#print axioms`-verified Lean 4.37.1 metatheory theorems** across 4 standalone abstract micro-models (`2,651` LOC; `2,751` LOC including `CoreExamples.lean` and `ContractModel.lean`; `0 sorry`, standard axioms only),
-> **49 test suites (541+ tests) + 1,035-case Python/Rust conformance gate**, deterministic **Rust-AOT compilation (`3/3` cross-root SHA-256 bit-identical Mach-O binaries)**,
-> and published **Apple M1 Pro compiler benchmarks** (`1.243×` durable SQLite rollback-journal full-process / `1.238×` kernel; `2.479×` compute kernel / `1.236×` full-process vs. hand-written Rust; `VAL-C-BENCH` provisional `1.25×` gate status: `FAIL` [95% CI reaches `1.254×`], `parity_claimed=false`).
+> Primordial v1.4 hardens both engines (`rust-aot-typed-1` and Python reference) with polymorphic fixed-point `NoOpaque`/`NoChild` checking across generic instantiations, static `Artifact<Text>`/`Recovery<Text>` enforcement, memoized $O(N)$ type-graph traversal, clean empty-union rejection, non-widening `ChildScope.profile` intersection against `--child-grants`, entry-return `NoChild` enforcement, empty-grant `E_PERMISSION` parity with `Authority.lean`, `--clear-uncommitted` liveness for pre-execution foreign crashes (with live-holder `flock`/PID unlink hardening, missing-holder fail-closed checks, and non-penalizing `--max-calls` accounting), exact 16 MiB UTF-8 byte parity on text intrinsics, atomic `--detached-calls` pre-claim rows on spawn, 16-effect foreign registry parity, exact `substr`/`instr` SQLite prefix checks (0 SQL `LIKE`), and `0700`/`0600` detached-call permissions.
+> It ships with **27 `#print axioms`-verified Lean 4.37.1 metatheory theorems** across 4 standalone abstract micro-models (`2,653` LOC; `2,755` LOC across all 6 `.lean` files including `CoreExamples.lean` and `ContractModel.lean`; `0 sorry`, standard axioms only),
+> **49 test suites (551 tests) + 1,035-case Python/Rust typed-derive conformance gate** (`PRIMORDIAL_CONFORMANCE_FULL=1`; default `unittest` runs the 1-in-8 sample of 130 cases), deterministic **Rust-AOT compilation (`3/3` cross-root SHA-256 bit-identical Mach-O binaries)**,
+> and published **Apple M1 Pro compiler benchmarks** (`1.165×` `[1.140, 1.189]` durable SQLite rollback-journal full-process / `1.159×` `[1.134, 1.184]` kernel; `2.492×` `[2.451, 2.535]` compute kernel / `1.234×` `[1.211, 1.258]` full-process vs. hand-written Rust; `VAL-C-BENCH` provisional `1.25×` gate status: `FAIL` [95% CI reaches `1.258×`], `parity_claimed=false`).
 > Code is dual-licensed under **GNU AGPL-3.0** ([`../LICENSE`](../LICENSE)) with commercial licensing via LoveSpark ([`../COMMERCIAL_LICENSE.md`](../COMMERCIAL_LICENSE.md)).
 > See the root [`README.md`](../README.md) for quickstart verification commands and empirical evaluation summaries.
 
@@ -133,12 +133,11 @@ depends on (`--output` saves the generated Lean source). The package installs no
 `--lean` names a Lean 4.35.0 executable you provide, whose `lean --version` must report
 4.35.0 (`E_PROOF_TOOL` "Lean 4.35.0 is required" otherwise); the project pins the
 official release archive `lean-4.35.0-darwin_aarch64.tar.zst` from
-`https://github.com/leanprover/lean4/releases/download/v4.35.0/`, whose SHA-256 and
-verification are recorded in `ops/lean-toolchain-receipt.json` (repository only, outside
-`language/`). To install it, download that archive, check its SHA-256 against the
-receipt, extract the `.tar.zst` with a zstd-aware `tar` (`bsdtar -xf …` on macOS; GNU tar
-with `--use-compress-program=unzstd`) and pass `<extracted directory>/bin/lean` as `--lean`;
-[proofs/README.md](proofs/README.md) runs the Lean model the same way. A proof-bearing
+`https://github.com/leanprover/lean4/releases/download/v4.35.0/`. To install it,
+download that archive, verify its checksum, extract the `.tar.zst` with a zstd-aware
+`tar` (`bsdtar -xf …` on macOS; GNU tar with `--use-compress-program=unzstd`) and
+pass `<extracted directory>/bin/lean` as `--lean`; [proofs/README.md](proofs/README.md)
+runs the Lean model the same way. A proof-bearing
 specification needs `--lean` on `approve` and `check` as
 well (`E_PROOF_TOOL` "Proof-bearing approval requires explicit pinned Lean path"
 otherwise). The specification schema is `primordial-contract-1`;
