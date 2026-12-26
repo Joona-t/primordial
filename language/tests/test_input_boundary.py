@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Host input file boundary: 16 MiB in both engines, through the real CLI.
 
-Owner decision 2026-10-27 (ops/decisions/owner-decisions-2026-10-27.md, "Host input
-boundary"): a `--input-file` of exactly 16 x 1048576 bytes is accepted and one byte
+Host input boundary: a `--input-file` of exactly 16 x 1048576 bytes is accepted and one byte
 more is E_LIMIT, with the same code and message in the Python reference CLI and the
 native binary, before any store is opened. Configuration files keep their 1 MiB
 bound. Cargo is required to build the native binary; its absence is a refusal, not

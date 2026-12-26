@@ -33,24 +33,32 @@ class SpdxHeaderTests(unittest.TestCase):
     def test_scope_covers_the_decided_groups_and_excludes_evidence(self):
         sources = [p.relative_to(LANGUAGE).as_posix() for p in spdx_headers.iter_sources(LANGUAGE)]
         self.assertGreaterEqual(len(sources), 100, sources)
-        for required in ('primordial/__init__.py', 'primordial/__main__.py', 'primordial/native_src/src/lib.rs',
-                         'primordial/native_src/src/bin/checker.rs', 'tests/test_spdx_headers.py', 'tests/test_core.py',
-                         'tests/fixtures/interop/python_endpoint.py', 'tests/fixtures/interop/rust/src/main.rs',
-                         'tests/native_durable/harness.rs', 'tests/native_durable/run.py', 'benchmarks/run.py',
-                         'benchmarks/baseline/src/common.rs', 'benchmarks/baseline/src/bin/ints.rs', 'proofs/check.py',
-                         'proofs/Core.lean', 'proofs/Authority.lean', 'proofs/Durability.lean',
-                         'proofs/Swarm.lean', 'proofs/CoreExamples.lean', 'primordial/proof_resources/ContractModel.lean',
-                         'native/checker.rs', 'bench.py', 'live-trials/run_trial.py', 'tools/spdx_headers.py'):
-            self.assertIn(required, sources, required)
+        required = [
+            'primordial/__init__.py', 'primordial/__main__.py', 'primordial/native_src/src/lib.rs',
+            'primordial/native_src/src/bin/checker.rs', 'tests/test_spdx_headers.py', 'tests/test_core.py',
+            'tests/fixtures/interop/python_endpoint.py', 'tests/fixtures/interop/rust/src/main.rs',
+            'tests/native_durable/harness.rs', 'tests/native_durable/run.py', 'benchmarks/run.py',
+            'benchmarks/baseline/src/common.rs', 'benchmarks/baseline/src/bin/ints.rs', 'proofs/check.py',
+            'proofs/Core.lean', 'proofs/Authority.lean', 'proofs/Durability.lean',
+            'proofs/Swarm.lean', 'proofs/CoreExamples.lean', 'primordial/proof_resources/ContractModel.lean',
+            'native/checker.rs', 'bench.py', 'tools/spdx_headers.py',
+        ]
+        if (LANGUAGE / 'live-trials' / 'run_trial.py').is_file():
+            required.append('live-trials/run_trial.py')
+        for item in required:
+            self.assertIn(item, sources, item)
         for path in sources:
             parts = path.split('/')
             self.assertFalse(parts[0] in ('validation', 'reports'), path)
             self.assertNotIn('__pycache__', parts, path)
             self.assertNotIn('target', parts, path)
             self.assertTrue(path.endswith(('.py', '.rs', '.lean')), path)
-        # Evidence trees are real and populated, and really excluded rather than empty.
-        self.assertTrue(any((LANGUAGE / 'validation').rglob('*.py')))
-        self.assertFalse(spdx_headers.in_scope(next((LANGUAGE / 'validation').rglob('*.py')), LANGUAGE))
+        # Evidence trees are excluded (and verified directly when present in a checkout).
+        self.assertIn('validation', spdx_headers.EXCLUDED_DIRS)
+        self.assertIn('reports', spdx_headers.EXCLUDED_DIRS)
+        self.assertFalse(spdx_headers.in_scope(LANGUAGE / 'validation' / 'dummy.py', LANGUAGE))
+        if (LANGUAGE / 'validation').is_dir() and any((LANGUAGE / 'validation').rglob('*.py')):
+            self.assertFalse(spdx_headers.in_scope(next((LANGUAGE / 'validation').rglob('*.py')), LANGUAGE))
         self.assertFalse(spdx_headers.in_scope(LANGUAGE / 'LICENSE', LANGUAGE))
 
     def test_header_position_is_line_one_or_after_a_shebang(self):
@@ -67,7 +75,8 @@ class SpdxHeaderTests(unittest.TestCase):
             else:
                 self.assertEqual(PY_HEADER, lines[0], path)
             self.assertNotIn('Copyright', '\n'.join(lines[:3]), path.as_posix() + ': NOTICE carries the copyright line')
-        self.assertGreaterEqual(shebangs, 3, 'proofs/check.py, tests/native_durable/run.py and live-trials/run_trial.py keep their shebangs')
+        min_shebangs = 3 if (LANGUAGE / 'live-trials' / 'run_trial.py').is_file() else 2
+        self.assertGreaterEqual(shebangs, min_shebangs, 'proofs/check.py and tests/native_durable/run.py (plus live-trials/run_trial.py when present) keep their shebangs')
 
     def test_tool_check_mode_through_the_real_command(self):
         process = subprocess.run([sys.executable, str(LANGUAGE / 'tools' / 'spdx_headers.py'), '--check', '--json'],

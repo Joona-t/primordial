@@ -113,7 +113,7 @@ class NativeIrTests(unittest.TestCase):
             self.assertEqual(observed['canonical'],expected)
             self.assertEqual(observed['sha256'],hashlib.sha256(expected.encode()).hexdigest())
     def test_canonical_known_answer_vectors(self):
-        vectors=json.loads((ROOT/'ops/decisions/canonical-codec-vectors.json').read_text())
+        vectors=json.loads((Path(__file__).resolve().parent/'fixtures'/'canonical-codec-vectors.json').read_text())
         with tempfile.TemporaryDirectory() as td:
             path=Path(td)/'value.json'
             for case in vectors['positive_cases']:
