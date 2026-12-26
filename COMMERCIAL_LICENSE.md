@@ -1,6 +1,6 @@
 # Primordial Dual-Licensing Notice
 
-Copyright (C) 2026 Joona Tyrninoksa (LoveSpark)
+Copyright (C) 2026 Joona Mitro Miikael Tyrninoksa (LoveSpark)
 ORCID: https://orcid.org/0009-0004-0618-8064
 Repository: https://github.com/Joona-t/primordial
 
@@ -22,7 +22,7 @@ you must make the corresponding complete source code available under AGPL-3.0.
 If you wish to embed, distribute, or operate Primordial inside a proprietary,
 closed-source product or commercial hosted service without complying with the
 source-disclosure obligations of GNU AGPL-3.0, a **commercial license** is
-available directly from the copyright holder (Joona Tyrninoksa / LoveSpark).
+available directly from the copyright holder (Joona Mitro Miikael Tyrninoksa / LoveSpark).
 
 For commercial licensing inquiries, contact the author via the repository at
 `https://github.com/Joona-t/primordial` or ORCID
