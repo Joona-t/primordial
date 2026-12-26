@@ -10,9 +10,12 @@ use crate::{
     codec::{canonical, digest, parse_strict, quote, sha256, sha256_parts},
     diagnostic::{fail, Control, Diagnostic, NResult},
     execution::{Frame, Host},
-    foreign::{validate_plain, Registry},
+    foreign::{strict_json, validate_plain, Registry},
     mailbox,
-    process::{subscription_environment, Budget, Cancellation},
+    process::{
+        file_hash, resolve_executable, run_bounded, subscription_environment, Budget, Cancellation,
+        TemporaryDirectory,
+    },
     providers::{validate_role_name, Provider, ProviderPool, ProviderResult, RoleBudget},
     verify::VerifiedProgram,
 };
@@ -22,10 +25,20 @@ use std::{
     collections::{BTreeMap, BTreeSet, HashSet},
     fs::{self, File, OpenOptions},
     io::Read,
-    os::unix::{ffi::OsStrExt, fs::OpenOptionsExt, process::CommandExt},
+    os::{
+        fd::AsRawFd,
+        unix::{
+            ffi::OsStrExt,
+            fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt},
+            process::CommandExt,
+        },
+    },
     path::{Path, PathBuf},
     process::{Command, Stdio},
-    sync::{Arc, Mutex, OnceLock},
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Arc, Mutex, OnceLock,
+    },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
@@ -36,24 +49,124 @@ static LIVE_HOSTS: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
 fn live_hosts() -> &'static Mutex<HashSet<String>> {
     LIVE_HOSTS.get_or_init(|| Mutex::new(HashSet::new()))
 }
+static HOLDER_SEQ: AtomicU64 = AtomicU64::new(0);
+
+/// Exclusive non-blocking OS kernel `flock` lease on `<store_parent>/.primordial_locks/<token>.lock`
+/// (mode 0700 dir, 0600 file). Automatically unlinked & unlocked on clean drop; kernel releases the
+/// flock immediately on SIGKILL/crash even if the OS subsequently recycles the PID.
+pub(crate) struct HolderLock {
+    file: File,
+    path: PathBuf,
+}
+impl HolderLock {
+    pub(crate) fn acquire(store_path: &Path, token: &str) -> NResult<Self> {
+        let store_abs = if store_path.is_absolute() {
+            store_path.to_path_buf()
+        } else {
+            std::env::current_dir()
+                .map_err(|_| Diagnostic::new("E_HOST_IO", "Current directory unavailable"))?
+                .join(store_path)
+        };
+        let parent = store_abs.parent().unwrap_or_else(|| Path::new("."));
+        let locks_dir = parent.join(".primordial_locks");
+        fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(&locks_dir)
+            .map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?;
+        let lock_path = locks_dir.join(format!("{token}.lock"));
+        let file = OpenOptions::new()
+            .create(true)
+            .read(true)
+            .write(true)
+            .mode(0o600)
+            .open(&lock_path)
+            .map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?;
+        let rc = unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
+        if rc != 0 {
+            let err = std::io::Error::last_os_error();
+            return fail("E_HOST_IO", format!("Could not acquire holder lock: {err}"));
+        }
+        Ok(Self {
+            file,
+            path: lock_path,
+        })
+    }
+    pub(crate) fn path_str(&self) -> String {
+        self.path.to_string_lossy().into_owned()
+    }
+}
+impl Drop for HolderLock {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.path);
+        unsafe {
+            let _ = libc::flock(self.file.as_raw_fd(), libc::LOCK_UN);
+        }
+    }
+}
+
+fn probe_lock_file_alive(lock_file: &str) -> bool {
+    if lock_file.is_empty() || lock_file.contains('\0') {
+        return true;
+    }
+    let file = match File::open(lock_file) {
+        Ok(file) => file,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return false,
+        Err(_) => return true,
+    };
+    if !file.metadata().map(|m| m.is_file()).unwrap_or(false) {
+        return true;
+    }
+    let fd = file.as_raw_fd();
+    let rc = unsafe { libc::flock(fd, libc::LOCK_EX | libc::LOCK_NB) };
+    if rc == 0 {
+        unsafe {
+            let _ = libc::flock(fd, libc::LOCK_UN);
+        }
+        drop(file);
+        return false;
+    }
+    let errno = std::io::Error::last_os_error().raw_os_error();
+    if errno == Some(libc::EWOULDBLOCK) || errno == Some(libc::EAGAIN) {
+        return true;
+    }
+    true
+}
+
 /// Liveness of the host that issued an intent, on this machine (reference `holder_alive`): a
-/// malformed holder is never retried; an existing process the caller may not signal is alive.
+/// malformed holder is never retried; hosts with `lock_file` prove liveness via OS kernel `flock`
+/// (immune to PID reuse); legacy holders lacking `lock_file` fall back to `kill(pid, 0)`.
 fn holder_alive(holder: &Value) -> bool {
-    let pid = match holder.get("pid").and_then(Value::as_i64) {
+    let Some(obj) = holder.as_object() else {
+        return true;
+    };
+    let pid = match obj.get("pid").and_then(Value::as_i64) {
         Some(pid) if pid > 0 => pid,
         _ => return true,
     };
-    let token = match holder.get("token").and_then(Value::as_str) {
+    let token = match obj.get("token").and_then(Value::as_str) {
         Some(token) => token,
         None => return true,
     };
+    let Ok(pid_t) = libc::pid_t::try_from(pid) else {
+        return true; // not a pid this platform can express: alive, never retried (both engines)
+    };
+    if let Some(lock_val) = obj.get("lock_file") {
+        let Some(lock_file) = lock_val.as_str() else {
+            return true;
+        };
+        if lock_file.is_empty() || lock_file.contains('\0') {
+            return true;
+        }
+        if pid == std::process::id() as i64 && live_hosts().lock().unwrap().contains(token) {
+            return true;
+        }
+        return probe_lock_file_alive(lock_file);
+    }
     if pid == std::process::id() as i64 {
         return live_hosts().lock().unwrap().contains(token);
     }
-    let Ok(pid) = libc::pid_t::try_from(pid) else {
-        return true; // not a pid this platform can express: alive, never retried (both engines)
-    };
-    if unsafe { libc::kill(pid, 0) } == 0 {
+    if unsafe { libc::kill(pid_t, 0) } == 0 {
         return true;
     }
     std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
@@ -1103,10 +1216,12 @@ impl SharedRuntime {
             return role_provider.derive(prompt, schema, token, &self.budget);
         }
         let number = self.journal.transaction(|db| {
-            let pattern = format!("{address}{RETRY_MARK}%");
+            let prefix = format!("{address}{RETRY_MARK}");
             let count: i64 = db
-                .prepare_cached("SELECT count(*) FROM g_intents WHERE run=? AND address LIKE ?")?
-                .query_row(params![self.run_id, pattern], |r| r.get(0))?;
+                .prepare_cached(
+                    "SELECT count(*) FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
+                )?
+                .query_row(params![self.run_id, prefix, prefix], |r| r.get(0))?;
             Ok(count as usize + 1)
         })?;
         let key = call_key(address, number);
@@ -1813,7 +1928,7 @@ impl SharedRuntime {
         {
             // Typed model calls keep the raw answer as an artifact named in the receipt; it counts too.
             let mut statement = db.prepare_cached(
-                "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%'",
+                "SELECT body FROM g_provider_receipts WHERE run=? AND instr(body, '\"answer_artifact\"') > 0",
             )?;
             let bodies = statement
                 .query_map([&self.run_id], |r| r.get::<_, String>(0))?
@@ -1831,7 +1946,7 @@ impl SharedRuntime {
         }
         if self.registry.is_some() {
             let mut statement = db
-                .prepare_cached("SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%'")?;
+                .prepare_cached("SELECT op,result FROM g_events WHERE run=? AND substr(op, 1, 8) = 'foreign_'")?;
             let values = statement
                 .query_map([&self.run_id], |r| {
                     Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
@@ -1872,7 +1987,7 @@ impl SharedRuntime {
         }
         {
             let mut statement = db.prepare_cached(
-                "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%' AND substr(address, 1, length(?)) = ?",
+                "SELECT body FROM g_provider_receipts WHERE run=? AND instr(body, '\"answer_artifact\"') > 0 AND substr(address, 1, length(?)) = ?",
             )?;
             let bodies = statement
                 .query_map(params![&self.run_id, prefix, prefix], |r| {
@@ -1892,7 +2007,7 @@ impl SharedRuntime {
         }
         if self.registry.is_some() {
             let mut statement = db.prepare_cached(
-                "SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%' AND substr(address, 1, length(?)) = ?",
+                "SELECT op,result FROM g_events WHERE run=? AND substr(op, 1, 8) = 'foreign_' AND substr(address, 1, length(?)) = ?",
             )?;
             let values = statement
                 .query_map(params![&self.run_id, prefix, prefix], |r| {
@@ -1951,7 +2066,7 @@ impl SharedRuntime {
     }
     fn role_committed_output(&self, db: &Connection, eff_role: &str) -> NResult<u64> {
         let mut stmt = db.prepare_cached(
-            "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%'",
+            "SELECT body FROM g_provider_receipts WHERE run=? AND instr(body, '\"answer_artifact\"') > 0",
         )?;
         let bodies = stmt
             .query_map([&self.run_id], |r| r.get::<_, String>(0))?
@@ -2037,9 +2152,12 @@ impl SharedRuntime {
                     }
                 }
             }
+            let prefix = format!("{address}{RETRY_MARK}");
             let n: u64 = db
-                .prepare_cached("SELECT count(*) FROM g_intents WHERE run=? AND address LIKE ?")?
-                .query_row(params![self.run_id, format!("{address}{RETRY_MARK}%")], |r| r.get(0))?;
+                .prepare_cached(
+                    "SELECT count(*) FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
+                )?
+                .query_row(params![self.run_id, prefix, prefix], |r| r.get(0))?;
             let mut marker = json!({"kind":kind,"of":address,"attempt":n + 2,"holder":self.holder,"reason":reason});
             if tag_role {
                 if let Some(er) = eff_role {
@@ -2087,11 +2205,11 @@ impl SharedRuntime {
                 return fail("E_JOURNAL", "Malformed intent");
             }
             let mut statement = db.prepare_cached(
-                "SELECT identity FROM g_intents WHERE run=? AND address LIKE ? ORDER BY rowid",
+                "SELECT identity FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ? ORDER BY rowid",
             )?;
-            let pattern = format!("{address}{RETRY_MARK}%");
+            let prefix = format!("{address}{RETRY_MARK}");
             let markers = statement
-                .query_map(params![self.run_id, pattern], |r| r.get::<_, String>(0))?
+                .query_map(params![self.run_id, prefix, prefix], |r| r.get::<_, String>(0))?
                 .collect::<Result<Vec<_>, _>>()?;
             let mut holder = base.get("holder").cloned().unwrap_or(Value::Null);
             if let Some(last) = markers.last() {
@@ -2477,6 +2595,7 @@ pub struct DurableHost {
     group: TaskGroup,
     child_operations: BTreeMap<String, (Value, Vec<String>)>,
     child_records: BTreeMap<String, ChildRecord>,
+    holder_lock: Option<HolderLock>,
     pub completed: u64,
 }
 /// The run identity predicate, shared by `DurableHost::open` and the CLI, which applies
@@ -2600,9 +2719,15 @@ impl DurableHost {
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos() as u64)
             .unwrap_or(0);
-        let token = digest(&json!([std::process::id(), nanos, path, run_id]));
+        let seq = HOLDER_SEQ.fetch_add(1, Ordering::Relaxed);
+        let token = digest(&json!([std::process::id(), nanos, seq, path, run_id]));
+        let holder_lock = HolderLock::acquire(Path::new(path), &token)?;
+        let holder = json!({
+            "pid": std::process::id(),
+            "token": token,
+            "lock_file": holder_lock.path_str(),
+        });
         live_hosts().lock().unwrap().insert(token.clone());
-        let holder = json!({"pid": std::process::id(), "token": token});
         let identity_canonical = Arc::new(canonical(identity));
         let run_id_quoted = Arc::new(quote(run_id));
         let provider_id_quoted = Arc::new(quote(pool.identity()));
@@ -2635,7 +2760,7 @@ impl DurableHost {
             child_depth: 0,
             is_child: false,
         };
-        shared.journal.transaction(|db| {
+        if let Err(err) = shared.journal.transaction(|db| {
             let encoded = shared.identity_canonical.as_str();
             let old: Option<String> = db
                 .query_row("SELECT identity FROM g_runs WHERE id=?", [run_id], |r| {
@@ -2657,12 +2782,25 @@ impl DurableHost {
             let previous: u64 = calls_reserved(db, run_id)?;
             budget.sync_from_committed(previous, shared.committed_output(db)?);
             Ok(())
-        })?;
+        }) {
+            live_hosts().lock().unwrap().remove(&token);
+            drop(holder_lock);
+            return Err(err);
+        }
+        let group = match TaskGroup::new(budget, cancellation, max_concurrency) {
+            Ok(g) => g,
+            Err(err) => {
+                live_hosts().lock().unwrap().remove(&token);
+                drop(holder_lock);
+                return Err(err);
+            }
+        };
         Ok(Self {
             shared,
-            group: TaskGroup::new(budget, cancellation, max_concurrency)?,
+            group,
             child_operations: BTreeMap::new(),
             child_records: BTreeMap::new(),
+            holder_lock: Some(holder_lock),
             completed: 0,
         })
     }
@@ -2701,6 +2839,7 @@ impl DurableHost {
             group,
             child_operations: BTreeMap::new(),
             child_records: BTreeMap::new(),
+            holder_lock: None,
             completed: 0,
         })
     }
@@ -3635,12 +3774,14 @@ impl DurableHost {
         json!({"status":"paused","run_id":self.shared.run_id,"result":null,"semantics":SEMANTICS})
     }
     pub fn close(&mut self) -> NResult<()> {
+        let res = self.group.close();
         if !self.shared.is_child {
             if let Some(token) = self.shared.holder.get("token").and_then(Value::as_str) {
                 live_hosts().lock().unwrap().remove(token);
             }
+            let _ = self.holder_lock.take();
         }
-        self.group.close()
+        res
     }
 }
 impl Host for DurableHost {
@@ -3976,4 +4117,299 @@ pub fn reconcile_operator(
         receipt,
         Some(&verify_operator_attestation),
     )
+}
+
+/// Authoritative provider reconciliation for an uncertain `kind == "foreign"` intent.
+/// Invokes `adapter` passing canonical JSON `{"run_id":..., "address":..., "intent":...}` on
+/// stdin (30s timeout), validates `status`, `input_hash`, unused `receipt_id`, non-empty
+/// `authority`, and `validate_plain(result, &endpoint.result)` against `registry`, then atomically
+/// commits `g_reconciliations`, `g_events`, and `g_provider_receipts` so restarting replays cleanly
+/// with 0 duplicate external calls.
+pub fn reconcile_foreign(
+    path: &Path,
+    run_id: &str,
+    address: &str,
+    adapter: &str,
+    registry: &Registry,
+) -> NResult<Value> {
+    if adapter.is_empty() || adapter.contains('\0') {
+        return fail(
+            "E_PROVIDER_CONFIG",
+            "Foreign reconciliation adapter executable is required",
+        );
+    }
+    let resolved = resolve_executable(adapter)?;
+    let is_exec = resolved.is_file()
+        && resolved
+            .metadata()
+            .map(|m| m.permissions().mode() & 0o111 != 0)
+            .unwrap_or(false);
+    if !is_exec {
+        return fail(
+            "E_PROVIDER_CONFIG",
+            "Foreign reconciliation adapter executable unavailable",
+        );
+    }
+    let adapter_path = resolved.to_string_lossy().into_owned();
+    let adapter_sha = file_hash(&resolved)?;
+
+    if is_retry_marker(address) {
+        return fail("E_RECEIPT_IDENTITY", "A retry marker is not an intent");
+    }
+
+    let journal = Journal::open(path)?;
+    let (intent, op, intent_input_hash) = journal.transaction(|db| {
+        let run_raw: Option<String> = db
+            .query_row("SELECT identity FROM g_runs WHERE id=?", [run_id], |r| r.get(0))
+            .optional()?;
+        let Some(run_raw) = run_raw else {
+            return fail("E_RUN_MISSING", "No general run");
+        };
+        let run_identity = json_decode(&run_raw, "E_JOURNAL", "Malformed run identity")?;
+        if run_identity.get("foreign_registry").and_then(Value::as_str) != Some(registry.identity.as_str()) {
+            return fail("E_RUN_MISMATCH", "Foreign registry does not match run identity");
+        }
+        let raw_intent: Option<String> = db
+            .query_row(
+                "SELECT identity FROM g_intents WHERE run=? AND address=?",
+                params![run_id, address],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let Some(raw_intent) = raw_intent else {
+            return fail("E_RECEIPT_IDENTITY", "No uncertain intent at this address");
+        };
+        let intent = json_decode(&raw_intent, "E_JOURNAL", "Malformed intent")?;
+        if !intent.is_object() {
+            return fail("E_JOURNAL", "Malformed intent");
+        }
+        let completed: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM g_events WHERE run=? AND address=?)",
+            params![run_id, address],
+            |r| r.get(0),
+        )?;
+        if completed {
+            return fail("E_RECEIPT_REUSE", "Intent already completed");
+        }
+        if intent.get("kind").and_then(Value::as_str) != Some("foreign") {
+            return fail(
+                "E_RECONCILE_UNSUPPORTED",
+                "Foreign reconciliation adapter applies only to foreign intents",
+            );
+        }
+        if intent.get("run_id").and_then(Value::as_str) != Some(run_id)
+            || intent.get("address").and_then(Value::as_str) != Some(address)
+        {
+            return fail("E_JOURNAL", "Malformed foreign intent");
+        }
+        let op = intent
+            .get("operation")
+            .and_then(Value::as_str)
+            .ok_or_else(|| {
+                Diagnostic::new(
+                    "E_FOREIGN_SIGNATURE",
+                    "Foreign registry does not define intent operation",
+                )
+            })?
+            .to_string();
+        let Some(endpoint) = registry.endpoints.get(&op) else {
+            return fail(
+                "E_FOREIGN_SIGNATURE",
+                "Foreign registry does not define intent operation",
+            );
+        };
+        let input_hash = intent
+            .get("input_hash")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| Diagnostic::new("E_JOURNAL", "Original intent has no input hash"))?
+            .to_string();
+        if intent.get("endpoint") != Some(&endpoint.descriptor) {
+            return fail(
+                "E_FOREIGN_SIGNATURE",
+                "Foreign intent endpoint does not match registry",
+            );
+        }
+        Ok((intent, op, input_hash))
+    })?;
+
+    // Invoke external adapter outside any database lock/transaction.
+    let endpoint = &registry.endpoints[&op];
+    let payload = canonical(&json!({
+        "run_id": run_id,
+        "address": address,
+        "intent": intent,
+    }));
+    let cwd = TemporaryDirectory::new("primordial-reconcile")?;
+    let cancel = Cancellation::new();
+    let budget = Budget::new(1u64, 1048576u64, 30.0)?;
+    let raw = run_bounded(
+        &[adapter_path.clone()],
+        payload.as_bytes(),
+        &cwd.0,
+        30.0,
+        1048576,
+        &cancel,
+        &budget,
+    )?;
+    let response = strict_json(&raw)?;
+    let Some(obj) = response.as_object() else {
+        return fail("E_RECEIPT", "Malformed foreign reconciliation response");
+    };
+    let status = obj.get("status").and_then(Value::as_str);
+    if status == Some("not_committed") {
+        let allowed = ["status", "receipt_id", "authority", "evidence"];
+        if obj.keys().any(|k| !allowed.contains(&k.as_str())) {
+            return fail("E_RECEIPT", "Malformed foreign reconciliation response");
+        }
+        return fail(
+            "E_RECONCILE_NOT_COMMITTED",
+            "Foreign provider adapter reported intent was not committed",
+        );
+    }
+    if status != Some("committed") {
+        return fail(
+            "E_RECEIPT",
+            "Foreign reconciliation response status must be committed or not_committed",
+        );
+    }
+
+    let required = ["status", "receipt_id", "authority", "evidence", "input_hash", "result"];
+    if obj.len() != required.len() || !required.iter().all(|k| obj.contains_key(*k)) {
+        return fail("E_RECEIPT", "Incomplete foreign reconciliation response");
+    }
+    let receipt_id = obj["receipt_id"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| {
+            Diagnostic::new(
+                "E_RECEIPT",
+                "Foreign reconciliation response requires non-empty receipt_id",
+            )
+        })?;
+    let authority = obj["authority"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| {
+            Diagnostic::new(
+                "E_RECEIPT_UNVERIFIED",
+                "Foreign reconciliation response requires non-empty authority",
+            )
+        })?;
+    let evidence = &obj["evidence"];
+    let evidence_empty = evidence.is_null()
+        || evidence.as_str().is_some_and(str::is_empty)
+        || evidence.as_array().is_some_and(Vec::is_empty)
+        || evidence.as_object().is_some_and(JsonMap::is_empty);
+    if evidence_empty {
+        return fail(
+            "E_RECEIPT",
+            "Foreign reconciliation response requires evidence",
+        );
+    }
+    if obj["input_hash"].as_str() != Some(intent_input_hash.as_str()) {
+        return fail(
+            "E_RECEIPT_IDENTITY",
+            "Reconciliation response input_hash does not match intent",
+        );
+    }
+    let result = &obj["result"];
+    validate_plain(result, &endpoint.result)?;
+    let encoded_result = canonical(result);
+    let value_hash = sha256(encoded_result.as_bytes());
+
+    let evidence_record = json!({
+        "adapter": adapter_path,
+        "adapter_sha256": adapter_sha,
+        "authority": authority,
+        "authority_kind": "foreign-provider-adapter",
+        "evidence": evidence,
+        "input_hash": intent_input_hash,
+        "operation": op,
+        "provider_verified": true,
+        "receipt_id": receipt_id,
+        "registry": registry.identity,
+        "value_hash": value_hash,
+    });
+    let provider_receipt = json!({
+        "authority": authority,
+        "authority_kind": "foreign-provider-adapter",
+        "kind": "foreign-reconciliation",
+        "opaque_external_effects": true,
+        "operation": op,
+        "receipt_id": receipt_id,
+        "registry": registry.identity,
+        "value_hash": value_hash,
+        "verified_provenance": true,
+    });
+
+    journal.transaction(|db| {
+        let current: Option<String> = db
+            .query_row(
+                "SELECT identity FROM g_intents WHERE run=? AND address=?",
+                params![run_id, address],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if current
+            .as_ref()
+            .map(|s| json_decode(s, "E_JOURNAL", "Malformed intent"))
+            .transpose()?
+            .as_ref()
+            != Some(&intent)
+        {
+            return fail(
+                "E_RECEIPT_IDENTITY",
+                "Intent changed before reconciliation commit",
+            );
+        }
+        let completed: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM g_events WHERE run=? AND address=?)",
+            params![run_id, address],
+            |r| r.get(0),
+        )?;
+        if completed {
+            return fail("E_RECEIPT_REUSE", "Intent already completed");
+        }
+        let used: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM g_reconciliations WHERE receipt_id=?)",
+            [receipt_id],
+            |r| r.get(0),
+        )?;
+        if used {
+            return fail("E_RECEIPT_REUSE", "Receipt was already used");
+        }
+        let has_receipt: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM g_provider_receipts WHERE run=? AND address=?)",
+            params![run_id, address],
+            |r| r.get(0),
+        )?;
+        if has_receipt {
+            return fail("E_RECEIPT_REUSE", "Receipt already exists for intent");
+        }
+        db.execute(
+            "INSERT INTO g_reconciliations VALUES (?,?,?,?)",
+            params![receipt_id, run_id, address, canonical(&evidence_record)],
+        )?;
+        db.execute(
+            "INSERT INTO g_events VALUES (?,?,?,?,?)",
+            params![run_id, address, op, intent_input_hash, encoded_result],
+        )?;
+        db.execute(
+            "INSERT INTO g_provider_receipts VALUES (?,?,?)",
+            params![run_id, address, canonical(&provider_receipt)],
+        )?;
+        Ok(())
+    })?;
+
+    Ok(json!({
+        "status": "reconciled",
+        "authority_kind": "foreign-provider-adapter",
+        "provider_verified": true,
+        "run_id": run_id,
+        "address": address,
+        "receipt_id": receipt_id,
+        "operation": op,
+        "result": result,
+    }))
 }

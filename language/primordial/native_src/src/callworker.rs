@@ -64,11 +64,38 @@ fn run(path: Option<&str>) -> i32 {
     // say E_DEADLINE where the reference says E_PROVIDER_TIMEOUT (review 4, F1).
     let Ok(budget) = Budget::new(1u64, 1048576u64, timeout + 86400.0) else { return 4 };
     let Ok(db) = open_results(Path::new(results)) else { return 4 };
+    let results_path = Path::new(results);
+    let results_abs = if results_path.is_absolute() {
+        results_path.to_path_buf()
+    } else {
+        match std::env::current_dir() {
+            Ok(cwd) => cwd.join(results_path),
+            Err(_) => return 4,
+        }
+    };
+    let results_parent = results_abs.parent().unwrap_or_else(|| Path::new("."));
+    let store_parent = if results_parent
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| n.ends_with(".calls"))
+    {
+        results_parent.parent().unwrap_or(results_parent)
+    } else {
+        results_parent
+    };
     let nanos = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let holder = json!({"pid": std::process::id(), "token": sha256(format!("{}:{nanos}", std::process::id()).as_bytes())});
+    let token = sha256(format!("{}:{nanos}:{run_id}:{key}", std::process::id()).as_bytes());
+    let Ok(holder_lock) = crate::durable::HolderLock::acquire(&store_parent.join("store"), &token) else {
+        return 4;
+    };
+    let holder = json!({
+        "pid": std::process::id(),
+        "token": token,
+        "lock_file": holder_lock.path_str(),
+    });
     match claim(&db, run_id, key, &holder) {
         Ok(true) => {}
         Ok(false) => return 3,
@@ -85,11 +112,13 @@ fn run(path: Option<&str>) -> i32 {
         Err(Control::Error(d)) => json!({"fault": d.code, "message": d.message, "holder": holder}),
         Err(_) => json!({"fault": "E_PROVIDER_EXIT", "message": "Provider call did not complete", "holder": holder}),
     };
-    match db.execute(
+    let rc = match db.execute(
         "UPDATE call_results SET body=? WHERE run=? AND address=?",
         params![canonical(&body), run_id, key],
     ) {
         Ok(1) => 0,
         _ => 4,
-    }
+    };
+    drop(holder_lock);
+    rc
 }

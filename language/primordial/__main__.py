@@ -104,7 +104,7 @@ def main(argv=None):
             return 0
         if trace_cli and args.command=='trace': return trace_cli.dispatch_trace(args)
         result=contract_cli.dispatch_contracts(args) if contract_cli else None
-        if result is None: result=runtime_cli.dispatch_runtime(args) if runtime_cli else None
+        if result is None: result=runtime_cli.dispatch_runtime(args,registry=registry) if runtime_cli else None
         if result is None: result=distribution_cli.dispatch_distribution(args) if distribution_cli else None
         if result is None: result=migration_cli.dispatch_migration(args) if migration_cli else None
         if result is not None: pass

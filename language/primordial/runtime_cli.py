@@ -7,7 +7,7 @@ from .host_options import Once, counter, deadline, integer
 from .capabilities import Capabilities, HOST_CONFIG_FILE_LIMIT
 from .concurrency import Budget
 from .providers import ProviderPool, provider_from_options
-from .general_runtime import inspect_general, reconcile, verify_operator_attestation
+from .general_runtime import inspect_general, reconcile, reconcile_foreign, verify_operator_attestation
 
 
 def configure_run(parser):
@@ -111,16 +111,31 @@ def register_runtime(subparsers):
         p.add_argument("--json", action=Once, nargs=0, default=False, help="Emit machine-readable output")
         if name == "reconcile":
             p.add_argument("--address", required=True, action=Once, help="Dynamic address of the uncertain intent, as runtime-inspect or trace prints it")
-            p.add_argument("--receipt", required=True, type=Path, action=Once, help="JSON receipt file with receipt_id, intent, text and evidence")
+            p.add_argument("--receipt", required=False, type=Path, default=None, action=Once, help="JSON receipt file with receipt_id, intent, text and evidence")
             p.add_argument("--attest", action=Once, nargs=0, default=False, help="Explicit host attestation of receipt evidence; never inferred by language code")
+            p.add_argument("--foreign-adapter", default=None, action=Once, help="Trusted local executable adapter for authoritative foreign provider reconciliation")
+            p.add_argument("--foreign-registry", type=Path, default=None, action=Once, help="Host-selected typed foreign registry matching the run")
 
 
-def dispatch_runtime(args):
+def dispatch_runtime(args, registry=None):
     if args.command == "runtime-inspect":
         return inspect_general(args.store, args.run_id)
     if args.command == "reconcile":
+        if getattr(args, "foreign_adapter", None) is not None:
+            if args.attest or args.receipt is not None:
+                raise Diagnostic("E_ARGUMENT", "Use either --foreign-adapter or --attest/--receipt, not both")
+            if getattr(args, "foreign_registry", None) is None:
+                raise Diagnostic("E_ARGUMENT", "--foreign-adapter requires --foreign-registry")
+            if registry is None:
+                from .interop_cli import registry_from_args
+                registry = registry_from_args(args)
+            return reconcile_foreign(args.store, args.run_id, args.address, args.foreign_adapter, registry)
+        if getattr(args, "foreign_registry", None) is not None:
+            raise Diagnostic("E_ARGUMENT", "--foreign-registry on reconcile requires --foreign-adapter")
         if not args.attest:
             raise Diagnostic("E_RECEIPT_UNVERIFIED", "Provider lookup unsupported; explicit host attestation required")
+        if args.receipt is None:
+            raise Diagnostic("E_ARGUMENT", "Required --receipt")
         receipt = read_json(args.receipt)
         return reconcile(args.store, args.run_id, args.address, receipt, verify_receipt=verify_operator_attestation)
     return None

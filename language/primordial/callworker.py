@@ -21,6 +21,7 @@ import uuid
 from pathlib import Path
 
 from .frontend import Diagnostic
+from .general_runtime import acquire_holder_lock, release_holder_lock
 from .providers import provider_from_config, subscription_environment
 from .runtime import canonical
 
@@ -53,7 +54,14 @@ def main(argv):
         adapter = provider_from_config(provider)
     except (IndexError, KeyError, TypeError, ValueError, OSError, Diagnostic):
         return 4
-    holder = {"pid": os.getpid(), "token": uuid.uuid4().hex}
+    results_path = Path(os.path.abspath(config["results"]))
+    store_parent = results_path.parent.parent if results_path.parent.name.endswith(".calls") else results_path.parent
+    token = uuid.uuid4().hex
+    try:
+        lock_file, lock_path = acquire_holder_lock(store_parent / "store", token)
+    except OSError:
+        return 4
+    holder = {"pid": os.getpid(), "token": token, "lock_file": lock_path}
     db = open_results(config["results"])
     try:
         if not claim(db, run_id, key, holder):
@@ -70,6 +78,7 @@ def main(argv):
         return 0
     finally:
         db.close()
+        release_holder_lock(lock_file, lock_path)
 
 
 if __name__ == "__main__":

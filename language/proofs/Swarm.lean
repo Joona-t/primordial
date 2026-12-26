@@ -464,6 +464,49 @@ private theorem attenuateBudget_le (reqMax parentMax : Nat) :
   · exact Nat.le_refl parentMax
   · exact Nat.min_le_right reqMax parentMax
 
+/-- Structured scope-exit cleanup modeling `TaskGroup::close()` (`durable.rs:3644`,
+    `children.rs:224-242`, `concurrency.py:199-205`): cancels every still-active child
+    and reaps every un-awaited finished child handle, leaving `.awaited`, `.cancelled`,
+    and unallocated (`none`) slots unchanged. (Models cooperative cancellation and
+    handle reaping; arbitrary non-cooperative host callbacks remain outside the model.) -/
+def cancelActiveChildren (children : TaskId → Option ChildLifecycle) :
+    TaskId → Option ChildLifecycle :=
+  fun cid =>
+    match children cid with
+    | some .active   => some .cancelled
+    | some .finished => some .cancelled
+    | other          => other
+
+private theorem cancelActiveChildren_ne_active
+    (children : TaskId → Option ChildLifecycle) (cid : TaskId) :
+    cancelActiveChildren children cid ≠ some .active := by
+  unfold cancelActiveChildren
+  cases children cid with
+  | none => simp
+  | some st => cases st <;> simp
+
+private theorem cancelActiveChildren_none_iff
+    (children : TaskId → Option ChildLifecycle) (cid : TaskId) :
+    cancelActiveChildren children cid = none ↔ children cid = none := by
+  unfold cancelActiveChildren
+  cases children cid with
+  | none => simp
+  | some st => cases st <;> simp
+
+private theorem cancelActiveChildren_no_orphan
+    (children : TaskId → Option ChildLifecycle) :
+    ∀ cid st, cancelActiveChildren children cid = some st → st = .awaited ∨ st = .cancelled := by
+  intro cid st h
+  unfold cancelActiveChildren at h
+  cases hCur : children cid with
+  | none => rw [hCur] at h; nomatch h
+  | some cur =>
+    cases cur <;> rw [hCur] at h <;> injection h with hEq <;> subst hEq
+    · exact Or.inr rfl
+    · exact Or.inr rfl
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+
 /-- Small-step concurrent transition system for Primordial v1.2 Swarm Core. -/
 inductive SwarmStep : SwarmState → SwarmState → Prop where
   | spawnChild (s : SwarmState) (pid cid : TaskId) (reqMax : Nat)
@@ -497,11 +540,7 @@ inductive SwarmStep : SwarmState → SwarmState → Prop where
   | cancelAllChildren (s : SwarmState)
       (hRun : s.rootPhase = .running) :
       SwarmStep s { s with
-        children := fun cid =>
-          match s.children cid with
-          | some .active   => some .cancelled
-          | some .finished => some .cancelled
-          | other          => other }
+        children := cancelActiveChildren s.children }
 
   | reserveForeign (s : SwarmState) (tid : TaskId) (a : EventAddr)
       (hRun : s.rootPhase = .running)
@@ -582,9 +621,10 @@ inductive SwarmStep : SwarmState → SwarmState → Prop where
       SwarmStep s s
 
   | completeRoot (s : SwarmState)
-      (hRun : s.rootPhase = .running)
-      (hGroupClosed : ∀ cid st, s.children cid = some st → st = .awaited ∨ st = .cancelled) :
-      SwarmStep s { s with rootPhase := .completed }
+      (hRun : s.rootPhase = .running) :
+      SwarmStep s { s with
+        children  := cancelActiveChildren s.children
+        rootPhase := .completed }
 
 /-- Reflexive-transitive closure of `SwarmStep`. -/
 inductive SwarmReachable : SwarmState → SwarmState → Prop where
@@ -901,34 +941,23 @@ private theorem step_preserves_swarmInv {s s' : SwarmState}
       completedNoOrphan := fun hComp => by rw [hRun] at hComp; nomatch hComp
     }
   | cancelAllChildren hRun =>
-    have hLiveShrink : ∀ t, (t = rootTaskId ∨
-        (match s.children t with
-         | some .active => some .cancelled
-         | some .finished => some .cancelled
-         | other => other) = some .active) → TaskLive s t := by
+    have hLiveShrink : ∀ t, (t = rootTaskId ∨ cancelActiveChildren s.children t = some .active) → TaskLive s t := by
       intro t ht
       cases ht with
       | inl hR => exact Or.inl hR
-      | inr hC =>
-        cases hCur : s.children t with
-        | none => rw [hCur] at hC; nomatch hC
-        | some st =>
-          cases st <;> rw [hCur] at hC <;> nomatch hC
+      | inr hC => exact False.elim (cancelActiveChildren_ne_active s.children t hC)
     refine { hInv with
-      rootNotChild := by simp [hInv.rootNotChild]
+      rootNotChild := (cancelActiveChildren_none_iff s.children rootTaskId).mpr hInv.rootNotChild
       rootInLiveAncestors := fun t ht => hInv.rootInLiveAncestors t (hLiveShrink t ht)
       ancestorsAllocated := fun t anc ht hAnc => by
         cases hInv.ancestorsAllocated t anc (hLiveShrink t ht) hAnc with
         | inl hR => exact Or.inl hR
         | inr hSome =>
           right
-          cases hCur : s.children anc with
-          | none => exact False.elim (hSome hCur)
-          | some st => cases st <;> simp [hCur]
-      unallocatedZeroUsed := fun t hNeR hNone => by
-        cases hCur : s.children t with
-        | none => exact hInv.unallocatedZeroUsed t hNeR hCur
-        | some st => cases st <;> simp [hCur] at hNone
+          intro hNone
+          exact hSome ((cancelActiveChildren_none_iff s.children anc).mp hNone)
+      unallocatedZeroUsed := fun t hNeR hNone =>
+        hInv.unallocatedZeroUsed t hNeR ((cancelActiveChildren_none_iff s.children t).mp hNone)
       completedNoOrphan := fun hComp => by rw [hRun] at hComp; nomatch hComp
     }
   | reserveForeign tid a hRun hLive hNoEv hNoInt hTreeBud =>
@@ -1167,8 +1196,26 @@ private theorem step_preserves_swarmInv {s s' : SwarmState}
     }
   | replayEvent ev hEv =>
     exact hInv
-  | completeRoot hRun hGroupClosed =>
-    exact { hInv with completedNoOrphan := fun _ => hGroupClosed }
+  | completeRoot _ =>
+    have hLiveShrink : ∀ t, (t = rootTaskId ∨ cancelActiveChildren s.children t = some .active) → TaskLive s t := by
+      intro t ht
+      cases ht with
+      | inl hR => exact Or.inl hR
+      | inr hC => exact False.elim (cancelActiveChildren_ne_active s.children t hC)
+    refine { hInv with
+      rootNotChild := (cancelActiveChildren_none_iff s.children rootTaskId).mpr hInv.rootNotChild
+      rootInLiveAncestors := fun t ht => hInv.rootInLiveAncestors t (hLiveShrink t ht)
+      ancestorsAllocated := fun t anc ht hAnc => by
+        cases hInv.ancestorsAllocated t anc (hLiveShrink t ht) hAnc with
+        | inl hR => exact Or.inl hR
+        | inr hSome =>
+          right
+          intro hNone
+          exact hSome ((cancelActiveChildren_none_iff s.children anc).mp hNone)
+      unallocatedZeroUsed := fun t hNeR hNone =>
+        hInv.unallocatedZeroUsed t hNeR ((cancelActiveChildren_none_iff s.children t).mp hNone)
+      completedNoOrphan := fun _ => cancelActiveChildren_no_orphan s.children
+    }
 
 private theorem swarmReachable_inv {rootMax : Nat} {roleMax : Role → Nat} {s : SwarmState}
     (hReach : SwarmReachable (initSwarmState rootMax roleMax) s) : SwarmInv s := by
@@ -1294,13 +1341,39 @@ theorem board_append_only_monotonic
     fun ev hEv => ⟨SwarmStep.replayEvent s ev hEv, (reachable_board_filter_stable hMore hEv b).2⟩⟩
 
 /-- Theorem S6: Structured TaskGroup zero-orphan guarantee.
-    In any reachable state where the root task is `completed`, every spawned child in
-    `s.children` is either `.awaited` or `.cancelled` (zero orphaned active children). -/
+    (1) Safety: in any reachable state where the root task is `.completed`, every spawned
+        child in `s.children` is either `.awaited` or `.cancelled` (zero orphaned `.active`
+        or un-reaped `.finished` children).
+    (2) Unconditional scope-exit cancellation (`TaskGroup::close()`): from ANY reachable
+        `.running` state—even with arbitrarily many un-awaited `.active` or `.finished`
+        children—`completeRoot` transitions unconditionally to a reachable `.completed`
+        state `s'` in which every `.awaited` child stays `.awaited`, every `.active` or
+        `.finished` child becomes `.cancelled`, and zero orphans remain. -/
 theorem taskgroup_zero_orphan
-    (hReach : SwarmReachable (initSwarmState rootMax roleMax) s)
-    (hDone : s.rootPhase = .completed) :
-    ∀ cid st, s.children cid = some st → st = .awaited ∨ st = .cancelled :=
-  (swarmReachable_inv hReach).completedNoOrphan hDone
+    (hReach : SwarmReachable (initSwarmState rootMax roleMax) s) :
+    (s.rootPhase = .completed →
+      ∀ cid st, s.children cid = some st → st = .awaited ∨ st = .cancelled) ∧
+    (s.rootPhase = .running →
+      ∃ s', SwarmStep s s' ∧
+        SwarmReachable (initSwarmState rootMax roleMax) s' ∧
+        s'.rootPhase = .completed ∧
+        (∀ cid, s.children cid = some .awaited → s'.children cid = some .awaited) ∧
+        (∀ cid, (s.children cid = some .active ∨ s.children cid = some .finished) →
+          s'.children cid = some .cancelled) ∧
+        (∀ cid st, s'.children cid = some st → st = .awaited ∨ st = .cancelled)) := by
+  refine ⟨(swarmReachable_inv hReach).completedNoOrphan, ?_⟩
+  intro hRun
+  let s' : SwarmState := { s with children := cancelActiveChildren s.children, rootPhase := .completed }
+  have hStep : SwarmStep s s' := SwarmStep.completeRoot s hRun
+  have hReach' : SwarmReachable (initSwarmState rootMax roleMax) s' :=
+    SwarmReachable.step hReach hStep
+  refine ⟨s', hStep, hReach', rfl, ?_, ?_, (swarmReachable_inv hReach').completedNoOrphan rfl⟩
+  · intro cid hAw
+    simp [s', cancelActiveChildren, hAw]
+  · intro cid hUnreaped
+    cases hUnreaped with
+    | inl hAct => simp [s', cancelActiveChildren, hAct]
+    | inr hFin => simp [s', cancelActiveChildren, hFin]
 
 #print axioms child_address_prefix_disjoint
 #print axioms parallel_foreign_at_most_once

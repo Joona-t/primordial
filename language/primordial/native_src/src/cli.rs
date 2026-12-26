@@ -404,6 +404,7 @@ pub fn execute(
             "--max-concurrency",
             "--timeout",
             "--foreign-registry",
+            "--foreign-adapter",
             "--child-grants",
             "--fault-config",
             "--address",
@@ -427,10 +428,39 @@ pub fn execute(
     if command != "run" && options.contains_key("--lock") {
         return fail("E_ARGUMENT", "Unknown or incomplete option --lock");
     }
+    if command != "reconcile" && options.contains_key("--foreign-adapter") {
+        return fail(
+            "E_ARGUMENT",
+            "Unknown or incomplete option --foreign-adapter",
+        );
+    }
     if ["inspect", "runtime-inspect"].contains(&command) {
         return durable::inspect_general(Path::new(required("--store")?), required("--run-id")?);
     }
     if command == "reconcile" {
+        let store = Path::new(required("--store")?);
+        let run_id = required("--run-id")?;
+        let address = required("--address")?;
+        if let Some(adapter) = options.get("--foreign-adapter") {
+            if options.contains_key("--attest") || options.contains_key("--receipt") {
+                return fail(
+                    "E_ARGUMENT",
+                    "Use either --foreign-adapter or --attest/--receipt, not both",
+                );
+            }
+            let reg_path = options.get("--foreign-registry").ok_or_else(|| {
+                Diagnostic::new("E_ARGUMENT", "--foreign-adapter requires --foreign-registry")
+            })?;
+            let reg_raw = config(reg_path, "E_FOREIGN_CONFIG")?;
+            let registry = Registry::from_config(&reg_raw)?;
+            return durable::reconcile_foreign(store, run_id, address, adapter, &registry);
+        }
+        if options.contains_key("--foreign-registry") {
+            return fail(
+                "E_ARGUMENT",
+                "--foreign-registry on reconcile requires --foreign-adapter",
+            );
+        }
         if !options.contains_key("--attest") {
             return fail(
                 "E_RECEIPT_UNVERIFIED",
@@ -438,9 +468,9 @@ pub fn execute(
             );
         }
         return durable::reconcile_operator(
-            Path::new(required("--store")?),
-            required("--run-id")?,
-            required("--address")?,
+            store,
+            run_id,
+            address,
             &config(required("--receipt")?, "E_CONFIG")?,
         );
     }

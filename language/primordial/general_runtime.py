@@ -2,14 +2,19 @@
 """Versioned durable host for the general language; schema2 is separate from v0.1."""
 from contextlib import contextmanager
 from dataclasses import dataclass
+import errno
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sqlite3
+import stat
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
@@ -489,14 +494,88 @@ def is_retry_marker(address):
     return RETRY_MARK in address
 
 
+def acquire_holder_lock(store_path, token):
+    """Acquire an exclusive non-blocking OS kernel `flock` lease on
+    `<store_parent>/.primordial_locks/<token>.lock` (mode 0700 dir, 0600 file)."""
+    store_abs = Path(os.path.abspath(store_path))
+    locks_dir = store_abs.parent / ".primordial_locks"
+    locks_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    lock_path = locks_dir / f"{token}.lock"
+    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BaseException:
+        os.close(fd)
+        raise
+    return os.fdopen(fd, "r+b"), str(lock_path)
+
+
+def release_holder_lock(lock_file, lock_path):
+    """Unlink the lease path and release the open kernel `flock` handle on clean close."""
+    if lock_path is not None:
+        try:
+            os.unlink(lock_path)
+        except OSError:
+            pass
+    if lock_file is not None:
+        try:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+        try:
+            lock_file.close()
+        except OSError:
+            pass
+
+
+def _probe_lock_file_alive(lock_file):
+    """Probe whether another process holds an exclusive OS kernel `flock` on `lock_file`.
+    ENOENT -> False; EWOULDBLOCK/EAGAIN -> True; lock acquired -> unlock+close -> False."""
+    try:
+        fd = os.open(lock_file, os.O_RDONLY)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return True
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        except OSError as exc:
+            if exc.errno in (errno.EWOULDBLOCK, errno.EAGAIN):
+                return True
+            return True
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        except OSError:
+            pass
+        return False
+    finally:
+        os.close(fd)
+
+
 def holder_alive(holder):
     """Liveness of the host that issued an intent, on this host machine (pids are local; a
-    store on a shared filesystem is not a supported deployment). An existing process the
-    caller may not signal counts as alive; a malformed holder is never retried."""
+    store on a shared filesystem is not a supported deployment). Holders with a `lock_file`
+    prove liveness via an OS kernel `flock` lease (immune to OS PID reuse); legacy holders
+    lacking `lock_file` fall back to `kill(pid, 0)`. An existing process the caller may not
+    signal counts as alive; a malformed holder is never retried."""
     if not isinstance(holder, dict) or type(holder.get("pid")) is not int or holder["pid"] <= 0 or not isinstance(holder.get("token"), str):
         return True
     if holder["pid"] > 2**31 - 1:
         return True  # not a pid this platform can express: alive, never retried (both engines)
+    if "lock_file" in holder:
+        lock_file = holder["lock_file"]
+        if not isinstance(lock_file, str) or not lock_file or "\x00" in lock_file:
+            return True
+        if holder["pid"] == os.getpid():
+            with _LIVE_HOSTS_LOCK:
+                if holder["token"] in _LIVE_HOSTS:
+                    return True
+        return _probe_lock_file_alive(lock_file)
     if holder["pid"] == os.getpid():
         with _LIVE_HOSTS_LOCK:
             return holder["token"] in _LIVE_HOSTS
@@ -580,13 +659,19 @@ class DurableHost:
         self.pool = adapter if isinstance(adapter, ProviderPool) else ProviderPool.from_single(adapter or OfflineProvider())
         self.adapter = self.pool
         self.detached = bool(detached_calls)
+        self._lock_file = None
+        self._lock_path = None
+        if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
+            raise Diagnostic("E_RUN_ID", "Invalid run identity")
         if not self.is_child:
             capabilities.validate_profiles()
             if self.detached and not self.pool.has_live_provider():
                 raise Diagnostic("E_ARGUMENT", "--detached-calls requires a live provider")
-            self.holder = {"pid": os.getpid(), "token": uuid.uuid4().hex}
+            token = uuid.uuid4().hex
+            self._lock_file, self._lock_path = acquire_holder_lock(self.store.path, token)
+            self.holder = {"pid": os.getpid(), "token": token, "lock_file": self._lock_path}
             with _LIVE_HOSTS_LOCK:
-                _LIVE_HOSTS.add(self.holder["token"])
+                _LIVE_HOSTS.add(token)
             self._results_lock = threading.Lock()
             self._results_box = [None]
             self._committed_cache_box = [None]
@@ -608,25 +693,27 @@ class DurableHost:
         self.mailboxes = Mailboxes(store)
         self.fault = fault or (lambda phase, address: None)
         self.completed = 0
-        if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
-            raise Diagnostic("E_RUN_ID", "Invalid run identity")
         self._identity_canonical = canonical(identity)
         self._identity_canonical_bytes = self._identity_canonical.encode("utf-8")
         self._run_id_quoted = canonical(run_id)
         self._adapter_id_quoted = canonical(self.pool.identity)
         self._holder_canonical = canonical(self.holder)
         if not self.is_child:
-            with store.transaction():
-                row = store.db.execute("SELECT * FROM g_runs WHERE id=?", (run_id,)).fetchone()
-                encoded = self._identity_canonical
-                if row and row["identity"] != encoded:
-                    raise Diagnostic("E_RUN_MISMATCH", "Run source/modules/inputs/entry/semantics/adapter differ")
-                if not row:
-                    store.db.execute("INSERT INTO g_runs VALUES (?,?,NULL)", (run_id, encoded))
-                # External call budget survives restarts; replayed completed calls cost no more.
-                previous = self._calls_reserved(store, run_id)
-                self.budget.calls = max(self.budget.calls, previous)
-                self.budget.output = max(self.budget.output, self._committed_output_bytes())
+            try:
+                with store.transaction():
+                    row = store.db.execute("SELECT * FROM g_runs WHERE id=?", (run_id,)).fetchone()
+                    encoded = self._identity_canonical
+                    if row and row["identity"] != encoded:
+                        raise Diagnostic("E_RUN_MISMATCH", "Run source/modules/inputs/entry/semantics/adapter differ")
+                    if not row:
+                        store.db.execute("INSERT INTO g_runs VALUES (?,?,NULL)", (run_id, encoded))
+                    # External call budget survives restarts; replayed completed calls cost no more.
+                    previous = self._calls_reserved(store, run_id)
+                    self.budget.calls = max(self.budget.calls, previous)
+                    self.budget.output = max(self.budget.output, self._committed_output_bytes())
+            except BaseException:
+                self.close()
+                raise
 
     @property
     def _committed_cache(self):
@@ -694,8 +781,10 @@ class DurableHost:
             return role_adapter.derive(prompt, cancellation=cancellation, budget=self.budget,
                                        **({} if schema is None else {"schema": schema}))
         with self.store.lock:
-            number = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
-                                               (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 1
+            retry_prefix = address + RETRY_MARK
+            number = len(self.store.db.execute(
+                "SELECT 1 FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
+                (self.run_id, retry_prefix, retry_prefix)).fetchall()) + 1
         key = self._call_key(address, number)
         worker = None
         calls = self._calls_dir()
@@ -761,7 +850,7 @@ class DurableHost:
     def _role_committed_output_bytes(self, eff_role):
         total = 0
         for row in self.store.db.execute(
-            "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%'",
+            "SELECT body FROM g_provider_receipts WHERE run=? AND instr(body, '\"answer_artifact\"') > 0",
             (self.run_id,),
         ):
             try:
@@ -804,8 +893,10 @@ class DurableHost:
             if charge and role_budget is not None and role_budget.max_calls is not None and eff_role is not None:
                 if self._role_calls_reserved(eff_role) >= role_budget.max_calls:
                     raise Diagnostic("E_BUDGET", f"Durable role model-call budget exhausted for {eff_role}")
-            n = len(self.store.db.execute("SELECT 1 FROM g_intents WHERE run=? AND address LIKE ?",
-                                          (self.run_id, address + RETRY_MARK + "%")).fetchall()) + 2
+            retry_prefix = address + RETRY_MARK
+            n = len(self.store.db.execute(
+                "SELECT 1 FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
+                (self.run_id, retry_prefix, retry_prefix)).fetchall()) + 2
             marker = {"kind": kind, "of": address, "attempt": n, "holder": self.holder, "reason": reason}
             if tag_role and eff_role is not None:
                 marker["role"] = eff_role
@@ -854,7 +945,7 @@ class DurableHost:
             except (ValueError, TypeError) as exc:
                 raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
         for old in self.store.db.execute(
-            "SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%' AND substr(address, 1, length(?)) = ?",
+            "SELECT body FROM g_provider_receipts WHERE run=? AND instr(body, '\"answer_artifact\"') > 0 AND substr(address, 1, length(?)) = ?",
             (self.run_id, prefix, prefix),
         ):
             try:
@@ -864,7 +955,7 @@ class DurableHost:
                 raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
         if self.foreign_registry is not None:
             for old in self.store.db.execute(
-                "SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%' AND substr(address, 1, length(?)) = ?",
+                "SELECT op,result FROM g_events WHERE run=? AND substr(op, 1, 8) = 'foreign_' AND substr(address, 1, length(?)) = ?",
                 (self.run_id, prefix, prefix),
             ):
                 try:
@@ -949,14 +1040,14 @@ class DurableHost:
             except (ValueError, TypeError) as exc:
                 raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
         # Typed model calls keep the raw answer as an artifact named in the receipt; it counts too.
-        for old in self.store.db.execute("SELECT body FROM g_provider_receipts WHERE run=? AND body LIKE '%\"answer_artifact\"%'", (self.run_id,)):
+        for old in self.store.db.execute("SELECT body FROM g_provider_receipts WHERE run=? AND instr(body, '\"answer_artifact\"') > 0", (self.run_id,)):
             try:
                 ref = json.loads(old[0])["answer_artifact"]
                 total += len(self.store.load(ref)["text"].encode("utf-8"))
             except (ValueError, TypeError, KeyError) as exc:
                 raise Diagnostic("E_JOURNAL", "Malformed prior model receipt") from exc
         if self.foreign_registry is not None:
-            for old in self.store.db.execute("SELECT op,result FROM g_events WHERE run=? AND op LIKE 'foreign_%'", (self.run_id,)):
+            for old in self.store.db.execute("SELECT op,result FROM g_events WHERE run=? AND substr(op, 1, 8) = 'foreign_'", (self.run_id,)):
                 try:
                     self._validate_result(old["op"], json.loads(old["result"]))
                     total += len(old["result"].encode("utf-8"))
@@ -1387,8 +1478,10 @@ class DurableHost:
                 try:
                     base = json.loads(old["identity"])
                     holder = base.get("holder")
+                    retry_prefix = address + RETRY_MARK
                     markers = [json.loads(row["identity"]) for row in self.store.db.execute(
-                        "SELECT identity FROM g_intents WHERE run=? AND address LIKE ? ORDER BY rowid", (self.run_id, address + "/retry/%"))]
+                        "SELECT identity FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ? ORDER BY rowid",
+                        (self.run_id, retry_prefix, retry_prefix))]
                     if markers:
                         holder = markers[-1].get("holder")
                 except (ValueError, TypeError, AttributeError) as exc:
@@ -2051,6 +2144,10 @@ class DurableHost:
         if not self.is_child:
             with _LIVE_HOSTS_LOCK:
                 _LIVE_HOSTS.discard(self.holder["token"])
+            lock_file, lock_path = self._lock_file, self._lock_path
+            self._lock_file = None
+            self._lock_path = None
+            release_holder_lock(lock_file, lock_path)
             with self._results_lock:
                 if self._results_box[0] is not None:
                     self._results_box[0].close()
@@ -2208,6 +2305,175 @@ def reconcile(path, run_id, address, receipt, *, verify_receipt=None):
             return {"status":"reconciled" if verdict.kind == "provider-receipt" else "attested",
                     "authority_kind":verdict.kind,"provider_verified":verdict.kind == "provider-receipt",
                     "run_id":run_id,"address":address,"result":result}
+    finally:
+        store.close()
+
+
+def reconcile_foreign(path, run_id, address, adapter_executable, foreign_registry, *, timeout=30.0):
+    """Authoritative provider reconciliation for an uncertain `kind == "foreign"` intent.
+
+    Invokes the trusted local host adapter executable with canonical JSON
+    `{"run_id": ..., "address": ..., "intent": ...}` on stdin (30s timeout), validates the
+    provider's verdict (`committed` vs `not_committed`), verifies `input_hash`, unused
+    `receipt_id`, non-empty `authority`, and `validate_plain(result, endpoint.result)` against
+    `foreign_registry`, then atomically commits `g_reconciliations`, `g_events`, and
+    `g_provider_receipts` so restarting the run replays the settled result with 0 dupes.
+    """
+    from .general.checker import resolve_existing
+    from .interop import Registry, file_hash, strict_json, validate_plain
+    from .providers import run_bounded
+
+    adapter_str = str(adapter_executable) if isinstance(adapter_executable, Path) else adapter_executable
+    if not isinstance(adapter_str, str) or not adapter_str or "\x00" in adapter_str:
+        raise Diagnostic("E_PROVIDER_CONFIG", "Foreign reconciliation adapter executable is required")
+    found = shutil.which(adapter_str)
+    if found is None:
+        raise Diagnostic("E_PROVIDER_CONFIG", "Foreign reconciliation adapter executable unavailable")
+    try:
+        adapter_path = str(resolve_existing(found))
+    except OSError as exc:
+        raise Diagnostic("E_PROVIDER_CONFIG", "Foreign reconciliation adapter executable cannot be resolved") from exc
+    if not Path(adapter_path).is_file():
+        raise Diagnostic("E_PROVIDER_CONFIG", "Foreign reconciliation adapter executable unavailable")
+    adapter_sha = file_hash(adapter_path)
+
+    if isinstance(foreign_registry, (str, Path)):
+        from .interop_cli import registry_from_args
+        from types import SimpleNamespace
+        foreign_registry = registry_from_args(SimpleNamespace(foreign_registry=Path(foreign_registry)))
+    if not isinstance(foreign_registry, Registry):
+        raise Diagnostic("E_FOREIGN_CONFIG", "Foreign registry is required for foreign reconciliation")
+
+    if is_retry_marker(address):
+        raise Diagnostic("E_RECEIPT_IDENTITY", "A retry marker is not an intent")
+
+    store = GeneralStore(path)
+    try:
+        with store.transaction():
+            run_row = store.db.execute("SELECT identity FROM g_runs WHERE id=?", (run_id,)).fetchone()
+            if run_row is None:
+                raise Diagnostic("E_RUN_MISSING", "No general run")
+            try:
+                run_identity = json.loads(run_row[0])
+            except ValueError as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed run identity") from exc
+            if not isinstance(run_identity, dict) or run_identity.get("foreign_registry") != foreign_registry.identity:
+                raise Diagnostic("E_RUN_MISMATCH", "Foreign registry does not match run identity")
+            row = store.db.execute("SELECT identity FROM g_intents WHERE run=? AND address=?", (run_id, address)).fetchone()
+            if row is None:
+                raise Diagnostic("E_RECEIPT_IDENTITY", "No uncertain intent at this address")
+            try:
+                intent = json.loads(row[0])
+            except ValueError as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed intent") from exc
+            if not isinstance(intent, dict):
+                raise Diagnostic("E_JOURNAL", "Malformed intent")
+            if store.db.execute("SELECT 1 FROM g_events WHERE run=? AND address=?", (run_id, address)).fetchone():
+                raise Diagnostic("E_RECEIPT_REUSE", "Intent already completed")
+            if intent.get("kind") != "foreign":
+                raise Diagnostic("E_RECONCILE_UNSUPPORTED", "Foreign reconciliation adapter applies only to foreign intents")
+            if intent.get("run_id") != run_id or intent.get("address") != address:
+                raise Diagnostic("E_JOURNAL", "Malformed foreign intent")
+            op = intent.get("operation")
+            if not isinstance(op, str) or op not in foreign_registry.endpoints:
+                raise Diagnostic("E_FOREIGN_SIGNATURE", "Foreign registry does not define intent operation")
+            intent_input_hash = intent.get("input_hash")
+            if not isinstance(intent_input_hash, str) or not intent_input_hash:
+                raise Diagnostic("E_JOURNAL", "Original intent has no input hash")
+            endpoint = foreign_registry.endpoints[op]
+            if intent.get("endpoint") != endpoint.descriptor:
+                raise Diagnostic("E_FOREIGN_SIGNATURE", "Foreign intent endpoint does not match registry")
+
+        # Invoke external adapter outside any database lock/transaction.
+        payload = canonical({"run_id": run_id, "address": address, "intent": intent}).encode("utf-8")
+        with tempfile.TemporaryDirectory(prefix="primordial-reconcile-") as cwd:
+            raw = run_bounded([adapter_path], payload, cwd=cwd, timeout=float(timeout), max_output=1048576)
+        response = strict_json(raw)
+        if not isinstance(response, dict):
+            raise Diagnostic("E_RECEIPT", "Malformed foreign reconciliation response")
+        status = response.get("status")
+        if status == "not_committed":
+            if set(response) - {"status", "receipt_id", "authority", "evidence"}:
+                raise Diagnostic("E_RECEIPT", "Malformed foreign reconciliation response")
+            raise Diagnostic("E_RECONCILE_NOT_COMMITTED", "Foreign provider adapter reported intent was not committed")
+        if status != "committed":
+            raise Diagnostic("E_RECEIPT", "Foreign reconciliation response status must be committed or not_committed")
+
+        required = {"status", "receipt_id", "authority", "evidence", "input_hash", "result"}
+        if set(response) != required:
+            raise Diagnostic("E_RECEIPT", "Incomplete foreign reconciliation response")
+        receipt_id = response["receipt_id"]
+        if not isinstance(receipt_id, str) or not receipt_id.strip():
+            raise Diagnostic("E_RECEIPT", "Foreign reconciliation response requires non-empty receipt_id")
+        authority = response["authority"]
+        if not isinstance(authority, str) or not authority.strip():
+            raise Diagnostic("E_RECEIPT_UNVERIFIED", "Foreign reconciliation response requires non-empty authority")
+        evidence = response["evidence"]
+        if evidence is None or (isinstance(evidence, (dict, list, str)) and not evidence):
+            raise Diagnostic("E_RECEIPT", "Foreign reconciliation response requires evidence")
+        if not isinstance(response["input_hash"], str) or response["input_hash"] != intent_input_hash:
+            raise Diagnostic("E_RECEIPT_IDENTITY", "Reconciliation response input_hash does not match intent")
+        result = validate_plain(response["result"], endpoint.result)
+        encoded_result = canonical(result)
+        value_hash = digest(encoded_result)
+
+        evidence_record = {
+            "adapter": adapter_path,
+            "adapter_sha256": adapter_sha,
+            "authority": authority,
+            "authority_kind": "foreign-provider-adapter",
+            "evidence": evidence,
+            "input_hash": intent_input_hash,
+            "operation": op,
+            "provider_verified": True,
+            "receipt_id": receipt_id,
+            "registry": foreign_registry.identity,
+            "value_hash": value_hash,
+        }
+        provider_receipt = {
+            "authority": authority,
+            "authority_kind": "foreign-provider-adapter",
+            "kind": "foreign-reconciliation",
+            "opaque_external_effects": True,
+            "operation": op,
+            "receipt_id": receipt_id,
+            "registry": foreign_registry.identity,
+            "value_hash": value_hash,
+            "verified_provenance": True,
+        }
+
+        with store.transaction():
+            row2 = store.db.execute("SELECT identity FROM g_intents WHERE run=? AND address=?", (run_id, address)).fetchone()
+            if row2 is None or json.loads(row2[0]) != intent:
+                raise Diagnostic("E_RECEIPT_IDENTITY", "Intent changed before reconciliation commit")
+            if store.db.execute("SELECT 1 FROM g_events WHERE run=? AND address=?", (run_id, address)).fetchone():
+                raise Diagnostic("E_RECEIPT_REUSE", "Intent already completed")
+            if store.db.execute("SELECT 1 FROM g_reconciliations WHERE receipt_id=?", (receipt_id,)).fetchone():
+                raise Diagnostic("E_RECEIPT_REUSE", "Receipt was already used")
+            if store.db.execute("SELECT 1 FROM g_provider_receipts WHERE run=? AND address=?", (run_id, address)).fetchone():
+                raise Diagnostic("E_RECEIPT_REUSE", "Receipt already exists for intent")
+            store.db.execute(
+                "INSERT INTO g_reconciliations VALUES (?,?,?,?)",
+                (receipt_id, run_id, address, canonical(evidence_record)),
+            )
+            store.db.execute(
+                "INSERT INTO g_events VALUES (?,?,?,?,?)",
+                (run_id, address, op, intent_input_hash, encoded_result),
+            )
+            store.db.execute(
+                "INSERT INTO g_provider_receipts VALUES (?,?,?)",
+                (run_id, address, canonical(provider_receipt)),
+            )
+        return {
+            "status": "reconciled",
+            "authority_kind": "foreign-provider-adapter",
+            "provider_verified": True,
+            "run_id": run_id,
+            "address": address,
+            "receipt_id": receipt_id,
+            "operation": op,
+            "result": result,
+        }
     finally:
         store.close()
 
