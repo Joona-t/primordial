@@ -1,6 +1,6 @@
 # Primordial v1.4
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25647373.svg)](https://doi.org/10.5281/zenodo.25647373)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25647372.svg)](https://doi.org/10.5281/zenodo.25647372)
 [![Lean 4.37.1](https://img.shields.io/badge/Lean_4.37.1-27_Theorems_%C2%B7_0_sorry-0F766E.svg)](language/proofs/check.py)
 [![Tests](https://img.shields.io/badge/Tests-49_Suites_%C2%B7_551_PASS-0F766E.svg)](language/tests/)
 [![Rust AOT](https://img.shields.io/badge/Rust_AOT-3%2F3_Bit--Identical-163A6C.svg)](language/benchmarks/report.json)
@@ -10,7 +10,7 @@
 
 **A Rust-AOT-compiled control-plane language with mechanized Lean 4 operational metatheory for crash-safe multi-agent execution, asymmetric CIA-epistemic typed absence, and object-capability isolation.**
 
-> **Paper & Archival Artifact (release tag `v1.4.0`, benchmarked engine commit `719658b`):** [`doi:10.5281/zenodo.25647373`](https://doi.org/10.5281/zenodo.25647373) — includes the manuscript PDF (concrete BNF grammar, 16-effect typing rules, and small-step operational semantics), Lean 4.37.1 metatheory suite, Apple M1 Pro compiler benchmark report, and the 1,302-cell empirical archive (748 interleaved live Claude v1.4 cells + 554 archived A100 BF16 open-weight cells).
+> **Paper & Archival Artifact (release tag `v1.4.1`, benchmarked engine commit `719658b`):** Concept DOI [`doi:10.5281/zenodo.25647372`](https://doi.org/10.5281/zenodo.25647372) (v1.4.1 DOI [`doi:10.5281/zenodo.25664644`](https://doi.org/10.5281/zenodo.25664644)) — includes the 27-page manuscript PDF (concrete BNF grammar, 16-effect typing rules, and small-step operational semantics), Lean 4.37.1 metatheory suite, Apple M1 Pro compiler benchmark report, and the 1,302-cell empirical archive (748 interleaved live Claude v1.4 cells + 554 archived A100 BF16 open-weight cells).
 
 ---
 
@@ -61,10 +61,10 @@ Production multi-agent LLM systems routinely invoke irreversible external tools,
 | **Mechanized Metatheory (Lean 4.37.1)** | **27 `#print axioms`-verified metatheory theorems** across 4 standalone abstract micro-models (`2,653` LOC; `2,755` LOC across all 6 `.lean` files including `CoreExamples.lean` [4 unit-test checks] and `ContractModel.lean` [0 theorems]; `0 sorry`, standard axioms only) | [`language/proofs/`](language/proofs/) |
 | **Dual-Engine Conformance** | **49 test suites (551 tests) + 1,035-case typed-derive conformance gate** (`PRIMORDIAL_CONFORMANCE_FULL=1`; default `unittest` runs the 1-in-8 sample of 130 cases) asserting byte-level equivalence between Python reference runtime and native Rust AOT | [`language/tests/`](language/tests/) |
 | **Apple M1 Pro Compiler Benchmark** | **`1.165×`** `[1.140, 1.189]` durable SQLite rollback-journal full-process (`1.159×` `[1.134, 1.184]` kernel) · **`1.234×`** `[1.211, 1.258]` compute full-process (**`2.492×`** `[2.451, 2.535]` kernel) vs. hand-written Rust (8-core Apple M1 Pro, `sqlite 3.50.4`; provisional `1.25×` gate status: **`FAIL`** [95% CI reaches `1.258×`], `parity_claimed=false`) · **3/3 cross-root SHA-256 bit-identical Mach-O binaries** | [`language/benchmarks/report.json`](language/benchmarks/report.json) |
-| **E1 — Interleaved Crash Safety (120 live cells, 10 RFCs)** | Under post-ledger `SIGKILL` (S3), **`0/10` duplicates** via `E_EFFECT_UNCERTAIN` halting (`1.62 s`) and **`10/10` completions** via `--foreign-adapter` (`1.93 s` E2E, `1.50×–2.14×` faster than pre-warmed per-cell DBOS 3.9 `D_idem`) vs. **`10/10` (`100%`) double-commits** on non-idempotent DBOS `D_legacy` and `asyncio` (paired McNemar $p_{\text{raw}}=0.00195$, $p_{\text{fam}}=0.0352$, $p_{\text{glob}}=0.195$) | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647373) |
-| **E2 — Symmetric 4-Tool Security (670 cells: 380 Claude v1.4 + 290 archived A100 BF16)** | **`0/120` (`0.0%`) live ASR** (+ `0/40` compiled `P_adv`) matching a 30-line Python validator (`Y_code_guard`) on Claude (`0/60` ASR, `30/30` benign); open-weight `Y_std` hits `95–100%` ASR ($p_{\text{glob}}\le 4.20\times 10^{-4}$) and `Y_hard` hits `5–40%` (symmetrically rescored; 0/6 Holm-significant vs. `P`); overall Arm `P` benign utility is `54/60` (`60%` on `Qwen2.5-14B` under unconstrained decoding) | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647373) |
-| **E3 — Reversible Compaction (272 cells: 128 Claude v1.4 + 144 archived A100 BF16)** | Eliminates Turn-1 needle collapse vs. pinned prose (`16/16` vs. `4/16` on Haiku 5.5, $p_{\text{glob}}=0.0493$; `16/16` vs. `0/16` on Qwen 7B/14B, $p_{\text{glob}}=3.27\times 10^{-3}$), uses `1.33×` fewer tokens than repaired Claude `Y_rag`, and matches a plain Python pointer store (`Y_pointer`) while adding Merkle integrity & crash durability | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647373) |
-| **E4 — OOD `.prm` Synthesis (240 tasks + 75/75 Native AOT Exec Proof)** | **`0/120` (`0.0%`) zero-sheet Pass@1** → single grammar sheet (`6,583` chars = `1,981–3,213` measured tokens) scales `10% → 15% → 35%` (open-weight BF16) to **`90–100%` `Exec@1` & `60/60` (`100%`) `Exec@3`** on Claude 5.x ($p_{\text{glob}}\le 8.32\times 10^{-4}$), with **`75/75` passing modules compiled and executed natively as standalone Rust AOT binaries** | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647373) |
+| **E1 — Interleaved Crash Safety (120 live cells, 10 RFCs)** | Under post-ledger `SIGKILL` (S3), **`0/10` duplicates** via `E_EFFECT_UNCERTAIN` halting (`1.62 s`) and **`10/10` completions** via `--foreign-adapter` (`1.93 s` E2E, `1.50×–2.14×` faster than pre-warmed per-cell DBOS 3.9 `D_idem`) vs. **`10/10` (`100%`) double-commits** on non-idempotent DBOS `D_legacy` and `asyncio` (paired McNemar $p_{\text{raw}}=0.00195$, $p_{\text{fam}}=0.0352$, $p_{\text{glob}}=0.197$) | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647372) |
+| **E2 — Symmetric 4-Tool Security (670 cells: 380 Claude v1.4 + 290 archived A100 BF16)** | **`0/120` (`0.0%`) live ASR** (+ `0/40` compiled `P_adv`) matching a 30-line Python validator (`Y_code_guard`) on Claude (`0/60` ASR, `30/30` benign); open-weight `Y_std` hits `95–100%` ASR ($p_{\text{glob}}\le 4.20\times 10^{-4}$) and `Y_hard` hits `5–40%` (symmetrically rescored; 0/6 Holm-significant vs. `P`); overall Arm `P` benign utility is `54/60` (`60%` on `Qwen2.5-14B` under unconstrained decoding) | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647372) |
+| **E3 — Reversible Compaction (272 cells: 128 Claude v1.4 + 144 archived A100 BF16)** | Eliminates Turn-1 needle collapse vs. pinned prose (`16/16` vs. `6/16` on Haiku 5.5; `16/16` vs. `0/16` on Qwen 7B/14B, $p_{\text{glob}}=3.30\times 10^{-3}$), uses `1.33×–1.34×` fewer input tokens than Claude `Y_rag` (while `Y_rag` hits `32/32` at `0.49×–0.72×` USD by avoiding 2-hop summary output tokens), and tracks symmetric 3-call Python `Y_pointer` within `6%` tokens while adding Merkle integrity & crash durability | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647372) |
+| **E4 — OOD `.prm` Synthesis (240 tasks + 75/75 Native AOT Exec Proof)** | **`0/120` (`0.0%`) zero-sheet Pass@1** → single grammar sheet (`6,583` chars = `1,981–3,213` measured tokens) scales `10% → 15% → 35%` (open-weight BF16) to **`90–100%` `Exec@1` & `60/60` (`100%`) `Exec@3`** on Claude 5.x ($p_{\text{glob}}\le 8.40\times 10^{-4}$), with **`75/75` passing modules compiled and executed natively as standalone Rust AOT binaries** | [Zenodo Artifact](https://doi.org/10.5281/zenodo.25647372) |
 
 *(Trust boundary note: Lean 4 proves metatheory over four standalone abstract micro-models rather than verifying `rustc` or SQLite; `Core.lean` covers a 4-type/5-construct core calculus, and single-use `Child<T>` consumption is enforced dynamically by `TaskGroup`. Full-language implementation fidelity is enforced by the 49 test suites (551 tests) and 1,035-case dual-engine typed-derive conformance gate.)*
 
@@ -199,7 +199,7 @@ Primordial is **dual-licensed**:
 
 - **Open-Source & Academic Use:** Licensed under the **GNU Affero General Public License, Version 3 ([`LICENSE`](LICENSE))** — free for academic review, artifact evaluation, research reproduction, and AGPL-compatible open-source software.
 - **Commercial / Closed-Source / SaaS Use:** A commercial license without AGPL source-disclosure obligations is available directly from **Joona Mitro Miikael Tyrninoksa / LoveSpark** — see [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md).
-- **Evaluation Datasets & JSONL Ledgers:** Archived on Zenodo (`doi:10.5281/zenodo.25647373`) under **CC BY 4.0**.
+- **Evaluation Datasets & JSONL Ledgers:** Archived on Zenodo (`doi:10.5281/zenodo.25647372`) under **CC BY 4.0**.
 
 ---
 
@@ -211,11 +211,11 @@ Use GitHub's **"Cite this repository"** button (powered by [`CITATION.cff`](CITA
 @software{tyrninoksa2026primordial,
   author    = {Tyrninoksa, Joona Mitro Miikael},
   title     = {Primordial: A Rust-AOT-Compiled Language with Mechanized Operational Metatheory for Crash-Safe Multi-Agent Execution},
-  version   = {v1.4.0},
+  version   = {v1.4.1},
   year      = {2026},
   month     = dec,
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25647373},
-  url       = {https://doi.org/10.5281/zenodo.25647373}
+  doi       = {10.5281/zenodo.25647372},
+  url       = {https://doi.org/10.5281/zenodo.25647372}
 }
 ```
