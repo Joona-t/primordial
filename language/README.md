@@ -1,16 +1,16 @@
-# Primordial Language & Runtime (`v1.2 Swarm Core`)
+# Primordial Language & Runtime (`v1.3 Swarm Core`)
 
-> **Status (`v1.2.0`, December 2026 — [`doi:10.5281/zenodo.25647373`](https://doi.org/10.5281/zenodo.25647373)):**
-> Primordial v1.2 is complete, dual-engine verified, and archived alongside Paper #1.
-> It ships with **31 `#print axioms`-verified Lean 4.37.1 public theorems** (`0 sorry`, standard axioms only),
-> **47 test suites + 1,035-case Python/Rust conformance gate**, deterministic **Rust-AOT compilation (`rust-aot-typed-1`, 3/3 cross-root SHA-256 bit-identical Mach-O binaries)**,
-> **Apple M4 `VAL-C-BENCH`** (`1.117×` durable WAL, `1.269×` compute full-process vs. hand-written Rust),
-> and a **748-cell cross-family empirical evaluation** (Claude 4.5–5.6, Qwen2.5-32B BF16, Qwen3.5-9B).
+> **Status (`v1.3.0`, December 2026 — [`doi:10.5281/zenodo.25647373`](https://doi.org/10.5281/zenodo.25647373)):**
+> Primordial v1.3 hardens both engines (`rust-aot-typed-1` and Python reference) with exact `substr`/`instr` SQLite prefix checks (0 SQL `LIKE`), kernel `flock` holder leases (PID-reuse immunity), authoritative foreign reconciliation (`--foreign-adapter` / `--foreign-registry`), and unconditional `TaskGroup::close()` cancellation in `Swarm.lean`.
+> It ships with **27 `#print axioms`-verified Lean 4.37.1 metatheory theorems** across 4 standalone abstract micro-models (`0 sorry`, standard axioms only; excluding 4 unit-test checks in `CoreExamples.lean`),
+> **48 test suites (535 tests) + 1,035-case Python/Rust conformance gate**, deterministic **Rust-AOT compilation (`3/3` cross-root SHA-256 bit-identical Mach-O binaries)**,
+> **idle Apple M4 compiler benchmarks** (`1.112×` durable WAL full-process, `2.175×` compute kernel / `1.243×` full-process vs. hand-written Rust),
+> and a **1,180-cell cross-family empirical evaluation** across 7 models and 3 independent vendor families (Anthropic Claude 4.5–5.6, Alibaba Qwen2.5-7B/14B BF16, Meta Llama 3.1 Hermes-3-8B BF16).
 > Code is dual-licensed under **GNU AGPL-3.0** ([`../LICENSE`](../LICENSE)) with commercial licensing via LoveSpark ([`../COMMERCIAL_LICENSE.md`](../COMMERCIAL_LICENSE.md)).
 > See the root [`README.md`](../README.md) for headline benchmarks and quickstart verification commands.
 
 Primordial is a statically typed, effect-checked control-plane language for durable, capability-confined multi-agent LLM systems.
-Its general core provides checked `I64` arithmetic, nominal records, tagged unions, lists, explicit generics, exhaustive `match`, closed modules, the 18-element CIA-Epistemic dual bilattice (`Knowledge × Storage × Access`), zero-existence-oracle `Withheld` admission, content-addressed Merkle provenance with lossless reversible compaction (`compact`, `compact_summary`, `recover`), single-transaction SQLite WAL durability (`swarm-2`, linearizable `foreign_at_most_once`), and structured concurrency (`spawn`, `await_all`, `await_any`, `cancel_all`, subtree-scoped `ChildScope` budgets, and typed blackboards).
+Its general core provides checked `I64` arithmetic, nominal records, tagged unions, lists, explicit generics, exhaustive `match`, closed modules, the 18-element CIA-Epistemic product lattice with asymmetric join/merge operators (`Knowledge × Storage × Access`), output-indistinguishable `Withheld` observation under non-empty read grants, content-addressed Merkle provenance with lossless reversible compaction (`compact`, `compact_summary`, `recover`), single-transaction SQLite WAL durability (`swarm-2`, linearizable `foreign_at_most_once`, `--foreign-adapter` reconciliation, kernel `flock` holder leases), and structured concurrency (`spawn`, `await_all`, `await_any`, `cancel_all` over runtime-checked single-use child handles, subtree-scoped `ChildScope` budgets, and typed blackboards).
 The original **v0.1 finite workflow grammar and IR remain compatible**.
 
 ## Install as a package (optional)
