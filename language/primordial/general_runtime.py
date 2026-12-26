@@ -528,12 +528,32 @@ def release_holder_lock(lock_file, lock_path):
             pass
 
 
-def _probe_lock_file_alive(lock_file):
+def _contains_child_value(value):
+    if isinstance(value, dict):
+        op = value.get("$opaque")
+        if isinstance(op, str) and op.startswith("Child<"):
+            return True
+        return any(_contains_child_value(v) for v in value.values())
+    if isinstance(value, list):
+        return any(_contains_child_value(v) for v in value)
+    return False
+
+
+def _probe_lock_file_alive(lock_file, pid=None):
     """Probe whether another process holds an exclusive OS kernel `flock` on `lock_file`.
-    ENOENT -> False; EWOULDBLOCK/EAGAIN -> True; lock acquired -> unlock+close -> False."""
+    ENOENT -> False when lock dir still exists (clean unlink), else fail-closed on live pid;
+    EWOULDBLOCK/EAGAIN -> True; lock acquired -> unlock+close -> False."""
     try:
         fd = os.open(lock_file, os.O_RDONLY)
     except FileNotFoundError:
+        if pid is not None and not Path(lock_file).parent.is_dir():
+            try:
+                os.kill(pid, 0)
+                return True
+            except ProcessLookupError:
+                return False
+            except (PermissionError, OverflowError):
+                return True
         return False
     except OSError:
         return True
@@ -575,7 +595,7 @@ def holder_alive(holder):
             with _LIVE_HOSTS_LOCK:
                 if holder["token"] in _LIVE_HOSTS:
                     return True
-        return _probe_lock_file_alive(lock_file)
+        return _probe_lock_file_alive(lock_file, holder["pid"])
     if holder["pid"] == os.getpid():
         with _LIVE_HOSTS_LOCK:
             return holder["token"] in _LIVE_HOSTS
@@ -754,7 +774,11 @@ class DurableHost:
         # repo-relative --store left every worker unable to read its config; exit 4, no call).
         store = Path(os.path.abspath(self.store.path))
         calls = store.with_name(store.name + ".calls")
-        calls.mkdir(exist_ok=True)
+        calls.mkdir(mode=0o700, exist_ok=True)
+        try:
+            os.chmod(calls, 0o700)
+        except OSError:
+            pass
         return calls
 
     @staticmethod
@@ -790,13 +814,17 @@ class DurableHost:
         calls = self._calls_dir()
         config = calls / (digest(canonical([self.run_id, key])) + ".json")
         if self._call_row(key) is None:
-            config.write_text(json.dumps({"results": str(calls / "results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
-                                          "schema": schema, "provider": role_adapter.config(), "program_pid": os.getpid()}), encoding="utf-8")
+            cfg_bytes = json.dumps({"results": str(calls / "results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
+                                    "schema": schema, "provider": role_adapter.config(), "program_pid": os.getpid()}).encode("utf-8")
+            cfg_fd = os.open(str(config), os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+            with os.fdopen(cfg_fd, "wb") as cfg_out:
+                cfg_out.write(cfg_bytes)
             # The worker imports this package by absolute location, whatever the caller's path.
             package_parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             from .providers import subscription_environment
             env = dict(subscription_environment(), PYTHONPATH=package_parent)
-            with (calls / (config.stem + ".log")).open("ab") as log:
+            log_fd = os.open(str(calls / (config.stem + ".log")), os.O_CREAT | os.O_WRONLY | os.O_APPEND, 0o600)
+            with os.fdopen(log_fd, "ab") as log:
                 worker = subprocess.Popen([sys.executable, "-m", "primordial.callworker", str(config)], stdin=subprocess.DEVNULL,
                                           stdout=subprocess.DEVNULL, stderr=log, start_new_session=True, cwd=str(calls), env=env)
         # The worker's own provider timeout writes a fault row at `timeout`; one second of grace
@@ -1013,6 +1041,7 @@ class DurableHost:
         return (
             '{"address":' + addr_q
             + ',"endpoint":' + canonical(descriptor)
+            + ',"holder":' + canonical(self.holder)
             + ',"idempotency_key":"' + idem
             + '","input_hash":"' + in_hash
             + '","kind":"foreign","operation":' + canonical(op)
@@ -1122,6 +1151,8 @@ class DurableHost:
                 raise Diagnostic("E_HOST_VALUE", "Intrinsic arity mismatch")
             if not isinstance(args[0], str) or not isinstance(args[1], list) or not isinstance(args[2], list):
                 raise Diagnostic("E_HOST_VALUE", "Malformed spawn_task arguments")
+            if _contains_child_value(args[2]):
+                raise Diagnostic("E_TYPE", "Child handles cannot cross task spawn boundaries")
             validate_type_spec(args[4], allow_durable_handles=True)
             if args[3] is not None:
                 if (not isinstance(args[3], dict) or args[3].get("$type") != "ChildScope"
@@ -1169,14 +1200,14 @@ class DurableHost:
         if op == "state_observe":
             if declared is not None and "state.read" not in declared:
                 raise Diagnostic("E_EFFECT", "Task did not declare state.read")
-            if "state.read" not in caps.grants:
+            if not caps.grants.get("state.read"):
                 raise Diagnostic("E_PERMISSION", "Host did not grant state.read on " + args[0])
             self.budget.check(self.cancellation)
             return
         if op == "board_observe":
             if declared is not None and "board.read" not in declared:
                 raise Diagnostic("E_EFFECT", "Task did not declare board.read")
-            if "board.read" not in caps.grants:
+            if not caps.grants.get("board.read"):
                 raise Diagnostic("E_PERMISSION", "Host did not grant board.read on " + args[0])
             self.budget.check(self.cancellation)
             return
@@ -1453,6 +1484,8 @@ class DurableHost:
                     self.store.db.execute("INSERT INTO g_provider_receipts VALUES (?,?,?)", (self.run_id, address, canonical(receipt)))
                 self._note_committed_output(size)
         except Exception as exc:
+            if isinstance(exc, Diagnostic) and exc.code == "E_RECONCILE_CONFLICT":
+                raise
             raise Diagnostic("E_EFFECT_UNCERTAIN", "Foreign invocation lacks a committed valid observation; intent retained") from exc
         self.fault("after_commit", address)
         return result
@@ -1825,7 +1858,7 @@ class DurableHost:
             if not isinstance(profile, str):
                 raise Diagnostic("E_HOST_VALUE", "ChildScope profile must be Text")
             if profile:
-                child_caps = self.capabilities.delegate_profile(profile)
+                child_caps = self.child_capabilities.delegate_profile(profile)
             child_budget = self.budget.attenuate(
                 max_calls=fields.get("max_calls", 0),
                 max_output_bytes=fields.get("max_output_bytes", 0),
@@ -2130,6 +2163,8 @@ class DurableHost:
     def finish(self, result):
         if any(not c.consumed for c in self.group.children.values()):
             raise Diagnostic("E_CHILD_UNJOINED", "Task returned without joining/cancelling child")
+        if _contains_child_value(result):
+            raise Diagnostic("E_HOST_VALUE", "Run result cannot contain Child handles")
         with self.store.transaction():
             self._validate_refs(result)
             old = self.store.db.execute("SELECT result FROM g_runs WHERE id=?", (self.run_id,)).fetchone()[0]
@@ -2309,7 +2344,7 @@ def reconcile(path, run_id, address, receipt, *, verify_receipt=None):
         store.close()
 
 
-def reconcile_foreign(path, run_id, address, adapter_executable, foreign_registry, *, timeout=30.0):
+def reconcile_foreign(path, run_id, address, adapter_executable, foreign_registry, *, timeout=30.0, clear_uncommitted=False):
     """Authoritative provider reconciliation for an uncertain `kind == "foreign"` intent.
 
     Invokes the trusted local host adapter executable with canonical JSON
@@ -2395,7 +2430,67 @@ def reconcile_foreign(path, run_id, address, adapter_executable, foreign_registr
         if status == "not_committed":
             if set(response) - {"status", "receipt_id", "authority", "evidence"}:
                 raise Diagnostic("E_RECEIPT", "Malformed foreign reconciliation response")
-            raise Diagnostic("E_RECONCILE_NOT_COMMITTED", "Foreign provider adapter reported intent was not committed")
+            if not clear_uncommitted:
+                raise Diagnostic("E_RECONCILE_NOT_COMMITTED", "Foreign provider adapter reported intent was not committed")
+            receipt_id = response.get("receipt_id")
+            if not isinstance(receipt_id, str) or not receipt_id.strip():
+                raise Diagnostic("E_RECEIPT", "Foreign reconciliation response requires non-empty receipt_id")
+            authority = response.get("authority")
+            if not isinstance(authority, str) or not authority.strip():
+                raise Diagnostic("E_RECEIPT_UNVERIFIED", "Foreign reconciliation response requires non-empty authority")
+            evidence = response.get("evidence")
+            if evidence is None or (isinstance(evidence, (dict, list, str)) and not evidence):
+                raise Diagnostic("E_RECEIPT", "Foreign reconciliation response requires evidence")
+            holder = intent.get("holder")
+            if holder is not None and holder_alive(holder):
+                raise Diagnostic("E_RECONCILE_CONFLICT", "Foreign intent holder is still alive")
+            evidence_record = {
+                "adapter": adapter_path,
+                "adapter_sha256": adapter_sha,
+                "authority": authority,
+                "authority_kind": "foreign-provider-adapter",
+                "evidence": evidence,
+                "input_hash": intent_input_hash,
+                "operation": op,
+                "provider_verified": True,
+                "receipt_id": receipt_id,
+                "registry": foreign_registry.identity,
+                "status": "not_committed",
+            }
+            with store.transaction():
+                row2 = store.db.execute("SELECT identity FROM g_intents WHERE run=? AND address=?", (run_id, address)).fetchone()
+                if row2 is None or json.loads(row2[0]) != intent:
+                    raise Diagnostic("E_RECEIPT_IDENTITY", "Intent changed before reconciliation commit")
+                if store.db.execute("SELECT 1 FROM g_events WHERE run=? AND address=?", (run_id, address)).fetchone():
+                    raise Diagnostic("E_RECEIPT_REUSE", "Intent already completed")
+                if store.db.execute("SELECT 1 FROM g_reconciliations WHERE receipt_id=?", (receipt_id,)).fetchone():
+                    raise Diagnostic("E_RECEIPT_REUSE", "Receipt was already used")
+                if store.db.execute("SELECT 1 FROM g_provider_receipts WHERE run=? AND address=?", (run_id, address)).fetchone():
+                    raise Diagnostic("E_RECEIPT_REUSE", "Receipt already exists for intent")
+                prefix = address + RETRY_MARK
+                prior = store.db.execute(
+                    "SELECT count(*) FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
+                    (run_id, prefix, prefix),
+                ).fetchone()[0]
+                cleared_addr = retry_address(address, prior + 1)
+                store.db.execute(
+                    "INSERT INTO g_reconciliations VALUES (?,?,?,?)",
+                    (receipt_id, run_id, cleared_addr, canonical(evidence_record)),
+                )
+                store.db.execute(
+                    "UPDATE g_intents SET address=? WHERE run=? AND address=?",
+                    (cleared_addr, run_id, address),
+                )
+            return {
+                "status": "cleared_uncommitted",
+                "authority_kind": "foreign-provider-adapter",
+                "provider_verified": True,
+                "run_id": run_id,
+                "address": address,
+                "cleared_address": cleared_addr,
+                "receipt_id": receipt_id,
+                "operation": op,
+            }
         if status != "committed":
             raise Diagnostic("E_RECEIPT", "Foreign reconciliation response status must be committed or not_committed")
 

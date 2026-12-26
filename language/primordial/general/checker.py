@@ -79,12 +79,67 @@ class Checker:
                 key=d.module+'::'+name if d.module else name
                 if key in self.ctors or key in self.functions or key in self.types or name in self.intrinsics:fail('E_DUPLICATE',f'Constructor conflict {name}',d.token)
                 self.ctors[key]=(q,ps,d.type_params)
+        self.no_opaque_params = {q: set() for q in self.functions}
+        self.no_child_params = {q: set() for q in self.functions}
+        self.call_insts = []
         for q,d in self.functions.items():
             self.current=d
+            self.current_q=q
             got=self.expr(d.body,dict(d.members),d.result)
             self.equal(got,d.result,d.body.token)
+        changed = True
+        while changed:
+            changed = False
+            for caller_q, callee_q, tas, _tok in self.call_insts:
+                caller_vars = self.functions[caller_q].type_params
+                callee_tps = self.functions[callee_q].type_params
+                for tp, ta in zip(callee_tps, tas):
+                    if tp in self.no_opaque_params[callee_q]:
+                        tvs = self.type_vars_in(ta, caller_vars)
+                        if not tvs <= self.no_opaque_params[caller_q]:
+                            self.no_opaque_params[caller_q] |= tvs
+                            changed = True
+                    if tp in self.no_child_params[callee_q]:
+                        tvs = self.type_vars_in(ta, caller_vars)
+                        if not tvs <= self.no_child_params[caller_q]:
+                            self.no_child_params[caller_q] |= tvs
+                            changed = True
+        for _caller_q, callee_q, tas, tok in self.call_insts:
+            callee_tps = self.functions[callee_q].type_params
+            for tp, ta in zip(callee_tps, tas):
+                if tp in self.no_opaque_params[callee_q] and self.contains_opaque(ta):
+                    fail('E_TYPE','Model result type cannot contain opaque handles',tok)
+                if tp in self.no_child_params[callee_q] and self.contains_child(ta):
+                    fail('E_TYPE','Child handles cannot cross task/board boundaries',tok)
         closure=json.dumps([(n,m.source) for n,m in sorted(self.modules.items())],ensure_ascii=True,separators=(',',':'))
         return Program(self.entry,self.modules,self.functions,self.types,self.ctors,self.intrinsics,hashlib.sha256(closure.encode()).hexdigest())
+    def type_vars_in(self, t, vars, visiting=frozenset()):
+        if t.name in vars:
+            return {t.name}
+        if t.name == 'List':
+            return self.type_vars_in(t.args[0], vars, visiting)
+        if t.name in self.opaque:
+            out = set()
+            for a in t.args:
+                out |= self.type_vars_in(a, vars, visiting)
+            return out
+        if t.name in self.types:
+            key = str(t)
+            if key in visiting:
+                return set()
+            nv = visiting | {key}
+            decl = self.types[t.name]
+            sub = dict(zip(decl.type_params, t.args))
+            out = set()
+            if decl.kind == 'record':
+                for _, ft in decl.members:
+                    out |= self.type_vars_in(ft.substitute(sub), vars, nv)
+            else:
+                for _, ps in decl.members:
+                    for pt in ps:
+                        out |= self.type_vars_in(pt.substitute(sub), vars, nv)
+            return out
+        return set()
     def contains_opaque(self, t, visiting=frozenset()):
         if t.name in self.opaque:
             return True
@@ -157,12 +212,20 @@ class Checker:
                 un,params,tps=self.ctors[ctor];result=Type(un,tuple(Type(x) for x in tps));effects=frozenset();e.resolved=('constructor',ctor)
             else:fail('E_CALL',f'Unknown function or constructor {name}',t)
             if len(tas)!=len(tps):fail('E_TYPE_ARITY',f'{name} expects {len(tps)} explicit type arguments',t)
-            if e.resolved in {('intrinsic','derive_typed'),('intrinsic','derive_typed_on')} and self.contains_opaque(tas[0]):
-                fail('E_TYPE','Model result type cannot contain opaque handles',t)
-            if e.resolved[0]=='intrinsic' and e.resolved[1] in {'board_post','board_read','board_wait'} and self.contains_child(tas[0]):
-                fail('E_TYPE','Board payload type cannot contain Child handles',t)
-            if e.resolved[0]=='intrinsic' and e.resolved[1] in {'await_child','await_all','await_any','cancel_task','cancel_all'} and self.contains_child(tas[0]):
-                fail('E_TYPE','Child handles cannot contain nested Child handles',t)
+            if e.resolved in {('intrinsic','derive_typed'),('intrinsic','derive_typed_on')}:
+                if self.contains_opaque(tas[0]):
+                    fail('E_TYPE','Model result type cannot contain opaque handles',t)
+                self.no_opaque_params[self.current_q] |= self.type_vars_in(tas[0], vars)
+            if e.resolved[0]=='intrinsic' and e.resolved[1] in {'board_post','board_read','board_wait'}:
+                if self.contains_child(tas[0]):
+                    fail('E_TYPE','Board payload type cannot contain Child handles',t)
+                self.no_child_params[self.current_q] |= self.type_vars_in(tas[0], vars)
+            if e.resolved[0]=='intrinsic' and e.resolved[1] in {'await_child','await_all','await_any','cancel_task','cancel_all'}:
+                if self.contains_child(tas[0]):
+                    fail('E_TYPE','Child handles cannot contain nested Child handles',t)
+                self.no_child_params[self.current_q] |= self.type_vars_in(tas[0], vars)
+            if e.resolved[0]=='function' and tas:
+                self.call_insts.append((self.current_q, e.resolved[1], tas, t))
             sub=dict(zip(tps,tas));params=tuple(x.substitute(sub) for x in params);ty=result.substitute(sub)
             if len(e.args)!=len(params):fail('E_ARITY',f'{name} expects {len(params)} arguments',t)
             for x,want in zip(e.args,params):self.equal(self.expr(x,env,want),want,x.token)
@@ -179,6 +242,11 @@ class Checker:
             ret=fun.result.substitute(sub)
             if any(self.contains_child(p) for p in params) or self.contains_child(ret):
                 fail('E_TYPE','Child handles cannot cross task spawn boundaries',t)
+            for p in params:
+                self.no_child_params[self.current_q] |= self.type_vars_in(p, vars)
+            self.no_child_params[self.current_q] |= self.type_vars_in(ret, vars)
+            if tas:
+                self.call_insts.append((self.current_q, q, tas, t))
             arg_nodes=e.args[1:] if has_scope else e.args
             if has_scope:
                 self.equal(self.expr(e.args[0],env,Type('ChildScope')),Type('ChildScope'),e.args[0].token)

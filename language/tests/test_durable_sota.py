@@ -126,6 +126,7 @@ class DurableSotaTests(unittest.TestCase):
                     "endpoint": desc,
                     "input_hash": digest(canonical(["α"])),
                     "idempotency_key": digest(canonical(["intent-exact-1", "entry:main/mod:99:0", identity])),
+                    "holder": host.holder,
                 }
                 self.assertEqual(fast_f, canonical(expected_f))
             finally:

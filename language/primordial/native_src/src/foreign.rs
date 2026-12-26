@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 pub const ABI: &str = "primordial-foreign-1";
 pub const REGISTRY: &str = "primordial-registry-2";
 pub const BROKER_SEMANTICS: &str = "primordial-transport-1";
-const EFFECTS: [&str; 14] = [
+const EFFECTS: [&str; 16] = [
     "store.read",
     "store.write",
     "outbox.write",
@@ -28,6 +28,8 @@ const EFFECTS: [&str; 14] = [
     "mailbox.receive",
     "mailbox.read",
     "foreign.call",
+    "board.read",
+    "board.write",
 ];
 
 pub fn foreign_type(text: &str) -> NResult<Type> {

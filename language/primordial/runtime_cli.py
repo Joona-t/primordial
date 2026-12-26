@@ -115,6 +115,7 @@ def register_runtime(subparsers):
             p.add_argument("--attest", action=Once, nargs=0, default=False, help="Explicit host attestation of receipt evidence; never inferred by language code")
             p.add_argument("--foreign-adapter", default=None, action=Once, help="Trusted local executable adapter for authoritative foreign provider reconciliation")
             p.add_argument("--foreign-registry", type=Path, default=None, action=Once, help="Host-selected typed foreign registry matching the run")
+            p.add_argument("--clear-uncommitted", action=Once, nargs=0, default=False, help="With --foreign-adapter, move an authoritatively not_committed intent to a retry marker so the run can resume")
 
 
 def dispatch_runtime(args, registry=None):
@@ -129,7 +130,16 @@ def dispatch_runtime(args, registry=None):
             if registry is None:
                 from .interop_cli import registry_from_args
                 registry = registry_from_args(args)
-            return reconcile_foreign(args.store, args.run_id, args.address, args.foreign_adapter, registry)
+            return reconcile_foreign(
+                args.store,
+                args.run_id,
+                args.address,
+                args.foreign_adapter,
+                registry,
+                clear_uncommitted=bool(getattr(args, "clear_uncommitted", False)),
+            )
+        if getattr(args, "clear_uncommitted", False):
+            raise Diagnostic("E_ARGUMENT", "--clear-uncommitted on reconcile requires --foreign-adapter")
         if getattr(args, "foreign_registry", None) is not None:
             raise Diagnostic("E_ARGUMENT", "--foreign-registry on reconcile requires --foreign-adapter")
         if not args.attest:

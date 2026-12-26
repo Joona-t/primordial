@@ -105,13 +105,38 @@ impl Drop for HolderLock {
     }
 }
 
-fn probe_lock_file_alive(lock_file: &str) -> bool {
+fn contains_child_value(val: &Value) -> bool {
+    match val {
+        Value::Object(map) => {
+            if map
+                .get("$opaque")
+                .and_then(Value::as_str)
+                .is_some_and(|s| s.starts_with("Child<"))
+            {
+                return true;
+            }
+            map.values().any(contains_child_value)
+        }
+        Value::Array(items) => items.iter().any(contains_child_value),
+        _ => false,
+    }
+}
+
+fn probe_lock_file_alive(lock_file: &str, pid_t: libc::pid_t) -> bool {
     if lock_file.is_empty() || lock_file.contains('\0') {
         return true;
     }
     let file = match File::open(lock_file) {
         Ok(file) => file,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return false,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            if !Path::new(lock_file).parent().is_some_and(Path::is_dir) {
+                if unsafe { libc::kill(pid_t, 0) } == 0 {
+                    return true;
+                }
+                return std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH);
+            }
+            return false;
+        }
         Err(_) => return true,
     };
     if !file.metadata().map(|m| m.is_file()).unwrap_or(false) {
@@ -161,7 +186,7 @@ fn holder_alive(holder: &Value) -> bool {
         if pid == std::process::id() as i64 && live_hosts().lock().unwrap().contains(token) {
             return true;
         }
-        return probe_lock_file_alive(lock_file);
+        return probe_lock_file_alive(lock_file, pid_t);
     }
     if pid == std::process::id() as i64 {
         return live_hosts().lock().unwrap().contains(token);
@@ -1181,7 +1206,12 @@ impl SharedRuntime {
         };
         let name = format!("{}.calls", store.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
         let dir = store.with_file_name(name);
-        fs::create_dir_all(&dir).map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call directory could not be created"))?;
+        fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(&dir)
+            .map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call directory could not be created"))?;
+        let _ = fs::set_permissions(&dir, fs::Permissions::from_mode(0o700));
         Ok(dir)
     }
     fn call_row(&self, key: &str) -> NResult<Option<Value>> {
@@ -1232,10 +1262,22 @@ impl SharedRuntime {
         if self.call_row(&key)?.is_none() {
             let body = json!({"results": calls.join("results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
                               "schema": schema, "provider": role_options, "program_pid": std::process::id()});
-            fs::write(&config, canonical(&body)).map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call configuration could not be written"))?;
+            {
+                use std::io::Write;
+                let mut f = OpenOptions::new()
+                    .create(true)
+                    .write(true)
+                    .truncate(true)
+                    .mode(0o600)
+                    .open(&config)
+                    .map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call configuration could not be written"))?;
+                f.write_all(canonical(&body).as_bytes())
+                    .map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call configuration could not be written"))?;
+            }
             let log = OpenOptions::new()
                 .create(true)
                 .append(true)
+                .mode(0o600)
                 .open(calls.join(format!("{stem}.log")))
                 .map_err(|_| Diagnostic::new("E_HOST_IO", "Detached call log could not be opened"))?;
             let exe = std::env::current_exe().map_err(|_| Diagnostic::new("E_HOST_IO", "Own executable path unavailable"))?;
@@ -1382,6 +1424,9 @@ impl SharedRuntime {
             if !args[0].is_string() || !args[1].is_array() || !args[2].is_array() {
                 return fail("E_HOST_VALUE", "Malformed spawn_task arguments");
             }
+            if contains_child_value(&args[2]) {
+                return fail("E_TYPE", "Child handles cannot cross task spawn boundaries");
+            }
             validate_type_spec(&args[4], true)?;
             if !args[3].is_null() {
                 let ok = args[3].as_object().is_some_and(|o| {
@@ -1456,7 +1501,7 @@ impl SharedRuntime {
             if !declared.iter().any(|name| name == "state.read") {
                 return fail("E_EFFECT", "Task did not declare state.read");
             }
-            if !caps.grants.contains_key("state.read") {
+            if !caps.grants.get("state.read").is_some_and(|s| !s.is_empty()) {
                 return fail(
                     "E_PERMISSION",
                     format!("Host did not grant state.read on {}", args[0].as_str().unwrap()),
@@ -1468,7 +1513,7 @@ impl SharedRuntime {
             if !declared.iter().any(|name| name == "board.read") {
                 return fail("E_EFFECT", "Task did not declare board.read");
             }
-            if !caps.grants.contains_key("board.read") {
+            if !caps.grants.get("board.read").is_some_and(|s| !s.is_empty()) {
                 return fail(
                     "E_PERMISSION",
                     format!("Host did not grant board.read on {}", args[0].as_str().unwrap()),
@@ -1863,7 +1908,7 @@ impl SharedRuntime {
         out.push('}');
         out
     }
-    /// Exact sorted canonical JSON for a foreign-call intent (`address < endpoint <
+    /// Exact sorted canonical JSON for a foreign-call intent (`address < endpoint < holder <
     /// idempotency_key < input_hash < kind < operation < program < run_id`).
     fn foreign_intent_canonical(
         &self,
@@ -1876,11 +1921,16 @@ impl SharedRuntime {
         let idem = self.idempotency_key(&addr_q);
         let in_hash = digest(&json!(args));
         let ep_can = canonical(endpoint_descriptor);
-        let mut out = String::with_capacity(self.identity_canonical.len() + ep_can.len() + 384);
+        let holder_can = canonical(&self.holder);
+        let mut out = String::with_capacity(
+            self.identity_canonical.len() + ep_can.len() + holder_can.len() + 384,
+        );
         out.push_str("{\"address\":");
         out.push_str(&addr_q);
         out.push_str(",\"endpoint\":");
         out.push_str(&ep_can);
+        out.push_str(",\"holder\":");
+        out.push_str(&holder_can);
         out.push_str(",\"idempotency_key\":\"");
         out.push_str(&idem);
         out.push_str("\",\"input_hash\":\"");
@@ -2047,11 +2097,9 @@ impl SharedRuntime {
             .collect::<Result<Vec<_>, _>>()?;
         let mut count = 0u64;
         for raw in rows {
-            let Ok(body) = parse_strict(raw.as_bytes()) else {
-                continue;
-            };
+            let body = json_decode(&raw, "E_JOURNAL", "Malformed prior intent")?;
             let Some(obj) = body.as_object() else {
-                continue;
+                return fail("E_JOURNAL", "Malformed prior intent");
             };
             if obj.get("kind").and_then(Value::as_str) == Some("foreign") {
                 continue;
@@ -2573,11 +2621,12 @@ impl SharedRuntime {
             )?;
             Ok(result)
         })()
-        .map_err(|_: Control| {
-            Diagnostic::new(
+        .map_err(|err: Control| match err {
+            Control::Error(d) if d.code == "E_RECONCILE_CONFLICT" => *d,
+            _ => Diagnostic::new(
                 "E_EFFECT_UNCERTAIN",
                 "Foreign invocation lacks a committed valid observation; intent retained",
-            )
+            ),
         })?;
         self.fault.hit("after_commit", address);
         Ok(result)
@@ -3178,7 +3227,7 @@ impl DurableHost {
                 .and_then(Value::as_str)
                 .ok_or_else(|| Diagnostic::new("E_HOST_VALUE", "ChildScope profile must be Text"))?;
             if !profile.is_empty() {
-                child_caps = self.shared.capabilities.delegate_profile(profile)?;
+                child_caps = self.shared.child_capabilities.delegate_profile(profile)?;
             }
             let mc = fs.get("max_calls").and_then(Value::as_i64).unwrap_or(0);
             let mo = fs
@@ -3749,6 +3798,9 @@ impl DurableHost {
                 "Task returned without joining/cancelling child",
             );
         }
+        if contains_child_value(result) {
+            return fail("E_HOST_VALUE", "Run result cannot contain Child handles");
+        }
         self.shared.journal.transaction(|db| {
             artifacts::validate_refs(db, result)?;
             let old: Option<String> = db.query_row(
@@ -4131,6 +4183,7 @@ pub fn reconcile_foreign(
     address: &str,
     adapter: &str,
     registry: &Registry,
+    clear_uncommitted: bool,
 ) -> NResult<Value> {
     if adapter.is_empty() || adapter.contains('\0') {
         return fail(
@@ -4262,10 +4315,134 @@ pub fn reconcile_foreign(
         if obj.keys().any(|k| !allowed.contains(&k.as_str())) {
             return fail("E_RECEIPT", "Malformed foreign reconciliation response");
         }
-        return fail(
-            "E_RECONCILE_NOT_COMMITTED",
-            "Foreign provider adapter reported intent was not committed",
-        );
+        if !clear_uncommitted {
+            return fail(
+                "E_RECONCILE_NOT_COMMITTED",
+                "Foreign provider adapter reported intent was not committed",
+            );
+        }
+        let receipt_id = obj
+            .get("receipt_id")
+            .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty())
+            .ok_or_else(|| {
+                Diagnostic::new(
+                    "E_RECEIPT",
+                    "Foreign reconciliation response requires non-empty receipt_id",
+                )
+            })?;
+        let authority = obj
+            .get("authority")
+            .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty())
+            .ok_or_else(|| {
+                Diagnostic::new(
+                    "E_RECEIPT_UNVERIFIED",
+                    "Foreign reconciliation response requires non-empty authority",
+                )
+            })?;
+        let evidence = obj.get("evidence").ok_or_else(|| {
+            Diagnostic::new("E_RECEIPT", "Foreign reconciliation response requires evidence")
+        })?;
+        let evidence_empty = evidence.is_null()
+            || evidence.as_str().is_some_and(str::is_empty)
+            || evidence.as_array().is_some_and(Vec::is_empty)
+            || evidence.as_object().is_some_and(JsonMap::is_empty);
+        if evidence_empty {
+            return fail(
+                "E_RECEIPT",
+                "Foreign reconciliation response requires evidence",
+            );
+        }
+        if let Some(holder) = intent.get("holder") {
+            if holder_alive(holder) {
+                return fail("E_RECONCILE_CONFLICT", "Foreign intent holder is still alive");
+            }
+        }
+        let evidence_record = json!({
+            "adapter": adapter_path,
+            "adapter_sha256": adapter_sha,
+            "authority": authority,
+            "authority_kind": "foreign-provider-adapter",
+            "evidence": evidence,
+            "input_hash": intent_input_hash,
+            "operation": op,
+            "provider_verified": true,
+            "receipt_id": receipt_id,
+            "registry": registry.identity,
+            "status": "not_committed",
+        });
+        let cleared_addr = journal.transaction(|db| {
+            let current: Option<String> = db
+                .query_row(
+                    "SELECT identity FROM g_intents WHERE run=? AND address=?",
+                    params![run_id, address],
+                    |r| r.get(0),
+                )
+                .optional()?;
+            if current
+                .as_ref()
+                .map(|s| json_decode(s, "E_JOURNAL", "Malformed intent"))
+                .transpose()?
+                .as_ref()
+                != Some(&intent)
+            {
+                return fail(
+                    "E_RECEIPT_IDENTITY",
+                    "Intent changed before reconciliation commit",
+                );
+            }
+            let completed: bool = db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM g_events WHERE run=? AND address=?)",
+                params![run_id, address],
+                |r| r.get(0),
+            )?;
+            if completed {
+                return fail("E_RECEIPT_REUSE", "Intent already completed");
+            }
+            let used: bool = db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM g_reconciliations WHERE receipt_id=?)",
+                [receipt_id],
+                |r| r.get(0),
+            )?;
+            if used {
+                return fail("E_RECEIPT_REUSE", "Receipt was already used");
+            }
+            let has_receipt: bool = db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM g_provider_receipts WHERE run=? AND address=?)",
+                params![run_id, address],
+                |r| r.get(0),
+            )?;
+            if has_receipt {
+                return fail("E_RECEIPT_REUSE", "Receipt already exists for intent");
+            }
+            let prefix = format!("{address}{RETRY_MARK}");
+            let prior: i64 = db.query_row(
+                "SELECT count(*) FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
+                params![run_id, prefix, prefix],
+                |r| r.get(0),
+            )?;
+            let cleared_addr = format!("{address}{RETRY_MARK}{}", prior + 1);
+            db.execute(
+                "INSERT INTO g_reconciliations VALUES (?,?,?,?)",
+                params![receipt_id, run_id, cleared_addr, canonical(&evidence_record)],
+            )?;
+            db.execute(
+                "UPDATE g_intents SET address=? WHERE run=? AND address=?",
+                params![cleared_addr, run_id, address],
+            )?;
+            Ok(cleared_addr)
+        })?;
+        return Ok(json!({
+            "status": "cleared_uncommitted",
+            "authority_kind": "foreign-provider-adapter",
+            "provider_verified": true,
+            "run_id": run_id,
+            "address": address,
+            "cleared_address": cleared_addr,
+            "receipt_id": receipt_id,
+            "operation": op,
+        }));
     }
     if status != Some("committed") {
         return fail(

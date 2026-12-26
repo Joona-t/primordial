@@ -262,6 +262,35 @@ def build_type_spec(ty, program, token=None, *, allow_durable_handles=False):
     root = walk(ty)
     return {'defs': defs, 'root': root, 'type': str(ty)}
 
+def _type_contains_child(t, program, visiting=frozenset()):
+    if t.name == 'Child':
+        return True
+    if t.name == 'List':
+        return _type_contains_child(t.args[0], program, visiting)
+    if t.name in program.types:
+        key = str(t)
+        if key in visiting:
+            return False
+        nv = visiting | {key}
+        decl = program.types[t.name]
+        sub = dict(zip(decl.type_params, t.args))
+        if decl.kind == 'record':
+            return any(_type_contains_child(ft.substitute(sub), program, nv) for _, ft in decl.members)
+        return any(_type_contains_child(pt.substitute(sub), program, nv) for _, ps in decl.members for pt in ps)
+    return False
+
+
+def _value_contains_child(val):
+    if isinstance(val, dict):
+        op = val.get('$opaque')
+        if isinstance(op, str) and op.startswith('Child<'):
+            return True
+        return any(_value_contains_child(v) for v in val.values())
+    if isinstance(val, list):
+        return any(_value_contains_child(v) for v in val)
+    return False
+
+
 def validate_inputs(program,entry='main',inputs=None):
     """Admit the entry and its typed inputs: the one predicate evaluate applies, also run by the
     durable host before any store is opened so a rejected input mints no identity (N3)."""
@@ -269,6 +298,7 @@ def validate_inputs(program,entry='main',inputs=None):
     if name not in program.functions: fail('E_ENTRY',f'No entry function {name}')
     d=program.functions[name]
     if d.type_params: fail('E_ENTRY','Entry function cannot be generic',d.token)
+    if _type_contains_child(d.result, program): fail('E_ENTRY','Entry function result cannot contain Child handles',d.token)
     inputs={} if inputs is None else inputs
     if type(inputs) is not dict or set(inputs)!={n for n,_ in d.members}: fail('E_INPUT','Input object must match entry parameter names exactly',d.token)
     for n,t in d.members: validate_value(inputs[n],t,program,d.token,allow_opaque=False)
@@ -290,6 +320,8 @@ def evaluate_child(program,callee,args,type_args,root_path,host,budget=100000,de
     sub=dict(zip(d.type_params,type_args))
     if len(args)!=len(d.members): fail('E_ARITY',f'{callee} expects {len(d.members)} arguments',d.token)
     for val,(_,mty) in zip(args,d.members):
+        if _value_contains_child(val):
+            fail('E_TYPE','Child handles cannot cross task spawn boundaries',d.token)
         validate_value(val,mty.substitute(sub),program,d.token,allow_opaque=True)
     ev=Evaluator(program,host,budget,depth_limit)
     try: result=ev.invoke(callee,copy.deepcopy(args),tuple(type_args),root_path,0)

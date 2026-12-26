@@ -51,8 +51,6 @@ RUN_ID = "bench"
 COPY_IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "target", "*.sqlite", "*.sqlite-journal", "out",
                                      "validation", "reports", "live-trials", ".venv", "dist", "build")
 STATIC_LIMITATIONS = [
-    "Other agents were running builds and tests on this machine concurrently while these timings were taken; "
-    "the machine was not quiet. Timings are reported as taken and none were deleted.",
     "Cache policy: warm OS cache (the same input files are read repeatedly); a fresh writable SQLite store per "
     "durable run; no cold-cache control is claimed.",
     "The 512 MiB memory budget is not enforced by the operating system in this harness (macOS does not honour "
@@ -660,6 +658,23 @@ class Harness:
 
     def record(self):
         self.host["load_average_end"] = load_average()
+        loads = [x for seq in (self.host.get("load_average_start") or [], self.host.get("load_average_end") or [])
+                 for x in seq if isinstance(x, (int, float))]
+        limitations = list(self.limitations)
+        if loads and max(loads) > 1.5:
+            limitations.insert(
+                0,
+                "Host load average exceeded 1.5 during measurement (start=%s, end=%s); concurrent background load "
+                "was present. Timings are reported as taken and none were deleted."
+                % (self.host.get("load_average_start"), self.host.get("load_average_end")),
+            )
+        else:
+            limitations.insert(
+                0,
+                "Host load average remained <= 1.5 during measurement (start=%s, end=%s). "
+                "Timings are reported as taken and none were deleted."
+                % (self.host.get("load_average_start"), self.host.get("load_average_end")),
+            )
         return {
             "mode": self.args.sizes, "seed": goldens.SEED, "protocol": "ops/evaluation-protocol.md revision 1",
             "started": self.started, "finished": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
@@ -669,7 +684,7 @@ class Harness:
                               "fresh_root_targets": bool(self.args.fresh_root_targets),
                               "evidence_dir": tilde(str(self.out)), "scratch_dir": tilde(str(self.scratch)),
                               "cache_policy": "warm OS cache; fresh writable SQLite per durable run; no cold-cache control"},
-            "host": self.host, "candidates": self.candidates, "limitations": self.limitations,
+            "host": self.host, "candidates": self.candidates, "limitations": limitations,
             "cases": [{k: v for k, v in case.items() if k not in ("input_file", "inputs")} for case in self.cases],
         }
 

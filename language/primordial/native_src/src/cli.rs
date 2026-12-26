@@ -208,6 +208,50 @@ fn link_registry(program: &VerifiedProgram, registry: Option<&Registry>) -> NRes
 /// Admit the entry and its typed inputs: the one predicate `evaluate` applies, also run by
 /// the durable path before any store is opened so a rejected input mints no identity
 /// (durable_policy_scrutiny_r1 N3). Same codes and messages as the reference.
+fn type_contains_child(
+    t: &crate::types::Type,
+    program: &VerifiedProgram,
+    visiting: &mut BTreeSet<String>,
+) -> bool {
+    if t.name == "Child" {
+        return true;
+    }
+    if t.name == "List" {
+        return t
+            .args
+            .first()
+            .is_some_and(|a| type_contains_child(a, program, visiting));
+    }
+    if let Some(decl) = program.types.get(&t.name) {
+        let key = t.to_string();
+        if !visiting.insert(key.clone()) {
+            return false;
+        }
+        let sub: std::collections::HashMap<String, crate::types::Type> = decl
+            .type_params
+            .iter()
+            .cloned()
+            .zip(t.args.iter().cloned())
+            .collect();
+        let hit = if decl.kind == "record" {
+            decl.members.iter().any(|m| {
+                m.ty.as_ref()
+                    .is_some_and(|ft| type_contains_child(&ft.substitute(&sub), program, visiting))
+            })
+        } else {
+            decl.members.iter().any(|m| {
+                m.payload.as_ref().is_some_and(|ps| {
+                    ps.iter()
+                        .any(|pt| type_contains_child(&pt.substitute(&sub), program, visiting))
+                })
+            })
+        };
+        visiting.remove(&key);
+        return hit;
+    }
+    false
+}
+
 fn admit_inputs(program: &VerifiedProgram, name: &str, inputs: &Value) -> NResult<Vec<Val>> {
     let decl = &program.functions[name];
     let empty = json!({});
@@ -215,6 +259,17 @@ fn admit_inputs(program: &VerifiedProgram, name: &str, inputs: &Value) -> NResul
     if !decl.type_params.is_empty() {
         return Err(
             Diagnostic::new("E_ENTRY", "Entry function cannot be generic")
+                .at(&decl.at)
+                .into(),
+        );
+    }
+    if decl
+        .result
+        .as_ref()
+        .is_some_and(|r| type_contains_child(r, program, &mut BTreeSet::new()))
+    {
+        return Err(
+            Diagnostic::new("E_ENTRY", "Entry function result cannot contain Child handles")
                 .at(&decl.at)
                 .into(),
         );
@@ -374,7 +429,15 @@ pub fn execute(
     let mut i = usize::from(args.first().is_some_and(|s| s == command));
     while i < args.len() {
         let flag = &args[i];
-        if ["--json", "--attest", "--timing", "--detached-calls"].contains(&flag.as_str()) {
+        if [
+            "--json",
+            "--attest",
+            "--timing",
+            "--detached-calls",
+            "--clear-uncommitted",
+        ]
+        .contains(&flag.as_str())
+        {
             if options.insert(flag.clone(), "true".into()).is_some() {
                 return fail("E_ARGUMENT", "Duplicate option");
             }
@@ -434,6 +497,12 @@ pub fn execute(
             "Unknown or incomplete option --foreign-adapter",
         );
     }
+    if command != "reconcile" && options.contains_key("--clear-uncommitted") {
+        return fail(
+            "E_ARGUMENT",
+            "Unknown or incomplete option --clear-uncommitted",
+        );
+    }
     if ["inspect", "runtime-inspect"].contains(&command) {
         return durable::inspect_general(Path::new(required("--store")?), required("--run-id")?);
     }
@@ -453,7 +522,20 @@ pub fn execute(
             })?;
             let reg_raw = config(reg_path, "E_FOREIGN_CONFIG")?;
             let registry = Registry::from_config(&reg_raw)?;
-            return durable::reconcile_foreign(store, run_id, address, adapter, &registry);
+            return durable::reconcile_foreign(
+                store,
+                run_id,
+                address,
+                adapter,
+                &registry,
+                options.contains_key("--clear-uncommitted"),
+            );
+        }
+        if options.contains_key("--clear-uncommitted") {
+            return fail(
+                "E_ARGUMENT",
+                "--clear-uncommitted on reconcile requires --foreign-adapter",
+            );
         }
         if options.contains_key("--foreign-registry") {
             return fail(

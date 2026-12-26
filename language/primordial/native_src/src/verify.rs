@@ -436,6 +436,10 @@ struct Checker {
     effects: BTreeSet<String>,
     sources: BTreeMap<String, SourcePositions>,
     nodes: usize,
+    current_q: String,
+    no_opaque_params: BTreeMap<String, BTreeSet<String>>,
+    no_child_params: BTreeMap<String, BTreeSet<String>>,
+    call_insts: Vec<(String, String, Vec<Type>, Span)>,
 }
 impl Checker {
     fn span(&self, at: &Span, module: &str) -> NResult<()> {
@@ -592,6 +596,55 @@ impl Checker {
         }
         false
     }
+    fn type_vars_in(
+        &self,
+        t: &Type,
+        vars: &[String],
+        visiting: &mut BTreeSet<String>,
+        out: &mut BTreeSet<String>,
+    ) {
+        if vars.contains(&t.name) {
+            out.insert(t.name.clone());
+            return;
+        }
+        if matches!(
+            t.name.as_str(),
+            "List" | "Artifact" | "Recovery" | "Receipt" | "Child"
+        ) {
+            for a in &t.args {
+                self.type_vars_in(a, vars, visiting, out);
+            }
+            return;
+        }
+        if let Some(decl) = self.program.types.get(&t.name) {
+            let key = t.to_string();
+            if !visiting.insert(key.clone()) {
+                return;
+            }
+            let sub: HashMap<String, Type> = decl
+                .type_params
+                .iter()
+                .cloned()
+                .zip(t.args.iter().cloned())
+                .collect();
+            if decl.kind == "record" {
+                for m in &decl.members {
+                    if let Some(ft) = m.ty.as_ref() {
+                        self.type_vars_in(&ft.substitute(&sub), vars, visiting, out);
+                    }
+                }
+            } else {
+                for m in &decl.members {
+                    if let Some(ps) = m.payload.as_ref() {
+                        for pt in ps {
+                            self.type_vars_in(&pt.substitute(&sub), vars, visiting, out);
+                        }
+                    }
+                }
+            }
+            visiting.remove(&key);
+        }
+    }
     fn shape(&self, node: &Node, count: usize) -> NResult<()> {
         if node.children.len() != count {
             return fail_at("E_IR_SCHEMA", "Wrong node operand count", &node.at);
@@ -727,20 +780,42 @@ impl Checker {
                 if tas.len() != tps.len() || e.children.len() != params.len() {
                     return fail_at("E_IR_CALL", "Call type/operand arity mismatch", at);
                 }
-                if (c.resolved == ("intrinsic".into(), "derive_typed".into())
-                    || c.resolved == ("intrinsic".into(), "derive_typed_on".into()))
-                    && self.contains_opaque(&tas[0], &mut BTreeSet::new())
+                if c.resolved == ("intrinsic".into(), "derive_typed".into())
+                    || c.resolved == ("intrinsic".into(), "derive_typed_on".into())
                 {
-                    return fail_at("E_IR_TYPE", "Model result type cannot contain opaque handles", at);
+                    if self.contains_opaque(&tas[0], &mut BTreeSet::new()) {
+                        return fail_at("E_IR_TYPE", "Model result type cannot contain opaque handles", at);
+                    }
+                    let mut tvs = BTreeSet::new();
+                    self.type_vars_in(&tas[0], vars, &mut BTreeSet::new(), &mut tvs);
+                    self.no_opaque_params
+                        .entry(self.current_q.clone())
+                        .or_default()
+                        .extend(tvs);
                 }
                 if c.resolved.0 == "intrinsic"
                     && matches!(
                         c.resolved.1.as_str(),
                         "board_post" | "board_read" | "board_wait" | "await_child" | "await_all" | "await_any" | "cancel_task" | "cancel_all"
                     )
-                    && self.contains_child(&tas[0], &mut BTreeSet::new())
                 {
-                    return fail_at("E_IR_TYPE", "Child handles cannot cross board/child boundaries", at);
+                    if self.contains_child(&tas[0], &mut BTreeSet::new()) {
+                        return fail_at("E_IR_TYPE", "Child handles cannot cross board/child boundaries", at);
+                    }
+                    let mut tvs = BTreeSet::new();
+                    self.type_vars_in(&tas[0], vars, &mut BTreeSet::new(), &mut tvs);
+                    self.no_child_params
+                        .entry(self.current_q.clone())
+                        .or_default()
+                        .extend(tvs);
+                }
+                if c.resolved.0 == "function" && !tas.is_empty() {
+                    self.call_insts.push((
+                        self.current_q.clone(),
+                        c.resolved.1.clone(),
+                        tas.clone(),
+                        at.clone(),
+                    ));
                 }
                 let sub = tps.into_iter().zip(tas).collect();
                 for (child, want) in e.children.iter().zip(params) {
@@ -773,6 +848,7 @@ impl Checker {
                 {
                     return fail_at("E_IR_CALL", "Spawn type/operand arity mismatch", at);
                 }
+                let tas_orig = tas.clone();
                 let sub: HashMap<String, Type> = fun.type_params.into_iter().zip(tas).collect();
                 let params: Vec<Type> = fun
                     .members
@@ -784,6 +860,19 @@ impl Checker {
                     || self.contains_child(&ret, &mut BTreeSet::new())
                 {
                     return fail_at("E_IR_TYPE", "Child handles cannot cross task spawn boundaries", at);
+                }
+                let mut tvs = BTreeSet::new();
+                for p in &params {
+                    self.type_vars_in(p, vars, &mut BTreeSet::new(), &mut tvs);
+                }
+                self.type_vars_in(&ret, vars, &mut BTreeSet::new(), &mut tvs);
+                self.no_child_params
+                    .entry(self.current_q.clone())
+                    .or_default()
+                    .extend(tvs);
+                if !tas_orig.is_empty() {
+                    self.call_insts
+                        .push((self.current_q.clone(), q.clone(), tas_orig, at.clone()));
                 }
                 if sp.has_scope {
                     let actual = infer(self, &e.children[0], env, Some(&ty("ChildScope")))?;
@@ -1164,6 +1253,10 @@ pub fn verify(ir: Program) -> NResult<VerifiedProgram> {
         effects,
         sources,
         nodes: 0,
+        current_q: String::new(),
+        no_opaque_params: BTreeMap::new(),
+        no_child_params: BTreeMap::new(),
+        call_insts: Vec::new(),
     };
     let declarations = checker.program.ir.declarations.clone();
     let mut names = BTreeSet::new();
@@ -1279,13 +1372,14 @@ pub fn verify(ir: Program) -> NResult<VerifiedProgram> {
             );
         }
     }
-    for decl in checker
+    for (q, decl) in checker
         .program
         .functions
-        .values()
-        .cloned()
+        .iter()
+        .map(|(k, v)| (k.clone(), v.clone()))
         .collect::<Vec<_>>()
     {
+        checker.current_q = q;
         let env = decl
             .members
             .iter()
@@ -1299,6 +1393,64 @@ pub fn verify(ir: Program) -> NResult<VerifiedProgram> {
             0,
         )?;
         checker.equal(&actual, decl.result.as_ref().unwrap(), &decl.at)?;
+    }
+    let mut changed = true;
+    while changed {
+        changed = false;
+        let insts = checker.call_insts.clone();
+        for (caller_q, callee_q, tas, _at) in insts {
+            let caller_vars = checker.program.functions[&caller_q].type_params.clone();
+            let callee_tps = checker.program.functions[&callee_q].type_params.clone();
+            let callee_no_op = checker
+                .no_opaque_params
+                .get(&callee_q)
+                .cloned()
+                .unwrap_or_default();
+            let callee_no_ch = checker
+                .no_child_params
+                .get(&callee_q)
+                .cloned()
+                .unwrap_or_default();
+            for (tp, ta) in callee_tps.iter().zip(tas.iter()) {
+                if callee_no_op.contains(tp) {
+                    let mut tvs = BTreeSet::new();
+                    checker.type_vars_in(ta, &caller_vars, &mut BTreeSet::new(), &mut tvs);
+                    let entry = checker.no_opaque_params.entry(caller_q.clone()).or_default();
+                    for v in tvs {
+                        if entry.insert(v) {
+                            changed = true;
+                        }
+                    }
+                }
+                if callee_no_ch.contains(tp) {
+                    let mut tvs = BTreeSet::new();
+                    checker.type_vars_in(ta, &caller_vars, &mut BTreeSet::new(), &mut tvs);
+                    let entry = checker.no_child_params.entry(caller_q.clone()).or_default();
+                    for v in tvs {
+                        if entry.insert(v) {
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (_caller_q, callee_q, tas, at) in &checker.call_insts {
+        let callee_tps = &checker.program.functions[callee_q].type_params;
+        let callee_no_op = checker.no_opaque_params.get(callee_q);
+        let callee_no_ch = checker.no_child_params.get(callee_q);
+        for (tp, ta) in callee_tps.iter().zip(tas.iter()) {
+            if callee_no_op.is_some_and(|s| s.contains(tp))
+                && checker.contains_opaque(ta, &mut BTreeSet::new())
+            {
+                return fail_at("E_IR_TYPE", "Model result type cannot contain opaque handles", at);
+            }
+            if callee_no_ch.is_some_and(|s| s.contains(tp))
+                && checker.contains_child(ta, &mut BTreeSet::new())
+            {
+                return fail_at("E_IR_TYPE", "Child handles cannot cross task/board boundaries", at);
+            }
+        }
     }
     Ok(checker.program)
 }

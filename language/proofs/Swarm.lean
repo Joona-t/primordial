@@ -88,7 +88,7 @@ theorem child_address_prefix_disjoint
     simpa [List.reverse_reverse] using h
   exact hNe hAEq
 
-/-! ### S5: Dual 18-Element Bilattice (`stateJoin` & `stateMerge`) -/
+/-! ### S5: 18-Element CIA-Epistemic Product Lattice with Asymmetric Join/Merge (`stateJoin` & `stateMerge`) -/
 
 inductive Knowledge where
   | known
@@ -136,7 +136,7 @@ def joinAccess : Access → Access → Access
   | _, .withheld => .withheld
   | .allowed, .allowed => .allowed
 
-/-- Belnap–Fitting epistemic knowledge merge: `Unknown < Known < Invalid`. -/
+/-- Optimistic observation knowledge merge: `Unknown < Known < Invalid` (`Invalid` sticky). -/
 def mergeKnowledge : Knowledge → Knowledge → Knowledge
   | .invalid, _ => .invalid
   | _, .invalid => .invalid
@@ -144,7 +144,7 @@ def mergeKnowledge : Knowledge → Knowledge → Knowledge
   | _, .known => .known
   | .unknown, .unknown => .unknown
 
-/-- Belnap–Fitting epistemic storage merge: `Missing < Recoverable < Resident`. -/
+/-- Optimistic observation storage merge: `Missing < Recoverable < Resident`. -/
 def mergeStorage : Storage → Storage → Storage
   | .resident, _ => .resident
   | _, .resident => .resident
@@ -158,7 +158,7 @@ def stateJoin (a b : State) : State :=
     storage   := joinStorage a.storage b.storage
     access    := joinAccess a.access b.access }
 
-/-- Belnap–Fitting epistemic observation merge on `State` (`Access` remains pessimistic). -/
+/-- Optimistic observation merge on `State` (`Access` remains pessimistic; not an interlaced Fitting bilattice). -/
 def stateMerge (a b : State) : State :=
   { knowledge := mergeKnowledge a.knowledge b.knowledge
     storage   := mergeStorage a.storage b.storage
