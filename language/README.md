@@ -1,36 +1,17 @@
-# Primordial Core 🜂
+# Primordial Language & Runtime (`v1.2 Swarm Core`)
 
-> **Checkpoint 2026-10-26:** execution stopped at the owner’s request. Native, proof
-> and live implementation evidence is saved; independent gates and the full roadmap
-> remain incomplete. Repository readers can start with the [resume notes](../ops/RESUME.md)
-> and [current status](../ops/STATUS.md); both live outside `language/` and are not
-> part of the installed package or its archives. Package users start at
-> [Install as a package](#install-as-a-package-optional) below. Earlier sections
-> retain their historical scope.
+> **Status (`v1.2.0`, December 2026 — [`doi:10.5281/zenodo.25647373`](https://doi.org/10.5281/zenodo.25647373)):**
+> Primordial v1.2 is complete, dual-engine verified, and archived alongside Paper #1.
+> It ships with **31 `#print axioms`-verified Lean 4.37.1 public theorems** (`0 sorry`, standard axioms only),
+> **47 test suites + 1,035-case Python/Rust conformance gate**, deterministic **Rust-AOT compilation (`rust-aot-typed-1`, 3/3 cross-root SHA-256 bit-identical Mach-O binaries)**,
+> **Apple M4 `VAL-C-BENCH`** (`1.117×` durable WAL, `1.269×` compute full-process vs. hand-written Rust),
+> and a **748-cell cross-family empirical evaluation** (Claude 4.5–5.6, Qwen2.5-32B BF16, Qwen3.5-9B).
+> Code is dual-licensed under **GNU AGPL-3.0** ([`../LICENSE`](../LICENSE)) with commercial licensing via LoveSpark ([`../COMMERCIAL_LICENSE.md`](../COMMERCIAL_LICENSE.md)).
+> See the root [`README.md`](../README.md) for headline benchmarks and quickstart verification commands.
 
-An experimental executable language for agent state, evidence, and actions.
-Built as an additive branch of Primordial's research repository. The full-language
-roadmap is active; the reference general core and durable runtime now execute.
-
-**Current reference implementation (2026-10-26):** typed functions/tasks, checked
-I64 arithmetic, records, tagged unions, lists, explicit generics, exhaustive match,
-closed modules and orthogonal knowledge/storage/access states. The runtime provides
-scoped host grants, verified artifact source chains, dynamic replay/checkpoints,
-explicit uncertainty/reconciliation, bounded provider adapters, structured model-job
-children and durable mailboxes. Child jobs currently derive artifacts; arbitrary
-user task-closure spawning is not implemented. Live provider recovery has a separate
-validation gate; adapter code and offline tests do not establish that result.
-
-The original **v0.1 finite workflow grammar and IR remain compatible**. Its independent
-Python/Rust IR checkers are implemented; the Rust checker does not execute programs.
-General compact creates a non-consuming recovery handle; v0.1 compact consumes its
-source binding. Neither establishes measured LLM context-memory savings.
-
-**Still open:** three complete roadmap applications, checked Python/Rust/MCP/HTTP
-interop, general native execution/IR verification and comparable Rust performance,
-mechanized proofs and approved contracts, live-provider crash/recovery validation,
-formatter/LSP/package ecosystem, full release/first-use evidence and owner licensing.
-No full-language completion, Rust-performance or formal-soundness claim is made.
+Primordial is a statically typed, effect-checked control-plane language for durable, capability-confined multi-agent LLM systems.
+Its general core provides checked `I64` arithmetic, nominal records, tagged unions, lists, explicit generics, exhaustive `match`, closed modules, the 18-element CIA-Epistemic dual bilattice (`Knowledge × Storage × Access`), zero-existence-oracle `Withheld` admission, content-addressed Merkle provenance with lossless reversible compaction (`compact`, `compact_summary`, `recover`), single-transaction SQLite WAL durability (`swarm-2`, linearizable `foreign_at_most_once`), and structured concurrency (`spawn`, `await_all`, `await_any`, `cancel_all`, subtree-scoped `ChildScope` budgets, and typed blackboards).
+The original **v0.1 finite workflow grammar and IR remain compatible**.
 
 ## Install as a package (optional)
 
