@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Real stdio JSON-RPC fixture; enforces init -> initialized -> tools/call order."""
 import json
 from pathlib import Path

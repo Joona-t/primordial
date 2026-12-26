@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Idempotent SPDX header check/apply for the Python and Rust sources under language/.
 
 Owner decision 2026-10-27 (Licensing item 3): every ``*.py`` and ``*.rs`` under ``language/``
@@ -18,7 +18,7 @@ import re
 import sys
 
 LANGUAGE = Path(__file__).resolve().parents[1]
-EXPRESSION = 'Apache-2.0'
+EXPRESSION = 'AGPL-3.0-or-later'
 TAG = 'SPDX-License-Identifier'
 HEADERS = {'.py': '# %s: %s' % (TAG, EXPRESSION), '.rs': '// %s: %s' % (TAG, EXPRESSION)}
 EXCLUDED_DIRS = frozenset({'validation', 'reports', '__pycache__', 'target', 'out', '.venv', 'dist', '.git'})

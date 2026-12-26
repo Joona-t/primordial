@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Lane tooling_hardening_r1: the LSP server survives symlink loops in document and root URIs on every supported
 Python (3.11/3.12 raise RuntimeError from Path.resolve, 3.13+ OSError or nothing), and the tooling modules use the
 one canonical resolver instead of a bare Path.resolve(strict=True)."""

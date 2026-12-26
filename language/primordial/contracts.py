@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Host-approved contracts and kernel-checked, explicitly finite obligations.
 
 Source/contract data never becomes Python or Lean source verbatim. The small Lean

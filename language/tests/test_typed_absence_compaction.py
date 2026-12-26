@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Dual-engine verification for live typed absence (`State`: `state_observe`, `recovery_state`),
 provenance-linked prompt-shrinking reversible compaction (`compact_summary` + `recover`),
 and ergonomic builtins (`list_range`, `derive_try`)."""

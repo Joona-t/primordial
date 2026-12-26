@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Primordial IR v1 verifier. No crates, unsafe code, host execution, or inference.
 //! This is an independent checker, not a formally proven kernel or native runtime.
 

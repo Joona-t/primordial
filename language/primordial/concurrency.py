@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Structured local child lifetimes and shared host budgets."""
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass

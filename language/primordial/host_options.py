@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Host option grammar shared with the native CLI (native_src/src/cli.rs).
 
 argparse's own conversions gave the reference a second grammar for the host options a compiled

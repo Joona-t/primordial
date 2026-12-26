@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Two clean roots must yield byte-identical artifacts; tampering and missing dependencies must reject."""
 import io
 import json

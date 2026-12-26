@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Regression tests for Pillar 2 durable runtime optimizations:
 - PRAGMA data_version-guarded O(1) committed_output cache invalidation under external writes/tampering (R2)
 - Byte-identical streaming pre-canonicalized intent JSON and idempotency keys on both engines

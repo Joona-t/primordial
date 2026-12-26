@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Native HTTP transport. The worker is this same native executable, never Python.
 //! Gated behind the `http` Cargo feature (enabled by default and whenever a compiled
 //! program declares foreign externs); programs without externs omit TLS/HTTP frameworks

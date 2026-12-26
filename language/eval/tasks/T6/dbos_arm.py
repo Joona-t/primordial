@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T6 on DBOS 3.4 (SQLite system database): six child workflows started concurrently from the
 parent, each a retrying model step and a datasource transaction; then the merge."""
 import argparse

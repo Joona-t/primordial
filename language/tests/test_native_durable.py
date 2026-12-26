@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Discover the actual native durable process suite in the canonical test run."""
 import importlib.util
 from pathlib import Path

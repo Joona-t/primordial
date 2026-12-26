@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T3 on DBOS 3.4 (SQLite system database): a retrying step asks the model, a non-retrying
 step performs the move through the shared host tool. A step's result is checkpointed after
 it returns, so a kill between the move and its checkpoint would replay the move."""

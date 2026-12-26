@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Independent nominal, lexical, effect and exhaustiveness checking for IR1.
 use crate::{
     codec,
@@ -534,9 +534,9 @@ impl Checker {
             return t.args.first().is_some_and(|a| self.contains_opaque(a, visiting));
         }
         if let Some(decl) = self.program.types.get(&t.name) {
-            let key = t.to_string();
+            let key = t.name.clone();
             if !visiting.insert(key.clone()) {
-                return false;
+                return t.args.iter().any(|a| self.contains_opaque(a, visiting));
             }
             let sub: HashMap<String, Type> = decl
                 .type_params
@@ -569,9 +569,9 @@ impl Checker {
             return t.args.first().is_some_and(|a| self.contains_child(a, visiting));
         }
         if let Some(decl) = self.program.types.get(&t.name) {
-            let key = t.to_string();
+            let key = t.name.clone();
             if !visiting.insert(key.clone()) {
-                return false;
+                return t.args.iter().any(|a| self.contains_child(a, visiting));
             }
             let sub: HashMap<String, Type> = decl
                 .type_params
@@ -617,8 +617,11 @@ impl Checker {
             return;
         }
         if let Some(decl) = self.program.types.get(&t.name) {
-            let key = t.to_string();
+            let key = t.name.clone();
             if !visiting.insert(key.clone()) {
+                for a in &t.args {
+                    self.type_vars_in(a, vars, visiting, out);
+                }
                 return;
             }
             let sub: HashMap<String, Type> = decl

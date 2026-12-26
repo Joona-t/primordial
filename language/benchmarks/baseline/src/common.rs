@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Shared helpers for the VAL-C-BENCH Rust baselines: argument handling, JSON
 //! input, structured output, and the canonical JSON + SHA-256 identity used by
 //! the Primordial durable runtime (Python `json.dumps(sort_keys=True,

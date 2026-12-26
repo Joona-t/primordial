@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! List filter / map / reduce: keep `v % 3 != 0`, map to `2v - 1` with checked
 //! arithmetic, materialize the mapped list, then checked left-to-right sum and
 //! count, exactly like `workloads/lists.prm`.

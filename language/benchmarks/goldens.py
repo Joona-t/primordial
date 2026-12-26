@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Deterministic inputs and independently computed goldens for VAL-C-BENCH.
 
 Standard library only. Nothing here reads a candidate's output: goldens are

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Run the test modules in parallel worker processes and report per-module wall time.
 
 The serial `python3 -m unittest discover -s language/tests` stays the canonical gate; this is the

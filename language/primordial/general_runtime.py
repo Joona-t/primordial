@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Versioned durable host for the general language; schema2 is separate from v0.1."""
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -866,9 +866,11 @@ class DurableHost:
         for row in self.store.db.execute("SELECT identity FROM g_intents WHERE run=?", (self.run_id,)):
             try:
                 body = json.loads(row[0])
-            except (ValueError, TypeError):
-                continue
-            if not isinstance(body, dict) or body.get("kind") == "foreign":
+            except (ValueError, TypeError) as exc:
+                raise Diagnostic("E_JOURNAL", "Malformed prior intent") from exc
+            if not isinstance(body, dict):
+                raise Diagnostic("E_JOURNAL", "Malformed prior intent")
+            if body.get("kind") == "foreign":
                 continue
             r = body.get("role")
             if r == eff_role or (r is None and eff_role == self.pool.default_role):

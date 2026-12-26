@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Bounded local CLI provider adapter: executable binding without running anything, and the symlink-loop hazard
 of Path.resolve on Python 3.11/3.12 (fgates_repair_1 left this site open). No provider process is started here."""
 import errno

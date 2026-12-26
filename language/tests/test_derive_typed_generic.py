@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Generic `derive_typed<T>(prompt: Artifact<Text>) -> Outcome<T>` parity tests across both
 the Python reference engine and the compiled Rust AOT engine (closing Preprint §8 B1)."""
 import json

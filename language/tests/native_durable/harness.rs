@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Test-only process driver for the native Host API. This is not a language backend.
 use primordial_native::{
     diagnostic::{Control, Diagnostic},

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Comprehensive dual-engine (Python reference + compiled Rust AOT) verification suite
 for Primordial v1.2 Swarm Core (Waves 2A + 2B + 2C):
   - 2A: Heterogeneous ProviderPool (`--providers-config`, `primordial-providers-1`),

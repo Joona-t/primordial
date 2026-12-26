@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Module lockfile: creation, reuse, and rejection of edited, missing, colliding and escaping dependencies before any effect."""
 import hashlib
 import json

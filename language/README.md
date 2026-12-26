@@ -4,7 +4,7 @@
 > Primordial v1.4 hardens both engines (`rust-aot-typed-1` and Python reference) with polymorphic fixed-point `NoOpaque`/`NoChild` checking across generic instantiations, non-widening `ChildScope.profile` intersection against `--child-grants`, entry-return `NoChild` enforcement, empty-grant `E_PERMISSION` parity with `Authority.lean`, `--clear-uncommitted` liveness for pre-execution foreign crashes with live-holder `flock` checks, 16-effect foreign registry parity, exact `substr`/`instr` SQLite prefix checks (0 SQL `LIKE`), and `0700`/`0600` detached-call permissions.
 > It ships with **27 `#print axioms`-verified Lean 4.37.1 metatheory theorems** across 4 standalone abstract micro-models (`2,651` LOC; `2,751` LOC including `CoreExamples.lean` and `ContractModel.lean`; `0 sorry`, standard axioms only),
 > **49 test suites (541+ tests) + 1,035-case Python/Rust conformance gate**, deterministic **Rust-AOT compilation (`3/3` cross-root SHA-256 bit-identical Mach-O binaries)**,
-> and published **Apple M4 compiler benchmarks** (`1.125×` durable SQLite rollback-journal full-process / `1.122×` kernel; `2.511×` compute kernel / `1.255×` full-process vs. hand-written Rust; `VAL-C-BENCH` provisional `1.25×` gate status: `FAIL`, `parity_claimed=false`).
+> and published **Apple M1 Pro compiler benchmarks** (`1.243×` durable SQLite rollback-journal full-process / `1.238×` kernel; `2.479×` compute kernel / `1.236×` full-process vs. hand-written Rust; `VAL-C-BENCH` provisional `1.25×` gate status: `FAIL` [95% CI reaches `1.254×`], `parity_claimed=false`).
 > Code is dual-licensed under **GNU AGPL-3.0** ([`../LICENSE`](../LICENSE)) with commercial licensing via LoveSpark ([`../COMMERCIAL_LICENSE.md`](../COMMERCIAL_LICENSE.md)).
 > See the root [`README.md`](../README.md) for quickstart verification commands and empirical evaluation summaries.
 
@@ -359,7 +359,7 @@ python3 -m primordial compile notes.prm --output notes-native --json
 `compile` checks the program, lowers it to general IR, verifies that IR with the
 independently written Rust checker, emits Rust and builds a release binary with
 `cargo build --offline --locked`. The JSON result records the backend
-(`rust-aot-erased-1`), the closure hash, the SHA-256 of the IR, generated source,
+(`rust-aot-typed-1`), the closure hash, the SHA-256 of the IR, generated source,
 runtime sources and binary, the path remapping, the notice bundle and the `rustc`
 version. Cargo runs with the operator's rustc-flag variables (`RUSTFLAGS`,
 `CARGO_ENCODED_RUSTFLAGS`, `CARGO_BUILD_RUSTFLAGS`, `CARGO_TARGET_*_RUSTFLAGS`), profile
@@ -410,7 +410,7 @@ pool, mutually exclusive with `--provider*`), `--max-concurrency N` (1..64, defa
 wall time on stderr, [design/benchmarks.md](design/benchmarks.md)); `--fault-config
 FILE` (test-only injected failure points); and `--json`, which is accepted and changes
 nothing. Its other subcommands are `runtime-inspect --store S --run-id R` and
-`reconcile --store S --run-id R --address A --receipt FILE --attest`. It has no
+`reconcile --store S --run-id R --address A [--receipt FILE --attest | --foreign-adapter EXEC --foreign-registry REG [--clear-uncommitted]]`. It has no
 `--help`: an unknown option is `E_ARGUMENT` "Unknown or incomplete option --root" (the
 reference's `--root` and `--stop-after` do not exist here: the closure was resolved
 when the binary was built, and `--stop-after` is a v0.1 option) and missing inputs are
@@ -521,14 +521,14 @@ The benchmark reports the Python reference implementation only. See
 - [REMEMBRANCE.md](REMEMBRANCE.md): authorship, decisions, known gaps and continuation.
 - [AGENTS.md](AGENTS.md): scoped implementation instructions for future agents.
 
-The repository root has no license file at the reviewed base, and this branch does
-not add one there. The owner selected Apache-2.0 on 2026-10-26 for the new language
-implementation only; [LICENSE](LICENSE) and [NOTICE](NOTICE) in this directory
-record that choice and its scope. Original research outside `language/`, third-party
-crates and user-authored programs are not covered. No public release is authorized.
+Primordial (including this `language/` implementation) is publicly dual-licensed
+under **GNU AGPL-3.0** ([`LICENSE`](LICENSE) and [`../LICENSE`](../LICENSE)) for
+open-source and academic use, or a **Commercial License** from LoveSpark / Joona
+Mitro Miikael Tyrninoksa ([`../COMMERCIAL_LICENSE.md`](../COMMERCIAL_LICENSE.md)).
+See [`NOTICE`](NOTICE) for third-party Rust crate notice requirements.
 
-Contributing: changes to `language/` are accepted under Apache-2.0 section 5 (inbound =
-outbound) with a Developer Certificate of Origin 1.1 `Signed-off-by:` line on each commit,
+Contributing: changes to `language/` are accepted under the repository's dual-license
+terms with a Developer Certificate of Origin 1.1 `Signed-off-by:` line on each commit,
 no CLA and no copyright assignment; agent-assisted work is signed off by the human who
 submits it, and `Co-Authored-By` lines are not used. The terms and the repository's working
 rules are in [CONTRIBUTING.md](CONTRIBUTING.md).

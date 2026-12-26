@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T4, plain Python: a job is marked consumed in the same sqlite transaction that records its
 result; a kill before that transaction leaves the job unconsumed; resume is the same command."""
 import argparse

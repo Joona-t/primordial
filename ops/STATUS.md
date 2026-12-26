@@ -1,5 +1,7 @@
 # Full-language execution status
 
+> **Historical archive note (superseded 2026-12-26):** This file preserves the October 2026 internal development handoff. On 2026-12-26, the owner publicly released `Joona-t/primordial` (`v1.4.0`) under GNU AGPL-3.0 (`LICENSE`) + Commercial Dual License (`COMMERCIAL_LICENSE.md`). See the root `README.md` for current release status.
+
 This is an orchestration handoff, not a completion claim. Current as of 2026-10-26,
 USER-REQUESTED CHECKPOINT; execution stopped. Authoritative live state is the Zenith runtime; the original
 plan and numbered patches preserve its task topology in this repository.

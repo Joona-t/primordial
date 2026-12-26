@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Primordial v1.4 security, soundness, and reconciliation hardening tests.
 
 Fail-then-pass dual-engine regression tests (Python reference + compiled Rust AOT)
@@ -238,7 +238,7 @@ class V14SecuritySoundnessTests(unittest.TestCase):
         child_grants = self.root / "child_grants.json"
         child_grants.write_text(json.dumps(child_grants_dict), encoding="utf-8")
 
-        # 1) Python reference engine via execute_general(..., child_grants=...)
+        # 1) Python reference engine via BOTH execute_general AND `primordial run --child-grants` CLI
         prog = load(src, root=None, intrinsics=runtime_intrinsics())
         py_caps = Capabilities(caps_dict["grants"], child_profiles=caps_dict["child_profiles"])
         db_py_priv = self.root / "python_priv.sqlite"
@@ -248,6 +248,27 @@ class V14SecuritySoundnessTests(unittest.TestCase):
                 py_caps, child_grants=child_grants_dict,
             )
         self.assertEqual(ctx.exception.code, "E_DELEGATION", str(ctx.exception))
+
+        db_py_cli_priv = self.root / "python_cli_priv.sqlite"
+        code, body, err = self._run_json([
+            sys.executable, "-m", "primordial", "run", str(src),
+            "--lock", str(lock), "--store", str(db_py_cli_priv), "--run-id", "py-cli-priv",
+            "--capabilities", str(caps), "--child-grants", str(child_grants),
+            "--inputs", json.dumps({"use_priv": True}), "--json",
+        ])
+        self.assertEqual(code, 1, f"python CLI priv must fail: {body}{err}")
+        self.assertEqual(body["diagnostic"]["code"], "E_DELEGATION", f"python CLI: {body}")
+
+        db_py_cli_ok = self.root / "python_cli_ok.sqlite"
+        code, body, err = self._run_json([
+            sys.executable, "-m", "primordial", "run", str(src),
+            "--lock", str(lock), "--store", str(db_py_cli_ok), "--run-id", "py-cli-ok",
+            "--capabilities", str(caps), "--child-grants", str(child_grants),
+            "--inputs", json.dumps({"use_priv": False}), "--json",
+        ])
+        self.assertEqual(code, 0, f"python CLI narrow must succeed: {body}{err}")
+        self.assertEqual(body["result"]["tag"], "Ok", f"python CLI: {body}")
+        self.assertEqual(body["result"]["values"], ["PUBLIC_OK"])
 
         db_py_ok = self.root / "python_ok.sqlite"
         py_res = execute_general(
@@ -538,6 +559,156 @@ class V14SecuritySoundnessTests(unittest.TestCase):
             code, body, err = self._run_json(cmd)
             self.assertEqual(code, 0, f"{engine}: {body}{err}")
             self.assertEqual(body["result"], 1)
+
+    # 7. Generic spawn & nested child task compile and execute cleanly on Rust AOT + Python
+    def test_generic_spawn_and_nested_child_compile_and_run_both_engines(self):
+        src_text = (
+            "module main;\n"
+            "fn id<T>(x: T) -> T { return x; }\n"
+            "task main() -> Outcome<I64> effects [task.spawn, task.join] {\n"
+            "  let c = spawn id<I64>(42);\n"
+            "  return await_child<I64>(c);\n"
+            "}\n"
+        )
+        src, lock, binary = self._compile_native("gen_spawn", src_text)
+        for engine, cmd in (
+            ("python", [
+                sys.executable, "-m", "primordial", "run", str(src),
+                "--lock", str(lock), "--store", str(self.root / "gs_py.sqlite"),
+                "--run-id", "gs-py", "--allow", "task.spawn,task.join", "--json",
+            ]),
+            ("native", [
+                str(binary), "--lock", str(lock), "--store", str(self.root / "gs_nat.sqlite"),
+                "--run-id", "gs-nat", "--allow", "task.spawn,task.join", "--json",
+            ]),
+        ):
+            code, body, err = self._run_json(cmd)
+            self.assertEqual(code, 0, f"{engine}: {body}{err}")
+            self.assertEqual(body["result"]["tag"], "Ok")
+            self.assertEqual(body["result"]["values"], [42])
+
+    # 8. Non-regular polymorphic recursion (Evil<T> { Wrap(Evil<List<T>>), End(T) }) terminates cleanly
+    def test_non_regular_polymorphic_recursion_bounded_both_engines(self):
+        evil_src = (
+            "module main;\n"
+            "union Evil<T> { Wrap(Evil<List<T>>), End(T) }\n"
+            "task main() -> Evil<I64> effects [] { return End<I64>(42); }\n"
+        )
+        src, lock, binary = self._compile_native("evil_poly", evil_src)
+        for engine, cmd in (
+            ("python-pure", [sys.executable, "-m", "primordial", "run", str(src), "--json"]),
+            ("native-pure", [str(binary), "--json"]),
+            ("python-durable", [
+                sys.executable, "-m", "primordial", "run", str(src),
+                "--lock", str(lock), "--store", str(self.root / "evil_py.sqlite"),
+                "--run-id", "ev-py", "--allow", "store.read", "--json",
+            ]),
+            ("native-durable", [
+                str(binary), "--lock", str(lock), "--store", str(self.root / "evil_nat.sqlite"),
+                "--run-id", "ev-nat", "--allow", "store.read", "--json",
+            ]),
+        ):
+            code, body, err = self._run_json(cmd)
+            self.assertEqual(code, 0, f"{engine}: {body}{err}")
+            self.assertEqual(body["status"], "complete", f"{engine}: {body}")
+
+        # Non-regular polymorphic union sneaking Child<I64> in a recursive arg MUST still be rejected!
+        weird_src = (
+            "module main;\n"
+            "union Weird<T> { Step(Weird<Child<I64>>), End(T) }\n"
+            "task w(x: Weird<I64>) -> I64 effects [] { return 1; }\n"
+            "task main() -> I64 effects [task.spawn, task.join] {\n"
+            "  let c = spawn w(End<I64>(1));\n"
+            "  let _ = await_child<I64>(c);\n"
+            "  return 1;\n"
+            "}\n"
+        )
+        wp = self.root / "weird_poly.prm"
+        wp.write_text(weird_src, encoding="utf-8")
+        with self.assertRaises(Diagnostic) as ctx:
+            load(wp, root=None, intrinsics=runtime_intrinsics())
+        self.assertEqual(ctx.exception.code, "E_TYPE", str(ctx.exception))
+
+        # Passing Evil<I64> to derive_typed fails cleanly with E_LIMIT rather than hanging.
+        evil_derive = (
+            "module main;\n"
+            "union Evil<T> { Wrap(Evil<List<T>>), End(T) }\n"
+            "task main() -> Outcome<Evil<I64>> effects [store.read, store.write, model.call] {\n"
+            "  let p = remember(\"hi\");\n"
+            "  return derive_typed<Evil<I64>>(p);\n"
+            "}\n"
+        )
+        ep = self.root / "evil_derive.prm"
+        ep.write_text(evil_derive, encoding="utf-8")
+        ed_lock = self.root / "evil_derive.lock"
+        code, body, err = self._run_json([sys.executable, "-m", "primordial", "lock", str(ep), "--output", str(ed_lock), "--json"])
+        self.assertEqual(code, 0, f"lock: {body}{err}")
+        code, body, err = self._run_json([
+            sys.executable, "-m", "primordial", "run", str(ep),
+            "--lock", str(ed_lock), "--store", str(self.root / "ed_py.sqlite"),
+            "--run-id", "ed-py", "--allow", "store.read,store.write,model.call", "--json",
+        ])
+        self.assertEqual(code, 1, f"evil_derive python must fail E_LIMIT: {body}{err}")
+        self.assertEqual(body["diagnostic"]["code"], "E_LIMIT", f"evil_derive python: {body}")
+
+    # 9. Pure-mode entry cannot return Child<T> on BOTH Python and compiled Rust
+    def test_pure_mode_entry_cannot_return_child_python_and_native(self):
+        for tag, src_text in (
+            ("list_child", "module main;\nfn main() -> List<Child<I64>> { return []; }\n"),
+            ("outcome_child", "module main;\nfn main() -> Outcome<Child<I64>> { return Err<Child<I64>>(\"nope\"); }\n"),
+        ):
+            src, _lock, binary = self._compile_native(f"pure_{tag}", src_text)
+            for engine, cmd in (
+                ("python", [sys.executable, "-m", "primordial", "run", str(src), "--json"]),
+                ("native", [str(binary), "--json"]),
+            ):
+                code, body, err = self._run_json(cmd)
+                self.assertEqual(code, 1, f"{tag}/{engine}: {body}{err}")
+                self.assertEqual(body["diagnostic"]["code"], "E_ENTRY", f"{tag}/{engine}: {body}")
+
+    # 10. Corrupt intent JSON in g_intents fails closed E_JOURNAL in role_calls_reserved on BOTH engines
+    def test_corrupt_intent_json_fails_closed_role_calls_reserved_both_engines(self):
+        src_text = (
+            "module main;\n"
+            "task main() -> Text effects [store.read, store.write, model.call] {\n"
+            "  let p1 = remember(\"a\");\n"
+            "  let _r1 = derive_on(\"analyst\", p1);\n"
+            "  let _u = checkpoint();\n"
+            "  let p2 = remember(\"b\");\n"
+            "  let r2 = derive_on(\"analyst\", p2);\n"
+            "  return artifact_text(r2);\n"
+            "}\n"
+        )
+        src, lock, binary = self._compile_native("corrupt_role", src_text)
+        prov_cfg = self.root / "providers_corrupt.json"
+        prov_cfg.write_text(json.dumps({
+            "schema": "primordial-providers-1",
+            "default_role": "analyst",
+            "roles": {"analyst": {"kind": "stub", "max_calls": 2}},
+        }), encoding="utf-8")
+        for engine, base_cmd in (
+            ("python", [sys.executable, "-m", "primordial", "run", str(src)]),
+            ("native", [str(binary)]),
+        ):
+            db = self.root / f"corrupt_{engine}.sqlite"
+            run_id = f"cr-{engine}"
+            common = [
+                "--lock", str(lock), "--store", str(db), "--run-id", run_id,
+                "--providers-config", str(prov_cfg),
+                "--allow", "store.read,store.write,model.call", "--json",
+            ]
+            code, body, err = self._run_json(base_cmd + common)
+            self.assertEqual(code, 0, f"{engine} pause: {body}{err}")
+            self.assertEqual(body["status"], "paused", f"{engine}: {body}")
+            conn = sqlite3.connect(str(db))
+            try:
+                conn.execute("INSERT INTO g_intents(run, address, identity) VALUES (?, ?, ?)", (run_id, "corrupt/fake/0", "{NOT_JSON"))
+                conn.commit()
+            finally:
+                conn.close()
+            code, body, err = self._run_json(base_cmd + common)
+            self.assertEqual(code, 1, f"{engine} corrupt resume must fail E_JOURNAL: {body}{err}")
+            self.assertEqual(body["diagnostic"]["code"], "E_JOURNAL", f"{engine}: {body}")
 
 
 if __name__ == "__main__":

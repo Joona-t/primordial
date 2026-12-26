@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """A bounded grammar and static checker; never evaluates host language code."""
 
 from dataclasses import dataclass

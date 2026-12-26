@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T2 on DBOS 3.4 (SQLite system database): a retrying step per chunk and for the merge, one
 datasource transaction for the notes row."""
 import argparse

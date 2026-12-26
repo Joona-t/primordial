@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T4 on DBOS 3.4 (SQLite system database): the queue lives in the app database; taking a
 job, asking the model and recording the result are a transaction, a retrying step and a
 transaction, all inside one workflow that loops until the queue is empty."""

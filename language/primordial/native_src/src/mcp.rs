@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Bounded JSON-line MCP2025-03-26 subset, executed directly in Rust.
 use crate::codec::canonical;
 use crate::diagnostic::{fail, NResult};

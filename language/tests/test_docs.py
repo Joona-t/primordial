@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """The testable claims of the first-use documents (README, SPEC-v1, apps/README), pinned after VAL-F-DOCS
 revalidation r2 (`validation/docs_revalidation_r2`, eight lows) was repaired in round 3. Each test states the
 sentence it pins and exercises the reference CLI the way a new user would; a text assertion keeps the sentence

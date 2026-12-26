@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Fault-window matrix (design/rsi-2026-11-04.md B3, reference half): every journaled host
 operation of the general runtime × every phase the runtime can be interrupted at, generated from
 the runtime's own tables, each row run as interrupt-then-restart with the expected journal.

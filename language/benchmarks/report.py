@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Statistics and report writer for VAL-C-BENCH (standard library only).
 
 Input: the run record assembled by run.py (every sample of every run). Output:

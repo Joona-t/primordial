@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """The detached model-call worker (`--detached-calls`, 2026-11-05).
 
 One process per provider call, started by the runtime in its own session so it outlives the

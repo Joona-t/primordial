@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Detached model calls (`--detached-calls`, 2026-11-05): a worker process that outlives the program
 claims the call, runs the provider and writes the response row; the runtime, or the runtime that
 restarts after a kill, commits the receipt from that row. Driven through the CLI with a fake

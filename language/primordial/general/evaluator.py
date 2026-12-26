@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Reference evaluation with checked integers and explicit host-effect boundary."""
 import copy
 from contextlib import contextmanager
@@ -236,7 +236,9 @@ def build_type_spec(ty, program, token=None, *, allow_durable_handles=False):
     defs = {}
     opaque_names = {'Artifact', 'Recovery', 'Receipt', 'Child'}
 
-    def walk(t):
+    def walk(t, depth=0):
+        if depth > 128:
+            fail('E_LIMIT', 'Type specification nesting exceeds limit', token)
         if t.name in opaque_names:
             if allow_durable_handles and t.name != 'Child':
                 return {'opaque': str(t)}
@@ -245,7 +247,7 @@ def build_type_spec(ty, program, token=None, *, allow_durable_handles=False):
         if t.name in {'I64', 'Bool', 'Text', 'Unit'}:
             return t.name
         if t.name == 'List':
-            return {'list': walk(t.args[0])}
+            return {'list': walk(t.args[0], depth + 1)}
         if t.name not in program.types:
             fail('E_TYPE', f'Unsupported model result type {t}', token)
         key = str(t)
@@ -254,12 +256,12 @@ def build_type_spec(ty, program, token=None, *, allow_durable_handles=False):
             decl = program.types[t.name]
             sub = dict(zip(decl.type_params, t.args))
             if decl.kind == 'record':
-                defs[key] = {'kind': 'record', 'fields': [[fn, walk(ft.substitute(sub))] for fn, ft in decl.members]}
+                defs[key] = {'kind': 'record', 'fields': [[fn, walk(ft.substitute(sub), depth + 1)] for fn, ft in decl.members]}
             else:
-                defs[key] = {'kind': 'union', 'variants': [[vn, [walk(pt.substitute(sub)) for pt in ps]] for vn, ps in decl.members]}
+                defs[key] = {'kind': 'union', 'variants': [[vn, [walk(pt.substitute(sub), depth + 1) for pt in ps]] for vn, ps in decl.members]}
         return {'ref': key}
 
-    root = walk(ty)
+    root = walk(ty, 0)
     return {'defs': defs, 'root': root, 'type': str(ty)}
 
 def _type_contains_child(t, program, visiting=frozenset()):
@@ -268,10 +270,9 @@ def _type_contains_child(t, program, visiting=frozenset()):
     if t.name == 'List':
         return _type_contains_child(t.args[0], program, visiting)
     if t.name in program.types:
-        key = str(t)
-        if key in visiting:
-            return False
-        nv = visiting | {key}
+        if t.name in visiting:
+            return any(_type_contains_child(a, program, visiting) for a in t.args)
+        nv = visiting | {t.name}
         decl = program.types[t.name]
         sub = dict(zip(decl.type_params, t.args))
         if decl.kind == 'record':

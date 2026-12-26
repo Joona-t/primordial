@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Serializable general-core syntax and structural types (semantics 1)."""
 from dataclasses import dataclass
 from ..frontend import Diagnostic

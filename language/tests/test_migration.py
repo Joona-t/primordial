@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Store migration: prechange fixture retains identity, unknown versions reject without mutation,
 interruption rolls back, resume completes once, and engines keep opening migrated stores."""
 import hashlib

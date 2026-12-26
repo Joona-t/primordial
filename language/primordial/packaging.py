@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Reproducible package builds: staged inputs, normalized sdist, hashed receipt.
 
 The wheel that setuptools writes is already deterministic under SOURCE_DATE_EPOCH.

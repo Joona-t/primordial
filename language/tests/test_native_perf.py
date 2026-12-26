@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Semantic pins for the native runtime's performance work (design/native-performance.md, iteration 1).
 
 Every optimization there changed a mechanism and kept a rule; these tests hold the rules the

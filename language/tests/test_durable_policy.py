@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Durable store policy through the real CLI on both engines (owner decisions 2026-10-27).
 
 Declared store_meta semantics/format are enforced by every engine before any mutation;

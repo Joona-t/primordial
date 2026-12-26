@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Build artifact identity under actual concurrent compiler invocations."""
 import concurrent.futures
 import json

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Lockfile verification for a compiled binary (owner decision 2026-10-27, "Require
 //! --lock for new identities"). The document is the one the reference CLI writes
 //! (`primordial.lock`, schema `primordial-lock-1`; see lockfile.py `read_lock`): the same

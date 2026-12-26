@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """CLI extension for host authority, explicit reconciliation, and run inspection."""
 import json
 from pathlib import Path
@@ -12,6 +12,7 @@ from .general_runtime import inspect_general, reconcile, reconcile_foreign, veri
 
 def configure_run(parser):
     parser.add_argument("--capabilities", type=Path, action=Once, help="Host JSON capability map (grants/files/root/mailboxes/boards/child_profiles)")
+    parser.add_argument("--child-grants", type=Path, action=Once, help="Host JSON delegated capability grants for spawned child tasks")
     parser.add_argument("--providers-config", type=Path, action=Once, help="Host JSON provider pool config (primordial-providers-1); mutually exclusive with --provider*")
     parser.add_argument("--provider", default=None, action=Once, help="Model adapter for derive: stub, generic_cli, codex, gemini, or openai_http")
     parser.add_argument("--provider-executable", action=Once, help="Trusted local executable path for generic_cli, codex, or gemini providers")
@@ -38,6 +39,13 @@ def read_json(path):
         return json.loads(raw.decode("utf-8"))
     except (ValueError, UnicodeError) as exc:
         raise Diagnostic("E_CONFIG", "Invalid host JSON configuration") from exc
+
+
+def child_grants_from_args(args):
+    path = getattr(args, "child_grants", None)
+    if path is None:
+        return None
+    return read_json(path)
 
 
 def capabilities_from_args(args):

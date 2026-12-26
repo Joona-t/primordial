@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Bounded local CLI and local OpenAI-compatible HTTP providers. No paid-API SDK or ambient key."""
 from dataclasses import dataclass
 import hashlib

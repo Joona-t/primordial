@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Runtime helpers called by direct generated Rust code, never an AST evaluator.
 use crate::{
     diagnostic::{fail_at, Diagnostic, NResult},
@@ -396,7 +396,11 @@ pub fn build_type_spec(
         defs: &mut JsonMap<String, Json>,
         at: &Span,
         allow_durable_handles: bool,
+        depth: usize,
     ) -> NResult<Json> {
+        if depth > 128 {
+            return fail_at("E_LIMIT", "Type specification nesting exceeds limit", at);
+        }
         if matches!(t.name.as_str(), "Artifact" | "Recovery" | "Receipt" | "Child") {
             if allow_durable_handles && t.name != "Child" {
                 return Ok(json!({"opaque": t.to_string()}));
@@ -412,7 +416,7 @@ pub fn build_type_spec(
             return Ok(json!(t.name));
         }
         if t.name == "List" {
-            let elem = walk(&t.args[0], program, defs, at, allow_durable_handles)?;
+            let elem = walk(&t.args[0], program, defs, at, allow_durable_handles, depth + 1)?;
             return Ok(json!({"list": elem}));
         }
         let decl = program.types.get(&t.name).ok_or_else(|| {
@@ -433,7 +437,7 @@ pub fn build_type_spec(
                     let ft = m.ty.as_ref().unwrap().substitute(&sub);
                     fields.push(json!([
                         m.name,
-                        walk(&ft, program, defs, at, allow_durable_handles)?
+                        walk(&ft, program, defs, at, allow_durable_handles, depth + 1)?
                     ]));
                 }
                 json!({"kind": "record", "fields": fields})
@@ -448,6 +452,7 @@ pub fn build_type_spec(
                             defs,
                             at,
                             allow_durable_handles,
+                            depth + 1,
                         )?);
                     }
                     variants.push(json!([m.name, ps]));
@@ -459,7 +464,7 @@ pub fn build_type_spec(
         Ok(json!({"ref": key}))
     }
     let mut defs = JsonMap::new();
-    let root = walk(ty, program, &mut defs, at, allow_durable_handles)?;
+    let root = walk(ty, program, &mut defs, at, allow_durable_handles, 0)?;
     Ok(json!({"defs": Json::Object(defs), "root": root, "type": ty.to_string()}))
 }
 pub enum Frame<'a> {

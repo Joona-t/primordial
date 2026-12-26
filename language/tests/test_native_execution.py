@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Actual compiled executable goldens, Python-free runs and reference comparison."""
 import itertools
 from contextlib import closing

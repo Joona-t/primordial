@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Typed model results on the reference engine (design/typed-derive-research.md, B1):
 `derive_i64`, `derive_bool`, `derive_choice` validate the answer at the boundary, journal a
 rejected answer as an `invalid-answer` marker, re-issue the call up to MAX_INVALID times in the

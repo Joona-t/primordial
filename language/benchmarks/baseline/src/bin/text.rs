@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Unicode text indexing / token counts, exactly like `workloads/text.prm`:
 //! tokens are maximal runs between the six ASCII separators (space, tab, LF,
 //! CR, VT, FF) with empty tokens dropped; scalar length counts Unicode scalar

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """The five tasks of design/eval-protocol.md §3: fixed points, setup, Primordial inputs and
 the end-state checks. One module so that a check is the same function for every arm.
 """

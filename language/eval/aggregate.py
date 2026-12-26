@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Re-measure every cell of an evidence directory from its recorded calls and supervisor log
 (writing `result.v2.json` beside the original, which is never edited) and print the tables of
 design/eval-protocol.md §5 as Markdown.

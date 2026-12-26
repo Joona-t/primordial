@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """v1.3 runtime hardening tests (dual-engine: Python reference + Rust AOT):
   (a) SQLite LIKE wildcard elimination (underscore `_` task/module retry isolation & `foreign_` prefix)
   (b) OS kernel flock lease immunity against PID reuse in `holder_alive` and detached call workers

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Host CLI for generated direct native entry functions.
 use crate::{
     capabilities::Capabilities,
@@ -38,6 +38,7 @@ pub struct EntryMeta {
     pub name: &'static str,
     pub is_generic: bool,
     pub is_pure_fast: bool,
+    pub returns_child: bool,
     pub params: &'static [&'static str],
     pub at: &'static crate::ir::Span,
 }
@@ -223,9 +224,12 @@ fn type_contains_child(
             .is_some_and(|a| type_contains_child(a, program, visiting));
     }
     if let Some(decl) = program.types.get(&t.name) {
-        let key = t.to_string();
+        let key = t.name.clone();
         if !visiting.insert(key.clone()) {
-            return false;
+            return t
+                .args
+                .iter()
+                .any(|a| type_contains_child(a, program, visiting));
         }
         let sub: std::collections::HashMap<String, crate::types::Type> = decl
             .type_params
@@ -262,6 +266,16 @@ fn admit_inputs(program: &VerifiedProgram, name: &str, inputs: &Value) -> NResul
                 .at(&decl.at)
                 .into(),
         );
+    }
+    if let Some(ref res) = decl.result {
+        if type_contains_child(res, program, &mut BTreeSet::new()) {
+            return Err(Diagnostic::new(
+                "E_ENTRY",
+                "Entry function result cannot contain Child handles",
+            )
+            .at(&decl.at)
+            .into());
+        }
     }
     if decl
         .result
@@ -365,6 +379,16 @@ fn evaluate<'a>(
                 .into(),
         );
     }
+    if let Some(ref res) = decl.result {
+        if type_contains_child(res, program, &mut BTreeSet::new()) {
+            return Err(Diagnostic::new(
+                "E_ENTRY",
+                "Entry function result cannot contain Child handles",
+            )
+            .at(&decl.at)
+            .into());
+        }
+    }
     if !inputs.as_object().is_some_and(|o| {
         o.len() == decl.members.len() && decl.members.iter().all(|m| o.contains_key(&m.name))
     }) {
@@ -397,6 +421,14 @@ fn evaluate_fast(
                 .at(entry_meta.at)
                 .into(),
         );
+    }
+    if entry_meta.returns_child {
+        return Err(Diagnostic::new(
+            "E_ENTRY",
+            "Entry function result cannot contain Child handles",
+        )
+        .at(entry_meta.at)
+        .into());
     }
     if !inputs.as_object().is_some_and(|o| {
         o.len() == entry_meta.params.len() && entry_meta.params.iter().all(|p| o.contains_key(*p))

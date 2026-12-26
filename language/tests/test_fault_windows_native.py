@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """The fault-window matrix of test_fault_windows.py run against the compiled binary (B3, second
 half): the same programs, compiled; the same phases, injected with `--fault-config`; the same
 restart and replay; provider calls counted by the eval shim in stub mode (`--provider claude

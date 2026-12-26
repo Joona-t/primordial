@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Explicit, transactional store migration with backups and receipts.
 
 Engines mark stores with SQLite's user_version alone and never migrate on open. This

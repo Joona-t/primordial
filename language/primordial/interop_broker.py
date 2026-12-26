@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Private bounded subprocess broker. Parent owns timeout, cancellation and group reap.
 
 Not an OS sandbox. Only trusted host configuration reaches this process. The ABI

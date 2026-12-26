@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Content-identity lockfile for Primordial module closures.
 
 The loader already resolves imports under a host root and binds the closure hash into

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Read-only, run-scoped trace of a durable journal (VAL-F-TRACE).
 
 The store is opened with SQLite's ``mode=ro`` URI and ``query_only``; nothing here

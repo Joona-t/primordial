@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Generate the one `claude` shim every VAL-X-EVAL arm calls (design/eval-protocol.md §4).
 
 The shim is a self-contained Python script with its configuration baked in, because the

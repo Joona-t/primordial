@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Offline check of the VAL-X-EVAL harness (design/eval-protocol.md §8.2): the shim in stub
 mode, the supervisor, the measures and the T1 check, on the plain Python arm and on the
 Primordial arm. Never a provider call; never evidence. The DBOS arm needs its own venv and

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """The one supervisor every VAL-X-EVAL arm runs under (design/eval-protocol.md §4).
 
 Start the program; on any non-zero exit start the same command again, at most

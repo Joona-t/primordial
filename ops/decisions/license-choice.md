@@ -1,5 +1,7 @@
 # Owner decision: language distribution terms
 
+> **Superseded 2026-12-26:** On 2026-12-26, the owner (Joona Mitro Miikael Tyrninoksa) superseded the October 2026 private Apache-2.0 draft below and publicly released `Joona-t/primordial` (including `language/`) under **GNU AGPL-3.0 + Commercial Dual License** (`LICENSE`, `language/LICENSE`, `COMMERCIAL_LICENSE.md`). The original October 2026 note is preserved below for historical provenance only.
+
 Status: owner selected Apache-2.0 on 2026-10-26 in an explicit answer to the
 licensing question. License text/metadata will be applied and validated during the
 distribution/licensing stage; no public release is authorized. This decision concerns the

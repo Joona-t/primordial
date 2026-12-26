@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Canonical CLI integration for separately host-approved specifications."""
 from pathlib import Path
 import json

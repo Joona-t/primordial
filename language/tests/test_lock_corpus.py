@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """One corpus of malformed lock documents, fed to both engines (S13 of `validation/simplicity_revalidation_r2`).
 
 `design/lockfile.md`, "Integrity checks, one list", numbers every statement either engine makes about a lock document in

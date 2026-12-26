@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Production native providers (`stub`, `generic_cli`, `codex`, `gemini`, `openai_http`).
 //! No paid-API SDK or ambient credential lookup.
 use crate::diagnostic::{fail, Diagnostic, NResult};

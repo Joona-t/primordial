@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Harness correctness for VAL-C-BENCH at tiny sizes: goldens, input determinism,
 output normalization, type-strict golden comparison, in-process timing capture,
 process measurement, baseline source discipline and report schema. No Cargo, no

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """VAL-C-BENCH harness: build, verify correctness, then time (standard library only).
 
 One canonical way to run the frozen protocol (ops/evaluation-protocol.md, revision 1):

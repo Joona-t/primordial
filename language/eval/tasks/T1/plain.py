@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T1, plain Python: hand-rolled checkpointing in sqlite, resume is the same command."""
 import argparse
 import json

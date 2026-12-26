@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Fresh isolated installation: build, inspect, install into a new venv, run from an unrelated cwd."""
 import hashlib
 import json
@@ -180,9 +180,9 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(summary['packages'], len(detail['packages']))
         self.assertGreater(summary['packages'], 50)
         self.assertEqual(['LICENSE', 'NOTICE'], summary['own_files_included'])
-        self.assertIn('Apache License', (output / 'LICENSE').read_text())
+        self.assertIn('GNU AFFERO GENERAL PUBLIC LICENSE', (output / 'LICENSE').read_text())
         self.assertIn('Copyright 2026 Joona Tyrninoksa', (output / 'NOTICE').read_text())
-        self.assertEqual('Apache-2.0', detail['own'][0]['license'])
+        self.assertEqual('AGPL-3.0-or-later', detail['own'][0]['license'])
         by_name = {p['name']: p for p in detail['packages']}
         self.assertIn('encoding_rs', by_name)
         self.assertEqual(['Apache-2.0', 'BSD-3-Clause'], by_name['encoding_rs']['selected_terms'])

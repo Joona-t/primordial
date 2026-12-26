@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Dual-engine multi-provider adapter suite (`generic_cli`, `codex`, `gemini`, `openai_http`)
 and deterministic L1-L3 guard ensuring no built-in `claude` CLI provider exists in Python or Rust."""
 import hashlib

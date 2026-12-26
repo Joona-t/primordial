@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Compile hardening: operator rustc flags cleared and recorded, default notice bundle, explicit nesting bound.
 
 Repair round 1 (validation/compile_hardening_scrutiny_r1): operator profile overrides cleared, recorded and

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T6, plain Python: six concurrent model calls with per-note sqlite checkpoints, then the merge."""
 import argparse
 import json

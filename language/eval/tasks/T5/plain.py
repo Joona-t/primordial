@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T5, plain Python: the decrement and the 'line applied' record are one sqlite transaction
 with a compare-and-swap on the version; resume is the same command."""
 import argparse

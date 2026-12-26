@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """The one host tool that moves a note in T3, for every arm.
 
 Primordial reaches it through the foreign ABI (`{"abi":"primordial-foreign-1",

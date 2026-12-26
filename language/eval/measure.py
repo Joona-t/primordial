@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """The four measures of design/eval-protocol.md §5, computed from the shim log, the
 supervisor log and the task check. Tokens are the CLI's reported `usage`: input,
 output, cache-creation and cache-read tokens summed, with the components kept.

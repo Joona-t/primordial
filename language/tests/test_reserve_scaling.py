@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Tripwire for the model-call reserve path: its cost per call must not grow with the number of
 calls already journaled in the run. On 2026-11-04 a port summed an `attempts` field by parsing
 every intent row on every reserve; each intent carries the run identity with its inputs, so the

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Read-only run tracing through the real CLI over stores the shipped apps wrote: complete, paused,
 error and uncertain runs; byte-identical stores; one-run scoping; hidden bodies; redacted receipts
 (credential-like keys in any spelling, URL queries) and redacted unreceipted foreign intents; WAL-mode

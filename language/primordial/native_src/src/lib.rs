@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 pub use serde_json;
 pub mod codec;
 pub mod diagnostic;

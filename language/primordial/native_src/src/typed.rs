@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Unboxed typed runtime primitives for the monomorphized native AOT backend (`rust-aot-typed-1`).
 //!
 //! Every helper here preserves the exact reference semantics (fuel accounting to the span,

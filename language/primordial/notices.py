@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Third-party notice bundle for compiled Primordial applications.
 
 A compiled Primordial program links the Primordial native runtime and the Rust

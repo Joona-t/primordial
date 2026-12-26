@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Typed model results on the compiled engine, driven through the eval shim in stub mode with
 scripted answers: the same contract as test_typed_derive.py on the reference."""
 import json

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """CLI surface for store inspection and explicit migration."""
 from pathlib import Path
 

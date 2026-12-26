@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Direct Rust AOT emission after independent executable-representation checking."""
 from importlib.resources import files
 from contextlib import contextmanager
@@ -1630,12 +1630,31 @@ class Emitter:
             return self.emit_from_json(ty, '&' + jres, at, '0', True) + '?'
         raise Diagnostic('E_IR_OPCODE', 'Unrecognized checked native node')
 
+    def _type_contains_child(self, typ, visiting=frozenset()):
+        name = typ['name']
+        if name == 'Child':
+            return True
+        if name == 'List':
+            return self._type_contains_child(typ['args'][0], visiting)
+        if name in self.type_decls:
+            if name in visiting:
+                return any(self._type_contains_child(a, visiting) for a in typ['args'])
+            nv = visiting | {name}
+            decl = self.type_decls[name]
+            sub = dict(zip(decl['type_params'], typ['args']))
+            if decl['kind'] == 'record':
+                return any(self._type_contains_child(subst_type(m['type'], sub), nv) for m in decl['members'])
+            return any(self._type_contains_child(subst_type(p, sub), nv) for m in decl['members'] for p in m['payload'])
+        return False
+
     def build_type_spec(self, typ, *, allow_durable_handles=False):
         """Build the canonical self-contained TypeSpec JSON descriptor, byte-identical to
         `general/evaluator.py::build_type_spec`."""
         defs = {}
 
-        def walk(t):
+        def walk(t, depth=0):
+            if depth > 128:
+                raise Diagnostic('E_LIMIT', 'Type specification nesting exceeds limit')
             name = t['name']
             if name in OPAQUE_NAMES:
                 if allow_durable_handles and name != 'Child':
@@ -1645,7 +1664,7 @@ class Emitter:
             if name in {'I64', 'Bool', 'Text', 'Unit'}:
                 return name
             if name == 'List':
-                return {'list': walk(t['args'][0])}
+                return {'list': walk(t['args'][0], depth + 1)}
             key = type_display(t)
             if key not in defs:
                 defs[key] = None
@@ -1654,16 +1673,16 @@ class Emitter:
                 if decl['kind'] == 'record':
                     defs[key] = {
                         'kind': 'record',
-                        'fields': [[m['name'], walk(subst_type(m['type'], sub))] for m in decl['members']],
+                        'fields': [[m['name'], walk(subst_type(m['type'], sub), depth + 1)] for m in decl['members']],
                     }
                 else:
                     defs[key] = {
                         'kind': 'union',
-                        'variants': [[m['name'], [walk(subst_type(p, sub)) for p in m['payload']]] for m in decl['members']],
+                        'variants': [[m['name'], [walk(subst_type(p, sub), depth + 1) for p in m['payload']]] for m in decl['members']],
                     }
             return {'ref': key}
 
-        root = walk(typ)
+        root = walk(typ, 0)
         return json.dumps({'defs': defs, 'root': root, 'type': type_display(typ)}, ensure_ascii=True, sort_keys=True, separators=(',', ':'))
 
     def _push_frame(self, span, at, lines):
@@ -2092,10 +2111,12 @@ class Emitter:
             self.sites = {}
             is_self_rec = name in self.fn_callees[name]
             pnames_arr = '&[' + ','.join(rust_string(m['name']) for m in decl['members']) + ']'
+            returns_child = self._type_contains_child(decl['result']) if not decl['type_params'] else False
             entry_metas.append(
                 'EntryMeta{name:' + rust_string(name)
                 + ',is_generic:' + ('true' if decl['type_params'] else 'false')
                 + ',is_pure_fast:' + ('true' if self.pure_fast[name] else 'false')
+                + ',returns_child:' + ('true' if returns_child else 'false')
                 + ',params:' + pnames_arr
                 + ',at:&SPANS[' + str(fn_sidx) + ']}'
             )
@@ -2246,7 +2267,7 @@ class Emitter:
                         'let __prog=program.expect("verified");'
                         'let __decl=&__prog.functions[name];'
                         'let mut __tas:Vec<Type>=Vec::with_capacity(type_args.len());'
-                        'for __ta in type_args{__tas.push(Type::parse(__ta.as_str().unwrap_or("")).map_err(|e|primordial_native::diagnostic::Diagnostic::new("E_HOST_VALUE",e))?);}'
+                        'for __ta in type_args{__tas.push(Type::parse(__ta.as_str().unwrap_or("")).ok_or_else(||primordial_native::diagnostic::Diagnostic::new("E_HOST_VALUE","Invalid child type argument"))?);}'
                         'let __sub:HashMap<String,Type>=__decl.type_params.iter().cloned().zip(__tas.iter().cloned()).collect();'
                         'let mut __vals:Vec<Val>=Vec::with_capacity(__decl.members.len());'
                         'for (__i,__m) in __decl.members.iter().enumerate(){__vals.push(value::from_json(&args[__i],&__m.ty.as_ref().unwrap().substitute(&__sub),__prog,&__decl.at,0,true)?);}'

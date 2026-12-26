@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """The three shipped applications execute as standalone native programs."""
 from contextlib import closing
 import json

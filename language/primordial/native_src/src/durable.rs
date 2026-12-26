@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Schema2 journal compatible with the reference host. No database lock spans
 //! provider execution, foreign invocation, or a child join.
 use crate::{

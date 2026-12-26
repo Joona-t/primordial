@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Transactional typed append-only stigmergic blackboards; zero-poll Condvar wakeups.
 use crate::{
     codec::{canonical, digest, parse_strict},

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Arm-neutral readers of a run's end state (design/eval-protocol.md §3, §5).
 
 Primordial's state is in its own store (`store.sqlite`, tables `g_outbox`, `g_state`,

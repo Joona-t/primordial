@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """VAL-X-EVAL runner (design/eval-protocol.md §8): task × arm × replication cells, each in
 its own run directory with its own shim, under one supervisor, measured by one script.
 

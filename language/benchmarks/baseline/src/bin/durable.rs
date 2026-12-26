@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Durable artifact chain / outbox, equivalent work to `workloads/durable.prm`
 //! executed by the Primordial durable runtime: for each event text, in order,
 //! remember → derive (240-scalar extractive stub, source-linked) → compact →

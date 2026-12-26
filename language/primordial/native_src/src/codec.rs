@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Canonical Python ensure_ascii=True, sort_keys=True, separators=(',',':').
 use serde_json::Value;
 #[cfg(not(target_os = "macos"))]

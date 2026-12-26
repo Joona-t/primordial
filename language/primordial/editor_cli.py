@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Editor CLI registration, independent of durable runtime dispatch."""
 import os
 from pathlib import Path

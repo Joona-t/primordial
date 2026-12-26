@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T3, plain Python: the model's destination is checkpointed before the move, and a note
 whose move was recorded is never moved again; resume is the same command."""
 import argparse

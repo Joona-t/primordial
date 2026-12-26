@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Versioned, bounded IR. Verification never trusts frontend-inferred result types."""
 
 import struct

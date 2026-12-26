@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Stale-identity guard for the published benchmark report (VAL-C-BENCH).
 
 `benchmarks/report.json` records what was built: the content hash of the native runtime

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Executed ABI fixtures; no mock transports or real model/provider requests."""
 import json
 import os

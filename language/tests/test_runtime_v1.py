@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """General runtime contract probes. Providers here are explicitly local fixtures."""
 import json
 import os

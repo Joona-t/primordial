@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Structured local children. Persistent state and authority remain DurableHost's job.
 use crate::diagnostic::{fail, Diagnostic, NResult};
 use crate::process::{Budget, Cancellation};

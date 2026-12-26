@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Checked, comment-preserving canonical layout for both source grammars.
 
 The canonical layout is the one SPEC-v1, the README and the shipped programs are written

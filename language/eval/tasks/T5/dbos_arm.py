@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """T5 on DBOS 3.4 (SQLite system database): a retrying model step per line, one datasource
 transaction per decrement (checkpointed with the write)."""
 import argparse

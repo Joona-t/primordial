@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Nominal type and effect checking for general semantics 1."""
 import errno
 import hashlib
@@ -124,10 +124,12 @@ class Checker:
                 out |= self.type_vars_in(a, vars, visiting)
             return out
         if t.name in self.types:
-            key = str(t)
-            if key in visiting:
-                return set()
-            nv = visiting | {key}
+            if t.name in visiting:
+                out = set()
+                for a in t.args:
+                    out |= self.type_vars_in(a, vars, visiting)
+                return out
+            nv = visiting | {t.name}
             decl = self.types[t.name]
             sub = dict(zip(decl.type_params, t.args))
             out = set()
@@ -146,10 +148,9 @@ class Checker:
         if t.name == 'List':
             return self.contains_opaque(t.args[0], visiting)
         if t.name in self.types:
-            key = str(t)
-            if key in visiting:
-                return False
-            nv = visiting | {key}
+            if t.name in visiting:
+                return any(self.contains_opaque(a, visiting) for a in t.args)
+            nv = visiting | {t.name}
             decl = self.types[t.name]
             sub = dict(zip(decl.type_params, t.args))
             if decl.kind == 'record':
@@ -162,10 +163,9 @@ class Checker:
         if t.name == 'List':
             return self.contains_child(t.args[0], visiting)
         if t.name in self.types:
-            key = str(t)
-            if key in visiting:
-                return False
-            nv = visiting | {key}
+            if t.name in visiting:
+                return any(self.contains_child(a, visiting) for a in t.args)
+            nv = visiting | {t.name}
             decl = self.types[t.name]
             sub = dict(zip(decl.type_params, t.args))
             if decl.kind == 'record':

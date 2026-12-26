@@ -1,6 +1,6 @@
-# SPDX-License-Identifier: Apache-2.0
-"""Every Python and Rust source under language/ carries the SPDX header (owner decision 2026-10-27, Licensing 3);
-LICENSE is the byte-exact Apache-2.0 text and NOTICE carries the confirmed copyright line. The scope is the
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Every Python and Rust source under language/ carries the SPDX header (owner dual-license decision 2026-12-26);
+LICENSE is the byte-exact GNU AGPL-3.0 text and NOTICE carries the confirmed copyright line. The scope is the
 tool's own, so the guard and the tool cannot drift; validation/ and reports/ are evidence and are excluded."""
 import hashlib
 import json
@@ -14,10 +14,10 @@ LANGUAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LANGUAGE / 'tools'))
 import spdx_headers  # noqa: E402  (language/tools/spdx_headers.py)
 
-LICENSE_SHA256 = 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
+LICENSE_SHA256 = '0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0'
 COPYRIGHT_LINE = 'Copyright 2026 Joona Tyrninoksa'
-PY_HEADER = '# SPDX-License-Identifier: Apache-2.0'
-RS_HEADER = '// SPDX-License-Identifier: Apache-2.0'
+PY_HEADER = '# SPDX-License-Identifier: AGPL-3.0-or-later'
+RS_HEADER = '// SPDX-License-Identifier: AGPL-3.0-or-later'
 
 
 class SpdxHeaderTests(unittest.TestCase):
@@ -130,7 +130,7 @@ class SpdxHeaderTests(unittest.TestCase):
 
     def test_license_text_and_notice_copyright_line(self):
         digest = hashlib.sha256((LANGUAGE / 'LICENSE').read_bytes()).hexdigest()
-        self.assertEqual(LICENSE_SHA256, digest, 'language/LICENSE must stay the byte-exact Apache-2.0 text')
+        self.assertEqual(LICENSE_SHA256, digest, 'language/LICENSE must stay the byte-exact GNU AGPL-3.0 text')
         notice = (LANGUAGE / 'NOTICE').read_text(encoding='utf-8').splitlines()
         self.assertIn(COPYRIGHT_LINE, notice, 'NOTICE must carry the owner-confirmed copyright line')
         self.assertEqual('Primordial language implementation', notice[0])

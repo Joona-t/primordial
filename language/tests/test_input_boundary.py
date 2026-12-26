@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Host input file boundary: 16 MiB in both engines, through the real CLI.
 
 Owner decision 2026-10-27 (ops/decisions/owner-decisions-2026-10-27.md, "Host input
