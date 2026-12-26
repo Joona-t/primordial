@@ -35,16 +35,39 @@ def open_results(path):
     return db
 
 
-def claim(db, run_id, key, holder):
-    """Insert the pending row; False when the key is already owned."""
+def claim(db, run_id, key, holder, claim_token=None):
+    """Insert or upgrade the pending row; False when the key is already owned by another worker."""
+    db.execute("BEGIN IMMEDIATE")
     try:
-        db.execute("BEGIN IMMEDIATE")
-        db.execute("INSERT INTO call_results VALUES (?,?,?)", (run_id, key, canonical({"pending": True, "holder": holder})))
-        db.execute("COMMIT")
-        return True
+        row = db.execute("SELECT body FROM call_results WHERE run=? AND address=?", (run_id, key)).fetchone()
+        pending_body = canonical({"pending": True, "holder": holder})
+        if row is None:
+            db.execute("INSERT INTO call_results VALUES (?,?,?)", (run_id, key, pending_body))
+            db.execute("COMMIT")
+            return True
+        try:
+            existing = json.loads(row[0])
+        except ValueError:
+            db.execute("ROLLBACK")
+            return False
+        if (
+            isinstance(existing, dict)
+            and existing.get("pending") is True
+            and existing.get("pre_claimed") is True
+            and claim_token is not None
+            and existing.get("claim_token") == claim_token
+        ):
+            db.execute("UPDATE call_results SET body=? WHERE run=? AND address=?", (pending_body, run_id, key))
+            db.execute("COMMIT")
+            return True
+        db.execute("ROLLBACK")
+        return False
     except sqlite3.IntegrityError:
         db.execute("ROLLBACK")
         return False
+    except BaseException:
+        db.execute("ROLLBACK")
+        raise
 
 
 def main(argv):
@@ -64,7 +87,7 @@ def main(argv):
     holder = {"pid": os.getpid(), "token": token, "lock_file": lock_path}
     db = open_results(config["results"])
     try:
-        if not claim(db, run_id, key, holder):
+        if not claim(db, run_id, key, holder, config.get("claim_token")):
             return 3
         # The provider learns which program it serves; a fault injector that kills "the program"
         # kills that process, not this worker (eval shim, amendment 8).

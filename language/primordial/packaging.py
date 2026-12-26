@@ -23,7 +23,7 @@ import zipfile
 
 from .frontend import Diagnostic
 
-DEFAULT_EPOCH = 1792972800  # experimental fixed value from ops/decisions/distribution-readiness.md, not a release date
+DEFAULT_EPOCH = 1792972800  # fixed SOURCE_DATE_EPOCH for reproducible archives
 STAGED_FILES = ['pyproject.toml', 'MANIFEST.in', 'README.md', 'LICENSE', 'NOTICE', 'SPEC.md', 'SPEC-v1.md']
 STAGED_DIRS = ['primordial', 'apps', 'examples']
 IGNORED = shutil.ignore_patterns('__pycache__', '*.pyc', '*.pyo', 'target', 'out', '*.sqlite', '*.sqlite-wal', '*.sqlite-shm', '.DS_Store')

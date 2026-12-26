@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: Apache-2.0
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 import Init
 /-!
 Mechanized Lean 4 durability, replay, detached-call, outbox, and typed-boundary

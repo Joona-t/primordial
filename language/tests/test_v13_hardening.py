@@ -361,8 +361,9 @@ class V13HardeningTests(unittest.TestCase):
                 holder_alive({"pid": os.getpid(), "token": "recycled-self", "lock_file": str(unlocked)}),
                 "Current process PID with unknown token and unlocked lock_file must be False",
             )
-            # Missing lock_file (ENOENT) -> False even with live PID.
-            self.assertFalse(
+            # Missing lock_file (ENOENT) with live PID MUST fail closed (True) to block
+            # single-file `.lock` unlink bypasses; once the process exits it becomes False.
+            self.assertTrue(
                 holder_alive({"pid": sleeper.pid, "token": "gone", "lock_file": str(self.root / "no-such.lock")}),
             )
             # Legacy holder WITHOUT lock_file falls back to kill(pid, 0).
@@ -370,6 +371,9 @@ class V13HardeningTests(unittest.TestCase):
         finally:
             sleeper.kill()
             sleeper.wait()
+        self.assertFalse(
+            holder_alive({"pid": sleeper.pid, "token": "gone", "lock_file": str(self.root / "no-such.lock")}),
+        )
         self.assertFalse(holder_alive({"pid": sleeper.pid, "token": "legacy"}))
 
         # Live subprocess holding flock -> True; after SIGKILL -> False!

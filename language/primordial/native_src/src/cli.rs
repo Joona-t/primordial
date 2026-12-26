@@ -14,7 +14,7 @@ use crate::{
 };
 use serde_json::{json, Value};
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashSet},
     env, fs,
     io::Read,
     path::Path,
@@ -101,7 +101,7 @@ impl Timing {
     }
 }
 /// Host input files (`--input-file`) are bounded to 16 MiB in both engines, matching
-/// the text value limit (owner decision 2026-10-27, ops/decisions/native-input-boundaries.md).
+/// the text value limit.
 /// Host configuration files (capabilities, registry, grants, faults, receipts) keep 1 MiB.
 const HOST_INPUT_FILE_LIMIT: u64 = 16 * 1048576;
 const HOST_CONFIG_FILE_LIMIT: u64 = 1048576;
@@ -214,14 +214,23 @@ fn type_contains_child(
     program: &VerifiedProgram,
     visiting: &mut BTreeSet<String>,
 ) -> bool {
+    type_contains_child_memo(t, program, visiting, &mut HashSet::new())
+}
+
+fn type_contains_child_memo(
+    t: &crate::types::Type,
+    program: &VerifiedProgram,
+    visiting: &mut BTreeSet<String>,
+    seen: &mut HashSet<String>,
+) -> bool {
     if t.name == "Child" {
         return true;
     }
-    if t.name == "List" {
+    if matches!(t.name.as_str(), "List" | "Artifact" | "Recovery") {
         return t
             .args
-            .first()
-            .is_some_and(|a| type_contains_child(a, program, visiting));
+            .iter()
+            .any(|a| type_contains_child_memo(a, program, visiting, seen));
     }
     if let Some(decl) = program.types.get(&t.name) {
         let key = t.name.clone();
@@ -229,7 +238,12 @@ fn type_contains_child(
             return t
                 .args
                 .iter()
-                .any(|a| type_contains_child(a, program, visiting));
+                .any(|a| type_contains_child_memo(a, program, visiting, seen));
+        }
+        let inst_key = t.to_string();
+        if !seen.insert(inst_key) {
+            visiting.remove(&key);
+            return false;
         }
         let sub: std::collections::HashMap<String, crate::types::Type> = decl
             .type_params
@@ -239,14 +253,16 @@ fn type_contains_child(
             .collect();
         let hit = if decl.kind == "record" {
             decl.members.iter().any(|m| {
-                m.ty.as_ref()
-                    .is_some_and(|ft| type_contains_child(&ft.substitute(&sub), program, visiting))
+                m.ty.as_ref().is_some_and(|ft| {
+                    type_contains_child_memo(&ft.substitute(&sub), program, visiting, seen)
+                })
             })
         } else {
             decl.members.iter().any(|m| {
                 m.payload.as_ref().is_some_and(|ps| {
-                    ps.iter()
-                        .any(|pt| type_contains_child(&pt.substitute(&sub), program, visiting))
+                    ps.iter().any(|pt| {
+                        type_contains_child_memo(&pt.substitute(&sub), program, visiting, seen)
+                    })
                 })
             })
         };
@@ -276,17 +292,6 @@ fn admit_inputs(program: &VerifiedProgram, name: &str, inputs: &Value) -> NResul
             .at(&decl.at)
             .into());
         }
-    }
-    if decl
-        .result
-        .as_ref()
-        .is_some_and(|r| type_contains_child(r, program, &mut BTreeSet::new()))
-    {
-        return Err(
-            Diagnostic::new("E_ENTRY", "Entry function result cannot contain Child handles")
-                .at(&decl.at)
-                .into(),
-        );
     }
     if !inputs.as_object().is_some_and(|o| {
         o.len() == decl.members.len() && decl.members.iter().all(|m| o.contains_key(&m.name))

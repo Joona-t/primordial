@@ -31,6 +31,6 @@ For commercial licensing inquiries, contact the author via the repository at
 ## 3. Evaluation Datasets & Benchmark Ledgers — CC BY 4.0
 The accompanying Stage-2 empirical evaluation datasets, pre-registration
 digests, statistical summaries, and immutable JSONL execution ledgers
-(`stage2-eval/`) are licensed separately under the **Creative Commons
-Attribution 4.0 International (CC BY 4.0)** license. See `DATA_LICENSE` for the
-full legal text.
+(archived on Zenodo at `doi:10.5281/zenodo.25647373`) are licensed separately
+under the **Creative Commons Attribution 4.0 International (CC BY 4.0)**
+license. See `DATA_LICENSE` for the full legal text.

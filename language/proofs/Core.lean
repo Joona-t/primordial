@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
 import Init
 
 /- Untyped syntax: well-formedness is a separate proposition, not baked into Expr. -/

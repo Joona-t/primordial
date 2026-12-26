@@ -8,7 +8,7 @@ use crate::{
 };
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 #[derive(Clone, Debug)]
 pub struct Constructor {
@@ -512,13 +512,17 @@ impl Checker {
         if arity != t.args.len() {
             return Err(bad("Type arity mismatch"));
         }
-        Ok(Type::new(
-            &name,
-            t.args
-                .iter()
-                .map(|x| self.type_(x, module, vars, depth + 1))
-                .collect::<NResult<_>>()?,
-        ))
+        let args: Vec<Type> = t
+            .args
+            .iter()
+            .map(|x| self.type_(x, module, vars, depth + 1))
+            .collect::<NResult<_>>()?;
+        if matches!(name.as_str(), "Artifact" | "Recovery")
+            && (args.len() != 1 || args[0].name != "Text" || !args[0].args.is_empty())
+        {
+            return fail("E_IR_TYPE", format!("{name} type argument must be Text"));
+        }
+        Ok(Type::new(&name, args))
     }
     fn equal(&self, got: &Type, want: &Type, at: &Span) -> NResult<()> {
         if got != want {
@@ -527,16 +531,35 @@ impl Checker {
         Ok(())
     }
     fn contains_opaque(&self, t: &Type, visiting: &mut BTreeSet<String>) -> bool {
+        self.contains_opaque_memo(t, visiting, &mut HashSet::new())
+    }
+    fn contains_opaque_memo(
+        &self,
+        t: &Type,
+        visiting: &mut BTreeSet<String>,
+        seen: &mut HashSet<String>,
+    ) -> bool {
         if matches!(t.name.as_str(), "Artifact" | "Recovery" | "Receipt" | "Child") {
             return true;
         }
         if t.name == "List" {
-            return t.args.first().is_some_and(|a| self.contains_opaque(a, visiting));
+            return t
+                .args
+                .first()
+                .is_some_and(|a| self.contains_opaque_memo(a, visiting, seen));
         }
         if let Some(decl) = self.program.types.get(&t.name) {
             let key = t.name.clone();
             if !visiting.insert(key.clone()) {
-                return t.args.iter().any(|a| self.contains_opaque(a, visiting));
+                return t
+                    .args
+                    .iter()
+                    .any(|a| self.contains_opaque_memo(a, visiting, seen));
+            }
+            let inst_key = t.to_string();
+            if !seen.insert(inst_key) {
+                visiting.remove(&key);
+                return false;
             }
             let sub: HashMap<String, Type> = decl
                 .type_params
@@ -546,14 +569,17 @@ impl Checker {
                 .collect();
             let hit = if decl.kind == "record" {
                 decl.members.iter().any(|m| {
-                    m.ty.as_ref()
-                        .is_some_and(|ft| self.contains_opaque(&ft.substitute(&sub), visiting))
+                    m.ty.as_ref().is_some_and(|ft| {
+                        self.contains_opaque_memo(&ft.substitute(&sub), visiting, seen)
+                    })
                 })
             } else {
                 decl.members.iter().any(|m| {
-                    m.payload
-                        .as_ref()
-                        .is_some_and(|ps| ps.iter().any(|pt| self.contains_opaque(&pt.substitute(&sub), visiting)))
+                    m.payload.as_ref().is_some_and(|ps| {
+                        ps.iter().any(|pt| {
+                            self.contains_opaque_memo(&pt.substitute(&sub), visiting, seen)
+                        })
+                    })
                 })
             };
             visiting.remove(&key);
@@ -562,16 +588,35 @@ impl Checker {
         false
     }
     fn contains_child(&self, t: &Type, visiting: &mut BTreeSet<String>) -> bool {
+        self.contains_child_memo(t, visiting, &mut HashSet::new())
+    }
+    fn contains_child_memo(
+        &self,
+        t: &Type,
+        visiting: &mut BTreeSet<String>,
+        seen: &mut HashSet<String>,
+    ) -> bool {
         if t.name == "Child" {
             return true;
         }
-        if t.name == "List" {
-            return t.args.first().is_some_and(|a| self.contains_child(a, visiting));
+        if matches!(t.name.as_str(), "List" | "Artifact" | "Recovery") {
+            return t
+                .args
+                .iter()
+                .any(|a| self.contains_child_memo(a, visiting, seen));
         }
         if let Some(decl) = self.program.types.get(&t.name) {
             let key = t.name.clone();
             if !visiting.insert(key.clone()) {
-                return t.args.iter().any(|a| self.contains_child(a, visiting));
+                return t
+                    .args
+                    .iter()
+                    .any(|a| self.contains_child_memo(a, visiting, seen));
+            }
+            let inst_key = t.to_string();
+            if !seen.insert(inst_key) {
+                visiting.remove(&key);
+                return false;
             }
             let sub: HashMap<String, Type> = decl
                 .type_params
@@ -581,14 +626,17 @@ impl Checker {
                 .collect();
             let hit = if decl.kind == "record" {
                 decl.members.iter().any(|m| {
-                    m.ty.as_ref()
-                        .is_some_and(|ft| self.contains_child(&ft.substitute(&sub), visiting))
+                    m.ty.as_ref().is_some_and(|ft| {
+                        self.contains_child_memo(&ft.substitute(&sub), visiting, seen)
+                    })
                 })
             } else {
                 decl.members.iter().any(|m| {
-                    m.payload
-                        .as_ref()
-                        .is_some_and(|ps| ps.iter().any(|pt| self.contains_child(&pt.substitute(&sub), visiting)))
+                    m.payload.as_ref().is_some_and(|ps| {
+                        ps.iter().any(|pt| {
+                            self.contains_child_memo(&pt.substitute(&sub), visiting, seen)
+                        })
+                    })
                 })
             };
             visiting.remove(&key);
@@ -603,6 +651,16 @@ impl Checker {
         visiting: &mut BTreeSet<String>,
         out: &mut BTreeSet<String>,
     ) {
+        self.type_vars_in_memo(t, vars, visiting, &mut HashSet::new(), out);
+    }
+    fn type_vars_in_memo(
+        &self,
+        t: &Type,
+        vars: &[String],
+        visiting: &mut BTreeSet<String>,
+        seen: &mut HashSet<String>,
+        out: &mut BTreeSet<String>,
+    ) {
         if vars.contains(&t.name) {
             out.insert(t.name.clone());
             return;
@@ -612,7 +670,7 @@ impl Checker {
             "List" | "Artifact" | "Recovery" | "Receipt" | "Child"
         ) {
             for a in &t.args {
-                self.type_vars_in(a, vars, visiting, out);
+                self.type_vars_in_memo(a, vars, visiting, seen, out);
             }
             return;
         }
@@ -620,8 +678,13 @@ impl Checker {
             let key = t.name.clone();
             if !visiting.insert(key.clone()) {
                 for a in &t.args {
-                    self.type_vars_in(a, vars, visiting, out);
+                    self.type_vars_in_memo(a, vars, visiting, seen, out);
                 }
+                return;
+            }
+            let inst_key = t.to_string();
+            if !seen.insert(inst_key) {
+                visiting.remove(&key);
                 return;
             }
             let sub: HashMap<String, Type> = decl
@@ -633,14 +696,14 @@ impl Checker {
             if decl.kind == "record" {
                 for m in &decl.members {
                     if let Some(ft) = m.ty.as_ref() {
-                        self.type_vars_in(&ft.substitute(&sub), vars, visiting, out);
+                        self.type_vars_in_memo(&ft.substitute(&sub), vars, visiting, seen, out);
                     }
                 }
             } else {
                 for m in &decl.members {
                     if let Some(ps) = m.payload.as_ref() {
                         for pt in ps {
-                            self.type_vars_in(&pt.substitute(&sub), vars, visiting, out);
+                            self.type_vars_in_memo(&pt.substitute(&sub), vars, visiting, seen, out);
                         }
                     }
                 }
@@ -1293,6 +1356,12 @@ pub fn verify(ir: Program) -> NResult<VerifiedProgram> {
                     || !decl.effects.is_empty()
                 {
                     return fail("E_IR_SCHEMA", "Invalid type declaration shape");
+                }
+                if decl.kind == "union" && decl.members.is_empty() {
+                    return fail(
+                        "E_IR_TYPE",
+                        format!("Union {} must declare at least one variant", decl.name),
+                    );
                 }
                 checker.program.types.insert(q, decl.clone());
             }

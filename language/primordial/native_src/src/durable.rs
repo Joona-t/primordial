@@ -122,14 +122,14 @@ fn contains_child_value(val: &Value) -> bool {
     }
 }
 
-fn probe_lock_file_alive(lock_file: &str, pid_t: libc::pid_t) -> bool {
+fn probe_lock_file_alive(lock_file: &str, pid: Option<libc::pid_t>) -> bool {
     if lock_file.is_empty() || lock_file.contains('\0') {
         return true;
     }
     let file = match File::open(lock_file) {
         Ok(file) => file,
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
-            if !Path::new(lock_file).parent().is_some_and(Path::is_dir) {
+            if let Some(pid_t) = pid {
                 if unsafe { libc::kill(pid_t, 0) } == 0 {
                     return true;
                 }
@@ -183,10 +183,13 @@ fn holder_alive(holder: &Value) -> bool {
         if lock_file.is_empty() || lock_file.contains('\0') {
             return true;
         }
-        if pid == std::process::id() as i64 && live_hosts().lock().unwrap().contains(token) {
-            return true;
+        if pid == std::process::id() as i64 {
+            if live_hosts().lock().unwrap().contains(token) {
+                return true;
+            }
+            return probe_lock_file_alive(lock_file, None);
         }
-        return probe_lock_file_alive(lock_file, pid_t);
+        return probe_lock_file_alive(lock_file, Some(pid_t));
     }
     if pid == std::process::id() as i64 {
         return live_hosts().lock().unwrap().contains(token);
@@ -197,20 +200,33 @@ fn holder_alive(holder: &Value) -> bool {
     std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
 }
 /// Journaled external-call attempts of a run: one row per intent plus one marker row per retry
-/// (`<address>/retry/<n>`), so the budget is a row count (reference `_calls_reserved`).
+/// (`<address>/retry/<n>`), excluding foreign intents authoritatively cleared as `not_committed`
+/// via `reconcile --clear-uncommitted` (O(1) overhead when `g_reconciliations` is empty;
+/// reference `_calls_reserved`).
 fn calls_reserved(db: &Connection, run_id: &str) -> NResult<u64> {
     Ok(db
-        .prepare_cached("SELECT count(*) FROM g_intents WHERE run=?")?
+        .prepare_cached(
+            "SELECT (SELECT count(*) FROM g_intents WHERE run=?1) - (\
+             SELECT count(*) FROM g_reconciliations r WHERE r.run=?1 \
+             AND instr(r.address, '/retry/') > 0 \
+             AND instr(r.evidence, '\"status\":\"not_committed\"') > 0 \
+             AND EXISTS (SELECT 1 FROM g_intents i WHERE i.run=r.run AND i.address=r.address))",
+        )?
         .query_row([run_id], |r| r.get(0))?)
 }
 /// Journaled external-call attempts inside a spawned child subtree (`<spawn_addr>/child/`),
-/// using exact `substr` prefix comparison (immune to SQL `LIKE` `_`/`%` wildcards).
+/// using exact `substr` prefix comparison (immune to SQL `LIKE` `_`/`%` wildcards), excluding
+/// foreign intents authoritatively cleared as `not_committed`.
 fn calls_reserved_prefix(db: &Connection, run_id: &str, prefix: &str) -> NResult<u64> {
     Ok(db
         .prepare_cached(
-            "SELECT count(*) FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
+            "SELECT (SELECT count(*) FROM g_intents WHERE run=?1 AND substr(address, 1, length(?2)) = ?2) - (\
+             SELECT count(*) FROM g_reconciliations r WHERE r.run=?1 AND substr(r.address, 1, length(?2)) = ?2 \
+             AND instr(r.address, '/retry/') > 0 \
+             AND instr(r.evidence, '\"status\":\"not_committed\"') > 0 \
+             AND EXISTS (SELECT 1 FROM g_intents i WHERE i.run=r.run AND i.address=r.address))",
         )?
-        .query_row(params![run_id, prefix, prefix], |r| r.get(0))?)
+        .query_row(params![run_id, prefix], |r| r.get(0))?)
 }
 const RETRY_MARK: &str = "/retry/";
 /// The re-issue bounds are host budgets (`Budget::max_provider_faults`, `max_invalid_answers`,
@@ -851,16 +867,22 @@ impl Journal {
         Self::open_with_boards(path, false)
     }
     pub fn open_with_boards(path: &Path, enable_boards: bool) -> NResult<Self> {
-        OpenOptions::new()
+        let file = OpenOptions::new()
             .create(true)
             .read(true)
             .write(true)
             .mode(0o600)
             .open(path)
             .map_err(|e| Diagnostic::new("E_HOST_IO", e.to_string()))?;
+        let is_new = file.metadata().map(|m| m.len() == 0).unwrap_or(false);
+        drop(file);
         let db = Connection::open(path)?;
         db.busy_timeout(Duration::from_secs(10))?;
-        db.execute_batch("PRAGMA foreign_keys=ON;PRAGMA synchronous=FULL;")?;
+        if is_new {
+            db.execute_batch("PRAGMA journal_mode=DELETE;PRAGMA foreign_keys=ON;PRAGMA synchronous=FULL;")?;
+        } else {
+            db.execute_batch("PRAGMA foreign_keys=ON;PRAGMA synchronous=FULL;")?;
+        }
         let journal = Self {
             connection: Arc::new(Mutex::new(db)),
         };
@@ -1230,6 +1252,39 @@ impl SharedRuntime {
             Some(raw) => Ok(Some(parse_strict(raw.as_bytes()).map_err(|_| Diagnostic::new("E_JOURNAL", "Malformed call row"))?)),
         }
     }
+    fn preclaim_call(&self, key: &str, worker_pid: u32, claim_token: &str) -> NResult<()> {
+        let body = canonical(&json!({
+            "pending": true,
+            "pre_claimed": true,
+            "claim_token": claim_token,
+            "holder": {"pid": worker_pid, "token": claim_token},
+        }));
+        let mut guard = self
+            .results
+            .lock()
+            .map_err(|_| Diagnostic::new("E_HOST_IO", "Results database lock poisoned"))?;
+        if guard.is_none() {
+            *guard = Some(crate::callworker::open_results(
+                &self.calls_dir()?.join("results.sqlite"),
+            )?);
+        }
+        let db = guard.as_ref().unwrap();
+        db.execute_batch("BEGIN IMMEDIATE")?;
+        let res = db.execute(
+            "INSERT OR IGNORE INTO call_results VALUES (?,?,?)",
+            params![self.run_id, key, body],
+        );
+        match res {
+            Ok(_) => {
+                db.execute_batch("COMMIT")?;
+                Ok(())
+            }
+            Err(err) => {
+                let _ = db.execute_batch("ROLLBACK");
+                Err(err.into())
+            }
+        }
+    }
     /// One provider call: in this process, or (`--detached-calls`) in a worker that outlives it.
     /// The call's number is one more than the markers journaled for the address, so a re-issue
     /// after a marker gets a fresh row and a restart finds the row of the call in flight.
@@ -1260,8 +1315,16 @@ impl SharedRuntime {
         let stem = digest(&json!([self.run_id, key]));
         let config = calls.join(format!("{stem}.json"));
         if self.call_row(&key)?.is_none() {
+            let nanos = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0);
+            let claim_token = sha256(
+                format!("preclaim:{}:{nanos}:{}:{key}", std::process::id(), self.run_id).as_bytes(),
+            );
             let body = json!({"results": calls.join("results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
-                              "schema": schema, "provider": role_options, "program_pid": std::process::id()});
+                              "schema": schema, "provider": role_options, "program_pid": std::process::id(),
+                              "claim_token": claim_token});
             {
                 use std::io::Write;
                 let mut f = OpenOptions::new()
@@ -1300,7 +1363,10 @@ impl SharedRuntime {
                     }
                 });
             }
-            worker = Some(command.spawn().map_err(|_| Diagnostic::new("E_PROVIDER_CONFIG", "Detached call worker could not be started"))?);
+            let child = command.spawn().map_err(|_| Diagnostic::new("E_PROVIDER_CONFIG", "Detached call worker could not be started"))?;
+            let worker_pid = child.id();
+            worker = Some(child);
+            self.preclaim_call(&key, worker_pid, &claim_token)?;
         }
         let timeout = role_provider.timeout().unwrap_or(60.0);
         // One second of grace for the worker's own timeout row; `--timeout` is also the run's
@@ -4354,10 +4420,8 @@ pub fn reconcile_foreign(
                 "Foreign reconciliation response requires evidence",
             );
         }
-        if let Some(holder) = intent.get("holder") {
-            if holder_alive(holder) {
-                return fail("E_RECONCILE_CONFLICT", "Foreign intent holder is still alive");
-            }
+        if holder_alive(intent.get("holder").unwrap_or(&Value::Null)) {
+            return fail("E_RECONCILE_CONFLICT", "Foreign intent holder is still alive");
         }
         let evidence_record = json!({
             "adapter": adapter_path,

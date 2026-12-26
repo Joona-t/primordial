@@ -131,17 +131,7 @@ impl<'a> Context<'a> {
                 let bytes = xs.len().saturating_sub(1) * sep.len()
                     + xs.iter().map(|x| as_text(x).len()).sum::<usize>();
                 if bytes > 16 * 1048576 {
-                    let mut size = xs.len().saturating_sub(1) * sep.chars().count();
-                    for x in xs {
-                        size += as_text(x).chars().count();
-                        if size > 16 * 1048576 {
-                            return fail_at(
-                                "E_VALUE_LIMIT",
-                                "Joined text exceeds16Mi characters",
-                                at,
-                            );
-                        }
-                    }
+                    return fail_at("E_VALUE_LIMIT", "Text exceeds16MiB", at);
                 }
                 let mut out = String::with_capacity(bytes);
                 for (i, x) in xs.iter().enumerate() {

@@ -403,18 +403,20 @@ class Emitter:
     # ------------------------------------------------------------------ Analysis
 
     def static_depth(self, typ, visiting=frozenset()):
-        key = type_display(typ)
-        if not visiting and key in self._depth_cache:
-            return self._depth_cache[key]
         name = typ['name']
+        if name in visiting:
+            return None
+        key = type_display(typ)
+        if key in self._depth_cache:
+            cached = self._depth_cache[key]
+            if cached is not None or not visiting:
+                return cached
         if name in {'I64', 'Bool', 'Unit', 'Text'} or name in OPAQUE_NAMES:
             res = 0
         elif name == 'List':
             inner = self.static_depth(typ['args'][0], visiting)
             res = None if inner is None else 1 + inner
         elif name in self.type_decls:
-            if name in visiting:
-                return None
             decl = self.type_decls[name]
             sub = dict(zip(decl['type_params'], typ['args']))
             nv = visiting | {name}
@@ -446,7 +448,7 @@ class Emitter:
         else:
             # Free type parameter
             res = None
-        if not visiting:
+        if res is not None or not visiting:
             self._depth_cache[key] = res
         return res
 
@@ -1036,20 +1038,23 @@ class Emitter:
                         from_json_arms_no.append(rust_string(vname) + ' if __xs.is_empty()=>Ok(Self::' + vtag + ')')
                         from_json_arms_op.append(rust_string(vname) + ' if __xs.is_empty()=>Ok(Self::' + vtag + ')')
                         from_val_arms.append(rust_string(vname) + '=>Self::' + vtag)
+                op_arms = ','.join(from_json_arms_op + ['_=>Err(typed::err_input_type(' + rust_string(key) + ',at))'])
+                no_arms = ','.join(from_json_arms_no + ['_=>Err(typed::err_input_type(' + rust_string(key) + ',at))'])
+                fv_arms = ','.join(from_val_arms + ['_=>unreachable!("verified union tag")'])
                 out.append(
                     derive + ' enum ' + ename + '{' + ','.join(vdefs) + '}'
                     'impl PoolElem for ' + ename + '{}'
                     'impl ' + ename + '{'
-                    '#[inline] fn to_json(&self)->Json{let (__tag,__vals)=match self{' + ','.join(to_json_arms) + '};'
+                    '#[inline] fn to_json(&self)->Json{let (__tag,__vals):(&str,Vec<Json>)=match self{' + ','.join(to_json_arms) + '};'
                     'let mut __o=serde_json::Map::new();__o.insert("$type".into(),Json::from(' + rust_string(key) + '));__o.insert("tag".into(),Json::from(__tag));__o.insert("values".into(),Json::Array(__vals));Json::Object(__o)}'
                     'fn from_json(v:&Json,at:&Span,depth:usize,allow_opaque:bool)->NResult<Self>{'
                     'typed::check_depth(depth,at)?;'
                     'if v.get("$type").and_then(Json::as_str)!=Some(' + rust_string(key) + ')||!typed::json_fields_equal(v,&["$type","tag","values"]){return Err(typed::err_input_type(' + rust_string(key) + ',at));}'
                     'let (Some(__tag),Some(__xs))=(v["tag"].as_str(),v["values"].as_array()) else{return Err(typed::err_input_type(' + rust_string(key) + ',at));};'
-                    'if allow_opaque{match __tag{' + ','.join(from_json_arms_op) + ',_=>Err(typed::err_input_type(' + rust_string(key) + ',at))}}'
-                    'else{match __tag{' + ','.join(from_json_arms_no) + ',_=>Err(typed::err_input_type(' + rust_string(key) + ',at))}}}'
+                    'if allow_opaque{match __tag{' + op_arms + '}}'
+                    'else{match __tag{' + no_arms + '}}}'
                     'fn to_val(&self)->Val{match self{' + ','.join(to_val_arms) + '}}'
-                    'fn from_val(v:&Val)->Self{if let Value::Union(__u)=v{match __u.tag.as_str(){' + ','.join(from_val_arms) + ',_=>unreachable!("verified union tag")}}else{unreachable!("verified union")}}'
+                    'fn from_val(v:&Val)->Self{if let Value::Union(__u)=v{match __u.tag.as_str(){' + fv_arms + '}}else{unreachable!("verified union")}}'
                     '}'
                 )
         return out
@@ -1630,21 +1635,27 @@ class Emitter:
             return self.emit_from_json(ty, '&' + jres, at, '0', True) + '?'
         raise Diagnostic('E_IR_OPCODE', 'Unrecognized checked native node')
 
-    def _type_contains_child(self, typ, visiting=frozenset()):
+    def _type_contains_child(self, typ, visiting=frozenset(), seen=None):
+        if seen is None:
+            seen = set()
         name = typ['name']
         if name == 'Child':
             return True
-        if name == 'List':
-            return self._type_contains_child(typ['args'][0], visiting)
+        if name in {'List', 'Artifact', 'Recovery'}:
+            return any(self._type_contains_child(a, visiting, seen) for a in typ['args'])
         if name in self.type_decls:
             if name in visiting:
-                return any(self._type_contains_child(a, visiting) for a in typ['args'])
+                return any(self._type_contains_child(a, visiting, seen) for a in typ['args'])
+            key = type_display(typ)
+            if key in seen:
+                return False
+            seen.add(key)
             nv = visiting | {name}
             decl = self.type_decls[name]
             sub = dict(zip(decl['type_params'], typ['args']))
             if decl['kind'] == 'record':
-                return any(self._type_contains_child(subst_type(m['type'], sub), nv) for m in decl['members'])
-            return any(self._type_contains_child(subst_type(p, sub), nv) for m in decl['members'] for p in m['payload'])
+                return any(self._type_contains_child(subst_type(m['type'], sub), nv, seen) for m in decl['members'])
+            return any(self._type_contains_child(subst_type(p, sub), nv, seen) for m in decl['members'] for p in m['payload'])
         return False
 
     def build_type_spec(self, typ, *, allow_durable_handles=False):

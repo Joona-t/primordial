@@ -1,6 +1,14 @@
 # License implementation and proposal for the Primordial language implementation
 
-Status: implementation record, prepared 2026-10-27 by the `licensing_r1` lane for the owner
+> **SUPERSEDED (2026-12-26):** This historical October 2026 internal Apache-2.0 licensing
+> proposal has been **superseded** by the public v1.4 release of Primordial under a unified
+> **GNU AGPL-3.0 (`AGPL-3.0-or-later`) + Commercial dual-licensing** model. See the
+> authoritative licensing documents: [`../LICENSE`](../LICENSE), [`LICENSE`](LICENSE),
+> [`../COMMERCIAL_LICENSE.md`](../COMMERCIAL_LICENSE.md), [`../DATA_LICENSE`](../DATA_LICENSE),
+> and [`CONTRIBUTING.md`](CONTRIBUTING.md). This file is preserved solely as a historical
+> record of early notice-bundle provenance.
+
+Status: historical archive record (superseded 2026-12-26), originally prepared 2026-10-27 by the `licensing_r1` lane for the owner
 and for the VAL-F-LICENSE validator; status updated the same day by the `licensing_closeout_r1`
 lane after the owner's decisions in `ops/decisions/owner-decisions-2026-10-27.md`. It records
 what has been applied from the owner's decision, states what it does not cover, records the

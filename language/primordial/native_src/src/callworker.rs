@@ -15,7 +15,7 @@ use crate::{
     process::{Budget, Cancellation},
     providers::Provider,
 };
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::{fs, path::Path, time::SystemTime};
 
@@ -26,15 +26,75 @@ pub fn open_results(path: &Path) -> NResult<Connection> {
     Ok(db)
 }
 
-/// Insert the pending row; `false` when the key is already owned.
-fn claim(db: &Connection, run_id: &str, key: &str, holder: &Value) -> NResult<bool> {
+/// Insert or upgrade the pending row; `false` when the key is already owned by another worker.
+fn claim(
+    db: &Connection,
+    run_id: &str,
+    key: &str,
+    holder: &Value,
+    claim_token: Option<&str>,
+) -> NResult<bool> {
     db.execute_batch("BEGIN IMMEDIATE")?;
-    let inserted = db.execute(
-        "INSERT OR IGNORE INTO call_results VALUES (?,?,?)",
-        params![run_id, key, canonical(&json!({"pending": true, "holder": holder}))],
-    )?;
-    db.execute_batch("COMMIT")?;
-    Ok(inserted == 1)
+    let existing: Option<String> = match db
+        .query_row(
+            "SELECT body FROM call_results WHERE run=? AND address=?",
+            params![run_id, key],
+            |r| r.get(0),
+        )
+        .optional()
+    {
+        Ok(row) => row,
+        Err(err) => {
+            let _ = db.execute_batch("ROLLBACK");
+            return Err(err.into());
+        }
+    };
+    let pending_body = canonical(&json!({"pending": true, "holder": holder}));
+    let claimed = match existing {
+        None => match db.execute(
+            "INSERT INTO call_results VALUES (?,?,?)",
+            params![run_id, key, pending_body],
+        ) {
+            Ok(1) => true,
+            Ok(_) => false,
+            Err(err) => {
+                let _ = db.execute_batch("ROLLBACK");
+                return Err(err.into());
+            }
+        },
+        Some(raw) => {
+            let matches_preclaim = parse_strict(raw.as_bytes())
+                .ok()
+                .and_then(|v| v.as_object().cloned())
+                .is_some_and(|obj| {
+                    obj.get("pending").and_then(Value::as_bool) == Some(true)
+                        && obj.get("pre_claimed").and_then(Value::as_bool) == Some(true)
+                        && claim_token.is_some()
+                        && obj.get("claim_token").and_then(Value::as_str) == claim_token
+                });
+            if matches_preclaim {
+                match db.execute(
+                    "UPDATE call_results SET body=? WHERE run=? AND address=?",
+                    params![pending_body, run_id, key],
+                ) {
+                    Ok(1) => true,
+                    Ok(_) => false,
+                    Err(err) => {
+                        let _ = db.execute_batch("ROLLBACK");
+                        return Err(err.into());
+                    }
+                }
+            } else {
+                false
+            }
+        }
+    };
+    if claimed {
+        db.execute_batch("COMMIT")?;
+    } else {
+        let _ = db.execute_batch("ROLLBACK");
+    }
+    Ok(claimed)
 }
 
 pub fn dispatch_worker() -> Option<i32> {
@@ -96,7 +156,8 @@ fn run(path: Option<&str>) -> i32 {
         "token": token,
         "lock_file": holder_lock.path_str(),
     });
-    match claim(&db, run_id, key, &holder) {
+    let claim_token = config.get("claim_token").and_then(Value::as_str);
+    match claim(&db, run_id, key, &holder, claim_token) {
         Ok(true) => {}
         Ok(false) => return 3,
         Err(_) => return 4,

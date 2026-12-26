@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Idempotent SPDX header check/apply for the Python and Rust sources under language/.
+"""Idempotent SPDX header check/apply for the Python, Rust, and Lean sources under language/.
 
-Owner decision 2026-10-27 (Licensing item 3): every ``*.py`` and ``*.rs`` under ``language/``
-carries ``SPDX-License-Identifier: Apache-2.0`` as its first line (Python: after a shebang if
+Every ``*.py``, ``*.rs``, and ``*.lean`` under ``language/`` carries
+``SPDX-License-Identifier: AGPL-3.0-or-later`` as its first line (Python: after a shebang if
 present, before the module docstring). ``validation/`` and ``reports/`` hold evidence, not
 product, and are excluded. No copyright line is added; NOTICE carries the copyright.
 
 ``--check`` never writes. ``--apply`` inserts the header into exactly the files that lack it and
 leaves compliant files byte-identical. A file the header would break (PEP 263 ``coding``
 declaration in its first two lines, UTF-8 BOM, undecodable first line) is refused and reported;
-it still counts as missing. See design/spdx-headers.md.
+it still counts as missing.
 """
 import argparse
 import json
@@ -20,14 +20,18 @@ import sys
 LANGUAGE = Path(__file__).resolve().parents[1]
 EXPRESSION = 'AGPL-3.0-or-later'
 TAG = 'SPDX-License-Identifier'
-HEADERS = {'.py': '# %s: %s' % (TAG, EXPRESSION), '.rs': '// %s: %s' % (TAG, EXPRESSION)}
+HEADERS = {
+    '.py': '# %s: %s' % (TAG, EXPRESSION),
+    '.rs': '// %s: %s' % (TAG, EXPRESSION),
+    '.lean': '-- %s: %s' % (TAG, EXPRESSION),
+}
 EXCLUDED_DIRS = frozenset({'validation', 'reports', '__pycache__', 'target', 'out', '.venv', 'dist', '.git'})
 CODING = re.compile(rb'^[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)')
 BOM = b'\xef\xbb\xbf'
 
 
 def in_scope(path, root=LANGUAGE):
-    """True for a regular (non-symlink) *.py/*.rs file under root outside the excluded trees."""
+    """True for a regular (non-symlink) *.py/*.rs/*.lean file under root outside the excluded trees."""
     path = Path(path)
     if path.suffix not in HEADERS or path.is_symlink() or not path.is_file():
         return False

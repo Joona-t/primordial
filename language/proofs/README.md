@@ -12,8 +12,7 @@ python3 language/proofs/check.py --lean /path/to/lean-4.35.0/bin/lean
 
 The runner builds into a temporary directory, checks warnings as errors, prints
 axiom dependencies and leaves no compiled theorem artifacts in the repository.
-`ops/lean-toolchain-receipt.json` records this mission's official archive hash and
-actual platform installation. A toolchain is required; missing Lean is not a pass.
+A Lean 4.35.0+ toolchain is required; missing Lean is not a pass.
 
 The existing inventory application has an optional finite contract:
 

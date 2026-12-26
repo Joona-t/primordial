@@ -161,7 +161,8 @@ class Evaluator:
     def intrinsic(self,n,a,tas,result,t,address,effects):
         if n=='text_len': return len(a[0])
         if n=='text_concat':
-            if len(a[0])+len(a[1])>16*1048576: fail('E_VALUE_LIMIT','Text allocation exceeds16Mi characters',t)
+            if len(a[0])+len(a[1])>4*1048576 and len(a[0].encode('utf-8'))+len(a[1].encode('utf-8'))>16*1048576:
+                fail('E_VALUE_LIMIT','Text exceeds16MiB',t)
             return a[0]+a[1]
         if n=='text_contains': return a[1] in a[0]
         if n=='text_split':
@@ -172,7 +173,12 @@ class Evaluator:
             size=max(0,len(a[0])-1)*len(a[1])
             for text in a[0]:
                 size+=len(text)
-                if size>16*1048576: fail('E_VALUE_LIMIT','Joined text exceeds16Mi characters',t)
+                if size>16*1048576: fail('E_VALUE_LIMIT','Text exceeds16MiB',t)
+            if size>4*1048576:
+                bsize=max(0,len(a[0])-1)*len(a[1].encode('utf-8'))
+                for text in a[0]:
+                    bsize+=len(text.encode('utf-8'))
+                    if bsize>16*1048576: fail('E_VALUE_LIMIT','Text exceeds16MiB',t)
             return a[1].join(a[0])
         if n=='i64_text': return str(a[0])
         if n=='parse_i64':
@@ -264,20 +270,26 @@ def build_type_spec(ty, program, token=None, *, allow_durable_handles=False):
     root = walk(ty, 0)
     return {'defs': defs, 'root': root, 'type': str(ty)}
 
-def _type_contains_child(t, program, visiting=frozenset()):
+def _type_contains_child(t, program, visiting=frozenset(), seen=None):
+    if seen is None:
+        seen = set()
     if t.name == 'Child':
         return True
-    if t.name == 'List':
-        return _type_contains_child(t.args[0], program, visiting)
+    if t.name in {'List', 'Artifact', 'Recovery'}:
+        return any(_type_contains_child(a, program, visiting, seen) for a in t.args)
     if t.name in program.types:
         if t.name in visiting:
-            return any(_type_contains_child(a, program, visiting) for a in t.args)
+            return any(_type_contains_child(a, program, visiting, seen) for a in t.args)
+        key = str(t)
+        if key in seen:
+            return False
+        seen.add(key)
         nv = visiting | {t.name}
         decl = program.types[t.name]
         sub = dict(zip(decl.type_params, t.args))
         if decl.kind == 'record':
-            return any(_type_contains_child(ft.substitute(sub), program, nv) for _, ft in decl.members)
-        return any(_type_contains_child(pt.substitute(sub), program, nv) for _, ps in decl.members for pt in ps)
+            return any(_type_contains_child(ft.substitute(sub), program, nv, seen) for _, ft in decl.members)
+        return any(_type_contains_child(pt.substitute(sub), program, nv, seen) for _, ps in decl.members for pt in ps)
     return False
 
 

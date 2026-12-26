@@ -541,12 +541,13 @@ def _contains_child_value(value):
 
 def _probe_lock_file_alive(lock_file, pid=None):
     """Probe whether another process holds an exclusive OS kernel `flock` on `lock_file`.
-    ENOENT -> False when lock dir still exists (clean unlink), else fail-closed on live pid;
-    EWOULDBLOCK/EAGAIN -> True; lock acquired -> unlock+close -> False."""
+    ENOENT -> always fall back to `kill(pid, 0)` when `pid` is provided (closing single-file
+    unlink bypass while the holder process is still alive); EWOULDBLOCK/EAGAIN -> True;
+    lock acquired -> unlock+close -> False."""
     try:
         fd = os.open(lock_file, os.O_RDONLY)
     except FileNotFoundError:
-        if pid is not None and not Path(lock_file).parent.is_dir():
+        if pid is not None:
             try:
                 os.kill(pid, 0)
                 return True
@@ -595,6 +596,7 @@ def holder_alive(holder):
             with _LIVE_HOSTS_LOCK:
                 if holder["token"] in _LIVE_HOSTS:
                     return True
+            return _probe_lock_file_alive(lock_file, None)
         return _probe_lock_file_alive(lock_file, holder["pid"])
     if holder["pid"] == os.getpid():
         with _LIVE_HOSTS_LOCK:
@@ -614,11 +616,16 @@ class GeneralStore(Store):
         path = Path(path)
         self.path = path  # the detached call worker opens the store by path
         fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
-        os.close(fd)
+        try:
+            is_new = os.fstat(fd).st_size == 0
+        finally:
+            os.close(fd)
         self.lock = threading.RLock()
         self.db = sqlite3.connect(path, isolation_level=None, timeout=10, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         try:
+            if is_new:
+                self.db.execute("PRAGMA journal_mode=DELETE")
             self.db.execute("PRAGMA foreign_keys=ON")
             self.db.execute("PRAGMA synchronous=FULL")
             with self.transaction():
@@ -797,6 +804,29 @@ class DurableHost:
             row = self._results_box[0].execute("SELECT body FROM call_results WHERE run=? AND address=?", (self.run_id, key)).fetchone()
             return None if row is None else json.loads(row[0])
 
+    def _preclaim_call(self, key, worker_pid, claim_token):
+        """Synchronously pre-insert a pending call row immediately after spawning a detached
+        worker so a SIGKILL before `callworker.claim()` cannot leave Run 2 seeing `None` and
+        issuing a duplicate live provider call."""
+        body = canonical({
+            "pending": True,
+            "pre_claimed": True,
+            "claim_token": claim_token,
+            "holder": {"pid": worker_pid, "token": claim_token},
+        })
+        with self._results_lock:
+            if self._results_box[0] is None:
+                from .callworker import open_results
+                self._results_box[0] = open_results(self._calls_dir() / "results.sqlite")
+            db = self._results_box[0]
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                db.execute("INSERT OR IGNORE INTO call_results VALUES (?,?,?)", (self.run_id, key, body))
+                db.execute("COMMIT")
+            except BaseException:
+                db.execute("ROLLBACK")
+                raise
+
     def _call(self, prompt, address, schema, cancellation, *, role_adapter):
         """One provider call: in this process, or (`--detached-calls`) in a worker that outlives it.
         The call's number is one more than the markers journaled for the address, so a re-issue
@@ -814,8 +844,10 @@ class DurableHost:
         calls = self._calls_dir()
         config = calls / (digest(canonical([self.run_id, key])) + ".json")
         if self._call_row(key) is None:
+            claim_token = uuid.uuid4().hex
             cfg_bytes = json.dumps({"results": str(calls / "results.sqlite"), "run_id": self.run_id, "key": key, "prompt": prompt,
-                                    "schema": schema, "provider": role_adapter.config(), "program_pid": os.getpid()}).encode("utf-8")
+                                    "schema": schema, "provider": role_adapter.config(), "program_pid": os.getpid(),
+                                    "claim_token": claim_token}).encode("utf-8")
             cfg_fd = os.open(str(config), os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
             with os.fdopen(cfg_fd, "wb") as cfg_out:
                 cfg_out.write(cfg_bytes)
@@ -827,6 +859,7 @@ class DurableHost:
             with os.fdopen(log_fd, "ab") as log:
                 worker = subprocess.Popen([sys.executable, "-m", "primordial.callworker", str(config)], stdin=subprocess.DEVNULL,
                                           stdout=subprocess.DEVNULL, stderr=log, start_new_session=True, cwd=str(calls), env=env)
+            self._preclaim_call(key, worker.pid, claim_token)
         # The worker's own provider timeout writes a fault row at `timeout`; one second of grace
         # lets that row land. `--timeout` is also the run's deadline, so a run never outlives a
         # timed-out call on either path: the restart, with a fresh deadline, re-issues it.
@@ -939,18 +972,30 @@ class DurableHost:
     @staticmethod
     def _calls_reserved(store, run_id):
         """Journaled external-call attempts of a run: one row per intent plus one marker row per
-        retry of a model call (`<address>/retry/<n>`), so the budget stays a row count. Called
-        inside the store transaction. (An earlier version summed an `attempts` field parsed from
-        every intent: quadratic, and an intent carries the run identity with its inputs.)"""
-        return store.db.execute("SELECT count(*) FROM g_intents WHERE run=?", (run_id,)).fetchone()[0]
+        retry of a model call (`<address>/retry/<n>`), excluding foreign intents authoritatively
+        cleared as `not_committed` via `reconcile --clear-uncommitted` (O(1) when
+        `g_reconciliations` is empty)."""
+        return store.db.execute(
+            "SELECT (SELECT count(*) FROM g_intents WHERE run=?) - ("
+            "SELECT count(*) FROM g_reconciliations r WHERE r.run=? "
+            "AND instr(r.address, '/retry/') > 0 "
+            "AND instr(r.evidence, '\"status\":\"not_committed\"') > 0 "
+            "AND EXISTS (SELECT 1 FROM g_intents i WHERE i.run=r.run AND i.address=r.address))",
+            (run_id, run_id),
+        ).fetchone()[0]
 
     @staticmethod
     def _calls_reserved_prefix(store, run_id, prefix):
         """Journaled external-call attempts inside a spawned child subtree (`<spawn_addr>/child/`),
-        using exact `substr` prefix comparison (immune to SQL `LIKE` `_`/`%` wildcards)."""
+        using exact `substr` prefix comparison (immune to SQL `LIKE` `_`/`%` wildcards), excluding
+        foreign intents authoritatively cleared as `not_committed`."""
         return store.db.execute(
-            "SELECT count(*) FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?",
-            (run_id, prefix, prefix),
+            "SELECT (SELECT count(*) FROM g_intents WHERE run=? AND substr(address, 1, length(?)) = ?) - ("
+            "SELECT count(*) FROM g_reconciliations r WHERE r.run=? AND substr(r.address, 1, length(?)) = ? "
+            "AND instr(r.address, '/retry/') > 0 "
+            "AND instr(r.evidence, '\"status\":\"not_committed\"') > 0 "
+            "AND EXISTS (SELECT 1 FROM g_intents i WHERE i.run=r.run AND i.address=r.address))",
+            (run_id, prefix, prefix, run_id, prefix, prefix),
         ).fetchone()[0]
 
     def _check_call_budgets(self, exhausted_message):
@@ -2444,7 +2489,7 @@ def reconcile_foreign(path, run_id, address, adapter_executable, foreign_registr
             if evidence is None or (isinstance(evidence, (dict, list, str)) and not evidence):
                 raise Diagnostic("E_RECEIPT", "Foreign reconciliation response requires evidence")
             holder = intent.get("holder")
-            if holder is not None and holder_alive(holder):
+            if holder_alive(holder):
                 raise Diagnostic("E_RECONCILE_CONFLICT", "Foreign intent holder is still alive")
             evidence_record = {
                 "adapter": adapter_path,

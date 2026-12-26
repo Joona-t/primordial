@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Every Python and Rust source under language/ carries the SPDX header (owner dual-license decision 2026-12-26);
+"""Every Python, Rust, and Lean source under language/ carries the SPDX header (owner dual-license decision 2026-12-26);
 LICENSE is the byte-exact GNU AGPL-3.0 text and NOTICE carries the confirmed copyright line. The scope is the
 tool's own, so the guard and the tool cannot drift; validation/ and reports/ are evidence and are excluded."""
 import hashlib
@@ -18,6 +18,7 @@ LICENSE_SHA256 = '0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abc
 COPYRIGHT_LINE = 'Copyright 2026 Joona Tyrninoksa'
 PY_HEADER = '# SPDX-License-Identifier: AGPL-3.0-or-later'
 RS_HEADER = '// SPDX-License-Identifier: AGPL-3.0-or-later'
+LEAN_HEADER = '-- SPDX-License-Identifier: AGPL-3.0-or-later'
 
 
 class SpdxHeaderTests(unittest.TestCase):
@@ -37,6 +38,8 @@ class SpdxHeaderTests(unittest.TestCase):
                          'tests/fixtures/interop/python_endpoint.py', 'tests/fixtures/interop/rust/src/main.rs',
                          'tests/native_durable/harness.rs', 'tests/native_durable/run.py', 'benchmarks/run.py',
                          'benchmarks/baseline/src/common.rs', 'benchmarks/baseline/src/bin/ints.rs', 'proofs/check.py',
+                         'proofs/Core.lean', 'proofs/Authority.lean', 'proofs/Durability.lean',
+                         'proofs/Swarm.lean', 'proofs/CoreExamples.lean', 'primordial/proof_resources/ContractModel.lean',
                          'native/checker.rs', 'bench.py', 'live-trials/run_trial.py', 'tools/spdx_headers.py'):
             self.assertIn(required, sources, required)
         for path in sources:
@@ -44,7 +47,7 @@ class SpdxHeaderTests(unittest.TestCase):
             self.assertFalse(parts[0] in ('validation', 'reports'), path)
             self.assertNotIn('__pycache__', parts, path)
             self.assertNotIn('target', parts, path)
-            self.assertTrue(path.endswith(('.py', '.rs')), path)
+            self.assertTrue(path.endswith(('.py', '.rs', '.lean')), path)
         # Evidence trees are real and populated, and really excluded rather than empty.
         self.assertTrue(any((LANGUAGE / 'validation').rglob('*.py')))
         self.assertFalse(spdx_headers.in_scope(next((LANGUAGE / 'validation').rglob('*.py')), LANGUAGE))
@@ -56,6 +59,8 @@ class SpdxHeaderTests(unittest.TestCase):
             lines = path.read_text(encoding='utf-8').splitlines()
             if path.suffix == '.rs':
                 self.assertEqual(RS_HEADER, lines[0], path)
+            elif path.suffix == '.lean':
+                self.assertEqual(LEAN_HEADER, lines[0], path)
             elif lines[0].startswith('#!'):
                 shebangs += 1
                 self.assertEqual(PY_HEADER, lines[1], path)
@@ -73,7 +78,7 @@ class SpdxHeaderTests(unittest.TestCase):
         self.assertTrue(report['compliant'])
         self.assertEqual([], report['missing'])
         self.assertEqual(report['scanned'], report['ok'])
-        self.assertEqual({'.py': PY_HEADER, '.rs': RS_HEADER}, report['header'])
+        self.assertEqual({'.py': PY_HEADER, '.rs': RS_HEADER, '.lean': LEAN_HEADER}, report['header'])
 
     def test_apply_is_idempotent_positional_and_refuses_what_it_would_break(self):
         with tempfile.TemporaryDirectory(prefix='primordial-spdx-') as folder:
@@ -87,9 +92,10 @@ class SpdxHeaderTests(unittest.TestCase):
                 'primordial/crlf.py': b'"""Doc."""\r\nVALUE = 1\r\n',
                 'primordial/noeol.rs': b'fn main() {}',
                 'primordial/lib.rs': b'//! Module doc.\n#![forbid(unsafe_code)]\npub fn f() {}\n',
+                'primordial/model.lean': b'import Init\ntheorem ok : True := trivial\n',
                 'primordial/coded.py': b'# -*- coding: utf-8 -*-\n"""Doc."""\n',
                 'primordial/done.py': PY_HEADER.encode() + b'\n"""Already compliant."""\n',
-                'primordial/elsewhere.py': b'"""Doc."""\n# SPDX-License-Identifier: Apache-2.0\n',
+                'primordial/elsewhere.py': b'"""Doc."""\n# SPDX-License-Identifier: MIT\n',
                 'primordial/other.rs': b'// SPDX-License-Identifier: MIT\nfn main() {}\n',
                 'validation/lane/evidence.py': b'print(1)\n',
                 'primordial/__pycache__/cached.py': b'print(1)\n',
@@ -99,11 +105,11 @@ class SpdxHeaderTests(unittest.TestCase):
                 (root / name).write_bytes(data)
             before = spdx_headers.run(root, 'check')
             self.assertEqual(sorted(e['path'] for e in before['missing']),
-                             ['primordial/crlf.py', 'primordial/lib.rs', 'primordial/noeol.rs', 'primordial/plain.py', 'primordial/script.py'])
+                             ['primordial/crlf.py', 'primordial/lib.rs', 'primordial/model.lean', 'primordial/noeol.rs', 'primordial/plain.py', 'primordial/script.py'])
             self.assertEqual(['primordial/coded.py'], [e['path'] for e in before['refused']])
             self.assertEqual(['primordial/elsewhere.py', 'primordial/other.rs'], sorted(e['path'] for e in before['misplaced']))
             self.assertFalse(before['compliant'])
-            self.assertEqual(9, before['scanned'], 'validation/, __pycache__/ and non-source files are not scanned')
+            self.assertEqual(10, before['scanned'], 'validation/, __pycache__/ and non-source files are not scanned')
 
             first = spdx_headers.run(root, 'apply')
             self.assertEqual(sorted(before_missing['path'] for before_missing in before['missing']), sorted(first['added']))
@@ -113,6 +119,7 @@ class SpdxHeaderTests(unittest.TestCase):
             self.assertEqual((root / 'primordial' / 'crlf.py').read_bytes(), PY_HEADER.encode() + b'\r\n' + files['primordial/crlf.py'])
             self.assertEqual((root / 'primordial' / 'noeol.rs').read_bytes(), RS_HEADER.encode() + b'\nfn main() {}')
             self.assertEqual((root / 'primordial' / 'lib.rs').read_bytes(), RS_HEADER.encode() + b'\n' + files['primordial/lib.rs'])
+            self.assertEqual((root / 'primordial' / 'model.lean').read_bytes(), LEAN_HEADER.encode() + b'\n' + files['primordial/model.lean'])
             for untouched in ('primordial/coded.py', 'primordial/done.py', 'primordial/elsewhere.py', 'primordial/other.rs',
                               'validation/lane/evidence.py', 'primordial/__pycache__/cached.py', 'primordial/notes.md'):
                 self.assertEqual(files[untouched], (root / untouched).read_bytes(), untouched)

@@ -2,25 +2,22 @@
 
 These terms apply to the `language/` tree of this repository: the Python reference
 compiler, runtime and CLI (package `primordial`), the Rust native runtime and IR checker
-(`primordial/native_src`), the Lean contract model (`primordial/proof_resources`), and their
-specifications, examples, tests and documentation. They were adopted by the owner on
-2026-10-27 (`ops/decisions/owner-decisions-2026-10-27.md`, Licensing item 2) from the proposal
-in [LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md) §2. They do not relicense anything outside
-`language/`, and they do not authorize publication, a visibility change or a release; the
-repository is private at the time of writing.
+(`primordial/native_src`), the Lean 4 metatheory proofs (`proofs/`) and contract model
+(`primordial/proof_resources`), and their specifications, examples, tests and documentation.
+Primordial is publicly released under a unified **GNU AGPL-3.0 + Commercial dual-licensing**
+model ([`../LICENSE`](../LICENSE), [`LICENSE`](LICENSE), [`../COMMERCIAL_LICENSE.md`](../COMMERCIAL_LICENSE.md)).
 
-## 1. License of contributions: inbound = outbound
+## 1. License of contributions: GNU AGPL-3.0 + Commercial dual-licensing
 
-The implementation is licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE),
-[NOTICE](NOTICE)). Contributions are accepted under the same license and nothing else:
+The implementation is dual-licensed under the **GNU Affero General Public License, Version 3
+or later (`AGPL-3.0-or-later`)** ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)) for open-source
+and academic use, with commercial licensing available directly from LoveSpark / Joona Mitro
+Miikael Tyrninoksa ([`../COMMERCIAL_LICENSE.md`](../COMMERCIAL_LICENSE.md)).
 
-- **Apache-2.0 section 5 governs.** Unless you explicitly state otherwise, any Contribution
-  you intentionally submit for inclusion in the Work is licensed to the project under
-  Apache-2.0, "without any additional terms or conditions" (section 5 of `LICENSE`). This
-  includes the patent license of section 3 for your Contribution.
-- **No Contributor License Agreement.** There is no separate agreement to sign. Nothing in
-  this file or elsewhere in the repository asks for rights beyond Apache-2.0 section 5
-  (for example a right to relicense).
+- **Inbound license.** Unless you explicitly state otherwise, any Contribution you
+  intentionally submit for inclusion in the repository is licensed under
+  `AGPL-3.0-or-later` (and, where you expressly agree for dual-licensed inclusion, under the
+  project's commercial dual-licensing terms).
 - **No copyright assignment.** You keep the copyright in your Contribution. The
   `Copyright 2026 Joona Tyrninoksa` line in `NOTICE` names the project's copyright holder for
   the implementation as a whole and is not changed by a contribution; it does not claim your
@@ -75,8 +72,8 @@ expected to continue. The terms do not change for it:
   `NOTICE` (for Apache-style attribution) or in the relevant resource directory with a
   `SOURCE.json`-style provenance record (URL, reference, SHA-256), as the notice resources
   under `primordial/notice_resources/` are. Say in the commit message where it came from.
-- Code under a license that is not compatible with Apache-2.0 redistribution (GPL-only code,
-  for example) is not accepted into `language/`.
+- Code under a license that is incompatible with `AGPL-3.0-or-later` redistribution
+  (proprietary or license-conflicting code, for example) is not accepted into `language/`.
 - A new Rust dependency changes the third-party notice bundle that compiled programs must
   ship. Run `primordial notices --output DIR` and make sure the bundle stays `complete`
   (or record the unresolved item honestly); `tests/test_distribution.py` checks this.
@@ -99,9 +96,9 @@ ready, whatever its license state.
 4. **Tests are run, not described.** `python3 -m unittest discover -s language/tests -v`
    with Rust installed; native conformance skips are not passes. Never weaken an assertion,
    oracle, fixture or benchmark protocol to obtain a pass. New diagnostic codes are
-   registered in `design/editor/diagnostic-codes.json`. Every Python and Rust source file
-   under `language/` begins with `SPDX-License-Identifier: Apache-2.0` (after the shebang
-   line, if any); `tests/test_spdx_headers.py` enforces it and
+   registered in `design/editor/diagnostic-codes.json`. Every Python, Rust, and Lean source
+   file under `language/` begins with `SPDX-License-Identifier: AGPL-3.0-or-later` (after the
+   shebang line, if any); `tests/test_spdx_headers.py` enforces it and
    `python3 language/tools/spdx_headers.py --apply` adds it to new files. Do not add
    copyright lines to source files; `NOTICE` carries the copyright.
 5. **Records.** Update `REMEMBRANCE.md`, `VALIDATION.md` and the root
@@ -121,7 +118,6 @@ ready, whatever its license state.
 
 ## 6. How to submit
 
-The repository is private and work lands on owner-designated branches; there is no public
-pull-request flow yet. Prepare the change as described above, sign off each commit, and hand
-it to the owner with its receipt. When a public flow exists, this section will say so; the
-terms in sections 1 to 4 will not change by that step alone.
+Open a pull request against `https://github.com/Joona-t/primordial` with clean, signed-off
+commits (`git commit -s`), passing tests across both Python and Rust AOT engines, and passing
+Lean 4 proof verification (`python3 language/proofs/check.py --lean <path-to-lean>`).

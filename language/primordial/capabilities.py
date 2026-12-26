@@ -19,7 +19,7 @@ ALL_EFFECTS = frozenset({"store.read", "store.write", "outbox.write", "model.cal
 DEFAULT_BOARD_CAPACITY = 10000
 
 # Host input files (`--input-file`) are bounded to 16 MiB in both engines, matching the
-# text value limit (owner decision 2026-10-27; ops/decisions/native-input-boundaries.md).
+# text value limit.
 # Source, IR, provider, foreign and configuration-file limits are separate and unchanged.
 HOST_INPUT_FILE_LIMIT = 16 * 1048576
 # Host configuration files (capabilities, receipts) stay at 1 MiB in both engines.

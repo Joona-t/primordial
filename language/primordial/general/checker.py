@@ -52,7 +52,10 @@ class Checker:
             if not n:fail('E_TYPE',f'Unknown type {t}',token)
             arity=len(self.types[n].type_params)
         if len(t.args)!=arity:fail('E_TYPE_ARITY',f'{n} expects {arity} type arguments',token)
-        return Type(n,tuple(self.type(x,module,vars,token) for x in t.args))
+        args=tuple(self.type(x,module,vars,token) for x in t.args)
+        if n in {'Artifact','Recovery'} and args[0]!=TEXT:
+            fail('E_TYPE',f'{n} type argument must be Text',token)
+        return Type(n,args)
     def build(self):
         for m in self.modules.values():
             seen=set()
@@ -63,6 +66,7 @@ class Checker:
                 if d.kind in {"fn","task","union"}:
                     for name,_ in d.members: self.unreserved(name,d.token)
                 if d.kind in {'record','union'} and not d.name[0].isupper():fail('E_NAME','Type names start with uppercase ASCII',d.token)
+                if d.kind=='union' and not d.members:fail('E_TYPE',f'Union {d.name} must declare at least one variant',d.token)
                 if len({n for n,_ in d.members})!=len(d.members):fail('E_DUPLICATE','Duplicate parameter/field/variant',d.token)
                 q=m.name+'::'+d.name
                 (self.types if d.kind in {'record','union'} else self.functions)[q]=d
@@ -113,64 +117,80 @@ class Checker:
                     fail('E_TYPE','Child handles cannot cross task/board boundaries',tok)
         closure=json.dumps([(n,m.source) for n,m in sorted(self.modules.items())],ensure_ascii=True,separators=(',',':'))
         return Program(self.entry,self.modules,self.functions,self.types,self.ctors,self.intrinsics,hashlib.sha256(closure.encode()).hexdigest())
-    def type_vars_in(self, t, vars, visiting=frozenset()):
+    def type_vars_in(self, t, vars, visiting=frozenset(), seen=None):
+        if seen is None:
+            seen = set()
         if t.name in vars:
             return {t.name}
-        if t.name == 'List':
-            return self.type_vars_in(t.args[0], vars, visiting)
-        if t.name in self.opaque:
+        if t.name in self.primitives:
             out = set()
             for a in t.args:
-                out |= self.type_vars_in(a, vars, visiting)
+                out |= self.type_vars_in(a, vars, visiting, seen)
             return out
         if t.name in self.types:
             if t.name in visiting:
                 out = set()
                 for a in t.args:
-                    out |= self.type_vars_in(a, vars, visiting)
+                    out |= self.type_vars_in(a, vars, visiting, seen)
                 return out
+            key = str(t)
+            if key in seen:
+                return set()
+            seen.add(key)
             nv = visiting | {t.name}
             decl = self.types[t.name]
             sub = dict(zip(decl.type_params, t.args))
             out = set()
             if decl.kind == 'record':
                 for _, ft in decl.members:
-                    out |= self.type_vars_in(ft.substitute(sub), vars, nv)
+                    out |= self.type_vars_in(ft.substitute(sub), vars, nv, seen)
             else:
                 for _, ps in decl.members:
                     for pt in ps:
-                        out |= self.type_vars_in(pt.substitute(sub), vars, nv)
+                        out |= self.type_vars_in(pt.substitute(sub), vars, nv, seen)
             return out
         return set()
-    def contains_opaque(self, t, visiting=frozenset()):
+    def contains_opaque(self, t, visiting=frozenset(), seen=None):
+        if seen is None:
+            seen = set()
         if t.name in self.opaque:
             return True
         if t.name == 'List':
-            return self.contains_opaque(t.args[0], visiting)
+            return self.contains_opaque(t.args[0], visiting, seen)
         if t.name in self.types:
             if t.name in visiting:
-                return any(self.contains_opaque(a, visiting) for a in t.args)
+                return any(self.contains_opaque(a, visiting, seen) for a in t.args)
+            key = str(t)
+            if key in seen:
+                return False
+            seen.add(key)
             nv = visiting | {t.name}
             decl = self.types[t.name]
             sub = dict(zip(decl.type_params, t.args))
             if decl.kind == 'record':
-                return any(self.contains_opaque(ft.substitute(sub), nv) for _, ft in decl.members)
-            return any(self.contains_opaque(pt.substitute(sub), nv) for _, ps in decl.members for pt in ps)
+                return any(self.contains_opaque(ft.substitute(sub), nv, seen) for _, ft in decl.members)
+            return any(self.contains_opaque(pt.substitute(sub), nv, seen) for _, ps in decl.members for pt in ps)
         return False
-    def contains_child(self, t, visiting=frozenset()):
+    def contains_child(self, t, visiting=frozenset(), seen=None):
+        if seen is None:
+            seen = set()
         if t.name == 'Child':
             return True
-        if t.name == 'List':
-            return self.contains_child(t.args[0], visiting)
+        if t.name in self.primitives:
+            return any(self.contains_child(a, visiting, seen) for a in t.args)
         if t.name in self.types:
             if t.name in visiting:
-                return any(self.contains_child(a, visiting) for a in t.args)
+                return any(self.contains_child(a, visiting, seen) for a in t.args)
+            key = str(t)
+            if key in seen:
+                return False
+            seen.add(key)
             nv = visiting | {t.name}
             decl = self.types[t.name]
             sub = dict(zip(decl.type_params, t.args))
             if decl.kind == 'record':
-                return any(self.contains_child(ft.substitute(sub), nv) for _, ft in decl.members)
-            return any(self.contains_child(pt.substitute(sub), nv) for _, ps in decl.members for pt in ps)
+                return any(self.contains_child(ft.substitute(sub), nv, seen) for _, ft in decl.members)
+            return any(self.contains_child(pt.substitute(sub), nv, seen) for _, ps in decl.members for pt in ps)
         return False
     def equal(self,got,want,t):
         if got!=want:fail('E_TYPE',f'Expected {want}, received {got}',t)
@@ -307,6 +327,7 @@ class Checker:
                 if ty is None:ty=bt
                 self.equal(bt,ty,body.token)
             if seen!=set(cases):fail('E_EXHAUSTIVE','Missing cases: '+', '.join(sorted(set(cases)-seen)),t)
+            if ty is None:fail('E_MATCH','Match requires at least one case',t)
         else:fail('E_INTERNAL','Unknown syntax node',t)
         # Every type that reaches the IR is an expression's type or a parsed annotation; the parser bounded the latter.
         check_type_nesting(ty,t);e.typ=ty;return ty

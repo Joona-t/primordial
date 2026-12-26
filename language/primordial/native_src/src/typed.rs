@@ -563,10 +563,8 @@ pub fn text_concat(a: &TextValue, b: &TextValue, at: &Span) -> NResult<TextValue
     let sa = a.as_str();
     let sb = b.as_str();
     let total_bytes = sa.len() + sb.len();
-    if total_bytes > 16 * 1048576
-        && (text_len(sa) as usize) + (text_len(sb) as usize) > 16 * 1048576
-    {
-        return fail_at("E_VALUE_LIMIT", "Text allocation exceeds16Mi characters", at);
+    if total_bytes > 16 * 1048576 {
+        return fail_at("E_VALUE_LIMIT", "Text exceeds16MiB", at);
     }
     if sa.is_empty() {
         return Ok(b.clone());
@@ -689,21 +687,15 @@ pub fn text_join(xs: &[TextValue], sep: &str, at: &Span) -> NResult<TextValue> {
     }
     if xs.len() == 1 {
         let s = xs[0].as_str();
-        if s.len() > 16 * 1048576 && (text_len(s) as usize) > 16 * 1048576 {
-            return fail_at("E_VALUE_LIMIT", "Joined text exceeds16Mi characters", at);
+        if s.len() > 16 * 1048576 {
+            return fail_at("E_VALUE_LIMIT", "Text exceeds16MiB", at);
         }
         return Ok(xs[0].clone());
     }
     let bytes = (xs.len() - 1) * sep.len()
         + xs.iter().map(|x| x.byte_len()).sum::<usize>();
     if bytes > 16 * 1048576 {
-        let mut size = (xs.len() - 1) * (text_len(sep) as usize);
-        for x in xs {
-            size += text_len(x.as_str()) as usize;
-            if size > 16 * 1048576 {
-                return fail_at("E_VALUE_LIMIT", "Joined text exceeds16Mi characters", at);
-            }
-        }
+        return fail_at("E_VALUE_LIMIT", "Text exceeds16MiB", at);
     }
     let mut rc = take_text_buf(bytes);
     let out = Rc::get_mut(&mut rc).expect("pooled text buffer");
@@ -771,20 +763,14 @@ pub fn text_join_after_split(
 ) -> NResult<TextValue> {
     let s = source.as_str();
     let Some(n) = count else {
-        if s.len() > 16 * 1048576 && (text_len(s) as usize) > 16 * 1048576 {
-            return fail_at("E_VALUE_LIMIT", "Joined text exceeds16Mi characters", at_join);
+        if s.len() > 16 * 1048576 {
+            return fail_at("E_VALUE_LIMIT", "Text exceeds16MiB", at_join);
         }
         return Ok(source.clone());
     };
     let out_bytes = s.len() - n * sep.len() + n * rep.len();
     if out_bytes > 16 * 1048576 {
-        let mut size = n * (text_len(rep) as usize);
-        for piece in s.split(sep) {
-            size += text_len(piece) as usize;
-            if size > 16 * 1048576 {
-                return fail_at("E_VALUE_LIMIT", "Joined text exceeds16Mi characters", at_join);
-            }
-        }
+        return fail_at("E_VALUE_LIMIT", "Text exceeds16MiB", at_join);
     }
     let mut rc = take_text_buf(out_bytes);
     let out = Rc::get_mut(&mut rc).expect("pooled text buffer");
@@ -838,15 +824,15 @@ pub fn text_join_after_split_owned(
 ) -> NResult<TextValue> {
     let Some(n) = count else {
         let s = source.as_str();
-        if s.len() > 16 * 1048576 && (text_len(s) as usize) > 16 * 1048576 {
-            return fail_at("E_VALUE_LIMIT", "Joined text exceeds16Mi characters", at_join);
+        if s.len() > 16 * 1048576 {
+            return fail_at("E_VALUE_LIMIT", "Text exceeds16MiB", at_join);
         }
         return Ok(source);
     };
     if sep.len() == 1 && rep.len() == 1 {
         if let Some(buf) = source.try_mut_full() {
-            if buf.len() > 16 * 1048576 && (text_len(buf.as_str()) as usize) > 16 * 1048576 {
-                return fail_at("E_VALUE_LIMIT", "Joined text exceeds16Mi characters", at_join);
+            if buf.len() > 16 * 1048576 {
+                return fail_at("E_VALUE_LIMIT", "Text exceeds16MiB", at_join);
             }
             let needle = sep.as_bytes()[0];
             let repl = rep.as_bytes()[0];
